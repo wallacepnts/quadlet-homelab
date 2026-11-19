@@ -345,16 +345,21 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   // the Appearance tab saves on its own: the title and the Web UI go to /api/look, and nothing of the unit is applied
   { const hbx = api.S.apps.find((x) => x.id === "homebox");
     await api.showCustom(hbx); await esperar(100);
-    porTexto($("c-tabs"), "Aparência")[0].listeners.click(); await esperar(20);
     const rotulo = (r) => [...folhaC.walk()].find((e) => e.attrs && e.attrs["aria-label"] === r);
     rotulo("Título").value = "Minha caixa"; rotulo("Porta").value = "8443"; rotulo("Protocolo").value = "https";
+    rotulo("Cor em hexadecimal").value = "#336699"; rotulo("Cor em hexadecimal").listeners.input();
+    rotulo("URL do ícone").value = "https://cdn.example/icon.svg";
+    rotas["/api/look/icon"] = { icon: true };
     rotas["/api/look"] = { look: { title: "Minha caixa" } };
     const previaL = rotas["/api/custom/preview"]; rotas["/api/custom/preview"] = { text: null, errors: [], warnings: [], generated: "", changed: false };
     const antesL = posts.length;
     porTexto(folhaC, "Salvar e aplicar")[0].listeners.click(); await esperar(200);
     if (previaL === undefined) delete rotas["/api/custom/preview"]; else rotas["/api/custom/preview"] = previaL;
     const postLook = posts.slice(antesL).find((x) => x.rota === "/api/look");
-    confere(postLook && postLook.corpo.app === "homebox" && postLook.corpo.title === "Minha caixa" && postLook.corpo.webui.port === "8443" && postLook.corpo.webui.scheme === "https", `Salvar envia o título e a Web UI (${JSON.stringify(postLook && postLook.corpo)})`);
+    confere(postLook && postLook.corpo.app === "homebox" && postLook.corpo.title === "Minha caixa" && postLook.corpo.webui.port === "8443" && postLook.corpo.webui.scheme === "https" && postLook.corpo.icon_bg === "#336699", `Salvar envia o título, a cor e a Web UI (${JSON.stringify(postLook && postLook.corpo)})`);
+    const postIcone = posts.slice(antesL).find((x) => x.rota === "/api/look/icon");
+    confere(postIcone && postIcone.corpo.url === "https://cdn.example/icon.svg", "o endereço do ícone, mudado, vai para o servidor ao salvar");
+    delete rotas["/api/look/icon"];
     confere(!posts.slice(antesL).some((x) => x.rota === "/api/custom/apply") && !$("custom").open, "só a aparência mudou: nada da unit é aplicado, e a tela fecha");
     delete rotas["/api/look"]; }
 
@@ -1274,15 +1279,14 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const preR = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
   confere(preR.config.network === "a-net.network", `escolhida outra rede, o payload a leva (${preR.config.network})`);
   seletorRede.value = "tsdproxy-net.network";
-  // the Appearance tab: first, with the title, icon, colour and Web UI; saving sends only the look, and the Open button follows the Web UI
+  // Appearance sits at the top of the app's own tab (no tab of its own): title, the icon's address, colour and Web UI
   const abasC = [...$("c-tabs").walk()].filter((e) => e.tag === "button").map((e) => e.textContent);
-  confere(abasC[0] === "Aparência", `a primeira aba é a Aparência (${abasC})`);
-  porTexto($("c-tabs"), "Aparência")[0].listeners.click(); await esperar(20);
+  confere(!abasC.includes("Aparência"), `a aparência não tem aba própria (${abasC})`);
   const rot = (r) => [...folhaC.walk()].find((e) => e.attrs && e.attrs["aria-label"] === r);
-  confere(!!rot("Título") && !!rot("URL do ícone") && !!rot("Cor de fundo do ícone") && !!rot("Endereço") && !!rot("Porta") && !!rot("Caminho") && !!rot("Protocolo"), "a aba tem título, ícone, cor e Web UI");
-  // back to the unit's tab, with its preview as it was, for what follows
-  porTexto($("c-tabs"), "homebox")[0].listeners.click(); await esperar(20);
-  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  confere(!!rot("Título") && !!rot("URL do ícone") && !!rot("Cor de fundo") && !!rot("Cor em hexadecimal") && !!rot("Endereço") && !!rot("Porta") && !!rot("Caminho") && !!rot("Protocolo"), "o topo da aba do app tem título, ícone, cor e Web UI");
+  confere(rot("URL do ícone").value === "i.svg", `o campo do ícone já traz o endereço em uso (${rot("URL do ícone").value})`);
+  confere(!porTexto(folhaC, "Usar").length && !porTexto(folhaC, "Escolher arquivo…").length, "sem os botões Usar e Escolher arquivo");
+  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);       // the preview as it was, for what follows
   { const hbx = api.S.apps.find((x) => x.id === "homebox"); const antesW = { look: hbx.look, web: hbx.web };
     hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: null }]; hbx.look = { webui: { scheme: "https", port: 8443, path: "/ui" } };
     confere(api.openUrl(hbx) === "https://srv:8443/ui", `Abrir segue a Web UI escolhida (${api.openUrl(hbx)})`);

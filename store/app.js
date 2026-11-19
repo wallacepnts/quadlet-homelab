@@ -103,7 +103,7 @@ const T = {
     instanceOf: (b) => `instância de ${b}`,
     readyToInstall: (n) => `Pronto para instalar ${n}. Leva cerca de um minuto.`,
     planTitle: "O que vai acontecer",
-    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconUse: "Usar", lkIconFile: "Escolher arquivo…", lkIconRemove: "Voltar ao ícone original", lkIconBg: "Cor de fundo do ícone", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetworkHint: "Trocar a rede tira o app da rede do tsdproxy: o endereço da tailnet deixa de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem Docker", dockerTag: "Tag", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
+    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetworkHint: "Trocar a rede tira o app da rede do tsdproxy: o endereço da tailnet deixa de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem Docker", dockerTag: "Tag", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
     emptyRows: "Clique em “+” para adicionar um.", hHost: "Host", hContainer: "Contêiner", hProto: "Protocolo", hIp: "IP (opcional)", hKey: "Chave", hValue: "Valor", hLabel: "Rótulo",
     qlPlaceholder: "Buscar apps… (Enter abre, Esc fecha)", qlOpen: "Abrir", qlStore: "Ver na loja", qlManage: "Gerenciar", qlWeb: (q) => `Buscar “${q}” na web`, qlNone: "Nenhum app com esse nome.",
     appearance: "Aparência", apTheme: "Tema", apThemes: { system: "Como o sistema", light: "Claro", dark: "Escuro" }, apAccent: "Cor de destaque",
@@ -323,7 +323,7 @@ const T = {
     instanceOf: (b) => `instance of ${b}`,
     readyToInstall: (n) => `Ready to install ${n}. It takes about a minute.`,
     planTitle: "What will happen",
-    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconUse: "Use", lkIconFile: "Choose a file…", lkIconRemove: "Back to the original icon", lkIconBg: "Icon background colour", lkIconBgNone: "No colour", lkWebUi: "Web UI", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetworkHint: "Changing the network takes the app off the tsdproxy network: its tailnet address stops working.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Docker image", dockerTag: "Tag", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
+    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBgNone: "No colour", lkWebUi: "Web UI", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetworkHint: "Changing the network takes the app off the tsdproxy network: its tailnet address stops working.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Docker image", dockerTag: "Tag", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
     emptyRows: "Click “+” to add one.", hHost: "Host", hContainer: "Container", hProto: "Protocol", hIp: "IP (optional)", hKey: "Key", hValue: "Value", hLabel: "Label",
     qlPlaceholder: "Search apps… (Enter opens, Esc closes)", qlOpen: "Open", qlStore: "See in the store", qlManage: "Manage", qlWeb: (q) => `Search the web for “${q}”`, qlNone: "No app by that name.",
     appearance: "Appearance", apTheme: "Theme", apThemes: { system: "Like the system", light: "Light", dark: "Dark" }, apAccent: "Accent colour",
@@ -1708,7 +1708,7 @@ const PARADAS_CPU = [["0.25", "¼"], ["0.5", "½"], ["1", "1"], ["2", "2"], ["4"
 
 // The form of ONE unit (a container). `pre`: before an install — it works on the unit as it will be written
 // and the choice is kept in S.preCustom; the install applies it once the unit exists.
-async function formDaUnidade(a, u, pre) {
+async function formDaUnidade(a, u, pre, topo = null) {
   const unit = u.unit;
   let d = await api(`/api/custom?unit=${encodeURIComponent(unit)}${pre ? "&pre=1" : ""}`);
   const guardada = pre && (S.preCustom[a.id] || {})[unit];
@@ -1784,6 +1784,7 @@ async function formDaUnidade(a, u, pre) {
     return mudou || d.image_override ? ref : "";          // untouched: the unit, and its pinned version, are left alone
   };
   const el = h("form", { class: "cust", onsubmit: (ev) => ev.preventDefault() },
+    topo,
     h("div", { class: "cust-two" },
       h("label", { class: "field" }, t("dockerImage"), campoImagem),
       h("label", { class: "field" }, t("dockerTag"), h("div", { class: "combo" }, campoTag, seta, lista))),
@@ -1886,64 +1887,49 @@ async function showDrift(a, unidades) {
 
 // What the person sees: a sheet over the page, a tab per container, the fields of the chosen one, and the
 // one thing to do at the bottom — Install (before the install) or Save and apply.
-// Appearance and address, the first tab of the Customize sheet: the name the app shows, its icon (an address on the internet, or a
-// file) and the colour behind it, and where Open goes. Title, colour and address are saved with the sheet; the icon at once, so the
-// picture shown is the one kept. Anything left empty is the app's own default.
+// Appearance and address, at the top of the app's own tab in the Customize sheet: the name the app shows, its icon (the address the
+// icon comes from, which the field shows, or a path to a file on this server) and the colour behind it, and where Open goes. Everything
+// is saved with the sheet, and anything left empty is the app's own default.
 function formAparencia(a) {
   const lk = a.look || {}, w0 = lk.webui || {};
   let padrao = null;
   try { padrao = new URL(a.web.map((x) => x.tailnet || x.local).find(Boolean)); } catch (e) { /* no address yet */ }
-  const aviso = h("p", { class: "cust-note", role: "status" });
+  const campo = (rotulo, el) => h("label", { class: "field" }, rotulo, el);
   const titulo = h("input", { type: "text", value: lk.title || "", placeholder: a.name_default || a.name, maxlength: "60", "aria-label": t("lkTitle") });
+  // The icon in use: where it came from when the person set it, else the manifest's own (a path on this panel).
+  const iconeIni = lk.icon_src || (a.icon_default || a.icon || "");
+  const campoIcone = h("input", { type: "text", value: iconeIni, spellcheck: "false", autocomplete: "off", "aria-label": t("lkIconUrl") });
   const img = h("img", { src: a.icon || "", alt: "", referrerpolicy: "no-referrer" });
   const placa = h("span", { class: "plate lg" }, img);
   decoratePlate(placa, a, img);
+  // The colour: the swatch and the hex beside it say the same thing, and either one sets it.
   let cor0 = lk.icon_bg || "", cor = cor0;
   const campoCor = h("input", { type: "color", value: cor || "#ffffff", "aria-label": t("lkIconBg") });
+  const campoHex = h("input", { type: "text", value: cor, placeholder: "#rrggbb", maxlength: "7", spellcheck: "false", autocomplete: "off", class: "hex", "aria-label": t("lkIconBgHex") });
   const pinta = () => {
     if (cor) { placa.setAttribute("data-custom", "1"); placa.style.setProperty("--bgc", cor); } else placa.removeAttribute("data-custom");
   };
-  campoCor.addEventListener("input", () => { cor = campoCor.value; pinta(); });
-  const semCor = h("button", { type: "button", class: "ghost", onclick: () => { cor = ""; pinta(); } }, t("lkIconBgNone"));
-  const campoUrl = h("input", { type: "text", placeholder: "https://…/icon.svg", spellcheck: "false", autocomplete: "off", "aria-label": t("lkIconUrl") });
-  const mostraIcone = () => { img.src = `/ui/icon/${a.id}?v=${Date.now()}`; };
-  const iconeAgora = async (corpo) => {
-    aviso.textContent = t("working");
-    try { await corpo(); aviso.textContent = t("apSaved"); } catch (e) { aviso.textContent = String(e.message); }
-  };
-  const usarUrl = () => iconeAgora(async () => {
-    if (!campoUrl.value.trim()) return;
-    await api("/api/look/icon", { app: a.id, url: campoUrl.value.trim() });
-    mostraIcone(); campoUrl.value = "";
+  campoCor.addEventListener("input", () => { cor = campoCor.value; campoHex.value = cor; pinta(); });
+  campoHex.addEventListener("input", () => {
+    const v = campoHex.value.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) { cor = v.toLowerCase(); campoCor.value = cor; pinta(); } else if (!v) { cor = ""; pinta(); }
   });
-  const arquivo = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif,image/svg+xml", hidden: true, "aria-label": t("lkIconFile") });
-  arquivo.addEventListener("change", () => iconeAgora(async () => {
-    const f = arquivo.files && arquivo.files[0];
-    if (!f) return;
-    const r = await fetch(`/api/look/icon-upload?app=${encodeURIComponent(a.id)}`, { method: "POST", body: f, headers: { "X-QH-Store": "1", "Content-Type": "application/octet-stream" } });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error);
-    mostraIcone();
-  }));
-  const tirar = h("button", { type: "button", class: "ghost", onclick: () => iconeAgora(async () => {
-    await api("/api/look/icon", { app: a.id, remove: true });
-    img.src = a.icon_default || "";       // the manifest's own icon
-  }) }, t("lkIconRemove"));
+  const semCor = h("button", { type: "button", class: "link", onclick: () => { cor = ""; campoHex.value = ""; pinta(); } }, t("lkIconBgNone"));
   const esquema = h("select", { "aria-label": t("lkScheme") }, h("option", { value: "" }, `${padrao ? padrao.protocol.replace(":", "") : "http"} (${t("lkDefault")})`),
     h("option", { value: "http" }, "http"), h("option", { value: "https" }, "https"));
   esquema.value = w0.scheme || "";
   const host = h("input", { type: "text", value: w0.host || "", placeholder: padrao ? padrao.hostname : "host", spellcheck: "false", autocomplete: "off", "aria-label": t("lkHost") });
   const porta = h("input", { type: "text", inputmode: "numeric", value: w0.port ? String(w0.port) : "", placeholder: padrao ? (padrao.port || (padrao.protocol === "https:" ? "443" : "80")) : "80", "aria-label": t("lkPort") });
   const caminho = h("input", { type: "text", value: w0.path || "", placeholder: "/", spellcheck: "false", autocomplete: "off", "aria-label": t("lkPath") });
-  const campo = (rotulo, el) => h("label", { class: "field" }, rotulo, el);
-  const el = h("form", { class: "cust", onsubmit: (ev) => ev.preventDefault() },
+  const aviso = h("p", { class: "cust-note", role: "status" });
+  const el = h("div", { class: "look" },
+    h("h4", {}, t("tabLook")),
     campo(t("lkTitle"), titulo),
     h("div", { class: "look-icon" }, placa,
       h("div", { class: "look-icon-fields" },
-        campo(t("lkIconUrl"), h("div", { class: "row nowrap" }, campoUrl, h("button", { type: "button", class: "ghost", onclick: usarUrl }, t("lkIconUse")))),
-        h("div", { class: "row" }, h("button", { type: "button", class: "ghost", onclick: () => arquivo.click() }, t("lkIconFile")), arquivo,
-          a.look && a.look.own_icon ? tirar : null),
-        h("div", { class: "row" }, h("label", { class: "field-inline" }, t("lkIconBg"), campoCor), semCor))),
+        campo(t("lkIconUrl"), campoIcone),
+        h("div", { class: "look-color" }, h("span", { class: "look-color-label" }, t("lkIconBg")), campoCor, campoHex, semCor))),
+    h("p", { class: "cust-note" }, t("lkIconHint")),
     h("div", { class: "cust-group" }, h("h4", {}, t("lkWebUi")),
       h("div", { class: "web-ui" }, esquema, host, h("span", { class: "web-colon" }, ":"), porta, caminho),
       h("p", { class: "cust-note" }, t("lkWebHint"))),
@@ -1951,13 +1937,24 @@ function formAparencia(a) {
   const atual = () => ({ title: titulo.value.trim(), icon_bg: cor,
     webui: { scheme: esquema.value, host: host.value.trim(), port: porta.value.trim(), path: caminho.value.trim() } });
   const inicial = JSON.stringify({ title: lk.title || "", icon_bg: cor0, webui: { scheme: w0.scheme || "", host: w0.host || "", port: w0.port ? String(w0.port) : "", path: w0.path || "" } });
-  // True when something was saved (so the screen knows to reload).
+  // True when something was saved (so the screen knows to reload). An icon field left as it was is no change; the manifest's own
+  // address written back puts the original icon again; anything else is fetched (https://…) or read (a path), and an error stops the save.
   const salvar = async () => {
-    if (JSON.stringify(atual()) === inicial) return false;
-    await api("/api/look", { app: a.id, ...atual() });
-    return true;
+    let mudou = false;
+    const ic = campoIcone.value.trim();
+    if (ic !== iconeIni.trim()) {
+      mudou = true;
+      aviso.textContent = t("working");
+      try {
+        if (!ic || ic === (a.icon_default || "")) await api("/api/look/icon", { app: a.id, remove: true });
+        else await api("/api/look/icon", { app: a.id, url: ic });
+        aviso.textContent = "";
+      } catch (e) { aviso.textContent = String(e.message); throw e; }
+    }
+    if (JSON.stringify(atual()) !== inicial) { await api("/api/look", { app: a.id, ...atual() }); mudou = true; }
+    return mudou;
   };
-  return { unit: "__look", el, salvar, previa: async () => ({ errors: [], changed: false }), d: {}, raw: { difere: () => false, editado: () => false } };
+  return { el, salvar };
 }
 
 async function showCustom(a, unit, pre = false) {
@@ -1966,19 +1963,19 @@ async function showCustom(a, unit, pre = false) {
   // The app itself first, then its helpers (database, cache, workers) in their own tabs.
   const unidades = [...todas].sort((x, y) => (y === principal) - (x === principal));
   unit = unit || (principal && unidades.includes(principal) ? principal : unidades[0]).unit;
+  const aparencia = formAparencia(a);
   const formas = [];
-  try { for (const u of unidades) formas.push(await formDaUnidade(a, u, pre)); }
+  try { for (const u of unidades) formas.push(await formDaUnidade(a, u, pre, u === principal ? aparencia.el : null)); }
   catch (e) { return section(h("p", { class: "note" }, String(e.message))); }
   let ativa = formas.find((f) => f.unit === unit) || formas[0];
-  const aparencia = formAparencia(a);
   const corpo = $("c-body"), abas = $("c-tabs");
   $("c-title").textContent = pre ? `${t("install")} ${a.name}` : `${t("customize")} · ${a.name}`;
 
   const mostrar = (f) => {
     ativa = f;
-    fill(abas, ...[aparencia, ...formas].map((x) => h("button", { type: "button", role: "tab", "aria-selected": String(x === f),
-      onclick: () => mostrar(x) }, x === aparencia ? t("tabLook") : x.unit.startsWith(`${a.id}-`) ? x.unit.slice(a.id.length + 1) : x.unit)));
-    abas.hidden = false;
+    fill(abas, ...formas.map((x) => h("button", { type: "button", role: "tab", "aria-selected": String(x === f),
+      onclick: () => mostrar(x) }, x.unit.startsWith(`${a.id}-`) ? x.unit.slice(a.id.length + 1) : x.unit)));
+    abas.hidden = formas.length < 2;
     fill(corpo, pre ? h("p", { class: "cust-note" }, t("preIntro")) : h("p", { class: "cust-note" }, t("custIntro")), f.el);
   };
 
@@ -1992,7 +1989,7 @@ async function showCustom(a, unit, pre = false) {
     return formas.filter((f) => f.r.changed);
   };
   const instalar = async () => {
-    try { await aparencia.salvar(); } catch (e) { mostrar(aparencia); return; }
+    try { await aparencia.salvar(); } catch (e) { mostrar(formas.find((f) => f.unit === (principal && principal.unit)) || formas[0]); return; }
     const mudadas = await conferir();
     if (!mudadas) return;
     if (mudadas.length && formas.some((f) => f.raw.difere() && mudadas.includes(f))) {   // both at once: the code wins
@@ -2026,7 +2023,7 @@ async function showCustom(a, unit, pre = false) {
       if (rv.errors.length || (rv.warnings.length && !f.raw.ack())) { mostrar(f); f.raw.open(); return; }
     }
     let olhou = false;
-    try { olhou = await aparencia.salvar(); } catch (e) { mostrar(aparencia); return; }
+    try { olhou = await aparencia.salvar(); } catch (e) { mostrar(formas.find((f) => f.unit === (principal && principal.unit)) || formas[0]); return; }
     const mudadas = editadas.length ? [] : await conferir();
     if (!mudadas) return;
     if (!mudadas.length && !editadas.length) { if (olhou) { $("custom").close(); await load(); } return; }

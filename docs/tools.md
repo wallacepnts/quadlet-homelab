@@ -434,13 +434,15 @@ the version `qh` pins on the host stays what it is; changed, they write `Image=`
 The **Network** is a drop-down of the networks that make sense for the unit (the one it joins is chosen): its own, the tailnet proxy's (`tsdproxy-net`) and any the repository does not own (yours). The private networks of other stacks are not offered, since joining one would put the container beside another app's database; changing it writes `Network=`
 (after a reset of the list) in the same drop-in, with a warning that leaving the tsdproxy network ends the tailnet address.
 
-The first tab of the sheet is **Appearance**, about the app and not a unit, kept in `store-apps.json` and `icons/` beside the
-panel's own settings (so an update of the repository never loses it): the **title** the app shows, its **icon**, taken from an
-address on the internet (fetched by the server, https only, never an address inside this network, at most 1 MB) or sent as a file
-(PNG, JPEG, WebP, GIF or SVG, told apart by their bytes; an SVG with a script is refused), the **background colour** behind the icon,
-and the **Web UI**: protocol, address, port and path that **Open** goes to (each part left empty follows the default address).
-The icon is saved at once; the rest with **Save and apply**, and a sheet where only the appearance changed does not touch the unit.
-The icon is served at `/ui/icon/<app>` behind the login, with a CSP that keeps an SVG from running anything.
+The top of the app's own tab is **Appearance**, about the app and not a unit, kept in `store-apps.json` and `icons/` beside the
+panel's own settings (so an update of the repository never loses it): the **title** the app shows; its **icon**, in a field that
+holds the address the icon comes from (the manifest's own at first), which you can replace with an `https://` address (fetched by
+the server, never an address inside this network, at most 1 MB) or with the path of a file inside your home folder (PNG, JPEG,
+WebP, GIF or SVG, told apart by their bytes; an SVG with a script is refused), and writing the original address back restores the
+original icon; the **background colour** behind the icon (a swatch and the hexadecimal beside it, or none); and the **Web UI**:
+protocol, address, port and path that **Open** goes to (each part left empty follows the default address). All of it is saved with
+**Save and apply**, and a sheet where only the appearance changed does not touch the unit. The icon is served at `/ui/icon/<app>`
+behind the login, with a CSP that keeps an SVG from running anything.
 **Revert**, or deleting the file, goes back to the unit as published. **Preview**
 shows the exact file and the `podman run` line Quadlet makes of it; **Save and
 apply** writes it, restarts the service, and, if the service does not come up,

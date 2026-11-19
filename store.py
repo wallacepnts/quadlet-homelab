@@ -300,7 +300,7 @@ def look_save(app, d):
     if erros:
         return erros
     todos = look_load()
-    atual = {k: v for k, v in todos.get(app, {}).items() if k not in ("title", "icon_bg", "webui")}
+    atual = {k: v for k, v in todos.get(app, {}).items() if k not in ("title", "icon_bg", "webui")}       # the icon's own keys stay
     atual.update(ok)
     if atual:
         todos[app] = atual
@@ -311,11 +311,43 @@ def look_save(app, d):
     return []
 
 
+def look_set_src(app, src):
+    """Remembers where the icon of `app` came from (the address or path the person wrote), so the field can show it again."""
+    todos = look_load()
+    atual = dict(todos.get(app, {}))
+    if src:
+        atual["icon_src"] = src
+    else:
+        atual.pop("icon_src", None)
+    if atual:
+        todos[app] = atual
+    else:
+        todos.pop(app, None)
+    ui_dir().mkdir(parents=True, exist_ok=True)
+    look_file().write_text(json.dumps(todos, indent=2) + "\n")
+
+
+def read_local_icon(caminho):
+    """(bytes, error) of an icon taken from a file on this server: an absolute path (or ~/…) inside the home folder, no larger than 1 MB."""
+    casa = Path(PREFIX or Path.home()).resolve()
+    try:
+        p = Path(caminho).expanduser() if not PREFIX else Path(str(caminho).replace("~", str(casa), 1))
+        real = p.resolve(strict=True)
+    except (OSError, RuntimeError):
+        return None, "that file does not exist"
+    if not p.is_absolute() or (real != casa and casa not in real.parents):
+        return None, "the file has to be inside your home folder"
+    if not real.is_file() or real.stat().st_size > ICON_MAX:
+        return None, "not a file, or over 1 MB"
+    return real.read_bytes(), None
+
+
 def look_set_icon(app, dados):
     """Saves the icon of `app` (an empty body removes it). Returns an error, or None."""
     for e in ICON_TYPES:
         (ui_dir() / "icons" / f"{app}{e}").unlink(missing_ok=True)
     if not dados:
+        look_set_src(app, "")
         return None
     tipo = icon_kind(dados)
     if not tipo:
@@ -3162,10 +3194,16 @@ class Handler(BaseHTTPRequestHandler):
                 if d.get("remove"):
                     look_set_icon(app, b"")
                     return self._json(200, {"look": look_load().get(app, {}), "icon": False})
-                if PREFIX and "QH_ICON_FETCH" not in os.environ:
-                    return self._json(400, {"error": loc("a sandbox does not reach the network")})
-                dados, erro = fetch_icon(str(d.get("url") or ""))
+                origem = str(d.get("url") or "").strip()
+                if origem.startswith(("/", "~")):
+                    dados, erro = read_local_icon(origem)
+                else:
+                    if PREFIX and "QH_ICON_FETCH" not in os.environ:
+                        return self._json(400, {"error": loc("a sandbox does not reach the network")})
+                    dados, erro = fetch_icon(origem)
                 erro = erro or look_set_icon(app, dados)
+                if not erro:
+                    look_set_src(app, origem)
                 return self._json(400, {"error": erro}) if erro else self._json(200, {"look": look_load().get(app, {}), "icon": True})
             erros = look_save(app, {k: d[k] for k in ("title", "icon_bg", "webui") if k in d})
             return self._json(400, {"error": "; ".join(erros)}) if erros else self._json(200, {"look": look_load().get(app, {})})
@@ -4238,6 +4276,12 @@ def selftest():
             assert pedir("/ui/icon/homebox")[0] in (303, 401), "the icon needs the login too"
             hb = next(a for a in json.loads(pedir("/api/catalog?lang=en", headers=ok)[2])["apps"] if a["id"] == "homebox")
             assert hb["icon"].startswith("/ui/icon/homebox?v=") and hb["look"]["own_icon"] is True
+            (Path(PREFIX) / "icone.png").write_bytes(png)
+            st, _, c = pedir("/api/look/icon", json.dumps({"app": "homebox", "url": "~/icone.png"}).encode(), api)
+            assert st == 200 and json.loads(c)["look"]["icon_src"] == "~/icone.png", (st, c)
+            assert pedir("/api/look/icon", json.dumps({"app": "homebox", "url": "/etc/hostname"}).encode(), api)[0] == 400, "only files inside the home folder"
+            hb = next(a for a in json.loads(pedir("/api/catalog?lang=en", headers=ok)[2])["apps"] if a["id"] == "homebox")
+            assert hb["look"]["icon_src"] == "~/icone.png" and hb["icon_default"] and hb["icon"].startswith("/ui/icon/"), hb["look"]
             assert json.loads(pedir("/api/look/icon", json.dumps({"app": "homebox", "remove": True}).encode(), api)[2])["icon"] is False
             assert pedir("/api/look/icon", json.dumps({"app": "homebox", "url": "https://example.com/a.png"}).encode(), api)[0] == 400, "a sandbox does not fetch"
             pedir("/api/look", json.dumps({"app": "homebox", "title": "", "icon_bg": "", "webui": {}}).encode(), api)
@@ -4805,6 +4849,14 @@ esac
         assert look_clean(ruim)[1], ruim
     assert icon_kind(b"\x89PNG\r\n\x1a\n....") == ".png" and icon_kind(b"<svg xmlns='x'></svg>") == ".svg"
     assert icon_kind(b"<svg onload=alert(1)></svg>") is None and icon_kind(b"<svg><script>x</script></svg>") is None and icon_kind(b"hello") is None
+    tmpd = Path(tempfile.mkdtemp()); (tmpd / "i.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"0" * 20)
+    pf0 = PREFIX; globals()["PREFIX"] = str(tmpd)
+    try:
+        assert read_local_icon("~/i.png")[0].startswith(b"\x89PNG") and read_local_icon("~/nao.png")[1] and read_local_icon("/etc/passwd")[1]
+        (tmpd / "fora").mkdir(); (tmpd / "fora" / "x").symlink_to("/etc/passwd")
+        assert read_local_icon("~/fora/x")[1], "a link out of the home folder is not followed"
+    finally:
+        globals()["PREFIX"] = pf0
     assert fetch_icon("http://example.com/a.png")[1] and fetch_icon("https://127.0.0.1/a.png")[1]
     # the networks offered: the app's own, the tailnet proxy's, and the person's own; never another stack's private one
     escolha = network_choices("[Container]\nNetwork=tsdproxy-net.network\n", "copyparty")

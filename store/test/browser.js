@@ -235,9 +235,8 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("[...document.querySelectorAll('#p-tabs button')].find((b) => b.textContent.trim() === 'Configurar').click()"); await esperar(500);
     await ev("[...document.querySelectorAll('#p-section button')].find((b) => /^Personalizar/.test(b.textContent)).click()"); await esperar(2500);
     console.log("abas:", await ev("[...document.querySelectorAll('#c-tabs button')].map((b) => b.textContent).join(' | ')"));
-    await ev("[...document.querySelectorAll('#c-tabs button')].find((b) => b.textContent === 'Aparência').click()"); await esperar(600);
+    console.log("icone:", await ev("document.querySelector('#c-body input[aria-label=\"URL do ícone\"]').value"));
     await foto("97-aparencia");
-    await ev("[...document.querySelectorAll('#c-tabs button')][1].click()"); await esperar(600);
     console.log("rede:", await ev("(() => { const s = document.querySelector('#c-body select[aria-label=\"Rede\"]'); return s ? s.value + ' (' + s.options.length + ' redes)' : 'sem seletor'; })()"));
     await ev("document.getElementById('c-body').scrollTo(0, 0)"); await foto("97-rede");
   }
