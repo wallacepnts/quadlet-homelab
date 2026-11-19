@@ -1376,6 +1376,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const rotP = (p) => [...folhaC.walk()].find((e) => e.attrs && typeof e.attrs["aria-label"] === "string" && e.attrs["aria-label"].startsWith(p));
   confere(!!rot("Título") && !!rot("URL do ícone") && !!rot("Cor de fundo") && !!rot("Cor em hexadecimal"), "o topo da aba do app tem título, ícone e cor");
   confere(!!rotP("Endereço") && rotP("Endereço").attrs.placeholder === "host", "um app sem endereço ainda tem a linha da rede em uso, para escrever um próprio");
+  confere(rot("Título").value === "Homebox", `o título já traz o nome do app como texto do campo, igual aos outros (${rot("Título").value})`);
   confere(rot("URL do ícone").value === "i.svg", `o campo do ícone já traz o endereço em uso (${rot("URL do ícone").value})`);
   confere(!porTexto(folhaC, "Usar").length && !porTexto(folhaC, "Escolher arquivo…").length, "sem os botões Usar e Escolher arquivo");
   porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);       // the preview as it was, for what follows

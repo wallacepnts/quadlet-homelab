@@ -1939,7 +1939,9 @@ async function showDrift(a, unidades) {
 function formAparencia(a) {
   const lk = a.look || {};
   const campo = (rotulo, el) => h("label", { class: "field" }, rotulo, el);
-  const titulo = h("input", { type: "text", value: lk.title || "", placeholder: a.name_default || a.name, maxlength: "60", "aria-label": t("lkTitle") });
+  // The name shows as the field's own text, like the image's: written back as it is, it is no custom title at all.
+  const nomeOriginal = a.name_default || a.name;
+  const titulo = h("input", { type: "text", value: lk.title || nomeOriginal, placeholder: nomeOriginal, maxlength: "60", "aria-label": t("lkTitle") });
   // The icon in use: where it came from when the person set it, else the manifest's own (a path on this panel).
   const iconeIni = lk.icon_src || (a.icon_default || a.icon || "");
   const campoIcone = h("input", { type: "text", value: iconeIni, spellcheck: "false", autocomplete: "off", "aria-label": t("lkIconUrl") });
@@ -1996,7 +1998,8 @@ function formAparencia(a) {
   // A network not shown now (the rule changed) keeps what was saved for it.
   const webui = () => ({ ...Object.fromEntries(["tailnet", "local"].filter((id) => w0[id] && !linhas.some((l) => l.id === id)).map((id) => [id, w0[id]])),
     ...Object.fromEntries(linhas.map((l) => [l.id, l.ler()])) });
-  const atual = () => ({ title: titulo.value.trim(), icon_bg: cor, webui: webui() });
+  const tituloProprio = () => (titulo.value.trim() === nomeOriginal ? "" : titulo.value.trim());
+  const atual = () => ({ title: tituloProprio(), icon_bg: cor, webui: webui() });
   const inicial = JSON.stringify({ title: lk.title || "", icon_bg: cor0, webui: { ...Object.fromEntries(["tailnet", "local"].filter((id) => w0[id] && !linhas.some((l) => l.id === id)).map((id) => [id, w0[id]])),
     ...Object.fromEntries(linhas.map((l) => [l.id, l.inicial])) } });
   // True when something was saved (so the screen knows to reload). An icon field left as it was is no change; the manifest's own

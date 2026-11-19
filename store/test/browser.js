@@ -227,6 +227,8 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     console.log("campos:", await ev("[...document.querySelectorAll('#custom input[aria-label=\"Imagem do contêiner\"], #custom input[aria-label=\"Versão (tag)\"]')].map((i) => i.value + '|' + i.placeholder + '|' + i.readOnly).join(' ; ')"));
     await ev("document.querySelector('#custom .combo-arrow').click()"); await esperar(400);
     console.log("lista:", await ev("document.querySelectorAll('#custom .combo-list li').length + ' versões; campo = ' + document.querySelector('#custom input[aria-label=\"Versão (tag)\"]').value"));
+    await ev("document.documentElement.setAttribute('data-theme', 'dark')"); await esperar(400);
+    console.log("estilos:", await ev("[...document.querySelectorAll('#custom form.cust > .cust-two input, #custom form.cust > label input, #custom .look > label input')].slice(0, 4).map((i) => { const c = getComputedStyle(i); return (i.getAttribute('aria-label') || i.value) + ' => bg ' + c.backgroundColor + ' | borda ' + c.borderTopColor + ' ' + c.borderTopWidth + ' | cor ' + c.color + ' | h ' + c.height + ' | raio ' + c.borderRadius; }).join('\\n')"));
     await foto("97-personalizada");
     await ev("document.querySelector('#custom .combo-arrow').click()"); await esperar(200);
     await ev("document.getElementById('c-body').scrollTo(0, 0)"); await esperar(300);

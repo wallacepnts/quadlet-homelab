@@ -750,7 +750,7 @@ h4.step { margin: 1rem 0 .4rem; font-size: .95rem; }
 .pr-apps .bar { height: 8px; }
 
 /* One look for every field of the customization sheet: inputs, selects, the version combo and the read-only name share the height, the radius,
-   the border, the text and the arrow; only the read-only one is quieter (a filled background, muted text). */
+   the border, the text and the arrow. */
 .cust :is(input[type=text], input[type=search], input[type=password], input[type=number], select),
 .cust .combo input {
   height: 2.6rem; min-height: 2.6rem; padding: 0 .85rem; background-color: var(--card); color: var(--fg); border: 1px solid var(--line);
@@ -761,6 +761,6 @@ h4.step { margin: 1rem 0 .4rem; font-size: .95rem; }
   background-position: calc(100% - 1.15rem) 52%, calc(100% - .85rem) 52%; background-size: .32rem .32rem, .32rem .32rem; background-repeat: no-repeat; }
 .cust .combo input { background-position: calc(100% - 1.15rem) 52%, calc(100% - .85rem) 52%; }
 .combo-arrow::after { display: none; }          /* the arrow is drawn by the field itself, as a select's is */
-.cust .field.ro input { background-color: var(--card-2); color: var(--muted); border-color: var(--line); cursor: default; }
+.cust .field.ro input { background-color: var(--card); color: var(--fg); border-color: var(--line); cursor: default; }       /* read-only, but looks like the others */
 .cust ::placeholder { color: var(--muted); opacity: .75; }
 .cust .field { gap: .35rem; }
