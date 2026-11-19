@@ -1784,12 +1784,12 @@ async function formDaUnidade(a, u, pre, topo = null) {
     return mudou || d.image_override ? ref : "";          // untouched: the unit, and its pinned version, are left alone
   };
   const el = h("form", { class: "cust", onsubmit: (ev) => ev.preventDefault() },
-    topo,
     h("div", { class: "cust-two" },
       h("label", { class: "field" }, t("dockerImage"), campoImagem),
       h("label", { class: "field" }, t("dockerTag"), h("div", { class: "combo" }, campoTag, seta, lista))),
     h("p", { class: "cust-note" }, t("tagHint")),
     lerLeitura(t("containerName"), unit),
+    topo,
     redes.length > 1 ? h("label", { class: "field" }, t("lkNetwork"), rede) : null,
     redes.length > 1 ? h("p", { class: "cust-note" }, t("lkNetworkHint")) : null,
     d.base_changed ? h("p", { class: "note" }, t("baseChanged")) : null,
