@@ -610,6 +610,11 @@ panel sends `SIGINT` to `qh` and to what it started (the Ctrl+C of the terminal,
 runs `qh <app> --remove` so that what the install had already put in place (units, the `.env`) goes back out. The data and the secrets
 are not touched. The window says *Install cancelled*, and the history keeps the run.
 
+While **anything** runs on the server (an install, an update, a backup, a removal, a start or a stop, whoever began it and whether or not
+a window is open), a **badge at the foot of the page** says so: what, on which app, the step it is on and for how long
+(`Installing Copyparty… · 3/8 Restart copyparty · 41s`). A click brings the job's window back; when it ends the badge goes away and the
+list is read again. It is fed by `/api/jobs/active`, which now also carries the time the job began and its last `[n/N]` step.
+
 ## What Podman says: health, what runs, the images
 
 Ideas taken from cockpit-podman, kept read-only except where said. In an app's panel, each running unit has:

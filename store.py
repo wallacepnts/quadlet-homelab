@@ -3112,7 +3112,11 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/jobs/active":
             # What is running now, so a window closed (or a page reloaded) can pick the job up again.
             vivo = next((j for j in reversed(list(JOBS.values())) if j.rc is None), None)
-            return self._json(200, {"job": {"id": vivo.id, "app": vivo.app, "action": vivo.action} if vivo else None})
+            passo = None
+            if vivo:           # the step it is on, from the last "[n/N] what" line qh printed
+                achados = re.findall(r"(?m)^\[(\d+)/(\d+)\] (.*)$", "".join(vivo.out))
+                passo = {"n": int(achados[-1][0]), "of": int(achados[-1][1]), "text": achados[-1][2]} if achados else None
+            return self._json(200, {"job": {"id": vivo.id, "app": vivo.app, "action": vivo.action, "started": vivo.started, "step": passo} if vivo else None})
         if url.path.startswith("/api/job/"):
             job = JOBS.get(url.path.rsplit("/", 1)[1])
             if not job:
@@ -4508,7 +4512,7 @@ def selftest():
             assert json.loads(pedir("/api/jobs/active", headers=ok)[2]) == {"job": None}, "nothing running"
             lento = start_job("_host", "update-all", [["sleep", "1"]], "en")
             vivo = json.loads(pedir("/api/jobs/active", headers=ok)[2])["job"]
-            assert vivo and vivo["id"] == lento.id and vivo["action"] == "update-all", vivo
+            assert vivo and vivo["id"] == lento.id and vivo["action"] == "update-all" and vivo["started"] and vivo["step"] is None, vivo
             for _ in range(100):
                 if lento.rc is not None:
                     break

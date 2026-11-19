@@ -209,6 +209,7 @@ const T = {
     requiresNote: (deps) => `Este app precisa de ${deps}, que ainda não está instalado. ` +
       `A instalação instala antes, na ordem certa.`,
     access: "Acesso", followRule: (m) => `Seguir a regra (${m})`,
+    jobVerbs: { install: "Instalando", update: "Atualizando", upgrade: "Atualizando", remove: "Removendo", backup: "Fazendo backup de", restore: "Restaurando", access: "Aplicando o acesso de", start: "Iniciando", stop: "Parando", restart: "Reiniciando", "force-stop": "Parando à força", "force-restart": "Reiniciando à força", "update-all": "Atualizando tudo", migrate: "Migrando", "trial-keep": "Mantendo", customize: "Aplicando a personalização de", "custom-unit": "Salvando o .container de" },
     modes: { local: "Rede local", tailnet: "Tailnet", both: "Rede local e tailnet" },
     configure: "Configurar", envSave: "Salvar e reiniciar", envHint: "Marque para ativar uma opção; desmarcar a comenta.",
     envNote: "Salvar reinicia o serviço (se estiver rodando). O arquivo anterior fica em .bak.",
@@ -430,6 +431,7 @@ const T = {
     requiresNote: (deps) => `This app needs ${deps}, which is not installed yet. ` +
       `The install puts it in first, in the right order.`,
     access: "Access", followRule: (m) => `Follow the rule (${m})`,
+    jobVerbs: { install: "Installing", update: "Updating", upgrade: "Updating", remove: "Removing", backup: "Backing up", restore: "Restoring", access: "Applying the access of", start: "Starting", stop: "Stopping", restart: "Restarting", "force-stop": "Force-stopping", "force-restart": "Force-restarting", "update-all": "Updating everything", migrate: "Migrating", "trial-keep": "Keeping", customize: "Applying the customization of", "custom-unit": "Saving the .container of" },
     modes: { local: "Local network", tailnet: "Tailnet", both: "Local network and tailnet" },
     configure: "Configure", envSave: "Save and restart", envHint: "Tick to turn an option on; unticking comments it out.",
     envNote: "Saving restarts the service (if it is running). The previous file stays as .bak.",
@@ -555,6 +557,7 @@ async function api(path, body) {
   if (r.status === 401) { location.href = "/login"; throw new Error("login"); }
   const data = await r.json();
   if (!r.ok) throw Object.assign(new Error(data.error || r.status), { status: r.status });
+  if (data && data.job && typeof pollJobs === "function") setTimeout(pollJobs, 200);       // a job began: the badge, without waiting for the next poll
   return data;
 }
 
@@ -2490,16 +2493,27 @@ async function watchJob(titulo, job) {
 }
 
 // The chip: shown while something runs on the server, whoever started it and whether or not a window is open.
+// The badge at the foot of the page: shown while something runs on the server, whoever started it and whether or not a window is open.
+// It says what, on which app, the step it is on and for how long; a click brings the job's window back.
+function textoJob(j) {
+  const verbo = t("jobVerbs")[j.action] || j.action;
+  const dono = j.app === "_host" ? "" : ` ${((S.apps.find((x) => x.id === j.app) || {}).name) || j.app}`;
+  const passo = j.step ? ` · ${j.step.n}/${j.step.of} ${stepLabel(j.step.text)}` : "";
+  const seg = Math.max(0, Math.round(Date.now() / 1000 - j.started));
+  const tempo = j.started ? ` · ${seg >= 60 ? `${Math.floor(seg / 60)}min ${seg % 60}s` : `${seg}s`}` : "";
+  return `${verbo}${dono}…${passo}${tempo}`;
+}
+
 async function pollJobs() {
   let j = null;
   try { j = (await api("/api/jobs/active")).job; } catch (e) { return; }
-  const chip = $("job-chip"), antes = S.activeJob;
+  const selo = $("job-badge"), antes = S.activeJob;
   S.activeJob = j ? j.id : null;
-  chip.hidden = !j;
+  selo.hidden = !j;
   if (j) {
+    $("job-badge-text").textContent = textoJob(j);
     const titulo = j.app === "_host" ? j.action : `${j.action} · ${j.app}`;
-    chip.textContent = `⟳ ${titulo}`;
-    chip.onclick = () => watchJob(titulo, j.id);
+    selo.onclick = () => { if (S.installJob === j.id && $("install")) $("install").showModal(); else watchJob(titulo, j.id); };
   } else if (antes) await load();
 }
 
@@ -3051,6 +3065,7 @@ async function installFlow(a, start, opcoes = {}) {
   };
   try {
     const { job } = await start();
+    S.installJob = job;
     cancelar.hidden = false;
     cancelar.onclick = async () => {
       cancelar.disabled = true;
@@ -3413,7 +3428,10 @@ async function networkSection(aoMudar) {
     estado(hs.active, `${t("netHs")}: ${hs.active ? t("netRunning") : hs.installed ? t("netInstalledOnly") : t("netNotInstalled")}`),
     estado(tsd.active, `${t("netTsd")}: ${tsd.active ? t("netRunning") : tsd.installed ? t("netInstalledOnly") : t("netNotInstalled")}${tsd.authkey || !tsd.installed ? "" : ` · ${t("netNoKey")}`}`));
   const desenha = () => {
-    const faltaHost = modo !== "local" && (!ts.installed || !ts.active || !ts.operator);
+    // The one-time sudo (`tailscale set --operator`) is only for the panel to sign the host in or change its network. A host already up on
+    // the network it is chosen for needs nothing: reading its state works for any user.
+    const jaNoar = modo === n.mode && ts.installed && ts.active && ts.backend === "Running";
+    const faltaHost = modo !== "local" && !jaNoar && (!ts.installed || !ts.active || !ts.operator);
     const cmds = !ts.installed ? n.commands.install : !ts.active ? n.commands.service : n.commands.operator;
     fill(detalhe, h("p", { class: "muted" }, t("netDesc")[modo]),
       modo === "headscale" ? h("label", { class: "field" }, `${t("netServer")}`, url, h("small", { class: "muted" }, t("netServerHint"))) : null,
@@ -3816,7 +3834,7 @@ setTimeout(pollSvc, 2000);
 setInterval(pollSvc, 60000);
 setInterval(pollMonitor, 60000);
 pollJobs();
-setInterval(pollJobs, 3000);
+setInterval(pollJobs, 2000);
 pollPerf().then(() => setTimeout(pollPerf, 1200));
 setInterval(pollPerf, 5000);
 

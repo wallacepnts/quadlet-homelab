@@ -253,11 +253,21 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await esperar(2500);
     await ev("document.getElementById('settings-btn') && document.getElementById('settings-btn').click()"); await esperar(1500);
     console.log("regra:", await ev("(() => { const h3 = [...document.querySelectorAll('#s-body h3')].find((x) => /acessados/.test(x.textContent)); if (!h3) return 'sem seção'; return [...h3.parentElement.querySelectorAll('label')].map((l) => (l.querySelector('input').checked ? '(x) ' : '( ) ') + l.textContent.trim()).join(' | '); })()"));
+    console.log("falta no host:", await ev("/Falta no host/.test(document.getElementById('s-body').textContent)"));
     await foto("97-regra-acesso");
     await ev("document.getElementById('s-close').click()"); await esperar(300);
     await ev("(() => { const t = [...document.querySelectorAll('.tile')].find((x) => /Actual/.test(x.textContent)); t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 300 })); })()"); await esperar(400);
     await ev("[...document.querySelectorAll('#ctx button')].find((b) => /Gerenciar/.test(b.textContent)).click()"); await esperar(1500);
     console.log("topo:", await ev("[...document.querySelectorAll('#p-actions button, #p-actions a')].map((b) => b.textContent.trim()).filter(Boolean).join(' | ')"));
+  }
+
+  if (MODO === "selo") {
+    // only the look of the badge: it is shown by hand, nothing runs
+    await esperar(2500);
+    await ev("(() => { const b = document.getElementById('job-badge'); document.getElementById('job-badge-text').textContent = 'Instalando Copyparty… · 3/8 Reiniciar copyparty · 41s'; b.hidden = false; })()"); await esperar(300);
+    await foto("97-selo");
+    await ev("(() => { document.documentElement.setAttribute('data-theme', 'dark'); })()"); await esperar(300);
+    await foto("97-selo-escuro");
   }
 
   if (MODO === "legado") {

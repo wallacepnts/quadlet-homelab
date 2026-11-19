@@ -464,12 +464,17 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   rotas["/api/jobs/active"] = { job: { id: "j9", app: "_host", action: "update-all" } };
   rotas["/api/job/j9"] = { app: "_host", action: "update-all", rc: 0, next: 2, output: "=== [1/2] memos ===\nok\n" };
   await api.pollJobs(); await esperar(20);
-  confere(!$("job-chip").hidden && /update-all/.test($("job-chip").textContent), `chip do job em andamento (${$("job-chip").textContent})`);
-  $("job-chip").onclick(); await esperar(60);
+  confere(!$("job-badge").hidden && /Atualizando tudo/.test($("job-badge-text").textContent), `o selo do rodapé mostra o job em andamento (${$("job-badge-text").textContent})`);
+  $("job-badge").onclick(); await esperar(60);
   confere($("bulk").open && /=== \[1\/2\] memos ===/.test($("b-out").textContent), "reabrir a janela mostra o log desde o começo");
   $("bulk").open = false;
   rotas["/api/jobs/active"] = { job: null }; await api.pollJobs();
-  confere($("job-chip").hidden, "sem job, sem chip");
+  confere($("job-badge").hidden, "sem job, sem selo");
+  // the badge says what, on which app, which step and for how long
+  rotas["/api/jobs/active"] = { job: { id: "j7", app: "homebox", action: "install", started: Math.floor(Date.now() / 1000) - 75, step: { n: 3, of: 8, text: "systemctl --user restart homebox  (acompanha o log enquanto sobe)" } } };
+  await api.pollJobs();
+  confere(/^Instalando HomeBox… · 3\/8 .* · 1min 1\ds$/.test($("job-badge-text").textContent) || /^Instalando .*… · 3\/8 /.test($("job-badge-text").textContent), `o selo diz o quê, em qual app, o passo e o tempo (${$("job-badge-text").textContent})`);
+  rotas["/api/jobs/active"] = { job: null }; await api.pollJobs();
 
   // the server numbers live on the home: one reading fills the tiles
   await api.pollPerf(); await esperar(20);
@@ -1153,6 +1158,14 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(radiosAcesso().find((r) => r.attrs.value === "local").disabled === true && radiosAcesso().find((r) => r.attrs.value === "local").checked === false && radiosAcesso().some((r) => r.checked), "voltando a ter tailnet, sai da escolha local e marca uma das outras");
   confere(/Tailscale no host: não instalado/.test($("s-body").textContent) && /tsdproxy: rodando/.test($("s-body").textContent), "Rede: o estado de cada peça");
   confere(/sudo transactional-update pkg install tailscale/.test($("s-body").textContent), "Rede: o que falta no host, como comando para copiar");
+  // a host that is already up on this network needs no sudo; one that is not, does
+  rotas["/api/network"] = { ...rotas["/api/network"], mode: "tailscale", tailscale: { installed: true, active: true, backend: "Running", ip: "100.1.1.1", domain: "pc.<your-tailnet>.ts.net", operator: false } };
+  await api.openSettings(); await esperar(50);
+  confere(!/Falta no host/.test($("s-body").textContent), "host já na tailnet: sem o aviso do sudo");
+  porTexto($("s-body"), "Headscale")[0].listeners.click();
+  confere(/Falta no host/.test($("s-body").textContent) && /--operator/.test($("s-body").textContent), "trocar de rede: aí o sudo único é pedido");
+  rotas["/api/network"] = { ...rotas["/api/network"], tailscale: { installed: false, active: false, backend: null, ip: null, domain: null, operator: false } };
+  await api.openSettings(); await esperar(50);
   porTexto($("s-body"), "Headscale")[0].listeners.click();
   confere(/Endereço do servidor Headscale/.test($("s-body").textContent) && /Nome da rede/.test($("s-body").textContent) && /HTTP na tailnet/.test($("s-body").textContent), "Rede: escolher Headscale pede o endereço e o nome, e avisa do HTTP");
   const campoNome = [...$("s-body").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "Nome da rede");
