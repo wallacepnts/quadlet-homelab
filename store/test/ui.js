@@ -786,39 +786,21 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   pg.finish(0); pg.reset();
   confere(api.stepLabel("mkdir -p /h/.config/containers/volumes/a/data") === "Criar a pasta dos dados" && api.stepLabel("mkdir -p /h/.config/containers/systemd") === "Criar a pasta das units" && api.stepLabel("podman pull docker.io/x/y:1") === "Baixar a imagem" && api.stepLabel("something unknown") === "something unknown", "nomes legíveis, e o que não se conhece fica como está");
 
-  // the same progress as a terminal: the output as it comes, the steps marked, kept as a preference
+  // no Steps | Terminal toggle: the progress is the steps, and the output is shown by the window under them
   const pt2 = api.jobProgress($("p-progress"));
   pt2.reset();
-  pt2.feed("homebox: instalação, 2 passos\n  -> mkdir -p /h/.config/containers/volumes/homebox/data\n  -> systemctl --user restart homebox\n[1/2] mkdir -p /h/x\n       (sandbox, não executado: x)\n  !  um aviso\n");
-  const botaoModo = (rot) => [...$("p-progress").walk()].find((e) => e.tag === "button" && e.textContent === rot);
-  confere(botaoModo("Passos").attrs["aria-pressed"] === "true" && botaoModo("Terminal").attrs["aria-pressed"] === "false" && lis($("p-progress")).length === 2, "o andamento começa nos passos, com a opção Terminal ao lado");
-  botaoModo("Terminal").listeners.click();
-  const term = [...$("p-progress").walk()].find((e) => e.tag === "pre" && e.attrs.class === "live-term");
-  const spans = term ? [...term.walk()].filter((e) => e.tag === "span") : [];
-  confere(!!term && lis($("p-progress")).length === 0 && /\[1\/2\] mkdir -p \/h\/x/.test(term.textContent) && /um aviso/.test(term.textContent), "terminal: a saída como ela vem, no lugar dos passos");
-  confere(spans.some((e) => e.attrs.class === "step" && /\[1\/2\]/.test(e.textContent)) && spans.some((e) => e.attrs.class === "warn") && spans.some((e) => e.attrs.class === "dim") && spans.some((e) => e.attrs.class === "cursor"), "terminal: o passo, o aviso e o que é só detalhe têm cor, e há um cursor enquanto roda");
-  confere(guardado.get("qh-progress") === "terminal", "a escolha fica guardada no navegador");
-  pt2.feed("[2/2] systemctl --user restart homebox\n");
-  confere(/\[2\/2\] systemctl --user restart homebox/.test([...$("p-progress").walk()].find((e) => e.tag === "pre" && e.attrs.class === "live-term").textContent), "terminal: acompanha a saída que chega");
-  pt2.finish(1);
-  const termFim = [...$("p-progress").walk()].find((e) => e.tag === "pre" && e.attrs.class === "live-term");
-  confere(![...termFim.walk()].some((e) => e.attrs && e.attrs.class === "cursor") && /Falhou neste passo/.test($("p-progress").textContent), "ao terminar o cursor some, e o estado fica no alto");
-  const pt3 = api.jobProgress($("p-progress"));              // a new job opens in the terminal, as chosen
-  pt3.reset(); pt3.feed("a: instalação, 1 passos\n  -> mkdir -p a\n[1/1] mkdir -p a\n");
-  confere([...$("p-progress").walk()].some((e) => e.tag === "pre" && e.attrs.class === "live-term"), "o próximo trabalho já abre no terminal");
-  botaoModo("Passos").listeners.click();
-  confere(lis($("p-progress")).length === 1 && guardado.get("qh-progress") === "steps", "voltar aos passos");
-  pt3.finish(0); pt3.reset();
+  pt2.feed("homebox: instalação, 2 passos\n  -> mkdir -p /h/.config/containers/volumes/homebox/data\n  -> systemctl --user restart homebox\n[1/2] mkdir -p /h/x\n");
+  confere(![...$("p-progress").walk()].some((e) => e.tag === "button") && lis($("p-progress")).length === 2 && ![...$("p-progress").walk()].some((e) => e.tag === "pre"), "o andamento só tem os passos: sem alternar Passos | Terminal, sem um segundo terminal");
+  pt2.finish(1); pt2.reset();
 
-  // the window of a bigger job (a migration, update all) follows the same preference
-  guardado.set("qh-progress", "terminal");
+  // the window of a bigger job (a migration, update all): the steps, and the output always under them
   api.S.legacy = [{ from: "media-stack", units: [{ old: "media-stack-sonarr", new: "sonarr" }] }];
   api.setView("apps"); api.renderGrid();
   rotas["/api/migrate"] = { job: "jm2", apps: ["sonarr"] };
   rotas["/api/job/jm2"] = { output: "media-stack: migrar, 1 passos\n  -> mkdir -p /h/x\n[1/1] mkdir -p /h/x\n", next: 3, rc: 0 };
   porTexto($("legacy"), "Migrar")[0].listeners.click(); await esperar(1400);
-  confere($("b-out").hidden === true && [...$("b-progress").walk()].some((e) => e.tag === "pre" && e.attrs.class === "live-term"), "a janela de um trabalho grande segue a preferência: terminal no lugar do log");
-  api.S.legacy = []; api.renderGrid(); $("bulk").open = false; guardado.delete("qh-progress");
+  confere($("b-out").hidden === false && /\[1\/1\] mkdir -p \/h\/x/.test($("b-out").textContent) && lis($("b-progress")).length === 1, "a janela de um trabalho grande: os passos, e a saída sempre embaixo");
+  api.S.legacy = []; api.renderGrid(); $("bulk").open = false;
 
   // per-app CPU and memory: a short history kept while the page is open, drawn as two sparklines in the app's panel
   const bs = api.S.apps.find((x) => x.id === "homebox");

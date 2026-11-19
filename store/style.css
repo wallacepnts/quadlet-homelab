@@ -594,9 +594,7 @@ button.force { color: var(--bad); } pre.mini { margin: 0; padding: .3rem .5rem; 
 .pr-step { display: flex; gap: .6rem; align-items: baseline; font-size: .9rem; } .pr-ico { width: 1.1rem; text-align: center; flex: none; }
 .pr-step.done { color: var(--muted); } .pr-step.done .pr-ico { color: var(--ok); } .pr-step.now { font-weight: 650; } .pr-step.now .pr-ico { color: var(--accent); }
 .pr-step.wait { color: var(--muted); opacity: .7; } .pr-step.bad { color: var(--bad); font-weight: 650; } .pr-time { font-variant-numeric: tabular-nums; font-weight: 400; }
-.pr-right { display: flex; align-items: center; gap: .8rem; } .seg { display: inline-flex; background: var(--line); border-radius: 999px; padding: 2px; }
-.seg-btn { min-height: 26px; padding: .05rem .7rem; font-size: .78rem; background: transparent; color: var(--muted); border-radius: 999px; box-shadow: none; }
-.seg-btn[aria-pressed=true] { background: var(--bg); color: var(--fg); font-weight: 650; }
+.seg { display: inline-flex; background: var(--line); border-radius: 999px; padding: 2px; }
 pre.live-term { margin: 0; padding: .7rem .9rem; max-height: 22rem; overflow: auto; background: #0e1116; color: #d6dde6; border: 0; border-radius: var(--radius-sm); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .78rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 pre.live-term .step { color: #7fd1ae; font-weight: 700; } pre.live-term .fail { color: #ff8a8a; font-weight: 700; } pre.live-term .warn { color: #f0c674; } pre.live-term .dim { color: #7d8794; } pre.live-term .cursor { color: #7fd1ae; }
 

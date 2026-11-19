@@ -70,7 +70,6 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("[...document.querySelectorAll('#p-form button')].find((b) => /Instalar agora/.test(b.textContent)).click()"); await esperar(4500);
     await foto("98-instalando");
     console.log("janela:", await ev("(() => { const d = document.getElementById('install'); return d.open + ' | ' + document.getElementById('i-title').textContent + ' | ' + document.getElementById('i-progress').textContent.replace(/\\s+/g, ' ').slice(0, 160) + ' | ' + document.getElementById('i-bg').textContent; })()"));
-    if (process.env.QH_PROGRESS_TERMINAL) { await ev("[...document.querySelectorAll('#p-progress .seg-btn')].find((b) => b.textContent.trim() === 'Terminal').click()"); await esperar(500); }
     console.log("progresso:", await ev("document.getElementById('p-progress').hidden ? 'oculto' : document.getElementById('p-progress').textContent.replace(/\\s+/g, ' ').slice(0, 300)"));
     await ev("document.getElementById('p-progress').scrollIntoView()"); await esperar(300);
     await foto("98-progresso");
@@ -273,7 +272,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   if (MODO === "barra-apps") {
     // only the look: a job over several apps is fed to the progress by hand, nothing runs
     await esperar(2500);
-    await ev("(() => { document.getElementById('b-title').textContent = 'Aplicar aos instalados'; document.getElementById('bulk').showModal(); const p = jobProgress(document.getElementById('b-progress')); p.reset(); p.feed('\\n=== [3/11] jellyfin ===\\njellyfin: atualização, 6 passos\\n  -> mkdir -p /h\\n  -> keep the current units and version pin (to roll back to)\\n  -> cp apps/jellyfin/jellyfin.container -> /h/x\\n  -> systemctl --user daemon-reload\\n  -> systemctl --user restart jellyfin  (acompanha o log enquanto sobe)\\n  -> wait until it is healthy (up to 120s), or put the previous version back\\n[1/6] mkdir -p /h\\n[2/6] keep the current units and version pin (to roll back to)\\n[3/6] cp apps/jellyfin/jellyfin.container -> /h/x\\n[4/6] systemctl --user daemon-reload\\n[5/6] systemctl --user restart jellyfin  (acompanha o log enquanto sobe)\\n'); })()"); await esperar(600);
+    await ev("(() => { document.getElementById('b-title').textContent = 'Aplicar aos instalados'; document.getElementById('bulk').showModal(); const p = jobProgress(document.getElementById('b-progress')); p.reset(); document.getElementById('b-out').textContent = 'jellyfin: atualização, 6 passos\\n[5/6] systemctl --user restart jellyfin'; p.feed('\\n=== [3/11] jellyfin ===\\njellyfin: atualização, 6 passos\\n  -> mkdir -p /h\\n  -> keep the current units and version pin (to roll back to)\\n  -> cp apps/jellyfin/jellyfin.container -> /h/x\\n  -> systemctl --user daemon-reload\\n  -> systemctl --user restart jellyfin  (acompanha o log enquanto sobe)\\n  -> wait until it is healthy (up to 120s), or put the previous version back\\n[1/6] mkdir -p /h\\n[2/6] keep the current units and version pin (to roll back to)\\n[3/6] cp apps/jellyfin/jellyfin.container -> /h/x\\n[4/6] systemctl --user daemon-reload\\n[5/6] systemctl --user restart jellyfin  (acompanha o log enquanto sobe)\\n'); })()"); await esperar(600);
     await foto("97-barra-apps");
   }
 

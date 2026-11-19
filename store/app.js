@@ -59,7 +59,7 @@ const T = {
     stRestart: (u) => `Reiniciar ${u}`, stHealthy: (n) => `Esperar ficar saudável (até ${n}s)`, stKeep: "Guardar a versão atual, para poder voltar", stPull: "Baixar a imagem", stStart: (u) => `Iniciar ${u}`,
     stStop: (u) => `Parar ${u}`, stRemoveUnit: "Remover a unit", stBackup: "Empacotar os dados", stRestore: "Restaurar os dados",
     prApp: (i, n, nome) => `Aplicativo ${i} de ${n} · ${nome}`, prAppsDone: (n) => `${n} aplicativos concluídos`,
-    prSteps: "Passos", prTerminal: "Terminal", prView: "Como mostrar o andamento",
+    
     fGrid: "Grade", fList: "Lista", fColName: "Nome", fColSize: "Tamanho", fColDate: "Modificado", fPlaces: "Locais",
     fUpload: "Enviar", fNewFolder: "Nova pasta", fRename: "Renomear", fCopy: "Copiar", fCut: "Recortar", fPaste: "Colar", fDelete: "Apagar",
     fSure: (n) => `Confirmar: apagar ${n} ${n === 1 ? "item" : "itens"}`, fCancel: "Cancelar", fOk: "OK", fName: "Nome", fSel: (n) => `${n} selecionado${n === 1 ? "" : "s"}`,
@@ -282,7 +282,7 @@ const T = {
     stRestart: (u) => `Restart ${u}`, stHealthy: (n) => `Wait until it is healthy (up to ${n}s)`, stKeep: "Keep the current version, to be able to go back", stPull: "Pull the image", stStart: (u) => `Start ${u}`,
     stStop: (u) => `Stop ${u}`, stRemoveUnit: "Remove the unit", stBackup: "Pack the data", stRestore: "Restore the data",
     prApp: (i, n, nome) => `App ${i} of ${n} · ${nome}`, prAppsDone: (n) => `${n} apps done`,
-    prSteps: "Steps", prTerminal: "Terminal", prView: "How to show the progress",
+    
     fGrid: "Grid", fList: "List", fColName: "Name", fColSize: "Size", fColDate: "Modified", fPlaces: "Places",
     fUpload: "Upload", fNewFolder: "New folder", fRename: "Rename", fCopy: "Copy", fCut: "Cut", fPaste: "Paste", fDelete: "Delete",
     fSure: (n) => `Confirm: delete ${n} ${n === 1 ? "item" : "items"}`, fCancel: "Cancel", fOk: "OK", fName: "Name", fSel: (n) => `${n} selected`,
@@ -2473,18 +2473,15 @@ async function watchJob(titulo, job) {
   $("b-title").textContent = titulo;
   $("b-out").textContent = "";
   if (!$("bulk").open) $("bulk").showModal();
-  const prog = jobProgress($("b-progress"), { onmode: () => escondeLog() });
-  // In the terminal view the progress already is the output; without a plan there is no progress, and the log stays.
-  const escondeLog = () => { $("b-out").hidden = prog.mode() === "terminal" && !$("b-progress").hidden; };
+  const prog = jobProgress($("b-progress"));
   prog.reset();
-  escondeLog();
   try {
     let next = 0, st;
     do {
       st = await api(`/api/job/${job}?from=${next}`);
       next = st.next;
       if (S.watch !== eu) { prog.reset(); return; }
-      if (st.output) { $("b-out").textContent += st.output; $("b-out").scrollTop = $("b-out").scrollHeight; prog.feed(st.output); escondeLog(); }
+      if (st.output) { $("b-out").textContent += st.output; $("b-out").scrollTop = $("b-out").scrollHeight; prog.feed(st.output); }
       if (st.rc === null) await new Promise((r) => setTimeout(r, 700));
     } while (st.rc === null);
     prog.finish(st.rc);
@@ -2948,29 +2945,14 @@ function stepLabel(desc) {
 
 // Two ways to show it, kept in this browser: the steps with a bar (default), or the terminal, which is the output as it comes.
 function jobProgress(host, opcoes = {}) {
-  let plano = [], atual = 0, total = 0, falhou = false, fim = null, buf = "", rodando = false, relogio = null, bruto = "", termSujo = false, mostrando = null;
+  let plano = [], atual = 0, total = 0, falhou = false, fim = null, buf = "", rodando = false, relogio = null;
   let appN = 0, appDe = 0, appNome = "";           // which app of how many, when the job goes over several
-  let modo = !opcoes.janela && localStorage.getItem("qh-progress") === "terminal" ? "terminal" : "steps";   // the install window shows steps and console together
   const inicio = Date.now();
   let passoInicio = inicio, tFim = null;
   const seg = (ms) => { const n = Math.max(0, Math.round(ms / 1000)); return n >= 60 ? `${Math.floor(n / 60)}min ${n % 60}s` : `${n}s`; };
-  const tempoEl = h("span", { class: "muted" }), termEl = h("pre", { class: "live-term", tabindex: "0", "aria-label": t("prTerminal") });
-  const botao = (m, rotulo) => h("button", { type: "button", class: "seg-btn", "aria-pressed": String(modo === m), onclick: () => muda(m) }, rotulo);
-  const corLinha = (l) => (STEP_RE.test(l) || APP_RE.test(l) ? "step" : /^(FALHOU em:|FAILED at:|!! )/.test(l) ? "fail" : /^ {2}!  /.test(l) ? "warn" : /^ {2}-> |^ {7}[(…]/.test(l) ? "dim" : "");
-  const termDesenha = () => {
-    const linhas = bruto.replace(/\n$/, "").split("\n");
-    fill(termEl, ...linhas.map((l) => h("span", { class: corLinha(l) }, `${l}\n`)), fim === null ? h("span", { class: "cursor" }, "▌") : null);
-    termEl.scrollTop = termEl.scrollHeight;
-    termSujo = false;
-  };
-  const muda = (m) => {
-    modo = m;
-    localStorage.setItem("qh-progress", m);
-    if (opcoes.onmode) opcoes.onmode(m);
-    desenha(true);
-  };
-  const cabeca = (estado) => opcoes.janela ? h("div", { class: "pr-head" }, h("b", {}, estado), tempoEl) : h("div", { class: "pr-head" }, h("b", {}, estado),
-    h("div", { class: "pr-right" }, tempoEl, h("div", { class: "seg", role: "group", "aria-label": t("prView") }, botao("steps", t("prSteps")), botao("terminal", t("prTerminal")))));
+  const tempoEl = h("span", { class: "muted" });
+  // The steps only: the output itself is shown by the window under them, so a second view of it here would say the same twice.
+  const cabeca = (estado) => h("div", { class: "pr-head" }, h("b", {}, estado), tempoEl);
   // The whole run: "App 2 of 5 · name" and a bar that moves with each app and, inside the current one, with its steps.
   const barraApps = () => {
     if (appDe < 2) return null;
@@ -2981,22 +2963,13 @@ function jobProgress(host, opcoes = {}) {
     return h("div", { class: "pr-apps" }, h("div", { class: "pr-apps-head" }, h("b", {}, fim === 0 ? t("prAppsDone")(appDe) : t("prApp")(appN, appDe, appNome)), h("span", { class: "pr-pct" }, `${pctA}%`)),
       h("div", { class: "bar" }, cheio));
   };
-  const desenha = (forcar = false) => {
+  const desenha = () => {
     host.hidden = !plano.length && !appDe;
     if (!plano.length && !appDe) return;
     const feitos = fim === 0 ? total : Math.max(0, atual - 1);
     const pct = total ? Math.round((feitos / total) * 100) : 0;
     const estado = fim === 0 ? t("prDone") : falhou || (fim !== null && fim !== 0) ? t("prFailed") : t("prStep")(Math.min(atual || 1, total), total);
     tempoEl.textContent = `${t("prElapsed")} ${seg((tFim === null ? Date.now() : tFim) - inicio)}`;
-    if (modo === "terminal") {
-      if (forcar || termSujo || mostrando !== "terminal") {     // not every second: that would undo a scroll up
-        fill(host, barraApps(), cabeca(estado), termEl);
-        termDesenha();
-        mostrando = "terminal";
-      }
-      return;
-    }
-    mostrando = "steps";
     const cheio = h("i", {});
     const barra = h("div", { class: "bar" }, cheio);
     cheio.style.width = `${pct}%`;                // through the CSSOM: the CSP forbids a style attribute
@@ -3030,7 +3003,6 @@ function jobProgress(host, opcoes = {}) {
   };
   return {
     feed(texto) {
-      bruto = (bruto + texto).slice(-200000); termSujo = true;
       buf += texto;
       const partes = buf.split(/\r?\n/);
       buf = partes.pop();
@@ -3040,13 +3012,12 @@ function jobProgress(host, opcoes = {}) {
     },
     finish(rc) {
       if (buf) { linha(buf); buf = ""; }
-      fim = rc; tFim = Date.now(); termSujo = true;
+      fim = rc; tFim = Date.now();
       if (rc !== 0 && atual === 0) atual = 1;
       if (relogio) { clearInterval(relogio); relogio = null; }
-      desenha(true);
+      desenha();
     },
-    reset() { appN = 0; appDe = 0; appNome = ""; plano = []; atual = 0; total = 0; falhou = false; fim = null; tFim = null; buf = ""; bruto = ""; termSujo = false; mostrando = null; rodando = false; if (relogio) { clearInterval(relogio); relogio = null; } host.hidden = true; fill(host); },
-    mode: () => modo,
+    reset() { appN = 0; appDe = 0; appNome = ""; plano = []; atual = 0; total = 0; falhou = false; fim = null; tFim = null; buf = ""; rodando = false; if (relogio) { clearInterval(relogio); relogio = null; } host.hidden = true; fill(host); },
   };
 }
 
@@ -3123,13 +3094,13 @@ async function follow(start) {
   setStatus("busy", t("working"));
   $("p-log-title").textContent = t("logTitle");
   out(`${t("working")}\n`);
-  const prog = jobProgress($("p-progress"), { onmode: (m) => { $("p-log").open = m !== "terminal"; } });
+  const prog = jobProgress($("p-progress"));
   prog.reset();
   const dono = S.current;                    // the panel may be closed or reopened on another app meanwhile
   const aqui = () => S.current === dono;
   try {
     const { job } = await start();
-    $("p-log").open = prog.mode() !== "terminal";   // the log is open while it runs, unless the terminal view already shows it
+    $("p-log").open = true;                           // the output is open while it runs
     let next = 0, st;
     do {
       await new Promise((r) => setTimeout(r, 700));

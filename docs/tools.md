@@ -599,10 +599,9 @@ it arrives. Two things made this invisible before: the panel started `qh` with i
 blocks (the whole progress arrived at the end), so the job now runs with `PYTHONUNBUFFERED=1`; and the steps were not announced.
 A job with several plans (*Update all*) starts a new list at each one.
 
-The progress can also be shown **as a terminal**: *Steps | Terminal* beside the clock switches to the output as it arrives, in a
-dark monospace view that follows it (the step lines in green, warnings in yellow, failures in red, the plan and the sandbox
-notes dimmed, and a cursor while it runs). The choice is kept in this browser and applies to every job after it, in the app's panel
-and in the window of *Update all* and of a migration (there the terminal replaces the plain log, since it already is the output).
+The progress is the **steps** with the **output under them**, always: there is no *Steps | Terminal* toggle, because a second view of
+the same lines would say it twice. The output is the terminal (the plain text `qh` prints, following it as it arrives), in the panel
+(*What was done*, open while it runs), in the install window, and in the window of *Update all*, of the rule and of a migration.
 
 **Installing** has a window of its own: the whole bar with its percentage, every step and the console under them, and *Continue in the
 background* (closing it does not stop the job; the chip in the top bar brings it back). While it runs there is also **Cancel**: the
