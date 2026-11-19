@@ -1270,7 +1270,10 @@ def tag_list(image):
 
 def network_of(texto, drop_in=False):
     """The first `Network=` of a unit text; the last one that is not a reset in a drop-in (which resets, then sets). Or ''."""
-    valores = [v.strip() for k, v in O.parse_sections(texto or "").get("Container", []) if k == "Network" and v.strip()]
+    todos = [v.strip() for k, v in O.parse_sections(texto or "").get("Container", []) if k == "Network"]
+    valores = [v for v in todos if v]
+    if drop_in and todos and not valores:
+        return O.DEFAULT_NETWORK              # a drop-in that only resets the list: Podman's own network
     return (valores[-1] if drop_in else valores[0]) if valores else ''
 
 
@@ -1284,7 +1287,7 @@ def network_choices(unit_texto, app=None):
     atual = network_of(unit_texto)
     if atual:
         ok.add(atual)
-    return sorted(ok)
+    return [O.DEFAULT_NETWORK, *sorted(ok)]
 
 
 def image_of(texto):

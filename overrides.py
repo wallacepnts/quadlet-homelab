@@ -60,6 +60,7 @@ DEVICE = re.compile(r"^/dev/[A-Za-z0-9._/-]+(:/dev/[A-Za-z0-9._/-]+)?(:[rwm]{1,3
 CDI = re.compile(r"^[A-Za-z0-9.-]+/[A-Za-z0-9_-]+=[A-Za-z0-9._-]+$")
 PORT = re.compile(r"^(?:(?P<bind>\[[0-9a-fA-F:]+\]|[0-9.]+):)?(?P<host>\d{1,5}):(?P<container>\d{1,5})"
                   r"(?:/(?P<proto>tcp|udp))?$")
+DEFAULT_NETWORK = "__default"         # the form's word for "no Network= at all": Podman's own network
 # An image reference: registry[:port]/path[:tag][@digest], lowercase paths as registries require.
 IMAGE_REF = re.compile(r"^(?:[a-z0-9.-]+(?::\d+)?/)?[a-z0-9._-]+(?:/[a-z0-9._-]+)*(?::[A-Za-z0-9_][A-Za-z0-9._-]{0,127})?(?:@sha256:[0-9a-f]{64})?$")
 LIMIT_VALUE = 4096
@@ -438,7 +439,11 @@ def validate_and_render(base, desejado, restart, ctx, propria="", base_limits=No
     # The network: one of the networks that exist (a `.network` unit), when it is not the one the unit joins. Quadlet's list key is reset
     # first, so it replaces the unit's own rather than adding to it.
     rede = str(desejado.get("network") or "").strip()
-    if rede and rede != (base_network or "").strip():
+    if rede == DEFAULT_NETWORK and (base_network or "").strip():
+        # Podman's own network: the list is reset and nothing is added, so only the ports the unit publishes reach the container.
+        linhas.append(("Network", ""))
+        avisos.append("sem a rede do tsdproxy o app só é alcançado pelas portas publicadas: a regra de acesso precisa ser rede local ou ambas")
+    elif rede and rede != DEFAULT_NETWORK and rede != (base_network or "").strip():
         if redes is None or rede not in redes:
             erros.append(f"rede {rede!r}: use uma das redes que existem ({', '.join(sorted(redes or [])) or 'nenhuma encontrada'})")
         else:
@@ -616,6 +621,11 @@ def selftest():
     assert t is None and "imagem" in e[0], e
     t, e, _ = validate_and_render(base, img("ghcr.io/o/r@sha256:" + "a" * 64), None, livre, base_limits=sem, base_image="")
     assert not e and "@sha256:" in t, (e, t)
+    net = lambda v: {**nada, "network": v}
+    # Podman's own network: only the reset is written
+    t, e, av = validate_and_render(base, net(DEFAULT_NETWORK), None, livre, base_limits=sem, base_network="tsdproxy-net.network", redes={"tsdproxy-net.network"})
+    assert not e and t.rstrip().endswith("[Container]\nNetwork=") and av, (e, t)
+    assert validate_and_render(base, net(DEFAULT_NETWORK), None, livre, base_limits=sem, base_network="", redes=set()) == (None, [], []), "a unit with no network already is on it"
     # the network: only one that exists, and only when it differs from the unit's; the list is reset first
     net = lambda v: {**nada, "network": v}
     t, e, av = validate_and_render(base, net("casa-net.network"), None, livre, base_limits=sem, base_network="tsdproxy-net.network", redes={"casa-net.network", "tsdproxy-net.network"})

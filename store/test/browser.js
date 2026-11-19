@@ -217,9 +217,11 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     // reads only: the custom install sheet of an app that is not installed (never saves)
     await esperar(2500);
     await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1200);
-    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)') && /Copyparty/.test(x.textContent)); c.click(); })()"); await esperar(2500);
+    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)')); c.click(); })()"); await esperar(2500);
     await ev("document.querySelector('#p-actions .split-arrow').click()"); await esperar(300);
     await ev("[...document.querySelectorAll('.split-menu button')].find((b) => /personalizada/i.test(b.textContent)).click()"); await esperar(4000);
+    console.log("abrir por:", await ev("[...document.querySelectorAll('#custom select[aria-label=\"Abrir por\"] option')].map((o) => o.textContent).join(' | ')"));
+    console.log("redes:", await ev("[...document.querySelectorAll('#custom select[aria-label=\"Rede\"] option')].map((o) => o.textContent).join(' | ')"));
     console.log("tags:", await ev("[...document.querySelectorAll('#custom datalist option')].slice(0, 6).map((o) => o.value).join(' ') + ' (' + document.querySelectorAll('#custom datalist option').length + ')'"));
     console.log("campos:", await ev("[...document.querySelectorAll('#custom input[aria-label=\"Imagem do contêiner\"], #custom input[aria-label=\"Versão (tag)\"]')].map((i) => i.value + '|' + i.placeholder + '|' + i.readOnly).join(' ; ')"));
     await ev("document.querySelector('#custom .combo-arrow').click()"); await esperar(400);

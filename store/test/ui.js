@@ -90,7 +90,7 @@ const rotas = {
     { key: "TZ", value: "UTC", active: true, help: "Time zone", sensitive: false },
     { key: "PORT", value: "8080", active: false, help: "", sensitive: false },
     { key: "API_TOKEN", value: "s3cret", active: true, help: "", sensitive: true }] }] },
-  "/api/custom": { unit: "homebox", networks: ["a-net.network", "tsdproxy-net.network"], network_base: "tsdproxy-net.network", network_override: "", file: "~/x/homebox.container.d/50-store.conf", override: false, text: null, base_changed: false,
+  "/api/custom": { unit: "homebox", networks: ["__default", "a-net.network", "tsdproxy-net.network"], network_base: "tsdproxy-net.network", network_override: "", file: "~/x/homebox.container.d/50-store.conf", override: false, text: null, base_changed: false,
     base: {}, base_restart: "always", restart: "always", restarts: ["always", "on-failure", "no"], roots: ["~/.config/containers/volumes"],
     caps_ok: ["CHOWN", "KILL", "NET_RAW"], quadlet: true, limits: { memory: false, cpu: false },
     effective: { ports: [{ bind: "", host: 8085, container: 3000, proto: "tcp" }, { raw: "${DNS}:53:53/udp", opaque: true }],
@@ -1315,6 +1315,12 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
   const preR = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
   confere(preR.config.network === "a-net.network", `escolhida outra rede, o payload a leva (${preR.config.network})`);
+  const rotulosRede = [...seletorRede.walk()].filter((e) => e.tag === "option").map((e) => e.textContent);
+  confere(rotulosRede[0] === "Rede local (padrão do Podman)" && rotulosRede.includes("tsdproxy-net"), `a rede local do Podman é uma das escolhas (${rotulosRede})`);
+  seletorRede.value = "__default";
+  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  const preD = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
+  confere(preD.config.network === "__default", `escolhida a rede local, o payload leva __default (${preD.config.network})`);
   seletorRede.value = "tsdproxy-net.network";
   // Appearance sits at the top of the app's own tab (no tab of its own): title, the icon's address, colour and Web UI
   const abasC = [...$("c-tabs").walk()].filter((e) => e.tag === "button").map((e) => e.textContent);
