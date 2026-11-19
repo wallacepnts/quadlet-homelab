@@ -55,7 +55,12 @@ def normalize(ref):
 def wanted_images(home):
     """(names, digests) every installed unit asks for in `Image=`."""
     nomes, digests = set(), set()
-    for f in quadlet_files(home, ".container") + quadlet_files(home, ".image"):
+    # The units, and their drop-ins: the version of an app that follows its project's releases is pinned in a drop-in
+    # (`<unit>.container.d/10-image.conf`), and the panel's own `Image=` goes in `50-store.conf`. Reading only the units would
+    # take the image an app really runs, and will pull again at its next start, for an unused one, and delete it.
+    base = Path(home) / ".config/containers/systemd"
+    ajustes = sorted(base.rglob("*.container.d/*.conf")) if base.is_dir() else []
+    for f in quadlet_files(home, ".container") + quadlet_files(home, ".image") + ajustes:
         for ref in directive(f.read_text(errors="replace"), "Image"):
             if ref.endswith(".image") or ref.endswith(".build"):
                 continue                    # a reference to another Quadlet file, not a name
@@ -219,6 +224,15 @@ def selftest():
         (d / "kept.volume").write_text("[Volume]\n")
         n, g = wanted_images(t)
         assert n == {"ghcr.io/a/b:1.0", "docker.io/x/y:2"} and g == {"sha256:abc"}, (n, g)
+        # the version pinned in a drop-in is wanted too (an app of the project's own releases keeps its `Image=` untagged)
+        (d / "c.container.d").mkdir()
+        (d / "c.container.d" / "10-image.conf").write_text("[Container]\nImage=lscr.io/linuxserver/lidarr:3.1.6\n")
+        (d / "c.container.d" / "50-store.conf").write_text("[Container]\nImage=ghcr.io/o/p:9\n")
+        n, g = wanted_images(t)
+        assert {"lscr.io/linuxserver/lidarr:3.1.6", "ghcr.io/o/p:9"} <= n, n
+        for f in (d / "c.container.d").iterdir():
+            f.unlink()
+        (d / "c.container.d").rmdir()
         assert declared(t, ".network", "NetworkName", "systemd-") == {"a-net", "systemd-z"}
 
         # a stand-in podman: images (one used by a unit, one by a container, one by digest, two free),
