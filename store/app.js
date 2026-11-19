@@ -2504,7 +2504,9 @@ function tituloJob(j) {
 }
 
 function textoJob(j) {
-  const passo = j.step ? ` · ${j.step.n}/${j.step.of} ${stepLabel(j.step.text)}` : "";
+  // A job over several apps counts the apps ("2/19 actual"), then says what it is doing there; a single one counts its steps.
+  const passo = j.apps ? ` · ${j.apps.n}/${j.apps.of} ${((S.apps.find((x) => x.id === j.apps.name) || {}).name) || j.apps.name}${j.step ? ` · ${stepLabel(j.step.text)}` : ""}`
+    : j.step ? ` · ${j.step.n}/${j.step.of} ${stepLabel(j.step.text)}` : "";
   const seg = Math.max(0, Math.round(Date.now() / 1000 - j.started));
   const tempo = j.started ? ` · ${seg >= 60 ? `${Math.floor(seg / 60)}min ${seg % 60}s` : `${seg}s`}` : "";
   return `${tituloJob(j)}…${passo}${tempo}`;

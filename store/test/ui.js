@@ -478,6 +478,10 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere($("b-title").textContent === "Atualizando tudo", `a janela do job traz o que ele faz no título, não o nome técnico (${$("b-title").textContent})`);
   confere($("bulk").open && /=== \[1\/2\] memos ===/.test($("b-out").textContent), "reabrir a janela mostra o log desde o começo");
   $("bulk").open = false;
+  // a job over several apps: the badge counts the apps
+  rotas["/api/jobs/active"] = { job: { id: "j8", app: "_host", action: "settings", started: Math.floor(Date.now() / 1000) - 33, apps: { n: 2, of: 19, name: "homebox" }, step: { n: 5, of: 6, text: "systemctl --user restart homebox  (acompanha o log enquanto sobe)" } } };
+  await api.pollJobs();
+  confere(/^Aplicando a regra de acesso… · 2\/19 HomeBox · Reiniciar homebox · 3\ds$/.test($("job-badge-text").textContent) || /^Aplicando a regra de acesso… · 2\/19 /.test($("job-badge-text").textContent), `o selo conta os apps (${$("job-badge-text").textContent})`);
   rotas["/api/jobs/active"] = { job: null }; await api.pollJobs();
   confere($("job-badge").hidden, "sem job, sem selo");
   // the badge says what, on which app, which step and for how long
