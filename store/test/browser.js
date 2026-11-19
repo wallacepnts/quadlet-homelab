@@ -228,6 +228,9 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("document.querySelector('#custom .combo-arrow').click()"); await esperar(400);
     console.log("lista:", await ev("document.querySelectorAll('#custom .combo-list li').length + ' versões; campo = ' + document.querySelector('#custom input[aria-label=\"Versão (tag)\"]').value"));
     await foto("97-personalizada");
+    await ev("document.querySelector('#custom .combo-arrow').click()"); await esperar(200);
+    await ev("document.getElementById('c-body').scrollTo(0, 0)"); await esperar(300);
+    await foto("97-personalizada-topo");
   }
 
   if (MODO === "aparencia") {
