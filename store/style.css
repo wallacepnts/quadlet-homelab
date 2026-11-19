@@ -729,3 +729,4 @@ button.link:hover { text-decoration: underline; filter: none; }
 @media (max-width: 720px) { .web-ui { grid-template-columns: 1fr 1fr; } .web-colon { display: none; } .look-icon { grid-template-columns: 1fr; } }
 .look-icon .row.nowrap { flex-wrap: nowrap; } .look-icon .row.nowrap input { flex: 1; min-width: 0; }
 .look .cust-group > .field { margin-bottom: .6rem; }
+.web-row { margin: .5rem 0 .9rem; } .web-net { font-size: .85rem; font-weight: 650; color: var(--muted); margin-bottom: .3rem; }

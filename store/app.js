@@ -103,7 +103,7 @@ const T = {
     instanceOf: (b) => `instância de ${b}`,
     readyToInstall: (n) => `Pronto para instalar ${n}. Leva cerca de um minuto.`,
     planTitle: "O que vai acontecer",
-    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", openVia: "Abrir pela", lkOpenWith: "Abrir por", lkOpenDefault: "Padrão (segue a regra de acesso)", lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkOpenCustom: "Personalizado", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetDefault: "Rede local (padrão do Podman)", lkNetworkHint: "tsdproxy-net é a rede da tailnet; a rede local do Podman só alcança as portas publicadas. Sair da rede do tsdproxy faz o endereço da tailnet deixar de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
+    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", openVia: "Abrir pela",lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetDefault: "Rede local (padrão do Podman)", lkNetworkHint: "tsdproxy-net é a rede da tailnet; a rede local do Podman só alcança as portas publicadas. Sair da rede do tsdproxy faz o endereço da tailnet deixar de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
     emptyRows: "Clique em “+” para adicionar um.", hHost: "Host", hContainer: "Contêiner", hProto: "Protocolo", hIp: "IP (opcional)", hKey: "Chave", hValue: "Valor", hLabel: "Rótulo",
     qlPlaceholder: "Buscar apps… (Enter abre, Esc fecha)", qlOpen: "Abrir", qlStore: "Ver na loja", qlManage: "Gerenciar", qlWeb: (q) => `Buscar “${q}” na web`, qlNone: "Nenhum app com esse nome.",
     appearance: "Aparência", apTheme: "Tema", apThemes: { system: "Como o sistema", light: "Claro", dark: "Escuro" }, apAccent: "Cor de destaque",
@@ -323,7 +323,7 @@ const T = {
     instanceOf: (b) => `instance of ${b}`,
     readyToInstall: (n) => `Ready to install ${n}. It takes about a minute.`,
     planTitle: "What will happen",
-    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBgNone: "No colour", lkWebUi: "Web UI", openVia: "Open via", lkOpenWith: "Open through", lkOpenDefault: "Default (follows the access rule)", lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkOpenCustom: "Custom", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetDefault: "Local network (Podman default)", lkNetworkHint: "tsdproxy-net is the tailnet network; Podman's own network reaches only the published ports. Leaving the tsdproxy network ends the tailnet address.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
+    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBgNone: "No colour", lkWebUi: "Web UI", openVia: "Open via",lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetDefault: "Local network (Podman default)", lkNetworkHint: "tsdproxy-net is the tailnet network; Podman's own network reaches only the published ports. Leaving the tsdproxy network ends the tailnet address.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
     emptyRows: "Click “+” to add one.", hHost: "Host", hContainer: "Container", hProto: "Protocol", hIp: "IP (optional)", hKey: "Key", hValue: "Value", hLabel: "Label",
     qlPlaceholder: "Search apps… (Enter opens, Esc closes)", qlOpen: "Open", qlStore: "See in the store", qlManage: "Manage", qlWeb: (q) => `Search the web for “${q}”`, qlNone: "No app by that name.",
     appearance: "Appearance", apTheme: "Theme", apThemes: { system: "Like the system", light: "Light", dark: "Dark" }, apAccent: "Accent colour",
@@ -750,38 +750,44 @@ const matches = (a, q) =>
 // The mode an app is reached in: its own exception to the rule, else the rule (local, tailnet, or both).
 const acessoDe = (a) => (a.access && (a.access.exception || a.access.mode)) || S.rule || "tailnet";
 
-// The addresses Open can go to, by the mode: the tailnet's, the local one, or both. An app with several web interfaces has none here
-// (its units list their own links).
-function enderecosAbrir(a) {
-  const instaladas = new Set(a.units.filter((u) => u.installed).map((u) => u.unit));
-  const webs = a.web.filter((w) => instaladas.has(w.unit));
-  if (webs.length !== 1) return [];
-  const w = webs[0], modo = acessoDe(a), saida = [];
-  if (modo !== "local" && w.tailnet) saida.push([t("lkOpenTailnet"), w.tailnet]);
-  if (modo !== "tailnet" && w.local) saida.push([t("lkOpenLocal"), w.local]);
-  if (!saida.length) saida.push(...[w.tailnet && [t("lkOpenTailnet"), w.tailnet], w.local && [t("lkOpenLocal"), w.local]].filter(Boolean).slice(0, 1));   // the mode's own address is not published: the one there is
-  return saida;
+// The Web UI the person set, one address for each network: {tailnet: {scheme, host, port, path}, local: {…}}. The first version kept a
+// single address, which is read as the main network's.
+function webuiDe(a) {
+  const w = (a.look || {}).webui || {};
+  if (w.tailnet || w.local) return w;
+  return w.scheme || w.host || w.port || w.path ? { [acessoDe(a) === "local" ? "local" : "tailnet"]: w } : {};
 }
 
-function openUrl(a) {
-  const base = (enderecosAbrir(a)[0] || [])[1] || null;
-  const w = (a.look || {}).webui;               // the address the person set: each part left empty stays the default one
-  if (!w || !a.installed) return base;
+// An address with the parts the person set laid over it; each part left empty stays what it was.
+function aplicaPartes(base, p) {
+  if (!p || !base) return base;
   try {
-    const u = new URL(base || `http://${location.hostname}`);
-    if (w.scheme) u.protocol = `${w.scheme}:`;
-    if (w.host) u.hostname = w.host;
-    if (w.port) u.port = String(w.port);
-    if (w.path) u.pathname = w.path;
+    const u = new URL(base);
+    if (p.scheme) u.protocol = `${p.scheme}:`;
+    if (p.host) u.hostname = p.host;
+    if (p.port) u.port = String(p.port);
+    if (p.path) u.pathname = p.path;
     return u.toString();
   } catch (e) { return base; }
 }
 
-// With both networks on, Open has two ways to go; with an address of the person's own, only that one.
-function opcoesAbrir(a) {
-  const e = enderecosAbrir(a);
-  return e.length > 1 && !(a.look || {}).webui ? e : [];
+// The addresses Open can go to, by the mode: the tailnet's, the local one, or both, each with its own Web UI laid over it. An app
+// with several web interfaces has none here (its units list their own links).
+function enderecosAbrir(a) {
+  const instaladas = new Set(a.units.filter((u) => u.installed).map((u) => u.unit));
+  const webs = a.web.filter((w) => instaladas.has(w.unit));
+  if (webs.length !== 1) return [];
+  const w = webs[0], modo = acessoDe(a), mia = webuiDe(a), saida = [];
+  if (modo !== "local" && w.tailnet) saida.push([t("lkOpenTailnet"), aplicaPartes(w.tailnet, mia.tailnet)]);
+  if (modo !== "tailnet" && w.local) saida.push([t("lkOpenLocal"), aplicaPartes(w.local, mia.local)]);
+  if (!saida.length) saida.push(...[w.tailnet && [t("lkOpenTailnet"), aplicaPartes(w.tailnet, mia.tailnet)], w.local && [t("lkOpenLocal"), aplicaPartes(w.local, mia.local)]].filter(Boolean).slice(0, 1));   // the mode's own address is not published: the one there is
+  return saida;
 }
+
+const openUrl = (a) => (enderecosAbrir(a)[0] || [])[1] || null;
+
+// With both networks on, Open has two ways to go.
+const opcoesAbrir = (a) => { const e = enderecosAbrir(a); return e.length > 1 ? e : []; };
 
 // Where an installed app is: running, paused (frozen, still "active" to systemd), or stopped.
 function runState(a) {
@@ -1919,9 +1925,7 @@ async function showDrift(a, unidades) {
 // icon comes from, which the field shows, or a path to a file on this server) and the colour behind it, and where Open goes. Everything
 // is saved with the sheet, and anything left empty is the app's own default.
 function formAparencia(a) {
-  const lk = a.look || {}, w0 = lk.webui || {};
-  let padrao = null;
-  try { padrao = new URL(a.web.map((x) => x.tailnet || x.local).find(Boolean)); } catch (e) { /* no address yet */ }
+  const lk = a.look || {};
   const campo = (rotulo, el) => h("label", { class: "field" }, rotulo, el);
   const titulo = h("input", { type: "text", value: lk.title || "", placeholder: a.name_default || a.name, maxlength: "60", "aria-label": t("lkTitle") });
   // The icon in use: where it came from when the person set it, else the manifest's own (a path on this panel).
@@ -1943,44 +1947,28 @@ function formAparencia(a) {
     if (/^#[0-9a-fA-F]{6}$/.test(v)) { cor = v.toLowerCase(); campoCor.value = cor; pinta(); } else if (!v) { cor = ""; pinta(); }
   });
   const semCor = h("button", { type: "button", class: "link", onclick: () => { cor = ""; campoHex.value = ""; pinta(); } }, t("lkIconBgNone"));
-  const esquema = h("select", { "aria-label": t("lkScheme") }, h("option", { value: "" }, `${padrao ? padrao.protocol.replace(":", "") : "http"} (${t("lkDefault")})`),
-    h("option", { value: "http" }, "http"), h("option", { value: "https" }, "https"));
-  esquema.value = w0.scheme || "";
-  const host = h("input", { type: "text", value: w0.host || "", placeholder: padrao ? padrao.hostname : "host", spellcheck: "false", autocomplete: "off", "aria-label": t("lkHost") });
-  const porta = h("input", { type: "text", inputmode: "numeric", value: w0.port ? String(w0.port) : "", placeholder: padrao ? (padrao.port || (padrao.protocol === "https:" ? "443" : "80")) : "80", "aria-label": t("lkPort") });
-  const caminho = h("input", { type: "text", value: w0.path || "", placeholder: "/", spellcheck: "false", autocomplete: "off", "aria-label": t("lkPath") });
-  // The addresses the app answers on (the tailnet's and the local one, with its port), to pick one: it fills in the fields below,
-  // which stay editable. "Default" empties them, so Open keeps following the access rule.
-  const enderecos = [], modo = acessoDe(a);      // the ones the access mode makes reachable: a closed local port is not offered
-  for (const x of a.web) {
-    const sufixo = a.web.length > 1 ? ` (${x.unit})` : "";
-    if (x.tailnet && modo !== "local") enderecos.push([`t:${x.unit}`, `${t("lkOpenTailnet")}${sufixo} — ${x.tailnet.replace(/\/$/, "")}`, x.tailnet]);
-    if (x.local && modo !== "tailnet") enderecos.push([`l:${x.unit}`, `${t("lkOpenLocal")}${sufixo} — ${x.local.replace(/\/$/, "")}`, x.local]);
-  }
-  if (!enderecos.length) for (const x of a.web) for (const [k, rotulo, u] of [["t", t("lkOpenTailnet"), x.tailnet], ["l", t("lkOpenLocal"), x.local]]) if (u) enderecos.push([`${k}:${x.unit}`, `${rotulo} — ${u.replace(/\/$/, "")}`, u]);
-  const partesDe = (u) => {
-    try { const o = new URL(u); return { scheme: o.protocol.replace(":", ""), host: o.hostname, port: o.port || (o.protocol === "https:" ? "443" : "80"), path: o.pathname !== "/" ? o.pathname : "" }; }
-    catch (e) { return null; }
-  };
-  const escolhaEnd = h("select", { "aria-label": t("lkOpenWith") }, h("option", { value: "" }, t("lkOpenDefault")),
-    ...enderecos.map(([v, rotulo]) => h("option", { value: v }, rotulo)), h("option", { value: "__custom" }, t("lkOpenCustom")));
-  const lidos = () => ({ scheme: esquema.value, host: host.value.trim(), port: porta.value.trim(), path: caminho.value.trim() });
-  const marcaEscolha = () => {
-    const l = lidos();
-    if (!l.scheme && !l.host && !l.port && !l.path) { escolhaEnd.value = ""; return; }
-    const igual = enderecos.find(([, , u]) => { const p = partesDe(u); return p && p.scheme === l.scheme && p.host === l.host && p.port === l.port && p.path === l.path; });
-    escolhaEnd.value = igual ? igual[0] : "__custom";
-  };
-  escolhaEnd.addEventListener("change", () => {
-    const v = escolhaEnd.value;
-    if (v === "__custom") return;
-    const u = (enderecos.find(([k]) => k === v) || [])[2];
-    const p = u ? partesDe(u) : { scheme: "", host: "", port: "", path: "" };
-    if (!p) return;
-    esquema.value = p.scheme; host.value = p.host; porta.value = p.port; caminho.value = p.path;
+  // The Web UI: a row for each network the app is reached on (the tailnet's, the local one, or both), with that address as the hint.
+  const w0 = webuiDe(a), modo = acessoDe(a), x0 = a.web[0] || {};
+  const alvos = [];
+  if (x0.tailnet && modo !== "local") alvos.push(["tailnet", t("lkOpenTailnet"), x0.tailnet]);
+  if (x0.local && modo !== "tailnet") alvos.push(["local", t("lkOpenLocal"), x0.local]);
+  if (!alvos.length) alvos.push(...[x0.tailnet && ["tailnet", t("lkOpenTailnet"), x0.tailnet], x0.local && ["local", t("lkOpenLocal"), x0.local]].filter(Boolean).slice(0, 1));
+  const linhas = alvos.map(([id, rotulo, url]) => {
+    let u = null;
+    try { u = new URL(url); } catch (e) { /* no usable address */ }
+    const p0 = w0[id] || {};
+    const nome = (r) => `${r} (${rotulo})`;
+    const esquema = h("select", { "aria-label": nome(t("lkScheme")) }, h("option", { value: "" }, `${u ? u.protocol.replace(":", "") : "http"} (${t("lkDefault")})`),
+      h("option", { value: "http" }, "http"), h("option", { value: "https" }, "https"));
+    esquema.value = p0.scheme || "";
+    const host = h("input", { type: "text", value: p0.host || "", placeholder: u ? u.hostname : "host", spellcheck: "false", autocomplete: "off", "aria-label": nome(t("lkHost")) });
+    const porta = h("input", { type: "text", inputmode: "numeric", value: p0.port ? String(p0.port) : "", placeholder: u ? (u.port || (u.protocol === "https:" ? "443" : "80")) : "80", "aria-label": nome(t("lkPort")) });
+    const caminho = h("input", { type: "text", value: p0.path || "", placeholder: "/", spellcheck: "false", autocomplete: "off", "aria-label": nome(t("lkPath")) });
+    const ler = () => ({ scheme: esquema.value, host: host.value.trim(), port: porta.value.trim(), path: caminho.value.trim() });
+    const el = h("div", { class: "web-row" }, h("div", { class: "web-net" }, rotulo),
+      h("div", { class: "web-ui" }, esquema, host, h("span", { class: "web-colon" }, ":"), porta, caminho));
+    return { id, el, ler, inicial: { scheme: p0.scheme || "", host: p0.host || "", port: p0.port ? String(p0.port) : "", path: p0.path || "" } };
   });
-  for (const x of [esquema, host, porta, caminho]) { x.addEventListener("input", marcaEscolha); x.addEventListener("change", marcaEscolha); }
-  marcaEscolha();
   const aviso = h("p", { class: "cust-note", role: "status" });
   const el = h("div", { class: "look" },
     h("h4", {}, t("tabLook")),
@@ -1991,13 +1979,15 @@ function formAparencia(a) {
         h("div", { class: "look-color" }, h("span", { class: "look-color-label" }, t("lkIconBg")), campoCor, campoHex, semCor))),
     h("p", { class: "cust-note" }, t("lkIconHint")),
     h("div", { class: "cust-group" }, h("h4", {}, t("lkWebUi")),
-      campo(t("lkOpenWith"), escolhaEnd),
-      h("div", { class: "web-ui" }, esquema, host, h("span", { class: "web-colon" }, ":"), porta, caminho),
+      ...linhas.map((l) => l.el),
       h("p", { class: "cust-note" }, t("lkWebHint"))),
     aviso);
-  const atual = () => ({ title: titulo.value.trim(), icon_bg: cor,
-    webui: { scheme: esquema.value, host: host.value.trim(), port: porta.value.trim(), path: caminho.value.trim() } });
-  const inicial = JSON.stringify({ title: lk.title || "", icon_bg: cor0, webui: { scheme: w0.scheme || "", host: w0.host || "", port: w0.port ? String(w0.port) : "", path: w0.path || "" } });
+  // A network not shown now (the rule changed) keeps what was saved for it.
+  const webui = () => ({ ...Object.fromEntries(["tailnet", "local"].filter((id) => w0[id] && !linhas.some((l) => l.id === id)).map((id) => [id, w0[id]])),
+    ...Object.fromEntries(linhas.map((l) => [l.id, l.ler()])) });
+  const atual = () => ({ title: titulo.value.trim(), icon_bg: cor, webui: webui() });
+  const inicial = JSON.stringify({ title: lk.title || "", icon_bg: cor0, webui: { ...Object.fromEntries(["tailnet", "local"].filter((id) => w0[id] && !linhas.some((l) => l.id === id)).map((id) => [id, w0[id]])),
+    ...Object.fromEntries(linhas.map((l) => [l.id, l.inicial])) } });
   // True when something was saved (so the screen knows to reload). An icon field left as it was is no change; the manifest's own
   // address written back puts the original icon again; anything else is fetched (https://…) or read (a path), and an error stops the save.
   const salvar = async () => {

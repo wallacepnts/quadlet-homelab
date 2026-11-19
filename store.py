@@ -250,6 +250,31 @@ def icon_kind(dados):
     return None
 
 
+def web_parts(w, rede):
+    """(the parts of one address — scheme, host, port, path — that were set, errors). `rede` is only for the messages."""
+    if not isinstance(w, dict):
+        return {}, [f"webui {rede}: protocol, address, port and path"]
+    esquema, host, porta, caminho = (str(w.get(k) or "").strip() for k in ("scheme", "host", "port", "path"))
+    novo, erros = {}, []
+    if esquema and esquema not in ("http", "https"):
+        erros.append(f"webui {rede}: scheme is http or https")
+    elif esquema:
+        novo["scheme"] = esquema
+    if host and not HOST_NAME.match(host):
+        erros.append(f"webui {rede}: the host is a name or an address, without a path")
+    elif host:
+        novo["host"] = host
+    if porta and not (porta.isdigit() and 1 <= int(porta) <= 65535):
+        erros.append(f"webui {rede}: the port is a number from 1 to 65535")
+    elif porta:
+        novo["port"] = int(porta)
+    if caminho and not URL_PATH.match(caminho):
+        erros.append(f"webui {rede}: the path starts with / and has no spaces")
+    elif caminho and caminho != "/":
+        novo["path"] = caminho
+    return novo, erros
+
+
 def look_clean(d):
     """(what is kept of a look, errors). An empty value means "back to the default" and is dropped."""
     ok, erros = {}, []
@@ -268,27 +293,15 @@ def look_clean(d):
             ok["icon_bg"] = str(cor).lower()
     w = d.get("webui")
     if w:
-        if not isinstance(w, dict):
-            erros.append("webui")
+        if not isinstance(w, dict) or not set(w) <= {"tailnet", "local"}:
+            erros.append("webui: one address for the tailnet and one for the local network")
         else:
-            esquema, host, porta, caminho = (str(w.get(k) or "").strip() for k in ("scheme", "host", "port", "path"))
             novo = {}
-            if esquema and esquema not in ("http", "https"):
-                erros.append("webui: scheme is http or https")
-            elif esquema:
-                novo["scheme"] = esquema
-            if host and not HOST_NAME.match(host):
-                erros.append("webui: the host is a name or an address, without a path")
-            elif host:
-                novo["host"] = host
-            if porta and not (porta.isdigit() and 1 <= int(porta) <= 65535):
-                erros.append("webui: the port is a number from 1 to 65535")
-            elif porta:
-                novo["port"] = int(porta)
-            if caminho and not URL_PATH.match(caminho):
-                erros.append("webui: the path starts with / and has no spaces")
-            elif caminho and caminho != "/":
-                novo["path"] = caminho
+            for rede in ("tailnet", "local"):
+                partes, e = web_parts(w.get(rede) or {}, rede)
+                erros += e
+                if partes:
+                    novo[rede] = partes
             if novo:
                 ok["webui"] = novo
     return ok, erros
@@ -4265,12 +4278,12 @@ def selftest():
             assert json.loads(pedir("/api/ui/background", b"", api)[2])["background"] is False, "an empty body removes it"
             # how an app looks: title, colour and web address saved, the icon uploaded and served, all through the login
             st, _, c = pedir("/api/look", json.dumps({"app": "homebox", "title": "Minha Caixa", "icon_bg": "#112233",
-                                                      "webui": {"scheme": "https", "host": "caixa.lan", "port": "8443", "path": "/x"}}).encode(), api)
+                                                      "webui": {"tailnet": {"scheme": "https", "host": "caixa.lan", "port": "8443", "path": "/x"}, "local": {"port": "9090"}}}).encode(), api)
             assert st == 200 and json.loads(c)["look"]["title"] == "Minha Caixa", (st, c)
             assert pedir("/api/look", json.dumps({"app": "homebox", "icon_bg": "azul"}).encode(), api)[0] == 400
             assert pedir("/api/look", json.dumps({"app": "nao-existe", "title": "x"}).encode(), api)[0] == 400
             hb = next(a for a in json.loads(pedir("/api/catalog?lang=en", headers=ok)[2])["apps"] if a["id"] == "homebox")
-            assert hb["name"] == "Minha Caixa" and hb["icon_cfg"]["bg"] == "#112233" and hb["look"]["webui"]["port"] == 8443 and hb["name_default"] == "HomeBox", hb["name"]
+            assert hb["name"] == "Minha Caixa" and hb["icon_cfg"]["bg"] == "#112233" and hb["look"]["webui"]["tailnet"]["port"] == 8443 and hb["look"]["webui"]["local"]["port"] == 9090 and hb["name_default"] == "HomeBox", hb["name"]
             assert pedir("/api/look/icon-upload?app=homebox", b"<svg onload=alert(1)></svg>", api)[0] == 400
             st, _, c = pedir("/api/look/icon-upload?app=homebox", b"<svg xmlns='http://www.w3.org/2000/svg'><circle r='4'/></svg>", api)
             assert st == 200 and json.loads(c)["icon"] is True
@@ -4846,9 +4859,10 @@ esac
     assert r[0]["platforms"] == ["amd64", "unknown"] and r[2]["platforms"] is None
     assert ARCH_NOMES["x86_64"] == "amd64" and ARCH_NOMES["aarch64"] == "arm64"
     # how an app looks: validated, merged into the catalog, the icon kept by its bytes
-    assert look_clean({"title": "  Meu app ", "icon_bg": "#ABCDEF", "webui": {"scheme": "https", "host": "x.y", "port": "8080", "path": "/a"}}) == (
-        {"title": "Meu app", "icon_bg": "#abcdef", "webui": {"scheme": "https", "host": "x.y", "port": 8080, "path": "/a"}}, [])
-    for ruim in ({"title": "x" * 61}, {"icon_bg": "red"}, {"webui": {"port": "99999"}}, {"webui": {"scheme": "ftp"}}, {"webui": {"path": "a b"}}, {"webui": {"host": "a/b"}}):
+    assert look_clean({"title": "  Meu app ", "icon_bg": "#ABCDEF", "webui": {"tailnet": {"scheme": "https", "host": "x.y", "port": "8080", "path": "/a"}, "local": {"port": "1234"}}}) == (
+        {"title": "Meu app", "icon_bg": "#abcdef", "webui": {"tailnet": {"scheme": "https", "host": "x.y", "port": 8080, "path": "/a"}, "local": {"port": 1234}}}, [])
+    for ruim in ({"title": "x" * 61}, {"icon_bg": "red"}, {"webui": {"local": {"port": "99999"}}}, {"webui": {"tailnet": {"scheme": "ftp"}}}, {"webui": {"local": {"path": "a b"}}},
+                 {"webui": {"tailnet": {"host": "a/b"}}}, {"webui": {"scheme": "https"}}):
         assert look_clean(ruim)[1], ruim
     assert icon_kind(b"\x89PNG\r\n\x1a\n....") == ".png" and icon_kind(b"<svg xmlns='x'></svg>") == ".svg"
     assert icon_kind(b"<svg onload=alert(1)></svg>") is None and icon_kind(b"<svg><script>x</script></svg>") is None and icon_kind(b"hello") is None

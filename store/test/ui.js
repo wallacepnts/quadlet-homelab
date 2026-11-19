@@ -359,14 +359,15 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     hbx.access = { mode: "both" };
     await api.showCustom(hbx); await esperar(100);
     const r2 = (r) => [...folhaC.walk()].find((e) => e.attrs && e.attrs["aria-label"] === r);
-    const sel = r2("Abrir por"), rots = [...sel.walk()].filter((e) => e.tag === "option").map((e) => e.textContent);
-    confere(rots.length === 4 && /Rede local — http:\/\/srv:1234/.test(rots[2]) && /Tailnet — https:\/\/hb\.ts\.example/.test(rots[1]) && /Padrão/.test(rots[0]), `o Web UI oferece o endereço da tailnet e o local, com a porta (${rots})`);
-    sel.value = "l:homebox"; sel.listeners.change();
-    confere(r2("Porta").value === "1234" && r2("Endereço").value === "srv" && r2("Protocolo").value === "http", "escolher o endereço local preenche protocolo, endereço e porta");
-    r2("Porta").value = "9999"; r2("Porta").listeners.input();
-    confere(sel.value === "__custom", "mexer num campo passa a escolha para Personalizado");
-    sel.value = ""; sel.listeners.change();
-    confere(r2("Porta").value === "" && r2("Endereço").value === "", "Padrão esvazia os campos (o Abrir volta a seguir a regra)");
+    // both networks on: a Web UI row for each, the tailnet's and the local one, each with its own address as the hint
+    const rotsL = [...folhaC.walk()].filter((e) => e.attrs && e.attrs["class"] === "web-net").map((e) => e.textContent);
+    confere(rotsL.join(",") === "Tailnet,Rede local", `com as duas redes, o Web UI tem uma linha para cada (${rotsL})`);
+    confere(r2("Porta (Tailnet)").attrs.placeholder === "443" && r2("Endereço (Tailnet)").attrs.placeholder === "hb.ts.example", "a linha da tailnet traz o endereço dela como dica");
+    confere(r2("Porta (Rede local)").attrs.placeholder === "1234" && r2("Endereço (Rede local)").attrs.placeholder === "srv", "a linha local traz o endereço e a porta locais como dica");
+    hbx.access = { mode: "local" };
+    await api.showCustom(hbx); await esperar(100);
+    const soLocal = [...folhaC.walk()].filter((e) => e.attrs && e.attrs["class"] === "web-net").map((e) => e.textContent);
+    confere(soLocal.join(",") === "Rede local", `só a rede local: uma linha (${soLocal})`);
     $("custom").open = false; hbx.web = webAntes; hbx.access = acAntes; }
 
   // both networks on: the Open button of the manager is a pill whose menu goes to either address
@@ -380,10 +381,11 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     Object.assign(hbx, antes); api.openPanel("homebox"); await esperar(30); }
 
   // the Appearance tab saves on its own: the title and the Web UI go to /api/look, and nothing of the unit is applied
-  { const hbx = api.S.apps.find((x) => x.id === "homebox");
+  { const hbx = api.S.apps.find((x) => x.id === "homebox"); const antesS = { web: hbx.web, access: hbx.access };
+    hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: "https://hb.ts.example/" }]; hbx.access = { mode: "both" };
     await api.showCustom(hbx); await esperar(100);
     const rotulo = (r) => [...folhaC.walk()].find((e) => e.attrs && e.attrs["aria-label"] === r);
-    rotulo("Título").value = "Minha caixa"; rotulo("Porta").value = "8443"; rotulo("Protocolo").value = "https";
+    rotulo("Título").value = "Minha caixa"; rotulo("Porta (Tailnet)").value = "8443"; rotulo("Protocolo (Tailnet)").value = "https"; rotulo("Porta (Rede local)").value = "9090";
     rotulo("Cor em hexadecimal").value = "#336699"; rotulo("Cor em hexadecimal").listeners.input();
     rotulo("URL do ícone").value = "https://cdn.example/icon.svg";
     rotas["/api/look/icon"] = { icon: true };
@@ -393,12 +395,12 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     porTexto(folhaC, "Salvar e aplicar")[0].listeners.click(); await esperar(200);
     if (previaL === undefined) delete rotas["/api/custom/preview"]; else rotas["/api/custom/preview"] = previaL;
     const postLook = posts.slice(antesL).find((x) => x.rota === "/api/look");
-    confere(postLook && postLook.corpo.app === "homebox" && postLook.corpo.title === "Minha caixa" && postLook.corpo.webui.port === "8443" && postLook.corpo.webui.scheme === "https" && postLook.corpo.icon_bg === "#336699", `Salvar envia o título, a cor e a Web UI (${JSON.stringify(postLook && postLook.corpo)})`);
+    confere(postLook && postLook.corpo.app === "homebox" && postLook.corpo.title === "Minha caixa" && postLook.corpo.webui.tailnet.port === "8443" && postLook.corpo.webui.tailnet.scheme === "https" && postLook.corpo.webui.local.port === "9090" && postLook.corpo.icon_bg === "#336699", `Salvar envia o título, a cor e a Web UI (${JSON.stringify(postLook && postLook.corpo)})`);
     const postIcone = posts.slice(antesL).find((x) => x.rota === "/api/look/icon");
     confere(postIcone && postIcone.corpo.url === "https://cdn.example/icon.svg", "o endereço do ícone, mudado, vai para o servidor ao salvar");
     delete rotas["/api/look/icon"];
     confere(!posts.slice(antesL).some((x) => x.rota === "/api/custom/apply") && !$("custom").open, "só a aparência mudou: nada da unit é aplicado, e a tela fecha");
-    delete rotas["/api/look"]; }
+    delete rotas["/api/look"]; Object.assign(hbx, antesS); }
 
   // the lightbox
   api.S.apps.find((x) => x.id === "homebox").installed = false;
@@ -1326,16 +1328,26 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const abasC = [...$("c-tabs").walk()].filter((e) => e.tag === "button").map((e) => e.textContent);
   confere(!abasC.includes("Aparência"), `a aparência não tem aba própria (${abasC})`);
   const rot = (r) => [...folhaC.walk()].find((e) => e.attrs && e.attrs["aria-label"] === r);
-  confere(!!rot("Título") && !!rot("URL do ícone") && !!rot("Cor de fundo") && !!rot("Cor em hexadecimal") && !!rot("Endereço") && !!rot("Porta") && !!rot("Caminho") && !!rot("Protocolo"), "o topo da aba do app tem título, ícone, cor e Web UI");
+  const rotP = (p) => [...folhaC.walk()].find((e) => e.attrs && typeof e.attrs["aria-label"] === "string" && e.attrs["aria-label"].startsWith(p));
+  confere(!!rot("Título") && !!rot("URL do ícone") && !!rot("Cor de fundo") && !!rot("Cor em hexadecimal"), "o topo da aba do app tem título, ícone e cor");
+  confere(!rotP("Endereço") && !rotP("Porta"), "um app sem endereço (nada para abrir) não tem linha de Web UI");
   confere(rot("URL do ícone").value === "i.svg", `o campo do ícone já traz o endereço em uso (${rot("URL do ícone").value})`);
   confere(!porTexto(folhaC, "Usar").length && !porTexto(folhaC, "Escolher arquivo…").length, "sem os botões Usar e Escolher arquivo");
   porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);       // the preview as it was, for what follows
   { const hbx = api.S.apps.find((x) => x.id === "homebox"); const antesW = { look: hbx.look, web: hbx.web };
-    hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: null }]; hbx.look = { webui: { scheme: "https", port: 8443, path: "/ui" } };
+    hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: null }]; hbx.look = { webui: { local: { scheme: "https", port: 8443, path: "/ui" } } };
+    hbx.access = { mode: "local" };
     confere(api.openUrl(hbx) === "https://srv:8443/ui", `Abrir segue a Web UI escolhida (${api.openUrl(hbx)})`);
-    hbx.look = { webui: { host: "casa.lan" } };
+    hbx.look = { webui: { local: { host: "casa.lan" } } };
     confere(api.openUrl(hbx) === "http://casa.lan:1234/", `o que fica vazio segue o padrão (${api.openUrl(hbx)})`);
-    hbx.look = {}; confere(api.openUrl(hbx) === "http://srv:1234/", "sem Web UI própria, o endereço padrão");
+    hbx.look = { webui: { host: "legado.lan" } };
+    confere(api.openUrl(hbx) === "http://legado.lan:1234/", `um endereço salvo na primeira versão (uma só linha) ainda vale (${api.openUrl(hbx)})`);
+    hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: "https://hb.ts.example/" }]; hbx.access = { mode: "both" };
+    hbx.look = { webui: { tailnet: { path: "/t" }, local: { port: 5555 } } };
+    const ab = api.opcoesAbrir(hbx);
+    confere(ab[0][1] === "https://hb.ts.example/t" && ab[1][1] === "http://srv:5555/", `com as duas redes, cada uma segue o próprio Web UI (${ab.map((x) => x[1])})`);
+    hbx.look = {}; hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: null }]; hbx.access = { mode: "local" };
+    confere(api.openUrl(hbx) === "http://srv:1234/", "sem Web UI própria, o endereço padrão");
     Object.assign(hbx, antesW); }
   confere(!/null|undefined/.test(folhaC.textContent), "nenhum 'null' solto na tela");
   confere(/rede local/.test(formulario().textContent) && /PublishPort=/.test(formulario().textContent) && /podman run x/.test(formulario().textContent),
