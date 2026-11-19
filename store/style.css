@@ -765,3 +765,4 @@ h4.step { margin: 1rem 0 .4rem; font-size: .95rem; }
 .cust ::placeholder { color: var(--muted); opacity: .75; }
 .cust .field { gap: .35rem; }
 .cust :is(input[type=text], input[type=search], input[type=password], input[type=number], select), .cust .combo input { cursor: default; }       /* the plain arrow on every field of the sheet, as asked */
+.look-color-2 { display: inline-flex; align-items: center; gap: .5rem; } .look-color-2[hidden] { display: none; }

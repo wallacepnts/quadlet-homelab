@@ -394,13 +394,23 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     confere(!botoes($("p-actions")).some((b) => /^Abrir pela/.test(b.textContent)), "só a tailnet: o Abrir é um botão simples");
     Object.assign(hbx, antes); api.openPanel("homebox"); await esperar(30); }
 
+  // an icon background of two colours is a gradient on the plate
+  { const dois = api.iconPlate({ id: "x", name: "X", icon: "x.svg", icon_cfg: { bg: "#112233", bg2: "#aabbcc" } });
+    confere(dois.attrs["data-custom"] === "1" && dois.style["--bgc"] === "linear-gradient(160deg, #112233, #aabbcc)", `duas cores: a placa pinta o degradê (${dois.style["--bgc"]})`);
+    const um = api.iconPlate({ id: "x", name: "X", icon: "x.svg", icon_cfg: { bg: "#112233" } });
+    confere(um.style["--bgc"] === "#112233", `uma cor só continua valendo (${um.style["--bgc"]})`); }
+
   // the Appearance tab saves on its own: the title and the Web UI go to /api/look, and nothing of the unit is applied
   { const hbx = api.S.apps.find((x) => x.id === "homebox"); const antesS = { web: hbx.web, access: hbx.access };
     hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: "https://hb.ts.example/" }]; hbx.access = { mode: "both" };
     await api.showCustom(hbx); await esperar(100);
     const rotulo = (r) => [...folhaC.walk()].find((e) => e.attrs && e.attrs["aria-label"] === r);
     rotulo("Título").value = "Minha caixa"; rotulo("Porta (Tailnet)").value = "8443"; rotulo("Protocolo (Tailnet)").value = "https"; rotulo("Porta (Rede local)").value = "9090";
-    rotulo("Cor em hexadecimal").value = "#336699"; rotulo("Cor em hexadecimal").listeners.input();
+    rotulo("Cor de fundo (hex)").value = "#336699"; rotulo("Cor de fundo (hex)").listeners.input();
+    confere(porTexto(folhaC, "+ Degradê").length === 1 && [...folhaC.walk()].find((e) => e.attrs && e.attrs.class === "look-color-2").hidden === true, "com uma cor, o botão + Degradê aparece e a segunda cor fica escondida");
+    porTexto(folhaC, "+ Degradê")[0].listeners.click();
+    confere([...folhaC.walk()].find((e) => e.attrs && e.attrs.class === "look-color-2").hidden === false && porTexto(folhaC, "Sem degradê").length === 1, "+ Degradê mostra a segunda cor");
+    rotulo("Segunda cor (hex)").value = "#FF8800"; rotulo("Segunda cor (hex)").listeners.input();
     rotulo("URL do ícone").value = "https://cdn.example/icon.svg";
     rotas["/api/look/icon"] = { icon: true };
     rotas["/api/look"] = { look: { title: "Minha caixa" } };
@@ -409,7 +419,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     porTexto(folhaC, "Salvar e aplicar")[0].listeners.click(); await esperar(200);
     if (previaL === undefined) delete rotas["/api/custom/preview"]; else rotas["/api/custom/preview"] = previaL;
     const postLook = posts.slice(antesL).find((x) => x.rota === "/api/look");
-    confere(postLook && postLook.corpo.app === "homebox" && postLook.corpo.title === "Minha caixa" && postLook.corpo.webui.tailnet.port === "8443" && postLook.corpo.webui.tailnet.scheme === "https" && postLook.corpo.webui.local.port === "9090" && postLook.corpo.icon_bg === "#336699", `Salvar envia o título, a cor e a Web UI (${JSON.stringify(postLook && postLook.corpo)})`);
+    confere(postLook && postLook.corpo.app === "homebox" && postLook.corpo.title === "Minha caixa" && postLook.corpo.webui.tailnet.port === "8443" && postLook.corpo.webui.tailnet.scheme === "https" && postLook.corpo.webui.local.port === "9090" && postLook.corpo.icon_bg === "#336699" && postLook.corpo.icon_bg2 === "#ff8800", `Salvar envia o título, as duas cores do degradê e a Web UI (${JSON.stringify(postLook && postLook.corpo)})`);
     const postIcone = posts.slice(antesL).find((x) => x.rota === "/api/look/icon");
     confere(postIcone && postIcone.corpo.url === "https://cdn.example/icon.svg", "o endereço do ícone, mudado, vai para o servidor ao salvar");
     delete rotas["/api/look/icon"];
@@ -1374,7 +1384,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(!abasC.includes("Aparência"), `a aparência não tem aba própria (${abasC})`);
   const rot = (r) => [...folhaC.walk()].find((e) => e.attrs && e.attrs["aria-label"] === r);
   const rotP = (p) => [...folhaC.walk()].find((e) => e.attrs && typeof e.attrs["aria-label"] === "string" && e.attrs["aria-label"].startsWith(p));
-  confere(!!rot("Título") && !!rot("URL do ícone") && !!rot("Cor de fundo") && !!rot("Cor em hexadecimal"), "o topo da aba do app tem título, ícone e cor");
+  confere(!!rot("Título") && !!rot("URL do ícone") && !!rot("Cor de fundo") && !!rot("Cor de fundo (hex)"), "o topo da aba do app tem título, ícone e cor");
   confere(!!rotP("Endereço") && rotP("Endereço").attrs.placeholder === "host", "um app sem endereço ainda tem a linha da rede em uso, para escrever um próprio");
   confere(rot("Título").value === "Homebox", `o título já traz o nome do app como texto do campo, igual aos outros (${rot("Título").value})`);
   confere(rot("URL do ícone").value === "i.svg", `o campo do ícone já traz o endereço em uso (${rot("URL do ícone").value})`);

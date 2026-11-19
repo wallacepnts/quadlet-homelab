@@ -104,7 +104,7 @@ const T = {
     instanceOf: (b) => `instância de ${b}`,
     readyToInstall: (n) => `Pronto para instalar ${n}. Leva cerca de um minuto.`,
     planTitle: "O que vai acontecer",
-    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", openVia: "Abrir pela",lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetDefault: "Rede local (padrão do Podman)", lkNetworkHint: "tsdproxy-net é a rede da tailnet; a rede local do Podman só alcança as portas publicadas. Sair da rede do tsdproxy faz o endereço da tailnet deixar de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
+    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBg2: "Segunda cor", lkGradient: "+ Degradê", lkNoGradient: "Sem degradê", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", openVia: "Abrir pela",lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetDefault: "Rede local (padrão do Podman)", lkNetworkHint: "tsdproxy-net é a rede da tailnet; a rede local do Podman só alcança as portas publicadas. Sair da rede do tsdproxy faz o endereço da tailnet deixar de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
     emptyRows: "Clique em “+” para adicionar um.", hHost: "Host", hContainer: "Contêiner", hProto: "Protocolo", hIp: "IP (opcional)", hKey: "Chave", hValue: "Valor", hLabel: "Rótulo",
     qlPlaceholder: "Buscar apps… (Enter abre, Esc fecha)", qlOpen: "Abrir", qlStore: "Ver na loja", qlManage: "Gerenciar", qlWeb: (q) => `Buscar “${q}” na web`, qlNone: "Nenhum app com esse nome.",
     appearance: "Aparência", apTheme: "Tema", apThemes: { system: "Como o sistema", light: "Claro", dark: "Escuro" }, apAccent: "Cor de destaque",
@@ -327,7 +327,7 @@ const T = {
     instanceOf: (b) => `instance of ${b}`,
     readyToInstall: (n) => `Ready to install ${n}. It takes about a minute.`,
     planTitle: "What will happen",
-    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBgNone: "No colour", lkWebUi: "Web UI", openVia: "Open via",lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetDefault: "Local network (Podman default)", lkNetworkHint: "tsdproxy-net is the tailnet network; Podman's own network reaches only the published ports. Leaving the tsdproxy network ends the tailnet address.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
+    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBg2: "Second colour", lkGradient: "+ Gradient", lkNoGradient: "No gradient", lkIconBgNone: "No colour", lkWebUi: "Web UI", openVia: "Open via",lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetDefault: "Local network (Podman default)", lkNetworkHint: "tsdproxy-net is the tailnet network; Podman's own network reaches only the published ports. Leaving the tsdproxy network ends the tailnet address.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
     emptyRows: "Click “+” to add one.", hHost: "Host", hContainer: "Container", hProto: "Protocol", hIp: "IP (optional)", hKey: "Key", hValue: "Value", hLabel: "Label",
     qlPlaceholder: "Search apps… (Enter opens, Esc closes)", qlOpen: "Open", qlStore: "See in the store", qlManage: "Manage", qlWeb: (q) => `Search the web for “${q}”`, qlNone: "No app by that name.",
     appearance: "Appearance", apTheme: "Theme", apThemes: { system: "Like the system", light: "Light", dark: "Dark" }, apAccent: "Accent colour",
@@ -926,6 +926,9 @@ function analyseImage(img) {
   return { tone, h: matiz, fit: tone === "full" ? 1 : +preso(reforco / caixa, 0.9, 1.35).toFixed(2) };
 }
 
+// The background behind an icon: one colour, or a gradient from the first to the second.
+const fundoIcone = (c1, c2) => (c2 ? `linear-gradient(160deg, ${c1}, ${c2})` : c1);
+
 function decoratePlate(p, a, img) {
   const cfg = a.icon_cfg || {};
   const aplica = (info) => {
@@ -933,7 +936,7 @@ function decoratePlate(p, a, img) {
     p.style.setProperty("--fit", String(cfg.fit || info.fit));
     const tone = cfg.tone || info.tone;
     if (tone && tone !== "light") p.setAttribute("data-tone", tone); else p.removeAttribute("data-tone");
-    if (cfg.bg && tone !== "full") { p.setAttribute("data-custom", "1"); p.style.setProperty("--bgc", cfg.bg); } else p.removeAttribute("data-custom");
+    if (cfg.bg && tone !== "full") { p.setAttribute("data-custom", "1"); p.style.setProperty("--bgc", fundoIcone(cfg.bg, cfg.bg2)); } else p.removeAttribute("data-custom");
   };
   p.style.setProperty("--h", String(hueDe(a.id)));
   const conhecida = ICON_INFO[a.icon];
@@ -1949,18 +1952,36 @@ function formAparencia(a) {
   const placa = h("span", { class: "plate lg" }, img);
   decoratePlate(placa, a, img);
   // The colour: the swatch and the hex beside it say the same thing, and either one sets it.
-  let cor0 = lk.icon_bg || "", cor = cor0;
-  const campoCor = h("input", { type: "color", value: cor || "#ffffff", "aria-label": t("lkIconBg") });
-  const campoHex = h("input", { type: "text", value: cor, placeholder: "#rrggbb", maxlength: "7", spellcheck: "false", autocomplete: "off", class: "hex", "aria-label": t("lkIconBgHex") });
-  const pinta = () => {
-    if (cor) { placa.setAttribute("data-custom", "1"); placa.style.setProperty("--bgc", cor); } else placa.removeAttribute("data-custom");
+  // The colour: a swatch and its hexadecimal, and optionally a second pair, which makes a gradient. Either of a pair sets it.
+  let cor0 = lk.icon_bg || "", cor = cor0, cor20 = lk.icon_bg2 || "", cor2 = cor20;
+  const par = (valor, rotulo, aoMudar) => {
+    const seletor = h("input", { type: "color", value: valor || "#ffffff", "aria-label": rotulo });
+    const hex = h("input", { type: "text", value: valor, placeholder: "#rrggbb", maxlength: "7", spellcheck: "false", autocomplete: "off", class: "hex", "aria-label": `${rotulo} (hex)` });
+    seletor.addEventListener("input", () => { hex.value = seletor.value; aoMudar(seletor.value); });
+    hex.addEventListener("input", () => {
+      const v = hex.value.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) { seletor.value = v.toLowerCase(); aoMudar(v.toLowerCase()); } else if (!v) aoMudar("");
+    });
+    return { seletor, hex };
   };
-  campoCor.addEventListener("input", () => { cor = campoCor.value; campoHex.value = cor; pinta(); });
-  campoHex.addEventListener("input", () => {
-    const v = campoHex.value.trim();
-    if (/^#[0-9a-fA-F]{6}$/.test(v)) { cor = v.toLowerCase(); campoCor.value = cor; pinta(); } else if (!v) { cor = ""; pinta(); }
-  });
-  const semCor = h("button", { type: "button", class: "link", onclick: () => { cor = ""; campoHex.value = ""; pinta(); } }, t("lkIconBgNone"));
+  const pinta = () => {
+    if (cor) { placa.setAttribute("data-custom", "1"); placa.style.setProperty("--bgc", fundoIcone(cor, cor2)); } else placa.removeAttribute("data-custom");
+  };
+  const c1 = par(cor, t("lkIconBg"), (v) => { cor = v; if (!cor) cor2 = ""; mostra(); pinta(); });
+  const c2 = par(cor2, t("lkIconBg2"), (v) => { cor2 = v; pinta(); });
+  const campoCor = c1.seletor, campoHex = c1.hex;
+  const grupo2 = h("span", { class: "look-color-2" }, h("span", { class: "look-color-label" }, "→"), c2.seletor, c2.hex);
+  const degrade = h("button", { type: "button", class: "link", onclick: () => {
+    if (cor2 || !cor) { cor2 = ""; c2.hex.value = ""; } else { cor2 = "#7b9bff"; c2.hex.value = cor2; c2.seletor.value = cor2; }
+    mostra(); pinta(); } }, "");
+  const semCor = h("button", { type: "button", class: "link", onclick: () => { cor = ""; cor2 = ""; c1.hex.value = ""; c2.hex.value = ""; mostra(); pinta(); } }, t("lkIconBgNone"));
+  // The second pair and the gradient button follow the first colour: with none there is nothing to blend.
+  function mostra() {
+    grupo2.hidden = !cor2;
+    degrade.hidden = !cor;
+    degrade.textContent = cor2 ? t("lkNoGradient") : t("lkGradient");
+  }
+  mostra();
   // The Web UI: a row for each network the app is reached on (the tailnet's, the local one, or both), with that address as the hint.
   const w0 = webuiDe(a), modo = acessoDe(a), x0 = a.web[0] || {};
   const alvos = [];
@@ -1989,7 +2010,7 @@ function formAparencia(a) {
     h("div", { class: "look-icon" }, placa,
       h("div", { class: "look-icon-fields" },
         campo(t("lkIconUrl"), campoIcone),
-        h("div", { class: "look-color" }, h("span", { class: "look-color-label" }, t("lkIconBg")), campoCor, campoHex, semCor))),
+        h("div", { class: "look-color" }, h("span", { class: "look-color-label" }, t("lkIconBg")), campoCor, campoHex, grupo2, degrade, semCor))),
     h("p", { class: "cust-note" }, t("lkIconHint")),
     h("div", { class: "cust-group" }, h("h4", {}, t("lkWebUi")),
       ...linhas.map((l) => l.el),
@@ -1999,8 +2020,8 @@ function formAparencia(a) {
   const webui = () => ({ ...Object.fromEntries(["tailnet", "local"].filter((id) => w0[id] && !linhas.some((l) => l.id === id)).map((id) => [id, w0[id]])),
     ...Object.fromEntries(linhas.map((l) => [l.id, l.ler()])) });
   const tituloProprio = () => (titulo.value.trim() === nomeOriginal ? "" : titulo.value.trim());
-  const atual = () => ({ title: tituloProprio(), icon_bg: cor, webui: webui() });
-  const inicial = JSON.stringify({ title: lk.title || "", icon_bg: cor0, webui: { ...Object.fromEntries(["tailnet", "local"].filter((id) => w0[id] && !linhas.some((l) => l.id === id)).map((id) => [id, w0[id]])),
+  const atual = () => ({ title: tituloProprio(), icon_bg: cor, icon_bg2: cor2, webui: webui() });
+  const inicial = JSON.stringify({ title: lk.title || "", icon_bg: cor0, icon_bg2: cor20, webui: { ...Object.fromEntries(["tailnet", "local"].filter((id) => w0[id] && !linhas.some((l) => l.id === id)).map((id) => [id, w0[id]])),
     ...Object.fromEntries(linhas.map((l) => [l.id, l.inicial])) } });
   // True when something was saved (so the screen knows to reload). An icon field left as it was is no change; the manifest's own
   // address written back puts the original icon again; anything else is fetched (https://…) or read (a path), and an error stops the save.
