@@ -1143,7 +1143,14 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     commands: { install: ["sudo transactional-update pkg install tailscale"], service: ["sudo systemctl enable --now tailscaled"], operator: ["sudo tailscale set --operator=$USER"] } };
   rotas["/api/job/jn"] = { output: "network: headscale\n", next: 1, rc: 0 };
   await api.openSettings(); await esperar(50);
-  confere(/Rede \(tailnet\)/.test($("s-body").textContent) && /Só local/.test($("s-body").textContent) && /Headscale/.test($("s-body").textContent), "Rede: as três escolhas");
+  confere(/1\. Tailnet/.test($("s-body").textContent) && /2\. Onde os apps ficam/.test($("s-body").textContent) && porTexto($("s-body"), "Nenhuma").length === 1 && /Headscale/.test($("s-body").textContent), "Configurações: as duas etapas, e a tailnet com Nenhuma, Tailscale e Headscale");
+  // step 2 follows step 1: with a tailnet the local-only choice is off; with none it is the only one
+  const radiosAcesso = () => [...$("s-body").walk()].filter((e) => e.tag === "input" && e.attrs.type === "radio" && e.attrs.name === "access");
+  confere(radiosAcesso().find((r) => r.attrs.value === "local").disabled === true && radiosAcesso().find((r) => r.attrs.value === "both").disabled === false, "com tailnet, 'só pela rede local' fica desligada");
+  porTexto($("s-body"), "Nenhuma")[0].listeners.click();
+  confere(radiosAcesso().find((r) => r.attrs.value === "local").disabled === false && radiosAcesso().find((r) => r.attrs.value === "local").checked === true && radiosAcesso().filter((r) => r.disabled).length === 2, "sem tailnet, só a rede local é possível, e já vem marcada");
+  porTexto($("s-body"), "Tailscale")[0].listeners.click();
+  confere(radiosAcesso().find((r) => r.attrs.value === "local").disabled === true && radiosAcesso().find((r) => r.attrs.value === "local").checked === false && radiosAcesso().some((r) => r.checked), "voltando a ter tailnet, sai da escolha local e marca uma das outras");
   confere(/Tailscale no host: não instalado/.test($("s-body").textContent) && /tsdproxy: rodando/.test($("s-body").textContent), "Rede: o estado de cada peça");
   confere(/sudo transactional-update pkg install tailscale/.test($("s-body").textContent), "Rede: o que falta no host, como comando para copiar");
   porTexto($("s-body"), "Headscale")[0].listeners.click();
@@ -1152,7 +1159,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   campoNome.value = "casa";
   rotas["/api/network"] = { ...rotas["/api/network"], mode: "headscale" };
   const antesNet = posts.length;
-  const aplicarRede = porTexto($("s-body"), "Aplicar").pop();
+  const aplicarRede = porTexto($("s-body"), "Salvar regra")[0];
   aplicarRede.listeners.click(); await esperar(1200);
   const envNet = posts.slice(antesNet).find((x) => x.rota === "/api/network");
   confere(envNet && envNet.corpo.mode === "headscale" && envNet.corpo.tailnet === "casa" && envNet.corpo.server_url === "http://192.168.1.10:8093", `Rede: Aplicar manda a escolha (${JSON.stringify(envNet && envNet.corpo)})`);

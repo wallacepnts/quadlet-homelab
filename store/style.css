@@ -730,3 +730,8 @@ button.link:hover { text-decoration: underline; filter: none; }
 .look-icon .row.nowrap { flex-wrap: nowrap; } .look-icon .row.nowrap input { flex: 1; min-width: 0; }
 .look .cust-group > .field { margin-bottom: .6rem; }
 .web-row { margin: .5rem 0 .9rem; } .web-net { font-size: .85rem; font-weight: 650; color: var(--muted); margin-bottom: .3rem; }
+
+/* Settings, "How the apps are reached": two steps in one section. */
+h4.step { margin: 1rem 0 .4rem; font-size: .95rem; }
+.radio { display: flex; gap: .6rem; padding: .35rem 0; cursor: pointer; } .radio input { margin-top: .3rem; accent-color: var(--accent); }
+.radio.dis { opacity: .45; cursor: not-allowed; } .radio .muted { font-size: .82rem; margin-top: .1rem; }

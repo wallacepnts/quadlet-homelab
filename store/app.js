@@ -11,7 +11,7 @@ const T = {
     play: "Iniciar / retomar", pause: "Pausar", stopApp: "Parar", pausedBadge: "pausado",
     notes: "Notas",
     settings: "Configurações", accessRule: "Como os apps são acessados", saveRule: "Salvar regra", applyRule: "Aplicar aos instalados",
-    accessDesc: { local: "Só pela rede local (sem tsdproxy)", tailnet: "Só pela tailnet (fecha a porta da LAN)", both: "Pelas duas: a porta da LAN fica aberta e a tailnet também; o Abrir oferece os dois caminhos" },
+    accessDesc: { local: "Sem tsdproxy: os apps abrem pela porta da rede local.", tailnet: "A porta da LAN fica fechada.", both: "As duas portas abertas; o Abrir oferece os dois caminhos." },
     power: "Servidor", powerDesc: "Reinicia ou desliga a máquina inteira, com todos os apps. Não funciona com uma tarefa em andamento.",
     powerReboot: "Reiniciar o servidor", powerOff: "Desligar o servidor", powerSure: "Confirmar", powerCancel: "Cancelar",
     powerRebooting: "Reiniciando… o painel volta sozinho quando o servidor responder.", powerOffDone: "Desligando. Para ligar de novo, só no botão da máquina.",
@@ -123,7 +123,8 @@ const T = {
       paperless: "Em Paperless: Meu perfil → Token de API.", "uptime-kuma": "Crie uma página de status no Uptime Kuma e use o slug do endereço dela.",
       sonarr: "Em Sonarr: Settings → General → API Key.", radarr: "Em Radarr: Settings → General → API Key.", jellyfin: "Em Jellyfin: Painel → Chaves de API." },
     svcSecure: "A chave fica no servidor; o navegador só recebe os números.",
-    netTitle: "Rede (tailnet)", netModes: { local: "Só local", tailscale: "Tailscale", headscale: "Headscale" },
+    netTitle: "Rede (tailnet)", netModes: { local: "Nenhuma", tailscale: "Tailscale", headscale: "Headscale" }, accessStep1: "1. Tailnet", accessStep2: "2. Onde os apps ficam",
+    accessOpt: { tailnet: "Só pela tailnet", both: "Pela tailnet e pela rede local", local: "Só pela rede local" }, accessLocalOnly: "A única possível sem tailnet.", accessLocalNeedNone: "Escolha “Nenhuma” na etapa 1.",
     netDesc: { local: "Sem tailnet: os apps abrem pela porta na rede local e o tsdproxy fica desligado. É o jeito mais simples.",
       tailscale: "O host entra numa tailnet do Tailscale e o tsdproxy dá a cada app um nome HTTPS (um nome por app).",
       headscale: "Uma rede sua, sem conta em terceiros: o projeto roda o servidor Headscale, o host e o tsdproxy entram nele. Os apps ficam em HTTP na tailnet (o Headscale não emite certificado HTTPS)." },
@@ -231,7 +232,7 @@ const T = {
     play: "Start / resume", pause: "Pause", stopApp: "Stop", pausedBadge: "paused",
     notes: "Notes",
     settings: "Settings", accessRule: "How apps are reached", saveRule: "Save rule", applyRule: "Apply to the installed",
-    accessDesc: { local: "Local network only (no tsdproxy)", tailnet: "Tailnet only (closes the LAN port)", both: "Both: the LAN port stays open and so does the tailnet; Open offers both ways" },
+    accessDesc: { local: "No tsdproxy: the apps open on the LAN port.", tailnet: "The LAN port stays closed.", both: "Both ports open; Open offers both ways." },
     power: "Server", powerDesc: "Restarts or shuts down the whole machine, with every app. It does not work while a task is running.",
     powerReboot: "Restart the server", powerOff: "Shut down the server", powerSure: "Confirm", powerCancel: "Cancel",
     powerRebooting: "Restarting… the panel comes back by itself when the server answers.", powerOffDone: "Shutting down. To turn it on again, use the machine's button.",
@@ -343,7 +344,8 @@ const T = {
       paperless: "In Paperless: My profile → API token.", "uptime-kuma": "Create a status page in Uptime Kuma and use the slug of its address.",
       sonarr: "In Sonarr: Settings → General → API Key.", radarr: "In Radarr: Settings → General → API Key.", jellyfin: "In Jellyfin: Dashboard → API keys." },
     svcSecure: "The key stays on the server; the browser only gets the numbers.",
-    netTitle: "Network (tailnet)", netModes: { local: "Local only", tailscale: "Tailscale", headscale: "Headscale" },
+    netTitle: "Network (tailnet)", netModes: { local: "None", tailscale: "Tailscale", headscale: "Headscale" }, accessStep1: "1. Tailnet", accessStep2: "2. Where the apps are",
+    accessOpt: { tailnet: "Through the tailnet only", both: "Through the tailnet and the local network", local: "Through the local network only" }, accessLocalOnly: "The only one possible without a tailnet.", accessLocalNeedNone: "Pick “None” in step 1.",
     netDesc: { local: "No tailnet: apps open on the LAN port and tsdproxy is off. The simplest way.",
       tailscale: "The host joins a Tailscale tailnet and tsdproxy gives each app an HTTPS name (a name per app).",
       headscale: "A network of your own, no account at a third party: the project runs the Headscale server, the host and tsdproxy join it. Apps are served over HTTP on the tailnet (Headscale issues no HTTPS certificate)." },
@@ -2513,14 +2515,41 @@ async function renderSettings() {
   try { c = await api("/api/settings"); }
   catch (e) { return fill($("s-body"), h("p", { class: "bad" }, String(e.message))); }
   let escolhido = c.access;
-  const radios = c.modes.map((m) => h("label", { class: "check" },
-    h("input", { type: "radio", name: "access", value: m, checked: m === c.access, onchange: () => { escolhido = m; } }),
-    ` ${t("modes")[m] || m} — ${t("accessDesc")[m]}`));
+  // Step 2 depends on step 1: with no tailnet the only way is the local network; with one, the local-only choice is not on offer.
+  const opcoes = {};
+  const ordem = ["tailnet", "both", "local"].filter((m) => c.modes.includes(m)).concat(c.modes.filter((m) => !["tailnet", "both", "local"].includes(m)));
+  const radios = ordem.map((m) => {
+    const entrada = h("input", { type: "radio", name: "access", value: m, checked: m === c.access, onchange: () => { escolhido = m; } });
+    const dica = h("div", { class: "muted" });
+    const caixa = h("label", { class: "radio" }, entrada, h("div", {}, t("accessOpt")[m] || m, dica));
+    opcoes[m] = { entrada, dica, caixa };
+    return caixa;
+  });
+  const ajustaRadios = (modoRede) => {
+    const semTailnet = modoRede === "local";
+    for (const [m, o] of Object.entries(opcoes)) {
+      const ruim = semTailnet ? m !== "local" : m === "local";
+      o.caixa.classList.toggle("dis", ruim);
+      o.entrada.disabled = ruim;
+      o.dica.textContent = m === "local" ? (semTailnet ? t("accessLocalOnly") : t("accessLocalNeedNone")) : t("accessDesc")[m];
+    }
+    if (semTailnet) escolhido = "local";
+    else if (escolhido === "local") escolhido = opcoes.both ? "both" : "tailnet";
+    for (const [m, o] of Object.entries(opcoes)) o.entrada.checked = m === escolhido;
+  };
+  let rede = null;
+  try { rede = await networkSection((m) => ajustaRadios(m)); } catch (e) { rede = null; }
+  if (rede) ajustaRadios(rede.modo());
+  // One Save for both steps: the tailnet first (it may change the rule by itself), then the rule. `aplicar` also brings the installed apps along.
   const rodar = async (aplicar) => {
     const pre = $("s-out");
     pre.hidden = false;
     pre.textContent = `${t("working")}\n`;
     try {
+      if (rede && rede.mudou()) {
+        const ok = await rede.aplicar(pre);
+        if (!ok) { await renderSettings(); $("s-out").hidden = false; $("s-out").textContent = pre.textContent; return; }
+      }
       const { job } = await api("/api/settings", { access: escolhido, ...(aplicar ? { apply: true } : {}) });
       let next = 0, st;
       do {
@@ -2539,12 +2568,14 @@ async function renderSettings() {
   };
   fill($("s-body"),
     h("section", {}, h("h3", {}, t("accessRule")),
+      rede ? h("h4", { class: "step" }, t("accessStep1")) : null,
+      rede ? rede.el : null,
+      rede ? h("h4", { class: "step" }, t("accessStep2")) : null,
       ...radios, c.default ? h("p", { class: "muted" }, t("ruleDefault")) : null,
       c.drift.length ? h("p", { class: "note" }, t("ruleDrift")(c.drift.length, c.drift.slice(0, 6).join(", "))) : null,
       h("div", { class: "row" },
         h("button", { type: "button", onclick: () => rodar(false) }, t("saveRule")),
         h("button", { type: "button", class: "ghost", onclick: () => rodar(true) }, t("applyRule")))),
-    await networkSection(),
     await appearanceSection(),
     await alertsSection(),
     podmanSection(),
@@ -3365,7 +3396,9 @@ async function pollSvc() {
 // -- network: Tailscale, Headscale or none ---------------------------------------------------
 // The tailnet is part of the project: one choice here, and `qh --network` does the rest (the host's client,
 // the Headscale server, tsdproxy). What needs root on the host is only shown, as commands to copy.
-async function networkSection() {
+// Step 1 of "How the apps are reached": which tailnet the host is on (none, Tailscale or Headscale), with what it needs and where it stands.
+// Returns its parts: the pills, the detail, the state, whether the person changed anything, and the call that applies it (appending to `pre`).
+async function networkSection(aoMudar) {
   let n;
   try { n = await api("/api/network"); } catch (e) { return null; }
   let modo = n.mode;
@@ -3389,12 +3422,11 @@ async function networkSection() {
   };
   const botoes = ["local", "tailscale", "headscale"].map((m) => {
     const b = h("button", { type: "button", "aria-pressed": String(modo === m), onclick: () => {
-      modo = m; for (const x of botoes) x.setAttribute("aria-pressed", String(x === b)); desenha(); } }, t("netModes")[m]);
+      modo = m; for (const x of botoes) x.setAttribute("aria-pressed", String(x === b)); desenha(); if (aoMudar) aoMudar(modo); } }, t("netModes")[m]);
     return b;
   });
-  const aplicar = async () => {
-    const pre = $("s-out");
-    pre.hidden = false; pre.textContent = `${t("working")}\n`;
+  const mudou = () => modo !== n.mode || (modo !== "local" && (nome.value.trim() !== (n.tailnet || "") || (modo === "headscale" && url.value.trim() !== (n.server_url || ""))));
+  const aplicar = async (pre) => {
     if (modo !== "local") pre.textContent += `${t("netNowTs")}\n`;
     try {
       const { job } = await api("/api/network", { mode: modo, tailnet: nome.value.trim(), server_url: url.value.trim() });
@@ -3406,15 +3438,12 @@ async function networkSection() {
         if (st.output) pre.textContent += st.output;
       } while (st.rc === null);
       pre.textContent += `\n${st.rc === 0 ? t("netDone") : `${t("failed")} (${st.rc}).`}\n`;
-    } catch (e) { pre.textContent += e.status === 409 ? t("busy") : String(e.message); }
-    const texto = pre.textContent;
-    await renderSettings(); $("s-out").hidden = false; $("s-out").textContent = texto;
-    await load();
+      return st.rc === 0;
+    } catch (e) { pre.textContent += e.status === 409 ? t("busy") : String(e.message); return false; }
   };
   desenha();
-  return h("section", {}, h("h3", {}, t("netTitle")), h("div", { class: "seg", role: "group", "aria-label": t("netTitle") }, ...botoes),
-    detalhe, h("p", { class: "lead-sm" }, t("netState")), lista,
-    h("div", { class: "row" }, h("button", { type: "button", onclick: aplicar }, t("netApply"))), aviso);
+  return { modo: () => modo, mudou, aplicar,
+    el: h("div", {}, h("div", { class: "seg", role: "group", "aria-label": t("netTitle") }, ...botoes), detalhe, h("p", { class: "lead-sm" }, t("netState")), lista, aviso) };
 }
 
 // -- appearance -----------------------------------------------------------------------------
