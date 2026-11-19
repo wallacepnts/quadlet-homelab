@@ -11,7 +11,7 @@ const T = {
     play: "Iniciar / retomar", pause: "Pausar", stopApp: "Parar", pausedBadge: "pausado",
     notes: "Notas",
     settings: "Configurações", accessRule: "Como os apps são acessados", saveRule: "Salvar regra", applyRule: "Aplicar aos instalados",
-    accessDesc: { local: "Só pela rede local (sem tsdproxy)", tailnet: "Só pela tailnet (fecha a porta da LAN)", both: "Rede local e tailnet" },
+    accessDesc: { local: "Só pela rede local (sem tsdproxy)", tailnet: "Só pela tailnet (fecha a porta da LAN)", both: "Pelas duas: a porta da LAN fica aberta e a tailnet também; o Abrir oferece os dois caminhos" },
     power: "Servidor", powerDesc: "Reinicia ou desliga a máquina inteira, com todos os apps. Não funciona com uma tarefa em andamento.",
     powerReboot: "Reiniciar o servidor", powerOff: "Desligar o servidor", powerSure: "Confirmar", powerCancel: "Cancelar",
     powerRebooting: "Reiniciando… o painel volta sozinho quando o servidor responder.", powerOffDone: "Desligando. Para ligar de novo, só no botão da máquina.",
@@ -103,7 +103,7 @@ const T = {
     instanceOf: (b) => `instância de ${b}`,
     readyToInstall: (n) => `Pronto para instalar ${n}. Leva cerca de um minuto.`,
     planTitle: "O que vai acontecer",
-    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", lkOpenWith: "Abrir por", lkOpenDefault: "Padrão (segue a regra de acesso)", lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkOpenCustom: "Personalizado", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetworkHint: "Trocar a rede tira o app da rede do tsdproxy: o endereço da tailnet deixa de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
+    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", openVia: "Abrir pela", lkOpenWith: "Abrir por", lkOpenDefault: "Padrão (segue a regra de acesso)", lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkOpenCustom: "Personalizado", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetworkHint: "Trocar a rede tira o app da rede do tsdproxy: o endereço da tailnet deixa de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
     emptyRows: "Clique em “+” para adicionar um.", hHost: "Host", hContainer: "Contêiner", hProto: "Protocolo", hIp: "IP (opcional)", hKey: "Chave", hValue: "Valor", hLabel: "Rótulo",
     qlPlaceholder: "Buscar apps… (Enter abre, Esc fecha)", qlOpen: "Abrir", qlStore: "Ver na loja", qlManage: "Gerenciar", qlWeb: (q) => `Buscar “${q}” na web`, qlNone: "Nenhum app com esse nome.",
     appearance: "Aparência", apTheme: "Tema", apThemes: { system: "Como o sistema", light: "Claro", dark: "Escuro" }, apAccent: "Cor de destaque",
@@ -231,7 +231,7 @@ const T = {
     play: "Start / resume", pause: "Pause", stopApp: "Stop", pausedBadge: "paused",
     notes: "Notes",
     settings: "Settings", accessRule: "How apps are reached", saveRule: "Save rule", applyRule: "Apply to the installed",
-    accessDesc: { local: "Local network only (no tsdproxy)", tailnet: "Tailnet only (closes the LAN port)", both: "Local network and tailnet" },
+    accessDesc: { local: "Local network only (no tsdproxy)", tailnet: "Tailnet only (closes the LAN port)", both: "Both: the LAN port stays open and so does the tailnet; Open offers both ways" },
     power: "Server", powerDesc: "Restarts or shuts down the whole machine, with every app. It does not work while a task is running.",
     powerReboot: "Restart the server", powerOff: "Shut down the server", powerSure: "Confirm", powerCancel: "Cancel",
     powerRebooting: "Restarting… the panel comes back by itself when the server answers.", powerOffDone: "Shutting down. To turn it on again, use the machine's button.",
@@ -323,7 +323,7 @@ const T = {
     instanceOf: (b) => `instance of ${b}`,
     readyToInstall: (n) => `Ready to install ${n}. It takes about a minute.`,
     planTitle: "What will happen",
-    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBgNone: "No colour", lkWebUi: "Web UI", lkOpenWith: "Open through", lkOpenDefault: "Default (follows the access rule)", lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkOpenCustom: "Custom", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetworkHint: "Changing the network takes the app off the tsdproxy network: its tailnet address stops working.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
+    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBgNone: "No colour", lkWebUi: "Web UI", openVia: "Open via", lkOpenWith: "Open through", lkOpenDefault: "Default (follows the access rule)", lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkOpenCustom: "Custom", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetworkHint: "Changing the network takes the app off the tsdproxy network: its tailnet address stops working.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
     emptyRows: "Click “+” to add one.", hHost: "Host", hContainer: "Container", hProto: "Protocol", hIp: "IP (optional)", hKey: "Key", hValue: "Value", hLabel: "Label",
     qlPlaceholder: "Search apps… (Enter opens, Esc closes)", qlOpen: "Open", qlStore: "See in the store", qlManage: "Manage", qlWeb: (q) => `Search the web for “${q}”`, qlNone: "No app by that name.",
     appearance: "Appearance", apTheme: "Theme", apThemes: { system: "Like the system", light: "Light", dark: "Dark" }, apAccent: "Accent colour",
@@ -747,10 +747,24 @@ const matches = (a, q) =>
 // The page of an installed app, when there is exactly one to open: the tile goes
 // straight to it. A stack with a dozen web UIs has no single answer, and the tile
 // opens its panel instead.
-function openUrl(a) {
+// The mode an app is reached in: its own exception to the rule, else the rule (local, tailnet, or both).
+const acessoDe = (a) => (a.access && (a.access.exception || a.access.mode)) || S.rule || "tailnet";
+
+// The addresses Open can go to, by the mode: the tailnet's, the local one, or both. An app with several web interfaces has none here
+// (its units list their own links).
+function enderecosAbrir(a) {
   const instaladas = new Set(a.units.filter((u) => u.installed).map((u) => u.unit));
-  const urls = a.web.filter((w) => instaladas.has(w.unit)).map((w) => w.tailnet || w.local).filter(Boolean);
-  const base = urls.length === 1 ? urls[0] : null;
+  const webs = a.web.filter((w) => instaladas.has(w.unit));
+  if (webs.length !== 1) return [];
+  const w = webs[0], modo = acessoDe(a), saida = [];
+  if (modo !== "local" && w.tailnet) saida.push([t("lkOpenTailnet"), w.tailnet]);
+  if (modo !== "tailnet" && w.local) saida.push([t("lkOpenLocal"), w.local]);
+  if (!saida.length) saida.push(...[w.tailnet && [t("lkOpenTailnet"), w.tailnet], w.local && [t("lkOpenLocal"), w.local]].filter(Boolean).slice(0, 1));   // the mode's own address is not published: the one there is
+  return saida;
+}
+
+function openUrl(a) {
+  const base = (enderecosAbrir(a)[0] || [])[1] || null;
   const w = (a.look || {}).webui;               // the address the person set: each part left empty stays the default one
   if (!w || !a.installed) return base;
   try {
@@ -761,6 +775,12 @@ function openUrl(a) {
     if (w.path) u.pathname = w.path;
     return u.toString();
   } catch (e) { return base; }
+}
+
+// With both networks on, Open has two ways to go; with an address of the person's own, only that one.
+function opcoesAbrir(a) {
+  const e = enderecosAbrir(a);
+  return e.length > 1 && !(a.look || {}).webui ? e : [];
 }
 
 // Where an installed app is: running, paused (frozen, still "active" to systemd), or stopped.
@@ -936,7 +956,8 @@ function ctxMenu(x, y, a) {
       h("small", {}, h("i", { class: `dot ${cls}` }), `${estado}${principal ? ` · ${tagOf(principal.installed_image)}` : ""}`))),
     novo ? item(`↑ ${t("upgradeTo")(S.upd[novo.unit].there)}`, gerir(() => updateNow("upgrade")), "up")
       : mudou ? item(`↑ ${t("update")}`, gerir(() => updateNow("update")), "up") : null,
-    url ? item(t("open"), () => { touchRecent(a.id); window.open(url, "_blank", "noopener"); }) : null,
+    ...(opcoesAbrir(a).length ? opcoesAbrir(a).map(([rotulo, u]) => item(`${t("openVia")} ${rotulo.toLowerCase()}`, () => { touchRecent(a.id); window.open(u, "_blank", "noopener"); }))
+      : [url ? item(t("open"), () => { touchRecent(a.id); window.open(url, "_blank", "noopener"); }) : null]),
     item(t("manage"), () => openPanel(a.id)),
     item(t("customize"), gerir(() => showCustom(current()))),
     h("div", { class: "sep" }),
@@ -1306,9 +1327,10 @@ function splitButton(principal, itens, rotuloSeta) {
 function novaInstancia(a, abrir) {
   const pode = !a.instance_of && !a.deprecated && !a.units.some((u) => u.only_unit);
   const abre = abrir ? h("a", { class: "btn split-main", href: abrir, target: "_blank", rel: "noopener noreferrer" }, t("open")) : null;
-  if (!pode) return abre || h("span", {});
+  const vias = abre ? opcoesAbrir(a).map(([rotulo, url]) => [`${t("openVia")} ${rotulo.toLowerCase()} — ${url.replace(/^https?:\/\//, "").replace(/\/$/, "")}`, () => window.open(url, "_blank", "noopener")]) : [];
+  if (!pode) return abre ? (vias.length ? splitButton(abre, vias, t("openVia")) : abre) : h("span", {});
   if (!abre) return h("button", { type: "button", class: "split-main", onclick: () => showInstance(a) }, t("newInstance"));
-  return splitButton(abre, [[`${t("newInstance")}…`, () => showInstance(a)], [t("installCustom"), () => showInstance(a, true)]], t("newInstance"));
+  return splitButton(abre, [...vias, [`${t("newInstance")}…`, () => showInstance(a)], [t("installCustom"), () => showInstance(a, true)]], t("newInstance"));
 }
 
 function renderPanel() {
@@ -1414,7 +1436,13 @@ function renderPanel() {
   else if (trial) $("p-notice").textContent = trial;
   // The thing most people came for goes first and is the loudest: open the app.
   const abrir = a.installed ? openUrl(a) : null;
-  const acoes = gerenciando(a) ? [abrir ? h("a", { class: "btn", href: abrir, target: "_blank", rel: "noopener noreferrer" }, t("open")) : null, controls(a)].filter(Boolean)
+  const botaoAbrir = () => {
+    const ops = opcoesAbrir(a);
+    if (!abrir) return null;
+    const link = h("a", { class: ops.length ? "btn split-main" : "btn", href: abrir, target: "_blank", rel: "noopener noreferrer" }, t("open"));
+    return ops.length ? splitButton(link, ops.map(([rotulo, url]) => [`${t("openVia")} ${rotulo.toLowerCase()} — ${url.replace(/^https?:\/\//, "").replace(/\/$/, "")}`, () => window.open(url, "_blank", "noopener")]), t("openVia")) : link;
+  };
+  const acoes = gerenciando(a) ? [botaoAbrir(), controls(a)].filter(Boolean)
     : a.installed ? [novaInstancia(a, abrir)]       // the store page of an installed app: Open, and the arrow for another copy
     : [];
   if (!a.installed) {
@@ -1923,12 +1951,13 @@ function formAparencia(a) {
   const caminho = h("input", { type: "text", value: w0.path || "", placeholder: "/", spellcheck: "false", autocomplete: "off", "aria-label": t("lkPath") });
   // The addresses the app answers on (the tailnet's and the local one, with its port), to pick one: it fills in the fields below,
   // which stay editable. "Default" empties them, so Open keeps following the access rule.
-  const enderecos = [];
+  const enderecos = [], modo = acessoDe(a);      // the ones the access mode makes reachable: a closed local port is not offered
   for (const x of a.web) {
     const sufixo = a.web.length > 1 ? ` (${x.unit})` : "";
-    if (x.tailnet) enderecos.push([`t:${x.unit}`, `${t("lkOpenTailnet")}${sufixo} — ${x.tailnet.replace(/\/$/, "")}`, x.tailnet]);
-    if (x.local) enderecos.push([`l:${x.unit}`, `${t("lkOpenLocal")}${sufixo} — ${x.local.replace(/\/$/, "")}`, x.local]);
+    if (x.tailnet && modo !== "local") enderecos.push([`t:${x.unit}`, `${t("lkOpenTailnet")}${sufixo} — ${x.tailnet.replace(/\/$/, "")}`, x.tailnet]);
+    if (x.local && modo !== "tailnet") enderecos.push([`l:${x.unit}`, `${t("lkOpenLocal")}${sufixo} — ${x.local.replace(/\/$/, "")}`, x.local]);
   }
+  if (!enderecos.length) for (const x of a.web) for (const [k, rotulo, u] of [["t", t("lkOpenTailnet"), x.tailnet], ["l", t("lkOpenLocal"), x.local]]) if (u) enderecos.push([`${k}:${x.unit}`, `${rotulo} — ${u.replace(/\/$/, "")}`, u]);
   const partesDe = (u) => {
     try { const o = new URL(u); return { scheme: o.protocol.replace(":", ""), host: o.hostname, port: o.port || (o.protocol === "https:" ? "443" : "80"), path: o.pathname !== "/" ? o.pathname : "" }; }
     catch (e) { return null; }

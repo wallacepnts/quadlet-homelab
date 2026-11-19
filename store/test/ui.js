@@ -111,7 +111,7 @@ global.fetch = async (url, opts = {}) => {
 };
 
 const codigo = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, openResources, hintClean, openHistory, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, pollJobs, pollPerf, iconPlate, renderHome, touchRecent };")();
+const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, openResources, hintClean, openHistory, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, pollJobs, pollPerf, iconPlate, renderHome, touchRecent };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 const confere = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU:", msg); } else console.log("ok   ", msg); };
@@ -344,7 +344,19 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
 
   // Web UI: the tailnet's address and the local one (with its port) can be picked; they fill the fields, which stay editable
   { const hbx = api.S.apps.find((x) => x.id === "homebox"); const webAntes = hbx.web;
+    const acAntes = hbx.access;
     hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: "https://hb.ts.example/" }];
+    // Open follows the access mode: the tailnet's address, the local one, or both (two ways to open)
+    hbx.access = { mode: "tailnet" };
+    confere(api.openUrl(hbx) === "https://hb.ts.example/" && api.opcoesAbrir(hbx).length === 0, "regra tailnet: abre pela tailnet, sem opção extra");
+    hbx.access = { mode: "local" };
+    confere(api.openUrl(hbx) === "http://srv:1234/" && api.opcoesAbrir(hbx).length === 0, "regra local: abre pelo endereço local");
+    hbx.access = { mode: "both" };
+    const dois = api.opcoesAbrir(hbx);
+    confere(dois.length === 2 && dois[0][1] === "https://hb.ts.example/" && dois[1][1] === "http://srv:1234/" && api.openUrl(hbx) === "https://hb.ts.example/", "regra ambas: o Abrir tem os dois caminhos, a tailnet primeiro");
+    hbx.access = { mode: "tailnet", exception: "both" };
+    confere(api.opcoesAbrir(hbx).length === 2, "a exceção do app (ambas) vale mais que a regra");
+    hbx.access = { mode: "both" };
     await api.showCustom(hbx); await esperar(100);
     const r2 = (r) => [...folhaC.walk()].find((e) => e.attrs && e.attrs["aria-label"] === r);
     const sel = r2("Abrir por"), rots = [...sel.walk()].filter((e) => e.tag === "option").map((e) => e.textContent);
@@ -355,7 +367,17 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     confere(sel.value === "__custom", "mexer num campo passa a escolha para Personalizado");
     sel.value = ""; sel.listeners.change();
     confere(r2("Porta").value === "" && r2("Endereço").value === "", "Padrão esvazia os campos (o Abrir volta a seguir a regra)");
-    $("custom").open = false; hbx.web = webAntes; }
+    $("custom").open = false; hbx.web = webAntes; hbx.access = acAntes; }
+
+  // both networks on: the Open button of the manager is a pill whose menu goes to either address
+  { const hbx = api.S.apps.find((x) => x.id === "homebox"); const antes = { web: hbx.web, access: hbx.access, installed: hbx.installed };
+    hbx.installed = true; hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: "https://hb.ts.example/" }]; hbx.access = { mode: "both" };
+    api.openPanel("homebox"); await esperar(40);
+    const itens = botoes($("p-actions")).map((b) => b.textContent).filter((x) => /^Abrir pela/.test(x));
+    confere(itens.length === 2 && /tailnet — hb\.ts\.example/.test(itens[0]) && /rede local — srv:1234/.test(itens[1]), `Abrir, com as duas redes: dois caminhos no menu (${itens})`);
+    hbx.access = { mode: "tailnet" }; api.openPanel("homebox"); await esperar(40);
+    confere(!botoes($("p-actions")).some((b) => /^Abrir pela/.test(b.textContent)), "só a tailnet: o Abrir é um botão simples");
+    Object.assign(hbx, antes); api.openPanel("homebox"); await esperar(30); }
 
   // the Appearance tab saves on its own: the title and the Web UI go to /api/look, and nothing of the unit is applied
   { const hbx = api.S.apps.find((x) => x.id === "homebox");

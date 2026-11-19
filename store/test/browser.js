@@ -244,6 +244,18 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("document.getElementById('c-body').scrollTo(0, 0)"); await foto("97-rede");
   }
 
+  if (MODO === "acesso") {
+    // reads only: the access rule in Settings, and the Open button of an app in the current mode
+    await esperar(2500);
+    await ev("document.getElementById('settings-btn') && document.getElementById('settings-btn').click()"); await esperar(1500);
+    console.log("regra:", await ev("(() => { const h3 = [...document.querySelectorAll('#s-body h3')].find((x) => /acessados/.test(x.textContent)); if (!h3) return 'sem seção'; return [...h3.parentElement.querySelectorAll('label')].map((l) => (l.querySelector('input').checked ? '(x) ' : '( ) ') + l.textContent.trim()).join(' | '); })()"));
+    await foto("97-regra-acesso");
+    await ev("document.getElementById('s-close').click()"); await esperar(300);
+    await ev("(() => { const t = [...document.querySelectorAll('.tile')].find((x) => /Actual/.test(x.textContent)); t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 300 })); })()"); await esperar(400);
+    await ev("[...document.querySelectorAll('#ctx button')].find((b) => /Gerenciar/.test(b.textContent)).click()"); await esperar(1500);
+    console.log("topo:", await ev("[...document.querySelectorAll('#p-actions button, #p-actions a')].map((b) => b.textContent.trim()).filter(Boolean).join(' | ')"));
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);
