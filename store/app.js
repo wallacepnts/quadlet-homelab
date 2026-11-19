@@ -103,7 +103,7 @@ const T = {
     instanceOf: (b) => `instância de ${b}`,
     readyToInstall: (n) => `Pronto para instalar ${n}. Leva cerca de um minuto.`,
     planTitle: "O que vai acontecer",
-    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetworkHint: "Trocar a rede tira o app da rede do tsdproxy: o endereço da tailnet deixa de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
+    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", lkOpenWith: "Abrir por", lkOpenDefault: "Padrão (segue a regra de acesso)", lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkOpenCustom: "Personalizado", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetworkHint: "Trocar a rede tira o app da rede do tsdproxy: o endereço da tailnet deixa de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
     emptyRows: "Clique em “+” para adicionar um.", hHost: "Host", hContainer: "Contêiner", hProto: "Protocolo", hIp: "IP (opcional)", hKey: "Chave", hValue: "Valor", hLabel: "Rótulo",
     qlPlaceholder: "Buscar apps… (Enter abre, Esc fecha)", qlOpen: "Abrir", qlStore: "Ver na loja", qlManage: "Gerenciar", qlWeb: (q) => `Buscar “${q}” na web`, qlNone: "Nenhum app com esse nome.",
     appearance: "Aparência", apTheme: "Tema", apThemes: { system: "Como o sistema", light: "Claro", dark: "Escuro" }, apAccent: "Cor de destaque",
@@ -323,7 +323,7 @@ const T = {
     instanceOf: (b) => `instance of ${b}`,
     readyToInstall: (n) => `Ready to install ${n}. It takes about a minute.`,
     planTitle: "What will happen",
-    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBgNone: "No colour", lkWebUi: "Web UI", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetworkHint: "Changing the network takes the app off the tsdproxy network: its tailnet address stops working.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
+    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBgNone: "No colour", lkWebUi: "Web UI", lkOpenWith: "Open through", lkOpenDefault: "Default (follows the access rule)", lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkOpenCustom: "Custom", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetworkHint: "Changing the network takes the app off the tsdproxy network: its tailnet address stops working.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
     emptyRows: "Click “+” to add one.", hHost: "Host", hContainer: "Container", hProto: "Protocol", hIp: "IP (optional)", hKey: "Key", hValue: "Value", hLabel: "Label",
     qlPlaceholder: "Search apps… (Enter opens, Esc closes)", qlOpen: "Open", qlStore: "See in the store", qlManage: "Manage", qlWeb: (q) => `Search the web for “${q}”`, qlNone: "No app by that name.",
     appearance: "Appearance", apTheme: "Theme", apThemes: { system: "Like the system", light: "Light", dark: "Dark" }, apAccent: "Accent colour",
@@ -1921,6 +1921,37 @@ function formAparencia(a) {
   const host = h("input", { type: "text", value: w0.host || "", placeholder: padrao ? padrao.hostname : "host", spellcheck: "false", autocomplete: "off", "aria-label": t("lkHost") });
   const porta = h("input", { type: "text", inputmode: "numeric", value: w0.port ? String(w0.port) : "", placeholder: padrao ? (padrao.port || (padrao.protocol === "https:" ? "443" : "80")) : "80", "aria-label": t("lkPort") });
   const caminho = h("input", { type: "text", value: w0.path || "", placeholder: "/", spellcheck: "false", autocomplete: "off", "aria-label": t("lkPath") });
+  // The addresses the app answers on (the tailnet's and the local one, with its port), to pick one: it fills in the fields below,
+  // which stay editable. "Default" empties them, so Open keeps following the access rule.
+  const enderecos = [];
+  for (const x of a.web) {
+    const sufixo = a.web.length > 1 ? ` (${x.unit})` : "";
+    if (x.tailnet) enderecos.push([`t:${x.unit}`, `${t("lkOpenTailnet")}${sufixo} — ${x.tailnet.replace(/\/$/, "")}`, x.tailnet]);
+    if (x.local) enderecos.push([`l:${x.unit}`, `${t("lkOpenLocal")}${sufixo} — ${x.local.replace(/\/$/, "")}`, x.local]);
+  }
+  const partesDe = (u) => {
+    try { const o = new URL(u); return { scheme: o.protocol.replace(":", ""), host: o.hostname, port: o.port || (o.protocol === "https:" ? "443" : "80"), path: o.pathname !== "/" ? o.pathname : "" }; }
+    catch (e) { return null; }
+  };
+  const escolhaEnd = h("select", { "aria-label": t("lkOpenWith") }, h("option", { value: "" }, t("lkOpenDefault")),
+    ...enderecos.map(([v, rotulo]) => h("option", { value: v }, rotulo)), h("option", { value: "__custom" }, t("lkOpenCustom")));
+  const lidos = () => ({ scheme: esquema.value, host: host.value.trim(), port: porta.value.trim(), path: caminho.value.trim() });
+  const marcaEscolha = () => {
+    const l = lidos();
+    if (!l.scheme && !l.host && !l.port && !l.path) { escolhaEnd.value = ""; return; }
+    const igual = enderecos.find(([, , u]) => { const p = partesDe(u); return p && p.scheme === l.scheme && p.host === l.host && p.port === l.port && p.path === l.path; });
+    escolhaEnd.value = igual ? igual[0] : "__custom";
+  };
+  escolhaEnd.addEventListener("change", () => {
+    const v = escolhaEnd.value;
+    if (v === "__custom") return;
+    const u = (enderecos.find(([k]) => k === v) || [])[2];
+    const p = u ? partesDe(u) : { scheme: "", host: "", port: "", path: "" };
+    if (!p) return;
+    esquema.value = p.scheme; host.value = p.host; porta.value = p.port; caminho.value = p.path;
+  });
+  for (const x of [esquema, host, porta, caminho]) { x.addEventListener("input", marcaEscolha); x.addEventListener("change", marcaEscolha); }
+  marcaEscolha();
   const aviso = h("p", { class: "cust-note", role: "status" });
   const el = h("div", { class: "look" },
     h("h4", {}, t("tabLook")),
@@ -1931,6 +1962,7 @@ function formAparencia(a) {
         h("div", { class: "look-color" }, h("span", { class: "look-color-label" }, t("lkIconBg")), campoCor, campoHex, semCor))),
     h("p", { class: "cust-note" }, t("lkIconHint")),
     h("div", { class: "cust-group" }, h("h4", {}, t("lkWebUi")),
+      campo(t("lkOpenWith"), escolhaEnd),
       h("div", { class: "web-ui" }, esquema, host, h("span", { class: "web-colon" }, ":"), porta, caminho),
       h("p", { class: "cust-note" }, t("lkWebHint"))),
     aviso);

@@ -440,7 +440,7 @@ holds the address the icon comes from (the manifest's own at first), which you c
 the server, never an address inside this network, at most 1 MB) or with the path of a file inside your home folder (PNG, JPEG,
 WebP, GIF or SVG, told apart by their bytes; an SVG with a script is refused), and writing the original address back restores the
 original icon; the **background colour** behind the icon (a swatch and the hexadecimal beside it, or none); and the **Web UI**:
-protocol, address, port and path that **Open** goes to (each part left empty follows the default address). All of it is saved with
+protocol, address, port and path that **Open** goes to (each part left empty follows the default address). A drop-down, **Open through**, offers the addresses the app answers on, the tailnet's and the local one with its port: picking one fills the four fields, which stay editable, and *Default* empties them so Open keeps following the access rule. All of it is saved with
 **Save and apply**, and a sheet where only the appearance changed does not touch the unit. The icon is served at `/ui/icon/<app>`
 behind the login, with a CSP that keeps an SVG from running anything.
 **Revert**, or deleting the file, goes back to the unit as published. **Preview**

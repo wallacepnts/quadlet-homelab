@@ -342,6 +342,21 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     $("custom").open = false; rotas["/api/tags"] = { tags: ["1.2.0", "1.1.0"] };
     Object.assign(u0, { image: antes.image, installed_image: antes.inst, templated: antes.templ }); g.installed = antes.installed; }
 
+  // Web UI: the tailnet's address and the local one (with its port) can be picked; they fill the fields, which stay editable
+  { const hbx = api.S.apps.find((x) => x.id === "homebox"); const webAntes = hbx.web;
+    hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: "https://hb.ts.example/" }];
+    await api.showCustom(hbx); await esperar(100);
+    const r2 = (r) => [...folhaC.walk()].find((e) => e.attrs && e.attrs["aria-label"] === r);
+    const sel = r2("Abrir por"), rots = [...sel.walk()].filter((e) => e.tag === "option").map((e) => e.textContent);
+    confere(rots.length === 4 && /Rede local — http:\/\/srv:1234/.test(rots[2]) && /Tailnet — https:\/\/hb\.ts\.example/.test(rots[1]) && /Padrão/.test(rots[0]), `o Web UI oferece o endereço da tailnet e o local, com a porta (${rots})`);
+    sel.value = "l:homebox"; sel.listeners.change();
+    confere(r2("Porta").value === "1234" && r2("Endereço").value === "srv" && r2("Protocolo").value === "http", "escolher o endereço local preenche protocolo, endereço e porta");
+    r2("Porta").value = "9999"; r2("Porta").listeners.input();
+    confere(sel.value === "__custom", "mexer num campo passa a escolha para Personalizado");
+    sel.value = ""; sel.listeners.change();
+    confere(r2("Porta").value === "" && r2("Endereço").value === "", "Padrão esvazia os campos (o Abrir volta a seguir a regra)");
+    $("custom").open = false; hbx.web = webAntes; }
+
   // the Appearance tab saves on its own: the title and the Web UI go to /api/look, and nothing of the unit is applied
   { const hbx = api.S.apps.find((x) => x.id === "homebox");
     await api.showCustom(hbx); await esperar(100);
