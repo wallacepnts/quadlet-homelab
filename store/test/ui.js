@@ -475,6 +475,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   await api.pollJobs(); await esperar(20);
   confere(!$("job-badge").hidden && /Atualizando tudo/.test($("job-badge-text").textContent), `o selo do rodapé mostra o job em andamento (${$("job-badge-text").textContent})`);
   $("job-badge").onclick(); await esperar(60);
+  confere($("b-title").textContent === "Atualizando tudo", `a janela do job traz o que ele faz no título, não o nome técnico (${$("b-title").textContent})`);
   confere($("bulk").open && /=== \[1\/2\] memos ===/.test($("b-out").textContent), "reabrir a janela mostra o log desde o começo");
   $("bulk").open = false;
   rotas["/api/jobs/active"] = { job: null }; await api.pollJobs();

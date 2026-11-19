@@ -2496,13 +2496,18 @@ async function watchJob(titulo, job) {
 // The chip: shown while something runs on the server, whoever started it and whether or not a window is open.
 // The badge at the foot of the page: shown while something runs on the server, whoever started it and whether or not a window is open.
 // It says what, on which app, the step it is on and for how long; a click brings the job's window back.
-function textoJob(j) {
+// What a job is doing, in words: "Installing Copyparty", "Applying the access rule". The title of its window and the start of the badge.
+function tituloJob(j) {
   const verbo = t("jobVerbs")[j.action] || j.action;
   const dono = j.app === "_host" ? "" : ` ${((S.apps.find((x) => x.id === j.app) || {}).name) || j.app}`;
+  return `${verbo}${dono}`;
+}
+
+function textoJob(j) {
   const passo = j.step ? ` · ${j.step.n}/${j.step.of} ${stepLabel(j.step.text)}` : "";
   const seg = Math.max(0, Math.round(Date.now() / 1000 - j.started));
   const tempo = j.started ? ` · ${seg >= 60 ? `${Math.floor(seg / 60)}min ${seg % 60}s` : `${seg}s`}` : "";
-  return `${verbo}${dono}…${passo}${tempo}`;
+  return `${tituloJob(j)}…${passo}${tempo}`;
 }
 
 async function pollJobs() {
@@ -2513,8 +2518,7 @@ async function pollJobs() {
   selo.hidden = !j;
   if (j) {
     $("job-badge-text").textContent = textoJob(j);
-    const titulo = j.app === "_host" ? j.action : `${j.action} · ${j.app}`;
-    selo.onclick = () => { if (S.installJob === j.id && $("install")) $("install").showModal(); else watchJob(titulo, j.id); };
+    selo.onclick = () => { if (S.installJob === j.id && $("install")) $("install").showModal(); else watchJob(tituloJob(j), j.id); };
   } else if (antes) await load();
 }
 
