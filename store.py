@@ -3409,8 +3409,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": loc("unknown action")})
             cmds = [qh("--set-access", modo)]
             if d.get("apply"):
-                # Bring the services that do not follow the new rule in line: an update each, which restarts it.
-                cmds += [qh(x, "--update", "--apply") for x in I.access_drift(modo, PREFIX)]
+                # Bring the services that do not follow the new rule in line: an update each, which restarts it. A header before
+                # each one says which it is, and how far along the whole run is (the page draws a bar from it).
+                fora = I.access_drift(modo, PREFIX)
+                for i, x in enumerate(fora, 1):
+                    cmds += [["echo", f"\n=== [{i}/{len(fora)}] {x} ==="], qh(x, "--update", "--apply")]
             job = start_job("_host", "settings", cmds, lang, origem=self.client_address[0], continuar=True)
             if job is None:
                 return self._json(409, {"error": loc("another job is running")})

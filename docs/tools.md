@@ -615,6 +615,10 @@ a window is open), a **badge at the foot of the page** says so: what, on which a
 (`Installing Copyparty… · 3/8 Restart copyparty · 41s`). A click brings the job's window back; when it ends the badge goes away and the
 list is read again. It is fed by `/api/jobs/active`, which now also carries the time the job began and its last `[n/N]` step.
 
+A job that goes over **several apps** (*Update all*, and *Apply to the installed* in Settings) also has a **bar for the whole run** above the
+steps of the app in turn: `App 3 of 11 · jellyfin`, moving with each app and, inside the current one, with its steps. It is fed by a
+`=== [i/N] app ===` line that the server prints before each app.
+
 ## What Podman says: health, what runs, the images
 
 Ideas taken from cockpit-podman, kept read-only except where said. In an app's panel, each running unit has:

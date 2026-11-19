@@ -58,6 +58,7 @@ const T = {
     stMkdir: "Criar as pastas", stMkdirData: "Criar a pasta dos dados", stMkdirUnits: "Criar a pasta das units", stCopyUnit: "Copiar a unit", stCopyEnv: "Copiar as configurações (.env)", stSecret: "Criar o secret", stChown: "Ajustar o dono dos dados", stReload: "Recarregar o systemd",
     stRestart: (u) => `Reiniciar ${u}`, stHealthy: (n) => `Esperar ficar saudável (até ${n}s)`, stKeep: "Guardar a versão atual, para poder voltar", stPull: "Baixar a imagem", stStart: (u) => `Iniciar ${u}`,
     stStop: (u) => `Parar ${u}`, stRemoveUnit: "Remover a unit", stBackup: "Empacotar os dados", stRestore: "Restaurar os dados",
+    prApp: (i, n, nome) => `Aplicativo ${i} de ${n} · ${nome}`, prAppsDone: (n) => `${n} aplicativos concluídos`,
     prSteps: "Passos", prTerminal: "Terminal", prView: "Como mostrar o andamento",
     fGrid: "Grade", fList: "Lista", fColName: "Nome", fColSize: "Tamanho", fColDate: "Modificado", fPlaces: "Locais",
     fUpload: "Enviar", fNewFolder: "Nova pasta", fRename: "Renomear", fCopy: "Copiar", fCut: "Recortar", fPaste: "Colar", fDelete: "Apagar",
@@ -209,7 +210,7 @@ const T = {
     requiresNote: (deps) => `Este app precisa de ${deps}, que ainda não está instalado. ` +
       `A instalação instala antes, na ordem certa.`,
     access: "Acesso", followRule: (m) => `Seguir a regra (${m})`,
-    jobVerbs: { install: "Instalando", update: "Atualizando", upgrade: "Atualizando", remove: "Removendo", backup: "Fazendo backup de", restore: "Restaurando", access: "Aplicando o acesso de", start: "Iniciando", stop: "Parando", restart: "Reiniciando", "force-stop": "Parando à força", "force-restart": "Reiniciando à força", "update-all": "Atualizando tudo", migrate: "Migrando", "trial-keep": "Mantendo", customize: "Aplicando a personalização de", "custom-unit": "Salvando o .container de" },
+    jobVerbs: { install: "Instalando", update: "Atualizando", upgrade: "Atualizando", remove: "Removendo", backup: "Fazendo backup de", restore: "Restaurando", access: "Aplicando o acesso de", start: "Iniciando", stop: "Parando", restart: "Reiniciando", "force-stop": "Parando à força", "force-restart": "Reiniciando à força", "update-all": "Atualizando tudo", settings: "Aplicando a regra de acesso", network: "Aplicando a rede", migrate: "Migrando", "trial-keep": "Mantendo", customize: "Aplicando a personalização de", "custom-unit": "Salvando o .container de" },
     modes: { local: "Rede local", tailnet: "Tailnet", both: "Rede local e tailnet" },
     configure: "Configurar", envSave: "Salvar e reiniciar", envHint: "Marque para ativar uma opção; desmarcar a comenta.",
     envNote: "Salvar reinicia o serviço (se estiver rodando). O arquivo anterior fica em .bak.",
@@ -280,6 +281,7 @@ const T = {
     stMkdir: "Create the folders", stMkdirData: "Create the data folder", stMkdirUnits: "Create the units folder", stCopyUnit: "Copy the unit", stCopyEnv: "Copy the settings (.env)", stSecret: "Create the secret", stChown: "Set the owner of the data", stReload: "Reload systemd",
     stRestart: (u) => `Restart ${u}`, stHealthy: (n) => `Wait until it is healthy (up to ${n}s)`, stKeep: "Keep the current version, to be able to go back", stPull: "Pull the image", stStart: (u) => `Start ${u}`,
     stStop: (u) => `Stop ${u}`, stRemoveUnit: "Remove the unit", stBackup: "Pack the data", stRestore: "Restore the data",
+    prApp: (i, n, nome) => `App ${i} of ${n} · ${nome}`, prAppsDone: (n) => `${n} apps done`,
     prSteps: "Steps", prTerminal: "Terminal", prView: "How to show the progress",
     fGrid: "Grid", fList: "List", fColName: "Name", fColSize: "Size", fColDate: "Modified", fPlaces: "Places",
     fUpload: "Upload", fNewFolder: "New folder", fRename: "Rename", fCopy: "Copy", fCut: "Cut", fPaste: "Paste", fDelete: "Delete",
@@ -431,7 +433,7 @@ const T = {
     requiresNote: (deps) => `This app needs ${deps}, which is not installed yet. ` +
       `The install puts it in first, in the right order.`,
     access: "Access", followRule: (m) => `Follow the rule (${m})`,
-    jobVerbs: { install: "Installing", update: "Updating", upgrade: "Updating", remove: "Removing", backup: "Backing up", restore: "Restoring", access: "Applying the access of", start: "Starting", stop: "Stopping", restart: "Restarting", "force-stop": "Force-stopping", "force-restart": "Force-restarting", "update-all": "Updating everything", migrate: "Migrating", "trial-keep": "Keeping", customize: "Applying the customization of", "custom-unit": "Saving the .container of" },
+    jobVerbs: { install: "Installing", update: "Updating", upgrade: "Updating", remove: "Removing", backup: "Backing up", restore: "Restoring", access: "Applying the access of", start: "Starting", stop: "Stopping", restart: "Restarting", "force-stop": "Force-stopping", "force-restart": "Force-restarting", "update-all": "Updating everything", settings: "Applying the access rule", network: "Applying the network", migrate: "Migrating", "trial-keep": "Keeping", customize: "Applying the customization of", "custom-unit": "Saving the .container of" },
     modes: { local: "Local network", tailnet: "Tailnet", both: "Local network and tailnet" },
     configure: "Configure", envSave: "Save and restart", envHint: "Tick to turn an option on; unticking comments it out.",
     envNote: "Saving restarts the service (if it is running). The previous file stays as .bak.",
@@ -2919,7 +2921,7 @@ function showInstance(a, personalizar = false) {
 // -- the progress of a job: the plan, which step is under way and for how long ---------------------------------
 // qh prints its plan (`  -> step`), then `[n/N] step` just before it runs each one. This reads that as it arrives and draws the
 // steps (done, under way with a clock, waiting, failed) and a bar, so an install or an update is not a spinner and a log.
-const STEP_RE = /^\[(\d+)\/(\d+)\] (.+)$/, PLAN_RE = /^ {2}-> (.+)$/;
+const STEP_RE = /^\[(\d+)\/(\d+)\] (.+)$/, PLAN_RE = /^ {2}-> (.+)$/, APP_RE = /^=== \[(\d+)\/(\d+)\] (.+?) ===$/;     // APP_RE: a job over several apps (update everything, apply the rule)
 
 function stepLabel(desc) {
   const casa = (x) => x.replace(/^.*\/\.config\/containers\//, "~/.config/containers/");
@@ -2947,13 +2949,14 @@ function stepLabel(desc) {
 // Two ways to show it, kept in this browser: the steps with a bar (default), or the terminal, which is the output as it comes.
 function jobProgress(host, opcoes = {}) {
   let plano = [], atual = 0, total = 0, falhou = false, fim = null, buf = "", rodando = false, relogio = null, bruto = "", termSujo = false, mostrando = null;
+  let appN = 0, appDe = 0, appNome = "";           // which app of how many, when the job goes over several
   let modo = !opcoes.janela && localStorage.getItem("qh-progress") === "terminal" ? "terminal" : "steps";   // the install window shows steps and console together
   const inicio = Date.now();
   let passoInicio = inicio, tFim = null;
   const seg = (ms) => { const n = Math.max(0, Math.round(ms / 1000)); return n >= 60 ? `${Math.floor(n / 60)}min ${n % 60}s` : `${n}s`; };
   const tempoEl = h("span", { class: "muted" }), termEl = h("pre", { class: "live-term", tabindex: "0", "aria-label": t("prTerminal") });
   const botao = (m, rotulo) => h("button", { type: "button", class: "seg-btn", "aria-pressed": String(modo === m), onclick: () => muda(m) }, rotulo);
-  const corLinha = (l) => (STEP_RE.test(l) ? "step" : /^(FALHOU em:|FAILED at:|!! )/.test(l) ? "fail" : /^ {2}!  /.test(l) ? "warn" : /^ {2}-> |^ {7}[(…]/.test(l) ? "dim" : "");
+  const corLinha = (l) => (STEP_RE.test(l) || APP_RE.test(l) ? "step" : /^(FALHOU em:|FAILED at:|!! )/.test(l) ? "fail" : /^ {2}!  /.test(l) ? "warn" : /^ {2}-> |^ {7}[(…]/.test(l) ? "dim" : "");
   const termDesenha = () => {
     const linhas = bruto.replace(/\n$/, "").split("\n");
     fill(termEl, ...linhas.map((l) => h("span", { class: corLinha(l) }, `${l}\n`)), fim === null ? h("span", { class: "cursor" }, "▌") : null);
@@ -2968,16 +2971,26 @@ function jobProgress(host, opcoes = {}) {
   };
   const cabeca = (estado) => opcoes.janela ? h("div", { class: "pr-head" }, h("b", {}, estado), tempoEl) : h("div", { class: "pr-head" }, h("b", {}, estado),
     h("div", { class: "pr-right" }, tempoEl, h("div", { class: "seg", role: "group", "aria-label": t("prView") }, botao("steps", t("prSteps")), botao("terminal", t("prTerminal")))));
+  // The whole run: "App 2 of 5 · name" and a bar that moves with each app and, inside the current one, with its steps.
+  const barraApps = () => {
+    if (appDe < 2) return null;
+    const dentro = fim === 0 ? 1 : total ? Math.max(0, atual - 1) / total : 0;
+    const pctA = fim === 0 ? 100 : Math.min(99, Math.round(((appN - 1 + dentro) / appDe) * 100));
+    const cheio = h("i", {});
+    cheio.style.width = `${pctA}%`;
+    return h("div", { class: "pr-apps" }, h("div", { class: "pr-apps-head" }, h("b", {}, fim === 0 ? t("prAppsDone")(appDe) : t("prApp")(appN, appDe, appNome)), h("span", { class: "pr-pct" }, `${pctA}%`)),
+      h("div", { class: "bar" }, cheio));
+  };
   const desenha = (forcar = false) => {
-    host.hidden = !plano.length;
-    if (!plano.length) return;
+    host.hidden = !plano.length && !appDe;
+    if (!plano.length && !appDe) return;
     const feitos = fim === 0 ? total : Math.max(0, atual - 1);
     const pct = total ? Math.round((feitos / total) * 100) : 0;
     const estado = fim === 0 ? t("prDone") : falhou || (fim !== null && fim !== 0) ? t("prFailed") : t("prStep")(Math.min(atual || 1, total), total);
     tempoEl.textContent = `${t("prElapsed")} ${seg((tFim === null ? Date.now() : tFim) - inicio)}`;
     if (modo === "terminal") {
       if (forcar || termSujo || mostrando !== "terminal") {     // not every second: that would undo a scroll up
-        fill(host, cabeca(estado), termEl);
+        fill(host, barraApps(), cabeca(estado), termEl);
         termDesenha();
         mostrando = "terminal";
       }
@@ -2988,7 +3001,7 @@ function jobProgress(host, opcoes = {}) {
     const barra = h("div", { class: "bar" }, cheio);
     cheio.style.width = `${pct}%`;                // through the CSSOM: the CSP forbids a style attribute
     const pctEl = opcoes.janela ? h("span", { class: "pr-pct" }, `${pct}%`) : null;
-    fill(host, cabeca(estado), opcoes.janela ? h("div", { class: "bar-row" }, barra, pctEl) : barra,
+    fill(host, barraApps(), cabeca(estado), opcoes.janela ? h("div", { class: "bar-row" }, barra, pctEl) : barra,
       h("ol", { class: "pr-steps" }, ...plano.map((d, i) => {
         const n = i + 1;
         const ruim = (falhou || (fim !== null && fim !== 0)) && n === atual;
@@ -3001,7 +3014,10 @@ function jobProgress(host, opcoes = {}) {
   };
   const linha = (l) => {
     let m;
-    if ((m = PLAN_RE.exec(l))) {
+    if ((m = APP_RE.exec(l))) {
+      appN = Number(m[1]); appDe = Number(m[2]); appNome = m[3];
+      plano = []; atual = 0; total = 0; falhou = false; rodando = false;        // a new app: its own plan starts fresh
+    } else if ((m = PLAN_RE.exec(l))) {
       if (rodando) { plano = []; atual = 0; total = 0; falhou = false; rodando = false; }   // a second plan: another app of the same job
       plano.push(m[1]);
     } else if ((m = STEP_RE.exec(l))) {
@@ -3029,7 +3045,7 @@ function jobProgress(host, opcoes = {}) {
       if (relogio) { clearInterval(relogio); relogio = null; }
       desenha(true);
     },
-    reset() { plano = []; atual = 0; total = 0; falhou = false; fim = null; tFim = null; buf = ""; bruto = ""; termSujo = false; mostrando = null; rodando = false; if (relogio) { clearInterval(relogio); relogio = null; } host.hidden = true; fill(host); },
+    reset() { appN = 0; appDe = 0; appNome = ""; plano = []; atual = 0; total = 0; falhou = false; fim = null; tFim = null; buf = ""; bruto = ""; termSujo = false; mostrando = null; rodando = false; if (relogio) { clearInterval(relogio); relogio = null; } host.hidden = true; fill(host); },
     mode: () => modo,
   };
 }

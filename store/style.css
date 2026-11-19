@@ -745,3 +745,8 @@ h4.step { margin: 1rem 0 .4rem; font-size: .95rem; }
 @keyframes job-giro { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .job-spin { animation-duration: 2.4s; } }
 @media (max-width: 720px) { .job-badge { bottom: 5.4rem; } }
+
+/* The whole run of a job over several apps: a bar above the steps of the app it is on. */
+.pr-apps { margin-bottom: .8rem; padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
+.pr-apps-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .4rem; }
+.pr-apps .bar { height: 8px; }

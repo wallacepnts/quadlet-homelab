@@ -746,6 +746,21 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   // progress of a job: the plan as steps, which one is under way, and what is done; a chunk may end in the middle of a line
   const lis = (host) => [...host.walk()].filter((e) => e.tag === "li");
   const classe = (li) => li.attrs.class.replace("pr-step ", "");
+  // a job over several apps (update everything, apply the rule): a bar for the whole run above the steps of the app in turn
+  { const pa = api.jobProgress($("p-progress")); pa.reset();
+    const largura = () => { const el = [...$("p-progress").walk()].find((e) => e.attrs && e.attrs.class === "pr-apps"); const i = el && [...el.walk()].find((e) => e.tag === "i"); return i && i.style.width; };
+    pa.feed("\n=== [1/4] memos ===\nmemos: atualização, 2 passos\n  -> mkdir -p /h\n  -> systemctl --user restart memos\n[1/2] mkdir -p /h\n");
+    confere(/Aplicativo 1 de 4 · memos/.test($("p-progress").textContent) && largura() === "0%", `a barra geral: aplicativo 1 de 4, no começo (${largura()})`);
+    pa.feed("[2/2] systemctl --user restart memos\n");
+    confere(largura() === "13%", `dentro do aplicativo, a barra anda com os passos (${largura()})`);
+    pa.feed("\n=== [2/4] gitea ===\ngitea: atualização, 1 passos\n  -> systemctl --user restart gitea\n[1/1] systemctl --user restart gitea\n");
+    confere(/Aplicativo 2 de 4 · gitea/.test($("p-progress").textContent) && largura() === "25%" && /Reiniciar gitea/.test($("p-progress").textContent), `o segundo aplicativo recomeça os passos e a barra geral avança (${largura()})`);
+    pa.finish(0);
+    confere(/4 aplicativos concluídos/.test($("p-progress").textContent) && largura() === "100%", `ao terminar: tudo concluído, 100% (${largura()})`);
+    const um = api.jobProgress($("p-progress")); um.reset();
+    um.feed("homebox: instalação, 1 passos\n  -> mkdir -p /h\n[1/1] mkdir -p /h\n");
+    confere(![...$("p-progress").walk()].some((e) => e.attrs && e.attrs.class === "pr-apps"), "um app só: sem a barra geral"); }
+
   const pg = api.jobProgress($("p-progress"));
   pg.reset();
   pg.feed("  !  sem TAILNET: aviso\nhomebox: instalação, 4 passos\n  -> mkdir -p /h/.config/containers/volumes/homebox/data\n  -> cp apps/homebox/homebox.container -> /h/x/homebox.container\n  -> systemctl --user restart homebox  (acompanha o log enquanto sobe)\n");
