@@ -750,6 +750,9 @@ const matches = (a, q) =>
 // The mode an app is reached in: its own exception to the rule, else the rule (local, tailnet, or both).
 const acessoDe = (a) => (a.access && (a.access.exception || a.access.mode)) || S.rule || "tailnet";
 
+// The address of one web interface by the mode: the tailnet's, the local one, or (both) the tailnet's first. Never the network the mode excludes.
+const urlDaRegra = (a, w) => { const m = acessoDe(a); return m === "local" ? w.local : m === "tailnet" ? w.tailnet : (w.tailnet || w.local); };
+
 // The Web UI the person set, one address for each network: {tailnet: {scheme, host, port, path}, local: {…}}. The first version kept a
 // single address, which is read as the main network's.
 function webuiDe(a) {
@@ -771,8 +774,9 @@ function aplicaPartes(base, p) {
   } catch (e) { return base; }
 }
 
-// The addresses Open can go to, by the mode: the tailnet's, the local one, or both, each with its own Web UI laid over it. An app
-// with several web interfaces has none here (its units list their own links).
+// The addresses Open can go to, by the mode: only the tailnet's, only the local one, or both, each with its own Web UI laid over it.
+// The other network is not a way in: with the tailnet only, the LAN port is closed, and with the local network only, the tailnet name
+// is not served. An app with several web interfaces has none here (its units list their own links).
 function enderecosAbrir(a) {
   const instaladas = new Set(a.units.filter((u) => u.installed).map((u) => u.unit));
   const webs = a.web.filter((w) => instaladas.has(w.unit));
@@ -780,7 +784,6 @@ function enderecosAbrir(a) {
   const w = webs[0], modo = acessoDe(a), mia = webuiDe(a), saida = [];
   if (modo !== "local" && w.tailnet) saida.push([t("lkOpenTailnet"), aplicaPartes(w.tailnet, mia.tailnet)]);
   if (modo !== "tailnet" && w.local) saida.push([t("lkOpenLocal"), aplicaPartes(w.local, mia.local)]);
-  if (!saida.length) saida.push(...[w.tailnet && [t("lkOpenTailnet"), aplicaPartes(w.tailnet, mia.tailnet)], w.local && [t("lkOpenLocal"), aplicaPartes(w.local, mia.local)]].filter(Boolean).slice(0, 1));   // the mode's own address is not published: the one there is
   return saida;
 }
 
@@ -1378,8 +1381,8 @@ function renderPanel() {
   const instaladas = new Set(a.units.filter((u) => u.installed).map((u) => u.unit));
   // With a single address the primary "Open" button already goes there; the list is for stacks with several.
   fill($("p-links"), ...a.web
-    .filter((w) => a.web.length > 1 && instaladas.has(w.unit) && (w.tailnet || w.local))
-    .map((w) => h("a", { href: w.tailnet || w.local, target: "_blank", rel: "noopener noreferrer" },
+    .filter((w) => a.web.length > 1 && instaladas.has(w.unit) && urlDaRegra(a, w))
+    .map((w) => h("a", { href: urlDaRegra(a, w), target: "_blank", rel: "noopener noreferrer" },
       `${t("open")} ${a.web.length > 1 ? w.unit : ""}`.trim() + " ↗")));
 
   const linhas = a.units.filter((u) => u.installed);
@@ -1950,9 +1953,8 @@ function formAparencia(a) {
   // The Web UI: a row for each network the app is reached on (the tailnet's, the local one, or both), with that address as the hint.
   const w0 = webuiDe(a), modo = acessoDe(a), x0 = a.web[0] || {};
   const alvos = [];
-  if (x0.tailnet && modo !== "local") alvos.push(["tailnet", t("lkOpenTailnet"), x0.tailnet]);
-  if (x0.local && modo !== "tailnet") alvos.push(["local", t("lkOpenLocal"), x0.local]);
-  if (!alvos.length) alvos.push(...[x0.tailnet && ["tailnet", t("lkOpenTailnet"), x0.tailnet], x0.local && ["local", t("lkOpenLocal"), x0.local]].filter(Boolean).slice(0, 1));
+  if (modo !== "local") alvos.push(["tailnet", t("lkOpenTailnet"), x0.tailnet || ""]);
+  if (modo !== "tailnet") alvos.push(["local", t("lkOpenLocal"), x0.local || ""]);
   const linhas = alvos.map(([id, rotulo, url]) => {
     let u = null;
     try { u = new URL(url); } catch (e) { /* no usable address */ }

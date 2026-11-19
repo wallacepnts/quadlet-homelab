@@ -272,7 +272,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     delete pn.getBoundingClientRect; }
 
   // an installed app opened from the Store: the same page as one to install, with Open instead of Install; Manage leads to the manager
-  { const hb = api.S.apps.find((x) => x.id === "homebox"); const webAntes = hb.web; hb.installed = true; hb.web = [{ unit: "homebox", local: "http://x:1", tailnet: null }];
+  { const hb = api.S.apps.find((x) => x.id === "homebox"); const webAntes = hb.web; hb.installed = true; hb.web = [{ unit: "homebox", local: "http://x:1", tailnet: null }]; const acBase = hb.access; hb.access = { mode: "local" };
     api.openPanel("homebox", false, "store"); await esperar(60);
     const nomes = botoes($("p-actions")).map((b) => b.textContent).join("|");
     confere($("p-tabs").hidden && !/Gerenciar/.test(nomes) && nomes === "|Nova instância…|Instalação personalizada…" && /Categoria/.test($("p-actions").textContent) && $("p-danger").hidden && $("p-tech").hidden,
@@ -296,7 +296,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     confere(!$("i-custom").hidden && $("i-custom").textContent === "Personalizar a instância", "instância personalizada: ao terminar, a janela oferece Personalizar a instância");
     api.S.apps.pop(); $("install").open = false;
     if (runA === undefined) delete rotas["/api/run"]; else rotas["/api/run"] = runA; delete rotas["/api/job/jn"];
-    hb.web = webAntes;
+    hb.web = webAntes; hb.access = acBase;
     api.openPanel("homebox"); await esperar(30); }
 
   // the suggested instance name: one step on from the others, else -2, and never one that is taken
@@ -369,6 +369,20 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     const soLocal = [...folhaC.walk()].filter((e) => e.attrs && e.attrs["class"] === "web-net").map((e) => e.textContent);
     confere(soLocal.join(",") === "Rede local", `só a rede local: uma linha (${soLocal})`);
     $("custom").open = false; hbx.web = webAntes; hbx.access = acAntes; }
+
+  // each mode opens only by its own network: tailnet only never goes to the LAN port, local only never goes to the tailnet name
+  { const hbx = api.S.apps.find((x) => x.id === "homebox"); const antes = { web: hbx.web, access: hbx.access, installed: hbx.installed };
+    hbx.installed = true;
+    hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: null }]; hbx.access = { mode: "tailnet" };
+    confere(api.openUrl(hbx) === null && api.opcoesAbrir(hbx).length === 0, "só tailnet, sem endereço da tailnet: não abre pela porta da rede local");
+    hbx.web = [{ unit: "homebox", local: null, tailnet: "https://hb.ts.example/" }]; hbx.access = { mode: "local" };
+    confere(api.openUrl(hbx) === null, "só rede local, sem porta publicada: não abre pelo nome da tailnet");
+    hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: "https://hb.ts.example/" }];
+    hbx.access = { mode: "tailnet" };
+    confere(api.openUrl(hbx) === "https://hb.ts.example/" && api.opcoesAbrir(hbx).length === 0, "só tailnet: só o endereço da tailnet");
+    hbx.access = { mode: "local" };
+    confere(api.openUrl(hbx) === "http://srv:1234/" && api.opcoesAbrir(hbx).length === 0, "só rede local: só o endereço local");
+    Object.assign(hbx, antes); }
 
   // both networks on: the Open button of the manager is a pill whose menu goes to either address
   { const hbx = api.S.apps.find((x) => x.id === "homebox"); const antes = { web: hbx.web, access: hbx.access, installed: hbx.installed };
@@ -1330,7 +1344,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const rot = (r) => [...folhaC.walk()].find((e) => e.attrs && e.attrs["aria-label"] === r);
   const rotP = (p) => [...folhaC.walk()].find((e) => e.attrs && typeof e.attrs["aria-label"] === "string" && e.attrs["aria-label"].startsWith(p));
   confere(!!rot("Título") && !!rot("URL do ícone") && !!rot("Cor de fundo") && !!rot("Cor em hexadecimal"), "o topo da aba do app tem título, ícone e cor");
-  confere(!rotP("Endereço") && !rotP("Porta"), "um app sem endereço (nada para abrir) não tem linha de Web UI");
+  confere(!!rotP("Endereço") && rotP("Endereço").attrs.placeholder === "host", "um app sem endereço ainda tem a linha da rede em uso, para escrever um próprio");
   confere(rot("URL do ícone").value === "i.svg", `o campo do ícone já traz o endereço em uso (${rot("URL do ícone").value})`);
   confere(!porTexto(folhaC, "Usar").length && !porTexto(folhaC, "Escolher arquivo…").length, "sem os botões Usar e Escolher arquivo");
   porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);       // the preview as it was, for what follows

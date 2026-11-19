@@ -187,7 +187,7 @@ Deleting data is in the panel too, behind the same guard as a restore: the **Rem
 "Also delete the data, the secrets and the .env", which asks for the service's name typed, and
 `qh` asks it again on its own. **Settings** (the header) holds the access rule (local network,
 tailnet or both, `qh --set-access`) and shows which installed services do not follow it, with a
-button that applies it to them (an update each). **Open** follows the mode an app is in (the rule, or its own exception): the tailnet's address, the local one, or, with **both**, a pill whose menu goes to either. **Update all**, in My apps, takes every service
+button that applies it to them (an update each). **Open** follows the mode an app is in (the rule, or its own exception): only the tailnet's address, only the local one, or, with **both**, a pill whose menu goes to either. The network a mode leaves out is never a way in (the LAN port is closed with the tailnet only), so an app with no address on its own network has no Open button, and the Web UI shows one row, for that network. **Update all**, in My apps, takes every service
 that has something to take, one after the other: a failure does not stop the rest, and the job
 says at the end that one failed.
 Each installed unit shows its tag next to the project's latest release
