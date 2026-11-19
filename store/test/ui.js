@@ -330,7 +330,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     api.openPanel("gitea", false, "store"); await esperar(30);
     rotas["/api/tags"] = { tags: ["3.0.1", "3.0.0", "2.9.9"] };
     const origem = rotas["/api/custom"]; await api.showCustom(g, null, true); await esperar(120);
-    const cs = [...folhaC.walk()].filter((e) => e.tag === "input" && (e.attrs["aria-label"] === "Imagem Docker" || e.attrs["aria-label"] === "Tag"));
+    const cs = [...folhaC.walk()].filter((e) => e.tag === "input" && (e.attrs["aria-label"] === "Imagem do contêiner" || e.attrs["aria-label"] === "Versão (tag)"));
     confere(cs[1].value === "3.0.1", `tag vazia: abre com a última versão (${cs[1].value})`);
     porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
     const p1 = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
@@ -910,7 +910,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const formPre = () => folhaC;
   confere($("custom").open && /Antes de instalar/.test(formPre().textContent) && porTexto(formPre(), "Instalar").length === 1
     && porTexto(formPre(), "Salvar e aplicar").length === 0, "antes de instalar: a tela abre, com Instalar e sem Salvar e aplicar");
-  confere(/Imagem Docker/.test(formPre().textContent) && /Nome do contêiner/.test(formPre().textContent) && /Clique em “\+”/.test(formPre().textContent),
+  confere(/Imagem do contêiner/.test(formPre().textContent) && /Nome do contêiner/.test(formPre().textContent) && /Clique em “\+”/.test(formPre().textContent),
     "a tela mostra a imagem, o nome do contêiner e a dica de lista vazia");
   // the folder picker beside a volume: list, go down, choose with a new sub-folder
   rotas["/api/dirs"] = { path: "/h/vol", value: "%h/vol", shown: "~/vol", parent: null, at_root: true, dirs: [{ name: "a", path: "/h/vol/a" }] };
@@ -1260,7 +1260,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(pre.config.volumes.length === 1 && pre.config.volumes[0].host === "%h/b" && pre.config.volumes[0].ro === true, "o volume removido não vai; o outro mantém as opções");
   confere(pre.config.caps.length === 1 && pre.config.caps[0].name === "CHOWN" && pre.config.restart === "always", "capabilities e reinício");
   // the image and the tag: editable, the tag with the registry's versions to pick from, and untouched they send nothing
-  const campos = [...formulario().walk()].filter((e) => e.tag === "input" && (e.attrs["aria-label"] === "Imagem Docker" || e.attrs["aria-label"] === "Tag"));
+  const campos = [...formulario().walk()].filter((e) => e.tag === "input" && (e.attrs["aria-label"] === "Imagem do contêiner" || e.attrs["aria-label"] === "Versão (tag)"));
   confere(campos.length === 2 && campos.every((c) => c.attrs.readonly === undefined), "imagem e tag são campos editáveis");
   confere(campos[1].value !== "1.2.0" && campos[1].value !== "", `com uma versão já fixada, a tag a mantém (não a troca pela última) (${campos[1].value})`);
   confere(pre.config.image === "", "sem mexer na imagem nem na tag, o payload não leva imagem (a versão sugerida não é uma mudança)");
