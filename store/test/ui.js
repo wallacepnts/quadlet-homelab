@@ -400,6 +400,16 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     const um = api.iconPlate({ id: "x", name: "X", icon: "x.svg", icon_cfg: { bg: "#112233" } });
     confere(um.style["--bgc"] === "#112233", `uma cor só continua valendo (${um.style["--bgc"]})`); }
 
+  // a click in a text field of the sheet puts the caret at the end; a selection is left alone
+  { let posicao = null;
+    const campo = (ini, fim) => ({ tagName: "INPUT", type: "text", value: "ghcr.io/o/r", selectionStart: ini, selectionEnd: fim, setSelectionRange(a, b) { posicao = [a, b]; } });
+    $("custom").listeners.mouseup({ target: campo(0, 0) });
+    confere(posicao && posicao[0] === 11 && posicao[1] === 11, "clicar no campo leva o cursor ao fim do texto");
+    posicao = null; $("custom").listeners.mouseup({ target: campo(2, 6) });
+    confere(posicao === null, "uma seleção (arrastar, clique duplo) não é desfeita");
+    posicao = null; $("custom").listeners.mouseup({ target: { tagName: "BUTTON", type: "button" } });
+    confere(posicao === null, "só os campos de texto são afetados"); }
+
   // the Appearance tab saves on its own: the title and the Web UI go to /api/look, and nothing of the unit is applied
   { const hbx = api.S.apps.find((x) => x.id === "homebox"); const antesS = { web: hbx.web, access: hbx.access };
     hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: "https://hb.ts.example/" }]; hbx.access = { mode: "both" };

@@ -3338,6 +3338,15 @@ for (const id of ["panel", "install", "bulk", "history", "files", "resources", "
   d.addEventListener("mousedown", (ev) => { apertou = fora(ev); });
   d.addEventListener("click", (ev) => { if (apertou && fora(ev)) d.close(); apertou = false; });
 }
+// In the customization sheet a click in a text field puts the caret at the end of its text, wherever in the field it landed (the top or
+// bottom edge used to send it to the start or to the end, depending on where). A selection (a drag, a double click) is left alone.
+$("custom").addEventListener("mouseup", (ev) => {
+  const i = ev.target;
+  if (i && i.tagName === "INPUT" && ["text", "search", "password"].includes(i.type) && i.selectionStart === i.selectionEnd) {
+    const fim = i.value.length;
+    i.setSelectionRange(fim, fim);
+  }
+});
 $("lb-close").addEventListener("click", () => $("lightbox").close());
 $("lb-prev").addEventListener("click", () => lightboxGo(-1));
 $("lb-next").addEventListener("click", () => lightboxGo(1));
