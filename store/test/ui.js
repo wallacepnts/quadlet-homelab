@@ -416,6 +416,15 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     confere(!posts.slice(antesL).some((x) => x.rota === "/api/custom/apply") && !$("custom").open, "só a aparência mudou: nada da unit é aplicado, e a tela fecha");
     delete rotas["/api/look"]; Object.assign(hbx, antesS); }
 
+  // an instance is never in the Store (it lives in My apps, once installed), installed or not
+  { const base = api.S.apps.find((x) => x.id === "gitea");
+    api.S.apps.push({ ...base, id: "gitea-2", name: "Gitea (2)", instance_of: "gitea", installed: false });
+    api.setView("store"); api.renderGrid();
+    confere(![...$("grid").walk()].some((e) => /Gitea \(2\)/.test(e.textContent || "")) && [...$("grid").walk()].some((e) => /Gitea/.test(e.textContent || "")), "a loja não mostra a instância, só o app original");
+    const contagem = Number(($("tab-store").textContent.match(/\d+/) || [0])[0]);
+    confere(contagem === api.S.apps.filter((x) => !x.instance_of).length, `a contagem da loja não conta instâncias (${contagem})`);
+    api.S.apps.pop(); api.setView("apps"); api.renderGrid(); }
+
   // the lightbox
   api.S.apps.find((x) => x.id === "homebox").installed = false;
   api.openPanel("homebox"); await esperar(30);

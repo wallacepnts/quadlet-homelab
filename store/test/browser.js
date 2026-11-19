@@ -276,6 +276,12 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await foto("97-barra-apps");
   }
 
+  if (MODO === "loja-instancia") {
+    await esperar(2500);
+    await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1500);
+    console.log("cartões:", await ev("document.querySelectorAll('.card').length"), "| com (2):", await ev("[...document.querySelectorAll('.card')].filter((c) => /\\(2\\)/.test(c.textContent)).length"), "| aba:", await ev("document.getElementById('tab-store').textContent.trim()"));
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);

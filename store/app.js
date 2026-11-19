@@ -645,6 +645,8 @@ function trialWhen(tr) {
 const depReason = (a) => (a.deprecated ? a.deprecated[S.lang] || a.deprecated.en : null);
 
 const groupOf = (app) => (app.group ? app.group[S.lang] : t("other"));
+// The Store is the catalog of the repository, untouched: an instance (another copy of an app, made by the person) lives in My apps only.
+const daLoja = () => S.apps.filter((a) => !a.instance_of);
 
 // -- grid -------------------------------------------------------------------
 
@@ -691,7 +693,7 @@ function renderTabs() {
     $(id).setAttribute("aria-selected", String(S.view === view));
   };
   aba("tab-apps", "tabApps", "apps", installed().length);
-  aba("tab-store", "tabStore", "store", S.apps.length);
+  aba("tab-store", "tabStore", "store", daLoja().length);
 }
 
 function setView(view) {
@@ -740,7 +742,7 @@ function renderGroups() {
   if (S.view === "apps") return renderFilters();
   $("summary").hidden = true;
   $("groups").hidden = S.view !== "store";
-  const groups = [...new Set(S.apps.map(groupOf))].sort((a, b) => a.localeCompare(b, S.lang));
+  const groups = [...new Set(daLoja().map(groupOf))].sort((a, b) => a.localeCompare(b, S.lang));
   const chip = (g, label) => h("button", {
     type: "button", "aria-pressed": String(S.group === g),
     onclick: () => { S.group = g; renderGroups(); renderGrid(); },
@@ -1075,7 +1077,7 @@ function renderGrid() {
   const q = S.search.trim().toLowerCase();
   const meus = S.view === "apps";
   const pool = meus ? installed().filter(FILTERS[S.filter] || (() => true))
-                    : S.apps.filter((a) => !S.group || groupOf(a) === S.group);
+                    : daLoja().filter((a) => !S.group || groupOf(a) === S.group);
   const shown = pool.filter((a) => matches(a, q));
   $("grid").className = meus ? "apps" : "";
   fill($("grid"), ...shown.map(meus ? tile : storeCard));
@@ -3740,7 +3742,7 @@ function qlResults(q) {
   if (!termo) return [];
   const casa = (a) => `${a.name} ${a.id}`.toLowerCase();
   const nota = (a) => (casa(a).startsWith(termo) ? 0 : casa(a).includes(termo) ? 1 : 2);
-  const achados = S.apps.filter((a) => matches(a, termo))
+  const achados = S.apps.filter((a) => (!a.instance_of || a.installed) && matches(a, termo))      // an instance that is not installed is not in the store either
     .sort((x, y) => (y.installed - x.installed) || (nota(x) - nota(y)) || x.name.localeCompare(y.name));
   return achados.slice(0, 8).map((a) => {
     const url = a.installed ? openUrl(a) : null;
