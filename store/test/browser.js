@@ -201,18 +201,14 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("[...document.querySelectorAll('#ctx button')].find((b) => /Gerenciar/.test(b.textContent)).click()"); await esperar(1500);
     console.log(await pos("panel", "p-close")); await foto("95-fechar-gerenciar");
     await ev("document.getElementById('p-close').click()"); await esperar(300);
-    await ev("document.getElementById('settings-btn') && document.getElementById('settings-btn').click()"); await esperar(1200);
-    await ev("document.getElementById('s-close').click()"); await esperar(300);
-    await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Arquivos/.test(b.textContent.trim())).click()"); await esperar(2500);
-    console.log(await pos("files", "f-close")); await foto("95-fechar-arquivos");
-    await ev("document.getElementById('f-close').click()"); await esperar(300);
-    await ev("document.getElementById('settings-btn') && document.getElementById('settings-btn').click()"); await esperar(1200);
-    console.log("settings aberto:", await ev("document.getElementById('settings').open")); console.log(await pos("settings", "s-close")); await foto("95-fechar-config");
+    await ev("document.getElementById('files-btn').click()"); await esperar(2500); await foto("95-pagina-arquivos");
+    await ev("document.getElementById('settings-btn').click()"); await esperar(2000); await foto("95-pagina-configuracoes");
+    console.log("paginas:", await ev("document.getElementById('files-page').hidden + ' | ' + document.getElementById('settings-page').hidden + ' | ' + document.getElementById('page-title').textContent"));
   }
 
   if (MODO === "estilo") {
     await esperar(2000);
-    for (const id of ["panel", "files", "settings", "history", "bulk", "install"]) {
+    for (const id of ["panel", "bulk", "install"]) {
       console.log(id, await ev(`(() => { const c = getComputedStyle(document.getElementById('${id}')); return [c.width, c.maxHeight, c.borderTopWidth, c.borderRadius, c.padding, c.overflowY, c.boxShadow.slice(0, 40)].join(' | '); })()`));
     }
   }
@@ -277,7 +273,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     console.log("regra:", await ev("(() => { const h3 = [...document.querySelectorAll('#s-body h3')].find((x) => /acessados/.test(x.textContent)); if (!h3) return 'sem seção'; return [...h3.parentElement.querySelectorAll('label')].map((l) => (l.querySelector('input').checked ? '(x) ' : '( ) ') + l.textContent.trim()).join(' | '); })()"));
     console.log("falta no host:", await ev("/Falta no host/.test(document.getElementById('s-body').textContent)"));
     await foto("97-regra-acesso");
-    await ev("document.getElementById('s-close').click()"); await esperar(300);
+    await ev("document.getElementById('tab-apps').click()"); await esperar(300);
     await ev("(() => { const t = [...document.querySelectorAll('.tile')].find((x) => /Actual/.test(x.textContent)); t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 300 })); })()"); await esperar(400);
     await ev("[...document.querySelectorAll('#ctx button')].find((b) => /Gerenciar/.test(b.textContent)).click()"); await esperar(1500);
     console.log("topo:", await ev("[...document.querySelectorAll('#p-actions button, #p-actions a')].map((b) => b.textContent.trim()).filter(Boolean).join(' | ')"));
@@ -405,6 +401,14 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await foto("106-volumes-sem-uso");
   }
 
+  if (MODO === "dbg-arquivos") {
+    await esperar(2500);
+    await ev("document.getElementById('files-btn').click()"); await esperar(3000);
+    console.log("estado:", await ev("JSON.stringify({hidden: document.getElementById('files-page').hidden, disp: getComputedStyle(document.getElementById('files-page')).display, h: document.getElementById('files-page').getBoundingClientRect().height, side: document.getElementById('f-side').textContent.slice(0, 60), body: document.getElementById('f-body').textContent.slice(0, 80), state: document.getElementById('f-state').textContent})"));
+    console.log("caixas:", await ev("['files-page','f-layout','f-side','f-main','f-body'].map((id) => { const e = document.getElementById(id); const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return id + ' ' + [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(',') + ' op=' + c.opacity + ' vis=' + c.visibility + ' col=' + c.color; }).join(' || ')"));
+    await foto("107-arquivos-pagina");
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);
@@ -495,7 +499,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await tab("tab-apps"); await ev("document.getElementById('nav-toggle').click()"); await esperar(300); await foto("43-barra-recolhida");
     await ev("document.getElementById('nav-toggle').click()"); await esperar(200);
     await ev("document.getElementById('settings-btn').click()"); await esperar(1500); await foto("44-configuracoes");
-    await ev("document.getElementById('s-close').click()"); await esperar(200);
+    await ev("document.getElementById('tab-apps').click()"); await esperar(200);
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await esperar(800);
     await foto("45-celular-inicio");
     console.log("celular: scrollWidth", await ev("document.documentElement.scrollWidth"), "innerWidth", await ev("innerWidth"));
@@ -537,7 +541,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("document.getElementById('ql').close()"); await esperar(200);
     await ev("document.getElementById('settings-btn').click()"); await esperar(1500);
     await ev("document.getElementById('s-body').scrollTo(0, 0)"); await foto("31-aparencia");
-    await ev("document.getElementById('s-close').click()"); await esperar(200);
+    await ev("document.getElementById('tab-apps').click()"); await esperar(200);
     await ev("document.documentElement.setAttribute('data-theme','dark'); document.documentElement.setAttribute('data-accent','teal')"); await esperar(300);
     await foto("32-escuro-petroleo");
     await ev("document.documentElement.setAttribute('data-theme','light'); document.documentElement.setAttribute('data-accent','orange'); document.documentElement.setAttribute('data-density','compact'); document.documentElement.setAttribute('data-card','hairline')"); await esperar(300);

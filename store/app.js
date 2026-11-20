@@ -737,8 +737,8 @@ function renderChrome() {
 
 // The page title and the tabs: cheap, so the grid may call it at every refresh.
 function renderHead() {
-  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : S.view === "storage" ? t("tabStorage") : t("pageApps");
-  $("search-box").hidden = S.view === "metrics" || S.view === "logs" || S.view === "storage";
+  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : S.view === "storage" ? t("tabStorage") : S.view === "files" ? t("files") : S.view === "settings" ? t("settings") : t("pageApps");
+  $("search-box").hidden = ["metrics", "logs", "storage", "files", "settings"].includes(S.view);
   renderTabs();
 }
 
@@ -764,6 +764,8 @@ function renderTabs() {
   fill($("tab-storage"), h("span", { class: "nl" }, t("tabStorage")));
   $("tab-storage").title = t("tabStorage");
   $("tab-storage").setAttribute("aria-selected", String(S.view === "storage"));
+  $("files-btn").setAttribute("aria-selected", String(S.view === "files"));
+  $("settings-btn").setAttribute("aria-selected", String(S.view === "settings"));
 }
 
 function setView(view) {
@@ -1325,6 +1327,9 @@ function renderGrid() {
   $("metrics").hidden = !metricas;
   $("logs-page").hidden = S.view !== "logs";
   $("storage-page").hidden = S.view !== "storage";
+  $("files-page").hidden = S.view !== "files";
+  $("settings-page").hidden = S.view !== "settings";
+  if (S.view === "files" || S.view === "settings") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderHead(); return; }
   if (S.view === "storage") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; if (!S.st.painted) renderStorage(); renderHead(); return; }
   if (S.view === "logs") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderLogsPage(); renderHead(); return; }
   if (metricas) { $("empty").hidden = true; renderMetrics(); renderHead(); return; }
@@ -2862,12 +2867,11 @@ async function pollJobs() {
 }
 
 async function openSettings() {
-  $("settings").showModal();
+  if (S.view !== "settings") setView("settings");
   await renderSettings();
 }
 
 async function renderSettings() {
-  $("s-title").textContent = t("settings");
   $("s-out").hidden = true;
   let c;
   try { c = await api("/api/settings"); }
@@ -3953,23 +3957,21 @@ $("p-close").addEventListener("click", () => $("panel").close());
 $("c-close").addEventListener("click", () => $("custom").close());
 $("panel").addEventListener("close", () => { closeLogs(); renderLogsPage(); });
 $("files-btn").addEventListener("click", () => openFiles(""));
-$("f-close").addEventListener("click", () => $("files").close());
 $("lw-close").addEventListener("click", () => $("logwin").close());
 $("logwin").addEventListener("close", () => { closeLogs(); fill($("lw-body")); });      // the stream ends with the window
-$("files").addEventListener("dragover", (ev) => { ev.preventDefault(); $("files").classList.add("drop"); });
-$("files").addEventListener("dragleave", () => $("files").classList.remove("drop"));
-$("files").addEventListener("drop", (ev) => {
+$("files-page").addEventListener("dragover", (ev) => { ev.preventDefault(); $("files-page").classList.add("drop"); });
+$("files-page").addEventListener("dragleave", () => $("files-page").classList.remove("drop"));
+$("files-page").addEventListener("drop", (ev) => {
   ev.preventDefault();
-  $("files").classList.remove("drop");
+  $("files-page").classList.remove("drop");
   uploadFiles([...((ev.dataTransfer || {}).files || [])]);
 });
 $("settings-btn").addEventListener("click", openSettings);
-$("s-close").addEventListener("click", () => $("settings").close());
 $("b-close").addEventListener("click", () => $("bulk").close());
 $("i-close").addEventListener("click", () => $("install").close());
 // A click on the dim area around a window closes it, as a click on the ✕ does. Not the code editor (an edit could be lost), and only when
 // the press and the release were both out there, so selecting text and letting go outside does not close it.
-for (const id of ["panel", "install", "bulk", "files", "settings", "logwin"]) {
+for (const id of ["panel", "install", "bulk", "logwin"]) {
   const d = $(id);
   const fora = (ev) => { const r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); };
   let apertou = false;
@@ -4235,7 +4237,7 @@ const fsPost = (body) => api("/api/files/op", body);
 S.fview = localStorage.getItem("qh-fview") === "grid" ? "grid" : "list";
 
 async function openFiles(path = "") {
-  if (!$("files").open) $("files").showModal();
+  if (S.view !== "files") setView("files");
   S.fsel = new Set();
   try { S.floc = (await api("/api/files?path=")).entries; } catch (e) { S.floc = []; }     // the places on the left
   await renderFiles(path);
@@ -4267,7 +4269,6 @@ const fsName = (id) => (id === "@systemd" ? t("filesUnits") : id === "@env" ? t(
 
 async function renderFiles(path, msg = "") {
   S.fpath = path;
-  $("f-title").textContent = t("files");
   $("f-view").hidden = true;
   const partes = path.split("/").filter(Boolean);
   const nomeApp = fsName;

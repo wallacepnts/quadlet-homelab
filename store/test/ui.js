@@ -659,7 +659,8 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   // files: a manager. Apps first, then volumes and folders; select, create, copy/cut/paste, rename, delete (asked twice), upload, edit
   rotas["/api/files"] = { path: "", entries: [{ name: "memos", type: "dir", size: null, mtime: null }], truncated: false };
   await api.openFiles(""); await esperar(30);
-  confere($("files").open && /Memos/.test($("f-body").textContent) && /Escolha uma pasta/.test($("f-body").textContent) && porTexto($("f-bar"), "Enviar").length === 0, "Arquivos: começa pelos apps, sem poder alterar ali");
+  confere(api.S.view === "files" && !$("files-page").hidden && /Memos/.test($("f-body").textContent) && /Escolha uma pasta/.test($("f-body").textContent) && porTexto($("f-bar"), "Enviar").length === 0, "Arquivos: começa pelos apps, sem poder alterar ali");
+  confere($("page-title").textContent === "Arquivos" && $("grid").hidden && $("home").hidden, "Arquivos: abre como página, com o título, no lugar da grade");
   rotas["/api/files"] = { path: "memos/memos/data", entries: [{ name: "sub", type: "dir", size: null, mtime: 1 }, { name: "a.txt", type: "file", size: 6, mtime: 1 },
     { name: "p.png", type: "file", size: 9, mtime: 1 }, { name: "b.bin", type: "file", size: 2, mtime: 1 }, { name: "pw", type: "link", size: null, mtime: 1 }], truncated: false };
   await api.openFiles("memos/memos/data"); await esperar(30);
@@ -746,7 +747,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   rotas["/api/files"] = { path: "memos", entries: [{ name: "memos", type: "dir", size: null, mtime: null }], truncated: false };
   await api.renderFiles("memos");
   confere(porTexto($("f-bar"), "Enviar").length === 0, "na lista de volumes de um app, nada se altera");
-  $("files").open = false;
+  api.setView("apps");
 
   // cleaning, now on the Storage page: what is unused is cleared all at once, in two clicks; volumes want the word
   rotas["/api/resources"] = { reclaimable: 3 * 2 ** 30, networks: [{ name: "stray" }], volumes: [{ name: "vf" }],
@@ -1415,6 +1416,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   rotas["/api/settings"] = { access: "tailnet", default: true, drift: ["memos", "gitea"], tailnet: false, modes: ["local", "tailnet", "both"] };
   rotas["/api/job/js"] = { output: "rule saved\n", next: 1, rc: 0 };
   await api.openSettings(); await esperar(50);
+  confere(api.S.view === "settings" && !$("settings-page").hidden && $("page-title").textContent === "Configurações" && $("grid").hidden, "Configurações: abre como página, com o título, no lugar da grade");
   const textoCfg = $("s-body").textContent;
   confere(/Como os apps são acessados/.test(textoCfg) && /Ainda não escolhida/.test(textoCfg) && /2 serviço\(s\) instalado\(s\) não seguem/.test(textoCfg) && /Tailnet não configurada/.test(textoCfg),
     `Configurações: a regra, quem não a segue e a tailnet (${textoCfg.slice(0, 60)})`);
@@ -1530,7 +1532,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const antesCfg = posts.length;
   porTexto($("s-body"), "Aplicar aos instalados")[0].listeners.click(); await esperar(1000);
   confere(posts.slice(antesCfg).some((x) => x.rota === "/api/settings" && x.corpo.access === "both" && x.corpo.apply === true), "Aplicar aos instalados envia a regra com apply");
-  $("settings").open = false;
+  api.setView("apps");
 
   // update everything: two clicks, then a window with the job
   const ua = api.S.apps.find((x) => x.id === "homebox");

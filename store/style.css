@@ -545,16 +545,17 @@ body.has-bg .card, body.has-bg #nav, body.has-bg .stat, body.has-bg nav#groups b
 
 
 /* ---- Files ---------------------------------------------------------------------------------- */
-#files { width: min(74rem, 96vw); height: min(46rem, 90vh); } #files[open] { display: flex; flex-direction: column; } #files > .dlg-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 1.2rem 1.4rem; }
-#files.drop { outline: 2px dashed var(--accent); outline-offset: -8px; }
-#f-layout { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); gap: 1.2rem; flex: 1; min-height: 0; }
+#files-page { padding: .4rem 3rem 2rem; } #files-page[hidden] { display: none; } #files-page.drop { outline: 2px dashed var(--accent); outline-offset: -8px; }
+#settings-page { padding: .4rem 3rem 2rem; max-width: 62rem; } #settings-page[hidden] { display: none; }
+@media (max-width: 720px) { #files-page, #settings-page { padding: .4rem 1rem 2rem; } }
+#f-layout { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); gap: 1.2rem; min-height: 24rem; }
 #f-side { overflow-y: auto; border-right: 1px solid var(--line); padding-right: .8rem; display: grid; gap: .15rem; align-content: start; }
 #f-side h4 { margin: .2rem .4rem .4rem; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 #f-side button { display: flex; align-items: center; gap: .55rem; width: 100%; background: transparent; color: var(--fg); font-weight: 500; text-align: left;
                  padding: .35rem .5rem; min-height: 38px; border-radius: 10px; }
 #f-side button:hover { background: var(--card-2); filter: none; } #f-side button[aria-current=true] { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
 #f-side .plate { --s: 26px; width: 26px; height: 26px; flex: none; }
-#f-main { overflow-y: auto; min-width: 0; padding-right: .2rem; }
+#f-main { min-width: 0; }
 #f-crumb { display: flex; flex-wrap: wrap; gap: .2rem; align-items: center; margin: 0 0 .7rem; font-size: .92rem; }
 #f-crumb button { background: transparent; color: var(--accent); padding: .1rem .4rem; min-height: 30px; }
 #f-crumb button:last-child { color: var(--fg); font-weight: 650; } #f-crumb .sep { color: var(--muted); }
@@ -711,9 +712,9 @@ dialog.lightbox[open] { display: flex; align-items: center; justify-content: cen
 .install-foot .danger-soft { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); } .install-foot [hidden] { display: none; }
 
 /* The close button, the same in every window: the top right corner of the window (the code editor keeps it in its header band). */
-#p-close, #f-close, #s-close, #i-close, #b-close, #lw-close { position: absolute; top: -.8rem; right: -.8rem; z-index: 3; width: 2.1rem; height: 2.1rem; min-height: 0; padding: 0;
+#p-close, #i-close, #b-close, #lw-close { position: absolute; top: -.8rem; right: -.8rem; z-index: 3; width: 2.1rem; height: 2.1rem; min-height: 0; padding: 0;
   background: var(--card); box-shadow: 0 2px 10px rgb(0 0 0 / .3); border: 1px solid var(--line); border-radius: 50%; font-size: 1rem; line-height: 1; display: grid; place-items: center; }
-@media (max-width: 720px) { #p-close, #f-close, #s-close, #i-close, #b-close, #lw-close { top: .5rem; right: .5rem; } }   /* a full-screen window has no outside */
+@media (max-width: 720px) { #p-close, #i-close, #b-close, #lw-close { top: .5rem; right: .5rem; } }   /* a full-screen window has no outside */
 
 /* The windows with a close button on their corner: the window is a transparent frame, the body inside it carries the look and scrolls,
    so the button can sit half outside the corner without being clipped. */

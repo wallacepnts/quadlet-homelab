@@ -41,6 +41,22 @@
 <section id="metrics" aria-label="Métricas" hidden></section>
 <section id="logs-page" aria-label="Logs" hidden></section>
 <section id="storage-page" aria-label="Armazenamento" hidden></section>
+<section id="files-page" aria-label="Arquivos" hidden>
+  <div id="f-layout">
+    <aside id="f-side" aria-label="Locais"></aside>
+    <div id="f-main">
+      <nav id="f-crumb" aria-label="Caminho"></nav>
+      <div id="f-bar" class="row"></div>
+      <p id="f-state" class="muted" role="status"></p>
+      <div id="f-body"></div>
+      <pre id="f-view" hidden></pre>
+    </div>
+  </div>
+</section>
+<section id="settings-page" aria-label="Configurações" hidden>
+  <div id="s-body"></div>
+  <pre id="s-out" hidden></pre>
+</section>
 <div id="toast" role="status" hidden></div>
 <main id="grid"></main>
 <p id="empty" hidden></p>
@@ -93,34 +109,6 @@
   <div id="c-tabs" role="tablist" hidden></div>
   <div id="c-body"></div>
   <div id="c-foot" class="sheet-foot"></div>
-</dialog>
-<dialog id="files" class="win">
-  <button id="f-close" type="button" class="icon text" aria-label="Fechar">✕</button>
-  <div class="dlg-body">
-  <div class="panel-head">
-    <h2 id="f-title"></h2>
-  </div>
-  <div id="f-layout">
-    <aside id="f-side" aria-label="Locais"></aside>
-    <div id="f-main">
-      <nav id="f-crumb" aria-label="Caminho"></nav>
-      <div id="f-bar" class="row"></div>
-      <p id="f-state" class="muted" role="status"></p>
-      <div id="f-body"></div>
-      <pre id="f-view" hidden></pre>
-    </div>
-  </div>
-  </div>
-</dialog>
-<dialog id="settings" class="win">
-  <button id="s-close" type="button" class="icon text" aria-label="Fechar">✕</button>
-  <div class="dlg-body">
-  <div class="panel-head">
-    <h2 id="s-title"></h2>
-  </div>
-  <div id="s-body"></div>
-  <pre id="s-out" hidden></pre>
-  </div>
 </dialog>
 <dialog id="lightbox" class="lightbox" aria-label="Captura de tela">
   <button id="lb-close" type="button" class="lb-btn lb-x" aria-label="Fechar"></button>
