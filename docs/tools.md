@@ -650,6 +650,23 @@ A job that goes over **several apps** (*Update all*, and *Apply to the installed
 steps of the app in turn: `App 3 of 11 · jellyfin`, moving with each app and, inside the current one, with its steps. It is fed by a
 `=== [i/N] app ===` line that the server prints before each app.
 
+## The time zone of the apps
+
+The `TZ` of an app lives in its env file (`~/.config/containers/env/<app>.env`), seeded from the repository's `.env.example`
+(which carries `America/Sao_Paulo`). A zone for every app is chosen in **Settings, Time zone of the apps**:
+
+- **Save zone** keeps it (`qh --set-tz ZONE`, in `~/.config/quadlet-homelab/tz`, one line; `default` drops it). From then on **a new
+  install writes it** into the env file it creates, when the example has a `TZ=` line (the plan shows `set TZ=... in <app>.env`).
+- **Apply the zone to installed** also writes it into every installed app whose env file has an active `TZ=` and **restarts that app**
+  (`qh --apply-tz --apply`; without `--apply` it only shows the plan). It is a job like the others: a header and a bar for each app,
+  the time of each step, one app failing does not stop the next. An app whose env file has no `TZ=` is left alone.
+- The field takes any IANA zone the host knows (`/usr/share/zoneinfo`; a name that is not one is refused), shows the server's own zone
+  (`/etc/localtime`) with a button to use it, and says which installed apps run in another zone than the chosen one.
+- `qh --tz` shows the chosen zone, the host's, and the zone each app runs in. With no zone chosen, nothing changes: each app keeps
+  what its `.env` says.
+
+An existing `.env` is the user's after the first install, so a new choice reaches it only through **Apply**, never by itself.
+
 ## Not blinking on a reload
 
 Two things made the page look like it re-checked everything: the **catalog** (`qh --catalog`, a process that reads all 96

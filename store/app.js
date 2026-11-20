@@ -21,6 +21,11 @@ const T = {
     updateAll: (n) => `Atualizar todos (${n})`, updateAllSure: "Confirmar: reinicia cada um", updatingAll: "Atualizando…",
     purgeData: "Apagar também os dados, os secrets e o .env", purgeWarn: "Isto apaga os volumes do serviço, e não tem volta. Faça um backup antes se os dados importam.",
     volMore: "Mais opções deste volume", labelHint: "Privado (Z): só este container lê a pasta. Compartilhado (z): vários containers a leem, como na mídia.", pickTitle: "Selecionar", pickOk: "Selecionar",
+    tzTitle: "Fuso horário dos apps", tzDesc: "O TZ de cada app vem do seu .env. Escolha o seu fuso aqui: uma instalação nova já o usa, e “Aplicar o fuso aos instalados” o grava em todos os apps que têm TZ e os reinicia.",
+    tzField: "Fuso horário", tzHost: (z) => `Fuso deste servidor: ${z}`, tzUseHost: "Usar o do servidor", tzNone: "Nenhum escolhido: cada app mantém o que o seu .env diz.",
+    tzSaved: (z) => `Escolhido: ${z}`, tzSave: "Salvar fuso", tzApply: "Aplicar o fuso aos instalados", tzDrop: "Voltar a deixar cada app com o seu",
+    tzDiff: (n, l) => `${n} app(s) com um TZ diferente do escolhido: ${l}. “Aplicar o fuso aos instalados” atualiza e reinicia cada um.`, tzAllSame: (n) => `${n} app(s) com TZ, todos no fuso escolhido.`,
+    tzBad: "Escolha um fuso da lista (como America/Sao_Paulo ou Europe/Lisbon).", tzRunning: "Aplicando o fuso horário",
     pickFolder: "Escolher pasta", newFolder: "nova subpasta (opcional)", useFolder: "Usar esta pasta", up: "Subir",
     roots: "pastas permitidas", noSubfolders: "Sem subpastas aqui.", noRoots: "Nenhuma das pastas permitidas existe ainda: digite o caminho.",
     preIntro: "Antes de instalar: o que você escolher aqui é conferido agora e aplicado logo depois da instalação.",
@@ -232,7 +237,7 @@ const T = {
     requiresNote: (deps) => `Este app precisa de ${deps}, que ainda não está instalado. ` +
       `A instalação instala antes, na ordem certa.`,
     access: "Acesso", followRule: (m) => `Seguir a regra (${m})`,
-    jobVerbs: { install: "Instalando", update: "Atualizando", upgrade: "Atualizando", remove: "Removendo", backup: "Fazendo backup de", restore: "Restaurando", access: "Aplicando o acesso de", start: "Iniciando", stop: "Parando", restart: "Reiniciando", "force-stop": "Parando à força", "force-restart": "Reiniciando à força", "update-all": "Atualizando tudo", settings: "Aplicando a regra de acesso", network: "Aplicando a rede", migrate: "Migrando", "trial-keep": "Mantendo", customize: "Aplicando a personalização de", "custom-unit": "Salvando o .container de" },
+    jobVerbs: { install: "Instalando", update: "Atualizando", upgrade: "Atualizando", remove: "Removendo", backup: "Fazendo backup de", restore: "Restaurando", access: "Aplicando o acesso de", start: "Iniciando", stop: "Parando", restart: "Reiniciando", "force-stop": "Parando à força", "force-restart": "Reiniciando à força", "update-all": "Atualizando tudo", settings: "Aplicando a regra de acesso", tz: "Aplicando o fuso horário", network: "Aplicando a rede", migrate: "Migrando", "trial-keep": "Mantendo", customize: "Aplicando a personalização de", "custom-unit": "Salvando o .container de" },
     modes: { local: "Rede local", tailnet: "Tailnet", both: "Rede local e tailnet" },
     configure: "Configurar", envSave: "Salvar e reiniciar", envHint: "Marque para ativar uma opção; desmarcar a comenta.",
     envNote: "Salvar reinicia o serviço (se estiver rodando). O arquivo anterior fica em .bak.",
@@ -243,7 +248,7 @@ const T = {
     took: "Duração", from: "de", output: "Saída",
     act: { pause: "Pausar", resume: "Retomar", install: "Instalar", update: "Atualizar", upgrade: "Atualizar versão", remove: "Remover", backup: "Backup",
            restore: "Restaurar", access: "Acesso", env: "Configuração", start: "Iniciar", stop: "Parar", restart: "Reiniciar",
-           customize: "Personalizar", revert: "Reverter", prune: "Limpar", "custom-unit": ".container próprio", migrate: "Migração", "force-stop": "Parada à força", "force-restart": "Reinício à força", "image-rm": "Imagem apagada" },
+           customize: "Personalizar", revert: "Reverter", prune: "Limpar", "custom-unit": ".container próprio", migrate: "Migração", "force-stop": "Parada à força", "force-restart": "Reinício à força", "image-rm": "Imagem apagada", tz: "Fuso horário" },
     link: { project: "Site", repo: "Projeto", docs: "Documentação", issues: "Problemas", releases: "Releases", image: "Imagem", recipe: "Receita neste repositório" },
     shots: "Capturas de tela",
     lang: "English",
@@ -266,6 +271,11 @@ const T = {
     updateAll: (n) => `Update all (${n})`, updateAllSure: "Confirm: restarts each one", updatingAll: "Updating…",
     purgeData: "Also delete the data, the secrets and the .env", purgeWarn: "This deletes the service's volumes, with no way back. Take a backup first if the data matters.",
     volMore: "More options for this volume", labelHint: "Private (Z): only this container reads the folder. Shared (z): several containers read it, as with media.", pickTitle: "Select", pickOk: "Select",
+    tzTitle: "Time zone of the apps", tzDesc: "Each app's TZ comes from its .env. Pick yours here: a new install already uses it, and “Apply the zone to installed” writes it into every app that has a TZ and restarts it.",
+    tzField: "Time zone", tzHost: (z) => `This server's zone: ${z}`, tzUseHost: "Use the server's", tzNone: "None chosen: each app keeps what its .env says.",
+    tzSaved: (z) => `Chosen: ${z}`, tzSave: "Save zone", tzApply: "Apply the zone to installed", tzDrop: "Let each app keep its own again",
+    tzDiff: (n, l) => `${n} app(s) with a TZ other than the chosen one: ${l}. “Apply the zone to installed” updates and restarts each.`, tzAllSame: (n) => `${n} app(s) with a TZ, all in the chosen zone.`,
+    tzBad: "Pick a zone from the list (like America/Sao_Paulo or Europe/Lisbon).", tzRunning: "Applying the time zone",
     pickFolder: "Choose folder", newFolder: "new sub-folder (optional)", useFolder: "Use this folder", up: "Up",
     roots: "permitted folders", noSubfolders: "No sub-folders here.", noRoots: "None of the permitted folders exists yet: type the path.",
     preIntro: "Before installing: what you choose here is checked now and applied right after the install.",
@@ -477,7 +487,7 @@ const T = {
     requiresNote: (deps) => `This app needs ${deps}, which is not installed yet. ` +
       `The install puts it in first, in the right order.`,
     access: "Access", followRule: (m) => `Follow the rule (${m})`,
-    jobVerbs: { install: "Installing", update: "Updating", upgrade: "Updating", remove: "Removing", backup: "Backing up", restore: "Restoring", access: "Applying the access of", start: "Starting", stop: "Stopping", restart: "Restarting", "force-stop": "Force-stopping", "force-restart": "Force-restarting", "update-all": "Updating everything", settings: "Applying the access rule", network: "Applying the network", migrate: "Migrating", "trial-keep": "Keeping", customize: "Applying the customization of", "custom-unit": "Saving the .container of" },
+    jobVerbs: { install: "Installing", update: "Updating", upgrade: "Updating", remove: "Removing", backup: "Backing up", restore: "Restoring", access: "Applying the access of", start: "Starting", stop: "Stopping", restart: "Restarting", "force-stop": "Force-stopping", "force-restart": "Force-restarting", "update-all": "Updating everything", settings: "Applying the access rule", tz: "Applying the time zone", network: "Applying the network", migrate: "Migrating", "trial-keep": "Keeping", customize: "Applying the customization of", "custom-unit": "Saving the .container of" },
     modes: { local: "Local network", tailnet: "Tailnet", both: "Local network and tailnet" },
     configure: "Configure", envSave: "Save and restart", envHint: "Tick to turn an option on; unticking comments it out.",
     envNote: "Saving restarts the service (if it is running). The previous file stays as .bak.",
@@ -488,7 +498,7 @@ const T = {
     took: "Took", from: "from", output: "Output",
     act: { pause: "Pause", resume: "Resume", install: "Install", update: "Update", upgrade: "Update version", remove: "Remove", backup: "Backup",
            restore: "Restore", access: "Access", env: "Settings", start: "Start", stop: "Stop", restart: "Restart",
-           customize: "Customize", revert: "Revert", prune: "Clean up", "custom-unit": "own .container", migrate: "Migration", "force-stop": "Force stop", "force-restart": "Force restart", "image-rm": "Image deleted" },
+           customize: "Customize", revert: "Revert", prune: "Clean up", "custom-unit": "own .container", migrate: "Migration", "force-stop": "Force stop", "force-restart": "Force restart", "image-rm": "Image deleted", tz: "Time zone" },
     link: { project: "Website", repo: "Project", docs: "Documentation", issues: "Issues", releases: "Releases", image: "Image", recipe: "Recipe in this repository" },
     shots: "Screenshots",
     lang: "Português",
@@ -2892,6 +2902,38 @@ async function openSettings() {
   await renderSettings();
 }
 
+// The time zone the apps run in: one choice here, saved by qh; installs follow it, and "Apply" writes it into the apps already there.
+async function tzSection() {
+  let z;
+  try { z = await api("/api/tz"); } catch (e) { return h("section", {}, h("h3", {}, t("tzTitle")), h("p", { class: "bad" }, String(e.message))); }
+  const lista = h("datalist", { id: "tz-lista" }, ...z.zones.map((n) => h("option", { value: n })));
+  const campo = h("input", { type: "text", value: z.saved || "", placeholder: z.host, list: "tz-lista", spellcheck: "false", autocomplete: "off", "aria-label": t("tzField") });
+  const aviso = h("p", { class: "note" });
+  aviso.hidden = true;
+  const lido = () => campo.value.trim();
+  const valido = () => lido() === "" || z.zones.includes(lido());
+  const rodar = async (aplicar) => {
+    if (!valido() || (aplicar && !lido())) { aviso.hidden = false; aviso.textContent = t("tzBad"); return; }
+    aviso.hidden = true;
+    await jobWindow(t("tzRunning"), () => api("/api/tz", { zone: lido(), ...(aplicar ? { apply: true } : {}) }));
+    await renderSettings();
+  };
+  const dif = z.saved ? z.apps.filter((a) => a.zone !== z.saved) : [];
+  const nome = (id) => (S.apps.find((a) => a.id === id) || {}).name || id;
+  return h("section", {}, h("h3", {}, t("tzTitle")), h("p", { class: "muted" }, t("tzDesc")),
+    h("label", { class: "field" }, t("tzField"), campo, lista),
+    h("div", { class: "row" }, h("span", { class: "muted" }, t("tzHost")(z.host)),
+      h("button", { type: "button", class: "link", onclick: () => { campo.value = z.host; } }, t("tzUseHost"))),
+    h("p", { class: "muted" }, z.saved ? t("tzSaved")(z.saved) : t("tzNone")),
+    z.saved && z.apps.length ? (dif.length ? h("p", { class: "note" }, t("tzDiff")(dif.length, dif.slice(0, 6).map((a) => nome(a.app)).join(", ")))
+      : h("p", { class: "muted" }, t("tzAllSame")(z.apps.length))) : null,
+    aviso,
+    h("div", { class: "row" },
+      h("button", { type: "button", onclick: () => rodar(false) }, t("tzSave")),
+      h("button", { type: "button", class: "ghost", onclick: () => rodar(true) }, t("tzApply")),
+      z.saved ? h("button", { type: "button", class: "link", onclick: async () => { campo.value = ""; await rodar(false); } }, t("tzDrop")) : null));
+}
+
 async function renderSettings() {
   $("s-out").hidden = true;
   let c;
@@ -2959,6 +3001,7 @@ async function renderSettings() {
       h("div", { class: "row" },
         h("button", { type: "button", onclick: () => rodar(false) }, t("saveRule")),
         h("button", { type: "button", class: "ghost", onclick: () => rodar(true) }, t("applyRule")))),
+    await tzSection(),
     await appearanceSection(),
     await alertsSection(),
     podmanSection(),

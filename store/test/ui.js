@@ -1429,11 +1429,30 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   // the panel on its own: settings, update everything, delete the data
   rotas["/api/settings"] = { access: "tailnet", default: true, drift: ["memos", "gitea"], tailnet: false, modes: ["local", "tailnet", "both"] };
   rotas["/api/job/js"] = { output: "rule saved\n", next: 1, rc: 0 };
+  rotas["/api/tz"] = { saved: "Europe/Lisbon", host: "America/Sao_Paulo", zones: ["UTC", "America/Sao_Paulo", "Europe/Lisbon", "Asia/Tokyo"], apps: [{ app: "memos", zone: "America/Sao_Paulo" }, { app: "gitea", zone: "Europe/Lisbon" }], job: "jtz" };
+  rotas["/api/job/jtz"] = { output: "zone saved\n", next: 1, rc: 0 };
   await api.openSettings(); await esperar(50);
   confere(api.S.view === "settings" && !$("settings-page").hidden && $("page-title").textContent === "Configurações" && $("grid").hidden, "Configurações: abre como página, com o título, no lugar da grade");
   const textoCfg = $("s-body").textContent;
   confere(/Como os apps são acessados/.test(textoCfg) && /Ainda não escolhida/.test(textoCfg) && /2 serviço\(s\) instalado\(s\) não seguem/.test(textoCfg) && /Tailnet não configurada/.test(textoCfg),
     `Configurações: a regra, quem não a segue e a tailnet (${textoCfg.slice(0, 60)})`);
+  // the time zone of the apps: the field shows the choice, says who differs, saves, applies, refuses a name that is not a zone
+  const campoTz = [...$("s-body").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "Fuso horário");
+  const btnTz = (r) => [...$("s-body").walk()].find((e) => e.tag === "button" && e.textContent === r);
+  confere(!!campoTz && campoTz.value === "Europe/Lisbon" && /Fuso deste servidor: America\/Sao_Paulo/.test($("s-body").textContent), "fuso: o campo traz o fuso escolhido e o do servidor");
+  confere(/1 app\(s\) com um TZ diferente do escolhido: Memos/.test($("s-body").textContent), "fuso: diz quais apps têm um TZ diferente do escolhido");
+  const nTz = posts.length;
+  campoTz.value = "Marte/Olympus"; btnTz("Salvar fuso").listeners.click(); await esperar(30);
+  confere(posts.length === nTz && /Escolha um fuso da lista/.test($("s-body").textContent), "fuso: um nome que não é fuso é recusado, sem pedir nada ao servidor");
+  campoTz.value = "Asia/Tokyo"; btnTz("Salvar fuso").listeners.click(); await esperar(1800);
+  confere(posts.slice(nTz).some((x) => x.rota === "/api/tz" && x.corpo.zone === "Asia/Tokyo" && !x.corpo.apply), "fuso: salvar envia só o fuso");
+  $("bulk").open = false;
+  const nTz2 = posts.length;
+  [...$("s-body").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "Fuso horário").value = "Asia/Tokyo";
+  btnTz("Aplicar o fuso aos instalados").listeners.click(); await esperar(1800);
+  confere(posts.slice(nTz2).some((x) => x.rota === "/api/tz" && x.corpo.zone === "Asia/Tokyo" && x.corpo.apply === true), "fuso: aplicar aos instalados envia o fuso com apply");
+  $("bulk").open = false;
+  await esperar(1500);                 // the Settings page draws itself again after the job; the next test must not race it
   // alerts: the form comes with the settings, nothing is on by default, the token is write-only
   rotas["/api/alerts"] = { config: { enabled: false, server: "", topic: "", cooldown_hours: 6, disk_percent: 90, has_token: true,
                            kinds: { failed: true, unhealthy: true, restart_loop: true, backup: true, update: true, disk: true } },
@@ -1532,7 +1551,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   await api.openSettings(); await esperar(50);
   confere(/Alertas/.test($("s-body").textContent) && /Disco cheio/.test($("s-body").textContent) && /Backup falhou/.test($("s-body").textContent), "Configurações: seção de alertas");
   const entradas = [...$("s-body").walk()].filter((e) => e.tag === "input" && ["text", "password"].includes(e.attrs.type)
-    && !["Nome da rede", "Endereço do servidor Headscale"].includes(e.attrs["aria-label"]));
+    && !["Nome da rede", "Endereço do servidor Headscale", "Fuso horário"].includes(e.attrs["aria-label"]));
   confere(entradas.length === 3 && entradas[2].attrs.placeholder && /já definido/.test(entradas[2].attrs.placeholder), "o token já definido não volta: só o aviso");
   entradas[0].value = "https://ntfy.example.org"; entradas[1].value = "lab";
   const antesAl = posts.length;

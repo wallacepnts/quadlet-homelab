@@ -424,6 +424,14 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await foto("108-volumes-selecionar");
   }
 
+  if (MODO === "fuso") {
+    await esperar(2500);
+    await ev("document.getElementById('settings-btn').click()"); await esperar(2500);
+    console.log("fuso:", await ev("(() => { const i = document.querySelector('#s-body input[aria-label=\"Fuso horário\"]'); const o = document.querySelectorAll('#tz-lista option').length; return i ? 'campo ok, ' + o + ' fusos, placeholder ' + i.placeholder : 'sem campo'; })()"));
+    await ev("document.querySelector('#s-body input[aria-label=\"Fuso horário\"]').scrollIntoView({block: 'center'})"); await esperar(300);
+    await foto("109-fuso");
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);

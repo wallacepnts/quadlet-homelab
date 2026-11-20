@@ -127,6 +127,8 @@ PT = {
     "too many consoles open": "consoles demais abertos",
     "too many log streams open": "muitos logs ao vivo abertos",
     "network created": "rede criada",
+    "not a time zone this host knows": "não é um fuso que este host conheça",
+    "pick a time zone to apply": "escolha um fuso para aplicar",
     "unknown container": "container desconhecido",
     "this container belongs to an app: use the app's controls": "este container é de um app: use os controles do app",
     "stop it first": "pare-o primeiro",
@@ -610,6 +612,29 @@ def upgrade_cmds(app, aplicar=True):
     algum, todos = pinning(app)
     return ([] if todos else [bump_cmd(app, aplicar)]) + [
         qh(app, "--update", *(["--latest"] if algum else []), *(["--apply"] if aplicar else []))]
+
+
+TZ_REGIOES = ("Africa", "America", "Antarctica", "Arctic", "Asia", "Atlantic", "Australia", "Europe", "Indian", "Pacific")
+
+
+def tz_zones():
+    """The zone names the host knows (UTC and the regions of the IANA database), for the Settings field."""
+    def ler():
+        raiz = I.ZONEINFO
+        nomes = ["UTC"]
+        for regiao in TZ_REGIOES:
+            base = raiz / regiao
+            if base.is_dir():
+                nomes += sorted(p.relative_to(raiz).as_posix() for p in base.rglob("*") if p.is_file() and I.valid_tz(p.relative_to(raiz).as_posix()))
+        return nomes
+    return cached("tz_zones", 3600, ler)
+
+
+def tz_state():
+    """The zone chosen for the apps, the host's own, the names to pick from, and which installed apps run in which zone."""
+    casa = Path(PREFIX) if PREFIX else None
+    return {"saved": I.saved_tz(casa), "host": I.host_tz(), "zones": tz_zones(),
+            "apps": [{"app": a, "zone": z} for a, _, z, _ in I.tz_targets(casa)]}
 
 
 def apps_with_update(lang="en"):
@@ -3347,6 +3372,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"links": links(app)})
         if url.path == "/api/settings":
             return self._json(200, settings())
+        if url.path == "/api/tz":
+            return self._json(200, tz_state())
         if url.path == "/api/network":
             return self._json(200, N.state(I.network_ctx(Path(PREFIX) if PREFIX else Path.home(), PREFIX)))
         if url.path == "/api/ui":
@@ -3768,6 +3795,22 @@ class Handler(BaseHTTPRequestHandler):
                 for i, x in enumerate(fora, 1):
                     cmds += [["echo", f"\n=== [{i}/{len(fora)}] {x} ==="], qh(x, "--update", "--apply")]
             job = start_job("_host", "settings", cmds, lang, origem=self.client_address[0], continuar=True)
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
+
+        if url.path == "/api/tz":
+            # The zone every app runs in: saved by qh (a new install follows it); with `apply`, every installed app that has a `TZ`
+            # gets it and restarts. An empty zone drops the choice.
+            zona = d.get("zone", "")
+            if not isinstance(zona, str) or (zona and not I.valid_tz(zona)):
+                return self._json(400, {"error": loc("not a time zone this host knows")})
+            cmds = [qh("--set-tz", zona or "default")]
+            if d.get("apply"):
+                if not zona:
+                    return self._json(400, {"error": loc("pick a time zone to apply")})
+                cmds.append(qh("--apply-tz", "--apply"))
+            job = start_job("_host", "tz", cmds, lang, origem=self.client_address[0], continuar=True)
             if job is None:
                 return self._json(409, {"error": loc("another job is running")})
             return self._json(202, {"job": job.id})
@@ -4556,6 +4599,20 @@ def selftest():
             assert cfg1["access"] == "both" and cfg1["default"] is False, cfg1
             st, _, corpo = pedir("/api/settings", json.dumps({"access": "tailnet"}).encode(), api)
             assert espera_job(corpo)["rc"] == 0
+            # the time zone of the apps: readable, a bad zone refused, saved through qh, applied as a job, and dropped again
+            tz0 = json.loads(pedir("/api/tz", headers=ok)[2])
+            assert tz0["saved"] is None and "UTC" in tz0["zones"] and tz0["host"] and isinstance(tz0["apps"], list), tz0
+            assert pedir("/api/tz", json.dumps({"zone": "Not/AZone"}).encode(), api)[0] == 400
+            assert pedir("/api/tz", json.dumps({"zone": ""}).encode(), ok)[0] == 403, "a POST needs the CSRF header"
+            assert pedir("/api/tz", json.dumps({"zone": "", "apply": True}).encode(), api)[0] == 400, "nothing to apply without a zone"
+            st, _, corpo = pedir("/api/tz", json.dumps({"zone": "Europe/Lisbon"}).encode(), api)
+            assert st == 202 and espera_job(corpo)["rc"] == 0
+            assert json.loads(pedir("/api/tz", headers=ok)[2])["saved"] == "Europe/Lisbon"
+            st, _, corpo = pedir("/api/tz", json.dumps({"zone": "America/Sao_Paulo", "apply": True}).encode(), api)
+            fim = espera_job(corpo)
+            assert st == 202 and fim["rc"] == 0 and json.loads(pedir("/api/tz", headers=ok)[2])["saved"] == "America/Sao_Paulo", fim
+            st, _, corpo = pedir("/api/tz", json.dumps({"zone": ""}).encode(), api)
+            assert espera_job(corpo)["rc"] == 0 and json.loads(pedir("/api/tz", headers=ok)[2])["saved"] is None
             # network: the state is readable, a bad choice is refused, and a good one starts the qh job
             n0 = json.loads(pedir("/api/network", headers=ok)[2])
             assert n0["mode"] == "tailscale" and n0["chosen"] is False and n0["tailscale"]["installed"] in (True, False) and "commands" in n0, n0
