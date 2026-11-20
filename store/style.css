@@ -31,6 +31,11 @@
 :root[data-theme=dark] { --bg: #0f1115; --card: #161920; --card-2: #1a1d24; --fg: #eceef2; --muted: #9aa1ad; --line: #252932;
   --accent: #7b9bff; --accent-ink: #0b1020; --accent-soft: #1c2442;
   --ok: #4ade80; --warn: #facc15; --bad: #f87171; color-scheme: dark; }
+/* Petróleo (a Steam-library-like look, kept straight): blue-green slate, a soft glow at the top, bluish panels, a brighter accent. */
+:root[data-theme=petroleo] { --bg: #16202d; --card: #1c2a3b; --card-2: #223449; --fg: #cfdbe6; --muted: #93a0ad; --line: #2e4258; --accent: #2dd4bf; --accent-ink: #04201c; --accent-soft: #123a3b;
+  --ok: #5ba32b; --warn: #f2b84b; --bad: #f0705a; color-scheme: dark; }
+:root[data-theme=petroleo] body:not(.has-bg) { background: radial-gradient(1100px 380px at 50% -120px, rgba(102, 192, 244, .14), transparent 70%), linear-gradient(180deg, #1b2838, #141c27) fixed; }
+:root[data-theme=petroleo] #nav { background: #171a21; border-right-color: #000; }
 :root[data-theme=light] { color-scheme: light; }
 
 /* Accents (Appearance). Light: dark enough for white text (AA); dark: light enough for near-black text. */
@@ -50,13 +55,13 @@
   :root:not([data-theme=light])[data-accent=red] { --accent: #f87171; --accent-soft: #3b1515; --accent-ink: #0b0b0b; }
   :root:not([data-theme=light])[data-accent=slate] { --accent: #cbd5e1; --accent-soft: #262b33; --accent-ink: #0b0b0b; }
 }
-:root[data-theme=dark][data-accent=blue] { --accent: #7b9bff; --accent-soft: #1c2442; --accent-ink: #0b1020; }
-:root[data-theme=dark][data-accent=green] { --accent: #4ade80; --accent-soft: #14301f; --accent-ink: #0b0b0b; }
-:root[data-theme=dark][data-accent=teal] { --accent: #2dd4bf; --accent-soft: #0f2f2c; --accent-ink: #0b0b0b; }
-:root[data-theme=dark][data-accent=purple] { --accent: #c084fc; --accent-soft: #2e1a47; --accent-ink: #0b0b0b; }
-:root[data-theme=dark][data-accent=pink] { --accent: #f472b6; --accent-soft: #3d1730; --accent-ink: #0b0b0b; }
-:root[data-theme=dark][data-accent=red] { --accent: #f87171; --accent-soft: #3b1515; --accent-ink: #0b0b0b; }
-:root[data-theme=dark][data-accent=slate] { --accent: #cbd5e1; --accent-soft: #262b33; --accent-ink: #0b0b0b; }
+:root[data-theme=dark][data-accent=blue], :root[data-theme=petroleo][data-accent=blue] { --accent: #7b9bff; --accent-soft: #1c2442; --accent-ink: #0b1020; }
+:root[data-theme=dark][data-accent=green], :root[data-theme=petroleo][data-accent=green] { --accent: #4ade80; --accent-soft: #14301f; --accent-ink: #0b0b0b; }
+:root[data-theme=dark][data-accent=teal], :root[data-theme=petroleo][data-accent=teal] { --accent: #2dd4bf; --accent-soft: #0f2f2c; --accent-ink: #0b0b0b; }
+:root[data-theme=dark][data-accent=purple], :root[data-theme=petroleo][data-accent=purple] { --accent: #c084fc; --accent-soft: #2e1a47; --accent-ink: #0b0b0b; }
+:root[data-theme=dark][data-accent=pink], :root[data-theme=petroleo][data-accent=pink] { --accent: #f472b6; --accent-soft: #3d1730; --accent-ink: #0b0b0b; }
+:root[data-theme=dark][data-accent=red], :root[data-theme=petroleo][data-accent=red] { --accent: #f87171; --accent-soft: #3b1515; --accent-ink: #0b0b0b; }
+:root[data-theme=dark][data-accent=slate], :root[data-theme=petroleo][data-accent=slate] { --accent: #cbd5e1; --accent-soft: #262b33; --accent-ink: #0b0b0b; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); padding-bottom: 3rem; }
 h1, h2, h3 { letter-spacing: -.01em; }
@@ -181,8 +186,8 @@ main.apps { grid-template-columns: repeat(auto-fill, minmax(var(--tile-w), 1fr))
 .plate[data-tone=full] { --k: 0; --pmax: 100%; --ps: 100%; --pbd: none; --pbg: none; } .plate[data-tone=full] img { object-fit: cover; }
 .plate[data-custom] { --pbg: var(--bgc) !important; }
 .plate[data-custom][data-tone=full] { --pbg: none !important; }
-:root[data-theme=dark] .plate:not([data-tone]), :root[data-theme=dark] .plate[data-tone=light] { --pbg: linear-gradient(160deg, #f4f6fa, #d6dbe5); --psh: 0 2px 8px rgb(0 0 0 / .3); }
-:root[data-theme=dark] .plate { --psh: 0 2px 8px rgb(0 0 0 / .3); }
+:root[data-theme=dark] .plate:not([data-tone]), :root[data-theme=dark] .plate[data-tone=light], :root[data-theme=petroleo] .plate:not([data-tone]), :root[data-theme=petroleo] .plate[data-tone=light] { --pbg: linear-gradient(160deg, #f4f6fa, #d6dbe5); --psh: 0 2px 8px rgb(0 0 0 / .3); }
+:root[data-theme=dark] .plate, :root[data-theme=petroleo] .plate { --psh: 0 2px 8px rgb(0 0 0 / .3); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) .plate:not([data-tone]), :root:not([data-theme=light]) .plate[data-tone=light] { --pbg: linear-gradient(160deg, #f4f6fa, #d6dbe5); }
   :root:not([data-theme=light]) .plate { --psh: 0 2px 8px rgb(0 0 0 / .3); }
@@ -594,7 +599,7 @@ textarea.raw { width: 100%; font-family: ui-monospace, "SF Mono", Menlo, monospa
 
 /* ---- A stopped or paused app: its icon goes grey and a little transparent ----------------------------- */
 .card.tile .plate, .card.tile .ico { transition: filter var(--dur-2), opacity var(--dur-2); }
-.card.tile:not([data-run=running]) .plate, .card.tile:not([data-run=running]) .ico { filter: grayscale(1); opacity: .5; }
+.card.tile:not([data-run=running]) .plate, .card.tile:not([data-run=running]) .ico { filter: grayscale(1) brightness(.62); opacity: 1; }
 
 .legacy { margin: 0 1.5rem 1rem; padding: var(--s-3) var(--s-4); background: var(--accent-soft); border-radius: var(--radius); } .legacy p { margin: .3rem 0 .6rem; max-width: 60rem; }
 
@@ -984,3 +989,31 @@ button:not([class]), button.ghost, button.danger, button.get, .get, .split-main 
 .nav[aria-selected=true] { background: var(--card-2); color: var(--fg); }
 nav#groups:not(.rail) button { text-transform: uppercase; letter-spacing: .05em; font-size: var(--fs-xs); font-weight: 600; }
 .pill, .badge { letter-spacing: .05em; }
+
+/* ---- Covers: My apps as square covers (the icon on its own colour), the state a lamp, a tag when something newer waits ---------------- */
+:root { --cap-w: 9.5rem; } :root[data-isize=small] { --cap-w: 7.5rem; } :root[data-isize=large] { --cap-w: 12.5rem; }
+main.apps, #home .grid { grid-template-columns: repeat(auto-fill, minmax(var(--cap-w), 1fr)); gap: var(--s-4) var(--s-3); }
+.card.tile { aspect-ratio: 1 / 1; overflow: hidden; background: var(--card-2); border: 0; box-shadow: 0 2px 10px rgb(0 0 0 / .3), inset 0 0 0 1px var(--line); transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+.card.tile > .tile-open { position: absolute; inset: 0; display: block; padding: 0; gap: 0; text-align: left; }
+.card.tile .plate { position: absolute; inset: 0; width: 100%; height: 100%; --ps: 50%; --pmax: 72%; box-shadow: none; }
+.card.tile .plate::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 30% 15%, rgb(255 255 255 / .2), transparent 55%); pointer-events: none; }
+.card.tile h3 { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: var(--s-2); text-align: left; font-size: var(--fs-sm); line-height: 1.15; color: #fff;
+  background: rgb(0 0 0 / .72); z-index: var(--z-raised); overflow-wrap: anywhere; }
+.card.tile .svc-line { display: none; }
+.card.tile .badge { position: absolute; left: var(--s-2); top: 26px; z-index: var(--z-raised); background: rgb(0 0 0 / .62); color: #fff; padding: 1px var(--s-2); align-self: auto; }
+.card.tile .led { position: absolute; left: var(--s-2); top: var(--s-2); z-index: var(--z-raised); width: 10px; height: 10px; box-shadow: 0 0 0 2px rgb(0 0 0 / .55); }
+.led.ok { background: var(--ok); } .led.warn { background: var(--warn); } .led.bad { background: var(--bad); } .led.off { background: #6b7684; }
+.led { display: inline-block; width: 8px; height: 8px; vertical-align: .05em; }
+.cap-tag { position: absolute; right: 0; top: var(--s-2); z-index: var(--z-raised); background: var(--accent); color: var(--accent-ink); font-size: var(--fs-xs); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 2px var(--s-2); }
+@media (hover: hover) { .card.tile:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 28px rgb(0 0 0 / .5), 0 0 0 1px var(--accent); z-index: var(--z-above); background: var(--card-2); border-color: transparent; }
+  .card.tile:not([data-run=running]):hover .plate { filter: grayscale(.3) brightness(.9); opacity: 1; } }
+#cap-tip { position: fixed; z-index: var(--z-overlay); width: 262px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--sh-2); }
+#cap-tip h4 { margin: 0; padding: var(--s-2) var(--s-3); font-size: var(--fs-lg); font-weight: 600; background: rgb(0 0 0 / .18); }
+#cap-tip dl { margin: 0; padding: var(--s-2) var(--s-3); display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-3); font-size: var(--fs-sm); }
+#cap-tip dt { color: var(--muted); letter-spacing: .1em; text-transform: uppercase; font-size: var(--fs-xs); align-self: center; } #cap-tip dd { margin: 0; }
+#cap-tip .cap-btns { display: flex; gap: var(--s-1); padding: var(--s-2) var(--s-2); background: rgb(0 0 0 / .14); }
+#cap-tip .cap-btns button { flex: 1; min-height: 34px; padding: 0 var(--s-2); background: var(--card-2); color: var(--fg); }
+#cap-tip .cap-btns button.go { background: var(--accent); color: var(--accent-ink); }
+#cap-tip .cap-btns button:last-child { flex: none; width: 38px; }
+:root[data-theme=petroleo] #cap-tip { background: linear-gradient(180deg, #2a475e, #1b2838); border-color: #000; }
+:root[data-theme=petroleo] #cap-tip .cap-btns button.go { background: linear-gradient(180deg, #75b022, #588a1b); color: #fff; }

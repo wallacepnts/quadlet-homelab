@@ -50,7 +50,7 @@ const T = {
     filterUpdates: "Com atualização", filterProblems: "Com problema",
     summaryLine: (r, p, z) => `${r} rodando · ${p} parado(s)${z ? ` · ${z} pausado(s)` : ""}`,
     failFailed: "falhou", failLoop: "reiniciando em loop", failRestarted: "reiniciou", failExit: "saída", failLast: "última falha",
-    loopBadge: (n) => `loop de restart (${n}×)`, failedBadge: (c) => `falhou (saída ${c})`, restartedBadge: (n) => `reiniciou ${n}×`, stoppedBadge: "parado", ctlStopped: (n) => `${n} parado.`, undo: "Desfazer", ctlFailed: "Não foi possível:",
+    loopBadge: (n) => `loop de restart (${n}×)`, failedBadge: (c) => `falhou (saída ${c})`, restartedBadge: (n) => `reiniciou ${n}×`, stoppedBadge: "parado", updateTag: "Atualizar", capState: "Estado", capUsing: "Em uso", capVersion: "Versão", capCategory: "Categoria", ctlStopped: (n) => `${n} parado.`, undo: "Desfazer", ctlFailed: "Não foi possível:",
     backupFirst: "Backup antes",
     envType: { bool: "sim/não", number: "número", email: "e-mail", url: "URL", ip: "IP", password: "senha" },
     resLoading: "Verificando o Podman…",
@@ -125,7 +125,7 @@ const T = {
     tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBg2: "Segunda cor", lkGradient: "+ Degradê", lkNoGradient: "Sem degradê", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", openVia: "Abrir pela",lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetDefault: "Rede local (padrão do Podman)", lkNetworkNewPre: "Uma rede nova só pode ser criada depois de instalar: instale e personalize o app, ou escolha uma das redes da lista.", lkNetworkNew: (n) => `Rede nova: "${n}" será criada, e o app entra nela.`, lkNetworkHint: "tsdproxy-net é a rede da tailnet; a rede local do Podman só alcança as portas publicadas. Sair da rede do tsdproxy faz o endereço da tailnet deixar de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
     emptyRows: "Clique em “+” para adicionar um.", hHost: "Host", hContainer: "Contêiner", hProto: "Protocolo", hIp: "IP (opcional)", hKey: "Chave", hValue: "Valor", hLabel: "Rótulo",
     qlPlaceholder: "Buscar apps… (Enter abre, Esc fecha)", qlOpen: "Abrir", qlStore: "Ver na loja", qlManage: "Gerenciar", qlWeb: (q) => `Buscar “${q}” na web`, qlNone: "Nenhum app com esse nome.",
-    appearance: "Aparência", apTheme: "Tema", apThemes: { system: "Como o sistema", light: "Claro", dark: "Escuro" }, apAccent: "Cor de destaque",
+    appearance: "Aparência", apTheme: "Tema", apThemes: { system: "Como o sistema", light: "Claro", dark: "Escuro", petroleo: "Petróleo" }, apAccent: "Cor de destaque",
     apAccents: { orange: "Laranja", blue: "Azul", green: "Verde", teal: "Petróleo", purple: "Roxo", pink: "Rosa", red: "Vermelho", slate: "Grafite" },
     apCard: "Cartões", apCards: { shadow: "Com sombra", hairline: "Com borda fina" }, apDensity: "Densidade", apDensities: { comfortable: "Confortável", compact: "Compacta" },
     apBg: "Imagem de fundo", apBgPick: "Escolher imagem…", apBgRemove: "Tirar o fundo", apBgBlur: "Desfoque", apBgDim: "Véu sobre a imagem",
@@ -303,7 +303,7 @@ const T = {
     filterUpdates: "With updates", filterProblems: "With problems",
     summaryLine: (r, p, z) => `${r} running · ${p} stopped${z ? ` · ${z} paused` : ""}`,
     failFailed: "failed", failLoop: "restart loop", failRestarted: "restarted", failExit: "exit", failLast: "last failure",
-    loopBadge: (n) => `restart loop (${n}×)`, failedBadge: (c) => `failed (exit ${c})`, restartedBadge: (n) => `restarted ${n}×`, stoppedBadge: "stopped", ctlStopped: (n) => `${n} stopped.`, undo: "Undo", ctlFailed: "Could not:",
+    loopBadge: (n) => `restart loop (${n}×)`, failedBadge: (c) => `failed (exit ${c})`, restartedBadge: (n) => `restarted ${n}×`, stoppedBadge: "stopped", updateTag: "Update", capState: "State", capUsing: "Using", capVersion: "Version", capCategory: "Category", ctlStopped: (n) => `${n} stopped.`, undo: "Undo", ctlFailed: "Could not:",
     backupFirst: "Back up first",
     envType: { bool: "yes/no", number: "number", email: "email", url: "URL", ip: "IP", password: "password" },
     resLoading: "Asking Podman…",
@@ -378,7 +378,7 @@ const T = {
     tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBg2: "Second colour", lkGradient: "+ Gradient", lkNoGradient: "No gradient", lkIconBgNone: "No colour", lkWebUi: "Web UI", openVia: "Open via",lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetDefault: "Local network (Podman default)", lkNetworkNewPre: "A new network can only be created after installing: install the app and customize it, or pick one from the list.", lkNetworkNew: (n) => `New network: "${n}" will be created, and the app joins it.`, lkNetworkHint: "tsdproxy-net is the tailnet network; Podman's own network reaches only the published ports. Leaving the tsdproxy network ends the tailnet address.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
     emptyRows: "Click “+” to add one.", hHost: "Host", hContainer: "Container", hProto: "Protocol", hIp: "IP (optional)", hKey: "Key", hValue: "Value", hLabel: "Label",
     qlPlaceholder: "Search apps… (Enter opens, Esc closes)", qlOpen: "Open", qlStore: "See in the store", qlManage: "Manage", qlWeb: (q) => `Search the web for “${q}”`, qlNone: "No app by that name.",
-    appearance: "Appearance", apTheme: "Theme", apThemes: { system: "Like the system", light: "Light", dark: "Dark" }, apAccent: "Accent colour",
+    appearance: "Appearance", apTheme: "Theme", apThemes: { system: "Like the system", light: "Light", dark: "Dark", petroleo: "Petrol" }, apAccent: "Accent colour",
     apAccents: { orange: "Orange", blue: "Blue", green: "Green", teal: "Teal", purple: "Purple", pink: "Pink", red: "Red", slate: "Slate" },
     apCard: "Cards", apCards: { shadow: "With a shadow", hairline: "With a thin border" }, apDensity: "Density", apDensities: { comfortable: "Comfortable", compact: "Compact" },
     apBg: "Background image", apBgPick: "Choose an image…", apBgRemove: "Remove the background", apBgBlur: "Blur", apBgDim: "Veil over the image",
@@ -1094,6 +1094,35 @@ function touchRecent(id) {
   try { localStorage.setItem("qh-recent", JSON.stringify(S.recent)); } catch (e) { /* kept for this session */ }
 }
 
+// -- the card over a cover: what the app is doing now, and the three things done most --------------------
+// It opens when the pointer rests on a cover (a touch screen has the long-press menu instead), stays while the pointer is on it, and goes away on scroll.
+let cartaoFim = null, cartaoIni = null;
+function ocultarCartao() { clearTimeout(cartaoFim); clearTimeout(cartaoIni); const el = $("cap-tip"); if (el) el.hidden = true; }
+function agendarOcultar() { clearTimeout(cartaoIni); clearTimeout(cartaoFim); cartaoFim = setTimeout(() => { const el = $("cap-tip"); if (el) el.hidden = true; }, 250); }
+function mostrarCartao(alvo, a) {
+  clearTimeout(cartaoFim); clearTimeout(cartaoIni);
+  cartaoIni = setTimeout(() => {
+    if ($("ctx").classList.contains("open") || document.querySelector("dialog[open]")) return;
+    const el = $("cap-tip"), principal = mainUnit(a), [cor, estado] = runDot(a), rodando = runState(a) !== "stopped";
+    const novo = behind(a)[0], url = openUrl(a), res = resText(a);
+    const linha = (k, v) => v ? [h("dt", {}, k), h("dd", {}, v)] : [];
+    fill(el, h("h4", {}, a.name),
+      h("dl", {}, ...linha(t("capState"), h("span", {}, h("i", { class: `led ${cor}`, "aria-hidden": "true" }), ` ${estado}`)), ...linha(t("capUsing"), res),
+        ...linha(t("capVersion"), principal ? `${tagOf(principal.installed_image)}${novo ? ` → ${S.upd[novo.unit].there}` : ""}` : ""), ...linha(t("capCategory"), groupOf(a))),
+      h("div", { class: "cap-btns" },
+        h("button", { type: "button", class: "go", onclick: () => { ocultarCartao(); if (url) { touchRecent(a.id); window.open(url, "_blank", "noopener"); } else openPanel(a.id); } }, url ? t("open") : t("manage")),
+        h("button", { type: "button", onclick: () => { ocultarCartao(); control(a, rodando ? "stop" : "play"); } }, rodando ? t("stopApp") : t("ctxStart")),
+        h("button", { type: "button", title: t("customize"), "aria-label": t("customize"), onclick: () => { ocultarCartao(); openPanel(a.id); showCustom(current()); } }, icone("gear"))));
+    el.onmouseenter = () => { clearTimeout(cartaoFim); }; el.onmouseleave = () => agendarOcultar();
+    el.hidden = false;
+    const r = alvo.getBoundingClientRect ? alvo.getBoundingClientRect() : { left: 0, right: 0, top: 0 };
+    const w = el.offsetWidth || 262, vw = globalThis.innerWidth || 1200, vh = globalThis.innerHeight || 800;
+    el.style.left = `${r.right + 8 + w > vw ? Math.max(8, r.left - w - 8) : r.right + 8}px`;
+    el.style.top = `${Math.max(8, Math.min(r.top, vh - (el.offsetHeight || 220) - 8))}px`;
+  }, 280);
+}
+globalThis.addEventListener && addEventListener("scroll", ocultarCartao, true);
+
 // -- the right-click menu of an app ----------------------------------------------------------
 const hideCtx = () => $("ctx").classList.remove("open");
 function ctxMenu(x, y, a) {
@@ -1132,15 +1161,19 @@ function tile(a) {
   const st = health(a), url = openUrl(a);
   const silencioso = !st || [t("running"), t("pausedBadge"), t("stoppedBadge"), t("changed")].includes(st[1]) || st[1].startsWith(t("newVersion"));
   let tempo;
+  const [corLed, textoLed] = runDot(a);
   const corpo = [
     iconPlate(a),
     h("h3", {}, a.name),
     !silencioso && h("span", { class: `badge ${st[0]}`, title: st[2] || null }, st[1]),
     svcLine(a),
+    h("span", { class: `led ${corLed}`, "aria-hidden": "true", title: textoLed }),         // the state, as a square lamp in the corner of the cover
+    hasUpdate(a) ? h("span", { class: "cap-tag" }, t("updateTag")) : null,
   ];
   const abre = () => touchRecent(a.id);
   const carta = h("div", { class: "card tile", "data-run": runState(a),      // a stopped or paused app greys out (CSS)
-    oncontextmenu: (ev) => { ev.preventDefault(); ev.stopPropagation(); ctxMenu(ev.clientX, ev.clientY, a); },
+    oncontextmenu: (ev) => { ev.preventDefault(); ev.stopPropagation(); ocultarCartao(); ctxMenu(ev.clientX, ev.clientY, a); },
+    onmouseenter: (ev) => mostrarCartao(ev.currentTarget || ev.target, a), onmouseleave: () => agendarOcultar(),
     ontouchstart: (ev) => { const p = ev.touches && ev.touches[0]; if (p) tempo = setTimeout(() => ctxMenu(p.clientX, p.clientY, a), 550); },
     ontouchend: () => clearTimeout(tempo), ontouchmove: () => clearTimeout(tempo) },
     url

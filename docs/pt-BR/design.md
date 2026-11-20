@@ -44,6 +44,10 @@ nome. **Uma contagem acima de zero reprova a execução** (código de saída 1).
 O que ele não vê: o sentido (o texto está claro?), a ordem do foco, a leitura de um leitor de tela e os estados que pedem um clique para aparecer. Esses se olham à mão quando
 uma página entra.
 
+## Capas e o tema Petróleo
+
+Meus apps mostra cada app como uma capa quadrada: o ícone na própria cor, o nome numa faixa escura embaixo, o estado como uma lâmpada quadrada (canto superior esquerdo) e a etiqueta ATUALIZAR (canto superior direito) quando há versão nova. App parado fica cinza. Pousar o mouse na capa abre um cartão com estado, uso, versão e categoria, e os botões Abrir / Parar / personalizar. O tema **Petróleo** (Configurações → Aparência) é um azul-acinzentado escuro com o acento verde-azulado; as capas valem em todos os temas.
+
 ## O que este painel não faz
 
 Nada de emoji como ícone, texto com gradiente, vidro como enfeite, movimento com quique ou elástico, acento neon, nem janela modal para o que uma linha de texto diz. Os diálogos

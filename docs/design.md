@@ -44,6 +44,10 @@ without a name. **A count above zero fails the run** (exit code 1). When it fail
 What it does not see: meaning (is the copy clear?), order of focus, a screen reader's reading, and states that need a click to appear. Those are
 looked at by hand when a page is added.
 
+## Covers and the Petrol theme
+
+My apps shows each app as a square cover: the icon on its own colour, the name on a dark strip at the bottom, the state as a small square lamp (top left), and an UPDATE tag (top right) when something newer waits. Stopped apps are gray. Hovering a cover for a moment opens a card with state, use, version and category, and the Open / Stop / customise buttons. The **Petrol** theme (Settings → Appearance) is a dark blue-gray with the teal accent; the covers work in every theme.
+
 ## What this panel does not do
 
 No emoji as icons, no gradient text, no glass as decoration, no bounce or elastic motion, no neon accents, no modal for what a line of text can say. Dialogs

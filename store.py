@@ -712,7 +712,7 @@ def alerts_state(home=None):
 
 UI_DEFAULTS = {"theme": "system", "accent": "blue", "card": "shadow", "density": "comfortable",
                "bg_blur": 8, "bg_dim": 35, "icon_size": "medium", "depth": "flat"}
-UI_CHOICES = {"theme": ("system", "light", "dark"),
+UI_CHOICES = {"theme": ("system", "light", "dark", "petroleo"),
               "accent": ("orange", "blue", "green", "teal", "purple", "pink", "red", "slate"),
               "card": ("shadow", "hairline"), "density": ("comfortable", "compact"),
               "icon_size": ("small", "medium", "large"), "depth": ("flat", "soft")}
