@@ -198,6 +198,7 @@ const T = {
     portsHint: "Publicar uma porta abre o app na rede local, qualquer que seja a regra de acesso.",
     volumesHint: (r) => `Pastas permitidas: ${r.join(", ")}. Para liberar outra, escreva o caminho em ~/.config/quadlet-homelab/store-roots.`,
     custEnvHint: "As variáveis do arquivo .env ficam em Configurar; aqui entram as extras.",
+    custEnvFilled: "As variáveis do .env que será criado já vêm preenchidas: mude o valor aqui e ele sai certo na instalação. O que você acrescentar abaixo entra direto no container.", envFromFile: "Vem do arquivo .env",
     capsHint: "Por padrão o container começa sem nenhuma permissão especial do sistema. Cada caixa devolve uma, só para este app. Em geral não precisa mexer: marque só se o log do app reclamar de uma operação negada. Para uma que não esteja na lista, edite a unit à mão.",
     capInfo: { CHOWN: "trocar o dono de arquivos", DAC_OVERRIDE: "ignorar as permissões dos arquivos", FOWNER: "agir como dono dos arquivos", FSETID: "manter os bits setuid/setgid",
       KILL: "mandar sinais a processos de outro usuário", NET_BIND_SERVICE: "escutar em portas abaixo de 1024", NET_RAW: "sockets crus (ping e ferramentas de rede)",
@@ -449,6 +450,7 @@ const T = {
     portsHint: "Publishing a port opens the app on the local network, whatever the access rule says.",
     volumesHint: (r) => `Allowed folders: ${r.join(", ")}. To allow another, write its path in ~/.config/quadlet-homelab/store-roots.`,
     custEnvHint: "Variables of the .env file are under Configure; extras go here.",
+    custEnvFilled: "The variables of the .env that will be created come filled in: change a value here and it is right from the install. What you add below goes straight into the container.", envFromFile: "Comes from the .env file",
     capsHint: "By default the container starts with no special system permission. Each box gives one back, for this app only. You rarely need to touch it: tick one only if the app's log complains about a denied operation. For one that is not on the list, edit the unit by hand.",
     capInfo: { CHOWN: "change file owners", DAC_OVERRIDE: "ignore file permissions", FOWNER: "act as the files' owner", FSETID: "keep setuid/setgid bits",
       KILL: "send signals to another user's processes", NET_BIND_SERVICE: "listen on ports below 1024", NET_RAW: "raw sockets (ping and network tools)",
@@ -2003,11 +2005,11 @@ function dirPicker(campoHost) {
 const opaca = (it) => ({ els: [h("code", {}, it.raw), h("span", { class: "cust-note" }, t("fromUnit"))],
                          read: () => ({ raw: it.raw, opaque: true }) });
 
-function grupo(nome, titulo, dica, itens, cab = null) {
+function grupo(nome, titulo, dica, itens, cab = null, fixos = []) {
   const rows = [], caixa = h("div");
   // Column titles above the rows, as in CasaOS: what each box is, said once instead of in every row.
-  const mostrar = () => fill(caixa, ...(rows.length
-    ? [cab ? h("div", { class: "cust-head", "data-kind": nome, "aria-hidden": "true" }, ...cab.map((x) => h("span", {}, x))) : null, ...rows.map((r) => r.row)]
+  const mostrar = () => fill(caixa, ...(rows.length || fixos.length
+    ? [cab ? h("div", { class: "cust-head", "data-kind": nome, "aria-hidden": "true" }, ...cab.map((x) => h("span", {}, x))) : null, ...fixos.map((f) => f.row), ...rows.map((r) => r.row)]
     : [h("p", { class: "cust-empty" }, `ⓘ ${t("emptyRows")}`)]));
   const juntar = (it) => {
     const r = linhas[nome](it);
@@ -2056,10 +2058,20 @@ async function formDaUnidade(a, u, pre, topo = null) {
                              devices: guardada.devices, caps: guardada.caps },
           restart: guardada.restart || d.restart, limit_values: { memory: guardada.limits.memory, cpus: guardada.limits.cpus } };
   }
+  // The variables of the `.env` the install is about to write, filled in with the example's values: a change here is written into that
+  // .env (not into the unit), so the app starts the way it was set. The name is fixed; only the value is the person's to change.
+  const envFile = (pre ? d.env_file || [] : []).map((v) => {
+    const guardado = guardada && guardada.envfile && guardada.envfile[v.key];
+    const valor = campo("text", guardado !== undefined && guardado !== false ? guardado : v.value, "", { "aria-label": v.key, spellcheck: "false" });
+    return { key: v.key, ini: v.value, valor, row: h("div", { class: "cust-row env-file", "data-kind": "env" },
+      h("input", { type: "text", value: v.key, readonly: true, class: "env-name", "aria-label": `${t("hKey")} ${v.key}` }), valor,
+      h("span", { class: "env-from", title: t("envFromFile") }, ".env")) };
+  });
+  const envFileConfig = () => Object.fromEntries(envFile.filter((f) => f.valor.value !== f.ini).map((f) => [f.key, f.valor.value]));
   const G = {
     ports: grupo("ports", t("cPorts"), t("portsHint"), d.effective.ports, [t("hHost"), t("hContainer"), t("hProto"), t("hIp"), ""]),
     volumes: grupo("volumes", t("cVolumes"), t("volumesHint")(d.roots), d.effective.volumes, [t("hHost"), t("hContainer"), "", ""]),
-    env: grupo("env", t("cEnv"), t("custEnvHint"), d.effective.env, [t("hKey"), t("hValue"), ""]),
+    env: grupo("env", t("cEnv"), envFile.length ? t("custEnvFilled") : t("custEnvHint"), d.effective.env, [t("hKey"), t("hValue"), ""], envFile),
     devices: grupo("devices", t("cDevices"), null, d.effective.devices),
   };
   const tem = new Set(d.effective.caps.map((c) => c.name));
@@ -2072,7 +2084,8 @@ async function formDaUnidade(a, u, pre, topo = null) {
   let mem = lv.memory, cpus = lv.cpus;
   const config = () => ({ ports: G.ports.read(), volumes: G.volumes.read(), env: G.env.read(), devices: G.devices.read(),
     caps: caps.filter((c) => c.box.checked).map((c) => ({ name: c.n })), restart: reinicio.value,
-    limits: { memory: String(mem).trim(), cpus: String(cpus).trim() }, image: imagemConfig(), network: redeConfig() });
+    limits: { memory: String(mem).trim(), cpus: String(cpus).trim() }, image: imagemConfig(), network: redeConfig(),
+    ...(Object.keys(envFileConfig()).length ? { envfile: envFileConfig() } : {}) });
   const saida = h("div", { class: "cust-out" });
   // The unit as text: what it is, and the person's own version of it. Saved as a whole file the install and every
   // update then use, instead of the repository's; the form above does not apply to a unit rewritten this way.

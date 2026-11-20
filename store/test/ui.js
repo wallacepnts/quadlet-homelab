@@ -91,7 +91,7 @@ const rotas = {
     { key: "TZ", value: "UTC", active: true, help: "Time zone", sensitive: false },
     { key: "PORT", value: "8080", active: false, help: "", sensitive: false },
     { key: "API_TOKEN", value: "s3cret", active: true, help: "", sensitive: true }] }] },
-  "/api/custom": { unit: "homebox", networks: ["__default", "a-net.network", "tsdproxy-net.network"], network_base: "tsdproxy-net.network", network_override: "", file: "~/x/homebox.container.d/50-store.conf", override: false, text: null, base_changed: false,
+  "/api/custom": { unit: "homebox", env_file: [{ key: "PUID", value: "1000", type: "text" }, { key: "TZ", value: "America/Sao_Paulo", type: "text" }], networks: ["__default", "a-net.network", "tsdproxy-net.network"], network_base: "tsdproxy-net.network", network_override: "", file: "~/x/homebox.container.d/50-store.conf", override: false, text: null, base_changed: false,
     base: {}, base_restart: "always", restart: "always", restarts: ["always", "on-failure", "no"], roots: ["~/.config/containers/volumes"],
     caps_ok: ["CHOWN", "KILL", "NET_RAW"], quadlet: true, limits: { memory: false, cpu: false },
     effective: { ports: [{ bind: "", host: 8085, container: 3000, proto: "tcp" }, { raw: "${DNS}:53:53/udp", opaque: true }],
@@ -1290,6 +1290,19 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     && porTexto(formPre(), "Salvar e aplicar").length === 0, "antes de instalar: a tela abre, com Instalar e sem Salvar e aplicar");
   confere(/Imagem do contêiner/.test(formPre().textContent) && /Nome do contêiner/.test(formPre().textContent) && /Clique em “\+”/.test(formPre().textContent),
     "a tela mostra a imagem, o nome do contêiner e a dica de lista vazia");
+  // the variables of the .env that the install will write come filled in; a changed value rides along, an untouched one does not
+  const filaEnv = [...formPre().walk()].filter((e) => e.attrs && e.attrs.class === "cust-row env-file");
+  confere(filaEnv.length === 2 && /PUID/.test(filaEnv[0].textContent + filaEnv[0].kids[0].value) && /\.env/.test(filaEnv[0].textContent), "instalar: as variáveis do .env já vêm preenchidas na seção Variáveis de ambiente");
+  const camposEnv = [...formPre().walk()].filter((e) => e.tag === "input" && (e.attrs["aria-label"] === "PUID" || e.attrs["aria-label"] === "TZ"));
+  confere(camposEnv.map((c) => c.value).join(",") === "1000,America/Sao_Paulo", `instalar: os valores do exemplo (${camposEnv.map((c) => c.value)})`);
+  confere(filaEnv[0].kids[0].attrs.readonly !== undefined && /mude o valor aqui/.test(formPre().textContent), "instalar: o nome é fixo e a dica explica que o valor sai certo na instalação");
+  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  confere(posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.envfile === undefined, "instalar: sem mexer nos valores, o payload não leva envfile");
+  camposEnv[0].value = "1234";
+  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  const comEnv = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config;
+  confere(comEnv.envfile && comEnv.envfile.PUID === "1234" && Object.keys(comEnv.envfile).length === 1, `instalar: só o valor mudado vai como envfile (${JSON.stringify(comEnv.envfile)})`);
+  camposEnv[0].value = "1000";
   // the folder picker inside the Host field: a window, with the list, going down, and choosing with a new sub-folder
   rotas["/api/dirs"] = { path: "/h/vol", value: "%h/vol", shown: "~/vol", parent: null, at_root: true, dirs: [{ name: "a", path: "/h/vol/a" }] };
   const botaoPasta = [...formPre().walk()].filter((e) => e.tag === "button" && e.attrs.title === "Escolher pasta")[0];

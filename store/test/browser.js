@@ -437,6 +437,18 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await foto("109-fuso-busca");
   }
 
+  if (MODO === "env-instalar") {
+    await esperar(2500);
+    await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1200);
+    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)') && /Bazarr|Jellyfin|Deluge|Sonarr|Radarr|Prowlarr|Lidarr/.test(x.textContent)); c.click(); })()"); await esperar(2500);
+    console.log("app:", await ev("document.querySelector('#p-title, #panel h2').textContent"));
+    await ev("document.querySelector('#p-actions .split-arrow').click()"); await esperar(300);
+    await ev("[...document.querySelectorAll('.split-menu button')].find((b) => /personalizada/i.test(b.textContent)).click()"); await esperar(4000);
+    console.log("linhas .env:", await ev("[...document.querySelectorAll('#custom .cust-row.env-file')].map((r) => r.querySelector('.env-name').value + '=' + r.querySelectorAll('input')[1].value).join(' | ')"));
+    await ev("[...document.querySelectorAll('#custom .cust-group')].find((g) => /Variáveis de ambiente/.test(g.textContent)).scrollIntoView({block: 'center'})"); await esperar(400);
+    await foto("110-env-instalar");
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);

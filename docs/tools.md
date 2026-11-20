@@ -446,6 +446,14 @@ The **Container image** and its **version (tag)** are the first two fields, both
 the registry publishes (release-shaped tags only, `/api/tags`), and takes anything you type; the version it opens with is not a change. Left as it was they write nothing, so
 the version `qh` pins on the host stays what it is; changed, they write `Image=` in the same drop-in, which wins over the pin
 (`10-image.conf`). A tag or a digest is required, as in rule 9: `latest` is not accepted.
+On the sheet of an **install** (before the app exists), the **Environment variables** section comes with the variables of the `.env` the
+install is about to write **already filled in**, from the app's `.env.example`: the name is fixed (marked `.env`), the value is yours to change. A
+changed value is written into that `.env` right after the install (the job prints `written in the .env: KEY=value`), not into the unit, so
+Configure and the file stay the one place the app reads them from; an untouched one is left as the example has it. Only active, non-secret
+lines are shown: a password or token is not (they have their own prompts), nor a value the install fills in itself (`${TAILNET}`), nor `TZ` when a
+zone is chosen for every app. What you add as an extra variable below still goes into the unit. The server refuses a key the example does not
+have, a value with a line break, or one over 500 characters. An installed app does not show this block: its own `.env` is under Configure.
+
 The **Network** is a drop-down of the networks that make sense for the unit (the one it joins is chosen): its own, the tailnet proxy's (`tsdproxy-net`) any the repository does not own (yours), and **Local network (Podman default)**, which writes only a reset of `Network=` so the container sits on Podman's own network and is reached through the ports it publishes (the access rule has to be local or both). The private networks of other stacks are not offered, since joining one would put the container beside another app's database; changing it writes `Network=`
 (after a reset of the list) in the same drop-in, with a warning that leaving the tsdproxy network ends the tailnet address.
 The Network field is also a **combo, like the version's**: besides picking from the list you can **write a name**, and a new network

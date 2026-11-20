@@ -127,6 +127,9 @@ PT = {
     "too many consoles open": "consoles demais abertos",
     "too many log streams open": "muitos logs ao vivo abertos",
     "network created": "rede criada",
+    "a variable of the .env that does not exist, or a value that is not valid": "uma variável do .env que não existe, ou um valor que não vale",
+    "written in the .env": "gravado no .env",
+    "no .env to write": "sem .env para gravar",
     "not a time zone this host knows": "não é um fuso que este host conheça",
     "pick a time zone to apply": "escolha um fuso para aplicar",
     "unknown container": "container desconhecido",
@@ -1373,6 +1376,36 @@ def image_of(texto):
     return next((v.strip() for k, v in O.parse_sections(texto or "").get("Container", []) if k == "Image"), "")
 
 
+ENV_VALOR_MAX = 500
+
+
+def env_file_defaults(unit):
+    """[{key, value}]: the active lines of the `.env.example` that becomes this unit's env file, what a new install starts with.
+
+    Left out: a secret (a password type, or a name that says so), a value that holds a `${...}` the install fills in (the tailnet), and
+    `TZ` when a zone is chosen for every app (the new env file leaves it out). Those are not for the form to show or to rewrite."""
+    app = unit_pasta(unit)
+    if not app:
+        return []
+    try:
+        s = I.Service(app, PREFIX or None)
+        alvo = s.env_file_for(unit)
+        achado = next((ex for ex, destino in s.examples() if destino and alvo and Path(destino) == Path(alvo)), None)
+    except SystemExit:
+        return []
+    if achado is None:
+        return []
+    global_tz = I.saved_tz(Path(PREFIX) if PREFIX else None)
+    saida = []
+    for e in I.parse_env(achado.read_text()):
+        if not e["active"] or e.get("type") == "password" or SENSIVEL.search(e["key"]) or "${" in e["value"]:
+            continue
+        if e["key"] == "TZ" and global_tz:
+            continue
+        saida.append({"key": e["key"], "value": e["value"], "type": e.get("type", "text")})
+    return saida
+
+
 def custom_state(unit, pre=False):
     """What the Customize screen starts from: the unit, what it carries now, and the rules."""
     p, unit_texto, texto = unit_source(unit, pre)
@@ -1394,7 +1427,8 @@ def custom_state(unit, pre=False):
             "installed_text": unit_texto if p is not None else None,
             "limits": cgroup_limits(), "limit_values": O.merged_limits(unit_texto, texto),
             "image_base": image_of(unit_texto), "image_override": image_of(texto),
-            "network_base": network_of(unit_texto), "network_override": network_of(texto, True), "networks": network_choices(unit_texto, unit_pasta(unit))}
+            "network_base": network_of(unit_texto), "network_override": network_of(texto, True), "networks": network_choices(unit_texto, unit_pasta(unit)),
+            "env_file": env_file_defaults(unit) if p is None else []}
 
 
 # -- the unit as text: see it, rewrite it, or install the person's own -------------------------------
@@ -3915,24 +3949,44 @@ class Handler(BaseHTTPRequestHandler):
                 # written, and applied once the install has put the unit there.
                 if action != "install" or not isinstance(custom, dict):
                     return self._json(400, {"error": loc("unknown action")})
-                planos = {}
+                planos, envs = {}, {}
                 for nome, cfg in custom.items():
                     caminho = next(I.APPS.glob(f"*/{nome}.container"), None) if unit_exists(nome) else None
                     if caminho is None or caminho.parent.name != app:
                         return self._json(400, {"error": loc("unknown unit")})
+                    cfg = dict(cfg) if isinstance(cfg, dict) else cfg
+                    # The variables of the `.env` the sheet showed filled in: only the ones the person changed, and only keys the example has.
+                    pedido = cfg.pop("envfile", None) if isinstance(cfg, dict) else None
+                    if pedido:
+                        padrao = {e["key"]: e["value"] for e in env_file_defaults(nome)}
+                        if (not isinstance(pedido, dict) or any(k not in padrao for k in pedido)
+                                or any(not isinstance(v, str) or "\n" in v or "\r" in v or len(v) > ENV_VALOR_MAX for v in pedido.values())):
+                            return self._json(400, {"error": f"{nome}: " + loc("a variable of the .env that does not exist, or a value that is not valid")})
+                        mudou = {k: v for k, v in pedido.items() if v != padrao[k]}
+                        if mudou:
+                            envs[nome] = mudou
                     plano = custom_plan(nome, cfg, pre=True)
                     if plano["errors"]:
                         return self._json(400, {"error": f"{nome}: " + "; ".join(plano["errors"]), "errors": plano["errors"]})
                     if plano["text"] is not None:
                         planos[nome] = plano
 
-                def depois(planos=planos):
+                def depois(planos=planos, envs=envs):
                     feito = True
+                    for nome, valores in envs.items():           # the .env the install has just written
+                        arq = I.Service(app, PREFIX or None).env_file_for(nome)
+                        for chave, valor in valores.items():
+                            if arq and Path(arq).exists():
+                                I.set_env_value(arq, chave, valor)
+                                print(f"  {loc('written in the .env')}: {chave}={valor}")
+                            else:
+                                print(f"  {loc('no .env to write')} {chave}")
+                                feito = False
                     for nome, plano in planos.items():
                         print(f"\n{loc('applying the customization of')} {nome}:")
                         feito = apply_override(nome, plano["text"], new_volume_dirs(plano["base_text"], plano), plano.get("new_network")) and feito
                     return feito
-                if not planos:
+                if not planos and not envs:
                     depois = None
             unidades_proprias = d.get("custom_units") or {}
             if unidades_proprias:
@@ -4581,6 +4635,28 @@ def selftest():
             assert gravado and "PRE_NOVA=antes" in gravado and "Restart=on-failure" in gravado, gravado
             assert unit_custom_file("mailpit").read_text() == proprio and "qh.meu=sim" in installed_unit("mailpit").read_text(), "the install used the person's own unit"
             assert json.loads(pedir("/api/catalog", headers=ok)[2])["apps"] and I.Service("mailpit", PREFIX).has_custom_unit("mailpit.container")
+
+            # the .env variables come filled in on the install sheet; the ones changed there are written into the .env the install makes
+            pb = json.loads(pedir("/api/custom?unit=bazarr&pre=1", headers=ok)[2])
+            padroes = {e["key"]: e["value"] for e in pb["env_file"]}
+            assert padroes.get("PUID") == "1000" and padroes.get("TZ") == "America/Sao_Paulo", pb["env_file"]
+            assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["env_file"] == [], "an installed unit has its own .env: the sheet does not show the example"
+            cfg_b = {"ports": pb["effective"]["ports"], "volumes": pb["effective"]["volumes"], "env": pb["effective"]["env"],
+                     "devices": pb["effective"]["devices"], "caps": pb["effective"]["caps"], "restart": pb["restart"] or ""}
+            for ruim_e in ({"NAO_EXISTE": "x"}, {"PUID": "1\n2"}, {"PUID": "x" * 600}, ["PUID"]):
+                st, _, corpo = pedir("/api/run", json.dumps({"app": "bazarr", "action": "install", "custom": {"bazarr": {**cfg_b, "envfile": ruim_e}}}).encode(), api)
+                assert st == 400, (ruim_e, st, corpo)
+            st, _, corpo = pedir("/api/run", json.dumps({"app": "bazarr", "action": "install",
+                                                         "custom": {"bazarr": {**cfg_b, "envfile": {"PUID": "1234", "PGID": "1000"}}}}).encode(), api)
+            assert st == 202, (st, corpo)
+            for _ in range(600):
+                estado = json.loads(pedir(f"/api/job/{json.loads(corpo)['job']}", headers=ok)[2])
+                if estado["rc"] is not None:
+                    break
+                time.sleep(0.5)
+            envb = I.Service("bazarr", PREFIX).env_file_for("bazarr")
+            assert estado["rc"] == 0 and "PUID=1234" in Path(envb).read_text() and "PGID=1000" in Path(envb).read_text(), (estado["output"][-300:], Path(envb).read_text())
+            assert "PUID=1000" not in Path(envb).read_text(), "the changed value replaced the example's"
 
             # the panel on its own: settings (the access rule), update everything, delete the data with a typed name
             def espera_job(corpo_json):
