@@ -791,6 +791,49 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(/encerrado/.test($("p-section").textContent), "logs: o fim do stream aparece");
   $("panel").open = false;
 
+  // level filter, count and the two tabs of the app window
+  api.showLogs("homebox");
+  const fn = fontes[fontes.length - 1];
+  fn.onopen();
+  for (const l of ["a info line", "b ERROR boom", "c warning: slow", "d fine"]) fn.onmessage({ data: l });
+  await esperar(250);
+  const walk = () => [...$("p-section").walk()];
+  const arN = walk().find((e) => e.attrs && e.attrs.class === "logs");
+  const chip = (k) => walk().find((e) => e.tag === "button" && e.dataset && e.dataset.nivel === k);
+  chip("error").listeners.click();
+  confere(arN.textContent === "b ERROR boom\nc warning: slow", `logs: o filtro Erros traz erro e aviso (${arN.textContent})`);
+  chip("info").listeners.click();
+  confere(arN.textContent === "a info line\nd fine", "logs: o filtro Info traz o resto");
+  confere(/2\/4 linhas/.test($("p-section").textContent), "logs: o rodapé conta as linhas mostradas e as recebidas");
+  const pausaB = walk().find((e) => e.tag === "button" && e.textContent === "Pausar");
+  pausaB.listeners.click();
+  fn.onmessage({ data: "e during pause" }); await esperar(250);
+  confere(!/during pause/.test(arN.textContent), "logs: pausar congela a tela");
+  walk().find((e) => e.tag === "button" && e.textContent === "Continuar").listeners.click();
+  chip("").listeners.click();
+  confere(/during pause/.test(arN.textContent), "logs: continuar mostra o que chegou na pausa");
+  walk().find((e) => e.tag === "button" && e.textContent === "Limpar").listeners.click();
+  confere(arN.textContent === "", "logs: limpar esvazia a tela");
+  const abasJ = walk().filter((e) => e.attrs && e.attrs.role === "tab");
+  confere(abasJ.length === 2 && abasJ.find((e) => e.textContent === "Logs").attrs["aria-selected"] === "true", "janela do app: abas Console e Logs, com a dos logs ativa");
+  abasJ.find((e) => e.textContent === "Console").listeners.click();
+  confere(fn.closed === true && walk().some((e) => e.attrs && e.attrs.class === "term"), "janela do app: a aba Console fecha o stream e abre o terminal");
+  $("panel").open = false;
+
+  // the Logs page: the panel's own journal first, another source on choosing it, closed on leaving
+  api.setView("logs"); await esperar(30);
+  const fp = fontes[fontes.length - 1];
+  confere(fp.url === "/api/logs/stream?unit=qh-store" && !$("logs-page").hidden && $("grid").hidden, `página Logs: abre o journal do painel (${fp.url})`);
+  confere($("page-title").textContent === "Logs", "página Logs: o título");
+  const sel = [...$("logs-page").walk()].find((e) => e.tag === "select");
+  sel.value = "system"; sel.listeners.change();
+  const fsys = fontes[fontes.length - 1];
+  confere(fp.closed === true && fsys.url === "/api/logs/stream?unit=system", "página Logs: trocar a origem fecha o stream e abre o outro");
+  api.renderGrid();
+  confere(fontes[fontes.length - 1] === fsys && !fsys.closed, "página Logs: repintar a página não reabre o stream");
+  api.setView("apps");
+  confere(fsys.closed === true && $("logs-page").hidden, "página Logs: sair fecha o stream e esconde a página");
+
   // console: the screen engine, the keys, and the WebSocket
   const tm = api.termNew();
   api.termFeed(tm, "$ ls\r\nfile1  \x1b[1;34mdir\x1b[0m\r\n$ ");

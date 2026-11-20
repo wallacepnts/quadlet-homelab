@@ -2558,6 +2558,16 @@ def manifest_tipo(nome):
     return IMAGENS[Path(nome).suffix.lower()]
 
 
+LOG_SOURCES = {"qh-store": ["-u", "qh-store.service"], "system": []}   # the panel itself, and the whole user journal
+
+
+def log_args(unit):
+    """journalctl's selector for a log source: an app's unit, the panel ("qh-store") or the whole user journal ("system")."""
+    if unit in LOG_SOURCES:
+        return LOG_SOURCES[unit]
+    return ["-u", f"{unit}.service"] if unit_exists(unit) else None
+
+
 def unit_exists(unit):
     return bool(NOME.match(unit or "")) and any(I.APPS.glob(f"*/{unit}.container"))
 
@@ -2887,7 +2897,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Security-Policy", CSP)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
-            proc = subprocess.Popen([JOURNALCTL, "--user", "-u", f"{unit}.service", "-n", "200", "-f",
+            proc = subprocess.Popen([JOURNALCTL, "--user", *log_args(unit), "-n", "200", "-f",
                                      "--no-pager", "-o", "short-iso"],
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
             while True:
@@ -3324,16 +3334,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._shell(unit)
         if url.path == "/api/logs/stream":
             unit = q.get("unit", "")
-            if not unit_exists(unit):
+            if log_args(unit) is None:
                 return self._json(400, {"error": loc("unknown unit")})
             return self._stream_logs(unit)
         if url.path == "/api/logs":
             unit = q.get("unit", "")
-            if not unit_exists(unit):
+            if log_args(unit) is None:
                 return self._json(400, {"error": loc("unknown unit")})
             if PREFIX:
                 return self._json(200, {"output": ""})
-            r = subprocess.run(["journalctl", "--user", "-u", f"{unit}.service", "-n", "200",
+            r = subprocess.run(["journalctl", "--user", *log_args(unit), "-n", "200",
                                 "--no-pager", "-o", "short-iso"],
                                capture_output=True, text=True, timeout=30)
             return self._json(200, {"output": r.stdout + r.stderr})
@@ -4915,6 +4925,9 @@ esac
             # live logs: Server-Sent Events from `journalctl -f`; a sandbox has no journal, a stand-in has lines
             assert pedir("/api/logs/stream?unit=homebox")[0] == 401, "the stream needs the login too"
             assert pedir("/api/logs/stream?unit=nope", headers=ok)[0] == 400
+            assert pedir("/api/logs/stream?unit=qh-store;x", headers=ok)[0] == 400, "only the known sources and real units"
+            assert pedir("/api/logs/stream?unit=qh-store", headers=ok)[0] == 200, "the panel's own journal is a source"
+            assert log_args("system") == [] and log_args("qh-store") == ["-u", "qh-store.service"] and log_args("nope") is None
             assert sse_frame("a\r\nb") == b"data: a b\n\n"
             assert json.loads(pedir("/api/logs/stream?unit=homebox", headers=ok)[2]) == {"output": ""}, "a sandbox answers plainly"
             with tempfile.TemporaryDirectory() as fk:

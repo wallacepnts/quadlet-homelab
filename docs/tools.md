@@ -364,6 +364,12 @@ Closing the panel or opening another log ends the stream, and the server kills t
 when the browser goes away (a heartbeat every 15 s notices a closed tab on a quiet journal). At most
 eight streams are open at once.
 
+The same log is also a page of its own, **Logs** in the sidebar: the source is chosen on top (the panel's own journal,
+`qh-store`; the whole user journal, `system`; or any installed app), with the filters All / Info / Errors (the level is read from
+the words of each line; Errors includes warnings), the search box, pause, clear, download as `.log` and a count of lines shown
+against lines received. The stream stays open only while the page is. In an app's window, the **Console** and **Logs** are two
+tabs, and changing tab ends the other one's stream or session. The server accepts only those two special sources and real units.
+
 **Filters and summary** in My apps: under the tabs, "All", "With updates" and "With problems" are
 buttons that carry their counts, and one line says how many apps are running, stopped or paused. A
 service has an update when a newer release exists upstream or the repository changed since it was
@@ -620,7 +626,8 @@ steps of the app in turn: `App 3 of 11 · jellyfin`, moving with each app and, i
 
 ## The Home: the host, and what happened
 
-Under the four numbers (processor, memory, disk, network) the Home of My apps has cards for the state of the server, read from
+The Home of My apps keeps the four numbers (processor, memory, disk, network) and the recent apps. The cards for the state of the
+server live on their own page, **Metrics** in the sidebar, read from
 `/proc` and `/sys` (`/api/host`, a few small files, no cost) and from Podman:
 
 - **What happened in the last hour** (`/api/events`, `podman events --since 1h`): one line for each app, the newest first, with what

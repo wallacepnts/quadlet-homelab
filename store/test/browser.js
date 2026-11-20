@@ -314,6 +314,15 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await foto("97-metricas-fim");
   }
 
+  if (MODO === "logs") {
+    await esperar(2500);
+    await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Logs/.test(b.textContent.trim())).click()"); await esperar(2500);
+    console.log("linhas:", await ev("document.querySelector('#logs-page pre.logs').textContent.split('\\n').length"));
+    await foto("98-logs-pagina");
+    await ev("document.querySelector('#logs-page .seg button:last-child').click()"); await esperar(300);
+    await foto("98-logs-erros");
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);

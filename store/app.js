@@ -28,6 +28,8 @@ const T = {
     preRides: (u) => `Personalização guardada para ${u}: será aplicada depois da instalação.`, pinnedOnHost: "versão no host",
     console: "Console", consoleFailed: "não foi possível abrir o console",
     consoleHint: "Um shell dentro do container (bash, ou sh). Clique na tela para digitar. Programas de tela cheia (vim, top) não funcionam.",
+    tabLogs: "Logs", logAll: "Tudo", logInfo: "Info", logErrors: "Erros", logLines: "linhas", logPause: "Pausar", logResume: "Continuar", logClear: "Limpar", logDownload: "Baixar",
+    logSource: "Origem", logPanel: "Painel (qh-store)", logSystem: "Sistema (todas as units)",
     logFilter: "Filtrar linhas…", logFollow: "seguir", logConnecting: "conectando…", logLive: "ao vivo", logEnded: "encerrado", logNoMatch: "(nenhuma linha casa com o filtro)",
     filterUpdates: "Com atualização", filterProblems: "Com problema",
     summaryLine: (r, p, z) => `${r} rodando · ${p} parado(s)${z ? ` · ${z} pausado(s)` : ""}`,
@@ -263,6 +265,8 @@ const T = {
     preRides: (u) => `Customization kept for ${u}: it will be applied after the install.`, pinnedOnHost: "version on the host",
     console: "Console", consoleFailed: "could not open the console",
     consoleHint: "A shell inside the container (bash, or sh). Click the screen to type. Full-screen programs (vim, top) do not work.",
+    tabLogs: "Logs", logAll: "All", logInfo: "Info", logErrors: "Errors", logLines: "lines", logPause: "Pause", logResume: "Resume", logClear: "Clear", logDownload: "Download",
+    logSource: "Source", logPanel: "Panel (qh-store)", logSystem: "System (all units)",
     logFilter: "Filter lines…", logFollow: "follow", logConnecting: "connecting…", logLive: "live", logEnded: "ended", logNoMatch: "(no line matches the filter)",
     filterUpdates: "With updates", filterProblems: "With problems",
     summaryLine: (r, p, z) => `${r} running · ${p} stopped${z ? ` · ${z} paused` : ""}`,
@@ -701,8 +705,8 @@ function renderChrome() {
 
 // The page title and the tabs: cheap, so the grid may call it at every refresh.
 function renderHead() {
-  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "metrics" ? t("tabMetrics") : t("pageApps");
-  $("search-box").hidden = S.view === "metrics";
+  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : t("pageApps");
+  $("search-box").hidden = S.view === "metrics" || S.view === "logs";
   renderTabs();
 }
 
@@ -722,6 +726,9 @@ function renderTabs() {
   fill($("tab-metrics"), h("span", { class: "nl" }, t("tabMetrics")));
   $("tab-metrics").title = t("tabMetrics");
   $("tab-metrics").setAttribute("aria-selected", String(S.view === "metrics"));
+  fill($("tab-logs"), h("span", { class: "nl" }, t("tabLogs")));
+  $("tab-logs").title = t("tabLogs");
+  $("tab-logs").setAttribute("aria-selected", String(S.view === "logs"));
 }
 
 function setView(view) {
@@ -732,6 +739,7 @@ function setView(view) {
   renderTabs();
   renderGroups();
   renderGrid();
+  if (view !== "logs") closeLogs();
   if (view === "metrics") { pollPerf(); pollWidgets(); }
 }
 
@@ -1260,6 +1268,8 @@ function renderGrid() {
   $("grid").hidden = metricas;
   $("home").hidden = metricas;
   $("metrics").hidden = !metricas;
+  $("logs-page").hidden = S.view !== "logs";
+  if (S.view === "logs") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderLogsPage(); renderHead(); return; }
   if (metricas) { $("empty").hidden = true; renderMetrics(); renderHead(); return; }
   renderLegacy();
   const q = S.search.trim().toLowerCase();
@@ -1289,7 +1299,7 @@ async function load() {
   S.legacy = cat.legacy || [];
   if (!S.view) {
     const hash = (location.hash || "").slice(1);
-    S.view = ["apps", "store", "metrics"].includes(hash) ? hash : (installed().length ? "apps" : "store");
+    S.view = ["apps", "store", "metrics", "logs"].includes(hash) ? hash : (installed().length ? "apps" : "store");
     setTimeout(pollWidgets, 0);          // the cards of the Metrics page that come from the server, now that there is a view to draw them in
   }
   renderTabs();
@@ -3384,27 +3394,57 @@ function closeLogs() {
   if (S.logSource) { S.logSource.close(); S.logSource = null; }
   clearTimeout(S.logTimer);
   S.logTimer = null;          // a cleared timer left set would stop every later repaint
+  S.logMounted = null;
   closeConsole();
 }
 
-function showLogs(unit) {
-  closeLogs();
+// What a line says about itself, from its words: the level filter works on this.
+const nivelDe = (l) => (/\b(error|erro|fail(ed|ure)?|fatal|panic|critical|exception|denied)\b/i.test(l) ? "error"
+  : /\bwarn(ing)?\b/i.test(l) ? "warn" : "info");
+
+// The log of one source (an app's unit, "qh-store" or "system") as a toolbar, the lines and a footer.
+function logPane(unit) {
   const linhas = [];
+  let nivel = null, pausado = false;
   const filtro = h("input", { type: "search", placeholder: t("logFilter"), "aria-label": t("logFilter") });
   const seguir = h("input", { type: "checkbox", checked: true });
   const estado = h("span", { class: "muted" }, t("logConnecting"));
+  const total = h("span", { class: "muted" }, "");
   const area = h("pre", { class: "logs" });
-  const pintar = () => {
-    const f = filtro.value.trim().toLowerCase();
-    const vistas = f ? linhas.filter((l) => l.toLowerCase().includes(f)) : linhas;
-    area.textContent = vistas.length ? vistas.join("\n") : (linhas.length ? t("logNoMatch") : "");
-    if (seguir.checked) area.scrollTop = area.scrollHeight;
+  const chips = [[null, t("logAll")], ["info", t("logInfo")], ["error", t("logErrors")]].map(([k, r]) => {
+    const b = h("button", { type: "button", "aria-pressed": String(nivel === k), onclick: () => { nivel = k; chips.forEach((c) => c.setAttribute("aria-pressed", String(c === b))); pintar(); } }, r);
+    b.dataset.nivel = k || "";
+    return b;
+  });
+  const passa = (l) => {
+    const n = nivelDe(l);
+    return nivel === null || (nivel === "info" ? n === "info" : n !== "info");
   };
+  function pintar() {
+    if (pausado) return;
+    const f = filtro.value.trim().toLowerCase();
+    const vistas = linhas.filter((l) => passa(l) && (!f || l.toLowerCase().includes(f)));
+    area.textContent = vistas.length ? vistas.join("\n") : (linhas.length ? t("logNoMatch") : "");
+    total.textContent = `${vistas.length}/${linhas.length} ${t("logLines")}`;
+    if (seguir.checked) area.scrollTop = area.scrollHeight;
+  }
   const agendar = () => { if (!S.logTimer) S.logTimer = setTimeout(() => { S.logTimer = null; pintar(); }, 150); };
   filtro.addEventListener("input", pintar);
   seguir.addEventListener("change", pintar);
-  section(h("h3", {}, `${t("logs")} — ${unit}`),
-    h("div", { class: "row" }, filtro, h("label", { class: "check" }, seguir, ` ${t("logFollow")}`), estado), area);
+  const pausa = h("button", { type: "button", class: "ghost", "aria-pressed": "false" }, t("logPause"));
+  pausa.addEventListener("click", () => {
+    pausado = !pausado;
+    pausa.setAttribute("aria-pressed", String(pausado));
+    pausa.textContent = pausado ? t("logResume") : t("logPause");
+    pintar();
+  });
+  const limpar = h("button", { type: "button", class: "ghost", onclick: () => { linhas.length = 0; pintar(); } }, t("logClear"));
+  const baixar = h("button", { type: "button", class: "ghost", onclick: () => {
+    if (typeof Blob === "undefined") return;
+    const a = h("a", { href: URL.createObjectURL(new Blob([linhas.join("\n") + "\n"], { type: "text/plain" })), download: `${unit}.log` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } }, t("logDownload"));
   const es = new EventSource(`/api/logs/stream?unit=${encodeURIComponent(unit)}`);
   S.logSource = es;
   es.onopen = () => { estado.textContent = t("logLive"); };
@@ -3418,6 +3458,36 @@ function showLogs(unit) {
     es.close();
     if (S.logSource === es) S.logSource = null;
   };
+  return h("div", { class: "logpane" },
+    h("div", { class: "row logbar" }, h("span", { class: "seg", role: "group" }, ...chips), filtro,
+      h("label", { class: "check" }, seguir, ` ${t("logFollow")}`), pausa, limpar, baixar, estado),
+    area, h("div", { class: "logfoot" }, total));
+}
+
+// The two tabs of an app's window: the log and the console, as CasaOS has them.
+function unitTabs(unit, ativa) {
+  const aba = (k, rotulo, abrir) => h("button", { type: "button", role: "tab", "aria-selected": String(ativa === k), onclick: () => { if (ativa !== k) abrir(unit); } }, rotulo);
+  return h("div", { class: "unit-tabs", role: "tablist" }, aba("console", t("console"), showConsole), aba("logs", t("logs"), showLogs));
+}
+
+function showLogs(unit) {
+  closeLogs();
+  section(h("h3", {}, unit), unitTabs(unit, "logs"), logPane(unit));
+}
+
+// The Logs page: one source at a time, chosen on top; the stream stays open only while the page does.
+function renderLogsPage() {
+  if (S.view !== "logs") return;
+  const fonte = S.logSrc || "qh-store";
+  if (S.logMounted === fonte) return;
+  closeLogs();
+  S.logMounted = fonte;
+  const opcoes = [["qh-store", t("logPanel")], ["system", t("logSystem")],
+    ...installed().flatMap((a) => a.units.filter((u) => u.installed).map((u) => [u.unit, a.units.length > 1 ? `${a.name} · ${u.unit}` : a.name]))];
+  const sel = h("select", { "aria-label": t("logSource") }, ...opcoes.map(([v, r]) => h("option", { value: v }, r)));
+  sel.value = fonte;
+  sel.addEventListener("change", () => { S.logSrc = sel.value; S.logMounted = null; renderLogsPage(); });
+  fill($("logs-page"), h("div", { class: "row logsrc" }, h("label", {}, `${t("logSource")} `), sel), logPane(fonte));
 }
 
 // -- console ------------------------------------------------------------------
@@ -3503,7 +3573,7 @@ function showConsole(unit) {
     enviar(((ev.clipboardData || {}).getData || (() => ""))("text").replace(/\r?\n/g, "\r"));
   });
   const atalho = (rotulo, d) => h("button", { type: "button", class: "ghost", onclick: () => { enviar(d); tela.focus(); } }, rotulo);
-  section(h("h3", {}, `${t("console")} — ${unit}`),
+  section(h("h3", {}, unit), unitTabs(unit, "console"),
     h("div", { class: "row" }, atalho("Ctrl-C", "\x03"), atalho("Ctrl-D", "\x04"), atalho("Tab", "\t"), estado),
     h("p", { class: "help" }, t("consoleHint")), tela);
   const proto = (typeof location !== "undefined" && location.protocol === "https:") ? "wss" : "ws";
@@ -3525,6 +3595,7 @@ $("search").addEventListener("input", (e) => { S.search = e.target.value; render
 $("tab-apps").addEventListener("click", () => setView("apps"));
 $("tab-store").addEventListener("click", () => setView("store"));
 $("tab-metrics").addEventListener("click", () => setView("metrics"));
+$("tab-logs").addEventListener("click", () => setView("logs"));
 $("lang").addEventListener("click", () => {
   S.lang = S.lang === "pt" ? "en" : "pt";
   localStorage.setItem("qh-lang", S.lang);
@@ -3534,7 +3605,7 @@ $("lang").addEventListener("click", () => {
 });
 $("p-close").addEventListener("click", () => $("panel").close());
 $("c-close").addEventListener("click", () => $("custom").close());
-$("panel").addEventListener("close", closeLogs);
+$("panel").addEventListener("close", () => { closeLogs(); renderLogsPage(); });
 $("history-btn").addEventListener("click", () => openHistory(null));
 $("h-close").addEventListener("click", () => $("history").close());
 $("resources-btn").addEventListener("click", openResources);
