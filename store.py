@@ -2123,6 +2123,72 @@ HOST_PREV, HOST_LOCK = {}, threading.Lock()       # the last reading of CPU and 
 VIRTUAL_NICS = ("lo", "veth", "podman", "cni", "br-", "docker", "tailscale", "virbr")
 
 
+
+# -- ports: which are taken before an install says "address already in use" ------------------------------------------
+
+def listening_ports(proc="/proc"):
+    """{port} listening on this host (TCP in LISTEN, UDP bound), from /proc/net: what a new bind would collide with."""
+    saida = set()
+    for arq, tcp in (("tcp", True), ("tcp6", True), ("udp", False), ("udp6", False)):
+        try:
+            linhas = Path(proc, "net", arq).read_text().splitlines()[1:]
+        except OSError:
+            continue
+        for l in linhas:
+            c = l.split()
+            if len(c) > 3 and (c[3] == "0A" or not tcp):          # 0A: TCP_LISTEN
+                try:
+                    porta = int(c[1].rpartition(":")[2], 16)
+                except ValueError:
+                    continue
+                if porta:
+                    saida.add(porta)
+    return saida
+
+
+def ports_check(app, proc="/proc"):
+    """What the host ports `app` would publish are up against: [{unit, host, container, proto, taken_by}], and the next free port for each.
+
+    The ports are the ones its units publish with the access rule applied (with the tailnet only, the web port is not published, so it
+    cannot collide). A port is taken when something listens on it, or when another app's unit publishes it; the app's own, already
+    installed, does not count against it."""
+    s = I.Service(app, PREFIX)
+    home = Path(PREFIX or Path.home())
+    modo, href = I.effective_access(s)
+    meus, saida = set(), []
+    for u in s.units:
+        if u.suffix != ".container":
+            continue
+        texto = I.unit_bytes(u, modo, href).decode(errors="replace")
+        for v in I.instances.directive_values(texto, "PublishPort"):
+            m = I.instances.PORT.match(v)
+            if m:
+                meus.add(int(m.group(2)))
+                saida.append({"unit": u.stem, "host": int(m.group(2)), "container": int(m.group(3)), "proto": (m.group(4) or "/tcp").lstrip("/")})
+    if not saida:
+        return {"ports": [], "conflicts": []}
+    donos = {}
+    for outra in I.APPS.glob("*/*.container"):
+        dono = outra.parent.name
+        if dono == app or not I.Service(dono, PREFIX).installed():
+            continue
+        for v in I.instances.directive_values(outra.read_text(), "PublishPort"):
+            m = I.instances.PORT.match(v)
+            if m:
+                donos.setdefault(int(m.group(2)), dono)
+    escuta = listening_ports(proc)
+    if I.Service(app, PREFIX).installed():
+        # its own ports are listening now, by itself: only what someone else holds is a conflict
+        escuta -= meus
+    tomadas = set(donos) | escuta
+    conflitos = []
+    for p in saida:
+        if p["host"] in tomadas:
+            livre = I.instances.next_port(p["host"], tomadas | meus, lambda x: x not in tomadas)
+            conflitos.append({**p, "taken_by": donos.get(p["host"]), "suggest": livre})
+    return {"ports": saida, "conflicts": conflitos}
+
+
 def host_summary(proc="/proc", sys_="/sys", disk_path=None, prev=None, now=time.monotonic):
     """Load, CPU, memory, disk, network, temperature and uptime of the host: a few small file reads.
 
@@ -2136,7 +2202,7 @@ def host_summary(proc="/proc", sys_="/sys", disk_path=None, prev=None, now=time.
         except OSError:
             return ""
     r = {"cpus": os.cpu_count() or 1, "load": None, "mem": None, "temp": None, "uptime": None,
-         "cpu": None, "disk": None, "net": None}
+         "cpu": None, "disk": None, "net": None, "pressure": None, "swap": None, "io": None, "links": None}
     t0 = now()
     if prev.get("at") is not None and t0 - prev["at"] < 1 and prev.get("out"):
         return prev["out"]
@@ -2198,6 +2264,45 @@ def host_summary(proc="/proc", sys_="/sys", disk_path=None, prev=None, now=time.
             taxa = (max(0, round((rx - prev["net"][1]) / dt)), max(0, round((tx - prev["net"][2]) / dt)))
         prev["net"] = (t0, rx, tx)
         r["net"] = {"rx": rx, "tx": tx, "rx_rate": taxa[0], "tx_rate": taxa[1]}
+    # pressure (PSI): the share of the last 10 s, 1 and 5 min that something waited for CPU, memory or I/O. The kernel says it only when it is built so.
+    pressao = {}
+    for tipo in ("cpu", "memory", "io"):
+        for l in ler(f"{proc}/pressure/{tipo}").splitlines():
+            m = re.match(r"(some|full) avg10=([\d.]+) avg60=([\d.]+) avg300=([\d.]+)", l)
+            if m and (m.group(1) == "some" or tipo != "cpu"):
+                pressao.setdefault(tipo, {})[m.group(1)] = {"avg10": float(m.group(2)), "avg60": float(m.group(3)), "avg300": float(m.group(4))}
+    r["pressure"] = pressao or None
+    # swap, from /proc/meminfo
+    if mem.get("SwapTotal") is not None:
+        total_s, livre_s = int(mem["SwapTotal"]) * 1024, int(mem.get("SwapFree", 0)) * 1024
+        r["swap"] = {"total": total_s, "used": max(0, total_s - livre_s)}
+    # disk I/O: bytes read and written by the whole disks (not their partitions, not loop or ram devices), as a rate between two readings
+    lidos = escritos = 0
+    algum = False
+    for l in ler(f"{proc}/diskstats").splitlines():
+        c = l.split()
+        if len(c) >= 10 and re.fullmatch(r"(sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme\d+n\d+|mmcblk\d+)", c[2]):
+            lidos, escritos, algum = lidos + int(c[5]) * 512, escritos + int(c[9]) * 512, True
+    if algum:
+        taxa_io = (None, None)
+        if "io" in prev and t0 > prev["io"][0]:
+            dt = t0 - prev["io"][0]
+            taxa_io = (max(0, round((lidos - prev["io"][1]) / dt)), max(0, round((escritos - prev["io"][2]) / dt)))
+        prev["io"] = (t0, lidos, escritos)
+        r["io"] = {"read_rate": taxa_io[0], "write_rate": taxa_io[1]}
+    # the link: each real interface, up or down, and its speed when the driver says it
+    links = []
+    for d in sorted(Path(sys_, "class/net").glob("*")):
+        if d.name.startswith(VIRTUAL_NICS):
+            continue
+        estado_if = ler(d / "operstate").strip() or None
+        try:
+            velocidade = int(ler(d / "speed").strip())
+        except ValueError:
+            velocidade = None
+        links.append({"name": d.name, "state": estado_if, "speed": velocidade if velocidade and velocidade > 0 else None,
+                      "wireless": (d / "wireless").exists() or (d / "phy80211").exists()})
+    r["links"] = links or None
     prev["at"], prev["out"] = t0, r
     return r
 
@@ -3023,6 +3128,16 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/host":
             with HOST_LOCK:
                 return self._json(200, host_summary())
+        if url.path == "/api/ports":
+            app = q.get("app", "")
+            if not service_dir(app):
+                return self._json(400, {"error": loc("unknown service")})
+            return self._json(200, ports_check(app))
+        if url.path == "/api/events":
+            if PREFIX:
+                return self._json(200, {"events": [], "degraded": False})
+            lista, degradado = ctrinfo.events()
+            return self._json(200, {"events": lista, "degraded": degradado})
         if url.path == "/api/links":
             app = q.get("app", "")
             if not service_dir(app):
@@ -4760,6 +4875,18 @@ esac
                 Path(fk, "sys/class/thermal/thermal_zone0").mkdir(parents=True)
                 Path(fk, "sys/class/thermal/thermal_zone0/temp").write_text("48500\n")
                 Path(fk, "proc/stat").write_text("cpu  100 0 100 700 100 0 0 0 0 0\n")
+                Path(fk, "proc/pressure").mkdir()
+                Path(fk, "proc/pressure/cpu").write_text("some avg10=1.50 avg60=0.80 avg300=0.40 total=123\n")
+                Path(fk, "proc/pressure/memory").write_text("some avg10=0.00 avg60=0.10 avg300=0.20 total=1\nfull avg10=0.00 avg60=0.00 avg300=0.05 total=2\n")
+                Path(fk, "proc/pressure/io").write_text("some avg10=12.25 avg60=3.00 avg300=1.00 total=9\nfull avg10=8.00 avg60=2.00 avg300=0.50 total=8\n")
+                Path(fk, "proc/meminfo").write_text("MemTotal: 1000 kB\nMemAvailable: 250 kB\nSwapTotal: 2048 kB\nSwapFree: 512 kB\n")
+                Path(fk, "proc/diskstats").write_text("   8       0 sda 100 0 2000 0 50 0 4000 0 0 0 0 0 0 0 0 0 0\n   8       1 sda1 90 0 1800 0 40 0 3000 0 0 0 0 0 0 0 0 0 0\n   7 0 loop0 1 0 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n")
+                Path(fk, "sys/class/net/eth0").mkdir(parents=True)
+                Path(fk, "sys/class/net/eth0/operstate").write_text("up\n")
+                Path(fk, "sys/class/net/eth0/speed").write_text("1000\n")
+                Path(fk, "sys/class/net/wlan0/wireless").mkdir(parents=True)
+                Path(fk, "sys/class/net/wlan0/operstate").write_text("down\n")
+                Path(fk, "sys/class/net/veth9").mkdir(parents=True)
                 Path(fk, "proc/net").mkdir()
                 Path(fk, "proc/net/dev").write_text("Inter-|   Receive\n face |bytes\n  lo: 5 0 0 0 0 0 0 0 5 0 0 0 0 0 0 0\n"
                                                     " eth0: 1000 1 0 0 0 0 0 0 400 1 0 0 0 0 0 0\n veth1: 9999 1 0 0 0 0 0 0 9999 1 0 0 0 0 0 0\n")
@@ -4768,6 +4895,10 @@ esac
                 assert (r["load"], r["uptime"], r["temp"], r["mem"]["used"]) == (2.0, 7200, 48.5, 750 * 1024), r
                 assert r["cpu"]["pct"] is None and r["net"]["rx_rate"] is None and r["net"]["rx"] == 1000 and r["net"]["tx"] == 400, "first reading: totals, no rates; bridges and lo are left out"
                 assert r["disk"]["total"] > 0 and r["disk"]["used"] >= 0
+                assert r["pressure"]["cpu"]["some"]["avg10"] == 1.5 and "full" not in r["pressure"]["cpu"] and r["pressure"]["io"]["full"]["avg60"] == 2.0, r["pressure"]
+                assert r["swap"] == {"total": 2048 * 1024, "used": 1536 * 1024}, r["swap"]
+                assert r["io"]["read_rate"] is None, "first reading: no rate yet"
+                assert [(l["name"], l["state"], l["speed"], l["wireless"]) for l in r["links"]] == [("eth0", "up", 1000, False), ("wlan0", "down", None, True)], r["links"]
                 assert host_summary(f"{fk}/proc", f"{fk}/sys", fk, estado, lambda: relogio[0] + 0.5) is r, "a second reading under a second later reuses the answer"
                 Path(fk, "proc/stat").write_text("cpu  200 0 200 800 200 0 0 0 0 0\n")        # +200 busy, +200 idle: 50%
                 Path(fk, "proc/net/dev").write_text("Inter-|   Receive\n face |bytes\n eth0: 3000 1 0 0 0 0 0 0 900 1 0 0 0 0 0 0\n")
@@ -4775,8 +4906,27 @@ esac
                 r = host_summary(f"{fk}/proc", f"{fk}/sys", fk, estado, lambda: relogio[0])
                 assert r["cpu"]["pct"] == 50.0, r["cpu"]
                 assert (r["net"]["rx_rate"], r["net"]["tx_rate"]) == (1000, 250), r["net"]
+                assert (r["io"]["read_rate"], r["io"]["write_rate"]) == (0, 0), "no change in the counters, no I/O"
                 assert host_summary(f"{fk}/none", f"{fk}/none", fk, {})["mem"] is None, "a host that says nothing gives None, not a crash"
             assert "uptime" in json.loads(pedir("/api/host", headers=ok)[2]), "/api/host answers"
+
+            # ports: what listens (from /proc/net), and a conflict with the port a service would publish, with the next free one
+            with tempfile.TemporaryDirectory() as fk2:
+                Path(fk2, "net").mkdir()
+                Path(fk2, "net/tcp").write_text("  sl  local_address rem_address   st\n   0: 00000000:1E31 00000000:0000 0A 0:0 00:0 0 1\n   1: 0100007F:0050 0100007F:9999 01 0:0 00:0 0 1\n")
+                Path(fk2, "net/udp").write_text("  sl  local_address rem_address   st\n   0: 00000000:0035 00000000:0000 07 0:0 00:0 0 1\n")
+                assert listening_ports(fk2) == {7729, 53}, listening_ports(fk2)       # 0x1E31 listening; the established :80 is not
+                (Path(PREFIX) / ".config/quadlet-homelab").mkdir(parents=True, exist_ok=True)
+                (Path(PREFIX) / ".config/quadlet-homelab/access").write_text("both\n")
+                livre = ports_check("memos", fk2)
+                assert livre["conflicts"] == [] and livre["ports"] and not I.Service("memos", PREFIX).installed(), livre
+                porta = livre["ports"][0]["host"]
+                Path(fk2, "net/tcp").write_text("  sl  local_address rem_address   st\n   0: 00000000:%04X 00000000:0000 0A 0:0 00:0 0 1\n" % porta)
+                c = ports_check("memos", fk2)["conflicts"]
+                assert len(c) == 1 and c[0]["host"] == porta and c[0]["suggest"] == porta + 1 and c[0]["taken_by"] is None, c
+                assert json.loads(pedir("/api/ports?app=memos", headers=ok)[2])["ports"], "/api/ports answers"
+                assert pedir("/api/ports?app=nope", headers=ok)[0] == 400
+                (Path(PREFIX) / ".config/quadlet-homelab/access").unlink()
 
             # trial: a duration that does not parse, or a trial on anything but an install, never starts a job
             for corpo in ({"app": "memos", "action": "install", "trial": "soon"},

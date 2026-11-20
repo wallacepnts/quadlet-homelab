@@ -298,6 +298,13 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     console.log("cartões:", await ev("document.querySelectorAll('.card').length"), "| com (2):", await ev("[...document.querySelectorAll('.card')].filter((c) => /\\(2\\)/.test(c.textContent)).length"), "| aba:", await ev("document.getElementById('tab-store').textContent.trim()"));
   }
 
+  if (MODO === "home") {
+    await esperar(3500);
+    console.log("widgets:", await ev("document.querySelectorAll('#home .widget').length + ' cartões: ' + [...document.querySelectorAll('#home .widget .w-title b')].map((b) => b.textContent).join(' | ')"));
+    await ev("document.querySelector('#home .widgets').scrollIntoView({block: 'start'})"); await esperar(400);
+    await foto("97-home-widgets");
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);

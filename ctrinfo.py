@@ -148,7 +148,82 @@ def history_view(camadas):
 
 # -- selftest --------------------------------------------------------------------------------------------------
 
+# -- what happened: the container events of the last hour -----------------------------------------------------------
+
+EVENTS_WINDOW = 3600
+EVENTS_SHOWN = 40
+
+
+def events_from(linhas, limite=EVENTS_SHOWN):
+    """The few container events worth a line, newest first, from `podman events --format json` lines.
+
+    A box with health checks writes thousands of `health_status` lines an hour, nearly all of them "healthy", and
+    create/init/attach besides: none of that is news. What is: a container that started, stopped, died (with its exit
+    code), was killed or ran out of memory, and a health check that failed, or recovered after failing. Each says its
+    unit (the name of the service in systemd), so the page can say which app it is."""
+    saida, doente = [], set()
+    for linha in linhas:
+        try:
+            e = json.loads(linha)
+        except ValueError:
+            continue
+        if e.get("Type") != "container" or not e.get("Name"):
+            continue
+        acao, attrs = e.get("Status") or e.get("status") or "", e.get("Attributes") or {}
+        quando = e.get("time") or 0
+        unidade = (attrs.get("PODMAN_SYSTEMD_UNIT") or "").removesuffix(".service") or e["Name"]
+        tipo = texto = None
+        if acao in ("start", "stop", "restart", "kill", "oom"):
+            tipo = acao
+        elif acao in ("die", "died"):
+            codigo = e.get("ContainerExitCode", attrs.get("containerExitCode"))
+            tipo, texto = "die", (None if codigo is None else f"exit {codigo}")
+        elif acao == "health_status":
+            estado = e.get("health_status") or attrs.get("health_status") or ""
+            if estado == "unhealthy":                # "starting" is the first minute of every start, not a failure
+                doente.add(e["Name"])
+                tipo = "unhealthy"
+            elif estado == "healthy" and e["Name"] in doente:           # it had failed in this window, and now it is fine again
+                doente.discard(e["Name"])
+                tipo = "recovered"
+        if tipo:
+            saida.append({"t": quando, "container": e["Name"], "unit": unidade, "kind": tipo, "text": texto})
+    saida.sort(key=lambda x: -x["t"])
+    return saida[:limite]
+
+
+def events(janela=EVENTS_WINDOW, agora=None):
+    """(events, degraded): the last hour of container events. Degraded (and empty) when Podman does not answer."""
+    import time as _t
+    fim = int(agora if agora is not None else _t.time())
+    try:
+        rc, out, _err = podman("events", "--since", str(fim - janela), "--until", str(fim), "--filter", "type=container",
+                               "--format", "json", timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return [], True
+    if rc != 0:
+        return [], True
+    return events_from(out.splitlines()), False
+
+
 def selftest():
+    # the events of the last hour: only what is news, newest first, the unit named, the exit code kept
+    linhas = [
+        '{"Type":"container","Name":"a","Status":"health_status","health_status":"healthy","time":100,"Attributes":{"PODMAN_SYSTEMD_UNIT":"a.service"}}',
+        '{"Type":"container","Name":"a","Status":"create","time":101,"Attributes":{}}',
+        '{"Type":"container","Name":"a","Status":"start","time":102,"Attributes":{"PODMAN_SYSTEMD_UNIT":"a.service"}}',
+        '{"Type":"container","Name":"a","Status":"health_status","health_status":"unhealthy","time":103,"Attributes":{"PODMAN_SYSTEMD_UNIT":"a.service"}}',
+        '{"Type":"container","Name":"a","Status":"health_status","health_status":"healthy","time":104,"Attributes":{"PODMAN_SYSTEMD_UNIT":"a.service"}}',
+        '{"Type":"container","Name":"b","Status":"died","time":105,"ContainerExitCode":125,"Attributes":{"PODMAN_SYSTEMD_UNIT":"b-x.service"}}',
+        '{"Type":"image","Name":"img","Status":"pull","time":106}', 'not json',
+        '{"Type":"container","Name":"c","Status":"health_status","health_status":"healthy","time":107,"Attributes":{}}',
+        '{"Type":"container","Name":"d","Status":"health_status","health_status":"starting","time":108,"Attributes":{}}',
+    ]
+    ev = events_from(linhas)
+    assert [(e["kind"], e["unit"]) for e in ev] == [("die", "b-x"), ("recovered", "a"), ("unhealthy", "a"), ("start", "a")], ev
+    assert ev[0]["text"] == "exit 125" and ev[0]["t"] == 105, ev[0]
+    assert not any(e["container"] == "d" for e in events_from(linhas)), "starting is not a failure"
+    assert len(events_from(linhas, limite=2)) == 2
     raw = {"Id": "abcdef1234567890", "Name": "actual", "ImageName": "docker.io/x/actual:1", "Image": "img1", "ImageDigest": "sha256:aa",
            "Created": "2026-11-18T20:03:10-03:00", "Path": "tini", "Args": ["-g", "--", "node", "app.js"], "RestartCount": 2,
            "State": {"Status": "running", "Running": True, "StartedAt": "2026-11-18T20:03:11-03:00", "OOMKilled": False, "ExitCode": 0,

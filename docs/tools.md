@@ -618,6 +618,31 @@ A job that goes over **several apps** (*Update all*, and *Apply to the installed
 steps of the app in turn: `App 3 of 11 · jellyfin`, moving with each app and, inside the current one, with its steps. It is fed by a
 `=== [i/N] app ===` line that the server prints before each app.
 
+## The Home: the host, and what happened
+
+Under the four numbers (processor, memory, disk, network) the Home of My apps has cards for the state of the server, read from
+`/proc` and `/sys` (`/api/host`, a few small files, no cost) and from Podman:
+
+- **What happened in the last hour** (`/api/events`, `podman events --since 1h`): one line for each app, the newest first, with what
+  it did and how many times (`Navidrome: fell 6× (exit 1), started 6×`). Only what is news: a start, a stop, a fall with its exit code,
+  a kill, an out-of-memory, a health check that failed and one that recovered. The thousands of `healthy` ticks an hour are dropped.
+  A crash loop shows as one red line; a click opens the app.
+- **System pressure** (PSI, `/proc/pressure`): the share of the last 10 s that something **waited** for the processor, the memory or the
+  disk, with the 1-minute average. A box can sit at 30% CPU and still be slow, and this is what says so.
+- **Swap**, **disk read and write** (a rate, between two readings, of the whole disks) and the **physical network** (each real
+  interface, up or down, Wi-Fi, and its speed when the driver says it).
+- **Top consumers** (processor and memory, from the per-app numbers the panel already polls), **expiring soon** (the apps in trial mode)
+  and **unused images** (the largest, and how much they take; `Resources` is one click away).
+
+## Ports in use, before the install
+
+An install that publishes a port something already holds fails a minute later with "address already in use", with the app half in place.
+Before it, the panel asks `/api/ports?app=`: which host ports the app would publish (with the access rule applied: with the tailnet only,
+the web port is not published, so it cannot collide) and which are taken, by a listening socket (`/proc/net`) or by another app's unit. If
+one is, the install stops and says which, who has it and the next free one; **Use port N** installs with that port (the unit's ports, with
+that one changed, as a customization of the install), and **Install anyway** goes on. A person's own ports (from *Customize*) are not
+checked: they are theirs to have chosen.
+
 ## What Podman says: health, what runs, the images
 
 Ideas taken from cockpit-podman, kept read-only except where said. In an app's panel, each running unit has:

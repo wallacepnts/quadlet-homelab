@@ -111,7 +111,7 @@ global.fetch = async (url, opts = {}) => {
 };
 
 const codigo = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, openResources, hintClean, openHistory, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, pollJobs, pollPerf, iconPlate, renderHome, touchRecent };")();
+const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, openResources, hintClean, openHistory, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, pollJobs, pollPerf, iconPlate, renderHome, touchRecent };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 const confere = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU:", msg); } else console.log("ok   ", msg); };
@@ -443,6 +443,57 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     delete rotas["/api/look/icon"];
     confere(!posts.slice(antesL).some((x) => x.rota === "/api/custom/apply") && !$("custom").open, "só a aparência mudou: nada da unit é aplicado, e a tela fecha");
     delete rotas["/api/look"]; Object.assign(hbx, antesS); }
+
+  // Home: the host cards (pressure, swap, disk I/O, link), the top consumers, the events of the last hour, the trials, the unused images
+  { const antes = { hostData: api.S.hostData, events: api.S.events, unused: api.S.unused, stats: api.S.stats };
+    api.S.hostData = { ...(api.S.hostData || {}), cpu: { pct: 10 }, mem: { total: 100, used: 50 }, disk: { total: 100, used: 50 }, net: { rx_rate: 10, tx_rate: 10 },
+      pressure: { cpu: { some: { avg10: 53.8, avg60: 52.4, avg300: 37.4 } }, memory: { some: { avg10: 0.1, avg60: 0.1, avg300: 0.2 }, full: { avg10: 0, avg60: 0, avg300: 0 } }, io: { some: { avg10: 12.2, avg60: 3, avg300: 1 }, full: { avg10: 8, avg60: 2, avg300: 1 } } },
+      swap: { total: 2 * 2 ** 30, used: 2 ** 29 }, io: { read_rate: 1048576, write_rate: 2048 }, links: [{ name: "eno1", state: "down", speed: null, wireless: false }, { name: "wlan0", state: "up", speed: null, wireless: true }] };
+    const agora = Math.floor(Date.now() / 1000);
+    api.S.events = [{ t: agora - 30, container: "homebox", unit: "homebox", kind: "die", text: "exit 1" }, { t: agora - 90, container: "homebox", unit: "homebox", kind: "die", text: "exit 1" },
+      { t: agora - 150, container: "homebox", unit: "homebox", kind: "die", text: "exit 1" }, { t: agora - 4000, container: "gitea", unit: "gitea", kind: "recovered", text: null }];
+    api.S.unused = { images: [{ name: "docker.io/x/big", size: 3 * 2 ** 30 }], total: 4, rec: 5 * 2 ** 30 };
+    api.setView("apps"); api.renderHome();
+    const casa = $("home").textContent;
+    confere(/Pressão do sistema/.test(casa) && /Processador\s*54%/.test(casa) && /Swap/.test(casa) && /512 MB \/ 2\.0 GB/.test(casa), `Home: pressão e swap (${casa.slice(0, 160)})`);
+    confere(/Disco: leitura e escrita/.test(casa) && /↓\s*1\.0 MB\/s/.test(casa) && /eno1\s*desligada/.test(casa) && /wlan0\s*ligada/.test(casa) && /Wi-Fi/.test(casa), "Home: E/S de disco e as interfaces de rede");
+    confere(/O que aconteceu na última hora/.test(casa) && /Homebox\s*caiu 3× \(exit 1\)/.test(casa) && /Gitea\s*se recuperou/.test(casa), `Home: uma linha por app, com a contagem do que ele fez (${casa.match(/Homebox[^]{0,40}/)})`);
+    confere(/Imagens sem uso/.test(casa) && /4 sem uso, até 5\.0 GB/.test(casa) && /big\s*3\.0 GB/.test(casa), "Home: as maiores imagens sem uso, com o total");
+    const barraPressao = [...$("home").walk()].filter((e) => e.tag === "i" && e.attrs.class === "bad");
+    confere(barraPressao.length >= 1, "pressão alta (≥ 40%) fica na cor de problema");
+    api.S.events = []; api.renderHome();
+    confere(/Nada fora do normal/.test($("home").textContent), "sem eventos: diz que está tudo normal");
+    Object.assign(api.S, antes); api.renderHome(); }
+
+  // a port the app would publish is already in use: the install stops, says which and who has it, offers the next free one, and can go on anyway
+  { const g = api.S.apps.find((x) => x.id === "gitea"); const antesG = { installed: g.installed, asks: g.asks, options: g.options };
+    g.installed = false; g.asks = { secrets: [], vars: [] }; g.options = [];
+    const planoA = rotas["/api/plan"], runA = rotas["/api/run"], portasA = rotas["/api/ports"], customA = rotas["/api/custom"];
+    rotas["/api/plan"] = { rc: 0, output: "x", nothing: false };
+    rotas["/api/ports"] = { ports: [{ unit: "gitea", host: 3000, container: 3000, proto: "tcp" }], conflicts: [{ unit: "gitea", host: 3000, container: 3000, proto: "tcp", taken_by: "homebox", suggest: 3001 }] };
+    rotas["/api/custom"] = { ...rotas["/api/custom"], effective: { ports: [{ bind: "", host: 3000, container: 3000, proto: "tcp" }, { raw: "${DNS}:53:53/udp", opaque: true }], volumes: [], env: [], devices: [], caps: [] } };
+    rotas["/api/run"] = { job: "jp1" }; rotas["/api/job/jp1"] = { rc: 0, next: 1, output: "ok\n" };
+    const antesP = posts.length;
+    await api.instalar("gitea"); await esperar(80);
+    confere(!posts.slice(antesP).some((x) => x.rota === "/api/run") && /já está em uso/.test($("p-section").textContent) && /3000\/tcp \(gitea\) é do Homebox/.test($("p-section").textContent) && /A próxima livre é a 3001/.test($("p-section").textContent), `a porta em uso para a instalação, com quem a tem e a sugestão (${$("p-section").textContent.slice(0, 160)})`);
+    porTexto($("p-section"), "Usar a porta 3001")[0].listeners.click(); await esperar(1300);
+    const envio = posts.slice(antesP).find((x) => x.rota === "/api/run");
+    confere(envio && envio.corpo.custom && envio.corpo.custom.gitea.ports[0].host === 3001 && envio.corpo.custom.gitea.ports[1].opaque === true, `"Usar a porta" instala com a porta livre e o resto da lista intacto (${JSON.stringify(envio && envio.corpo.custom)})`);
+    $("install").open = false; delete api.S.preCustom.gitea; delete api.S.portaOk.gitea;
+    // anyway: the same install, with no custom ports
+    const antesQ = posts.length;
+    await api.instalar("gitea"); await esperar(80);
+    porTexto($("p-section"), "Instalar mesmo assim")[0].listeners.click(); await esperar(1300);
+    const envio2 = posts.slice(antesQ).find((x) => x.rota === "/api/run");
+    confere(envio2 && !envio2.corpo.custom, "Instalar mesmo assim segue sem mexer nas portas");
+    $("install").open = false; delete api.S.portaOk.gitea;
+    // no conflict: straight to the install
+    rotas["/api/ports"] = { ports: [{ unit: "gitea", host: 3000, container: 3000, proto: "tcp" }], conflicts: [] };
+    const antesR = posts.length; await api.instalar("gitea"); await esperar(1300);
+    confere(posts.slice(antesR).some((x) => x.rota === "/api/run"), "sem conflito, instala direto");
+    $("install").open = false;
+    for (const [k, v] of Object.entries({ "/api/plan": planoA, "/api/run": runA, "/api/ports": portasA, "/api/custom": customA })) { if (v === undefined) delete rotas[k]; else rotas[k] = v; }
+    delete rotas["/api/job/jp1"]; Object.assign(g, antesG); }
 
   // an instance is never in the Store (it lives in My apps, once installed), installed or not
   { const base = api.S.apps.find((x) => x.id === "gitea");

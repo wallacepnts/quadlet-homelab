@@ -136,6 +136,13 @@ const T = {
     netHttps: "Os apps que exigem HTTPS não funcionam com Headscale:",
     pageApps: "Meus apps", hello2: ["Bom dia", "Boa tarde", "Boa noite"], helloLine: (n, u) => `${n} apps${u ? `, ${u} com atualização` : ""}. Clique com o botão direito num app para ver o estado.`,
     recent: "Usados recentemente", allApps: "Todos os apps", navCollapse: "Recolher a barra lateral", navExpand: "Expandir a barra lateral",
+    portConflict: "Uma porta que este app publica já está em uso:", portTaken: (p, proto, unit, dono) => `${p}/${proto} (${unit}) ${dono ? `é do ${dono}` : "está em escuta por outro programa"}.`,
+    portSuggest: (n) => `A próxima livre é a ${n}.`, portUse: (n) => `Usar a porta ${n}`, portAnyway: "Instalar mesmo assim",
+    wHost: "Este servidor", wNow: "agora", wAgo: (x) => `há ${x}`, wPressure: "Pressão do sistema", wPressureHint: "% do tempo em que algo esperou, nos últimos 10 s",
+    wPr: { cpu: "Processador", memory: "Memória", io: "Disco (E/S)" }, wAvg: "média de", wSwap: "Swap", wUsed: "Em uso", wNoSwap: "O servidor não usa swap.", wDiskIo: "Disco: leitura e escrita",
+    wLink: "Rede física", wUp: "ligada", wDown: "desligada", wTop: "Maiores consumidores", wTrials: "Expira em breve", wUnused: "Imagens sem uso", wUnusedTotal: (n, tam) => `${n} sem uso, até ${tam}`,
+    wEvents: "O que aconteceu na última hora", wEventsNone: "Nada fora do normal na última hora.",
+    wEv: { start: "iniciou", stop: "parou", die: "caiu", kill: "foi encerrado à força", oom: "ficou sem memória", unhealthy: "ficou doente", recovered: "se recuperou", restart: "reiniciou" },
     hStat: { cpu: "Processador", mem: "Memória", disk: "Disco", net: "Rede" }, ctxStart: "Iniciar", ctxResume: "Retomar", ctxPause: "Pausar",
     apIconSize: "Tamanho dos ícones", apIconSizes: { small: "Pequeno", medium: "Médio", large: "Grande" }, apDepth: "Fundo", apDepths: { flat: "Chapado", soft: "Com profundidade e cor" },
     remove: "Remover", 
@@ -359,6 +366,13 @@ const T = {
     netHttps: "Apps that insist on HTTPS do not work with Headscale:",
     pageApps: "My apps", hello2: ["Good morning", "Good afternoon", "Good evening"], helloLine: (n, u) => `${n} apps${u ? `, ${u} with an update` : ""}. Right-click an app to see its state.`,
     recent: "Used recently", allApps: "All apps", navCollapse: "Collapse the sidebar", navExpand: "Expand the sidebar",
+    portConflict: "A port this app publishes is already in use:", portTaken: (p, proto, unit, dono) => `${p}/${proto} (${unit}) ${dono ? `belongs to ${dono}` : "is listened on by another program"}.`,
+    portSuggest: (n) => `The next free one is ${n}.`, portUse: (n) => `Use port ${n}`, portAnyway: "Install anyway",
+    wHost: "This server", wNow: "now", wAgo: (x) => `${x} ago`, wPressure: "System pressure", wPressureHint: "% of the time something waited, in the last 10 s",
+    wPr: { cpu: "Processor", memory: "Memory", io: "Disk (I/O)" }, wAvg: "average of", wSwap: "Swap", wUsed: "In use", wNoSwap: "The server uses no swap.", wDiskIo: "Disk: read and write",
+    wLink: "Physical network", wUp: "up", wDown: "down", wTop: "Top consumers", wTrials: "Expiring soon", wUnused: "Unused images", wUnusedTotal: (n, tam) => `${n} unused, up to ${tam}`,
+    wEvents: "What happened in the last hour", wEventsNone: "Nothing out of the ordinary in the last hour.",
+    wEv: { start: "started", stop: "stopped", die: "fell", kill: "was killed", oom: "ran out of memory", unhealthy: "got sick", recovered: "recovered", restart: "restarted" },
     hStat: { cpu: "Processor", mem: "Memory", disk: "Disk", net: "Network" }, ctxStart: "Start", ctxResume: "Resume", ctxPause: "Pause",
     apIconSize: "Icon size", apIconSizes: { small: "Small", medium: "Medium", large: "Large" }, apDepth: "Background", apDepths: { flat: "Flat", soft: "With depth and colour" },
     remove: "Remove", 
@@ -455,7 +469,7 @@ const S = {
   lang: localStorage.getItem("qh-lang") || (navigator.language.startsWith("pt") ? "pt" : "en"),
   backupFirst: localStorage.getItem("qh-backup-first") === "1",   // the box next to Update, remembered
   rule: "tailnet",          // the host's access rule (qh --set-access)
-  apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preUnit: {}, preUnitAck: {},
+  apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preUnit: {}, preUnitAck: {}, portaOk: {},
   view: null,               // "apps" (what is installed) or "store" (the catalog); kept in the URL hash
   stats: {},                // unit -> {cpu, mem}, from /api/stats
   upd: {}, checked: null,   // unit -> qh-updates --host row; when it was asked
@@ -1038,6 +1052,92 @@ function pushHist(d) {
   poe("net", d.net && d.net.rx_rate !== null && d.net.rx_rate !== undefined ? d.net.rx_rate : null);
 }
 
+// -- Home: the host's state beyond the four numbers, and what happened in the last hour -----------------------------------
+
+const nivelPressao = (v) => (v >= 40 ? "bad" : v >= 10 ? "warn" : "ok");
+
+function desde(seg) {
+  const n = Math.max(0, Math.round(Date.now() / 1000 - seg));
+  return n < 60 ? t("wNow") : n < 3600 ? t("wAgo")(`${Math.floor(n / 60)} min`) : t("wAgo")(`${Math.floor(n / 3600)} h`);
+}
+
+// The events, the way a person reads them: one line for each app, the newest first, saying what it did and how many times
+// ("Navidrome: fell 6× (exit 1), started 6×"), not a line for every start and every fall of a crash loop.
+function eventosAgrupados(lista) {
+  const porUnit = new Map();
+  for (const e of lista || []) {                    // the list is newest first
+    if (!porUnit.has(e.unit)) porUnit.set(e.unit, { unit: e.unit, t: e.t, kind: e.kind, partes: new Map() });
+    const g = porUnit.get(e.unit);
+    const k = g.partes.get(e.kind) || { kind: e.kind, n: 0, text: e.text };
+    k.n += 1;
+    g.partes.set(e.kind, k);
+  }
+  return [...porUnit.values()].sort((x, y) => y.t - x.t);
+}
+
+function widgetsHome() {
+  const d = S.hostData || {};
+  const card = (titulo, corpo, dica) => h("div", { class: "widget" }, h("div", { class: "w-title" }, h("b", {}, titulo), dica ? h("small", {}, dica) : null), corpo);
+  const barraW = (pct, nivel) => { const i = h("i", { class: nivel || "" }); i.style.width = `${Math.max(2, Math.min(100, pct))}%`; return h("div", { class: "bar" }, i); };
+  const linha = (rotulo, valor, extra) => h("div", { class: "w-row" }, h("span", {}, rotulo), h("b", {}, valor), extra || null);
+  const appDeUnit = (u) => S.apps.find((a) => a.units.some((x) => x.unit === u || x.unit === `${u}`));
+  const nomeDe = (u) => (appDeUnit(u) || {}).name || u;
+  const cartoes = [];
+  // Pressure: how much of the last 10 s something waited for the CPU, memory or the disk; a box can sit at 30% CPU and still be slow.
+  if (d.pressure) {
+    cartoes.push(card(t("wPressure"), h("div", {},
+      ...["cpu", "memory", "io"].filter((k) => d.pressure[k]).map((k) => {
+        const v = d.pressure[k].some.avg10;
+        return h("div", { class: "w-pr" }, linha(t("wPr")[k], `${v.toFixed(v < 10 ? 1 : 0)}%`, h("small", { class: "muted" }, `${t("wAvg")} 1 min ${d.pressure[k].some.avg60.toFixed(1)}%`)), barraW(v, nivelPressao(v)));
+      })), t("wPressureHint")));
+  }
+  if (d.swap) {
+    cartoes.push(card(t("wSwap"), d.swap.total
+      ? h("div", {}, linha(t("wUsed"), `${mib(d.swap.used)} / ${mib(d.swap.total)}`), barraW((d.swap.used / d.swap.total) * 100, d.swap.used / d.swap.total > 0.5 ? "warn" : ""))
+      : h("p", { class: "muted" }, t("wNoSwap"))));
+  }
+  if (d.io) {
+    cartoes.push(card(t("wDiskIo"), h("div", {}, linha("↓", d.io.read_rate === null ? "—" : `${bytes(d.io.read_rate)}/s`), linha("↑", d.io.write_rate === null ? "—" : `${bytes(d.io.write_rate)}/s`))));
+  }
+  if (d.links && d.links.length) {
+    cartoes.push(card(t("wLink"), h("div", {}, ...d.links.map((l) =>
+      linha(l.name, l.state === "up" ? t("wUp") : t("wDown"), h("small", { class: "muted" }, [l.wireless ? "Wi-Fi" : "", l.speed ? `${l.speed} Mb/s` : ""].filter(Boolean).join(" · ")))))));
+  }
+  // The top consumers: from the per-app numbers the panel already polls.
+  const gastam = S.apps.filter((a) => a.installed).map((a) => ({ a, r: resources(a) })).filter((x) => x.r);
+  if (gastam.length) {
+    const topo = (chave, fmt) => [...gastam].sort((x, y) => y.r[chave] - x.r[chave]).slice(0, 3).map((x) => linha(x.a.name, fmt(x.r[chave])));
+    cartoes.push(card(t("wTop"), h("div", { class: "w-two" }, h("div", {}, h("small", { class: "muted" }, "CPU"), ...topo("cpu", (v) => `${v.toFixed(1)}%`)),
+      h("div", {}, h("small", { class: "muted" }, t("hStat").mem), ...topo("mem", mib)))));
+  }
+  const vencem = S.apps.filter((a) => a.installed && a.trial);
+  if (vencem.length) cartoes.push(card(t("wTrials"), h("div", {}, ...vencem.map((a) => linha(a.name, trialWhen(a.trial))))));
+  if (S.unused && S.unused.total) {
+    cartoes.push(card(t("wUnused"), h("div", {}, ...S.unused.images.map((i) => linha(String(i.name).replace(/^(docker\.io|ghcr\.io|lscr\.io|quay\.io)\//, ""), mib(i.size))),
+      h("div", { class: "w-foot" }, h("span", { class: "muted" }, t("wUnusedTotal")(S.unused.total, mib(S.unused.rec))), h("button", { type: "button", class: "link", onclick: openResources }, t("cleanOpen"))))));
+  }
+  // What happened in the last hour: starts, stops, crashes (with the exit code), health that failed and came back.
+  const ev = eventosAgrupados(S.events).slice(0, 7);
+  const eventos = card(t("wEvents"), ev.length
+    ? h("div", { class: "w-events" }, ...ev.map((e) => {
+      const app = appDeUnit(e.unit);
+      const dito = [...e.partes.values()].map((k) => `${t("wEv")[k.kind] || k.kind}${k.n > 1 ? ` ${k.n}×` : ""}${k.text ? ` (${k.text})` : ""}`).join(", ");
+      return h("button", { type: "button", class: `w-ev ev-${e.kind}`, onclick: () => app && openPanel(app.id) },
+        h("span", { class: "ev-when" }, desde(e.t)), h("b", {}, nomeDe(e.unit)), h("span", {}, dito));
+    }))
+    : h("p", { class: "muted" }, S.events ? t("wEventsNone") : t("working")));
+  return h("div", {}, h("div", { class: "sect" }, t("wHost")), h("div", { class: "widgets" }, eventos, ...cartoes));
+}
+
+async function pollWidgets() {
+  if (document.hidden || S.view !== "apps") return;
+  try { S.events = (await api("/api/events")).events; } catch (e) { /* the card keeps what it had */ }
+  if (!S.unusedAt || Date.now() - S.unusedAt > 300000) {
+    try { const r = await api("/api/resources"); S.unused = { images: (r.images || []).slice(0, 3), total: (r.images || []).length, rec: r.reclaimable || 0 }; S.unusedAt = Date.now(); } catch (e) { /* later */ }
+  }
+  renderHome();
+}
+
 function renderHome() {
   const el = $("home");
   const filtrando = !!S.search.trim() || !!S.filter;
@@ -1062,6 +1162,7 @@ function renderHome() {
       cartao("cpu", pct(ultimo(H.cpu)), barras(H.cpu)), cartao("mem", pct(ultimo(H.mem)), barras(H.mem)), cartao("disk", pct(ultimo(H.disk)), barras(H.disk)),
       cartao("net", d.net && d.net.rx_rate !== null && d.net.rx_rate !== undefined ? `↓ ${bytes(d.net.rx_rate)}/s` : "—", barras(H.net, maxRede))),
     recentes.length ? h("div", {}, h("div", { class: "sect" }, t("recent")), h("div", { class: "grid" }, ...recentes.map(tile))) : null,
+    widgetsHome(),
     h("div", { class: "sect" }, t("allApps")));
 }
 
@@ -1105,6 +1206,7 @@ async function load() {
   if (!S.view) {
     const hash = (location.hash || "").slice(1);
     S.view = ["apps", "store"].includes(hash) ? hash : (installed().length ? "apps" : "store");
+    setTimeout(pollWidgets, 0);          // the Home cards that come from the server, now that there is a view to draw them in
   }
   renderTabs();
   renderGroups();
@@ -2378,8 +2480,43 @@ async function keepTrial() {
   await follow(() => api("/api/run", { app: a.id, action: "trial-keep" }));
 }
 
+// Before an install: a port the app would publish that something already holds ("address already in use" is what the install would say,
+// a minute later, with the app half in place). Says which, who has it, and offers the next free one.
+async function conflitosDePorta(a) {
+  try { return (await api(`/api/ports?app=${encodeURIComponent(a.id)}`)).conflicts || []; } catch (e) { return []; }
+}
+
+async function avisoPorta(a, conflitos) {
+  if (!$("panel").open) $("panel").showModal();
+  const dono = (c) => (c.taken_by ? S.apps.find((x) => x.id === c.taken_by) || { name: c.taken_by } : null);
+  const linhas = conflitos.map((c) => h("li", {}, t("portTaken")(c.host, c.proto, c.unit, dono(c) ? dono(c).name : null), " ", t("portSuggest")(c.suggest)));
+  // Moving to the free port is a customization of the install (the ports of the unit, with that one changed), kept until it is made.
+  const usar = async () => {
+    const porUnit = {};
+    for (const c of conflitos) (porUnit[c.unit] = porUnit[c.unit] || []).push(c);
+    const cfg = {};
+    for (const [unit, cs] of Object.entries(porUnit)) {
+      const d = await api(`/api/custom?unit=${encodeURIComponent(unit)}&pre=1`);
+      const troca = new Map(cs.map((c) => [c.host, c.suggest]));
+      cfg[unit] = { ports: (d.effective.ports || []).map((p) => (p.opaque || !troca.has(p.host) ? p : { ...p, host: troca.get(p.host) })) };
+    }
+    S.preCustom[a.id] = { ...(S.preCustom[a.id] || {}), ...cfg };
+    $("p-section").hidden = true;
+    await run("install");
+  };
+  section(h("p", { class: "note bad" }, t("portConflict")), h("ul", {}, ...linhas),
+    h("div", { class: "row" },
+      h("button", { type: "button", onclick: usar }, t("portUse")(conflitos[0].suggest)),
+      h("button", { type: "button", class: "ghost", onclick: async () => { S.portaOk[a.id] = true; $("p-section").hidden = true; await run("install"); } }, t("portAnyway")),
+      h("button", { type: "button", class: "ghost", onclick: () => { $("p-section").hidden = true; $("p-form").hidden = true; } }, t("cancel"))));
+}
+
 async function run(action, file = "") {
   const a = current();
+  if (action === "install" && !S.preCustom[a.id] && !S.preUnit[a.id] && !S.portaOk[a.id]) {     // the person's own ports are theirs to have checked
+    const conf = await conflitosDePorta(a);
+    if (conf.length) { await avisoPorta(a, conf); return; }
+  }
   const secrets = {}, vars = {};
   const confirm = ($("p-form").querySelector("[data-confirm]") || {}).value || "";
   for (const i of $("p-form").querySelectorAll("[data-secret]")) if (i.value) secrets[i.dataset.secret] = i.value;
@@ -3878,3 +4015,5 @@ async function pollHost() {
 }
 pollHost();
 setInterval(pollHost, 30000);
+pollWidgets();
+setInterval(pollWidgets, 30000);
