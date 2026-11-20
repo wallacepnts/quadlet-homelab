@@ -636,8 +636,10 @@ def tz_zones():
 def tz_state():
     """The zone chosen for the apps, the host's own, the names to pick from, and which installed apps run in which zone."""
     casa = Path(PREFIX) if PREFIX else None
-    return {"saved": I.saved_tz(casa), "host": I.host_tz(), "zones": tz_zones(),
-            "apps": [{"app": a, "zone": z} for a, _, z, _ in I.tz_targets(casa)]}
+    saved = I.saved_tz(casa)
+    return {"saved": saved, "host": I.host_tz(), "zones": tz_zones(),
+            # the apps whose .env holds ANOTHER zone than the chosen one: a zone of their own, kept as it is
+            "apps": [{"app": a, "zone": z} for a, _, z, _ in I.tz_targets(casa) if not saved or z != saved]}
 
 
 def apps_with_update(lang="en"):

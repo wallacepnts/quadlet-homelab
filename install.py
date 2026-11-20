@@ -312,10 +312,8 @@ PT = {
     'save the time zone every app runs in (America/Sao_Paulo, UTC...; `default` drops it), and exit':
         'salva o fuso horário de todos os apps (America/Sao_Paulo, UTC...; `default` remove), e sai',
     'the time zone chosen for the apps, and which apps follow it': 'o fuso horário escolhido para os apps, e quais apps o seguem',
-    'make the installed apps take the global time zone now: hand over a TZ of their own and restart the running ones (with --apply)':
-        'faz os apps instalados usarem já o fuso global: entregam o TZ próprio e os que estão rodando reiniciam (com --apply)',
-    'time zone: the global one, TZ of its own left out of': 'fuso: o global, TZ próprio fora de',
-    'time zone: the global one, TZ left out of': 'fuso: o global, TZ fora de',
+    'restart the running apps now so they take the global time zone (with --apply)':
+        'reinicia já os apps rodando para usarem o fuso global (com --apply)',
     'nothing running to restart; new starts use': 'nada rodando para reiniciar; as próximas partidas usam',
     'no zone chosen yet: qh --set-tz ZONE': 'nenhum fuso escolhido ainda: qh --set-tz FUSO',
     'time zone': 'fuso horário', 'was': 'era', 'app(s) failed': 'app(s) falharam',
@@ -326,9 +324,9 @@ PT = {
     'every container takes it at its next start; restart the running apps now with: qh --apply-tz --apply':
         'todo container o usa na próxima partida; reinicie já os apps rodando com: qh --apply-tz --apply',
     'time zone chosen:': 'fuso escolhido:', '(none: each app keeps what its .env says)': '(nenhum: cada app mantém o que o seu .env diz)',
-    'time zone of this host:': 'fuso deste host:', 'apps with a TZ of their own in the .env (the global zone does not reach them until --apply-tz --apply):':
-        'apps com TZ próprio no .env (o fuso global só os alcança com --apply-tz --apply):',
-    'no app carries a TZ of its own: all follow the global zone': 'nenhum app tem TZ próprio: todos seguem o fuso global',
+    'time zone of this host:': 'fuso deste host:', 'apps whose .env holds another zone (a zone of their own, kept as it is):':
+        'apps cujo .env tem outro fuso (um fuso próprio, mantido como está):',
+    'every app with a TZ follows the global zone': 'todo app com TZ segue o fuso global',
     'what is installed, running, and changed in the repository': 'o que está instalado, rodando, e mudou no repositório',
     'the services as JSON, for a front end (the app store)': 'os serviços em JSON, para uma interface (a loja de apps)',
     'nothing installed yet.': 'nada instalado ainda.',
@@ -1422,9 +1420,10 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
                       lambda ex=ex, target=target: write_example(ex, Path(target), tailnet)))
         written.append(target)
         # The zone chosen for the apps goes into the file just written, when the example carries a `TZ=` line.
-        if saved_tz(s.home) and TZ_LINE.search(ex.read_text()):
-            steps.append((f"time zone: the global one, TZ left out of {Path(target).name}",
-                          lambda target=target: unset_env_value(target, "TZ")))
+        zona = saved_tz(s.home)
+        if zona and TZ_LINE.search(ex.read_text()):
+            steps.append((f"time zone: TZ={zona} (the global one) in {Path(target).name}",
+                          lambda target=target, zona=zona: set_env_value(target, "TZ", zona)))
 
     # Only on a file this run actually writes: an existing .env is the user's,
     # and a question that silently rewrites it would be a trap. Must come after
@@ -1541,8 +1540,10 @@ ACCESS_MODES = ("local", "tailnet", "both")
 
 # The time zone the apps run in: ONE choice for every container of the user, kept as a Podman default (`containers.conf.d`), not a
 # line in each app's env file. Podman's own `tz` sets the container's /etc/localtime (it works even in an image with no tzdata), and
-# `env` sets `TZ` for the apps that read the variable. A container takes it at its next start; an app whose env file still
-# carries a `TZ=` of its own keeps that one (a variable set on the container wins over the default) until `--apply-tz` hands it over.
+# `env` sets `TZ` for the apps that read the variable. A container takes it at its next start. The env files follow too, so they never
+# contradict the zone: saving a zone rewrites the `TZ=` line of every installed app that was FOLLOWING the zone (it carries the previous
+# global zone, or the repository's default); an app that carries any other zone has one of its own and keeps it.
+TZ_REPO_DEFAULT = "America/Sao_Paulo"      # what the `.env.example` files ship with
 ZONEINFO = Path("/usr/share/zoneinfo")
 TZ_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+){0,2}$")
 TZ_LINE = re.compile(r"^TZ=(.*)$", re.M)
@@ -1603,9 +1604,22 @@ def host_tz():
     return alvo.split("zoneinfo/", 1)[1] if "zoneinfo/" in alvo else "UTC"
 
 
+def sync_tz_envs(zona, anterior, home=None):
+    """Put `zona` into the `TZ=` line of every installed app's env file that followed the zone before: [(app, file, was)].
+
+    A line is following when it holds the previous global zone, or the repository's default (a zone never chosen). Any other value is
+    a zone of that app's own, and stays."""
+    seguem = {anterior, TZ_REPO_DEFAULT} - {None, zona}
+    feitos = []
+    for app, env, atual, _ in tz_targets(home):
+        if atual in seguem:
+            set_env_value(env, "TZ", zona)
+            feitos.append((app, env, atual))
+    return feitos
+
+
 def tz_targets(home=None, apps=None):
-    """[(app, env file, its own zone, [units that read it])] for the installed apps whose env file has an active `TZ=` line:
-    the ones that keep a zone of their own, which the global one does not reach."""
+    """[(app, env file, its zone, [units that read it])] for the installed apps whose env file has an active `TZ=` line."""
     saida = []
     for pasta in sorted(x.name for x in APPS.iterdir() if x.is_dir()) if apps is None else apps:
         s = Service(pasta, str(home) if home else None)
@@ -5597,23 +5611,19 @@ def network_ctx(home, prefix=None):
 
 
 def run_apply_tz(apps, apply, prefix=None):
-    """`qh --apply-tz`: make the installed apps take the global zone NOW: an app whose env file carries a `TZ=` of its own gives it up
-    (the line is commented out), and every app that is running restarts, so its container starts with the zone. A stopped app stays stopped."""
+    """`qh --apply-tz`: make the zone take effect NOW: every installed app that is running restarts, so its container starts with it.
+    A stopped app stays stopped. (The env files were already put right when the zone was saved.)"""
     home = Path(prefix) if prefix else None
     zona = saved_tz(home)
     if not zona:
         say(loc("no zone chosen yet: qh --set-tz ZONE"))
         return 1
-    proprios = {}
-    for app, env, atual, _ in tz_targets(home, apps):
-        proprios.setdefault(app, []).append((env, atual))
     plano = []
     for pasta in sorted(x.name for x in APPS.iterdir() if x.is_dir()) if apps is None else apps:
         s = Service(pasta, str(home) if home else None)
         if not s.installed():
             continue
-        passos = [(f"{loc('time zone: the global one, TZ of its own left out of')} {Path(env).name}  ({loc('was')} {atual})",
-                   lambda env=env: unset_env_value(env, "TZ")) for env, atual in proprios.get(pasta, [])]
+        passos = []
         for u in restart_order(s.installed()):
             if SANDBOX or subprocess.run(["systemctl", "--user", "is-active", "--quiet", f"{u}.service"]).returncode == 0:
                 passos.append((f"systemctl --user restart {u}", lambda u=u: restart_unit(u)))
@@ -5717,7 +5727,7 @@ def main():
                     help=loc("save the time zone every app runs in (America/Sao_Paulo, UTC...; `default` drops it), and exit"))
     ap.add_argument("--tz", action="store_true", help=loc("the time zone chosen for the apps, and which apps follow it"))
     ap.add_argument("--apply-tz", action="store_true",
-                    help=loc("make the installed apps take the global time zone now: hand over a TZ of their own and restart the running ones (with --apply)"))
+                    help=loc("restart the running apps now so they take the global time zone (with --apply)"))
     ap.add_argument("--access", choices=ACCESS_MODES, default=None,
                     help=loc("local: no tsdproxy, link to the LAN | tailnet: link via the "
                              "tailnet name (default) | both: on the tailnet, with a LAN link"))
@@ -5844,8 +5854,11 @@ def main():
             return 0
         if not valid_tz(a.set_tz):
             ap.error(f"{a.set_tz!r}: {loc('not a time zone this host knows (America/Sao_Paulo, Europe/Lisbon, UTC...)')}")
+        anterior = saved_tz(casa)
         f = save_tz(a.set_tz, casa)
         say(f"{loc('time zone saved:')} {a.set_tz}  ({f})")
+        for app, env, antes in sync_tz_envs(a.set_tz, anterior, casa):
+            say(f"  {app}: TZ {antes} -> {a.set_tz}  ({Path(env).name})")
         say(loc("every container takes it at its next start; restart the running apps now with: qh --apply-tz --apply"))
         return 0
 
@@ -5854,9 +5867,9 @@ def main():
         zona = saved_tz(casa)
         say(f"{loc('time zone chosen:')} {zona or loc('(none: each app keeps what its .env says)')}")
         say(f"{loc('time zone of this host:')} {host_tz()}")
-        proprios = [(app, atual) for app, _, atual, _ in tz_targets(casa)]
-        say(loc("apps with a TZ of their own in the .env (the global zone does not reach them until --apply-tz --apply):") if proprios
-            else loc("no app carries a TZ of its own: all follow the global zone"))
+        proprios = [(app, atual) for app, _, atual, _ in tz_targets(casa) if not zona or atual != zona]
+        say(loc("apps whose .env holds another zone (a zone of their own, kept as it is):") if proprios
+            else loc("every app with a TZ follows the global zone"))
         for app, atual in proprios:
             say(f"  {app}: {atual}")
         return 0

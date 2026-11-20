@@ -1465,7 +1465,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const campoTz = [...$("s-body").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "Fuso horário");
   const btnTz = (r) => [...$("s-body").walk()].find((e) => e.tag === "button" && e.textContent === r);
   confere(!!campoTz && campoTz.value === "Europe/Lisbon" && /Fuso deste servidor: America\/Sao_Paulo/.test($("s-body").textContent), "fuso: o campo traz o fuso escolhido e o do servidor");
-  confere(/2 app\(s\) têm um TZ próprio no \.env e ignoram o fuso global: Memos, Gitea/.test($("s-body").textContent), "fuso: diz quais apps têm um TZ próprio e ignoram o fuso global");
+  confere(/2 app\(s\) têm outro fuso no \.env \(um fuso próprio, mantido como está\): Memos, Gitea/.test($("s-body").textContent), "fuso: diz quais apps têm outro fuso no .env, um fuso próprio mantido como está");
   // the list: short on focus (common zones, the server's own marked), narrowed by what is typed, Enter takes the first match
   const listaTz = [...$("s-body").walk()].find((e) => e.attrs && e.attrs.class === "combo-list tz-list");
   const itensTz = () => [...listaTz.walk()].filter((e) => e.tag === "button").map((e) => e.textContent);
