@@ -652,20 +652,30 @@ steps of the app in turn: `App 3 of 11 · jellyfin`, moving with each app and, i
 
 ## The time zone of the apps
 
-The `TZ` of an app lives in its env file (`~/.config/containers/env/<app>.env`), seeded from the repository's `.env.example`
-(which carries `America/Sao_Paulo`). A zone for every app is chosen in **Settings, Time zone of the apps**:
+One **global** zone, not a line in each app's env file. It is chosen in **Settings, Time zone of the apps** and kept as a Podman
+default for every container of the user: `qh --set-tz ZONE` writes `~/.config/quadlet-homelab/tz` (the choice) and
+`~/.config/containers/containers.conf.d/50-qh-timezone.conf`:
 
-- **Save zone** keeps it (`qh --set-tz ZONE`, in `~/.config/quadlet-homelab/tz`, one line; `default` drops it). From then on **a new
-  install writes it** into the env file it creates, when the example has a `TZ=` line (the plan shows `set TZ=... in <app>.env`).
-- **Apply the zone to installed** also writes it into every installed app whose env file has an active `TZ=` and **restarts that app**
-  (`qh --apply-tz --apply`; without `--apply` it only shows the plan). It is a job like the others: a header and a bar for each app,
-  the time of each step, one app failing does not stop the next. An app whose env file has no `TZ=` is left alone.
-- The field takes any IANA zone the host knows (`/usr/share/zoneinfo`; a name that is not one is refused), shows the server's own zone
-  (`/etc/localtime`) with a button to use it, and says which installed apps run in another zone than the chosen one.
-- `qh --tz` shows the chosen zone, the host's, and the zone each app runs in. With no zone chosen, nothing changes: each app keeps
-  what its `.env` says.
+```ini
+[containers]
+tz = "Europe/Lisbon"
+env = ["TZ=Europe/Lisbon"]
+```
 
-An existing `.env` is the user's after the first install, so a new choice reaches it only through **Apply**, never by itself.
+`tz` sets the container's `/etc/localtime` (it works even in an image with no `tzdata`, which `TZ` alone does not), and `env` sets `TZ`
+for the apps that read the variable. **Changing the zone is saving it**: each container takes it at its next start (an update, a
+restart, a boot), and nothing else is rewritten. It reaches **every container of your user, those outside qh included**.
+
+- **Restart the apps now** (`qh --apply-tz --apply`; without `--apply` it shows the plan) is the optional push: it restarts every
+  app that is **running** (a stopped one stays stopped), so the zone is in effect at once. It is a job like the others (a header and a
+  bar for each app, the time of each step).
+- An app whose env file still carries an active `TZ=` of its own keeps it: a variable set on the container wins over the default. The
+  page lists those apps; **Restart the apps now** also hands them over (the line is commented out in the `.env`, so the global
+  zone governs) and restarts them. A new install, with a zone chosen, leaves the `TZ=` of the example out of the env file it writes.
+  With no zone chosen, nothing changes: the `.env.example` still carries `America/Sao_Paulo` and each app uses its own.
+- The field takes any IANA zone the host knows (`/usr/share/zoneinfo`; a name that is not one is refused) and offers the server's
+  own (`/etc/localtime`). `qh --tz` shows the chosen zone, the host's, and the apps with a zone of their own. **Remove the global
+  zone** deletes both files and goes back to each app's own `.env`.
 
 ## Not blinking on a reload
 

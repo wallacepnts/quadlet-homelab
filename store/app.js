@@ -21,10 +21,10 @@ const T = {
     updateAll: (n) => `Atualizar todos (${n})`, updateAllSure: "Confirmar: reinicia cada um", updatingAll: "Atualizando…",
     purgeData: "Apagar também os dados, os secrets e o .env", purgeWarn: "Isto apaga os volumes do serviço, e não tem volta. Faça um backup antes se os dados importam.",
     volMore: "Mais opções deste volume", labelHint: "Privado (Z): só este container lê a pasta. Compartilhado (z): vários containers a leem, como na mídia.", pickTitle: "Selecionar", pickOk: "Selecionar",
-    tzTitle: "Fuso horário dos apps", tzDesc: "O TZ de cada app vem do seu .env. Escolha o seu fuso aqui: uma instalação nova já o usa, e “Aplicar o fuso aos instalados” o grava em todos os apps que têm TZ e os reinicia.",
-    tzField: "Fuso horário", tzHost: (z) => `Fuso deste servidor: ${z}`, tzUseHost: "Usar o do servidor", tzNone: "Nenhum escolhido: cada app mantém o que o seu .env diz.",
-    tzSaved: (z) => `Escolhido: ${z}`, tzSave: "Salvar fuso", tzApply: "Aplicar o fuso aos instalados", tzDrop: "Voltar a deixar cada app com o seu",
-    tzDiff: (n, l) => `${n} app(s) com um TZ diferente do escolhido: ${l}. “Aplicar o fuso aos instalados” atualiza e reinicia cada um.`, tzAllSame: (n) => `${n} app(s) com TZ, todos no fuso escolhido.`,
+    tzTitle: "Fuso horário dos apps", tzDesc: "Uma variável global: ao salvar, todo container do seu usuário (inclusive os de fora do qh) passa a usar este fuso na próxima partida, sem mexer app por app. Para valer já nos que estão rodando, use “Reiniciar os apps agora”.",
+    tzField: "Fuso horário", tzHost: (z) => `Fuso deste servidor: ${z}`, tzUseHost: "Usar o do servidor", tzNone: "Nenhum escolhido: cada app usa o TZ que o seu .env diz.",
+    tzSaved: (z) => `Fuso global: ${z}`, tzSave: "Salvar fuso", tzApply: "Reiniciar os apps agora", tzDrop: "Remover o fuso global",
+    tzOwn: (n, l) => `${n} app(s) têm um TZ próprio no .env e ignoram o fuso global: ${l}. “Reiniciar os apps agora” os entrega ao global.`, tzAllSame: "Todos os apps seguem o fuso global.",
     tzBad: "Escolha um fuso da lista (como America/Sao_Paulo ou Europe/Lisbon).", tzRunning: "Aplicando o fuso horário",
     pickFolder: "Escolher pasta", newFolder: "nova subpasta (opcional)", useFolder: "Usar esta pasta", up: "Subir",
     roots: "pastas permitidas", noSubfolders: "Sem subpastas aqui.", noRoots: "Nenhuma das pastas permitidas existe ainda: digite o caminho.",
@@ -271,10 +271,10 @@ const T = {
     updateAll: (n) => `Update all (${n})`, updateAllSure: "Confirm: restarts each one", updatingAll: "Updating…",
     purgeData: "Also delete the data, the secrets and the .env", purgeWarn: "This deletes the service's volumes, with no way back. Take a backup first if the data matters.",
     volMore: "More options for this volume", labelHint: "Private (Z): only this container reads the folder. Shared (z): several containers read it, as with media.", pickTitle: "Select", pickOk: "Select",
-    tzTitle: "Time zone of the apps", tzDesc: "Each app's TZ comes from its .env. Pick yours here: a new install already uses it, and “Apply the zone to installed” writes it into every app that has a TZ and restarts it.",
-    tzField: "Time zone", tzHost: (z) => `This server's zone: ${z}`, tzUseHost: "Use the server's", tzNone: "None chosen: each app keeps what its .env says.",
-    tzSaved: (z) => `Chosen: ${z}`, tzSave: "Save zone", tzApply: "Apply the zone to installed", tzDrop: "Let each app keep its own again",
-    tzDiff: (n, l) => `${n} app(s) with a TZ other than the chosen one: ${l}. “Apply the zone to installed” updates and restarts each.`, tzAllSame: (n) => `${n} app(s) with a TZ, all in the chosen zone.`,
+    tzTitle: "Time zone of the apps", tzDesc: "One global variable: once saved, every container of your user (those outside qh too) uses this zone from its next start, with no app-by-app change. To make the running ones take it now, use “Restart the apps now”.",
+    tzField: "Time zone", tzHost: (z) => `This server's zone: ${z}`, tzUseHost: "Use the server's", tzNone: "None chosen: each app uses the TZ its .env says.",
+    tzSaved: (z) => `Global zone: ${z}`, tzSave: "Save zone", tzApply: "Restart the apps now", tzDrop: "Remove the global zone",
+    tzOwn: (n, l) => `${n} app(s) have a TZ of their own in the .env and ignore the global zone: ${l}. “Restart the apps now” hands them over to the global one.`, tzAllSame: "Every app follows the global zone.",
     tzBad: "Pick a zone from the list (like America/Sao_Paulo or Europe/Lisbon).", tzRunning: "Applying the time zone",
     pickFolder: "Choose folder", newFolder: "new sub-folder (optional)", useFolder: "Use this folder", up: "Up",
     roots: "permitted folders", noSubfolders: "No sub-folders here.", noRoots: "None of the permitted folders exists yet: type the path.",
@@ -2918,15 +2918,15 @@ async function tzSection() {
     await jobWindow(t("tzRunning"), () => api("/api/tz", { zone: lido(), ...(aplicar ? { apply: true } : {}) }));
     await renderSettings();
   };
-  const dif = z.saved ? z.apps.filter((a) => a.zone !== z.saved) : [];
+  const proprios = z.saved ? z.apps : [];                  // the apps whose env file still carries a TZ of its own
   const nome = (id) => (S.apps.find((a) => a.id === id) || {}).name || id;
   return h("section", {}, h("h3", {}, t("tzTitle")), h("p", { class: "muted" }, t("tzDesc")),
     h("label", { class: "field" }, t("tzField"), campo, lista),
     h("div", { class: "row" }, h("span", { class: "muted" }, t("tzHost")(z.host)),
       h("button", { type: "button", class: "link", onclick: () => { campo.value = z.host; } }, t("tzUseHost"))),
     h("p", { class: "muted" }, z.saved ? t("tzSaved")(z.saved) : t("tzNone")),
-    z.saved && z.apps.length ? (dif.length ? h("p", { class: "note" }, t("tzDiff")(dif.length, dif.slice(0, 6).map((a) => nome(a.app)).join(", ")))
-      : h("p", { class: "muted" }, t("tzAllSame")(z.apps.length))) : null,
+    z.saved ? (proprios.length ? h("p", { class: "note" }, t("tzOwn")(proprios.length, proprios.slice(0, 6).map((a) => nome(a.app)).join(", ")))
+      : h("p", { class: "muted" }, t("tzAllSame"))) : null,
     aviso,
     h("div", { class: "row" },
       h("button", { type: "button", onclick: () => rodar(false) }, t("tzSave")),

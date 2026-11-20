@@ -1440,7 +1440,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const campoTz = [...$("s-body").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "Fuso horário");
   const btnTz = (r) => [...$("s-body").walk()].find((e) => e.tag === "button" && e.textContent === r);
   confere(!!campoTz && campoTz.value === "Europe/Lisbon" && /Fuso deste servidor: America\/Sao_Paulo/.test($("s-body").textContent), "fuso: o campo traz o fuso escolhido e o do servidor");
-  confere(/1 app\(s\) com um TZ diferente do escolhido: Memos/.test($("s-body").textContent), "fuso: diz quais apps têm um TZ diferente do escolhido");
+  confere(/2 app\(s\) têm um TZ próprio no \.env e ignoram o fuso global: Memos, Gitea/.test($("s-body").textContent), "fuso: diz quais apps têm um TZ próprio e ignoram o fuso global");
   const nTz = posts.length;
   campoTz.value = "Marte/Olympus"; btnTz("Salvar fuso").listeners.click(); await esperar(30);
   confere(posts.length === nTz && /Escolha um fuso da lista/.test($("s-body").textContent), "fuso: um nome que não é fuso é recusado, sem pedir nada ao servidor");
@@ -1449,8 +1449,8 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   $("bulk").open = false;
   const nTz2 = posts.length;
   [...$("s-body").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "Fuso horário").value = "Asia/Tokyo";
-  btnTz("Aplicar o fuso aos instalados").listeners.click(); await esperar(1800);
-  confere(posts.slice(nTz2).some((x) => x.rota === "/api/tz" && x.corpo.zone === "Asia/Tokyo" && x.corpo.apply === true), "fuso: aplicar aos instalados envia o fuso com apply");
+  btnTz("Reiniciar os apps agora").listeners.click(); await esperar(1800);
+  confere(posts.slice(nTz2).some((x) => x.rota === "/api/tz" && x.corpo.zone === "Asia/Tokyo" && x.corpo.apply === true), "fuso: reiniciar os apps agora envia o fuso com apply");
   $("bulk").open = false;
   await esperar(1500);                 // the Settings page draws itself again after the job; the next test must not race it
   // alerts: the form comes with the settings, nothing is on by default, the token is write-only
