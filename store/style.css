@@ -1024,3 +1024,15 @@ main.apps, #home .grid { grid-template-columns: repeat(auto-fill, minmax(var(--c
 #cap-tip:not([hidden]) { animation: cap-in 180ms var(--ease) both; }
 @keyframes cap-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #cap-tip:not([hidden]) { animation: none; } .card.tile .plate, .card.tile .plate::before { transition: none; } }
+
+.i-chevron-left { --g: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.9'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M15%205l-7%207%207%207'/%3E%3C/svg%3E"); }
+.i-chevron-right { --g: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.9'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%205l7%207-7%207'/%3E%3C/svg%3E"); }
+#home .sect { display: flex; align-items: center; gap: var(--s-3); font-size: var(--fs-md, 1rem); text-transform: none; letter-spacing: 0; color: var(--fg); font-weight: 500; margin: var(--s-6) 0 var(--s-3); }
+#home .sect small { color: var(--muted); font-size: var(--fs-sm); }
+#home .sect .rule { flex: 1; height: 1px; background: var(--line); }
+#home .sect .order { display: flex; align-items: center; gap: var(--s-2); color: var(--muted); font-size: var(--fs-xs); letter-spacing: .1em; text-transform: uppercase; }
+#home .sect .order select { width: auto; min-height: 24px; padding: 0 var(--s-2); font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; }
+#home .sect .arrow { min-height: 24px; min-width: 24px; width: 28px; padding: 0; background: transparent; color: var(--muted); border: 0; box-shadow: none; }
+#home .sect .arrow:hover { color: var(--fg); }
+.row-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: var(--cap-w); gap: var(--s-3); overflow-x: auto; overflow-y: visible; padding: var(--s-2) 0 var(--s-3); scrollbar-width: none; scroll-snap-type: x proximity; }
+.row-scroll::-webkit-scrollbar { display: none; } .row-scroll > * { scroll-snap-align: start; }

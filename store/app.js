@@ -153,6 +153,7 @@ const T = {
     netApply: "Aplicar", netNeed: "Falta no host (uma vez, com sudo):", netNowTs: "O Tailscale vai fazer o login: se aparecer um link abaixo, abra-o.", netDone: "Rede aplicada.",
     netHttps: "Os apps que exigem HTTPS não funcionam com Headscale:",
     pageApps: "Meus apps", hello2: ["Bom dia", "Boa tarde", "Boa noite"], helloLine: (n, u) => `${n} apps${u ? `, ${u} com atualização` : ""}. Clique com o botão direito num app para ver o estado.`,
+    sortBy: "Ordenar", sortName: "Alfabeticamente", sortState: "Por estado", scrollLeft: "Rolar para a esquerda", scrollRight: "Rolar para a direita",
     recent: "Usados recentemente", allApps: "Todos os apps", navCollapse: "Recolher a barra lateral", navExpand: "Expandir a barra lateral",
     portConflict: "Uma porta que este app publica já está em uso:", portTaken: (p, proto, unit, dono) => `${p}/${proto} (${unit}) ${dono ? `é do ${dono}` : "está em escuta por outro programa"}.`,
     portSuggest: (n) => `A próxima livre é a ${n}.`, portUse: (n) => `Usar a porta ${n}`, portAnyway: "Instalar mesmo assim",
@@ -406,6 +407,7 @@ const T = {
     netApply: "Apply", netNeed: "What the host still needs (once, with sudo):", netNowTs: "Tailscale will sign in: if a link shows up below, open it.", netDone: "Network applied.",
     netHttps: "Apps that insist on HTTPS do not work with Headscale:",
     pageApps: "My apps", hello2: ["Good morning", "Good afternoon", "Good evening"], helloLine: (n, u) => `${n} apps${u ? `, ${u} with an update` : ""}. Right-click an app to see its state.`,
+    sortBy: "Sort", sortName: "Alphabetically", sortState: "By state", scrollLeft: "Scroll left", scrollRight: "Scroll right",
     recent: "Used recently", allApps: "All apps", navCollapse: "Collapse the sidebar", navExpand: "Expand the sidebar",
     portConflict: "A port this app publishes is already in use:", portTaken: (p, proto, unit, dono) => `${p}/${proto} (${unit}) ${dono ? `belongs to ${dono}` : "is listened on by another program"}.`,
     portSuggest: (n) => `The next free one is ${n}.`, portUse: (n) => `Use port ${n}`, portAnyway: "Install anyway",
@@ -516,6 +518,7 @@ const S = {
   backupFirst: localStorage.getItem("qh-backup-first") === "1",   // the box next to Update, remembered
   rule: "tailnet",          // the host's access rule (qh --set-access)
   apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preUnit: {}, preUnitAck: {}, portaOk: {}, mh: {},
+  order: localStorage.getItem("qh-order") === "state" ? "state" : "name",    // how My apps is sorted
   view: null,               // "apps" (what is installed) or "store" (the catalog); kept in the URL hash
   stats: {},                // unit -> {cpu, mem}, from /api/stats
   upd: {}, checked: null,   // unit -> qh-updates --host row; when it was asked
@@ -1177,8 +1180,8 @@ function tile(a) {
     ontouchstart: (ev) => { const p = ev.touches && ev.touches[0]; if (p) tempo = setTimeout(() => ctxMenu(p.clientX, p.clientY, a), 550); },
     ontouchend: () => clearTimeout(tempo), ontouchmove: () => clearTimeout(tempo) },
     url
-      ? h("a", { class: "tile-open", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${t("open")} ${a.name}`, title: a.name, onclick: abre }, ...corpo)
-      : h("button", { class: "tile-open", type: "button", title: a.name, onclick: () => { abre(); openPanel(a.id); } }, ...corpo));
+      ? h("a", { class: "tile-open", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${t("open")} ${a.name}`, onclick: abre }, ...corpo)
+      : h("button", { class: "tile-open", type: "button", onclick: () => { abre(); openPanel(a.id); } }, ...corpo));
   return carta;
 }
 
@@ -1353,43 +1356,23 @@ async function pollWidgets() {
   renderMetrics();
 }
 
-// The four numbers at the top of My apps, drawn from the host's last reading and its short history.
-function homeStatsCards() {
-  const d = S.hostData || {}, H = S.hist;
-  const pct = (v) => (v === undefined || v === null ? "—" : `${Math.round(v)}%`);
-  // Heights go through the style object (CSSOM), which the CSP allows; a style attribute it does not.
-  const barras = (arr, escala) => h("div", { class: "spark" }, ...arr.map((v) => {
-    const b = h("i");
-    b.style.height = `${Math.max(4, Math.min(100, escala ? (v / escala) * 100 : v))}%`;
-    return b;
-  }));
-  const ultimo = (arr) => (arr.length ? arr[arr.length - 1] : undefined);
-  const maxRede = Math.max(1, ...H.net);
-  const cartao = (rot, valor, corpo) => h("div", { class: "stat", "data-stat": rot }, h("small", {}, t("hStat")[rot]), h("b", {}, valor), corpo);
-  return [cartao("cpu", pct(ultimo(H.cpu)), barras(H.cpu)), cartao("mem", pct(ultimo(H.mem)), barras(H.mem)), cartao("disk", pct(ultimo(H.disk)), barras(H.disk)),
-    cartao("net", d.net && d.net.rx_rate !== null && d.net.rx_rate !== undefined ? `↓ ${bytes(d.net.rx_rate)}/s` : "—", barras(H.net, maxRede))];
-}
-
-// The five-second reading redraws only the numbers: the tiles of the recent apps (and their icons) are not touched.
-function renderHomeStats() {
-  if (S.view === "apps" && S.homeStatsEl && S.homeShown) fill(S.homeStatsEl, ...homeStatsCards());
-  else renderHome();
-}
-
 function renderHome() {
   const el = $("home");
   const filtrando = !!S.search.trim() || !!S.filter;
-  if (S.view !== "apps" || !installed().length || filtrando) { fill(el); S.homeStatsEl = null; S.homeShown = false; return; }
+  if (S.view !== "apps" || !installed().length || filtrando) { fill(el); return; }
   const hr = new Date().getHours(), saud = t("hello2")[hr < 12 ? 0 : hr < 18 ? 1 : 2];
   const mine = installed(), subiu = mine.filter(hasUpdate).length;
-  const recentes = (S.recent || []).map((id) => mine.find((a) => a.id === id)).filter(Boolean).slice(0, 6);
-  const estat = h("div", { class: "stats" }, ...homeStatsCards());
-  S.homeStatsEl = estat; S.homeShown = true;
+  const recentes = (S.recent || []).map((id) => mine.find((a) => a.id === id)).filter(Boolean).slice(0, 8);
+  const fila = h("div", { class: "row-scroll" }, ...recentes.map(tile));
+  const rolar = (d) => () => fila.scrollBy({ left: d * fila.clientWidth * .9, behavior: "smooth" });
   fill(el,
     h("div", { class: "hello" }, h("b", {}, saud), h("span", {}, t("helloLine")(mine.length, subiu))),
-    estat,
-    recentes.length ? h("div", {}, h("div", { class: "sect" }, t("recent")), h("div", { class: "grid" }, ...recentes.map(tile))) : null,
-    h("div", { class: "sect" }, t("allApps")));
+    recentes.length ? h("div", {}, h("div", { class: "sect" }, t("recent"), h("span", { class: "rule" }),
+      h("button", { type: "button", class: "arrow", "aria-label": t("scrollLeft"), onclick: rolar(-1) }, icone("chevron-left")),
+      h("button", { type: "button", class: "arrow", "aria-label": t("scrollRight"), onclick: rolar(1) }, icone("chevron-right"))), fila) : null,
+    h("div", { class: "sect" }, t("allApps"), h("small", {}, `(${mine.length})`), h("label", { class: "order" }, t("sortBy"),
+      h("select", { "aria-label": t("sortBy"), onchange: (ev) => { S.order = ev.target.value; try { localStorage.setItem("qh-order", S.order); } catch (e) { /* session only */ } renderGrid(); } },
+        ...["name", "state"].map((k) => h("option", { value: k, selected: S.order === k }, t(k === "name" ? "sortName" : "sortState"))))), h("span", { class: "rule" })));
 }
 
 // An install made under an app the repository split (media-stack): said above everything, with the way to move it.
@@ -1421,6 +1404,10 @@ function renderGrid() {
   const pool = meus ? installed().filter(FILTERS[S.filter] || (() => true))
                     : daLoja().filter((a) => !S.group || groupOf(a) === S.group);
   const shown = pool.filter((a) => matches(a, q));
+  if (meus) {
+    const peso = (a) => (S.order === "state" ? { running: 0, paused: 1 }[runState(a)] ?? 2 : 0);
+    shown.sort((x, y) => peso(x) - peso(y) || x.name.localeCompare(y.name, S.lang));
+  }
   $("grid").className = meus ? "apps" : "";
   fill($("grid"), ...shown.map(meus ? tile : storeCard));
   renderHome();
@@ -4689,7 +4676,7 @@ async function pollPerf() {
     cacheGuardar("host", S.hostData);
     pushHist(S.hostData);
     pushMetricas(S.hostData);
-    if (S.view === "metrics") renderMetrics(); else renderHomeStats();
+    if (S.view === "metrics") renderMetrics();
   } catch (e) { /* next turn */ }
 }
 

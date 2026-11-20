@@ -112,7 +112,7 @@ global.fetch = async (url, opts = {}) => {
 };
 
 const codigo = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent, load, restaurar, renderHomeStats };")();
+const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent, load, restaurar };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 const confere = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU:", msg); } else console.log("ok   ", msg); };
@@ -586,18 +586,12 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(/^Instalando HomeBox… · 3\/8 .* · 1min 1\ds$/.test($("job-badge-text").textContent) || /^Instalando .*… · 3\/8 /.test($("job-badge-text").textContent), `o selo diz o quê, em qual app, o passo e o tempo (${$("job-badge-text").textContent})`);
   rotas["/api/jobs/active"] = { job: null }; await api.pollJobs();
 
-  // the server numbers live on the home: one reading fills the tiles
+  // the home no longer carries the server numbers (they live on Metrics)
   await api.pollPerf(); await esperar(20);
-  confere(/12%/.test($("home").textContent) && /25%/.test($("home").textContent) && /91%/.test($("home").textContent), `início: processador, memória e disco (${$("home").textContent.slice(0, 120)})`);
-  confere(/↓ 1\.5 MB\/s/.test($("home").textContent), "início: taxa de rede");
-
-  // a reading of the host redraws only the numbers: the recent apps (and their icons) stay the very same elements
   api.S.recent = ["homebox"]; api.renderHome(); await esperar(10);
-  const blocoRecentes = $("home").kids.find((k) => k.kids && k.kids.some((c) => c.attrs && c.attrs.class === "grid"));
-  rotas["/api/host"] = { ...rotas["/api/host"], cpu: { pct: 33 } };
-  await api.pollPerf(); await esperar(20);
-  confere(blocoRecentes && $("home").kids.includes(blocoRecentes), "início: a leitura do servidor não refaz os apps recentes");
-  confere(/33%/.test($("home").textContent), "início: mas os números mudam");
+  confere(![...$("home").walk()].some((e) => e.attrs && e.attrs.class === "stat") && !/12%/.test($("home").textContent), "início: sem os cartões do servidor");
+  confere([...$("home").walk()].some((e) => e.attrs && e.attrs.class === "row-scroll"), "início: os recentes numa fileira que rola");
+  confere([...$("home").walk()].some((e) => e.tag === "select"), "início: Todos os apps com o seletor Ordenar");
   // the page keeps what it learned and paints it first; asking again with the same answer redraws nothing
   await api.load(); await esperar(40);
   confere(guardado.has("qh-c:catalog:pt") && guardado.has("qh-c:host") && guardado.has("qh-c:stats"), "cache: o catálogo, o servidor e as medidas ficam guardados no navegador");
@@ -1984,8 +1978,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   api.S.hist = { cpu: [10, 20, 12], mem: [25, 25], disk: [65], net: [1024, 2048] };
   api.S.recent = [];
   api.renderHome();
-  confere(/Bom dia|Boa tarde|Boa noite/.test($("home").textContent) && [...$("home").walk()].filter((e) => e.attrs && e.attrs.class === "stat").length === 4, "início: saudação e quatro cartões do servidor");
-  confere(/12%/.test($("home").textContent) && /25%/.test($("home").textContent) && /65%/.test($("home").textContent) && /↓ 2 KB\/s/.test($("home").textContent), `início: os números (${$("home").textContent.slice(0, 120)})`);
+  confere(/Bom dia|Boa tarde|Boa noite/.test($("home").textContent), "início: saudação");
   confere(!/Usados recentemente/.test($("home").textContent), "sem uso ainda: sem a fileira de recentes");
   api.touchRecent("homebox"); api.renderHome();
   confere(/Usados recentemente/.test($("home").textContent) && /Homebox|HomeBox/i.test($("home").textContent) && /Todos os apps/.test($("home").textContent), "depois de abrir um app, ele aparece em Usados recentemente");

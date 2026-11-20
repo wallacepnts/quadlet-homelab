@@ -365,7 +365,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
 
   if (MODO === "recarregar") {
     await esperar(6000);                                   // a first visit fills the cache
-    const contar = "document.querySelectorAll('#grid .tile').length + ' tiles; recentes ' + document.querySelectorAll('#home .grid .tile').length + '; cpu ' + (document.querySelector('#home [data-stat=cpu] b') || {}).textContent";
+    const contar = "document.querySelectorAll('#grid .tile').length + ' tiles; recentes ' + document.querySelectorAll('#home .grid .tile').length";
     console.log("antes:", await ev(contar));
     await ev("location.reload()"); await esperar(350);
     console.log("350 ms depois de recarregar:", await ev(contar));
