@@ -822,3 +822,31 @@ h4.step { margin: 1rem 0 .4rem; font-size: .95rem; }
 .unit-tabs { display: flex; gap: 1.2rem; border-bottom: 1px solid var(--line, #ddd); margin: .2rem 0 .8rem; }
 .unit-tabs button { border: 0; background: none; padding: .4rem 0; border-bottom: 2px solid transparent; color: var(--muted); border-radius: 0; }
 .unit-tabs button[aria-selected="true"] { color: var(--accent, #0f766e); border-bottom-color: currentColor; font-weight: 600; }
+
+#tab-storage { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13h18v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13l3-8h12l3 8M7 16.5h.01'/%3E%3C/svg%3E"); }
+#storage-page { padding: .4rem 3rem 2rem; } #storage-page[hidden] { display: none; }
+@media (max-width: 720px) { #storage-page { padding: .4rem 1rem 2rem; } }
+.stg-counters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.stg-c { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .15rem; }
+.stg-c small { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); } .stg-c b { font-size: 1.8rem; letter-spacing: -.03em; }
+.stg-c.warn b { color: #b45309; }
+.stg-chart { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; margin-bottom: 1rem; }
+.stg-chart-h { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .7rem; } .stg-chart-h b { font-size: 1rem; }
+.stg-chart .seg { display: inline-flex; border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; }
+.stg-chart .seg button { border: 0; border-radius: 0; background: transparent; padding: .25rem .7rem; font-size: .85rem; }
+.stg-chart .seg button[aria-pressed="true"] { background: var(--accent-soft); font-weight: 600; }
+.stg-legend { margin-left: auto; display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.stg-legend i { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; } .stg-legend i.bad { background: #dc2626; margin-left: .6rem; }
+.stg-row { display: grid; grid-template-columns: minmax(8rem, 17rem) 1fr 9.5rem; align-items: center; gap: .8rem; padding: .22rem 0; font-size: .85rem; }
+.stg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, monospace; font-size: .78rem; }
+.stg-track { height: 8px; background: var(--card-2); border-radius: 99px; overflow: hidden; display: block; }
+.stg-track i { display: block; height: 100%; background: #16a34a; border-radius: 99px; } .stg-track i.bad { background: #dc2626; }
+.stg-size { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stg-tabs .count { opacity: .6; font-size: .8rem; margin-left: .2rem; }
+.stg-bar { gap: .6rem; margin: 0 0 .8rem; flex-wrap: wrap; } .stg-bar input[type="search"] { flex: 1 1 14rem; max-width: 26rem; }
+table.stg { width: 100%; } table.stg td, table.stg th { vertical-align: top; padding: .5rem .6rem; text-align: left; } table.stg th.num, table.stg td.num { text-align: right; }
+table.stg td code { font-size: .78rem; } .stg-actions { white-space: nowrap; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.pill { display: inline-block; padding: .1rem .6rem; border-radius: 99px; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--card-2); color: var(--muted); }
+.pill.on { background: #dcfce7; color: #166534; } .pill.wait { background: #fef3c7; color: #92400e; } .pill.off { background: var(--card-2); color: var(--muted); }
+button.link { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; }
+@media (max-width: 720px) { .stg-row { grid-template-columns: 1fr 6rem; } .stg-track { grid-column: 1 / -1; order: 3; } }

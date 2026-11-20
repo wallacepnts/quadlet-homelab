@@ -626,6 +626,20 @@ A job that goes over **several apps** (*Update all*, and *Apply to the installed
 steps of the app in turn: `App 3 of 11 · jellyfin`, moving with each app and, inside the current one, with its steps. It is fed by a
 `=== [i/N] app ===` line that the server prints before each app.
 
+## Storage: the disk at a glance
+
+**Storage** in the sidebar is the Resources window as a page. Four counters (images, unused images, volumes, unused volumes), a
+chart of what takes the disk (by image, or by app: its data under `volumes/` plus its share of the images it uses, a shared image
+split among its users) and five tabs: active images, unused images, active volumes, unused volumes and **containers**, with a
+search box. An image row has every tag, the short id, the size, the date and the apps that use it. Cleaning what is unused still
+goes through Resources (`/api/prune`, the name typed for volumes).
+
+The containers tab lists **every container of the host** (`podman ps -a`), not only the ones of the catalog, each marked as the
+repository's (with a link to its app) or external (a project of your own, a leftover). An external one can be read (logs) and
+started or stopped; removing it needs the container stopped and its name typed. The panel never acts on a container that belongs
+to an app: those are the app's controls. The API: `/api/containers`, `/api/containers/logs?name=`, `/api/containers/action`
+(`start`, `stop`, `remove`, as a job, so it shows in the history), `/api/volumes`.
+
 ## The Home: the host, and what happened
 
 The Home of My apps keeps the four numbers (processor, memory, disk, network) and the recent apps. The cards for the state of the

@@ -828,6 +828,54 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(fn.closed === true && walk().some((e) => e.attrs && e.attrs.class === "term"), "janela do app: a aba Console fecha o stream e abre o terminal");
   $("panel").open = false;
 
+  // the Storage page: counters, the chart, the tabs; containers that are not the repository's are acted on only on request
+  rotas["/api/images"] = { images: [
+    { id: "a".repeat(64), short: "aaaaaaaaaaaa", names: ["docker.io/x/old:1"], size: 900 * 2 ** 20, created: "2026-01-01T00:00:00Z", used_by: [], in_use: false, wanted: false, removable: true, labels: {} },
+    { id: "b".repeat(64), short: "bbbbbbbbbbbb", names: ["docker.io/x/homebox:2", "docker.io/x/homebox:latest"], size: 300 * 2 ** 20, created: "2026-02-01T00:00:00Z", used_by: [{ container: "homebox", unit: "homebox", app: "homebox", state: "running" }], in_use: true, wanted: true, removable: false, labels: {} }] };
+  rotas["/api/volumes"] = { volumes: [{ name: "vdata", driver: "local", created: "2026-03-01T00:00:00Z", in_use: true }, { name: "vold", driver: "local", created: null, in_use: false }] };
+  rotas["/api/containers"] = { containers: [
+    { id: "111111111111", name: "durock-loja", image: "docker.io/library/golang:1.27", state: "exited", status: "Exited", created: "2026-01-02T00:00:00Z", unit: null, origin: "external" },
+    { id: "222222222222", name: "homebox", image: "docker.io/x/homebox:2", state: "running", status: "Up", created: "2026-02-01T00:00:00Z", unit: "homebox", origin: "qh" }] };
+  rotas["/api/containers/logs"] = { output: "boot ok" };
+  rotas["/api/containers/action"] = { job: "jc1" }; rotas["/api/job/jc1"] = { output: "ok\n", next: 1, rc: 0 };
+  api.setView("storage"); await esperar(80);
+  const pgA = () => $("storage-page").textContent;
+  confere($("page-title").textContent === "Armazenamento" && !$("storage-page").hidden && $("grid").hidden, "Armazenamento: a página abre e esconde a grade");
+  confere(/Imagens\s*2/.test(pgA().replace(/\s+/g, " ")) || /Imagens/.test(pgA()) && /Volumes/.test(pgA()), "Armazenamento: os quatro contadores");
+  confere(/Distribuição/.test(pgA()) && /docker\.io\/x\/old:1/.test(pgA()) && /900 MB/.test(pgA()), "Armazenamento: o gráfico lista as imagens com o tamanho");
+  const barrasG = [...$("storage-page").walk()].filter((e) => e.attrs && e.attrs.class === "bad" && e.tag === "i");
+  confere(barrasG.length >= 1, "Armazenamento: a imagem sem uso aparece em vermelho");
+  const abaA = (rot) => [...$("storage-page").walk()].find((e) => e.attrs && e.attrs.role === "tab" && e.textContent.startsWith(rot));
+  confere(/homebox:2/.test(pgA()) && !/old:1\s*<\/?/.test("") && !/Sem uso\s*$/.test(""), "Armazenamento: a abaA Imagens ativas mostra as usadas");
+  confere(/homebox:latest/.test(pgA()) && /bbbbbbbbbbbb/.test(pgA()), "Armazenamento: todas as tags e o id curto na mesma linha");
+  abaA("Imagens sem uso").listeners.click();
+  confere(/aaaaaaaaaaaa/.test(pgA()) && !/bbbbbbbbbbbb/.test(pgA()) && /Limpar o que não usa/.test(pgA()), "Armazenamento: a abaA de imagens sem uso e o atalho para limpar");
+  abaA("Volumes ativos").listeners.click();
+  confere(/vdata/.test(pgA()) && !/vold/.test(pgA()), "Armazenamento: volumes ativos");
+  abaA("Volumes sem uso").listeners.click();
+  confere(/vold/.test(pgA()) && !/vdata/.test(pgA()), "Armazenamento: volumes sem uso");
+  abaA("Containers").listeners.click();
+  confere(/durock-loja/.test(pgA()) && /de fora/.test(pgA()) && /Homebox/.test(pgA()) && /nunca remove um que esteja rodando/.test(pgA()), "Armazenamento: containers, de fora e do qh, com a nota");
+  const botaoCA = (rot) => [...$("storage-page").walk()].filter((e) => e.tag === "button" && e.textContent === rot);
+  confere(botaoCA("Parar").length === 0 && botaoCA("Iniciar").length === 1 && botaoCA("Remover").length === 1, "Armazenamento: só o container de fora ganha ações, e Remover só no parado");
+  botaoCA("Logs")[0].listeners.click(); await esperar(40);
+  confere(/boot ok/.test(pgA()), "Armazenamento: os logs de um container de fora");
+  const nPosts = posts.length;
+  botaoCA("Remover")[0].listeners.click();
+  const campoN = [...$("storage-page").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "Digite o nome para confirmar");
+  campoN.value = "durock-loja";
+  botaoCA("Confirmar")[0].listeners.click(); await esperar(900);
+  confere(posts.slice(nPosts).some((x) => x.rota === "/api/containers/action" && x.corpo.name === "durock-loja" && x.corpo.action === "remove" && x.corpo.confirm === "durock-loja"),
+    "Armazenamento: remover pede o nome digitado e envia a confirmação");
+  const buscaA = [...$("storage-page").walk()].find((e) => e.tag === "input" && e.attrs.type === "search");
+  buscaA.value = "zzz"; buscaA.listeners.input();
+  confere(/Nada por aqui/.test(pgA()), "Armazenamento: a buscaA filtra a tabela");
+  abaA("Imagens ativas").listeners.click();
+  [...$("storage-page").walk()].find((e) => e.tag === "button" && e.textContent === "Por app (imagem + dados)").listeners.click(); await esperar(60);
+  confere(/Homebox/.test(pgA()) && /dividida entre os apps/.test(pgA()), "Armazenamento: o gráfico por app soma a imagem e os dados");
+  api.setView("apps");
+  confere($("storage-page").hidden, "Armazenamento: sair esconde a página");
+
   // the Logs page: the panel's own journal first, another source on choosing it, closed on leaving
   api.setView("logs"); await esperar(30);
   const fp = fontes[fontes.length - 1];

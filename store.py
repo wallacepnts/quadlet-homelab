@@ -126,6 +126,10 @@ PT = {
     "a sandbox has no containers to enter": "um sandbox não tem containers para entrar",
     "too many consoles open": "consoles demais abertos",
     "too many log streams open": "muitos logs ao vivo abertos",
+    "unknown container": "container desconhecido",
+    "this container belongs to an app: use the app's controls": "este container é de um app: use os controles do app",
+    "stop it first": "pare-o primeiro",
+    "type the container name to confirm": "digite o nome do container para confirmar",
     "this service keeps no data to back up": "este serviço não guarda dados para copiar",
     "not a valid value for the type": "não é um valor válido para o tipo",
     "an upgrade edits the repository, which a sandbox does not have":
@@ -2044,6 +2048,39 @@ def images_state():
     return vistas
 
 
+def containers_state():
+    """Every container of the host, the repository's and the others, for the Storage page."""
+    if PREFIX and "QH_PODMAN" not in os.environ:
+        return []
+    return ctrinfo.container_views(resources.podman_json("ps", "-a"), lambda n: container_units().get(n))
+
+
+def volumes_state():
+    if PREFIX and "QH_PODMAN" not in os.environ:
+        return []
+    soltos = {v["Name"] for v in resources.podman_json("volume", "ls", "--filter", "dangling=true")}
+    return ctrinfo.volume_views(resources.podman_json("volume", "ls"), soltos)
+
+
+def container_action(nome, acao):
+    """start, stop or remove a container that is NOT one of the repository's. Runs inside a job.
+
+    The panel acts on what it does not own only on a person's explicit request, and never removes one that is running."""
+    alvo = next((c for c in containers_state() if c["name"] == nome), None)
+    if alvo is None:
+        print(loc("unknown container"))
+        return False
+    if alvo["origin"] == "qh":
+        print(loc("this container belongs to an app: use the app's controls"))
+        return False
+    if acao == "remove" and alvo["state"] == "running":
+        print(loc("stop it first"))
+        return False
+    rc, out, err = ctrinfo.podman({"start": "start", "stop": "stop", "remove": "rm"}[acao], nome, timeout=120)
+    print((out or err).strip() or "ok")
+    return rc == 0
+
+
 def image_history(iid):
     rc, out, err = ctrinfo.podman("image", "history", "--format", "json", iid)
     if rc != 0:
@@ -3195,6 +3232,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"images": images_state()})
             except (RuntimeError, OSError, subprocess.TimeoutExpired, ValueError) as e:
                 return self._json(502, {"error": f"podman: {e}"})
+        if url.path in ("/api/containers", "/api/volumes"):
+            try:
+                if url.path == "/api/volumes":
+                    return self._json(200, {"volumes": volumes_state()})
+                return self._json(200, {"containers": containers_state()})
+            except (RuntimeError, OSError, subprocess.TimeoutExpired, ValueError) as e:
+                return self._json(502, {"error": f"podman: {e}"})
+        if url.path == "/api/containers/logs":
+            alvo = next((c for c in containers_state() if c["name"] == q.get("name", "")), None)
+            if alvo is None:
+                return self._json(404, {"error": loc("unknown container")})
+            rc, out, err = ctrinfo.podman("logs", "--tail", "200", "--timestamps", alvo["name"], timeout=30)
+            return self._json(200, {"output": out + err})
         if url.path == "/api/images/history":
             iid = q.get("id", "")
             if not re.fullmatch(r"[0-9a-f]{12,64}", iid):
@@ -3562,6 +3612,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(409, {"error": loc("not running")})
             rc, saida, estado = health_run(unit)
             return self._json(200, {"rc": rc, "output": saida, "health": estado})
+        if url.path == "/api/containers/action":
+            nome, acao = d.get("name", ""), d.get("action", "")
+            if acao not in ("start", "stop", "remove") or not isinstance(nome, str):
+                return self._json(400, {"error": loc("unknown action")})
+            alvo = next((c for c in containers_state() if c["name"] == nome), None)
+            if alvo is None:
+                return self._json(404, {"error": loc("unknown container")})
+            if alvo["origin"] == "qh":
+                return self._json(400, {"error": loc("this container belongs to an app: use the app's controls")})
+            if acao == "remove":
+                if alvo["state"] == "running":
+                    return self._json(400, {"error": loc("stop it first")})
+                if d.get("confirm") != nome:
+                    return self._json(400, {"error": loc("type the container name to confirm")})
+            job = start_job("_host", f"container-{acao}", [], lang, lambda: container_action(nome, acao), origem=self.client_address[0])
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
         if url.path == "/api/images/rm":
             iid = d.get("id", "")
             if not isinstance(iid, str) or not re.fullmatch(r"[0-9a-f]{12,64}", iid):
@@ -4830,7 +4898,10 @@ esac
                 imagens_j = [{"Id": "1" * 12 + "aa", "Names": ["docker.io/x/old:1"], "Size": 900, "Containers": 0, "CreatedAt": "2026-01-01T00:00:00Z",
                               "Labels": {"org.opencontainers.image.version": "1.0"}},
                              {"Id": "2" * 12 + "bb", "Names": ["docker.io/x/homebox:1"], "Size": 500, "Containers": 1, "CreatedAt": "2026-02-01T00:00:00Z"}]
-                ctrs_j = [{"Names": [nome_h], "ImageID": "2" * 12 + "bb", "State": "running"}]
+                ctrs_j = [{"Names": [nome_h], "ImageID": "2" * 12 + "bb", "State": "running", "Id": "d" * 64, "Image": "docker.io/x/homebox:1"},
+                          {"Names": ["stray"], "State": "exited", "Id": "e" * 64, "Image": "golang:1", "Created": 1700000000},
+                          {"Names": ["busy"], "State": "running", "Id": "f" * 64, "Image": "golang:1"}]
+                vols_j = [{"Name": "vf"}, {"Name": "vu", "CreatedAt": "2026-03-01T00:00:00Z"}]
                 falso2 = Path(fk2, "podman")
                 falso2.write_text(f"""#!/bin/sh
 case "$*" in
@@ -4840,6 +4911,10 @@ case "$*" in
   "ps -a --format json") echo '{json.dumps(ctrs_j)}';;
   "image history --format json {'1' * 12 + 'aa'}") echo '[{{"created":"t","CreatedBy":"/bin/sh -c #(nop) CMD x","size":3}}]';;
   "rmi --force {'1' * 12 + 'aa'}") echo removed;;
+  "volume ls --format json") echo '{json.dumps(vols_j)}';;
+  "volume ls --filter dangling=true --format json") echo '[{{"Name":"vf"}}]';;
+  "logs --tail 200 --timestamps stray") echo "line from stray";;
+  "start stray"|"rm stray"|"stop busy") echo ok;;
   *) echo "unexpected: $*" >&2; exit 1;;
 esac
 """)
@@ -4864,6 +4939,25 @@ esac
                     assert not por["2" * 12 + "bb"]["removable"] and por["2" * 12 + "bb"]["used_by"][0]["unit"] == "homebox" and por["2" * 12 + "bb"]["used_by"][0]["app"] == "homebox"
                     assert json.loads(pedir(f"/api/images/history?id={'1' * 12 + 'aa'}", headers=ok)[2])["layers"][0]["by"] == "CMD x"
                     assert pedir("/api/images/history?id=zz", headers=ok)[0] == 400
+                    # every container of the host, the repository's and the others; the others are acted on only when asked
+                    cs = json.loads(pedir("/api/containers", headers=ok)[2])["containers"]
+                    por_c = {c["name"]: c for c in cs}
+                    assert por_c["stray"]["origin"] == "external" and por_c["stray"]["created"] == "2023-11-14T22:13:20Z", por_c
+                    assert por_c[nome_h]["origin"] == "qh" and por_c[nome_h]["unit"] == "homebox", por_c[nome_h]
+                    assert [c["name"] for c in cs][:2] == ["busy", "stray"], "foreign first, running before stopped"
+                    vs = json.loads(pedir("/api/volumes", headers=ok)[2])["volumes"]
+                    assert [(v["name"], v["in_use"]) for v in vs] == [("vu", True), ("vf", False)], vs
+                    assert json.loads(pedir("/api/containers/logs?name=stray", headers=ok)[2])["output"].strip() == "line from stray"
+                    assert pedir("/api/containers/logs?name=nope", headers=ok)[0] == 404
+                    acao = lambda **d: pedir("/api/containers/action", json.dumps(d).encode(), api)
+                    assert acao(name=nome_h, action="stop")[0] == 400, "a repository container is the app's business"
+                    assert acao(name="nope", action="start")[0] == 404 and acao(name="stray", action="bogus")[0] == 400
+                    assert acao(name="busy", action="remove", confirm="busy")[0] == 400, "a running one is never removed"
+                    assert acao(name="stray", action="remove")[0] == 400 and acao(name="stray", action="remove", confirm="other")[0] == 400, "the name is typed"
+                    assert pedir("/api/containers/action", json.dumps({"name": "stray", "action": "start"}).encode(), ok)[0] == 403, "a POST needs the CSRF header"
+                    for pedido in (dict(name="stray", action="start"), dict(name="busy", action="stop"), dict(name="stray", action="remove", confirm="stray")):
+                        st, _, c = acao(**pedido)
+                        assert st == 202 and esperar(c)["rc"] == 0, (pedido, c)
                     for ruim in ("zz", "2" * 12 + "bb", "3" * 12 + "cc"):
                         assert pedir("/api/images/rm", json.dumps({"id": ruim}).encode(), api)[0] in (400, 404), ruim
                     st, _, c = pedir("/api/images/rm", json.dumps({"id": "1" * 12 + "aa"}).encode(), api)
@@ -4871,6 +4965,7 @@ esac
                 finally:
                     os.environ.pop("QH_PODMAN", None)
                     resources.PODMAN, ctrinfo.PODMAN = "podman", "podman"
+            assert json.loads(pedir("/api/containers", headers=ok)[2])["containers"] == [] and json.loads(pedir("/api/volumes", headers=ok)[2])["volumes"] == [], "a sandbox lists nothing"
             assert json.loads(pedir("/api/images", headers=ok)[2])["images"] == [] and pedir("/api/health/run", json.dumps({"unit": "homebox"}).encode(), api)[0] == 409, "a sandbox touches no real podman"
             for verbo_f in ("force-stop", "force-restart"):
                 st, _, c = pedir("/api/unit", json.dumps({"unit": "homebox", "verb": verbo_f}).encode(), api)
@@ -4931,7 +5026,7 @@ esac
                     c.settimeout(5)
                     recebido = resp.split(b"\r\n\r\n", 1)[1]
                     fim = time.time() + 5
-                    while b"\\r\\n42" not in recebido.replace(b"\r\n", b"\\r\\n") and time.time() < fim:
+                    while b"42" not in recebido.split(b"6*7))", 1)[-1] and time.time() < fim:
                         recebido += c.recv(4096)
                     assert b"42" in recebido.split(b"6*7))", 1)[-1], recebido
                     c.sendall(wsterm._mascarado(wsterm.OP_CLOSE, b"\x03\xe8"))

@@ -29,6 +29,13 @@ const T = {
     console: "Console", consoleFailed: "não foi possível abrir o console",
     consoleServer: "Console do servidor", consoleHostHint: "Um shell no próprio servidor, com o seu usuário. Clique na tela para digitar. Programas de tela cheia (vim, top) não funcionam.",
     consoleHint: "Um shell dentro do container (bash, ou sh). Clique na tela para digitar. Programas de tela cheia (vim, top) não funcionam.",
+    tabStorage: "Armazenamento", stImages: "Imagens", stImagesUnused: "Imagens sem uso", stVolumes: "Volumes", stVolumesUnused: "Volumes sem uso",
+    stDist: "Distribuição", stByImage: "Por imagem", stByApp: "Por app (imagem + dados)", stByAppNote: "A imagem compartilhada é dividida entre os apps que a usam; os dados são os de cada app em volumes/.",
+    stTabImgActive: "Imagens ativas", stTabImgUnused: "Imagens sem uso", stTabVolActive: "Volumes ativos", stTabVolUnused: "Volumes sem uso", stTabCtrs: "Containers",
+    stSearch: "Buscar imagens, volumes e containers…", stColImage: "Imagem", stColId: "ID", stColSize: "Tamanho", stColCreated: "Criado", stColUsedBy: "Usada por", stColStatus: "Estado",
+    stColName: "Nome", stColDriver: "Driver", stColOrigin: "Origem", stInUse: "Em uso", stWanted: "Pedida por um app", stFree: "Sem uso", stNone: "Nada por aqui.",
+    stOriginQh: "do qh", stOriginExt: "de fora", ctrBtnStart: "Iniciar", ctrBtnStop: "Parar", ctrRemove: "Remover", stTypeName: "Digite o nome para confirmar", stRefresh: "Atualizar",
+    stCleanup: "Limpar o que não usa →", stForeignNote: "Containers de fora do qh: o painel só age neles quando você pede, e nunca remove um que esteja rodando.",
     categories: "Categorias", allApps: "Todos os apps", tabLogs: "Logs", logAll: "Tudo", logInfo: "Info", logErrors: "Erros", logLines: "linhas", logPause: "Pausar", logResume: "Continuar", logClear: "Limpar", logDownload: "Baixar",
     logSource: "Origem", logPanel: "Painel (qh-store)", logSystem: "Sistema (todas as units)",
     logFilter: "Filtrar linhas…", logFollow: "seguir", logConnecting: "conectando…", logLive: "ao vivo", logEnded: "encerrado", logNoMatch: "(nenhuma linha casa com o filtro)",
@@ -267,6 +274,13 @@ const T = {
     console: "Console", consoleFailed: "could not open the console",
     consoleServer: "Server console", consoleHostHint: "A shell on the server itself, as your user. Click the screen to type. Full-screen programs (vim, top) do not work.",
     consoleHint: "A shell inside the container (bash, or sh). Click the screen to type. Full-screen programs (vim, top) do not work.",
+    tabStorage: "Storage", stImages: "Images", stImagesUnused: "Unused images", stVolumes: "Volumes", stVolumesUnused: "Unused volumes",
+    stDist: "Distribution", stByImage: "By image", stByApp: "By app (image + data)", stByAppNote: "A shared image is split among the apps that use it; the data is each app's own under volumes/.",
+    stTabImgActive: "Active images", stTabImgUnused: "Unused images", stTabVolActive: "Active volumes", stTabVolUnused: "Unused volumes", stTabCtrs: "Containers",
+    stSearch: "Search images, volumes and containers…", stColImage: "Image", stColId: "ID", stColSize: "Size", stColCreated: "Created", stColUsedBy: "Used by", stColStatus: "Status",
+    stColName: "Name", stColDriver: "Driver", stColOrigin: "Origin", stInUse: "In use", stWanted: "Asked for by an app", stFree: "Unused", stNone: "Nothing here.",
+    stOriginQh: "qh's", stOriginExt: "external", ctrBtnStart: "Start", ctrBtnStop: "Stop", ctrRemove: "Remove", stTypeName: "Type the name to confirm", stRefresh: "Refresh",
+    stCleanup: "Clean what is unused →", stForeignNote: "Containers that are not qh's: the panel acts on them only when you ask, and never removes one that is running.",
     categories: "Categories", allApps: "All apps", tabLogs: "Logs", logAll: "All", logInfo: "Info", logErrors: "Errors", logLines: "lines", logPause: "Pause", logResume: "Resume", logClear: "Clear", logDownload: "Download",
     logSource: "Source", logPanel: "Panel (qh-store)", logSystem: "System (all units)",
     logFilter: "Filter lines…", logFollow: "follow", logConnecting: "connecting…", logLive: "live", logEnded: "ended", logNoMatch: "(no line matches the filter)",
@@ -707,8 +721,8 @@ function renderChrome() {
 
 // The page title and the tabs: cheap, so the grid may call it at every refresh.
 function renderHead() {
-  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : t("pageApps");
-  $("search-box").hidden = S.view === "metrics" || S.view === "logs";
+  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : S.view === "storage" ? t("tabStorage") : t("pageApps");
+  $("search-box").hidden = S.view === "metrics" || S.view === "logs" || S.view === "storage";
   renderTabs();
 }
 
@@ -731,6 +745,9 @@ function renderTabs() {
   fill($("tab-logs"), h("span", { class: "nl" }, t("tabLogs")));
   $("tab-logs").title = t("tabLogs");
   $("tab-logs").setAttribute("aria-selected", String(S.view === "logs"));
+  fill($("tab-storage"), h("span", { class: "nl" }, t("tabStorage")));
+  $("tab-storage").title = t("tabStorage");
+  $("tab-storage").setAttribute("aria-selected", String(S.view === "storage"));
 }
 
 function setView(view) {
@@ -742,6 +759,7 @@ function setView(view) {
   renderGroups();
   renderGrid();
   if (view !== "logs") closeLogs();
+  if (view === "storage") { S.st.loaded = false; S.st.painted = false; renderStorage(); loadStorage(); }
   if (view === "metrics") { pollPerf(); pollWidgets(); }
 }
 
@@ -1277,6 +1295,8 @@ function renderGrid() {
   $("home").hidden = metricas;
   $("metrics").hidden = !metricas;
   $("logs-page").hidden = S.view !== "logs";
+  $("storage-page").hidden = S.view !== "storage";
+  if (S.view === "storage") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; if (!S.st.painted) renderStorage(); renderHead(); return; }
   if (S.view === "logs") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderLogsPage(); renderHead(); return; }
   if (metricas) { $("empty").hidden = true; renderMetrics(); renderHead(); return; }
   renderLegacy();
@@ -1307,7 +1327,7 @@ async function load() {
   S.legacy = cat.legacy || [];
   if (!S.view) {
     const hash = (location.hash || "").slice(1);
-    S.view = ["apps", "store", "metrics", "logs"].includes(hash) ? hash : (installed().length ? "apps" : "store");
+    S.view = ["apps", "store", "metrics", "logs", "storage"].includes(hash) ? hash : (installed().length ? "apps" : "store");
     setTimeout(pollWidgets, 0);          // the cards of the Metrics page that come from the server, now that there is a view to draw them in
   }
   renderTabs();
@@ -3610,6 +3630,156 @@ function consolePane(unit) {
   return quadro;
 }
 
+// -- Storage: the disk at a glance (images, volumes, containers) ------------------------------------------------
+
+S.st = { tab: "imgActive", q: "", chart: "images", loaded: false };
+
+async function loadStorage() {
+  const st = S.st;
+  try {
+    const [im, vo, co] = await Promise.all([api("/api/images"), api("/api/volumes"), api("/api/containers")]);
+    st.images = im.images; st.vols = vo.volumes; st.ctrs = co.containers; st.error = null;
+  } catch (e) { st.error = String(e.message); }
+  st.loaded = true;
+  renderStorage();
+}
+
+async function loadStorageUsage() {
+  try { S.st.usage = (await api("/api/usage")).apps; } catch (e) { S.st.usage = []; }
+  renderStorage();
+}
+
+const dia = (iso) => (iso ? fsTime(iso).split(",")[0] : "—");
+const nomeDoApp = (id) => (S.apps.find((a) => a.id === id) || {}).name || id;
+
+function renderStorage() {
+  if (S.view !== "storage") return;
+  const st = S.st;
+  if (!st.loaded) { fill($("storage-page"), h("p", { class: "muted" }, t("resLoading"))); return; }
+  if (st.error) { fill($("storage-page"), h("p", { class: "bad" }, st.error)); return; }
+  const imgAtivas = st.images.filter((i) => !i.removable), imgLivres = st.images.filter((i) => i.removable);
+  const volAtivos = st.vols.filter((v) => v.in_use), volLivres = st.vols.filter((v) => !v.in_use);
+  const livres = imgLivres.reduce((n, i) => n + i.size, 0);
+  const contador = (rotulo, valor, aviso, extra) => h("div", { class: `stg-c ${aviso ? "warn" : ""}`.trim() },
+    h("small", {}, rotulo), h("b", {}, String(valor)), extra ? h("span", { class: "muted" }, extra) : null);
+  const contadores = h("div", { class: "stg-counters" },
+    contador(t("stImages"), st.images.length), contador(t("stImagesUnused"), imgLivres.length, imgLivres.length > 0, livres ? sizeOf(livres) : null),
+    contador(t("stVolumes"), st.vols.length), contador(t("stVolumesUnused"), volLivres.length, volLivres.length > 0));
+
+  // The chart: one bar per image, or per app (its data, plus its share of the images it uses).
+  let linhas;
+  if (st.chart === "apps") {
+    const usos = {};
+    for (const im of st.images) {
+      const apps = [...new Set(im.used_by.map((u) => u.app).filter(Boolean))];
+      for (const a of apps) usos[a] = (usos[a] || 0) + im.size / apps.length;
+    }
+    const dados = {};
+    for (const x of st.usage || []) dados[x.app] = x.bytes;
+    const ids = [...new Set([...Object.keys(usos), ...Object.keys(dados)])];
+    linhas = ids.map((a) => ({ nome: nomeDoApp(a), total: (usos[a] || 0) + (dados[a] || 0), ok: true,
+                               detalhe: `${bytes(usos[a] || 0)} + ${bytes(dados[a] || 0)}` })).sort((a, b) => b.total - a.total).slice(0, 18);
+  } else {
+    linhas = st.images.slice(0, 18).map((im) => ({ nome: im.names[0], total: im.size, ok: !im.removable, detalhe: im.names.length > 1 ? `+${im.names.length - 1}` : "" }));
+  }
+  const maior = Math.max(1, ...linhas.map((l) => l.total));
+  const barraDe = (l) => { const i = h("i", { class: l.ok ? "" : "bad" }); i.style.width = `${Math.max(1, (l.total / maior) * 100)}%`; return h("span", { class: "stg-track" }, i); };
+  const modo = (k, rotulo) => h("button", { type: "button", "aria-pressed": String(st.chart === k),
+    onclick: () => { st.chart = k; if (k === "apps" && !st.usage) loadStorageUsage(); else renderStorage(); } }, rotulo);
+  const grafico = h("section", { class: "stg-chart" },
+    h("div", { class: "stg-chart-h" }, h("b", {}, t("stDist")), h("span", { class: "seg", role: "group" }, modo("images", t("stByImage")), modo("apps", t("stByApp"))),
+      h("span", { class: "stg-legend" }, h("i", {}), t("stInUse"), h("i", { class: "bad" }), t("stFree"))),
+    st.chart === "apps" ? h("p", { class: "muted" }, t("stByAppNote")) : null,
+    st.chart === "apps" && !st.usage ? h("p", { class: "muted" }, t("resUsageLoading"))
+      : h("div", {}, ...linhas.map((l) => h("div", { class: "stg-row" }, h("span", { class: "stg-name", title: l.nome }, l.nome), barraDe(l),
+          h("span", { class: "stg-size" }, bytes(l.total), l.detalhe ? h("small", { class: "muted" }, ` ${l.detalhe}`) : null)))));
+
+  // The tabs and the search.
+  const abas = [["imgActive", t("stTabImgActive"), imgAtivas.length], ["imgUnused", t("stTabImgUnused"), imgLivres.length],
+                ["volActive", t("stTabVolActive"), volAtivos.length], ["volUnused", t("stTabVolUnused"), volLivres.length], ["ctrs", t("stTabCtrs"), st.ctrs.length]];
+  const barraAbas = h("div", { class: "unit-tabs stg-tabs", role: "tablist" }, ...abas.map(([k, r, n]) =>
+    h("button", { type: "button", role: "tab", "aria-selected": String(st.tab === k), onclick: () => { st.tab = k; renderStorage(); } }, r, " ", h("span", { class: "count" }, String(n)))));
+  const busca = h("input", { type: "search", placeholder: t("stSearch"), "aria-label": t("stSearch"), value: st.q });
+  busca.addEventListener("input", () => { st.q = busca.value; renderTabela(); });
+  const quadro = h("div", { class: "stg-table" });
+  const casa = (...campos) => !st.q.trim() || campos.join(" ").toLowerCase().includes(st.q.trim().toLowerCase());
+
+  const estadoImg = (im) => (im.removable ? [t("stFree"), "off"] : im.in_use ? [t("stInUse"), "on"] : [t("stWanted"), "wait"]);
+  const pilula = (txt, k) => h("span", { class: `pill ${k}` }, txt);
+  const tabelaImagens = (lista) => {
+    const vistas = lista.filter((im) => casa(im.names.join(" "), im.id));
+    return vistas.length ? h("table", { class: "hist stg" },
+      h("tr", {}, ...["stColImage", "stColId", "stColSize", "stColCreated", "stColUsedBy", "stColStatus"].map((k) => h("th", { class: k === "stColSize" ? "num" : "" }, t(k)))),
+      ...vistas.map((im) => {
+        const quem = [...new Set(im.used_by.map((u) => (u.app ? nomeDoApp(u.app) : u.container)))];
+        const [txt, k] = estadoImg(im);
+        return h("tr", {}, h("td", {}, ...im.names.map((n) => h("div", {}, n))), h("td", {}, h("code", {}, im.short)), h("td", { class: "num" }, bytes(im.size)),
+          h("td", {}, dia(im.created)), h("td", {}, quem.length ? quem.join(", ") : h("span", { class: "muted" }, "—")), h("td", {}, pilula(txt, k)));
+      })) : h("p", { class: "muted" }, t("stNone"));
+  };
+  const tabelaVolumes = (lista) => {
+    const vistos = lista.filter((v) => casa(v.name));
+    return vistos.length ? h("table", { class: "hist stg" },
+      h("tr", {}, ...["stColName", "stColDriver", "stColCreated", "stColStatus"].map((k) => h("th", {}, t(k)))),
+      ...vistos.map((v) => h("tr", {}, h("td", {}, h("code", {}, v.name)), h("td", {}, v.driver), h("td", {}, dia(v.created)),
+        h("td", {}, pilula(v.in_use ? t("stInUse") : t("stFree"), v.in_use ? "on" : "off"))))) : h("p", { class: "muted" }, t("stNone"));
+  };
+  const appDaUnit = (u) => S.apps.find((a) => a.units.some((x) => x.unit === u));
+  const tabelaContainers = () => {
+    const vistos = st.ctrs.filter((c) => casa(c.name, c.image));
+    const agir = async (c, acao, confirm) => {
+      await jobWindow(t({ start: "ctrBtnStart", stop: "ctrBtnStop", remove: "ctrRemove" }[acao]), () => api("/api/containers/action", { name: c.name, action: acao, confirm }));
+      loadStorage();
+    };
+    return h("div", {}, h("p", { class: "muted" }, t("stForeignNote")),
+      vistos.length ? h("table", { class: "hist stg" },
+        h("tr", {}, ...["stColName", "stColImage", "stColStatus", "stColOrigin", "stColCreated", ""].map((k) => h("th", {}, k ? t(k) : ""))),
+        ...vistos.flatMap((c) => {
+          const dono = c.origin === "qh" ? appDaUnit(c.unit) : null;
+          const cel = h("td", { colspan: "6" });
+          const logs = h("tr", { hidden: true }, cel);
+          let confirmando = false, aberto = false;
+          const campo = h("input", { type: "text", autocomplete: "off", placeholder: t("stTypeName"), "aria-label": t("stTypeName") });
+          const rodando = c.state === "running";
+          const acoes = [];
+          if (c.origin === "external") {
+            acoes.push(h("button", { type: "button", class: "ghost", onclick: async () => {
+              aberto = !aberto;
+              logs.hidden = !aberto;
+              if (!aberto) return;
+              fill(cel, h("p", { class: "muted" }, t("resUsageLoading")));
+              try { fill(cel, h("pre", { class: "logs" }, (await api(`/api/containers/logs?name=${encodeURIComponent(c.name)}`)).output || "—")); }
+              catch (e) { fill(cel, h("p", { class: "bad" }, String(e.message))); }
+            } }, t("logs")));
+            acoes.push(h("button", { type: "button", class: "ghost", onclick: () => agir(c, rodando ? "stop" : "start") }, rodando ? t("ctrBtnStop") : t("ctrBtnStart")));
+            if (!rodando) {
+              const apagar = h("button", { type: "button", class: "ghost force", onclick: () => {
+                if (!confirmando) { confirmando = true; campo.hidden = false; apagar.textContent = t("confirm"); return; }
+                agir(c, "remove", campo.value);
+              } }, t("ctrRemove"));
+              campo.hidden = true;
+              acoes.push(campo, apagar);
+            }
+          }
+          return [h("tr", {}, h("td", {}, c.name), h("td", {}, h("code", {}, c.image)), h("td", {}, pilula(c.state || "—", rodando ? "on" : "off")),
+            h("td", {}, c.origin === "qh"
+              ? (dono ? h("button", { type: "button", class: "link", onclick: () => openPanel(dono.id) }, dono.name) : pilula(t("stOriginQh"), "on"))
+              : pilula(t("stOriginExt"), "wait")),
+            h("td", {}, dia(c.created)), h("td", { class: "stg-actions" }, ...acoes)), logs];
+        })) : h("p", { class: "muted" }, t("stNone")));
+  };
+  function renderTabela() {
+    fill(quadro, st.tab === "imgActive" ? tabelaImagens(imgAtivas) : st.tab === "imgUnused" ? tabelaImagens(imgLivres)
+      : st.tab === "volActive" ? tabelaVolumes(volAtivos) : st.tab === "volUnused" ? tabelaVolumes(volLivres) : tabelaContainers());
+  }
+  renderTabela();
+  const limpar = (st.tab === "imgUnused" || st.tab === "volUnused") && (imgLivres.length || volLivres.length)
+    ? h("button", { type: "button", class: "ghost", onclick: openResources }, t("stCleanup")) : null;
+  S.st.painted = true;
+  fill($("storage-page"), contadores, grafico, barraAbas, h("div", { class: "row stg-bar" }, busca, limpar,
+    h("button", { type: "button", class: "ghost", onclick: () => { S.st.loaded = false; renderStorage(); loadStorage(); } }, t("stRefresh"))), quadro);
+}
+
 // -- wiring -----------------------------------------------------------------
 
 $("search").addEventListener("input", (e) => { S.search = e.target.value; renderGrid(); });
@@ -3617,6 +3787,7 @@ $("tab-apps").addEventListener("click", () => setView("apps"));
 $("tab-store").addEventListener("click", () => setView("store"));
 $("tab-metrics").addEventListener("click", () => setView("metrics"));
 $("tab-logs").addEventListener("click", () => setView("logs"));
+$("tab-storage").addEventListener("click", () => setView("storage"));
 $("lang").addEventListener("click", () => {
   S.lang = S.lang === "pt" ? "en" : "pt";
   localStorage.setItem("qh-lang", S.lang);

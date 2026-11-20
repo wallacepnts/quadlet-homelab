@@ -140,6 +140,39 @@ def image_views(images, containers, wanted_names, wanted_digests, normalize, uni
     return saida
 
 
+def _iso(valor):
+    """An ISO date from what podman gives for a creation time: epoch seconds, an ISO text, or nothing."""
+    if isinstance(valor, (int, float)) and valor > 0:
+        import datetime
+        return datetime.datetime.fromtimestamp(valor, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return valor if isinstance(valor, str) and re.match(r"\d{4}-\d\d-\d\d", valor) else None     # "2 months ago" is not a date
+
+
+def container_views(ps, unit_of=None):
+    """Every container `podman ps -a` knows: [{id, name, image, state, status, created, unit, origin}].
+
+    `origin` is "qh" when `unit_of(name)` names an app unit of this repository, else "external": a container somebody else
+    made (a project of the person's own, a leftover). The panel acts on an external one only when asked."""
+    unit_of = unit_of or (lambda nome: None)
+    saida = []
+    for c in ps:
+        nome = (c.get("Names") or ["?"])[0]
+        unit = unit_of(nome)
+        saida.append({"id": (c.get("Id") or "")[:12], "name": nome, "image": c.get("Image") or "", "state": c.get("State") or "",
+                      "status": c.get("Status") or "", "created": _iso(c.get("Created")) or _iso(c.get("CreatedAt")),
+                      "unit": unit, "origin": "qh" if unit else "external"})
+    saida.sort(key=lambda x: (x["origin"] != "external", x["state"] != "running", x["name"]))
+    return saida
+
+
+def volume_views(volumes, dangling):
+    """[{name, driver, created, in_use}]: `dangling` is the set of names no container mounts, running or not."""
+    saida = [{"name": v.get("Name", ""), "driver": v.get("Driver") or "local", "created": _iso(v.get("CreatedAt")),
+              "in_use": v.get("Name", "") not in dangling} for v in volumes]
+    saida.sort(key=lambda x: (not x["in_use"], x["name"]))
+    return saida
+
+
 def history_view(camadas):
     """[{created, by, size}] newest first, the command that made each layer trimmed."""
     return [{"created": c.get("created") or c.get("Created"), "by": _short(re.sub(r"^/bin/sh -c #\(nop\)\s*", "", c.get("CreatedBy") or ""), 300),
@@ -264,6 +297,17 @@ def selftest():
             {"Id": "i3", "Names": ["docker.io/x/c:3"], "Size": 50, "Containers": 0, "Labels": {}},
             {"Id": "i4", "Names": [], "Size": 10, "Containers": 0}]
     ctrs = [{"Names": ["b"], "ImageID": "i2", "State": "running"}]
+    cv = container_views([{"Id": "a" * 64, "Names": ["mine"], "Image": "docker.io/x/a:1", "State": "running", "Status": "Up 2 hours", "Created": 1700000000},
+                          {"Id": "b" * 64, "Names": ["durock-loja"], "Image": "golang:1.27", "State": "exited", "CreatedAt": "2026-01-02T00:00:00Z"},
+                          {"Id": "d" * 64, "Names": ["old"], "Image": "x", "State": "exited", "Created": 1700000000, "CreatedAt": "2 months ago"},
+                          {"Id": "c" * 64, "Names": ["stray"], "Image": "x", "State": "running"}], lambda n: "mine-unit" if n == "mine" else None)
+    assert [c["name"] for c in cv if c["name"] != "old"] == ["stray", "durock-loja", "mine"], "the foreign ones first, running before stopped, then the repository's"
+    por = {c["name"]: c for c in cv}
+    assert por["mine"]["origin"] == "qh" and por["mine"]["unit"] == "mine-unit" and por["stray"]["origin"] == "external", cv
+    assert por["mine"]["created"] == "2023-11-14T22:13:20Z" and por["durock-loja"]["created"] == "2026-01-02T00:00:00Z" and por["stray"]["created"] is None, "epoch or ISO, both come out as ISO"
+    assert [c for c in cv if c["name"] == "old"][0]["created"] == "2023-11-14T22:13:20Z", "the epoch wins over podman's relative text"
+    vv = volume_views([{"Name": "b", "CreatedAt": "2026-01-01T00:00:00Z"}, {"Name": "a"}], {"b"})
+    assert [(v["name"], v["in_use"]) for v in vv] == [("a", True), ("b", False)], vv
     v = image_views(imgs, ctrs, {"docker.io/x/a:1"}, set(), lambda r: r if "/" in r else "docker.io/library/" + r, lambda n: "b-unit" if n == "b" else None)
     por = {x["id"]: x for x in v}
     assert [x["id"] for x in v] == ["i2", "i1", "i3", "i4"] and len(v) == 4, "one row per image, largest first"
