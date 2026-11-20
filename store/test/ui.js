@@ -1881,7 +1881,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(/Nenhum app encontrado\./.test($("empty").textContent), "busca sem resultado diz isso");
   api.S.search = "";
   api.setView("store");
-  const cartoes = grade.kids.filter((k) => k.attrs && k.attrs.class === "card");
+  const cartoes = grade.kids.filter((k) => k.attrs && k.attrs.class === "card store");
   confere(grade.className === "" && cartoes.length === 3 && /Gitea/.test(grade.textContent), "Loja: o catálogo todo, em cartões");
   confere($("groups").hidden === false, "Loja: com categorias");
   confere(cartoes.find((k) => /Homebox/.test(k.textContent)).textContent.includes("instalado")

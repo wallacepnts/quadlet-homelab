@@ -1201,10 +1201,11 @@ function tile(a) {
 }
 
 function storeCard(a) {
-  return h("button", { class: "card", type: "button", onclick: () => openPanel(a.id, true, "store") },
-    iconPlate(a, "sm"),
+  return h("button", { class: "card store", type: "button", onclick: () => openPanel(a.id, true, "store") },
+    iconPlate(a, "lg"),
     h("div", { class: "tx" }, h("h3", {}, a.name, a.deprecated ? h("span", { class: "badge warn" }, a.installed ? `${t("deprecatedBadge")} · ${t("installedBadge")}` : t("deprecatedBadge")) : null),
-      h("p", { class: "desc" }, plain(a.description[S.lang] || a.description.en))),
+      h("p", { class: "desc" }, plain(a.description[S.lang] || a.description.en)),
+      h("span", { class: "tag" }, groupOf(a))),
     a.deprecated ? null : h("span", { class: a.installed ? "get got" : "get", "aria-hidden": "true",
       onclick: a.installed ? null : (ev) => { ev.stopPropagation(); instalar(a.id); } }, a.installed ? `✓ ${t("installedBadge")}` : t("getApp")));
 }
