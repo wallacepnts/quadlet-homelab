@@ -153,7 +153,7 @@ const T = {
     netApply: "Aplicar", netNeed: "Falta no host (uma vez, com sudo):", netNowTs: "O Tailscale vai fazer o login: se aparecer um link abaixo, abra-o.", netDone: "Rede aplicada.",
     netHttps: "Os apps que exigem HTTPS não funcionam com Headscale:",
     pageApps: "Meus apps",
-    sort_installed: "Instalados primeiro", sort_notinstalled: "Não instalados primeiro", sort_category: "Por categoria", moreLabel: "Mais opções", menuDetails: "Ver detalhes",
+    sort_installed: "Instalados primeiro", sort_notinstalled: "Não instalados primeiro", sort_category: "Por categoria", newCustomInstall: "Nova instalação personalizada…", moreLabel: "Mais opções", menuDetails: "Ver detalhes",
     bellLabel: "Notificações", bellEmpty: "Tudo em dia.",
     sortBy: "Ordenar", sort_name: "Alfabeticamente", sort_state: "Por estado", sort_recent: "Último uso", sort_cpu: "Uso de processador", sort_mem: "Uso de memória", sort_update: "Com atualização primeiro", scrollLeft: "Rolar para a esquerda", scrollRight: "Rolar para a direita",
     recent: "Usados recentemente", allApps: "Todos os apps", navCollapse: "Recolher a barra lateral", navExpand: "Expandir a barra lateral",
@@ -409,7 +409,7 @@ const T = {
     netApply: "Apply", netNeed: "What the host still needs (once, with sudo):", netNowTs: "Tailscale will sign in: if a link shows up below, open it.", netDone: "Network applied.",
     netHttps: "Apps that insist on HTTPS do not work with Headscale:",
     pageApps: "My apps",
-    sort_installed: "Installed first", sort_notinstalled: "Not installed first", sort_category: "By category", moreLabel: "More options", menuDetails: "View details",
+    sort_installed: "Installed first", sort_notinstalled: "Not installed first", sort_category: "By category", newCustomInstall: "New custom install…", moreLabel: "More options", menuDetails: "View details",
     bellLabel: "Notifications", bellEmpty: "All up to date.",
     sortBy: "Sort", sort_name: "Alphabetically", sort_state: "By state", sort_recent: "Last used", sort_cpu: "CPU use", sort_mem: "Memory use", sort_update: "Updates first", scrollLeft: "Scroll left", scrollRight: "Scroll right",
     recent: "Used recently", allApps: "All apps", navCollapse: "Collapse the sidebar", navExpand: "Expand the sidebar",
@@ -1210,6 +1210,8 @@ function storeMenu(btn, a) {
   const ext = (u) => () => window.open(u, "_blank", "noopener");
   fill(m, item(t("menuDetails"), () => openPanel(a.id, true, "store")),
     a.installed || a.deprecated ? null : item(t("getApp"), () => instalar(a.id)),
+    a.installed || a.deprecated ? null : item(t("installCustom"), () => { openPanel(a.id, true, "store"); showCustom(a, null, true); }),
+    a.installed && !a.instance_of && !a.deprecated && !a.units.some((u) => u.only_unit) ? item(t("newCustomInstall"), () => { openPanel(a.id, true, "store"); showInstance(a, true); }) : null,
     a.website ? item(t("lkSite"), ext(a.website)) : null,
     a.source ? item(t(gh ? "lkRepoGh" : "lkRepo"), ext(a.source)) : null,
     a.docs ? item(t("lkDocs"), ext(a.docs)) : null);
@@ -1229,7 +1231,7 @@ function storeCard(a) {
       h("span", { class: "tag" }, groupOf(a))),
     h("button", { type: "button", class: "more", title: t("moreLabel"), "aria-label": `${t("moreLabel")} ${a.name}`, onclick: (ev) => { ev.stopPropagation(); storeMenu(ev.currentTarget || ev.target, a); } }, "···"),
     a.deprecated ? null : (a.installed
-      ? h("span", { class: "get got", "aria-hidden": "true" }, `✓ ${t("installedBadge")}`)
+      ? h("span", { class: "get got", "aria-hidden": "true" }, t("installedBadge"))
       : h("button", { type: "button", class: "get", onclick: () => instalar(a.id) }, t("getApp"))));
 }
 
