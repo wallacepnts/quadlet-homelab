@@ -1209,7 +1209,6 @@ function storeMenu(btn, a) {
   const item = (rotulo, acao) => h("button", { type: "button", role: "menuitem", class: "it", onclick: () => { hideCtx(); acao(); } }, rotulo);
   const ext = (u) => () => window.open(u, "_blank", "noopener");
   fill(m, item(t("menuDetails"), () => openPanel(a.id, true, "store")),
-    a.installed || a.deprecated ? null : item(t("getApp"), () => instalar(a.id)),
     a.installed || a.deprecated ? null : item(t("installCustom"), () => { openPanel(a.id, true, "store"); showCustom(a, null, true); }),
     a.installed && !a.instance_of && !a.deprecated && !a.units.some((u) => u.only_unit) ? item(t("newCustomInstall"), () => { openPanel(a.id, true, "store"); showInstance(a, true); }) : null,
     a.website ? item(t("lkSite"), ext(a.website)) : null,
