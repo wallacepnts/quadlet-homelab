@@ -3615,7 +3615,7 @@ function renderStorage() {
   const barraDe = (l) => { const i = h("i", { class: l.ok ? "" : "bad" }); i.style.width = `${Math.max(1, (l.total / maior) * 100)}%`; return h("span", { class: "stg-track" }, i); };
   const modo = (k, rotulo) => h("button", { type: "button", "aria-pressed": String(st.chart === k),
     onclick: () => { st.chart = k; if (k === "apps" && !st.usage) loadStorageUsage(); else renderStorage(); } }, rotulo);
-  const grafico = h("section", { class: "stg-chart" },
+  const grafico = h("section", { class: st.chart === "apps" ? "stg-chart apps" : "stg-chart" },
     h("div", { class: "stg-chart-h" }, h("b", {}, t("stDist")), h("span", { class: "seg", role: "group" }, modo("images", t("stByImage")), modo("apps", t("stByApp"))),
       h("span", { class: "stg-legend" }, h("i", {}), t("stInUse"), h("i", { class: "bad" }), t("stFree"))),
     st.chart === "apps" ? h("p", { class: "muted" }, t("stByAppNote"), " ", h("button", { type: "button", class: "link", onclick: async () => {
@@ -3625,7 +3625,7 @@ function renderStorage() {
     } }, t("resUsageRefresh"))) : null,
     st.chart === "apps" && !st.usage ? h("p", { class: "muted" }, t("resUsageLoading"))
       : h("div", {}, ...linhas.map((l) => h("div", { class: "stg-row" }, h("span", { class: "stg-name", title: l.nome }, l.nome), barraDe(l),
-          h("span", { class: "stg-size" }, bytes(l.total), l.detalhe ? h("small", { class: "muted" }, l.detalhe) : null)))));
+          h("span", { class: "stg-size" }, bytes(l.total), l.detalhe ? h("small", { class: "muted" }, ` ${l.detalhe}`) : null)))));
 
   // The tabs and the search.
   const abas = [["imgActive", t("stTabImgActive"), imgAtivas.length], ["imgUnused", t("stTabImgUnused"), imgLivres.length],

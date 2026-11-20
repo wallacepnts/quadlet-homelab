@@ -847,7 +847,8 @@ h4.step { margin: 1rem 0 .4rem; font-size: .95rem; }
 .stg-track { height: 8px; background: var(--card-2); border-radius: 99px; overflow: hidden; display: block; }
 .stg-track i { display: block; height: 100%; background: #16a34a; border-radius: 99px; } .stg-track i.bad { background: #dc2626; }
 .stg-size { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 0; }
-.stg-size small { display: block; font-size: .72rem; line-height: 1.2; }
+.stg-size small { font-size: .75rem; }
+.stg-chart.apps .stg-row { grid-template-columns: minmax(8rem, 17rem) 1fr 15.5rem; }
 .stg-tabs .count { opacity: .6; font-size: .8rem; margin-left: .2rem; }
 .stg-bar { gap: .6rem; margin: 0 0 .8rem; flex-wrap: wrap; } .stg-bar input[type="search"] { flex: 1 1 14rem; max-width: 26rem; }
 table.stg { width: 100%; } table.stg td, table.stg th { vertical-align: top; padding: .5rem .6rem; text-align: left; } table.stg th.num, table.stg td.num { text-align: right; }
@@ -855,7 +856,7 @@ table.stg td code { font-size: .78rem; } .stg-actions { white-space: nowrap; dis
 .pill { display: inline-block; padding: .1rem .6rem; border-radius: 99px; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--card-2); color: var(--muted); }
 .pill.on { background: #dcfce7; color: #166534; } .pill.wait { background: #fef3c7; color: #92400e; } .pill.off { background: var(--card-2); color: var(--muted); }
 button.link { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; }
-@media (max-width: 720px) { .stg-row { grid-template-columns: 1fr 6rem; } .stg-track { grid-column: 1 / -1; order: 3; } }
+@media (max-width: 720px) { .stg-row, .stg-chart.apps .stg-row { grid-template-columns: 1fr 6rem; } .stg-size { white-space: normal; } .stg-track { grid-column: 1 / -1; order: 3; } }
 
 .opspane .hist tr.run { cursor: pointer; } .opspane .hist tr.run:hover td { background: var(--card-2); }
 .ops-detail { margin: 0 0 1rem; } .ops-detail .logpane pre.logs { max-height: 24rem; }
