@@ -449,6 +449,63 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await foto("110-env-instalar");
   }
 
+  if (MODO === "design-audit") {
+    // Read only: computed-style checks over every page, in both themes: contrast, tiny text, small targets, missing names.
+    const auditoria = `(() => {
+      const num = (c) => (c.match(/[\\d.]+/g) || []).map(Number);
+      const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      const mistura = (fg, bg) => [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3]));
+      const fundo = (el) => { let pilha = []; for (let e = el; e; e = e.parentElement) { const c = num(getComputedStyle(e).backgroundColor); if (c.length === 3) c.push(1); if (c[3] > 0) pilha.push(c); if (c[3] >= 0.99) break; }
+        let base = [255, 255, 255]; for (const c of pilha.reverse()) base = mistura(c, base); return base; };
+      const caminho = (e) => { const p = []; for (let x = e; x && p.length < 3; x = x.parentElement) p.unshift(x.tagName.toLowerCase() + (x.id ? "#" + x.id : x.className && typeof x.className === "string" ? "." + x.className.trim().split(/\\s+/)[0] : "")); return p.join(" > "); };
+      const visivel = (e) => { const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== "hidden" && c.display !== "none" && e.closest("[hidden]") === null; };
+      const saida = { contraste: [], pequeno: [], alvos: [], semNome: [] };
+      const vistos = new Set();
+      for (const e of document.querySelectorAll("body *")) {
+        if (!visivel(e)) continue;
+        const temTexto = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1);
+        if (temTexto) {
+          const c = getComputedStyle(e); const px = parseFloat(c.fontSize); const peso = parseInt(c.fontWeight, 10) || 400;
+          let op = 1; for (let x = e; x; x = x.parentElement) op *= parseFloat(getComputedStyle(x).opacity);
+          const fg = num(c.color); if (fg.length === 3) fg.push(1); fg[3] *= op;
+          const bg = fundo(e); const f = mistura(fg, bg);
+          const L1 = lum(f), L2 = lum(bg); const razao = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+          const grande = px >= 24 || (px >= 18.66 && peso >= 700);
+          const chave = caminho(e) + "|" + e.textContent.trim().slice(0, 24);
+          if (!vistos.has(chave)) {
+            vistos.add(chave);
+            if (razao < (grande ? 3 : 4.5) && !e.disabled && !e.closest("[disabled]")) saida.contraste.push({ r: +razao.toFixed(2), px, t: e.textContent.trim().slice(0, 28), c: caminho(e) });
+            if (px < 12) saida.pequeno.push({ px: +px.toFixed(1), t: e.textContent.trim().slice(0, 28), c: caminho(e) });
+          }
+        }
+        if (e.matches("button, a[href], [role=tab], [role=menuitem], summary, select, input:not([type=hidden]), textarea") && !e.disabled) {
+          const r = e.getBoundingClientRect();
+          if (r.width < 24 || r.height < 24 || (e.matches("button, [role=tab], a[href]") && r.height < 32)) saida.alvos.push({ w: Math.round(r.width), h: Math.round(r.height), t: (e.textContent || e.getAttribute("aria-label") || e.type || "").trim().slice(0, 24), c: caminho(e) });
+        }
+        if (e.matches("button, a[href], [role=tab], [role=menuitem]") && !(e.textContent.trim() || e.getAttribute("aria-label") || e.getAttribute("title"))) saida.semNome.push({ c: caminho(e) });
+        if (e.matches("input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea") && !(e.getAttribute("aria-label") || e.getAttribute("aria-labelledby") || e.closest("label") || (e.id && document.querySelector("label[for=" + e.id + "]")))) saida.semNome.push({ c: caminho(e), campo: e.type || e.tagName });
+        if (e.tagName === "IMG" && !e.hasAttribute("alt")) saida.semNome.push({ c: caminho(e), img: true });
+      }
+      return JSON.stringify(saida);
+    })()`;
+    const vistas = ["Meus apps", "Loja", "Métricas", "Registros", "Armazenamento", "Arquivos", "Configurações"];
+    for (const tema of ["light", "dark"]) {
+      await ev(`document.documentElement.dataset.theme = '${tema}'`);
+      const todos = { contraste: [], pequeno: [], alvos: [], semNome: [] };
+      for (const v of vistas) {
+        await ev(`[...document.querySelectorAll('#nav .nav, nav button, aside button')].find((b) => b.textContent.trim().replace(/[0-9]+$/, '').trim() === '${v}').click()`); await esperar(v === "Configurações" || v === "Armazenamento" ? 3000 : 1800);
+        const r = JSON.parse(await ev(auditoria));
+        for (const k of Object.keys(todos)) todos[k].push(...r[k].map((x) => ({ ...x, v })));
+      }
+      const unico = (lista, chave) => [...new Map(lista.map((x) => [chave(x), x])).values()];
+      console.log(`=== tema ${tema}: contraste ${unico(todos.contraste, (x) => x.c + x.t).length}, texto <12px ${unico(todos.pequeno, (x) => x.c + x.t).length}, alvos pequenos ${unico(todos.alvos, (x) => x.c + x.t).length}, sem nome ${unico(todos.semNome, (x) => x.c).length}`);
+      console.log("  contraste (pior, sem a barra lateral):", unico(todos.contraste, (x) => x.c + x.t).filter((x) => !/#tabs|#nav|aside/.test(x.c)).sort((a, b) => a.r - b.r).slice(0, 14).map((x) => `${x.r}:1 "${x.t}" ${x.px}px [${x.v}] ${x.c}`).join(" || "));
+      console.log("  texto pequeno:", unico(todos.pequeno, (x) => x.c + x.t).slice(0, 6).map((x) => `${x.px}px "${x.t}" [${x.v}]`).join(" || "));
+      console.log("  alvos:", unico(todos.alvos, (x) => x.c + x.t).slice(0, 6).map((x) => `${x.w}x${x.h} "${x.t}" [${x.v}] ${x.c}`).join(" || "));
+      console.log("  sem nome:", unico(todos.semNome, (x) => x.c).slice(0, 6).map((x) => `${x.c}${x.campo ? " (" + x.campo + ")" : ""}`).join(" || "));
+    }
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);
