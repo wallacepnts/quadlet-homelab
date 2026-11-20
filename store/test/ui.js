@@ -91,7 +91,7 @@ const rotas = {
     { key: "TZ", value: "UTC", active: true, help: "Time zone", sensitive: false },
     { key: "PORT", value: "8080", active: false, help: "", sensitive: false },
     { key: "API_TOKEN", value: "s3cret", active: true, help: "", sensitive: true }] }] },
-  "/api/custom": { unit: "homebox", env_file: [{ key: "PUID", value: "${PUID}", type: "text", var: "PUID", resolved: "1000" }, { key: "TZ", value: "${TZ}", type: "text", var: "TZ", resolved: "Europe/Lisbon" }, { key: "DELUGE_LOGLEVEL", value: "error", type: "text" }], networks: ["__default", "a-net.network", "tsdproxy-net.network"], network_base: "tsdproxy-net.network", network_override: "", file: "~/x/homebox.container.d/50-store.conf", override: false, text: null, base_changed: false,
+  "/api/custom": { unit: "homebox", env_file: [{ key: "PUID", value: "1000", type: "text" }, { key: "TZ", value: "${TZ}", type: "text", var: "TZ", resolved: "Europe/Lisbon" }, { key: "DELUGE_LOGLEVEL", value: "error", type: "text" }], networks: ["__default", "a-net.network", "tsdproxy-net.network"], network_base: "tsdproxy-net.network", network_override: "", file: "~/x/homebox.container.d/50-store.conf", override: false, text: null, base_changed: false,
     base: {}, base_restart: "always", restart: "always", restarts: ["always", "on-failure", "no"], roots: ["~/.config/containers/volumes"],
     caps_ok: ["CHOWN", "KILL", "NET_RAW"], quadlet: true, limits: { memory: false, cpu: false },
     effective: { ports: [{ bind: "", host: 8085, container: 3000, proto: "tcp" }, { raw: "${DNS}:53:53/udp", opaque: true }],
@@ -1292,10 +1292,10 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     "a tela mostra a imagem, o nome do contêiner e a dica de lista vazia");
   // the variables of the .env that the install will write come filled in; a changed value rides along, an untouched one does not
   const filaEnv = [...formPre().walk()].filter((e) => e.attrs && e.attrs.class === "cust-row env-file");
-  confere(filaEnv.length === 3 && /PUID/.test(filaEnv[0].textContent + filaEnv[0].kids[0].value) && /variável global/.test(filaEnv[0].textContent), "instalar: as variáveis do .env já vêm na seção Variáveis de ambiente, as globais marcadas");
+  confere(filaEnv.length === 3 && /PUID/.test(filaEnv[0].textContent + filaEnv[0].kids[0].value) && /variável global/.test(filaEnv[1].textContent) && !/variável global/.test(filaEnv[0].textContent), "instalar: as variáveis do .env já vêm na seção Variáveis de ambiente, só o TZ marcado como global");
   const camposEnv = [...formPre().walk()].filter((e) => e.tag === "input" && ["PUID", "TZ", "DELUGE_LOGLEVEL"].includes(e.attrs["aria-label"]));
-  confere(camposEnv.map((c) => c.value).join(",") === "${PUID},${TZ},error", `instalar: o valor é a variável, como no CasaOS (${camposEnv.map((c) => c.value)})`);
-  confere(/→ Europe\/Lisbon/.test(filaEnv[1].textContent) && /→ 1000/.test(filaEnv[0].textContent) && !/→/.test(filaEnv[2].textContent), "instalar: ao lado, o que a variável vale (o fuso das Configurações; o uid); uma comum não tem");
+  confere(camposEnv.map((c) => c.value).join(",") === "1000,${TZ},error", `instalar: o TZ é a variável, como no CasaOS; as outras trazem o valor do exemplo (${camposEnv.map((c) => c.value)})`);
+  confere(/→ Europe\/Lisbon/.test(filaEnv[1].textContent) && !/→/.test(filaEnv[0].textContent) && !/→/.test(filaEnv[2].textContent), "instalar: ao lado do TZ, o que a variável vale (o fuso das Configurações); as comuns não têm");
   confere(filaEnv[0].kids[0].attrs.readonly !== undefined && /valor das Configurações/.test(formPre().textContent), "instalar: o nome é fixo e a dica explica a variável global");
   porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
   confere(posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.envfile === undefined, "instalar: sem mexer nos valores, o payload não leva envfile (a variável fica variável)");

@@ -198,7 +198,7 @@ const T = {
     portsHint: "Publicar uma porta abre o app na rede local, qualquer que seja a regra de acesso.",
     volumesHint: (r) => `Pastas permitidas: ${r.join(", ")}. Para liberar outra, escreva o caminho em ~/.config/quadlet-homelab/store-roots.`,
     custEnvHint: "As variáveis do arquivo .env ficam em Configurar; aqui entram as extras.",
-    custEnvFilled: "As variáveis do .env que será criado já vêm preenchidas. Uma variável global (como ${TZ}) vira o valor das Configurações ao instalar; escreva outro valor para dar um só a este app. O que você acrescentar abaixo entra direto no container.", envFromFile: "Vem do arquivo .env", envVar: "variável global", envVarHint: "Uma variável global: o valor vem das Configurações (o fuso horário) ou do usuário que roda o Podman (PUID, PGID). Escreva outro valor para dar um só a este app.",
+    custEnvFilled: "As variáveis do .env que será criado já vêm preenchidas. Uma variável global (como ${TZ}) vira o valor das Configurações ao instalar; escreva outro valor para dar um só a este app. O que você acrescentar abaixo entra direto no container.", envFromFile: "Vem do arquivo .env", envVar: "variável global", envVarHint: "Uma variável global: o valor vem das Configurações (o fuso horário). Escreva outro valor para dar um só a este app.",
     capsHint: "Por padrão o container começa sem nenhuma permissão especial do sistema. Cada caixa devolve uma, só para este app. Em geral não precisa mexer: marque só se o log do app reclamar de uma operação negada. Para uma que não esteja na lista, edite a unit à mão.",
     capInfo: { CHOWN: "trocar o dono de arquivos", DAC_OVERRIDE: "ignorar as permissões dos arquivos", FOWNER: "agir como dono dos arquivos", FSETID: "manter os bits setuid/setgid",
       KILL: "mandar sinais a processos de outro usuário", NET_BIND_SERVICE: "escutar em portas abaixo de 1024", NET_RAW: "sockets crus (ping e ferramentas de rede)",
@@ -450,7 +450,7 @@ const T = {
     portsHint: "Publishing a port opens the app on the local network, whatever the access rule says.",
     volumesHint: (r) => `Allowed folders: ${r.join(", ")}. To allow another, write its path in ~/.config/quadlet-homelab/store-roots.`,
     custEnvHint: "Variables of the .env file are under Configure; extras go here.",
-    custEnvFilled: "The variables of the .env that will be created come filled in. A global variable (like ${TZ}) becomes the value from Settings at install; write another value to give this app one of its own. What you add below goes straight into the container.", envFromFile: "Comes from the .env file", envVar: "global variable", envVarHint: "A global variable: its value comes from Settings (the time zone) or from the user running Podman (PUID, PGID). Write another value to give this app one of its own.",
+    custEnvFilled: "The variables of the .env that will be created come filled in. A global variable (like ${TZ}) becomes the value from Settings at install; write another value to give this app one of its own. What you add below goes straight into the container.", envFromFile: "Comes from the .env file", envVar: "global variable", envVarHint: "A global variable: its value comes from Settings (the time zone). Write another value to give this app one of its own.",
     capsHint: "By default the container starts with no special system permission. Each box gives one back, for this app only. You rarely need to touch it: tick one only if the app's log complains about a denied operation. For one that is not on the list, edit the unit by hand.",
     capInfo: { CHOWN: "change file owners", DAC_OVERRIDE: "ignore file permissions", FOWNER: "act as the files' owner", FSETID: "keep setuid/setgid bits",
       KILL: "send signals to another user's processes", NET_BIND_SERVICE: "listen on ports below 1024", NET_RAW: "raw sockets (ping and network tools)",
@@ -2063,8 +2063,8 @@ async function formDaUnidade(a, u, pre, topo = null) {
   const envFile = (pre ? d.env_file || [] : []).map((v) => {
     const guardado = guardada && guardada.envfile && guardada.envfile[v.key];
     const valor = campo("text", guardado !== undefined && guardado !== false ? guardado : v.value, "", { "aria-label": v.key, spellcheck: "false" });
-    // A value that is a global variable (`${TZ}`, `${PUID}`, `${PGID}`) is shown as the variable, as CasaOS shows `$TZ`: the install writes
-    // what it stands for (the zone chosen in Settings, the user running Podman). Writing another value gives this app one of its own.
+    // A value that is a global variable (`${TZ}`) is shown as the variable, as CasaOS shows `$TZ`: the install writes what it stands for
+    // (the zone chosen in Settings). Writing another value gives this app one of its own.
     const resolvido = v.var ? h("span", { class: "env-resolved", title: t("envVarHint") }, `→ ${v.resolved}`) : null;
     return { key: v.key, ini: v.value, valor, row: h("div", { class: "cust-row env-file", "data-kind": "env" },
       h("input", { type: "text", value: v.key, readonly: true, class: "env-name", "aria-label": `${t("hKey")} ${v.key}` }), valor,

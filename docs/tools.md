@@ -450,7 +450,7 @@ On the sheet of an **install** (before the app exists), the **Environment variab
 install is about to write **already filled in**, from the app's `.env.example`: the name is fixed (marked `.env`), the value is yours to change. A
 changed value is written into that `.env` right after the install (the job prints `written in the .env: KEY=value`), not into the unit, so
 Configure and the file stay the one place the app reads them from; an untouched one is left as the example has it. Only active, non-secret
-lines are shown: a password or token is not (they have their own prompts), nor a value the install fills in itself (`${TAILNET}`). **A global variable is shown as the variable**, the way CasaOS shows `TZ: $TZ`: the example says `TZ=${TZ}`, `PUID=${PUID}` or `PGID=${PGID}`, the
+lines are shown: a password or token is not (they have their own prompts), nor a value the install fills in itself (`${TAILNET}`). **The global variable is shown as the variable**, the way CasaOS shows `TZ: $TZ`: the example says `TZ=${TZ}`, the
 field holds `${TZ}`, and beside it, in grey, what the install will write (`→ Europe/Lisbon`). Writing another value in the field gives that one app a
 value of its own (a literal; a `${...}` is refused). What you add as an extra variable below still goes into the unit. The server refuses a key the example does not
 have, a value with a line break, or one over 500 characters. An installed app does not show this block: its own `.env` is under Configure.
@@ -659,20 +659,16 @@ A job that goes over **several apps** (*Update all*, and *Apply to the installed
 steps of the app in turn: `App 3 of 11 · jellyfin`, moving with each app and, inside the current one, with its steps. It is fed by a
 `=== [i/N] app ===` line that the server prints before each app.
 
-## Global variables in `.env.example`
+## The global variable in `.env.example`
 
-An `.env.example` can name three **global variables**, the way CasaOS's `TZ: $TZ` does, instead of a number or a zone written in by hand:
+An `.env.example` can name **`${TZ}`**, the way CasaOS's `TZ: $TZ` does, instead of a zone written in by hand. `qh` replaces it while it writes the env
+file (`write_example`; the plan shows `(global variables: TZ=...)`): the zone chosen in Settings, else the host's own (from `/etc/localtime`). An `.env` never
+holds a reference, only the value, and only `${TZ}` in the `${NAME}` form is replaced (`<your-tailnet>` is the tailnet's own placeholder). 29 apps use it.
+An installed app keeps the value its `.env` got; the zone follows a change in Settings (below).
 
-| Variable | What the install writes |
-| --- | --- |
-| `${TZ}` | the time zone chosen in Settings (else the host's own, from `/etc/localtime`) |
-| `${PUID}` | the uid of the user running Podman (`id -u`) |
-| `${PGID}` | the gid of the user running Podman (`id -g`) |
-
-`qh` replaces them while it writes the env file (`write_example`; the plan shows `(global variables: TZ=..., PUID=..., PGID=...)`), so an
-`.env` never holds a reference, only the value. Only these three, and only in the `${NAME}` form, are replaced; `<your-tailnet>` is the tailnet's own
-placeholder. 29 apps use `${TZ}` and 12 use `${PUID}`/`${PGID}`. (`karaoke-eternal` keeps its `1000`: its unit sets `User=1000`, and the two must agree.)
-An installed app keeps the value its `.env` got; the zone follows a change in Settings (below), the uid does not move.
+`PUID` and `PGID` are **not** global variables, on purpose. Podman and Quadlet do not read them: they belong to the image's entrypoint (the linuxserver.io
+images), and in rootless Podman they are ids **inside** the container, where the host user is root unless the unit asks for `UserNS=keep-id`. They are a number
+the app's own example says (`1000`), not something one value for every app could stand for.
 
 ## The time zone of the apps
 

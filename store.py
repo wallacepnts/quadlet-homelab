@@ -1384,8 +1384,8 @@ ENV_VALOR_MAX = 500
 def env_file_defaults(unit):
     """[{key, value, type, var?, resolved?}]: the active lines of the `.env.example` that becomes this unit's env file, what a new install starts with.
 
-    A value that is a global variable (`${TZ}`, `${PUID}`, `${PGID}`) is shown as the variable, with `resolved` the value the install will
-    write (the zone chosen in Settings, else the host's; the user running Podman); typing another value gives that app one of its own.
+    A value that is a global variable (`${TZ}`) is shown as the variable, with `resolved` the value the install will write (the zone
+    chosen in Settings, else the host's); typing another value gives that app one of its own.
     Left out: a secret (a password type, or a name that says so) and a value that holds any other `${...}` the install fills in (the tailnet)."""
     app = unit_pasta(unit)
     if not app:
@@ -4645,9 +4645,9 @@ def selftest():
             # the .env variables come filled in on the install sheet; the ones changed there are written into the .env the install makes
             pb = json.loads(pedir("/api/custom?unit=bazarr&pre=1", headers=ok)[2])
             padroes = {e["key"]: e["value"] for e in pb["env_file"]}
-            assert padroes.get("PUID") == "${PUID}" and padroes.get("TZ") == "${TZ}", pb["env_file"]
+            assert padroes.get("PUID") == "1000" and padroes.get("TZ") == "${TZ}", pb["env_file"]
             por_chave = {e["key"]: e for e in pb["env_file"]}
-            assert por_chave["PUID"]["var"] == "PUID" and por_chave["PUID"]["resolved"] == str(os.getuid()) and por_chave["TZ"]["resolved"], por_chave
+            assert por_chave["TZ"]["var"] == "TZ" and por_chave["TZ"]["resolved"] and "var" not in por_chave["PUID"], por_chave
             assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["env_file"] == [], "an installed unit has its own .env: the sheet does not show the example"
             # the TZ row is the variable, and what it resolves to follows the zone chosen in Settings
             I.save_tz("Europe/Lisbon", Path(PREFIX))
@@ -4658,11 +4658,11 @@ def selftest():
                 I.save_tz(None, Path(PREFIX))
             cfg_b = {"ports": pb["effective"]["ports"], "volumes": pb["effective"]["volumes"], "env": pb["effective"]["env"],
                      "devices": pb["effective"]["devices"], "caps": pb["effective"]["caps"], "restart": pb["restart"] or ""}
-            for ruim_e in ({"NAO_EXISTE": "x"}, {"PUID": "1\n2"}, {"PUID": "x" * 600}, ["PUID"], {"PUID": "${TZ}"}):
+            for ruim_e in ({"NAO_EXISTE": "x"}, {"PUID": "1\n2"}, {"PUID": "x" * 600}, ["PUID"], {"PUID": "${TZ}"}, {"TZ": "${PUID}"}):
                 st, _, corpo = pedir("/api/run", json.dumps({"app": "bazarr", "action": "install", "custom": {"bazarr": {**cfg_b, "envfile": ruim_e}}}).encode(), api)
                 assert st == 400, (ruim_e, st, corpo)
             st, _, corpo = pedir("/api/run", json.dumps({"app": "bazarr", "action": "install",
-                                                         "custom": {"bazarr": {**cfg_b, "envfile": {"PUID": "1234", "PGID": "${PGID}"}}}}).encode(), api)
+                                                         "custom": {"bazarr": {**cfg_b, "envfile": {"PUID": "1234"}}}}).encode(), api)
             assert st == 202, (st, corpo)
             for _ in range(600):
                 estado = json.loads(pedir(f"/api/job/{json.loads(corpo)['job']}", headers=ok)[2])
@@ -4670,7 +4670,7 @@ def selftest():
                     break
                 time.sleep(0.5)
             envb = I.Service("bazarr", PREFIX).env_file_for("bazarr")
-            assert estado["rc"] == 0 and "PUID=1234" in Path(envb).read_text() and f"PGID={os.getgid()}" in Path(envb).read_text(), (estado["output"][-300:], Path(envb).read_text())
+            assert estado["rc"] == 0 and "PUID=1234" in Path(envb).read_text() and "PGID=1000" in Path(envb).read_text() and "TZ=" in Path(envb).read_text(), (estado["output"][-300:], Path(envb).read_text())
             assert "${" not in Path(envb).read_text(), "a global variable is written as its value, never as a reference"
 
             # the panel on its own: settings (the access rule), update everything, delete the data with a typed name

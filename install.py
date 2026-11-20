@@ -1215,8 +1215,8 @@ def _selftest_receipt():
 def _selftest_tz():
     import tempfile
     v = global_vars(None)
-    assert set(v) == set(GLOBAL_VARS) and v["PUID"] == str(os.getuid()) and v["PGID"] == str(os.getgid()) and valid_tz(v["TZ"]), v
-    assert fill_global_vars("TZ=${TZ}\nPUID=${PUID}\nX=${TAILNET}\nPGID=${PGID}\nY=$TZ\n") == f"TZ={v['TZ']}\nPUID={v['PUID']}\nX=${{TAILNET}}\nPGID={v['PGID']}\nY=$TZ\n", "only the three, only in the ${NAME} form"
+    assert set(v) == {"TZ"} and valid_tz(v["TZ"]), v
+    assert fill_global_vars("TZ=${TZ}\nPUID=${PUID}\nX=${TAILNET}\nY=$TZ\n") == f"TZ={v['TZ']}\nPUID=${{PUID}}\nX=${{TAILNET}}\nY=$TZ\n", "only ${TZ}, only in the ${NAME} form"
     with tempfile.TemporaryDirectory() as t0:
         assert global_vars(Path(t0))["TZ"] == host_tz(), "no zone chosen: the host's"
         save_tz("Asia/Tokyo", Path(t0))
@@ -1552,19 +1552,20 @@ ACCESS_MODES = ("local", "tailnet", "both")
 # global zone, or the repository's default); an app that carries any other zone has one of its own and keeps it.
 TZ_REPO_DEFAULT = "America/Sao_Paulo"      # what the `.env.example` files used to ship with, and what an old install still holds
 
-# Global variables, as CasaOS has them (`TZ: $TZ`): an `.env.example` names `${TZ}`, `${PUID}` or `${PGID}` and the install writes the
-# value into the .env it creates. They come from one place: the zone chosen in Settings (else the host's own), and the user that runs Podman.
-GLOBAL_VARS = ("TZ", "PUID", "PGID")
+# A global variable, as CasaOS has them (`TZ: $TZ`): an `.env.example` names `${TZ}` and the install writes the zone chosen in Settings (else
+# the host's own) into the .env it creates. Only the zone: a PUID/PGID is an id INSIDE the container (the host user is root there, unless the
+# unit asks for `UserNS=keep-id`), so it is a number the app's own example says, not something one global value could stand for.
+GLOBAL_VARS = ("TZ",)
 GLOBAL_VAR_REF = re.compile(r"\$\{(" + "|".join(GLOBAL_VARS) + r")\}")
 
 
 def global_vars(home=None):
-    """{name: value} of the global variables: TZ (the chosen zone, else the host's), PUID and PGID (the user running Podman)."""
-    return {"TZ": saved_tz(home) or host_tz(), "PUID": str(os.getuid()), "PGID": str(os.getgid())}
+    """{name: value} of the global variables: TZ, the chosen zone, else the host's."""
+    return {"TZ": saved_tz(home) or host_tz()}
 
 
 def fill_global_vars(texto, home=None):
-    """The text with each `${TZ}` / `${PUID}` / `${PGID}` replaced by its value."""
+    """The text with each `${TZ}` replaced by its value."""
     valores = global_vars(home)
     return GLOBAL_VAR_REF.sub(lambda m: valores[m.group(1)], texto)
 ZONEINFO = Path("/usr/share/zoneinfo")
