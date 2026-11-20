@@ -848,8 +848,9 @@ h4.step { margin: 1rem 0 .4rem; font-size: .95rem; }
 .stg-track i { display: block; height: 100%; background: #16a34a; border-radius: 99px; } .stg-track i.bad { background: #dc2626; }
 .stg-size { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 0; }
 .stg-size small { font-size: .75rem; }
-.stg-chart.apps .stg-row { grid-template-columns: minmax(8rem, 17rem) 1fr 17.5rem; }
-.stg-chart.apps .stg-size { display: grid; grid-template-columns: 5.6rem 1fr; column-gap: 1.1rem; text-align: left; }
+.stg-chart.apps .stg-row { grid-template-columns: minmax(8rem, 17rem) 1fr 16.6rem; }
+.stg-chart.apps .stg-size { display: grid; grid-template-columns: 5.6rem 9.8rem; column-gap: 1.2rem; justify-content: end; }
+.stg-chart.apps .stg-size small { text-align: right; }
 .stg-chart.apps .stg-tot { text-align: right; font-weight: 600; }
 .stg-tabs .count { opacity: .6; font-size: .8rem; margin-left: .2rem; }
 .stg-bar { gap: .6rem; margin: 0 0 .8rem; flex-wrap: wrap; } .stg-bar input[type="search"] { flex: 1 1 14rem; max-width: 26rem; }
