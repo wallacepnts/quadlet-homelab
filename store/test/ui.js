@@ -950,9 +950,11 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   $("panel").open = false;
   const nFontes = fontes.length;
   botaoCA("Logs")[0].listeners.click(); await esperar(60);
-  confere(api.S.view === "logs" && fontes[fontes.length - 1].url === "/api/logs/stream?unit=ctr%3Adurock-loja" && fontes.length === nFontes + 1,
-    `Armazenamento: os logs de um container de fora abrem na página Registros (${fontes[fontes.length - 1].url})`);
-  api.setView("storage"); await esperar(80);
+  confere(api.S.view === "storage" && $("logwin").open && fontes[fontes.length - 1].url === "/api/logs/stream?unit=ctr%3Adurock-loja" && fontes.length === nFontes + 1
+    && /durock-loja/.test($("lw-title").textContent), `Armazenamento: os logs de um container abrem numa janela sobre a página (${fontes[fontes.length - 1].url})`);
+  const fonteJ = fontes[fontes.length - 1];
+  $("logwin").open = false; $("logwin").listeners.close();
+  confere(fonteJ.closed === true, "Armazenamento: fechar a janela de logs encerra o stream");
   const nPosts = posts.length;
   botaoCA("Remover")[0].listeners.click();
   const campoN = [...$("storage-page").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "Digite o nome para confirmar");

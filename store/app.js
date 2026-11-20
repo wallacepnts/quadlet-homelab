@@ -3496,6 +3496,14 @@ function pageTabs(ativa) {
   return h("div", { class: "unit-tabs", role: "tablist" }, aba("logs", t("tabLogsOnly")), aba("ops", t("opsTab")), aba("events", t("eventsTab")), aba("console", t("consoleServer")));
 }
 
+// The log of a source in a window over the page (nothing is navigated away from): the same viewer, live, closed with the window.
+function abrirJanelaLogs(fonte, titulo) {
+  closeLogs();
+  $("lw-title").textContent = titulo || fonte;
+  fill($("lw-body"), logPane(fonte));
+  $("logwin").showModal();
+}
+
 // Open the Records page on a log source (an app's unit, "qh-store", "system" or "ctr:<container>").
 function abrirRegistros(fonte) { S.logTab = "logs"; S.logSrc = fonte; S.logMounted = null; setView("logs"); }
 
@@ -3841,7 +3849,7 @@ function renderStorage() {
           let confirmando = false;
           const campo = h("input", { type: "text", autocomplete: "off", placeholder: t("stTypeName"), "aria-label": t("stTypeName") });
           const rodando = c.state === "running";
-          const acoes = [h("button", { type: "button", class: "ghost", onclick: () => abrirRegistros(`ctr:${c.name}`) }, t("logs"))];
+          const acoes = [h("button", { type: "button", class: "ghost", onclick: () => abrirJanelaLogs(`ctr:${c.name}`, `${t("logs")} — ${c.name}`) }, t("logs"))];
           const verbo = rodando ? "stop" : "start";
           // A container of the repository is the unit's: starting and stopping go through systemd (a plain `podman stop` would be
           // undone by the restart policy). One of somebody else's is Podman's own.
@@ -3917,6 +3925,8 @@ $("c-close").addEventListener("click", () => $("custom").close());
 $("panel").addEventListener("close", () => { closeLogs(); renderLogsPage(); });
 $("files-btn").addEventListener("click", () => openFiles(""));
 $("f-close").addEventListener("click", () => $("files").close());
+$("lw-close").addEventListener("click", () => $("logwin").close());
+$("logwin").addEventListener("close", () => { closeLogs(); fill($("lw-body")); });      // the stream ends with the window
 $("files").addEventListener("dragover", (ev) => { ev.preventDefault(); $("files").classList.add("drop"); });
 $("files").addEventListener("dragleave", () => $("files").classList.remove("drop"));
 $("files").addEventListener("drop", (ev) => {
@@ -3930,7 +3940,7 @@ $("b-close").addEventListener("click", () => $("bulk").close());
 $("i-close").addEventListener("click", () => $("install").close());
 // A click on the dim area around a window closes it, as a click on the ✕ does. Not the code editor (an edit could be lost), and only when
 // the press and the release were both out there, so selecting text and letting go outside does not close it.
-for (const id of ["panel", "install", "bulk", "files", "settings"]) {
+for (const id of ["panel", "install", "bulk", "files", "settings", "logwin"]) {
   const d = $(id);
   const fora = (ev) => { const r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); };
   let apertou = false;

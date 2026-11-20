@@ -384,6 +384,17 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await foto("104-armazenamento-recarregar");
   }
 
+  if (MODO === "janela-logs") {
+    await esperar(2500);
+    await ev("document.getElementById('tab-storage').click()"); await esperar(2500);
+    await ev("[...document.querySelectorAll('#storage-page [role=tab]')].find((b) => /^Containers/.test(b.textContent)).click()"); await esperar(400);
+    await ev("[...document.querySelectorAll('#storage-page .stg-table button')].find((b) => b.textContent === 'Logs').click()"); await esperar(2500);
+    console.log("janela:", await ev("document.getElementById('logwin').open + ' | ' + document.getElementById('lw-title').textContent + ' | ' + document.querySelector('#lw-body pre.logs').textContent.split('\\n').length + ' linhas'"));
+    await foto("105-janela-logs");
+    await ev("document.getElementById('lw-close').click()"); await esperar(300);
+    console.log("fechou:", await ev("!document.getElementById('logwin').open"));
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);

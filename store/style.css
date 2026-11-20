@@ -711,9 +711,9 @@ dialog.lightbox[open] { display: flex; align-items: center; justify-content: cen
 .install-foot .danger-soft { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); } .install-foot [hidden] { display: none; }
 
 /* The close button, the same in every window: the top right corner of the window (the code editor keeps it in its header band). */
-#p-close, #f-close, #r-close, #s-close, #i-close, #b-close, #h-close { position: absolute; top: -.8rem; right: -.8rem; z-index: 3; width: 2.1rem; height: 2.1rem; min-height: 0; padding: 0;
+#p-close, #f-close, #s-close, #i-close, #b-close, #lw-close { position: absolute; top: -.8rem; right: -.8rem; z-index: 3; width: 2.1rem; height: 2.1rem; min-height: 0; padding: 0;
   background: var(--card); box-shadow: 0 2px 10px rgb(0 0 0 / .3); border: 1px solid var(--line); border-radius: 50%; font-size: 1rem; line-height: 1; display: grid; place-items: center; }
-@media (max-width: 720px) { #p-close, #f-close, #r-close, #s-close, #i-close, #b-close, #h-close { top: .5rem; right: .5rem; } }   /* a full-screen window has no outside */
+@media (max-width: 720px) { #p-close, #f-close, #s-close, #i-close, #b-close, #lw-close { top: .5rem; right: .5rem; } }   /* a full-screen window has no outside */
 
 /* The windows with a close button on their corner: the window is a transparent frame, the body inside it carries the look and scrolls,
    so the button can sit half outside the corner without being clipped. */
@@ -866,3 +866,6 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 
 table.stg th button.sort { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-align: inherit; white-space: nowrap; }
 table.stg th button.sort:hover { color: var(--accent); } table.stg th .sort-i { font-size: .7em; opacity: .8; }
+
+dialog#logwin { width: min(72rem, 96vw); }
+#lw-body pre.logs { max-height: none; height: calc(100vh - 16rem); font-size: .8rem; }
