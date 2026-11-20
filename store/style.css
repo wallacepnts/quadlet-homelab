@@ -10,12 +10,12 @@
   --bg: #ffffff; --card: #ffffff; --card-2: #f6f6f8; --fg: #17181c; --muted: #60656d; --line: #ececef;
   --accent: #2b59ff; --accent-ink: #ffffff; --accent-soft: #eef2ff;
   --ok: #166534; --warn: #92600a; --bad: #b91c1c;
-  --radius: 16px; --radius-sm: 10px; --shadow: none; --navw: 15rem; --tile-ico: 56px; --tile-w: 8.5rem;
+  --radius: 0; --radius-sm: 0; --shadow: none; --navw: 15rem; --tile-ico: 56px; --tile-w: 8.5rem;
   color-scheme: light dark;
   /* Scale (22.2): type, 4 pt spacing, radii, elevation, layers, motion. New CSS names a token; a value outside the scale needs a reason. */
   --fs-xs: .8rem; --fs-sm: .875rem; --fs-base: 1rem; --fs-lg: 1.15rem; --fs-xl: 1.5rem; --fs-2xl: 2.3rem;           /* 12, 13, 15, 17, 22, 35 px */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
-  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-pill: 999px;
+  --r-sm: 0; --r-md: 0; --r-lg: 0; --r-pill: 0; --r-ico: 0;      /* the straight style: one place to give a corner back */
   --sh-1: 0 2px 8px rgb(0 0 0 / .28); --sh-2: 0 12px 32px rgb(0 0 0 / .25); --sh-3: 0 24px 80px rgb(0 0 0 / .35);
   --z-base: 1; --z-raised: 3; --z-above: 5; --z-sticky: 8; --z-dropdown: 20; --z-overlay: 40; --z-toast: 100;
   --dur-1: 120ms; --dur-2: 200ms; --dur-3: 400ms; --ease: cubic-bezier(.25, 1, .5, 1);
@@ -167,12 +167,12 @@ main.apps { grid-template-columns: repeat(auto-fill, minmax(var(--tile-w), 1fr))
 .ctl { min-width: 40px; min-height: 36px; padding: 0 var(--s-2); background: var(--card-2); color: var(--fg); font-weight: 500; border-radius: var(--r-md); }
 .ctl:disabled { opacity: .3; }
 #p-actions .controls { padding: 0; opacity: 1; }
-.ico { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: var(--card-2); flex: none; overflow: hidden; }
+.ico { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 0; background: var(--card-2); flex: none; overflow: hidden; }
 .ico img { width: 70%; height: 70%; object-fit: contain; }
 
 /* ---- Icon plates: Samsung One UI, soft. A squircle with a tone chosen from the logo, and the logo measured so every one
    weighs the same (--fit). `data-tone` and `--h` come from the panel's reading of the logo; app.json `icon` overrides them. ---- */
-.plate { display: grid; place-items: center; flex: none; border-radius: 32%; background: var(--pbg); box-shadow: var(--pbd), var(--psh); overflow: hidden; --ps: 70%; --k: 1; --pmax: 94%;
+.plate { display: grid; place-items: center; flex: none; border-radius: var(--r-ico); background: var(--pbg); box-shadow: var(--pbd), var(--psh); overflow: hidden; --ps: 70%; --k: 1; --pmax: 94%;
          --pbd: inset 0 0 0 1px rgb(0 0 0 / .075); --psh: 0 1px 2px rgb(0 0 0 / .09), 0 6px 14px rgb(0 0 0 / .1);
          --pbg: linear-gradient(160deg, hsl(var(--h, 220) 48% 97%), hsl(var(--h, 220) 42% 89%)); width: var(--tile-ico); height: var(--tile-ico); }
 .plate img { --sz: min(calc(var(--ps) * (1 + (var(--fit, 1) - 1) * var(--k))), var(--pmax)); width: var(--sz); height: var(--sz); object-fit: contain; display: block; }
@@ -210,7 +210,7 @@ footer.status { display: none; }
 .hello { margin: .2rem 0 1.4rem; } .hello b { font-size: var(--fs-2xl); letter-spacing: -.035em; display: block; line-height: 1.15; font-weight: 700; } .hello span { color: var(--muted); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-3); margin-bottom: 1.6rem; }
 .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-3) var(--s-4); } .stat small { color: var(--muted); } .stat b { display: block; font-size: var(--fs-xl); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.spark { height: 28px; margin-top: .3rem; display: flex; align-items: flex-end; gap: 2px; } .spark i { flex: 1; background: var(--accent); opacity: .3; border-radius: 2px 2px 0 0; min-height: 2px; } .spark i:last-child { opacity: 1; }
+.spark { height: 28px; margin-top: .3rem; display: flex; align-items: flex-end; gap: 2px; } .spark i { flex: 1; background: var(--accent); opacity: .3; border-radius: 0; min-height: 2px; } .spark i:last-child { opacity: 1; }
 .sect { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 1.2rem 0 .4rem; font-weight: 600; }
 #home .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile-w), 1fr)); gap: var(--s-2); }
 
@@ -225,7 +225,7 @@ footer.status { display: none; }
 .ctx .sep { height: 1px; background: var(--line); margin: .3rem 0; }
 
 /* ---- Detail sheet --------------------------------------------------------------------------- */
-dialog { width: min(54rem, 96vw); max-height: 92vh; border: 0; border-radius: 26px; background: var(--card); color: var(--fg);
+dialog { width: min(54rem, 96vw); max-height: 92vh; border: 0; border-radius: 0; background: var(--card); color: var(--fg);
          padding: 1.5rem 1.75rem 1.75rem; box-shadow: var(--sh-3); }
 dialog::backdrop { background: rgb(20 15 8 / .55); }
 .panel-head { display: flex; gap: var(--s-4); align-items: center; }
@@ -296,7 +296,7 @@ pre { background: var(--bg); border: 1px solid var(--line); border-radius: var(-
       max-height: 22rem; overflow: auto; font-size: var(--fs-xs); white-space: pre-wrap; }
 
 body.login { display: grid; place-items: center; min-height: 100vh; }
-.login-box { background: var(--card); box-shadow: var(--shadow); border-radius: 24px;
+.login-box { background: var(--card); box-shadow: var(--shadow); border-radius: 0;
              padding: var(--s-6); display: grid; gap: var(--s-3); width: min(22rem, 92vw); }
 .login-box h1 { margin: 0 0 .5rem; font-size: var(--fs-xl); }
 .hint { color: var(--muted); font-size: var(--fs-xs); margin: 0; }
@@ -315,7 +315,7 @@ table.backups td { padding: var(--s-1) var(--s-1); border-bottom: 1px solid var(
 .md li { margin: .15rem 0; } .md li.md-l1 { margin-left: 1rem; } .md li.md-l2 { margin-left: 2rem; }
 .md li.md-l3 { margin-left: 3rem; }
 .md .md-h { font-weight: 700; margin: .8rem 0 .3rem; } .md .md-h1, .md .md-h2 { font-size: var(--fs-base); }
-.md code { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 0 var(--s-1); font-size: var(--fs-sm); }
+.md code { background: var(--card); border: 1px solid var(--line); border-radius: 0; padding: 0 var(--s-1); font-size: var(--fs-sm); }
 .md pre.code { max-height: none; margin: .4rem 0; }
 .md blockquote { margin: .4rem 0; padding-left: .7rem; border-left: 3px solid var(--line); color: var(--muted); }
 .md hr { border: 0; border-top: 1px solid var(--line); }
@@ -395,7 +395,7 @@ button.icon.text { font-size: var(--fs-lg); }
 .dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .45rem; vertical-align: .08em; background: var(--muted); }
 .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); } .dot.off { background: transparent; box-shadow: inset 0 0 0 2px var(--muted); }
 .ico { position: relative; overflow: visible; }
-.upd { position: absolute; right: -6px; top: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+.upd { position: absolute; right: -6px; top: -6px; width: 22px; height: 22px; border-radius: 0; background: var(--accent); color: var(--accent-ink);
        font-size: var(--fs-xs); font-weight: 700; line-height: 22px; text-align: center; box-shadow: 0 0 0 3px var(--card); }
 
 /* ---- The customize / install sheet: tabs per container, scrolling fields, one action at the bottom ---- */
@@ -468,7 +468,7 @@ details.cust-group > summary { cursor: pointer; font-weight: 700; font-size: var
 .bar-fill.ok { background: var(--ok); } .bar-fill.warn { background: var(--warn); } .bar-fill.bad { background: var(--bad); }
 
 /* ---- Quick Launch ---------------------------------------------------------------------------- */
-dialog.ql { width: min(38rem, 94vw); padding: var(--s-2); border-radius: 20px; margin-top: 12vh; }
+dialog.ql { width: min(38rem, 94vw); padding: var(--s-2); border-radius: 0; margin-top: 12vh; }
 #ql-input { width: 100%; border: 0; background: var(--card-2); border-radius: var(--r-md); padding: var(--s-3) var(--s-4); font-size: var(--fs-lg); }
 #ql-list { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .15rem; max-height: 60vh; overflow-y: auto; }
 #ql-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-2); border-radius: var(--r-md); cursor: pointer; }
@@ -486,7 +486,7 @@ dialog.ql { width: min(38rem, 94vw); padding: var(--s-2); border-radius: 20px; m
 :root[data-density=compact] main { gap: var(--s-2); }
 :root[data-density=compact] main.apps { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--s-2); }
 :root[data-density=compact] .tile-open { padding: var(--s-4) var(--s-2) var(--s-3); gap: var(--s-1); }
-:root[data-density=compact] .tile .ico { width: 52px; height: 52px; border-radius: 15px; }
+:root[data-density=compact] .tile .ico { width: 52px; height: 52px; border-radius: 0; }
 :root[data-density=compact] .tile h3 { font-size: var(--fs-sm); }
 :root[data-density=compact] .card:not(.tile) { padding: var(--s-3) var(--s-3); }
 html { background: var(--bg); }
@@ -496,7 +496,7 @@ body.has-bg::after { content: ""; position: fixed; inset: 0; z-index: -1; backgr
 body.has-bg .card, body.has-bg #nav, body.has-bg .stat, body.has-bg nav#groups button:not([aria-pressed=true]) {
   background: color-mix(in srgb, var(--card) 80%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .swatches { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: .3rem 0 .6rem; }
-.swatch { width: 34px; min-height: 34px; height: 34px; padding: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .6); }
+.swatch { width: 34px; min-height: 34px; height: 34px; padding: 0; border-radius: 0; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .6); }
 .swatch[aria-pressed=true] { outline: 3px solid var(--fg); outline-offset: 2px; }
 .seg { display: inline-flex; background: var(--card-2); border-radius: var(--r-pill); padding: var(--s-1); gap: 2px; margin: .3rem 0 .6rem; }
 .seg button { background: transparent; color: var(--fg); min-height: 34px; padding: var(--s-1) var(--s-4); font-weight: 500; }
@@ -664,7 +664,7 @@ dialog.install { width: min(640px, 94vw); }
 .gallery { position: relative; margin: .5rem 0 1rem; }
 .gallery .shots { margin: 0; padding: 0; scrollbar-width: none; }
 .gallery .shots::-webkit-scrollbar { display: none; }
-.g-arrow { position: absolute; top: calc(50% - 1.2rem); width: 2.4rem; height: 2.4rem; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%;
+.g-arrow { position: absolute; top: calc(50% - 1.2rem); width: 2.4rem; height: 2.4rem; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0;
   background: rgb(0 0 0 / .6); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: var(--sh-1); font-size: 0; transition: none; }
 .g-arrow:active:not(:disabled), .g-arrow:hover:not(:disabled) { transform: none; filter: none; }       /* no press animation: the global button rules would move or dim it */
 .g-arrow::after { content: ""; width: .55rem; height: .55rem; border: solid currentColor; border-width: 0 0 2px 2px; }
@@ -677,7 +677,7 @@ dialog.lightbox { width: auto; max-width: 96vw; max-height: 96vh; padding: 0; bo
 dialog.lightbox::backdrop { background: rgb(0 0 0 / .88); }
 dialog.lightbox[open] { display: flex; align-items: center; justify-content: center; gap: var(--s-3); }
 #lb-img { max-width: min(86vw, 1400px); max-height: 86vh; border-radius: var(--r-md); display: block; background: #111; }
-.lb-btn { border: 0; border-radius: 50%; width: 2.8rem; height: 2.8rem; min-width: 0; min-height: 0; padding: 0; background: rgb(255 255 255 / .16); color: #fff; font-size: 0; cursor: pointer; flex: none; display: grid; place-items: center; }
+.lb-btn { border: 0; border-radius: 0; width: 2.8rem; height: 2.8rem; min-width: 0; min-height: 0; padding: 0; background: rgb(255 255 255 / .16); color: #fff; font-size: 0; cursor: pointer; flex: none; display: grid; place-items: center; }
 .lb-side::after { content: ""; width: .6rem; height: .6rem; border: solid currentColor; border-width: 0 0 2px 2px; }
 .lb-l::after { transform: translateX(.14rem) rotate(45deg); } .lb-r::after { transform: translateX(-.14rem) rotate(225deg); }
 .lb-btn { transition: none; } .lb-btn:active:not(:disabled), .lb-btn:hover:not(:disabled) { transform: none; filter: none; }
@@ -690,7 +690,7 @@ dialog.lightbox[open] { display: flex; align-items: center; justify-content: cen
 /* Install with a small arrow beside it: the arrow opens the ways of installing that need a say first. */
 .split { position: relative; display: flex; }
 .split-main { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; border-radius: var(--r-pill); padding-inline: 3rem 3rem; }          /* the label stays centered in the whole pill */
-.split-arrow { position: absolute; top: 0; right: 0; bottom: 0; width: 3rem; padding: 0; margin: 0; display: grid; place-items: center; border: 0; border-radius: 0 999px 999px 0;
+.split-arrow { position: absolute; top: 0; right: 0; bottom: 0; width: 3rem; padding: 0; margin: 0; display: grid; place-items: center; border: 0; border-radius: 0;
   background: transparent; color: var(--accent-ink); cursor: pointer; }
 .split-arrow::after { content: ""; width: .48rem; height: .48rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.17rem) rotate(45deg); }
 .split-arrow[aria-expanded="true"]::after { transform: translateY(.17rem) rotate(225deg); }
@@ -705,7 +705,7 @@ dialog.lightbox[open] { display: flex; align-items: center; justify-content: cen
 
 /* The close button, the same in every window: the top right corner of the window (the code editor keeps it in its header band). */
 #p-close, #i-close, #b-close, #lw-close { position: absolute; top: -.8rem; right: -.8rem; z-index: var(--z-raised); width: 2.1rem; height: 2.1rem; min-height: 0; padding: 0;
-  background: var(--card); box-shadow: var(--sh-1); border: 1px solid var(--line); border-radius: 50%; font-size: var(--fs-base); line-height: 1; display: grid; place-items: center; }
+  background: var(--card); box-shadow: var(--sh-1); border: 1px solid var(--line); border-radius: 0; font-size: var(--fs-base); line-height: 1; display: grid; place-items: center; }
 @media (max-width: 720px) { #p-close, #i-close, #b-close, #lw-close { top: .5rem; right: .5rem; } }   /* a full-screen window has no outside */
 
 /* The windows with a close button on their corner: the window is a transparent frame, the body inside it carries the look and scrolls,
@@ -717,7 +717,7 @@ dialog.win > .dlg-body { background: var(--card); color: var(--fg); border: 1px 
 /* The tag: a field with a list of the newest versions under it, the whole list always (a datalist filters by what is typed). */
 .combo { position: relative; }
 .combo input { width: 100%; padding-right: 2.4rem; }
-.combo-arrow { position: absolute; top: 0; right: 0; bottom: 0; width: 2.4rem; min-height: 0; padding: 0; background: transparent; color: var(--muted); border-radius: 0 var(--radius-sm, 10px) var(--radius-sm, 10px) 0; display: grid; place-items: center; }
+.combo-arrow { position: absolute; top: 0; right: 0; bottom: 0; width: 2.4rem; min-height: 0; padding: 0; background: transparent; color: var(--muted); border-radius: 0; display: grid; place-items: center; }
 .combo-arrow::after { content: ""; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.15rem) rotate(45deg); }
 .combo-list { position: absolute; z-index: var(--z-dropdown); top: calc(100% + .25rem); left: 0; right: 0; max-height: 14rem; overflow: auto; margin: 0; padding: var(--s-1); list-style: none;
   background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--sh-2); }
@@ -976,3 +976,11 @@ input[type=file] { min-height: 32px; }
 .unit-tabs { overflow-x: auto; scrollbar-width: thin; } .unit-tabs button { flex: none; white-space: nowrap; }
 
 .pick-in { color: var(--muted); } .pick-in:hover { color: var(--fg); }
+
+/* The straight style (B): no corners, 1 px lines, small capital labels on buttons, an accent bar for the active place. */
+button:not([class]), button.ghost, button.danger, button.get, .get, .split-main { text-transform: uppercase; letter-spacing: .05em; font-size: var(--fs-xs); font-weight: 700; }
+.combo-list button, .split-menu button, #f-crumb button, #f-side button, [role=tab], dialog.pick .picker-list button, .seg button, nav#groups.rail button, .stg-tabs button, .unit-tabs button { text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: inherit; }
+.nav[aria-selected=true], nav#groups.rail button[aria-pressed=true] { box-shadow: inset 3px 0 var(--accent); }
+.nav[aria-selected=true] { background: var(--card-2); color: var(--fg); }
+nav#groups:not(.rail) button { text-transform: uppercase; letter-spacing: .05em; font-size: var(--fs-xs); font-weight: 600; }
+.pill, .badge { letter-spacing: .05em; }

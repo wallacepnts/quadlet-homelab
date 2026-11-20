@@ -19,7 +19,9 @@ stay because they are the numbers). It says what is happening in words a person 
    what to do. What can be taken back (stopping an app) offers **Undo**; what cannot (deleting data) asks for the name.
 5. **Quiet motion.** Short (120 to 400 ms), ease-out, only what helps; a person who asks for less gets none (`prefers-reduced-motion`).
 6. **One icon set.** Strokes of 24 px drawn as a mask (`.i .i-name`), never emoji; they take the text colour.
-7. **Works at every width.** A phone gets cards where a table was; a tablet gets its own band (721 to 1024 px); nothing scrolls sideways except what is meant to.
+7. **Straight.** No rounded corners: 1 px lines, rectangles for buttons, chips, fields, cards and icon plates; the active place is marked by a 3 px accent bar; button and
+   chip labels are small capitals with a little tracking. A corner is given back in one place (the radius tokens), not per rule.
+8. **Works at every width.** A phone gets cards where a table was; a tablet gets its own band (721 to 1024 px); nothing scrolls sideways except what is meant to.
 
 ## The tokens
 
@@ -27,7 +29,7 @@ stay because they are the numbers). It says what is happening in words a person 
 | --- | --- |
 | Type | `--fs-xs` 12, `--fs-sm` 13, `--fs-base` 15, `--fs-lg` 17, `--fs-xl` 22, `--fs-2xl` 35 px (root is 15 px) |
 | Space | `--s-1` 4, `--s-2` 8, `--s-3` 12, `--s-4` 16, `--s-5` 24, `--s-6` 32, `--s-7` 48, `--s-8` 64 px |
-| Radii | `--r-sm` 8, `--r-md` 12, `--r-lg` 16, `--r-pill` |
+| Radii | all **0** (`--r-sm --r-md --r-lg --r-pill --r-ico`, `--radius`, `--radius-sm`): the straight style. Only status dots and spinners stay round (`50%`) |
 | Elevation | `--sh-1`, `--sh-2` (menus), `--sh-3` (dialogs); a line is `inset 0 0 0 1px var(--line)`, not a shadow |
 | Layers | `--z-base` 1, `--z-raised` 3, `--z-above` 5, `--z-sticky` 8, `--z-dropdown` 20, `--z-overlay` 40, `--z-toast` 100 |
 | Motion | `--dur-1` 120, `--dur-2` 200, `--dur-3` 400 ms; `--ease` ease-out-quart |
