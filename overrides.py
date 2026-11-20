@@ -60,6 +60,21 @@ DEVICE = re.compile(r"^/dev/[A-Za-z0-9._/-]+(:/dev/[A-Za-z0-9._/-]+)?(:[rwm]{1,3
 CDI = re.compile(r"^[A-Za-z0-9.-]+/[A-Za-z0-9_-]+=[A-Za-z0-9._-]+$")
 PORT = re.compile(r"^(?:(?P<bind>\[[0-9a-fA-F:]+\]|[0-9.]+):)?(?P<host>\d{1,5}):(?P<container>\d{1,5})"
                   r"(?:/(?P<proto>tcp|udp))?$")
+NEW_NETWORK = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,60}\.network$")        # a network the person names: a Quadlet `.network` unit is made for it
+RESERVED_NETWORKS = {"podman", "host", "none", "bridge", "pasta", "slirp4netns", "default"}      # Podman's own words: not a name to give a new one
+
+
+def new_network_ok(nome):
+    """True for a name a new network may take: `name.network`, lowercase, no word Podman uses itself."""
+    return bool(NEW_NETWORK.match(nome or "")) and nome[:-len(".network")] not in RESERVED_NETWORKS
+
+
+def network_unit_text(nome):
+    """The `.network` unit made for a network the person names in the customization form."""
+    n = nome[:-len(".network")]
+    return f"[Unit]\nDescription=Network {n} (created by the qh panel)\n\n[Network]\nNetworkName={n}\n"
+
+
 DEFAULT_NETWORK = "__default"         # the form's word for "no Network= at all": Podman's own network
 # An image reference: registry[:port]/path[:tag][@digest], lowercase paths as registries require.
 IMAGE_REF = re.compile(r"^(?:[a-z0-9.-]+(?::\d+)?/)?[a-z0-9._-]+(?:/[a-z0-9._-]+)*(?::[A-Za-z0-9_][A-Za-z0-9._-]{0,127})?(?:@sha256:[0-9a-f]{64})?$")
@@ -366,7 +381,7 @@ def _chave_dup(grupo, item, linha):
             "env": item.get("key")}.get(grupo, linha)
 
 
-def validate_and_render(base, desejado, restart, ctx, propria="", base_limits=None, base_image="", base_network="", redes=None):
+def validate_and_render(base, desejado, restart, ctx, propria="", base_limits=None, base_image="", base_network="", redes=None, nova_rede=False):
     """(text or None, errors, warnings).
 
     `desejado` is {group: [item]} — the whole list the person wants for each group.
@@ -445,7 +460,11 @@ def validate_and_render(base, desejado, restart, ctx, propria="", base_limits=No
         avisos.append("sem a rede do tsdproxy o app só é alcançado pelas portas publicadas: a regra de acesso precisa ser rede local ou ambas")
     elif rede and rede != DEFAULT_NETWORK and rede != (base_network or "").strip():
         if redes is None or rede not in redes:
-            erros.append(f"rede {rede!r}: use uma das redes que existem ({', '.join(sorted(redes or [])) or 'nenhuma encontrada'})")
+            if nova_rede and new_network_ok(rede):
+                linhas += [("Network", ""), ("Network", rede)]
+                avisos.append(f"a rede {rede[:-len('.network')]} será criada (uma unit {rede}) e o app entra nela")
+            else:
+                erros.append(f"rede {rede!r}: use uma das redes que existem, ou um nome novo em minúsculas ({', '.join(sorted(redes or [])) or 'nenhuma encontrada'})")
         else:
             linhas += [("Network", ""), ("Network", rede)]
             avisos.append("trocar a rede tira o app da rede do tsdproxy, se estava nela: o endereço da tailnet deixa de funcionar")
@@ -514,7 +533,7 @@ def quadlet_binary():
     return shutil.which("quadlet")
 
 
-def quadlet_check(systemd_dir, unit_path, dropin_text):
+def quadlet_check(systemd_dir, unit_path, dropin_text, extras=None):
     """(ok, messages, generated ExecStart) from the host's own generator on a scratch copy.
 
     ok is None when there is no generator to ask. The copy is the whole tree, so
@@ -530,6 +549,8 @@ def quadlet_check(systemd_dir, unit_path, dropin_text):
     with tempfile.TemporaryDirectory() as tmp:
         copia = Path(tmp) / "units"
         shutil.copytree(systemd_dir, copia, symlinks=False, ignore=shutil.ignore_patterns("*.tmp"))
+        for nome_x, texto_x in (extras or {}).items():       # units the change would create (a new network), so the references resolve
+            (copia / nome_x).write_text(texto_x)
         alvo = copia / unit_path.relative_to(systemd_dir)
         d = alvo.parent / (alvo.name + ".d")
         if dropin_text is None:
@@ -631,6 +652,15 @@ def selftest():
     t, e, av = validate_and_render(base, net("casa-net.network"), None, livre, base_limits=sem, base_network="tsdproxy-net.network", redes={"casa-net.network", "tsdproxy-net.network"})
     assert not e and "Network=\nNetwork=casa-net.network" in t and av, (e, t)
     assert validate_and_render(base, net("tsdproxy-net.network"), None, livre, base_limits=sem, base_network="tsdproxy-net.network", redes={"tsdproxy-net.network"}) == (None, [], []), "the unit's own network is not a change"
+    # a name that exists nowhere: refused, unless the form may create it (lowercase `name.network`, not a word Podman uses)
+    t, e, av = validate_and_render(base, net("meu-net.network"), None, livre, base_limits=sem, base_network="x.network", redes={"x.network"}, nova_rede=True)
+    assert not e and "Network=meu-net.network" in t and any("será criada" in w for w in av), (e, t, av)
+    for ruim in ("Meu-Net.network", "podman.network", "host.network", "-x.network", "a b.network", "semsufixo"):
+        t, e, _ = validate_and_render(base, net(ruim), None, livre, base_limits=sem, base_network="x.network", redes={"x.network"}, nova_rede=True)
+        assert t is None and e, ruim
+    t, e, _ = validate_and_render(base, net("meu-net.network"), None, livre, base_limits=sem, base_network="x.network", redes={"x.network"})
+    assert t is None and e, "without the permission a new name is still an error"
+    assert new_network_ok("a1.network") and not new_network_ok("bridge.network") and "NetworkName=a1" in network_unit_text("a1.network")
     t, e, _ = validate_and_render(base, net("naoexiste.network"), None, livre, base_limits=sem, base_network="x.network", redes={"x.network"})
     assert t is None and "rede" in e[0], e
     # where the controllers are not delegated, saving a limit is refused with the reason, and a form with none is untouched

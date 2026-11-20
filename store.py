@@ -126,6 +126,7 @@ PT = {
     "a sandbox has no containers to enter": "um sandbox não tem containers para entrar",
     "too many consoles open": "consoles demais abertos",
     "too many log streams open": "muitos logs ao vivo abertos",
+    "network created": "rede criada",
     "unknown container": "container desconhecido",
     "this container belongs to an app: use the app's controls": "este container é de um app: use os controles do app",
     "stop it first": "pare-o primeiro",
@@ -1601,16 +1602,22 @@ def custom_plan(unit, config, pre=False):
     texto, erros, avisos = O.validate_and_render(base, desejado, restart, ctx, propria=unit,
                                                  base_limits=O.limits_in(O.parse_sections(unit_texto)),
                                                  base_image=image_of(unit_texto), base_network=network_of(unit_texto),
-                                                 redes=set(network_choices(unit_texto, unit_pasta(unit))))
+                                                 redes=set(network_choices(unit_texto, unit_pasta(unit))),
+                                                 nova_rede=not pre)           # a network can be made for an installed unit; a unit not installed yet cannot
+    # The network the form names that does not exist yet: made as a `.network` unit beside the others when the change is applied.
+    nova_rede = None
+    rede_pedida = str(desejado.get("network") or "").strip()
+    if not erros and rede_pedida and rede_pedida != O.DEFAULT_NETWORK and rede_pedida not in set(network_choices(unit_texto, unit_pasta(unit))):
+        nova_rede = rede_pedida
     gerado = ""
     if not erros:
-        ok, mensagens, gerado = (O.quadlet_check(systemd_dir(), p, texto) if p is not None
+        ok, mensagens, gerado = (O.quadlet_check(systemd_dir(), p, texto, extras={nova_rede: O.network_unit_text(nova_rede)} if nova_rede else None) if p is not None
                                  else pre_check(unit, unit_texto, texto))
         if ok is False:
             erros += mensagens
         elif ok is None:
             avisos.append(loc("no Quadlet generator here: only the form's own rules were checked"))
-    return {"text": texto, "errors": erros, "warnings": avisos, "generated": gerado,
+    return {"text": texto, "errors": erros, "warnings": avisos, "generated": gerado, "new_network": nova_rede,
             "changed": texto is not None, "desired": desejado, "base_text": unit_texto}
 
 
@@ -1638,7 +1645,7 @@ def systemctl(*args, tempo=300):
     return r.returncode == 0
 
 
-def apply_override(unit, texto, novos_volumes=()):
+def apply_override(unit, texto, novos_volumes=(), nova_rede=None):
     """Writes (or removes) the drop-in, reloads, restarts — and goes back if the service does not come up.
 
     A volume that does not exist, a port the app refuses: the person would be left
@@ -1646,6 +1653,13 @@ def apply_override(unit, texto, novos_volumes=()):
     reason is printed. Runs inside a job, so print() is the job's output."""
     p = installed_unit(unit)
     anterior = O.read_override(p)
+    criada = None
+    if nova_rede and texto is not None:
+        arq = systemd_dir() / nova_rede
+        if not arq.exists():
+            arq.write_text(O.network_unit_text(nova_rede))
+            criada = arq
+            print(f"  {loc('network created')}: {arq}")
     for pasta in novos_volumes:
         Path(pasta).mkdir(parents=True, exist_ok=True)
         print(f"  mkdir -p {pasta}")
@@ -1669,6 +1683,8 @@ def apply_override(unit, texto, novos_volumes=()):
         O.remove_override(p)
     else:
         O.write_override(p, anterior)
+    if criada is not None:                     # the network made for this change goes too
+        criada.unlink(missing_ok=True)
     systemctl("daemon-reload", tempo=60)
     ok = systemctl("try-restart", unit)
     print("  " + (loc("back as it was, and running") if ok else loc("back as it was, but it still does not start")))
@@ -3567,7 +3583,7 @@ class Handler(BaseHTTPRequestHandler):
             texto = None if reverter else plano["text"]
             pasta = next(I.APPS.glob(f"*/{unit}.container")).parent.name
             job = start_job(pasta, "revert" if reverter else "customize", [], lang,
-                            lambda: apply_override(unit, texto, novos), origem=self.client_address[0], unit=unit)
+                            lambda: apply_override(unit, texto, novos, plano.get("new_network")), origem=self.client_address[0], unit=unit)
             if job is None:
                 return self._json(409, {"error": loc("another job is running")})
             return self._json(202, {"job": job.id})
@@ -3871,7 +3887,7 @@ class Handler(BaseHTTPRequestHandler):
                     feito = True
                     for nome, plano in planos.items():
                         print(f"\n{loc('applying the customization of')} {nome}:")
-                        feito = apply_override(nome, plano["text"], new_volume_dirs(plano["base_text"], plano)) and feito
+                        feito = apply_override(nome, plano["text"], new_volume_dirs(plano["base_text"], plano), plano.get("new_network")) and feito
                     return feito
                 if not planos:
                     depois = None
@@ -4429,6 +4445,15 @@ def selftest():
                     assert est2["limit_values"] == {"memory": "512m", "cpus": "1.5"} and est2["override"], est2
                     st, rev = pedir("/api/custom/reset", json.dumps({"unit": "homebox"}).encode(), api)[0:3:2]
                     assert st == 202 and esperar(rev)["rc"] == 0 and O.read_override(unidade) is None
+                    # a network the form names that does not exist: planned with its unit, made on apply, and the unit joins it
+                    st, pn = previa({**cfg(), "network": "meu-net.network"})
+                    assert not pn["errors"] and "Network=meu-net.network" in pn["text"] and pn["new_network"] == "meu-net.network", pn
+                    assert previa({**cfg(), "network": "Meu Net"})[1]["errors"], "a name that is not a valid one"
+                    st, an = pedir("/api/custom/apply", json.dumps({"unit": "homebox", "config": {**cfg(), "network": "meu-net.network"}}).encode(), api)[0:3:2]
+                    assert st == 202 and esperar(an)["rc"] == 0, an
+                    assert "NetworkName=meu-net" in (systemd_dir() / "meu-net.network").read_text() and "meu-net.network" in network_choices("", "homebox"), "the network is made and offered"
+                    pedir("/api/custom/reset", json.dumps({"unit": "homebox"}).encode(), api)
+                    (systemd_dir() / "meu-net.network").unlink()
                 finally:
                     os.environ.pop("QH_CGROUP_CONTROLLERS", None)
 

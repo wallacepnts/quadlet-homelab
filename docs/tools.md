@@ -448,6 +448,14 @@ the version `qh` pins on the host stays what it is; changed, they write `Image=`
 (`10-image.conf`). A tag or a digest is required, as in rule 9: `latest` is not accepted.
 The **Network** is a drop-down of the networks that make sense for the unit (the one it joins is chosen): its own, the tailnet proxy's (`tsdproxy-net`) any the repository does not own (yours), and **Local network (Podman default)**, which writes only a reset of `Network=` so the container sits on Podman's own network and is reached through the ports it publishes (the access rule has to be local or both). The private networks of other stacks are not offered, since joining one would put the container beside another app's database; changing it writes `Network=`
 (after a reset of the list) in the same drop-in, with a warning that leaving the tsdproxy network ends the tailnet address.
+The Network field is also a **combo, like the version's**: besides picking from the list you can **write a name**, and a new network
+is made for it. The name is lowercase letters, digits, `-`, `_` and `.` (up to 61), and not one of Podman's own words (`podman`,
+`host`, `none`, `bridge`, `pasta`, `slirp4netns`, `default`); the form adds `.network`. Applying writes a Quadlet unit
+`<name>.network` (with `NetworkName=<name>`) beside the others in `~/.config/containers/systemd/`, before the drop-in that points the app at it, so
+the generator and systemd create the network when the unit restarts. The preview shows the generator's check with that unit in place. If
+the service does not come up and the change is rolled back, the unit made for it is removed too. Reverting the customization leaves
+the network unit (it may be in use by something else; delete it by hand, or from Storage once nothing uses it). A network can be
+made this way only for an **installed** unit: before an install the field says so.
 
 The top of the app's own tab is **Appearance**, about the app and not a unit, kept in `store-apps.json` and `icons/` beside the
 panel's own settings (so an update of the repository never loses it): the **title** the app shows; its **icon**, in a field that

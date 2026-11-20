@@ -227,7 +227,9 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     console.log("web-ui:", await ev("[...document.querySelectorAll('#custom .web-net')].map((e) => e.textContent).join(' | ')"));
     await ev("document.querySelector('#custom .web-ui').scrollIntoView({block: 'center'})"); await esperar(300);
     await foto("97-webui-duas");
-    console.log("redes:", await ev("[...document.querySelectorAll('#custom select[aria-label=\"Rede\"] option')].map((o) => o.textContent).join(' | ')"));
+    console.log("rede:", await ev("(() => { const i = document.querySelector('#custom input[aria-label=\"Rede\"]'); return i ? i.value + ' | combo ' + !!i.closest('.combo') : 'sem campo'; })()"));
+    await ev("document.querySelector('#custom input[aria-label=\"Rede\"]').scrollIntoView({block: 'center'})"); await esperar(300);
+    await foto("97-rede-combo");
     { // real clicks: after the text (at the top, at the bottom) the caret goes to the end; on the text it stays where it was clicked
       const caixa = await ev("(() => { const i = document.querySelector('#custom input[aria-label=\"Imagem do contêiner\"]'); i.scrollIntoView({block: 'center'}); const r = i.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, n: i.value.length }; })()");
       const clique = async (x, y) => { await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 }); await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 }); await esperar(150); };

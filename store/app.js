@@ -114,7 +114,7 @@ const T = {
     instanceOf: (b) => `instância de ${b}`,
     readyToInstall: (n) => `Pronto para instalar ${n}. Leva cerca de um minuto.`,
     planTitle: "O que vai acontecer",
-    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBg2: "Segunda cor", lkGradient: "+ Degradê", lkNoGradient: "Sem degradê", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", openVia: "Abrir pela",lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetDefault: "Rede local (padrão do Podman)", lkNetworkHint: "tsdproxy-net é a rede da tailnet; a rede local do Podman só alcança as portas publicadas. Sair da rede do tsdproxy faz o endereço da tailnet deixar de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
+    tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBg2: "Segunda cor", lkGradient: "+ Degradê", lkNoGradient: "Sem degradê", lkIconBgNone: "Sem cor", lkWebUi: "Web UI", openVia: "Abrir pela",lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetDefault: "Rede local (padrão do Podman)", lkNetworkNewPre: "Uma rede nova só pode ser criada depois de instalar: instale e personalize o app, ou escolha uma das redes da lista.", lkNetworkNew: (n) => `Rede nova: "${n}" será criada, e o app entra nela.`, lkNetworkHint: "tsdproxy-net é a rede da tailnet; a rede local do Podman só alcança as portas publicadas. Sair da rede do tsdproxy faz o endereço da tailnet deixar de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
     emptyRows: "Clique em “+” para adicionar um.", hHost: "Host", hContainer: "Contêiner", hProto: "Protocolo", hIp: "IP (opcional)", hKey: "Chave", hValue: "Valor", hLabel: "Rótulo",
     qlPlaceholder: "Buscar apps… (Enter abre, Esc fecha)", qlOpen: "Abrir", qlStore: "Ver na loja", qlManage: "Gerenciar", qlWeb: (q) => `Buscar “${q}” na web`, qlNone: "Nenhum app com esse nome.",
     appearance: "Aparência", apTheme: "Tema", apThemes: { system: "Como o sistema", light: "Claro", dark: "Escuro" }, apAccent: "Cor de destaque",
@@ -359,7 +359,7 @@ const T = {
     instanceOf: (b) => `instance of ${b}`,
     readyToInstall: (n) => `Ready to install ${n}. It takes about a minute.`,
     planTitle: "What will happen",
-    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBg2: "Second colour", lkGradient: "+ Gradient", lkNoGradient: "No gradient", lkIconBgNone: "No colour", lkWebUi: "Web UI", openVia: "Open via",lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetDefault: "Local network (Podman default)", lkNetworkHint: "tsdproxy-net is the tailnet network; Podman's own network reaches only the published ports. Leaving the tsdproxy network ends the tailnet address.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
+    tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBg2: "Second colour", lkGradient: "+ Gradient", lkNoGradient: "No gradient", lkIconBgNone: "No colour", lkWebUi: "Web UI", openVia: "Open via",lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetDefault: "Local network (Podman default)", lkNetworkNewPre: "A new network can only be created after installing: install the app and customize it, or pick one from the list.", lkNetworkNew: (n) => `New network: "${n}" will be created, and the app joins it.`, lkNetworkHint: "tsdproxy-net is the tailnet network; Podman's own network reaches only the published ports. Leaving the tsdproxy network ends the tailnet address.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
     emptyRows: "Click “+” to add one.", hHost: "Host", hContainer: "Container", hProto: "Protocol", hIp: "IP (optional)", hKey: "Key", hValue: "Value", hLabel: "Label",
     qlPlaceholder: "Search apps… (Enter opens, Esc closes)", qlOpen: "Open", qlStore: "See in the store", qlManage: "Manage", qlWeb: (q) => `Search the web for “${q}”`, qlNone: "No app by that name.",
     appearance: "Appearance", apTheme: "Theme", apThemes: { system: "Like the system", light: "Light", dark: "Dark" }, apAccent: "Accent colour",
@@ -2074,11 +2074,32 @@ async function formDaUnidade(a, u, pre, topo = null) {
   campoImagem.addEventListener("change", carregaTags);
   carregaTags();
   // The network: one of the `.network` units that exist; left as it was it writes nothing.
+  // A combo, like the version's: pick one of the networks that exist, or write a name, and a new network is made for it.
   const redes = d.networks || [];
   const redeIni = d.network_override || d.network_base || "__default";
-  const rede = h("select", { "aria-label": t("lkNetwork") }, ...redes.map((n) => h("option", { value: n }, n === "__default" ? t("lkNetDefault") : n.replace(/\.network$/, ""))));
-  rede.value = redeIni;
-  const redeConfig = () => (redes.length > 1 && (rede.value !== redeIni || d.network_override) ? rede.value : "");
+  const rotuloRede = (n) => (n === "__default" ? t("lkNetDefault") : n.replace(/\.network$/, ""));
+  const rede = h("input", { type: "text", value: rotuloRede(redeIni), spellcheck: "false", autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-label": t("lkNetwork") });
+  // What the field says, as a value for the unit: a listed name is its `.network`, a name of its own gets the suffix, empty is "as it was".
+  const valorRede = () => {
+    const txt = rede.value.trim();
+    if (!txt) return redeIni;
+    const achada = redes.find((n) => rotuloRede(n) === txt);
+    if (achada) return achada;
+    return /\.network$/.test(txt) ? txt : `${txt}.network`;
+  };
+  const redeNova = () => { const v = valorRede(); return v !== "__default" && !redes.includes(v) ? v : null; };
+  const listaRede = h("ul", { class: "combo-list", role: "listbox" });
+  listaRede.hidden = true;
+  const fechaRede = () => { listaRede.hidden = true; rede.setAttribute("aria-expanded", "false"); };
+  const abreRede = () => { listaRede.hidden = false; rede.setAttribute("aria-expanded", "true"); document.addEventListener("click", fechaRede, { once: true }); };
+  fill(listaRede, ...redes.map((n) => h("li", { role: "option" }, h("button", { type: "button",
+    onclick: (ev) => { ev.stopPropagation(); rede.value = rotuloRede(n); fechaRede(); avisoRede(); } }, rotuloRede(n)))));
+  const setaRede = h("button", { type: "button", class: "combo-arrow", "aria-label": t("lkNetwork"),
+    onclick: (ev) => { ev.stopPropagation(); listaRede.hidden ? abreRede() : fechaRede(); } });
+  const notaRede = h("p", { class: "cust-note" }, t("lkNetworkHint"));
+  function avisoRede() { const n = redeNova(); notaRede.textContent = n ? (pre ? t("lkNetworkNewPre") : t("lkNetworkNew")(n.replace(/\.network$/, ""))) : t("lkNetworkHint"); }
+  rede.addEventListener("input", avisoRede);
+  const redeConfig = () => { const v = valorRede(); return v !== redeIni || d.network_override ? v : ""; };
   const imagemConfig = () => {
     const ref = campoImagem.value.trim() + (campoTag.value.trim() ? `:${campoTag.value.trim()}` : "");
     const mudou = campoImagem.value.trim() !== repoIni || campoTag.value.trim() !== tagBase;
@@ -2091,8 +2112,8 @@ async function formDaUnidade(a, u, pre, topo = null) {
     h("p", { class: "cust-note" }, t("tagHint")),
     lerLeitura(t("containerName"), unit),
     topo,
-    redes.length > 1 ? h("label", { class: "field" }, t("lkNetwork"), rede) : null,
-    redes.length > 1 ? h("p", { class: "cust-note" }, t("lkNetworkHint")) : null,
+    h("label", { class: "field" }, t("lkNetwork"), h("div", { class: "combo" }, rede, setaRede, listaRede)),
+    notaRede,
     d.base_changed ? h("p", { class: "note" }, t("baseChanged")) : null,
     d.override ? h("p", { class: "cust-note" }, `${t("filePath")}: ${d.file}`) : null,
     G.ports.el, G.volumes.el, G.env.el, G.devices.el,

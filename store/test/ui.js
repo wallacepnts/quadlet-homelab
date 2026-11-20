@@ -1663,20 +1663,28 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const preI = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
   confere(/:9\.9\.9$/.test(preI.config.image), `com a tag mudada, o payload leva a imagem completa (${preI.config.image})`);
   campos[1].value = "";
-  // the network: a choice among the .network units, untouched it writes nothing
-  const seletorRede = [...formulario().walk()].find((e) => e.tag === "select" && e.attrs["aria-label"] === "Rede");
-  confere(!!seletorRede && seletorRede.value === "tsdproxy-net.network" && pre.config.network === "", "a rede vem escolhida e, sem mexer, não vai no payload");
-  seletorRede.value = "a-net.network";
+  // the network: a combo. One of the .network units, or a name of its own; untouched it writes nothing
+  const campoRede = [...formulario().walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "Rede");
+  confere(!!campoRede && campoRede.value === "tsdproxy-net" && pre.config.network === "", `a rede vem escolhida e, sem mexer, não vai no payload (${campoRede && campoRede.value})`);
+  const botoesRede = [...[...formulario().walk()].filter((e) => e.attrs && e.attrs.class === "combo-list")[1].walk()].filter((e) => e.tag === "button");
+  confere(botoesRede[0].textContent === "Rede local (padrão do Podman)" && botoesRede.some((b) => b.textContent === "tsdproxy-net"), `a rede local do Podman é uma das escolhas (${botoesRede.map((b) => b.textContent)})`);
+  botoesRede.find((b) => b.textContent === "a-net").listeners.click({ stopPropagation() {} });
   porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
   const preR = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
   confere(preR.config.network === "a-net.network", `escolhida outra rede, o payload a leva (${preR.config.network})`);
-  const rotulosRede = [...seletorRede.walk()].filter((e) => e.tag === "option").map((e) => e.textContent);
-  confere(rotulosRede[0] === "Rede local (padrão do Podman)" && rotulosRede.includes("tsdproxy-net"), `a rede local do Podman é uma das escolhas (${rotulosRede})`);
-  seletorRede.value = "__default";
+  botoesRede[0].listeners.click({ stopPropagation() {} });
   porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
   const preD = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
   confere(preD.config.network === "__default", `escolhida a rede local, o payload leva __default (${preD.config.network})`);
-  seletorRede.value = "tsdproxy-net.network";
+  // a name that is not in the list: a new network, said in the note, sent with its suffix
+  campoRede.value = "minha-rede"; campoRede.listeners.input();
+  confere(/Rede nova: "minha-rede" será criada/.test(folhaC.textContent), "um nome novo avisa que a rede será criada");
+  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  const preN = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
+  confere(preN.config.network === "minha-rede.network", `o nome novo vai com o sufixo .network (${preN.config.network})`);
+  campoRede.value = "a-net"; campoRede.listeners.input();
+  confere(!/Rede nova/.test(folhaC.textContent), "um nome que já existe não é rede nova");
+  campoRede.value = "tsdproxy-net"; campoRede.listeners.input();
   // Appearance sits at the top of the app's own tab (no tab of its own): title, the icon's address, colour and Web UI
   const abasC = [...$("c-tabs").walk()].filter((e) => e.tag === "button").map((e) => e.textContent);
   confere(!abasC.includes("Aparência"), `a aparência não tem aba própria (${abasC})`);
