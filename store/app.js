@@ -1209,7 +1209,7 @@ function storeMenu(btn, a) {
   const item = (rotulo, acao) => h("button", { type: "button", role: "menuitem", class: "it", onclick: () => { hideCtx(); acao(); } }, rotulo);
   const ext = (u) => () => window.open(u, "_blank", "noopener");
   fill(m, item(t("menuDetails"), () => openPanel(a.id, true, "store")),
-    a.installed || a.deprecated ? null : item(t("installCustom"), () => { openPanel(a.id, true, "store"); showCustom(a, null, true); }),
+    a.installed || a.deprecated ? null : item(t("installCustom"), () => { openPanel(a.id, false, "store"); showCustom(a, null, true); }),
     a.installed && !a.instance_of && !a.deprecated && !a.units.some((u) => u.only_unit) ? item(t("newCustomInstall"), () => { openPanel(a.id, true, "store"); showInstance(a, true); }) : null,
     a.website ? item(t("lkSite"), ext(a.website)) : null,
     a.source ? item(t(gh ? "lkRepoGh" : "lkRepo"), ext(a.source)) : null,
@@ -2546,7 +2546,7 @@ async function showCustom(a, unit, pre = false) {
     if (!Object.keys(S.preCustom[a.id]).length) delete S.preCustom[a.id];
     if (Object.keys(proprias).length) { S.preUnit[a.id] = proprias; S.preUnitAck[a.id] = true; } else { delete S.preUnit[a.id]; delete S.preUnitAck[a.id]; }
     $("custom").close();
-    await plan("install");
+    if ($("panel").open) await plan("install"); else await instalar(a.id);
   };
   const aplicar = async () => {
     // A unit whose code was edited is saved as the person's own first (reviewed, and the warnings acknowledged).
