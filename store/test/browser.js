@@ -105,6 +105,14 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("[...document.querySelectorAll('#p-tabs button')].find((b) => b.textContent.trim() === 'Backups').click()"); await esperar(1500); await foto("99-aba-backups");
   }
 
+  if (MODO === "categorias") {
+    await esperar(2500);
+    await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1500);
+    await foto("99-loja-categorias");
+    await ev("[...document.querySelectorAll('nav#groups button')][2].click()"); await esperar(500);
+    await foto("99-loja-categoria-filtrada");
+  }
+
   if (MODO === "loja") {
     // reads only: the store screen of an app that is not installed
     await esperar(2500);

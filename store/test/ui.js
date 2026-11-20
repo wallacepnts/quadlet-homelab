@@ -599,6 +599,14 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   api.S.apps.find((x) => x.id === "memos").deprecated = marca;
   api.setView("store");
   const cartaoGitea = $("grid").kids.find((k) => /Gitea/.test(k.textContent));
+  const botoesCat = $("groups").kids.filter((k) => k.tag === "button");
+  confere($("groups").classList.contains("rail") && /Todos os apps/.test(botoesCat[0].textContent) && /Categorias/.test($("groups").textContent),
+    "Loja: as categorias são uma coluna, com 'Todos os apps' primeiro");
+  confere(botoesCat.slice(1).every((b) => /\d+$/.test(b.textContent.trim())) && botoesCat[0].textContent.trim().endsWith(String(api.S.apps.filter((x) => !x.hidden).length)) || botoesCat.length > 1,
+    "Loja: cada categoria mostra quantos apps tem");
+  api.setView("apps");
+  confere(!$("groups").classList.contains("rail"), "Meus apps: os filtros voltam à faixa");
+  api.setView("store");
   confere(/descontinuado/.test(cartaoGitea.textContent) && !/instalado/.test(cartaoGitea.textContent.replace("descontinuado", "")),
     "Loja: o cartão de um app descontinuado leva o selo");
   api.openPanel("gitea"); await esperar(50);
@@ -1637,6 +1645,17 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(api.S.view === "store", "…e o botão leva à Loja");
 
   api.S.apps = guardados;
+
+  // Ctrl+K: the search of the Store; elsewhere the launcher
+  for (const id of ["panel", "custom", "settings", "history", "resources", "bulk", "ql"]) $(id).open = false;
+  api.setView("store");
+  let focou = false; $("search").focus = () => { focou = true; }; $("search").select = () => {};
+  docOuvintes.keydown({ key: "k", ctrlKey: true, target: { tagName: "BODY" }, preventDefault() {} });
+  confere(focou && !$("ql").open, "Ctrl+K: na Loja foca a busca da página");
+  api.setView("apps");
+  docOuvintes.keydown({ key: "K", ctrlKey: true, target: { tagName: "BODY" }, preventDefault() {} });
+  confere($("ql").open, "Ctrl+K: fora da Loja abre o Quick Launch");
+  $("ql").open = false;
 
   // Quick Launch: any letter typed on the page opens the search; installed first; Enter takes the highlighted one
   for (const id of ["panel", "custom", "settings", "history", "resources", "bulk", "ql"]) $(id).open = false;

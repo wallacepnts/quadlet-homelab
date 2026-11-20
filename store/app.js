@@ -29,7 +29,7 @@ const T = {
     console: "Console", consoleFailed: "não foi possível abrir o console",
     consoleServer: "Console do servidor", consoleHostHint: "Um shell no próprio servidor, com o seu usuário. Clique na tela para digitar. Programas de tela cheia (vim, top) não funcionam.",
     consoleHint: "Um shell dentro do container (bash, ou sh). Clique na tela para digitar. Programas de tela cheia (vim, top) não funcionam.",
-    tabLogs: "Logs", logAll: "Tudo", logInfo: "Info", logErrors: "Erros", logLines: "linhas", logPause: "Pausar", logResume: "Continuar", logClear: "Limpar", logDownload: "Baixar",
+    categories: "Categorias", allApps: "Todos os apps", tabLogs: "Logs", logAll: "Tudo", logInfo: "Info", logErrors: "Erros", logLines: "linhas", logPause: "Pausar", logResume: "Continuar", logClear: "Limpar", logDownload: "Baixar",
     logSource: "Origem", logPanel: "Painel (qh-store)", logSystem: "Sistema (todas as units)",
     logFilter: "Filtrar linhas…", logFollow: "seguir", logConnecting: "conectando…", logLive: "ao vivo", logEnded: "encerrado", logNoMatch: "(nenhuma linha casa com o filtro)",
     filterUpdates: "Com atualização", filterProblems: "Com problema",
@@ -267,7 +267,7 @@ const T = {
     console: "Console", consoleFailed: "could not open the console",
     consoleServer: "Server console", consoleHostHint: "A shell on the server itself, as your user. Click the screen to type. Full-screen programs (vim, top) do not work.",
     consoleHint: "A shell inside the container (bash, or sh). Click the screen to type. Full-screen programs (vim, top) do not work.",
-    tabLogs: "Logs", logAll: "All", logInfo: "Info", logErrors: "Errors", logLines: "lines", logPause: "Pause", logResume: "Resume", logClear: "Clear", logDownload: "Download",
+    categories: "Categories", allApps: "All apps", tabLogs: "Logs", logAll: "All", logInfo: "Info", logErrors: "Errors", logLines: "lines", logPause: "Pause", logResume: "Resume", logClear: "Clear", logDownload: "Download",
     logSource: "Source", logPanel: "Panel (qh-store)", logSystem: "System (all units)",
     logFilter: "Filter lines…", logFollow: "follow", logConnecting: "connecting…", logLive: "live", logEnded: "ended", logNoMatch: "(no line matches the filter)",
     filterUpdates: "With updates", filterProblems: "With problems",
@@ -763,6 +763,7 @@ function renderFilters() {
   const pausados = mine.filter((a) => runState(a) === "paused").length;
   const parados = mine.length - rodando - pausados;
   $("groups").hidden = !mine.length;
+  $("groups").classList.remove("rail");
   fill($("groups"), chip(null, t("all"), mine.length),
     chip("updates", t("filterUpdates"), contar(hasUpdate)), chip("problems", t("filterProblems"), contar(hasProblem)));
   $("summary").hidden = !mine.length;
@@ -781,12 +782,16 @@ function renderGroups() {
   if (S.view === "apps") return renderFilters();
   $("summary").hidden = true;
   $("groups").hidden = S.view !== "store";
-  const groups = [...new Set(daLoja().map(groupOf))].sort((a, b) => a.localeCompare(b, S.lang));
-  const chip = (g, label) => h("button", {
+  const loja = daLoja();
+  const groups = [...new Set(loja.map(groupOf))].sort((a, b) => a.localeCompare(b, S.lang));
+  const chip = (g, label, n) => h("button", {
     type: "button", "aria-pressed": String(S.group === g),
     onclick: () => { S.group = g; renderGroups(); renderGrid(); },
-  }, label);
-  fill($("groups"), chip(null, t("all")), ...groups.map((g) => chip(g, g)));
+  }, label, " ", h("span", { class: "count" }, String(n)));
+  $("groups").classList.add("rail");            // a column beside the grid on a wide screen, the row of chips on a narrow one
+  fill($("groups"),
+    h("div", { class: "rail-h" }, h("small", {}, t("categories")), h("b", {}, t("tabStore"))),
+    chip(null, t("allApps"), loja.length), ...groups.map((g) => chip(g, g, loja.filter((a) => groupOf(a) === g).length)));
 }
 
 const matches = (a, q) =>
@@ -4144,6 +4149,12 @@ $("ql-input").addEventListener("keydown", (ev) => {
   }
 });
 document.addEventListener("keydown", (ev) => {
+  if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && String(ev.key).toLowerCase() === "k") {   // Ctrl+K: the search of the page, or the launcher
+    if ([...document.querySelectorAll("dialog")].some((d) => d.open)) return;
+    ev.preventDefault();
+    if (S.view === "store" && !$("search-box").hidden) { $("search").focus(); $("search").select(); } else quickLaunch("");
+    return;
+  }
   if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented) return;
   const alvo = ev.target || {};
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName || "") || alvo.isContentEditable) return;
