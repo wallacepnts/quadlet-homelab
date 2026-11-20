@@ -20,6 +20,7 @@ const T = {
     tailnetOn: "Tailnet configurada: os endereços .ts.net aparecem nos apps.", tailnetOff: "Tailnet não configurada: os apps só abrem pelo endereço da rede local.",
     updateAll: (n) => `Atualizar todos (${n})`, updateAllSure: "Confirmar: reinicia cada um", updatingAll: "Atualizando…",
     purgeData: "Apagar também os dados, os secrets e o .env", purgeWarn: "Isto apaga os volumes do serviço, e não tem volta. Faça um backup antes se os dados importam.",
+    volMore: "Mais opções deste volume", labelHint: "Privado (Z): só este container lê a pasta. Compartilhado (z): vários containers a leem, como na mídia.", pickTitle: "Selecionar", pickOk: "Selecionar",
     pickFolder: "Escolher pasta", newFolder: "nova subpasta (opcional)", useFolder: "Usar esta pasta", up: "Subir",
     roots: "pastas permitidas", noSubfolders: "Sem subpastas aqui.", noRoots: "Nenhuma das pastas permitidas existe ainda: digite o caminho.",
     preIntro: "Antes de instalar: o que você escolher aqui é conferido agora e aplicado logo depois da instalação.",
@@ -189,8 +190,7 @@ const T = {
     custIntro: "Muda esta instalação sem tocar na unit do repositório: a mudança fica num arquivo ao lado, " +
       "sobrevive ao Atualizar e some ao Reverter. Não há chave de privilégio (para isso, edite a unit à mão).",
     portsHint: "Publicar uma porta abre o app na rede local, qualquer que seja a regra de acesso.",
-    volumesHint: (r) => `Pastas permitidas para volumes novos: ${r.join(", ")}. Para liberar outra, escreva o ` +
-      "caminho em ~/.config/quadlet-homelab/store-roots.",
+    volumesHint: (r) => `Pastas permitidas: ${r.join(", ")}. Para liberar outra, escreva o caminho em ~/.config/quadlet-homelab/store-roots.`,
     custEnvHint: "As variáveis do arquivo .env ficam em Configurar; aqui entram as extras.",
     capsHint: "Por padrão o container começa sem nenhuma permissão especial do sistema. Cada caixa devolve uma, só para este app. Em geral não precisa mexer: marque só se o log do app reclamar de uma operação negada. Para uma que não esteja na lista, edite a unit à mão.",
     capInfo: { CHOWN: "trocar o dono de arquivos", DAC_OVERRIDE: "ignorar as permissões dos arquivos", FOWNER: "agir como dono dos arquivos", FSETID: "manter os bits setuid/setgid",
@@ -265,6 +265,7 @@ const T = {
     tailnetOn: "Tailnet set: the .ts.net addresses show up on the apps.", tailnetOff: "Tailnet not set: apps open only at their local-network address.",
     updateAll: (n) => `Update all (${n})`, updateAllSure: "Confirm: restarts each one", updatingAll: "Updating…",
     purgeData: "Also delete the data, the secrets and the .env", purgeWarn: "This deletes the service's volumes, with no way back. Take a backup first if the data matters.",
+    volMore: "More options for this volume", labelHint: "Private (Z): only this container reads the folder. Shared (z): several containers read it, as with media.", pickTitle: "Select", pickOk: "Select",
     pickFolder: "Choose folder", newFolder: "new sub-folder (optional)", useFolder: "Use this folder", up: "Up",
     roots: "permitted folders", noSubfolders: "No sub-folders here.", noRoots: "None of the permitted folders exists yet: type the path.",
     preIntro: "Before installing: what you choose here is checked now and applied right after the install.",
@@ -434,8 +435,7 @@ const T = {
     custIntro: "Changes this installation without touching the repository's unit: the change lives in a file " +
       "beside it, survives Update and goes away on Revert. There is no privilege switch (for that, edit the unit by hand).",
     portsHint: "Publishing a port opens the app on the local network, whatever the access rule says.",
-    volumesHint: (r) => `Folders allowed for new volumes: ${r.join(", ")}. To allow another, write its path ` +
-      "in ~/.config/quadlet-homelab/store-roots.",
+    volumesHint: (r) => `Allowed folders: ${r.join(", ")}. To allow another, write its path in ~/.config/quadlet-homelab/store-roots.`,
     custEnvHint: "Variables of the .env file are under Configure; extras go here.",
     capsHint: "By default the container starts with no special system permission. Each box gives one back, for this app only. You rarely need to touch it: tick one only if the app's log complains about a denied operation. For one that is not on the list, edit the unit by hand.",
     capInfo: { CHOWN: "change file owners", DAC_OVERRIDE: "ignore file permissions", FOWNER: "act as the files' owner", FSETID: "keep setuid/setgid bits",
@@ -1916,7 +1916,18 @@ const linhas = {
     const escolher = dirPicker(host);
     const rotulo = escolha([["Z", t("labelZ")], ["z", t("labelz")], ["", t("labelNone")]], it ? it.label : "Z");
     const ro = h("input", { type: "checkbox", checked: !!(it && it.ro), "aria-label": t("readOnly") });
-    return { els: [host, escolher.btn, cont, rotulo, h("label", { class: "check" }, ro, ` ${t("readOnly")}`), escolher.painel],
+    // The two settings few people touch sit behind a gear on the row: the common line is just Host and Container, as in CasaOS.
+    const mais = h("div", { class: "vol-more" }, h("label", { class: "check" }, ro, ` ${t("readOnly")}`),
+      h("label", { class: "vol-label" }, `${t("hLabel")} `, rotulo), h("span", { class: "cust-note" }, t("labelHint")));
+    mais.hidden = true;
+    let aberto = false;
+    const engrenagem = h("button", { type: "button", class: "vol-gear", title: t("volMore"), "aria-label": t("volMore"), "aria-expanded": "false",
+      onclick: () => { aberto = !aberto; mais.hidden = !aberto; engrenagem.setAttribute("aria-expanded", String(aberto)); } }, "⚙");
+    const marca = () => engrenagem.classList.toggle("on", ro.checked || rotulo.value !== "Z");     // a mark when a row is not the plain default
+    ro.addEventListener("change", marca);
+    rotulo.addEventListener("change", marca);
+    marca();
+    return { els: [h("div", { class: "host-wrap" }, host, escolher.btn), cont, engrenagem, mais],
       read: () => host.value.trim() === "" ? null :
         { host: host.value.trim(), container: cont.value.trim(), label: rotulo.value, ro: ro.checked, extra: (it && it.extra) || [] } };
   },
@@ -1936,34 +1947,44 @@ const linhas = {
 // by the server's own list, so it cannot lead anywhere the form would refuse. A new sub-folder is typed
 // and created when the customization is applied.
 function dirPicker(campoHost) {
-  const painel = h("div", { class: "picker" });
-  painel.hidden = true;
   const NOVA = /^[A-Za-z0-9._@+-]+$/;
+  let atual = null, novaIn = null;
   async function ir(caminho) {
     let r;
     try { r = await api(`/api/dirs?path=${encodeURIComponent(caminho || "")}`); }
-    catch (e) { return caminho ? ir("") : fill(painel, h("p", { class: "note" }, String(e.message))); }
-    const nova = h("input", { type: "text", placeholder: t("newFolder"), "aria-label": t("newFolder"), autocomplete: "off" });
-    const usar = () => {
-      const nome = nova.value.trim();
-      if (nome && !NOVA.test(nome)) return nova.setAttribute("aria-invalid", "true");
-      campoHost.value = r.value + (nome ? `/${nome}` : "");
-      painel.hidden = true;
-    };
-    fill(painel,
+    catch (e) { return caminho ? ir("") : fill($("pk-body"), h("p", { class: "note" }, String(e.message))); }
+    atual = r;
+    novaIn = h("input", { type: "text", placeholder: t("newFolder"), "aria-label": t("newFolder"), autocomplete: "off" });
+    fill($("pk-body"),
       h("div", { class: "picker-bar" },
-        r.path ? h("button", { type: "button", class: "ghost", title: t("up"), "aria-label": t("up"),
-                               onclick: () => ir(r.parent || "") }, "↑") : null,
+        r.path ? h("button", { type: "button", class: "ghost", title: t("up"), "aria-label": t("up"), onclick: () => ir(r.parent || "") }, "↑") : null,
         h("code", {}, r.shown || t("roots"))),
       r.dirs.length
         ? h("ul", { class: "picker-list" }, ...r.dirs.map((d) =>
             h("li", {}, h("button", { type: "button", class: "ghost", onclick: () => ir(d.path) }, `📁 ${d.name}`))))
         : h("p", { class: "cust-note" }, r.path ? t("noSubfolders") : t("noRoots")),
-      r.path ? h("div", { class: "row" }, nova, h("button", { type: "button", onclick: usar }, t("useFolder"))) : null);
+      r.path ? novaIn : null);
+    $("pk-ok").disabled = !r.path;                    // the list of roots is not a folder to pick
   }
-  const btn = h("button", { type: "button", class: "ghost", title: t("pickFolder"), "aria-label": t("pickFolder"),
-    onclick: () => { painel.hidden = !painel.hidden; if (!painel.hidden) ir(campoHost.value.trim().includes("$") ? "" : campoHost.value.trim()); } }, "📁");
-  return { btn, painel };
+  const usar = () => {
+    if (!atual || !atual.path) return;
+    const nome = novaIn ? novaIn.value.trim() : "";
+    if (nome && !NOVA.test(nome)) return novaIn.setAttribute("aria-invalid", "true");
+    campoHost.value = atual.value + (nome ? `/${nome}` : "");
+    $("pickdlg").close();
+  };
+  const abrir = () => {
+    $("pk-ok").onclick = usar;
+    $("pk-cancel").onclick = () => $("pickdlg").close();
+    $("pk-title").textContent = t("pickTitle");
+    $("pk-ok").textContent = t("pickOk");
+    $("pk-cancel").textContent = t("cancel");
+    $("pickdlg").showModal();
+    ir(campoHost.value.trim().includes("$") ? "" : campoHost.value.trim());
+  };
+  // The folder icon sits inside the Host field.
+  const btn = h("button", { type: "button", class: "pick-in", title: t("pickFolder"), "aria-label": t("pickFolder"), onclick: abrir }, "📁");
+  return { btn };
 }
 
 // An entry that is not a plain shape (a ${VAR} in a port, say): shown, kept as it is, removable.
@@ -2025,7 +2046,7 @@ async function formDaUnidade(a, u, pre, topo = null) {
   }
   const G = {
     ports: grupo("ports", t("cPorts"), t("portsHint"), d.effective.ports, [t("hHost"), t("hContainer"), t("hProto"), t("hIp"), ""]),
-    volumes: grupo("volumes", t("cVolumes"), t("volumesHint")(d.roots), d.effective.volumes, [t("hHost"), "", t("hContainer"), t("hLabel"), "", ""]),
+    volumes: grupo("volumes", t("cVolumes"), t("volumesHint")(d.roots), d.effective.volumes, [t("hHost"), t("hContainer"), "", ""]),
     env: grupo("env", t("cEnv"), t("custEnvHint"), d.effective.env, [t("hKey"), t("hValue"), ""]),
     devices: grupo("devices", t("cDevices"), null, d.effective.devices),
   };

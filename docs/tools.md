@@ -475,10 +475,11 @@ puts the previous state back and prints the last lines of its journal.
 Only what is new is checked, and what the unit already carries is always
 accepted as it is. A new volume must sit inside `~/.config/containers/volumes`,
 a folder the units already ask you for (`${MEDIA_DATA_DIR}`) or one you list in
-`~/.config/quadlet-homelab/store-roots` (one path per line), and a **folder picker** (the 📁 beside
-the host path) lists exactly those folders and nothing else: by real path, so a symlink does not
+`~/.config/quadlet-homelab/store-roots` (one path per line), and a **folder picker** (the 📁 inside
+the Host field, which opens a window called *Select*, as CasaOS's does) lists exactly those folders and nothing else: by real path, so a symlink does not
 lead out of them, with no hidden folders or files, and a new sub-folder can be typed (it is created
-when the customization is applied); a port must be at
+when the customization is applied). A volume's line is only **Host** and **Container**, with the ✕; its **label** (private Z, shared z, none) and
+**read-only** sit behind a ⚙ on the line, which turns accent-coloured when the row is not the plain default. A port must be at
 or above the unprivileged floor and free (not another unit's, not listening); a
 capability must be on a short list (Podman's defaults plus `NET_RAW`,
 `SYS_NICE`, `MKNOD`, `AUDIT_WRITE`); a device must exist under `/dev`. There is

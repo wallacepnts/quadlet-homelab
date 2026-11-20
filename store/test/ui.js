@@ -1290,26 +1290,40 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     && porTexto(formPre(), "Salvar e aplicar").length === 0, "antes de instalar: a tela abre, com Instalar e sem Salvar e aplicar");
   confere(/Imagem do contêiner/.test(formPre().textContent) && /Nome do contêiner/.test(formPre().textContent) && /Clique em “\+”/.test(formPre().textContent),
     "a tela mostra a imagem, o nome do contêiner e a dica de lista vazia");
-  // the folder picker beside a volume: list, go down, choose with a new sub-folder
+  // the folder picker inside the Host field: a window, with the list, going down, and choosing with a new sub-folder
   rotas["/api/dirs"] = { path: "/h/vol", value: "%h/vol", shown: "~/vol", parent: null, at_root: true, dirs: [{ name: "a", path: "/h/vol/a" }] };
   const botaoPasta = [...formPre().walk()].filter((e) => e.tag === "button" && e.attrs.title === "Escolher pasta")[0];
-  const linhaVol = (() => { let e = botaoPasta; const todos = [...formPre().walk()]; return todos.find((r) => r.attrs && r.attrs.class === "cust-row" && [...r.walk()].includes(botaoPasta)); })();
-  const painelPasta = [...linhaVol.walk()].find((e) => e.attrs && e.attrs.class === "picker");
-  confere(painelPasta.hidden === true, "o seletor de pasta começa fechado");
-  botaoPasta.listeners.click(); await esperar(50);
-  confere(painelPasta.hidden === false, "e abre ao clicar no ícone");
-  confere(/~\/vol/.test(painelPasta.textContent) && /📁 a/.test(painelPasta.textContent), `seletor: lista as pastas permitidas (${painelPasta.textContent})`);
+  const linhaVol = [...formPre().walk()].find((r) => r.attrs && r.attrs.class === "cust-row" && [...r.walk()].includes(botaoPasta));
+  confere(!!linhaVol && [...linhaVol.walk()].some((e) => e.attrs && e.attrs.class === "host-wrap" && [...e.walk()].includes(botaoPasta)), "o ícone de pasta fica dentro do campo do host");
+  confere($("pickdlg").open !== true, "a janela de escolher pasta começa fechada");
+  botaoPasta.listeners.click(); await esperar(60);
+  confere($("pickdlg").open === true && /Selecionar/.test($("pk-title").textContent), "abre ao clicar no ícone, numa janela chamada Selecionar");
+  confere(/~\/vol/.test($("pk-body").textContent) && /📁 a/.test($("pk-body").textContent), `seletor: lista as pastas permitidas (${$("pk-body").textContent})`);
   rotas["/api/dirs"] = { path: "/h/vol/a", value: "%h/vol/a", shown: "~/vol/a", parent: "/h/vol", at_root: false, dirs: [] };
-  [...painelPasta.walk()].find((e) => e.tag === "button" && /📁 a/.test(e.textContent)).listeners.click(); await esperar(50);
-  confere(/~\/vol\/a/.test(painelPasta.textContent) && /Sem subpastas/.test(painelPasta.textContent), "seletor: entra na pasta");
-  const novaPasta = [...painelPasta.walk()].find((e) => e.tag === "input");
+  [...$("pk-body").walk()].find((e) => e.tag === "button" && /📁 a/.test(e.textContent)).listeners.click(); await esperar(50);
+  confere(/~\/vol\/a/.test($("pk-body").textContent) && /Sem subpastas/.test($("pk-body").textContent), "seletor: entra na pasta");
+  const novaPasta = [...$("pk-body").walk()].find((e) => e.tag === "input");
   const campoHostPre = [...linhaVol.walk()].find((e) => e.tag === "input");
   novaPasta.value = "com espaço";
-  [...painelPasta.walk()].find((e) => e.tag === "button" && e.textContent === "Usar esta pasta").listeners.click();
-  confere(campoHostPre.value !== "%h/vol/a/com espaço", "seletor: recusa nome de pasta com espaço");
+  $("pk-ok").onclick();
+  confere(campoHostPre.value !== "%h/vol/a/com espaço" && $("pickdlg").open === true, "seletor: recusa nome de pasta com espaço, e a janela continua aberta");
   novaPasta.value = "novo";
-  [...painelPasta.walk()].find((e) => e.tag === "button" && e.textContent === "Usar esta pasta").listeners.click();
-  confere(campoHostPre.value === "%h/vol/a/novo", `seletor: escolhe a pasta, com a subpasta nova (${campoHostPre.value})`);
+  $("pk-ok").onclick();
+  confere(campoHostPre.value === "%h/vol/a/novo" && $("pickdlg").open === false, `seletor: escolhe a pasta, com a subpasta nova, e fecha a janela (${campoHostPre.value})`);
+  botaoPasta.listeners.click(); await esperar(60);
+  $("pk-cancel").onclick();
+  confere($("pickdlg").open === false && campoHostPre.value === "%h/vol/a/novo", "seletor: Cancelar fecha sem mudar o campo");
+  // the row: Host and Container on the line; the label and read-only behind a gear that marks itself when they are not the default
+  const engr = [...linhaVol.walk()].find((e) => e.tag === "button" && e.attrs.title === "Mais opções deste volume");
+  const maisVol = [...linhaVol.walk()].find((e) => e.attrs && e.attrs.class === "vol-more");
+  confere(!!engr && maisVol.hidden === true && /só leitura/.test(maisVol.textContent) && /Rótulo/.test(maisVol.textContent), "volume: rótulo e só leitura ficam atrás de uma engrenagem, fechados");
+  engr.listeners.click();
+  confere(maisVol.hidden === false && engr.attrs["aria-expanded"] === "true", "volume: a engrenagem abre as opções da linha");
+  const caixaRo = [...maisVol.walk()].find((e) => e.tag === "input" && e.attrs.type === "checkbox");
+  caixaRo.checked = true; caixaRo.listeners.change();
+  confere(engr.classList.contains("on"), "volume: a engrenagem se marca quando a linha não é o padrão (só leitura)");
+  caixaRo.checked = false; caixaRo.listeners.change();
+  confere(!engr.classList.contains("on"), "volume: e se desmarca quando volta ao padrão");
   delete rotas["/api/dirs"];
   const urlsPre = []; const fetchAntes = global.fetch;
   global.fetch = async (u, o) => { urlsPre.push(u); return fetchAntes(u, o); };
@@ -1638,7 +1652,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(/ficam em Configurar/.test(formulario().textContent) && !/desmarcar a comenta/.test(formulario().textContent),
     "a dica das variáveis é a da personalização, não a do formulário do .env");
   confere(!porTexto(formulario(), "Reverter ao padrão").length, "sem personalização, não há botão de reverter");
-  confere(/Pastas permitidas para volumes novos: ~\/\.config\/containers\/volumes/.test(formulario().textContent), "diz onde um volume novo pode morar");
+  confere(/Pastas permitidas: ~\/\.config\/containers\/volumes/.test(formulario().textContent), "diz onde um volume novo pode morar");
   const caps = (n) => [...formulario().walk()].find((e) => e.id === `cap-homebox-${n}`);
   confere(caps("CHOWN").checked && !caps("KILL").checked, "capabilities: marca as que a unit tem");
   porTexto(formulario(), "+ Adicionar")[0].listeners.click(); await esperar(20);

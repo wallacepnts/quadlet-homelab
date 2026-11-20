@@ -409,6 +409,21 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await foto("107-arquivos-pagina");
   }
 
+  if (MODO === "volumes-form") {
+    await esperar(2500);
+    await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1200);
+    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)')); c.click(); })()"); await esperar(2500);
+    await ev("document.querySelector('#p-actions .split-arrow').click()"); await esperar(300);
+    await ev("[...document.querySelectorAll('.split-menu button')].find((b) => /personalizada/i.test(b.textContent)).click()"); await esperar(4000);
+    console.log("linhas de volume:", await ev("document.querySelectorAll('#custom .cust-row[data-kind=volumes]').length"));
+    await ev("document.querySelector('#custom .cust-row[data-kind=volumes]').scrollIntoView({block: 'center'})"); await esperar(400);
+    await foto("108-volumes-linha");
+    await ev("document.querySelector('#custom .vol-gear').click()"); await esperar(300);
+    await foto("108-volumes-engrenagem");
+    await ev("document.querySelector('#custom .pick-in').click()"); await esperar(1200);
+    await foto("108-volumes-selecionar");
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);
