@@ -35,7 +35,7 @@ const T = {
     stSearch: "Buscar imagens, volumes e containers…", stColImage: "Imagem", stColId: "ID", stColSize: "Tamanho", stColCreated: "Criado", stColUsedBy: "Usada por", stColStatus: "Estado",
     stColName: "Nome", stColDriver: "Driver", stColOrigin: "Origem", stInUse: "Em uso", stWanted: "Pedida por um app", stFree: "Sem uso", stNone: "Nada por aqui.",
     stOriginQh: "do qh", stOriginExt: "de fora", ctrBtnStart: "Iniciar", ctrBtnStop: "Parar", ctrRemove: "Remover", stTypeName: "Digite o nome para confirmar", stRefresh: "Atualizar",
-    stCleanup: "Limpar o que não usa →", stForeignNote: "Containers de fora do qh: o painel só age neles quando você pede, e nunca remove um que esteja rodando.",
+    stTabNetUnused: "Redes sem uso", stDeleteAll: "Apagar todos", hostName: "Servidor", stForeignNote: "Containers de fora do qh: o painel só age neles quando você pede, e nunca remove um que esteja rodando.",
     categories: "Categorias", allApps: "Todos os apps", tabLogs: "Logs", logAll: "Tudo", logInfo: "Info", logErrors: "Erros", logLines: "linhas", logPause: "Pausar", logResume: "Continuar", logClear: "Limpar", logDownload: "Baixar",
     logSource: "Origem", logPanel: "Painel (qh-store)", logSystem: "Sistema (todas as units)",
     logFilter: "Filtrar linhas…", logFollow: "seguir", logConnecting: "conectando…", logLive: "ao vivo", logEnded: "encerrado", logNoMatch: "(nenhuma linha casa com o filtro)",
@@ -45,7 +45,7 @@ const T = {
     loopBadge: (n) => `loop de restart (${n}×)`, failedBadge: (c) => `falhou (saída ${c})`, restartedBadge: (n) => `reiniciou ${n}×`, stoppedBadge: "parado", ctlFailed: "Não foi possível:",
     backupFirst: "Backup antes",
     envType: { bool: "sim/não", number: "número", email: "e-mail", url: "URL", ip: "IP", password: "senha" },
-    resources: "Recursos", resLoading: "Verificando o Podman…",
+    resLoading: "Verificando o Podman…",
     files: "Arquivos", filesRoot: "Apps", filesEmpty: "Pasta vazia.", filesNone: "Nenhum app com dados próprios.", filesLink: "atalho (não é seguido)",
     filesDownload: "Baixar", filesBack: "Voltar à pasta", filesBinary: "Arquivo binário: só dá para baixar.", filesCut: (n) => `Mostrando só o começo (${n}).`,
     filesMore: "A pasta tem mais itens do que cabem na lista.", filesNote: "Mexer nos arquivos de um app que está rodando pode corromper os dados dele: pare o app antes de apagar ou trocar o que ele usa.",
@@ -75,8 +75,8 @@ const T = {
     fSure: (n) => `Confirmar: apagar ${n} ${n === 1 ? "item" : "itens"}`, fCancel: "Cancelar", fOk: "OK", fName: "Nome", fSel: (n) => `${n} selecionado${n === 1 ? "" : "s"}`,
     fSending: (i, n, nome) => `Enviando ${i} de ${n}: ${nome}`, fSent: (n) => `${n} enviado${n === 1 ? "" : "s"}.`, fDrop: "Solte os arquivos aqui para enviar", fReadHere: "Escolha uma pasta de um app para mexer nos arquivos.",
     fEdit: "Editar", fSave: "Salvar", fSaved: "Salvo.", fClip: (n, modo) => `${n} ${modo === "move" ? "recortado" : "copiado"}${n === 1 ? "" : "s"}`, fExists: "Já existe.", fRefresh: "Atualizar", fSelectAll: "Selecionar tudo",
-    resUsage: "Espaço por app", resUsageNote: "Quanto os dados de cada app ocupam em disco (as pastas em volumes/; uma pasta sua, como a de mídia, não entra).",
-    resUsageRefresh: "Recalcular", resUsageLoading: "Calculando…", resUsageNone: "Nenhum app com dados próprios.", resUsageTotal: "Total",
+    
+    resUsageRefresh: "Recalcular", resUsageLoading: "Calculando…", 
     powerLater: "Agendar", powerWhen: { "15": "em 15 minutos", "60": "em 1 hora", "240": "em 4 horas", at: "num horário…" },
     powerAction: "O quê", powerSchedule: "Agendar", powerScheduled: (acao, quando) => `${acao === "reboot" ? "Reiniciar" : "Desligar"} agendado para ${quando}.`, powerUnschedule: "Cancelar agendamento",
     hTab: "Saúde", hStatus: { healthy: "saudável", unhealthy: "com problema", starting: "iniciando", none: "sem sonda" }, hNotRunning: "O container não está rodando.",
@@ -88,12 +88,12 @@ const T = {
     rtEnv: "Variáveis de ambiente", rtShow: "Mostrar os valores", rtHide: "Esconder os valores", rtSecret: "secret", rtRevealNote: "Os valores aparecem mascarados: um `Secret=` do tipo env fica no ambiente do container.",
     rtLimits: "Limites e permissões", rtReadOnly: "sistema de arquivos somente leitura", rtPids: "processos", rtMemory: "memória", rtCapsDrop: "capacidades removidas", rtCapsAdd: "capacidades acrescentadas", rtSecurity: "segurança",
     forceStop: "Parar à força", forceRestart: "Reiniciar à força", forceSure: "Confirmar: mata na hora", forceHint: "Mata o container na hora (SIGKILL) e depois para ou reinicia a unit. Serve para quando ele não responde ao stop; pode perder o que não foi gravado.",
-    imgTitle: "Todas as imagens", imgNote: "Tamanho em disco, quem usa, quando foi construída e o que a própria imagem diz de si. Só se apaga a que ninguém usa e nenhuma unit instalada pede.",
-    imgName: "Imagem", imgUsedBy: "Usada por", imgBuilt: "Criada", imgVersion: "Versão", imgRevision: "Revisão", imgNoUse: "ninguém", imgWanted: "uma unit pede", imgInUse: "em uso", imgFree: "sem uso",
-    imgDetails: "Detalhes", imgHistory: "Camadas", imgRemove: "Apagar", imgSure: "Confirmar", imgRemoving: "Apagando…", imgNone: "Nenhuma imagem.",
-    resImages: "Imagens sem uso", resNetworks: "Redes sem uso", resVolumes: "Volumes sem uso",
+    
+    imgRevision: "Revisão", 
+    imgDetails: "Detalhes", imgHistory: "Camadas", imgRemove: "Apagar", imgNone: "Nenhuma imagem.",
+    
     resImagesNote: (n, s) => `${n} imagem(ns) que nenhuma unit instalada nem container usa, até ${s}. Cada atualização deixa a anterior aqui. O espaço real pode ser menor: camadas são compartilhadas entre imagens.`,
-    resNone: "Nada sobrando.", resRemove: "Apagar", resSure: "Confirmar", resVolumesWarn: "Volume guarda dados. Digite volumes para apagar:",
+    resSure: "Confirmar", resVolumesWarn: "Volume guarda dados. Digite volumes para apagar:",
     cleanHint: (n, s) => `${n} imagem(ns) sem uso ocupam até ${s}.`, cleanOpen: "Limpar…",
     resWorking: "Apagando…",
     permsTitle: "Permissões", perm: {
@@ -280,7 +280,7 @@ const T = {
     stSearch: "Search images, volumes and containers…", stColImage: "Image", stColId: "ID", stColSize: "Size", stColCreated: "Created", stColUsedBy: "Used by", stColStatus: "Status",
     stColName: "Name", stColDriver: "Driver", stColOrigin: "Origin", stInUse: "In use", stWanted: "Asked for by an app", stFree: "Unused", stNone: "Nothing here.",
     stOriginQh: "qh's", stOriginExt: "external", ctrBtnStart: "Start", ctrBtnStop: "Stop", ctrRemove: "Remove", stTypeName: "Type the name to confirm", stRefresh: "Refresh",
-    stCleanup: "Clean what is unused →", stForeignNote: "Containers that are not qh's: the panel acts on them only when you ask, and never removes one that is running.",
+    stTabNetUnused: "Unused networks", stDeleteAll: "Delete all", hostName: "Server", stForeignNote: "Containers that are not qh's: the panel acts on them only when you ask, and never removes one that is running.",
     categories: "Categories", allApps: "All apps", tabLogs: "Logs", logAll: "All", logInfo: "Info", logErrors: "Errors", logLines: "lines", logPause: "Pause", logResume: "Resume", logClear: "Clear", logDownload: "Download",
     logSource: "Source", logPanel: "Panel (qh-store)", logSystem: "System (all units)",
     logFilter: "Filter lines…", logFollow: "follow", logConnecting: "connecting…", logLive: "live", logEnded: "ended", logNoMatch: "(no line matches the filter)",
@@ -290,7 +290,7 @@ const T = {
     loopBadge: (n) => `restart loop (${n}×)`, failedBadge: (c) => `failed (exit ${c})`, restartedBadge: (n) => `restarted ${n}×`, stoppedBadge: "stopped", ctlFailed: "Could not:",
     backupFirst: "Back up first",
     envType: { bool: "yes/no", number: "number", email: "email", url: "URL", ip: "IP", password: "password" },
-    resources: "Resources", resLoading: "Asking Podman…",
+    resLoading: "Asking Podman…",
     files: "Files", filesRoot: "Apps", filesEmpty: "Empty folder.", filesNone: "No app with data of its own.", filesLink: "link (not followed)",
     filesDownload: "Download", filesBack: "Back to the folder", filesBinary: "A binary file: it can only be downloaded.", filesCut: (n) => `Showing only the start (${n}).`,
     filesMore: "The folder has more items than the list holds.", filesNote: "Changing the files of a running app can corrupt its data: stop the app before deleting or replacing what it uses.",
@@ -320,8 +320,8 @@ const T = {
     fSure: (n) => `Confirm: delete ${n} ${n === 1 ? "item" : "items"}`, fCancel: "Cancel", fOk: "OK", fName: "Name", fSel: (n) => `${n} selected`,
     fSending: (i, n, nome) => `Uploading ${i} of ${n}: ${nome}`, fSent: (n) => `${n} uploaded.`, fDrop: "Drop the files here to upload", fReadHere: "Open a folder of an app to work on its files.",
     fEdit: "Edit", fSave: "Save", fSaved: "Saved.", fClip: (n, modo) => `${n} ${modo === "move" ? "cut" : "copied"}`, fExists: "Already exists.", fRefresh: "Refresh", fSelectAll: "Select all",
-    resUsage: "Space per app", resUsageNote: "How much each app's data takes on disk (the folders under volumes/; a folder of yours, such as the media one, is not counted).",
-    resUsageRefresh: "Recalculate", resUsageLoading: "Calculating…", resUsageNone: "No app with data of its own.", resUsageTotal: "Total",
+    
+    resUsageRefresh: "Recalculate", resUsageLoading: "Calculating…", 
     powerLater: "Schedule", powerWhen: { "15": "in 15 minutes", "60": "in 1 hour", "240": "in 4 hours", at: "at a time…" },
     powerAction: "What", powerSchedule: "Schedule", powerScheduled: (acao, quando) => `${acao === "reboot" ? "Restart" : "Shutdown"} scheduled for ${quando}.`, powerUnschedule: "Cancel the schedule",
     hTab: "Health", hStatus: { healthy: "healthy", unhealthy: "unhealthy", starting: "starting", none: "no probe" }, hNotRunning: "The container is not running.",
@@ -333,12 +333,12 @@ const T = {
     rtEnv: "Environment variables", rtShow: "Show the values", rtHide: "Hide the values", rtSecret: "secret", rtRevealNote: "Values are masked: a `Secret=` of type env ends up in the container's environment.",
     rtLimits: "Limits and permissions", rtReadOnly: "read-only filesystem", rtPids: "processes", rtMemory: "memory", rtCapsDrop: "capabilities dropped", rtCapsAdd: "capabilities added", rtSecurity: "security",
     forceStop: "Force stop", forceRestart: "Force restart", forceSure: "Confirm: kills at once", forceHint: "Kills the container at once (SIGKILL), then stops or restarts the unit. For when it does not answer the stop; what was not written is lost.",
-    imgTitle: "All images", imgNote: "Disk size, who uses it, when it was built and what the image says about itself. Only an image that nobody uses and no installed unit asks for can be deleted.",
-    imgName: "Image", imgUsedBy: "Used by", imgBuilt: "Created", imgVersion: "Version", imgRevision: "Revision", imgNoUse: "nobody", imgWanted: "a unit asks for it", imgInUse: "in use", imgFree: "unused",
-    imgDetails: "Details", imgHistory: "Layers", imgRemove: "Delete", imgSure: "Confirm", imgRemoving: "Deleting…", imgNone: "No images.",
-    resImages: "Unused images", resNetworks: "Unused networks", resVolumes: "Unused volumes",
+    
+    imgRevision: "Revision", 
+    imgDetails: "Details", imgHistory: "Layers", imgRemove: "Delete", imgNone: "No images.",
+    
     resImagesNote: (n, s) => `${n} image(s) that no installed unit or container uses, up to ${s}. Every update leaves the previous one here. The real space may be less: layers are shared between images.`,
-    resNone: "Nothing left over.", resRemove: "Delete", resSure: "Confirm", resVolumesWarn: "A volume holds data. Type volumes to delete:",
+    resSure: "Confirm", resVolumesWarn: "A volume holds data. Type volumes to delete:",
     cleanHint: (n, s) => `${n} unused image(s) take up to ${s}.`, cleanOpen: "Clean up…",
     resWorking: "Deleting…",
     permsTitle: "Permissions", perm: {
@@ -704,7 +704,7 @@ function renderChrome() {
     $(id).title = t(key);
     $(id).setAttribute("aria-label", t(key));
   }
-  for (const [id, key] of [["history-btn", "history"], ["files-btn", "files"], ["resources-btn", "resources"], ["settings-btn", "settings"]]) {
+  for (const [id, key] of [["history-btn", "history"], ["files-btn", "files"], ["settings-btn", "settings"]]) {
     fill($(id), h("span", { class: "nl" }, t(key)));
     $(id).title = t(key);
   }
@@ -1231,7 +1231,7 @@ function renderMetrics() {
   cartoes.push(card("⏲", t("wTrials"), t("mTrialsHint"), vencem.length ? h("div", {}, ...vencem.map((a) => linha(a.name, trialWhen(a.trial)))) : h("p", { class: "muted" }, t("mNoTrials"))));
   cartoes.push(card("⌫", t("wUnused"), t("mBiggest"), S.unused && S.unused.total
     ? h("div", {}, ...S.unused.images.map((i) => linha(String(i.name).replace(/^(docker\.io|ghcr\.io|lscr\.io|quay\.io)\//, ""), mib(i.size))),
-      h("div", { class: "w-foot" }, h("span", { class: "muted" }, t("wUnusedTotal")(S.unused.total, mib(S.unused.rec))), h("button", { type: "button", class: "link", onclick: openResources }, t("cleanOpen"))))
+      h("div", { class: "w-foot" }, h("span", { class: "muted" }, t("wUnusedTotal")(S.unused.total, mib(S.unused.rec))), h("button", { type: "button", class: "link", onclick: () => abrirArmazenamento("imgUnused") }, t("cleanOpen"))))
     : h("p", { class: "muted" }, S.unused ? t("mNoUnused") : t("working")), "wide"));
   fill(el, h("div", { class: "mcards" }, ...cartoes));
 }
@@ -1818,7 +1818,7 @@ async function openHistory(appId = null) {
   await renderHistory();
 }
 
-const appName = (id) => id === "_host" ? t("resources") : (S.apps.find((a) => a.id === id) || { name: id }).name;
+const appName = (id) => id === "_host" ? t("hostName") : (S.apps.find((a) => a.id === id) || { name: id }).name;
 
 async function renderHistory() {
   $("h-out").hidden = true;
@@ -2737,7 +2737,7 @@ async function hintClean() {
     p.hidden = !r.images.length;
     if (r.images.length)
       fill(p, t("cleanHint")(r.images.length, sizeOf(r.reclaimable)), " ",
-        h("button", { type: "button", class: "ghost", onclick: openResources }, t("cleanOpen")));
+        h("button", { type: "button", class: "ghost", onclick: () => { $("panel").close(); abrirArmazenamento("imgUnused"); } }, t("cleanOpen")));
   } catch (e) { /* the hint is a courtesy */ }
 }
 
@@ -2976,132 +2976,6 @@ async function alertsSection() {
     ...r.kinds.map((k) => h("label", { class: "check" }, kinds[k], ` ${t("alertKinds")[k]}`)),
     h("div", { class: "row" }, h("button", { type: "button", onclick: guardar }, t("alertSave")),
       h("button", { type: "button", class: "ghost", onclick: testar }, t("alertTest"))), msg);
-}
-
-async function openResources() {
-  $("resources").showModal();
-  await renderResources();
-}
-
-async function renderResources() {
-  $("r-title").textContent = t("resources");
-  $("r-out").hidden = true;
-  fill($("r-body"), h("p", { class: "muted" }, t("resLoading")));
-  let r;
-  try { r = await api("/api/resources"); }
-  catch (e) { fill($("r-body"), h("p", { class: "bad" }, String(e.message))); return; }
-  const secao = (kind, titulo, itens, nota, linhas) => {
-    let palavra = null, pedido = false;
-    const botao = h("button", { type: "button", class: "danger", onclick: () => {
-      if (!pedido) {
-        pedido = true;
-        botao.textContent = t("resSure");
-        return;
-      }
-      pruneRun(kind, palavra ? palavra.value : "");
-    } }, t("resRemove"));
-    if (kind === "volumes" && itens.length)
-      palavra = h("input", { type: "text", autocomplete: "off", "aria-label": "volumes" });
-    return h("section", {},
-      h("h3", {}, `${titulo} (${itens.length})`),
-      itens.length ? h("div", {},
-        nota ? h("p", { class: "muted" }, nota) : null,
-        h("table", { class: "hist" }, ...linhas),
-        kind === "volumes" ? h("p", { class: "note" }, t("resVolumesWarn"), " ", palavra) : null,
-        botao) : h("p", { class: "muted" }, t("resNone")));
-  };
-  const img = r.images.slice(0, 20).map((i) => h("tr", {}, h("td", {}, i.name), h("td", {}, sizeOf(i.size))));
-  if (r.images.length > 20) img.push(h("tr", {}, h("td", { colspan: "2", class: "muted" }, `+${r.images.length - 20}`)));
-  fill($("r-body"),
-    secao("images", t("resImages"), r.images, t("resImagesNote")(r.images.length, sizeOf(r.reclaimable)), img),
-    secao("networks", t("resNetworks"), r.networks, null, r.networks.map((n) => h("tr", {}, h("td", {}, n.name)))),
-    secao("volumes", t("resVolumes"), r.volumes, null, r.volumes.map((v) => h("tr", {}, h("td", {}, v.name)))),
-    usageSection(), imagesSection());
-}
-
-// Every image on the disk (not only the unused ones): who uses it, when it was built, what it says about itself.
-function imagesSection() {
-  const corpo = h("div", {}, h("p", { class: "muted" }, t("resUsageLoading")));
-  const nomeApp = (id) => (S.apps.find((a) => a.id === id) || {}).name || id;
-  const abrir = new Set();
-  const carregar = async () => {
-    let r;
-    try { r = await api("/api/images"); } catch (e) { fill(corpo, h("p", { class: "bad" }, String(e.message))); return; }
-    const detalhe = async (im, cel) => {
-      const rot = im.labels || {};
-      const linhas = Object.entries(rot).map(([k, v]) => h("tr", {}, h("th", {}, k), h("td", {}, v)));
-      fill(cel, h("table", { class: "hist kv" }, h("tr", {}, h("th", {}, "id"), h("td", {}, im.id)), ...linhas), h("p", { class: "muted" }, t("resUsageLoading")));
-      try {
-        const hs = await api(`/api/images/history?id=${im.id}`);
-        fill(cel, h("table", { class: "hist kv" }, h("tr", {}, h("th", {}, "id"), h("td", {}, im.id)), ...linhas),
-          h("h4", {}, t("imgHistory")), h("table", { class: "hist" }, ...hs.layers.map((c) => h("tr", {}, h("td", { class: "muted" }, fsTime(c.created)), h("td", {}, h("code", {}, c.by || "—")), h("td", { class: "num" }, c.size ? bytes(c.size) : "")))));
-      } catch (e) { fill(cel, h("p", { class: "bad" }, String(e.message))); }
-    };
-    const linhas = r.images.flatMap((im) => {
-      const cel = h("td", { colspan: "6" });
-      const detalhes = h("tr", { hidden: !abrir.has(im.id) }, cel);
-      let pediu = false;
-      const apagar = im.removable ? h("button", { type: "button", class: "ghost force", onclick: async () => {
-        if (!pediu) { pediu = true; apagar.textContent = t("imgSure"); return; }
-        apagar.textContent = t("imgRemoving");
-        await jobWindow(t("imgRemove"), () => api("/api/images/rm", { id: im.id }));
-        carregar();
-      } }, t("imgRemove")) : null;
-      const estado = im.removable ? t("imgFree") : im.in_use ? t("imgInUse") : t("imgWanted");
-      const quem = [...new Set(im.used_by.map((u) => (u.app ? nomeApp(u.app) : u.container)))];
-      return [h("tr", {},
-        h("td", {}, im.names.map((n) => h("div", {}, n))), h("td", { class: "num" }, bytes(im.size)),
-        h("td", {}, quem.length ? quem.join(", ") : h("span", { class: "muted" }, `${t("imgNoUse")} · ${estado}`)),
-        h("td", { class: "num" }, (im.created || "").slice(0, 10)), h("td", {}, [im.labels.version, im.labels.revision && im.labels.revision.slice(0, 8)].filter(Boolean).join(" · ")),
-        h("td", {}, h("button", { type: "button", class: "ghost", onclick: () => { detalhes.hidden = !detalhes.hidden; if (!detalhes.hidden) { abrir.add(im.id); detalhe(im, cel); } else abrir.delete(im.id); } }, t("imgDetails")), apagar)),
-        detalhes];
-    });
-    fill(corpo, r.images.length ? h("table", { class: "hist imgs" }, h("tr", {}, h("th", {}, t("imgName")), h("th", { class: "num" }, t("fColSize")), h("th", {}, t("imgUsedBy")),
-      h("th", { class: "num" }, t("imgBuilt")), h("th", {}, t("imgVersion")), h("th", {})), ...linhas) : h("p", { class: "muted" }, t("imgNone")));
-  };
-  carregar();
-  return h("section", {}, h("h3", {}, t("imgTitle")), h("p", { class: "muted" }, t("imgNote")), corpo);
-}
-
-// What each app's data takes on disk: asked after the rest of the page (walking a library is slow).
-function usageSection() {
-  const corpo = h("div", {}, h("p", { class: "muted" }, t("resUsageLoading")));
-  const carregar = async (refresh) => {
-    fill(corpo, h("p", { class: "muted" }, t("resUsageLoading")));
-    let u;
-    try { u = await api(`/api/usage${refresh ? "?refresh=1" : ""}`); }
-    catch (e) { fill(corpo, h("p", { class: "bad" }, String(e.message))); return; }
-    const nome = (id) => (S.apps.find((a) => a.id === id) || {}).name || id;
-    const total = u.apps.reduce((n, x) => n + x.bytes, 0);
-    fill(corpo, u.apps.length ? h("table", { class: "hist" },
-      ...u.apps.map((x) => h("tr", {}, h("td", {}, nome(x.app)), h("td", {}, bytes(x.bytes)))),
-      h("tr", {}, h("td", {}, h("b", {}, t("resUsageTotal"))), h("td", {}, h("b", {}, bytes(total))))) : h("p", { class: "muted" }, t("resUsageNone")));
-  };
-  carregar(false);
-  return h("section", {}, h("h3", {}, t("resUsage")), h("p", { class: "muted" }, t("resUsageNote")), corpo,
-    h("button", { type: "button", class: "ghost", onclick: () => carregar(true) }, t("resUsageRefresh")));
-}
-
-async function pruneRun(kind, confirm) {
-  const pre = $("r-out");
-  pre.hidden = false;
-  pre.textContent = `${t("resWorking")}\n`;
-  try {
-    const { job } = await api("/api/prune", { kind, confirm });
-    let next = 0, st;
-    do {
-      await new Promise((r) => setTimeout(r, 700));
-      st = await api(`/api/job/${job}?from=${next}`);
-      next = st.next;
-      if (st.output) pre.textContent += st.output;
-    } while (st.rc === null);
-    pre.textContent += `\n${st.rc === 0 ? t("done") : `${t("failed")} (${st.rc}).`}\n`;
-  } catch (e) { pre.textContent += e.status === 409 ? t("busy") : String(e.message); }
-  const texto = pre.textContent;
-  await renderResources();
-  pre.hidden = false;
-  pre.textContent = texto;
-  $("p-clean").hidden = true;
 }
 
 // Kill the container at once, then stop or restart the unit: asked twice, since what was not written is lost.
@@ -3647,6 +3521,7 @@ async function loadStorage() {
   try {
     const [im, vo, co] = await Promise.all([api("/api/images"), api("/api/volumes"), api("/api/containers")]);
     st.images = im.images; st.vols = vo.volumes; st.ctrs = co.containers; st.error = null;
+    try { st.redes = (await api("/api/resources")).networks || []; } catch (e) { st.redes = []; }
   } catch (e) { st.error = String(e.message); }
   st.loaded = true;
   renderStorage();
@@ -3656,6 +3531,8 @@ async function loadStorageUsage() {
   try { S.st.usage = (await api("/api/usage")).apps; } catch (e) { S.st.usage = []; }
   renderStorage();
 }
+
+function abrirArmazenamento(tab) { S.st.tab = tab; setView("storage"); }
 
 const dia = (iso) => (iso ? fsTime(iso).split(",")[0] : "—");
 const nomeDoApp = (id) => (S.apps.find((a) => a.id === id) || {}).name || id;
@@ -3697,14 +3574,18 @@ function renderStorage() {
   const grafico = h("section", { class: "stg-chart" },
     h("div", { class: "stg-chart-h" }, h("b", {}, t("stDist")), h("span", { class: "seg", role: "group" }, modo("images", t("stByImage")), modo("apps", t("stByApp"))),
       h("span", { class: "stg-legend" }, h("i", {}), t("stInUse"), h("i", { class: "bad" }), t("stFree"))),
-    st.chart === "apps" ? h("p", { class: "muted" }, t("stByAppNote")) : null,
+    st.chart === "apps" ? h("p", { class: "muted" }, t("stByAppNote"), " ", h("button", { type: "button", class: "link", onclick: async () => {
+      st.usage = null; renderStorage();
+      try { st.usage = (await api("/api/usage?refresh=1")).apps; } catch (e) { st.usage = []; }
+      renderStorage();
+    } }, t("resUsageRefresh"))) : null,
     st.chart === "apps" && !st.usage ? h("p", { class: "muted" }, t("resUsageLoading"))
       : h("div", {}, ...linhas.map((l) => h("div", { class: "stg-row" }, h("span", { class: "stg-name", title: l.nome }, l.nome), barraDe(l),
           h("span", { class: "stg-size" }, bytes(l.total), l.detalhe ? h("small", { class: "muted" }, ` ${l.detalhe}`) : null)))));
 
   // The tabs and the search.
   const abas = [["imgActive", t("stTabImgActive"), imgAtivas.length], ["imgUnused", t("stTabImgUnused"), imgLivres.length],
-                ["volActive", t("stTabVolActive"), volAtivos.length], ["volUnused", t("stTabVolUnused"), volLivres.length], ["ctrs", t("stTabCtrs"), st.ctrs.length]];
+                ["volActive", t("stTabVolActive"), volAtivos.length], ["volUnused", t("stTabVolUnused"), volLivres.length], ["netUnused", t("stTabNetUnused"), (st.redes || []).length], ["ctrs", t("stTabCtrs"), st.ctrs.length]];
   const barraAbas = h("div", { class: "unit-tabs stg-tabs", role: "tablist" }, ...abas.map(([k, r, n]) =>
     h("button", { type: "button", role: "tab", "aria-selected": String(st.tab === k), onclick: () => { st.tab = k; renderStorage(); } }, r, " ", h("span", { class: "count" }, String(n)))));
   const busca = h("input", { type: "search", placeholder: t("stSearch"), "aria-label": t("stSearch"), value: st.q });
@@ -3714,15 +3595,48 @@ function renderStorage() {
 
   const estadoImg = (im) => (im.removable ? [t("stFree"), "off"] : im.in_use ? [t("stInUse"), "on"] : [t("stWanted"), "wait"]);
   const pilula = (txt, k) => h("span", { class: `pill ${k}` }, txt);
+  // A button that asks twice: the first click only says "Confirm".
+  const duplo = (rotulo, acao, classe = "ghost force") => {
+    let pediu = false;
+    const b = h("button", { type: "button", class: classe }, rotulo);
+    b.addEventListener("click", () => { if (!pediu) { pediu = true; b.textContent = t("resSure"); return; } acao(); });
+    return b;
+  };
+  const limpar = (tipo, palavra) => async () => {
+    await jobWindow(t("resWorking"), () => api("/api/prune", { kind: tipo, confirm: palavra ? palavra() : undefined }));
+    loadStorage();
+  };
+  const detalheImagem = async (im, cel) => {
+    const linhasK = Object.entries(im.labels || {}).map(([k, v]) => h("tr", {}, h("th", {}, k), h("td", {}, v)));
+    const topo = h("table", { class: "hist kv" }, h("tr", {}, h("th", {}, "id"), h("td", {}, im.id)), ...linhasK);
+    fill(cel, topo, h("p", { class: "muted" }, t("resUsageLoading")));
+    try {
+      const hs = await api(`/api/images/history?id=${im.id}`);
+      fill(cel, topo, h("h4", {}, t("imgHistory")), h("table", { class: "hist" }, ...hs.layers.map((c) => h("tr", {},
+        h("td", { class: "muted" }, fsTime(c.created)), h("td", {}, h("code", {}, c.by || "—")), h("td", { class: "num" }, c.size ? bytes(c.size) : "")))));
+    } catch (e) { fill(cel, h("p", { class: "bad" }, String(e.message))); }
+  };
   const tabelaImagens = (lista) => {
     const vistas = lista.filter((im) => casa(im.names.join(" "), im.id));
     return vistas.length ? h("table", { class: "hist stg" },
-      h("tr", {}, ...["stColImage", "stColId", "stColSize", "stColCreated", "stColUsedBy", "stColStatus"].map((k) => h("th", { class: k === "stColSize" ? "num" : "" }, t(k)))),
-      ...vistas.map((im) => {
+      h("tr", {}, ...["stColImage", "stColId", "stColSize", "stColCreated", "stColUsedBy", "stColStatus", ""].map((k) => h("th", { class: k === "stColSize" ? "num" : "" }, k ? t(k) : ""))),
+      ...vistas.flatMap((im) => {
         const quem = [...new Set(im.used_by.map((u) => (u.app ? nomeDoApp(u.app) : u.container)))];
         const [txt, k] = estadoImg(im);
-        return h("tr", {}, h("td", {}, ...im.names.map((n) => h("div", {}, n))), h("td", {}, h("code", {}, im.short)), h("td", { class: "num" }, bytes(im.size)),
-          h("td", {}, dia(im.created)), h("td", {}, quem.length ? quem.join(", ") : h("span", { class: "muted" }, "—")), h("td", {}, pilula(txt, k)));
+        const cel = h("td", { colspan: "7" });
+        const detalhes = h("tr", { hidden: true }, cel);
+        let aberto = false;
+        const acoes = [h("button", { type: "button", class: "ghost", onclick: () => {
+          aberto = !aberto; detalhes.hidden = !aberto;
+          if (aberto) detalheImagem(im, cel);
+        } }, t("imgDetails"))];
+        if (im.removable) acoes.push(duplo(t("imgRemove"), async () => {
+          await jobWindow(t("imgRemove"), () => api("/api/images/rm", { id: im.id }));
+          loadStorage();
+        }));
+        return [h("tr", {}, h("td", {}, ...im.names.map((n) => h("div", {}, n))), h("td", {}, h("code", {}, im.short)), h("td", { class: "num" }, bytes(im.size)),
+          h("td", {}, dia(im.created)), h("td", {}, quem.length ? quem.join(", ") : h("span", { class: "muted" }, "—")), h("td", {}, pilula(txt, k)),
+          h("td", { class: "stg-actions" }, ...acoes)), detalhes];
       })) : h("p", { class: "muted" }, t("stNone"));
   };
   const tabelaVolumes = (lista) => {
@@ -3776,15 +3690,29 @@ function renderStorage() {
             h("td", {}, dia(c.created)), h("td", { class: "stg-actions" }, ...acoes)), logs];
         })) : h("p", { class: "muted" }, t("stNone")));
   };
+  const tabelaRedes = () => (st.redes || []).length
+    ? h("table", { class: "hist stg" }, h("tr", {}, h("th", {}, t("stColName"))), ...st.redes.filter((n) => casa(n.name)).map((n) => h("tr", {}, h("td", {}, h("code", {}, n.name)))))
+    : h("p", { class: "muted" }, t("stNone"));
+  // What the tab can clear all at once: the unused images, volumes or networks. A volume is data, so it asks for the word.
+  const palavraV = h("input", { type: "text", autocomplete: "off", "aria-label": "volumes", placeholder: "volumes" });
+  const limpeza = () => {
+    if (st.tab === "imgUnused" && imgLivres.length)
+      return h("div", { class: "stg-clean" }, h("p", { class: "muted" }, t("resImagesNote")(imgLivres.length, sizeOf(livres))),
+        duplo(`${t("stDeleteAll")} (${sizeOf(livres)})`, limpar("images")));
+    if (st.tab === "volUnused" && volLivres.length)
+      return h("div", { class: "stg-clean" }, h("p", { class: "note" }, t("resVolumesWarn")), h("div", { class: "row" }, palavraV, duplo(t("stDeleteAll"), limpar("volumes", () => palavraV.value))));
+    if (st.tab === "netUnused" && (st.redes || []).length)
+      return h("div", { class: "stg-clean" }, duplo(t("stDeleteAll"), limpar("networks")));
+    return null;
+  };
   function renderTabela() {
     fill(quadro, st.tab === "imgActive" ? tabelaImagens(imgAtivas) : st.tab === "imgUnused" ? tabelaImagens(imgLivres)
-      : st.tab === "volActive" ? tabelaVolumes(volAtivos) : st.tab === "volUnused" ? tabelaVolumes(volLivres) : tabelaContainers());
+      : st.tab === "volActive" ? tabelaVolumes(volAtivos) : st.tab === "volUnused" ? tabelaVolumes(volLivres)
+      : st.tab === "netUnused" ? tabelaRedes() : tabelaContainers());
   }
   renderTabela();
-  const limpar = (st.tab === "imgUnused" || st.tab === "volUnused") && (imgLivres.length || volLivres.length)
-    ? h("button", { type: "button", class: "ghost", onclick: openResources }, t("stCleanup")) : null;
   S.st.painted = true;
-  fill($("storage-page"), contadores, grafico, barraAbas, h("div", { class: "row stg-bar" }, busca, limpar,
+  fill($("storage-page"), contadores, grafico, barraAbas, limpeza(), h("div", { class: "row stg-bar" }, busca,
     h("button", { type: "button", class: "ghost", onclick: () => { S.st.loaded = false; renderStorage(); loadStorage(); } }, t("stRefresh"))), quadro);
 }
 
@@ -3808,7 +3736,6 @@ $("c-close").addEventListener("click", () => $("custom").close());
 $("panel").addEventListener("close", () => { closeLogs(); renderLogsPage(); });
 $("history-btn").addEventListener("click", () => openHistory(null));
 $("h-close").addEventListener("click", () => $("history").close());
-$("resources-btn").addEventListener("click", openResources);
 $("files-btn").addEventListener("click", () => openFiles(""));
 $("f-close").addEventListener("click", () => $("files").close());
 $("files").addEventListener("dragover", (ev) => { ev.preventDefault(); $("files").classList.add("drop"); });
@@ -3824,7 +3751,7 @@ $("b-close").addEventListener("click", () => $("bulk").close());
 $("i-close").addEventListener("click", () => $("install").close());
 // A click on the dim area around a window closes it, as a click on the ✕ does. Not the code editor (an edit could be lost), and only when
 // the press and the release were both out there, so selecting text and letting go outside does not close it.
-for (const id of ["panel", "install", "bulk", "history", "files", "resources", "settings"]) {
+for (const id of ["panel", "install", "bulk", "history", "files", "settings"]) {
   const d = $(id);
   const fora = (ev) => { const r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); };
   let apertou = false;
@@ -3856,7 +3783,6 @@ $("lightbox").addEventListener("keydown", (ev) => {
   else if (ev.key === "ArrowRight") { ev.preventDefault(); lightboxGo(1); }
 });
 $("i-bg").addEventListener("click", () => $("install").close());
-$("r-close").addEventListener("click", () => $("resources").close());
 $("recheck").addEventListener("click", () => loadUpdates(true));
 renderChrome();
 load();

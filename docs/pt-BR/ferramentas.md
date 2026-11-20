@@ -380,7 +380,7 @@ tira a máscara para o nome poder ser instalado de novo. Mascarar não é enable
 unit gerada mantém o próprio `[Install]`. Cada botão só fica
 ativo onde faz algo. Rodam como jobs, então aparecem no histórico.
 
-**Recursos** (o botão do cabeçalho, e uma dica depois de uma atualização) lista o que o
+**Armazenamento** (a barra lateral, e uma dica depois de uma atualização) lista o que o
 Podman guarda e nada usa: imagens, redes e volumes, com o espaço das imagens ("até":
 camadas são compartilhadas). Cada atualização deixa a imagem anterior. "Sem uso" é mais
 estrito que `podman image prune -a`: a imagem fica se um container a usa **ou se uma unit

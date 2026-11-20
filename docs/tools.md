@@ -399,12 +399,12 @@ be installed again. Masking is not enable/disable (rule 4): the generated unit k
 `[Install]`. Each button is enabled only where it does something. They run
 as jobs, so they appear in the history.
 
-**Resources** also shows **Space per app**: what each installed app's data takes on disk, largest first, with a
+**Storage** (the sidebar) also shows **Space per app**, in its chart: what each installed app's data takes on disk, largest first, with a
 total (`podman unshare du`, because the files a container wrote belong to a subuid a plain `du` cannot read). Only the
 folders under `volumes/` count: a folder of yours, such as the media root, is not the app's. It is computed on opening
 and kept five minutes; **Recalculate** forces it.
 
-**Resources** (the header button, and a hint after an update) lists what Podman keeps
+**Storage** (the sidebar, and a hint after an update) lists what Podman keeps
 that nothing uses: images, networks and volumes, with the space the images take
 ("up to": layers are shared). Every update leaves the previous image behind. "Unused"
 is stricter than `podman image prune -a`: an image is kept if a container uses it
@@ -633,11 +633,13 @@ steps of the app in turn: `App 3 of 11 · jellyfin`, moving with each app and, i
 
 ## Storage: the disk at a glance
 
-**Storage** in the sidebar is the Resources window as a page. Four counters (images, unused images, volumes, unused volumes), a
+**Storage** in the sidebar is where the disk is seen and cleaned (it replaced the Resources window). Four counters (images, unused images, volumes, unused volumes), a
 chart of what takes the disk (by image, or by app: its data under `volumes/` plus its share of the images it uses, a shared image
-split among its users) and five tabs: active images, unused images, active volumes, unused volumes and **containers**, with a
-search box. An image row has every tag, the short id, the size, the date and the apps that use it. Cleaning what is unused still
-goes through Resources (`/api/prune`, the name typed for volumes).
+split among its users) and six tabs: active images, unused images, active volumes, unused volumes, **unused networks** and
+**containers**, with a search box. An image row has every tag, the short id, the size, the date and the apps that use it; its
+**Details** show the `org.opencontainers.image.version` and `revision` labels and the layers, and **Delete** (only for an image
+that nothing uses and no installed unit asks for; the id is checked again on the server) removes it. The three "unused" tabs end
+in **Delete all** (`/api/prune`, asked twice; for volumes, which are data, also the word `volumes` typed).
 
 The containers tab lists **every container of the host** (`podman ps -a`), not only the ones of the catalog, each marked as the
 repository's (with a link to its app) or external (a project of your own, a leftover). An external one can be read (logs) and
@@ -660,7 +662,7 @@ server live on their own page, **Metrics** in the sidebar, read from
 - **Swap**, **disk read and write** (a rate, between two readings, of the whole disks) and the **physical network** (each real
   interface, up or down, Wi-Fi, and its speed when the driver says it).
 - **Top consumers** (processor and memory, from the per-app numbers the panel already polls), **expiring soon** (the apps in trial mode)
-  and **unused images** (the largest, and how much they take; `Resources` is one click away).
+  and **unused images** (the largest, and how much they take; **Storage** is one click away).
 
 ## Ports in use, before the install
 
@@ -686,10 +688,7 @@ Ideas taken from cockpit-podman, kept read-only except where said. In an app's p
 - **Force stop / Force restart**, asked twice: `podman kill` (SIGKILL) first, then the unit is stopped (and stays so, as with
   Stop) or restarted. For a container that does not answer the stop; what was not written is lost.
 
-In **Resources**, *All images* lists every image on the disk: size, which apps use it, when it was built, the
-`org.opencontainers.image.version` and `revision` labels, the layers, and **Delete** for one that nothing uses and no
-installed unit asks for (the same "unused" as the prune; the id is checked again on the server). The panel of an app also draws
-a short CPU and memory history while the page is open.
+The panel of an app also draws a short CPU and memory history while the page is open.
 
 ## An app the repository split: `qh --migrate`
 
@@ -745,7 +744,7 @@ difference as a diff (red what runs now, green what the repository says) before 
 
 ## The Clean theme
 
-The panel is a navigation on the left (My apps, Store, History, Resources, Settings), and the page in the middle. The navigation starts open and folds to
+The panel is a navigation on the left (My apps, Store, Metrics, Logs, Storage, History, Files, Settings), and the page in the middle. The navigation starts open and folds to
 icons (⇤), and the choice is kept. The font is Plus Jakarta Sans (OFL, served by the panel itself).
 
 - **My apps** is a home: a greeting, four cards with the server (processor, memory, disk, network, each with its last

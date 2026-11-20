@@ -111,7 +111,7 @@ global.fetch = async (url, opts = {}) => {
 };
 
 const codigo = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, openResources, hintClean, openHistory, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent };")();
+const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, openHistory, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 const confere = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU:", msg); } else console.log("ok   ", msg); };
@@ -724,31 +724,71 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(porTexto($("f-bar"), "Enviar").length === 0, "na lista de volumes de um app, nada se altera");
   $("files").open = false;
 
-  // resources: the dialog lists what is unused and prunes in two clicks; volumes want the word
+  // cleaning, now on the Storage page: what is unused is cleared all at once, in two clicks; volumes want the word
   rotas["/api/resources"] = { reclaimable: 3 * 2 ** 30, networks: [{ name: "stray" }], volumes: [{ name: "vf" }],
     images: [{ id: "i2", name: "docker.io/o/old:1", size: 3 * 2 ** 30, created: 0 }] };
   rotas["/api/prune"] = { job: "j9" };
   rotas["/api/job/j9"] = { output: "removed x\n", next: 1, rc: 0 };
   rotas["/api/usage"] = { at: 1, apps: [{ app: "memos", bytes: 3 * 2 ** 30 }, { app: "homebox", bytes: 4096 }] };
-  await api.openResources(); await esperar(30);
-  const corpoRec = $("r-body").textContent;
-  confere(/Imagens sem uso \(1\)/.test(corpoRec) && /docker\.io\/o\/old:1/.test(corpoRec) && /3\.0 GB/.test(corpoRec) && /Redes sem uso \(1\)/.test(corpoRec) && /Volumes sem uso \(1\)/.test(corpoRec),
-    `Recursos: imagens, redes e volumes sem uso (${corpoRec.slice(0, 80)})`);
-  confere(/Espaço por app/.test(corpoRec) && /Memos3\.0 GB/.test(corpoRec) && /Homebox4 KB/.test(corpoRec) && /Total3\.0 GB/.test(corpoRec), `Recursos: espaço por app, do maior para o menor (${corpoRec.slice(-120)})`);
-  const apagar = porTexto($("r-body"), "Apagar");
-  confere(apagar.length === 3, "um Apagar por tipo");
+  rotas["/api/images"] = { images: [
+    { id: "a".repeat(64), short: "aaaaaaaaaaaa", names: ["docker.io/x/old:1"], size: 3 * 2 ** 30, created: "2026-01-01T00:00:00Z", used_by: [], in_use: false, wanted: false, removable: true, labels: { version: "1.0", revision: "0123456789abcdef" } },
+    { id: "b".repeat(64), short: "bbbbbbbbbbbb", names: ["docker.io/x/homebox:2"], size: 300 * 2 ** 20, created: "2026-02-01T00:00:00Z", used_by: [{ container: "homebox", unit: "homebox", app: "homebox", state: "running" }], in_use: true, wanted: true, removable: false, labels: {} }] };
+  rotas["/api/volumes"] = { volumes: [{ name: "vdata", driver: "local", created: null, in_use: true }, { name: "vf", driver: "local", created: null, in_use: false }] };
+  rotas["/api/containers"] = { containers: [] };
+  api.setView("storage"); await esperar(80);
+  const abaS = (rot) => [...$("storage-page").walk()].find((e) => e.attrs && e.attrs.role === "tab" && e.textContent.startsWith(rot));
+  const btnS = (rot) => [...$("storage-page").walk()].filter((e) => e.tag === "button" && e.textContent.startsWith(rot));
+  abaS("Imagens sem uso").listeners.click();
+  const corpoRec = $("storage-page").textContent;
+  confere(/docker\.io\/x\/old:1/.test(corpoRec) && /3\.0 GB/.test(corpoRec) && /Apagar todos \(3\.0 GB\)/.test(corpoRec) && /Redes sem uso 1/.test(corpoRec) && /Volumes sem uso 1/.test(corpoRec),
+    `Armazenamento: imagens, redes e volumes sem uso, com o botão de apagar tudo (${corpoRec.slice(0, 60)})`);
   const antesPrune = posts.length;
-  apagar[0].listeners.click();
-  confere(posts.length === antesPrune && porTexto($("r-body"), "Confirmar").length === 1, "o primeiro clique só pede confirmação");
-  porTexto($("r-body"), "Confirmar")[0].listeners.click(); await esperar(900);
+  btnS("Apagar todos")[0].listeners.click();
+  confere(posts.length === antesPrune && btnS("Confirmar").length >= 1, "o primeiro clique só pede confirmação");
+  btnS("Confirmar")[0].listeners.click(); await esperar(900);
   confere(posts.slice(antesPrune).some((x) => x.rota === "/api/prune" && x.corpo.kind === "images"), "o segundo clique apaga as imagens");
-  confere(/removed x/.test($("r-out").textContent), "a saída do trabalho aparece");
-  $("resources").open = false;
+  confere(/removed x/.test($("b-out").textContent), "a saída do trabalho aparece");
+  $("bulk").open = false;
+  abaS("Volumes sem uso").listeners.click();
+  confere(/Digite volumes para apagar/.test($("storage-page").textContent), "volumes: o aviso de que é dado e pede a palavra");
+  const campoV = [...$("storage-page").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "volumes");
+  campoV.value = "volumes";
+  const antesV = posts.length;
+  btnS("Apagar todos")[0].listeners.click(); btnS("Confirmar")[0].listeners.click(); await esperar(900);
+  confere(posts.slice(antesV).some((x) => x.rota === "/api/prune" && x.corpo.kind === "volumes" && x.corpo.confirm === "volumes"), "volumes: a palavra vai junto");
+  $("bulk").open = false;
+  abaS("Redes sem uso").listeners.click();
+  confere(/stray/.test($("storage-page").textContent), "redes sem uso listadas");
+  const antesN = posts.length;
+  btnS("Apagar todos")[0].listeners.click(); btnS("Confirmar")[0].listeners.click(); await esperar(900);
+  confere(posts.slice(antesN).some((x) => x.rota === "/api/prune" && x.corpo.kind === "networks"), "redes: apaga");
+  $("bulk").open = false;
+  // one image: its details (labels and layers) and, only when nothing uses it, Delete
+  rotas["/api/images/history"] = { layers: [{ created: "2026-01-01T00:00:00Z", by: "CMD node app.js", size: 0 }] };
+  rotas["/api/images/rm"] = { job: "jr2" }; rotas["/api/job/jr2"] = { output: "removed\n", next: 1, rc: 0 };
+  abaS("Imagens sem uso").listeners.click();
+  btnS("Detalhes")[0].listeners.click(); await esperar(60);
+  confere(/0123456789abcdef/.test($("storage-page").textContent) && /CMD node app\.js/.test($("storage-page").textContent), "imagem: os detalhes trazem o rótulo e as camadas");
+  abaS("Imagens ativas").listeners.click();
+  confere(btnS("Apagar").length === 0, "só a imagem sem uso tem Apagar");
+  abaS("Imagens sem uso").listeners.click();
+  const apagarI = btnS("Apagar").filter((b) => !/todos/.test(b.textContent));
+  confere(apagarI.length === 1, "a imagem sem uso tem o seu Apagar");
+  const antesI = posts.length;
+  apagarI[0].listeners.click();
+  confere(posts.length === antesI && btnS("Confirmar").length >= 1, "apagar a imagem: o primeiro clique só pede confirmação");
+  btnS("Confirmar").filter((b) => b.attrs.class && /force/.test(b.attrs.class)).pop().listeners.click(); await esperar(1400);
+  confere(posts.slice(antesI).some((x) => x.rota === "/api/images/rm" && x.corpo.id === "a".repeat(64)), "o segundo clique apaga pelo id completo");
+  $("bulk").open = false;
+  api.setView("apps");
   // after an update: a hint with the size, and a way in
   api.openPanel("homebox"); await esperar(30);
   await api.hintClean();
   confere(!$("p-clean").hidden && /1 imagem\(ns\) sem uso ocupam até 3\.0 GB/.test($("p-clean").textContent) && porTexto($("p-clean"), "Limpar…").length === 1,
     `depois de atualizar: dica com o tamanho (${$("p-clean").textContent})`);
+  porTexto($("p-clean"), "Limpar…")[0].listeners.click(); await esperar(80);
+  confere(api.S.view === "storage" && api.S.st.tab === "imgUnused" && !$("panel").open, "a dica leva à aba de imagens sem uso do Armazenamento");
+  api.setView("apps");
   $("panel").open = false;
 
   // backup before updating: a box that shows only when there is data and something to update, and rides along
@@ -838,7 +878,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     { id: "222222222222", name: "homebox", image: "docker.io/x/homebox:2", state: "running", status: "Up", created: "2026-02-01T00:00:00Z", unit: "homebox", origin: "qh" }] };
   rotas["/api/containers/logs"] = { output: "boot ok" };
   rotas["/api/containers/action"] = { job: "jc1" }; rotas["/api/job/jc1"] = { output: "ok\n", next: 1, rc: 0 };
-  api.setView("storage"); await esperar(80);
+  api.S.st.tab = "imgActive"; api.setView("storage"); await esperar(80);
   const pgA = () => $("storage-page").textContent;
   confere($("page-title").textContent === "Armazenamento" && !$("storage-page").hidden && $("grid").hidden, "Armazenamento: a página abre e esconde a grade");
   confere(/Imagens\s*2/.test(pgA().replace(/\s+/g, " ")) || /Imagens/.test(pgA()) && /Volumes/.test(pgA()), "Armazenamento: os quatro contadores");
@@ -849,7 +889,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(/homebox:2/.test(pgA()) && !/old:1\s*<\/?/.test("") && !/Sem uso\s*$/.test(""), "Armazenamento: a abaA Imagens ativas mostra as usadas");
   confere(/homebox:latest/.test(pgA()) && /bbbbbbbbbbbb/.test(pgA()), "Armazenamento: todas as tags e o id curto na mesma linha");
   abaA("Imagens sem uso").listeners.click();
-  confere(/aaaaaaaaaaaa/.test(pgA()) && !/bbbbbbbbbbbb/.test(pgA()) && /Limpar o que não usa/.test(pgA()), "Armazenamento: a abaA de imagens sem uso e o atalho para limpar");
+  confere(/aaaaaaaaaaaa/.test(pgA()) && !/bbbbbbbbbbbb/.test(pgA()) && /Apagar todos/.test(pgA()), "Armazenamento: a abaA de imagens sem uso e o botão de apagar tudo");
   abaA("Volumes ativos").listeners.click();
   confere(/vdata/.test(pgA()) && !/vold/.test(pgA()), "Armazenamento: volumes ativos");
   abaA("Volumes sem uso").listeners.click();
@@ -1065,24 +1105,6 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(posts.slice(antesF).some((x) => x.rota === "/api/unit" && x.corpo.verb === "force-stop" && x.corpo.unit === "homebox"), "o segundo clique manda force-stop");
   $("panel").open = false;
   bh.units = [unidade("homebox")];
-
-  // all the images: who uses each, what it says about itself, and only an unused one can be deleted
-  rotas["/api/images"] = { images: [
-    { id: "a".repeat(64), short: "aaaaaaaaaaaa", names: ["docker.io/x/old:1"], size: 900 * 2 ** 20, created: "2026-01-01T00:00:00Z", used_by: [], in_use: false, wanted: false, removable: true, labels: { version: "1.0", revision: "0123456789abcdef" } },
-    { id: "b".repeat(64), short: "bbbbbbbbbbbb", names: ["docker.io/x/homebox:2", "docker.io/x/homebox:latest"], size: 300 * 2 ** 20, created: "2026-02-01T00:00:00Z", used_by: [{ container: "homebox", unit: "homebox", app: "homebox", state: "running" }], in_use: true, wanted: true, removable: false, labels: {} }] };
-  rotas["/api/images/history"] = { layers: [{ created: "2026-01-01T00:00:00Z", by: "CMD node app.js", size: 0 }] };
-  rotas["/api/images/rm"] = { job: "jr2" }; rotas["/api/job/jr2"] = { output: "removed\n", next: 1, rc: 0 };
-  await api.openResources(); await esperar(60);
-  const corpoI = $("r-body").textContent;
-  confere(/Todas as imagens/.test(corpoI) && /docker\.io\/x\/old:1/.test(corpoI) && /900\.0 MB/.test(corpoI) && /1\.0 · 01234567/.test(corpoI) && /Homebox/.test(corpoI) && /ninguém · sem uso/.test(corpoI), `imagens: tamanho, quem usa, versão e revisão (${corpoI.slice(-260)})`);
-  const apagarI = porTexto($("r-body"), "Apagar").filter((b) => b.attrs.class && /force/.test(b.attrs.class));
-  confere(apagarI.length === 1, "só a imagem sem uso tem Apagar");
-  const antesI = posts.length;
-  apagarI[0].listeners.click();
-  confere(posts.length === antesI && porTexto($("r-body"), "Confirmar").length >= 1, "apagar a imagem: o primeiro clique só pede confirmação");
-  porTexto($("r-body"), "Confirmar").filter((b) => b.attrs.class && /force/.test(b.attrs.class))[0].listeners.click(); await esperar(1400);
-  confere(posts.slice(antesI).some((x) => x.rota === "/api/images/rm" && x.corpo.id === "a".repeat(64)), "o segundo clique apaga pelo id completo");
-  $("bulk").open = false; $("resources").open = false;
 
   // a unit the repository changed since the install: the panel says so, and shows what changed before the update
   const bd = api.S.apps.find((x) => x.id === "homebox");

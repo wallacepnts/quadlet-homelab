@@ -88,9 +88,9 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     console.log("detalhes:", await ev("document.getElementById('p-section').textContent.replace(/\\s+/g, ' ').slice(0, 300)"));
     await ev("document.getElementById('p-section').scrollIntoView()"); await esperar(300); await foto("96-detalhes");
     await ev("document.getElementById('p-close').click()"); await esperar(300);
-    await ev("document.getElementById('resources-btn').click()"); await esperar(3000);
-    console.log("imagens:", await ev("document.querySelectorAll('table.imgs tr').length + ' linhas; ' + [...document.querySelectorAll('table.imgs tr')].slice(1, 4).map((r) => r.textContent.replace(/\\s+/g, ' ').slice(0, 110)).join(' || ')"));
-    await ev("document.querySelector('table.imgs').scrollIntoView()"); await esperar(300); await foto("97-imagens");
+    await ev("document.getElementById('tab-storage').click()"); await esperar(3500);
+    console.log("imagens:", await ev("document.querySelectorAll('#storage-page table.stg tr').length + ' linhas'"));
+    await ev("document.querySelector('#storage-page .stg-tabs').scrollIntoView()"); await esperar(300); await foto("97-imagens");
   }
 
   if (MODO === "abas") {
@@ -201,9 +201,6 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("[...document.querySelectorAll('#ctx button')].find((b) => /Gerenciar/.test(b.textContent)).click()"); await esperar(1500);
     console.log(await pos("panel", "p-close")); await foto("95-fechar-gerenciar");
     await ev("document.getElementById('p-close').click()"); await esperar(300);
-    await ev("document.getElementById('resources-btn').click()"); await esperar(1500);
-    console.log(await pos("resources", "r-close")); await foto("95-fechar-recursos");
-    await ev("document.getElementById('r-close').click()"); await esperar(300);
     await ev("document.getElementById('settings-btn') && document.getElementById('settings-btn').click()"); await esperar(1200);
     await ev("document.getElementById('s-close').click()"); await esperar(300);
     await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Arquivos/.test(b.textContent.trim())).click()"); await esperar(2500);
@@ -215,7 +212,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
 
   if (MODO === "estilo") {
     await esperar(2000);
-    for (const id of ["panel", "files", "resources", "settings", "history", "bulk", "install"]) {
+    for (const id of ["panel", "files", "settings", "history", "bulk", "install"]) {
       console.log(id, await ev(`(() => { const c = getComputedStyle(document.getElementById('${id}')); return [c.width, c.maxHeight, c.borderTopWidth, c.borderRadius, c.padding, c.overflowY, c.boxShadow.slice(0, 40)].join(' | '); })()`));
     }
   }
@@ -339,6 +336,11 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("[...document.querySelectorAll('#storage-page [role=tab]')].find((b) => /^Containers/.test(b.textContent)).click()"); await esperar(400);
     await ev("document.querySelector('#storage-page .stg-tabs').scrollIntoView()"); await esperar(300);
     await foto("100-armazenamento-containers");
+    await ev("[...document.querySelectorAll('#storage-page [role=tab]')].find((b) => /^Redes/.test(b.textContent)).click()"); await esperar(300);
+    console.log("redes:", await ev("document.querySelector('#storage-page .stg-table').textContent.slice(0, 120)"));
+    await ev("[...document.querySelectorAll('#storage-page [role=tab]')].find((b) => /^Imagens ativas/.test(b.textContent)).click()"); await esperar(300);
+    await ev("[...document.querySelectorAll('#storage-page .stg-table button')].find((b) => b.textContent === 'Detalhes').click()"); await esperar(1500);
+    await foto("100-armazenamento-detalhes");
   }
 
   if (MODO === "console") {
