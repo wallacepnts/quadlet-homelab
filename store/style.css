@@ -1073,3 +1073,5 @@ main:not(.apps) { grid-template-columns: repeat(var(--store-cols), minmax(0, 1fr
 .card.store .more { position: absolute; right: var(--s-2); top: var(--s-2); width: 32px; min-height: 24px; height: 24px; padding: 0; background: var(--card-2); color: var(--fg); border: 0; opacity: 0; letter-spacing: .1em; font-weight: 700; line-height: 1; }
 .card.store:hover .more, .card.store:focus-within .more, .card.store .more[aria-expanded] { opacity: 1; }
 @media (hover: none) { .card.store .more { opacity: 1; } }
+
+@media (min-width: 900px) { dialog#custom.sheet { width: min(66rem, 94vw); } }
