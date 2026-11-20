@@ -1210,7 +1210,7 @@ function storeMenu(btn, a) {
   const ext = (u) => () => window.open(u, "_blank", "noopener");
   fill(m, item(t("menuDetails"), () => openPanel(a.id, true, "store")),
     a.installed || a.deprecated ? null : item(t("installCustom"), () => { openPanel(a.id, false, "store"); showCustom(a, null, true); }),
-    a.installed && !a.instance_of && !a.deprecated && !a.units.some((u) => u.only_unit) ? item(t("newCustomInstall"), () => { openPanel(a.id, true, "store"); showInstance(a, true); }) : null,
+    a.installed && !a.instance_of && !a.deprecated && !a.units.some((u) => u.only_unit) ? item(t("newCustomInstall"), () => { S.current = a.id; showInstanceSheet(a); }) : null,
     a.website ? item(t("lkSite"), ext(a.website)) : null,
     a.source ? item(t(gh ? "lkRepoGh" : "lkRepo"), ext(a.source)) : null,
     a.docs ? item(t("lkDocs"), ext(a.docs)) : null);
@@ -3349,6 +3349,31 @@ function suggestInstanceName(a) {
   let prefixo = alvo ? alvo[1] : "", n = alvo ? Number(alvo[2]) + 1 : 2;
   while (ids.has(`${a.id}-${prefixo}${n}`)) n++;
   return `${prefixo}${n}`;
+}
+
+// "New custom install" from the store menu: the sheet opens on its own, with the suggested name; nothing is created
+// until Install, and the instance then opens in its customization.
+function showInstanceSheet(a) {
+  const nome = h("input", { type: "text", placeholder: t("instanceName"), autocomplete: "off", "aria-label": t("instanceName") });
+  nome.value = suggestInstanceName(a);
+  const final = h("p", { class: "help" });
+  const mostra = () => { final.textContent = nome.value.trim() ? t("instanceFinal")(`${a.id}-${nome.value.trim()}`) : ""; };
+  nome.addEventListener("input", mostra);
+  mostra();
+  const criar = async () => {
+    const v = nome.value.trim();
+    if (!v) { nome.focus(); return; }
+    $("custom").close();
+    await installFlow(a, () => api("/api/run", { app: a.id, action: "install", instance: v }), { personalizar: `${a.id}-${v}` });
+  };
+  nome.addEventListener("keydown", (ev) => { if (ev.key === "Enter") criar(); });
+  $("c-title").textContent = `${t("newCustomInstall").replace("…", "")} · ${a.name}`;
+  $("c-tabs").hidden = true;
+  fill($("c-body"), h("div", { class: "row" }, nome), final, h("p", { class: "help" }, t("instanceCustomHint")));
+  fill($("c-foot"), h("span", { class: "grow" }), h("button", { type: "button", class: "ghost", onclick: () => $("custom").close() }, t("cancel")),
+    h("button", { type: "button", onclick: criar }, t("install")));
+  if (!$("custom").open) $("custom").showModal();
+  nome.focus(); nome.select && nome.select();
 }
 
 function showInstance(a, personalizar = false) {
