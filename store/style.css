@@ -361,8 +361,8 @@ table.hist tr.run { cursor: pointer; } table.hist tr.run:hover, table.hist tr.ru
 pre.logs { max-height: 22rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; margin: .5rem 0 0; }
 
 /* Console */
-pre.term { width: 100ch; max-width: 100%; height: 28em; overflow: auto; white-space: pre; margin: .5rem 0 0;
-           background: #000; color: #ddd; font-size: .8rem; line-height: 1.25; padding: .5rem; border: 1px solid var(--line);
+pre.term { width: 100%; height: 22rem; overflow: auto; white-space: pre; margin: .5rem 0 0;
+           background: #000; color: #ddd; font-size: .78rem; line-height: 1.25; padding: .5rem; border: 1px solid var(--line);
            border-radius: 8px; cursor: text; }
 pre.term:focus { outline: 2px solid var(--accent); }
 
@@ -817,7 +817,7 @@ h4.step { margin: 1rem 0 .4rem; font-size: .95rem; }
 .logbar .seg button[aria-pressed="true"] { background: var(--accent-soft, #d6efea); font-weight: 600; }
 .logbar input[type="search"] { flex: 1 1 10rem; min-width: 8rem; }
 .logfoot { display: flex; justify-content: flex-end; padding-top: .3rem; font-size: .8rem; }
-#logs-page pre.logs { max-height: none; height: calc(100vh - 16rem); }
+#logs-page pre.logs { max-height: none; height: calc(100vh - 16rem); } #logs-page pre.term { height: calc(100vh - 17rem); }
 .logsrc { margin-bottom: .6rem; gap: .5rem; align-items: center; }
 .unit-tabs { display: flex; gap: 1.2rem; border-bottom: 1px solid var(--line, #ddd); margin: .2rem 0 .8rem; }
 .unit-tabs button { border: 0; background: none; padding: .4rem 0; border-bottom: 2px solid transparent; color: var(--muted); border-radius: 0; }
