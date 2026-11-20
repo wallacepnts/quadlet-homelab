@@ -831,6 +831,12 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(fp.closed === true && fsys.url === "/api/logs/stream?unit=system", "página Logs: trocar a origem fecha o stream e abre o outro");
   api.renderGrid();
   confere(fontes[fontes.length - 1] === fsys && !fsys.closed, "página Logs: repintar a página não reabre o stream");
+  const abaServ = [...$("logs-page").walk()].find((e) => e.attrs && e.attrs.role === "tab" && e.textContent === "Console do servidor");
+  abaServ.listeners.click();
+  confere(fsys.closed === true && /unit=host$/.test(sockets[sockets.length - 1].url), "página Logs: a aba Console do servidor fecha o log e abre o shell do host");
+  api.setView("apps");
+  confere(sockets[sockets.length - 1].closed === true && $("logs-page").hidden, "página Logs: sair fecha o console do servidor");
+  api.setView("logs"); [...$("logs-page").walk()].find((e) => e.attrs && e.attrs.role === "tab" && e.textContent === "Logs").listeners.click();
   api.setView("apps");
   confere(fsys.closed === true && $("logs-page").hidden, "página Logs: sair fecha o stream e esconde a página");
 

@@ -2535,6 +2535,7 @@ def control_cmds(app, verbo, estados=None):
 
 
 PODMAN = os.environ.get("QH_PODMAN", "podman")                      # tests point it at a stand-in
+HOST_SHELL = "host"          # the console of the server itself, not of a container
 SHELLS = threading.BoundedSemaphore(4)                               # each console is a thread, a pty and a process
 
 
@@ -2847,9 +2848,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(429, {"error": loc("too many consoles open")})
         job = None
         try:
-            caminho = next(I.APPS.glob(f"*/{unit}.container"))
-            nome = I.container_name(caminho)
-            job = Job(caminho.parent.name, "shell", self.client_address[0], unit)
+            if unit == HOST_SHELL:
+                nome = HOST_SHELL
+                job = Job(HOST_SHELL, "shell", self.client_address[0], unit)
+            else:
+                caminho = next(I.APPS.glob(f"*/{unit}.container"))
+                nome = I.container_name(caminho)
+                job = Job(caminho.parent.name, "shell", self.client_address[0], unit)
             self.send_response(101, "Switching Protocols")
             self.send_header("Upgrade", "websocket")
             self.send_header("Connection", "Upgrade")
@@ -2861,8 +2866,11 @@ class Handler(BaseHTTPRequestHandler):
             def limpar():          # the shell on the container's side outlives our `podman exec`
                 subprocess.run([PODMAN, "exec", nome, "sh", "-c", wsterm.reap_cmd(marca)],
                                capture_output=True, timeout=15)
-            motivo = wsterm.serve(self.connection, [PODMAN, "exec", "-it", "-e", "TERM=dumb", "-e", f"QH_CONSOLE={marca}",
-                                                    nome, "sh", "-c", wsterm.SHELL_CMD], limpar=limpar)
+            if unit == HOST_SHELL:     # our own session leader: stopping it takes the shell with it, no reaping
+                motivo = wsterm.serve(self.connection, ["env", "TERM=dumb", "sh", "-c", wsterm.SHELL_CMD])
+            else:
+                motivo = wsterm.serve(self.connection, [PODMAN, "exec", "-it", "-e", "TERM=dumb", "-e", f"QH_CONSOLE={marca}",
+                                                        nome, "sh", "-c", wsterm.SHELL_CMD], limpar=limpar)
             job.write(f"console in {nome}: {motivo}, {round(time.time() - job.started)}s\n")
             job.rc = 0
         except Exception as e:                       # the connection is gone either way
@@ -3329,7 +3337,7 @@ class Handler(BaseHTTPRequestHandler):
                                     "next": len(job.out), "output": "".join(job.out[desde:])})
         if url.path == "/api/shell":
             unit = q.get("unit", "")
-            if not unit_exists(unit):
+            if unit != HOST_SHELL and not unit_exists(unit):
                 return self._json(400, {"error": loc("unknown unit")})
             return self._shell(unit)
         if url.path == "/api/logs/stream":
@@ -4917,6 +4925,20 @@ esac
                     c.close()
                     hist = json.loads(pedir("/api/history?app=homebox&limit=5", headers=ok)[2])["entries"]
                     assert any(e["action"] == "shell" for e in hist), "a console leaves a line in the history"
+                    c, resp = ws_abrir("host", origem_certa)            # the server's own shell, no container
+                    assert resp[9:12] == b"101", resp[:80]
+                    c.sendall(wsterm._mascarado(wsterm.OP_TEXT, json.dumps({"t": "in", "d": "echo $((6*7))\r"}).encode()))
+                    c.settimeout(5)
+                    recebido = resp.split(b"\r\n\r\n", 1)[1]
+                    fim = time.time() + 5
+                    while b"\\r\\n42" not in recebido.replace(b"\r\n", b"\\r\\n") and time.time() < fim:
+                        recebido += c.recv(4096)
+                    assert b"42" in recebido.split(b"6*7))", 1)[-1], recebido
+                    c.sendall(wsterm._mascarado(wsterm.OP_CLOSE, b"\x03\xe8"))
+                    time.sleep(0.5)
+                    c.close()
+                    hist = json.loads(pedir("/api/history?app=host&limit=5", headers=ok)[2])["entries"]
+                    assert any(e["action"] == "shell" for e in hist), "the host console is in the history too"
                 finally:
                     os.environ.pop("QH_PODMAN", None)
                     PODMAN = antes_podman

@@ -27,6 +27,7 @@ const T = {
     preNone: "Nada mudou em relação ao padrão: nada a guardar.",
     preRides: (u) => `Personalização guardada para ${u}: será aplicada depois da instalação.`, pinnedOnHost: "versão no host",
     console: "Console", consoleFailed: "não foi possível abrir o console",
+    consoleServer: "Console do servidor", consoleHostHint: "Um shell no próprio servidor, com o seu usuário. Clique na tela para digitar. Programas de tela cheia (vim, top) não funcionam.",
     consoleHint: "Um shell dentro do container (bash, ou sh). Clique na tela para digitar. Programas de tela cheia (vim, top) não funcionam.",
     tabLogs: "Logs", logAll: "Tudo", logInfo: "Info", logErrors: "Erros", logLines: "linhas", logPause: "Pausar", logResume: "Continuar", logClear: "Limpar", logDownload: "Baixar",
     logSource: "Origem", logPanel: "Painel (qh-store)", logSystem: "Sistema (todas as units)",
@@ -264,6 +265,7 @@ const T = {
     preNone: "Nothing differs from the default: nothing to keep.",
     preRides: (u) => `Customization kept for ${u}: it will be applied after the install.`, pinnedOnHost: "version on the host",
     console: "Console", consoleFailed: "could not open the console",
+    consoleServer: "Server console", consoleHostHint: "A shell on the server itself, as your user. Click the screen to type. Full-screen programs (vim, top) do not work.",
     consoleHint: "A shell inside the container (bash, or sh). Click the screen to type. Full-screen programs (vim, top) do not work.",
     tabLogs: "Logs", logAll: "All", logInfo: "Info", logErrors: "Errors", logLines: "lines", logPause: "Pause", logResume: "Resume", logClear: "Clear", logDownload: "Download",
     logSource: "Source", logPanel: "Panel (qh-store)", logSystem: "System (all units)",
@@ -3477,18 +3479,25 @@ function showLogs(unit) {
 }
 
 // The Logs page: one source at a time, chosen on top; the stream stays open only while the page does.
+function pageTabs(ativa) {
+  const aba = (k, rotulo) => h("button", { type: "button", role: "tab", "aria-selected": String(ativa === k),
+    onclick: () => { if (ativa !== k) { S.logTab = k; S.logMounted = null; renderLogsPage(); } } }, rotulo);
+  return h("div", { class: "unit-tabs", role: "tablist" }, aba("logs", t("tabLogs")), aba("console", t("consoleServer")));
+}
+
 function renderLogsPage() {
   if (S.view !== "logs") return;
-  const fonte = S.logSrc || "qh-store";
+  const fonte = S.logTab === "console" ? "host-console" : (S.logSrc || "qh-store");
   if (S.logMounted === fonte) return;
   closeLogs();
   S.logMounted = fonte;
+  if (S.logTab === "console") { fill($("logs-page"), pageTabs("console"), consolePane("host")); return; }
   const opcoes = [["qh-store", t("logPanel")], ["system", t("logSystem")],
     ...installed().flatMap((a) => a.units.filter((u) => u.installed).map((u) => [u.unit, a.units.length > 1 ? `${a.name} · ${u.unit}` : a.name]))];
   const sel = h("select", { "aria-label": t("logSource") }, ...opcoes.map(([v, r]) => h("option", { value: v }, r)));
   sel.value = fonte;
   sel.addEventListener("change", () => { S.logSrc = sel.value; S.logMounted = null; renderLogsPage(); });
-  fill($("logs-page"), h("div", { class: "row logsrc" }, h("label", {}, `${t("logSource")} `), sel), logPane(fonte));
+  fill($("logs-page"), pageTabs("logs"), h("div", { class: "row logsrc" }, h("label", {}, `${t("logSource")} `), sel), logPane(fonte));
 }
 
 // -- console ------------------------------------------------------------------
@@ -3554,6 +3563,11 @@ function closeConsole() {
 
 function showConsole(unit) {
   closeLogs();
+  section(h("h3", {}, unit), unitTabs(unit, "console"), consolePane(unit));
+}
+
+// A terminal on a WebSocket: `unit` is an app's unit, or "host" for the server itself.
+function consolePane(unit) {
   const term = termNew();
   const tela = h("pre", { class: "term", tabindex: "0", "aria-label": t("console") });
   const estado = h("span", { class: "muted" }, t("logConnecting"));
@@ -3574,9 +3588,9 @@ function showConsole(unit) {
     enviar(((ev.clipboardData || {}).getData || (() => ""))("text").replace(/\r?\n/g, "\r"));
   });
   const atalho = (rotulo, d) => h("button", { type: "button", class: "ghost", onclick: () => { enviar(d); tela.focus(); } }, rotulo);
-  section(h("h3", {}, unit), unitTabs(unit, "console"),
+  const quadro = h("div", { class: "consolepane" },
     h("div", { class: "row" }, atalho("Ctrl-C", "\x03"), atalho("Ctrl-D", "\x04"), atalho("Tab", "\t"), estado),
-    h("p", { class: "help" }, t("consoleHint")), tela);
+    h("p", { class: "help" }, unit === "host" ? t("consoleHostHint") : t("consoleHint")), tela);
   const proto = (typeof location !== "undefined" && location.protocol === "https:") ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${(typeof location !== "undefined" && location.host) || ""}/api/shell?unit=${encodeURIComponent(unit)}`);
   S.termWs = ws;
@@ -3588,6 +3602,7 @@ function showConsole(unit) {
   ws.onmessage = (ev) => { termFeed(term, String(ev.data)); if (!S.termTimer) S.termTimer = setTimeout(pintar, 30); };
   ws.onclose = () => { estado.textContent = t("logEnded"); if (S.termWs === ws) S.termWs = null; pintar(); };
   ws.onerror = () => { estado.textContent = t("consoleFailed"); };
+  return quadro;
 }
 
 // -- wiring -----------------------------------------------------------------

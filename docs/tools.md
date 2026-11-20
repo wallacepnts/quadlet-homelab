@@ -368,7 +368,9 @@ The same log is also a page of its own, **Logs** in the sidebar: the source is c
 `qh-store`; the whole user journal, `system`; or any installed app), with the filters All / Info / Errors (the level is read from
 the words of each line; Errors includes warnings), the search box, pause, clear, download as `.log` and a count of lines shown
 against lines received. The stream stays open only while the page is. In an app's window, the **Console** and **Logs** are two
-tabs, and changing tab ends the other one's stream or session. The server accepts only those two special sources and real units.
+tabs, and changing tab ends the other one's stream or session. The Logs page has a second tab, **Server console**: a shell on the
+server itself (`/api/shell?unit=host`, `sh`/`bash` as the panel's user, no container), under the same rules as the app console
+(own Origin only, four sessions at most, closed after 15 minutes idle, each one a line in the history under `host`). The server accepts only those two special sources and real units.
 
 **Filters and summary** in My apps: under the tabs, "All", "With updates" and "With problems" are
 buttons that carry their counts, and one line says how many apps are running, stopped or paused. A
