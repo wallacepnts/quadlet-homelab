@@ -1119,7 +1119,7 @@ function mostrarCartao(alvo, a) {
     const w = el.offsetWidth || 262, vw = globalThis.innerWidth || 1200, vh = globalThis.innerHeight || 800;
     el.style.left = `${r.right + 8 + w > vw ? Math.max(8, r.left - w - 8) : r.right + 8}px`;
     el.style.top = `${Math.max(8, Math.min(r.top, vh - (el.offsetHeight || 220) - 8))}px`;
-  }, 280);
+  }, 1000);
 }
 globalThis.addEventListener && addEventListener("scroll", ocultarCartao, true);
 

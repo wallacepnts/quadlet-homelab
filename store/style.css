@@ -993,19 +993,16 @@ nav#groups:not(.rail) button { text-transform: uppercase; letter-spacing: .05em;
 /* ---- Covers: My apps as square covers (the icon on its own colour), the state a lamp, a tag when something newer waits ---------------- */
 :root { --cap-w: 9.5rem; } :root[data-isize=small] { --cap-w: 7.5rem; } :root[data-isize=large] { --cap-w: 12.5rem; }
 main.apps, #home .grid { grid-template-columns: repeat(auto-fill, minmax(var(--cap-w), 1fr)); gap: var(--s-4) var(--s-3); }
-.card.tile { aspect-ratio: 1 / 1; overflow: hidden; background: var(--card-2); border: 0; box-shadow: 0 2px 10px rgb(0 0 0 / .3), inset 0 0 0 1px var(--line); transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
-.card.tile > .tile-open { position: absolute; inset: 0; display: block; padding: 0; gap: 0; text-align: left; }
-.card.tile .plate { position: absolute; inset: 0; width: 100%; height: 100%; --ps: 50%; --pmax: 72%; box-shadow: none; }
+.card.tile { overflow: visible; background: transparent; border: 0; box-shadow: none; }
+.card.tile > .tile-open { display: block; padding: 0; gap: 0; text-align: left; }
+.card.tile .plate { position: relative; display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 1 / 1; --ps: 50%; --pmax: 72%; box-shadow: 0 2px 10px rgb(0 0 0 / .3); transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease), filter var(--dur-2); }
 .card.tile .plate::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 30% 15%, rgb(255 255 255 / .2), transparent 55%); pointer-events: none; }
-.card.tile h3 { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: var(--s-2); text-align: left; font-size: var(--fs-sm); line-height: 1.15; color: #fff;
-  background: rgb(0 0 0 / .72); z-index: var(--z-raised); overflow-wrap: anywhere; }
-.card.tile .svc-line { display: none; }
-.card.tile .badge { position: absolute; left: var(--s-2); top: 26px; z-index: var(--z-raised); background: rgb(0 0 0 / .62); color: #fff; padding: 1px var(--s-2); align-self: auto; }
-.card.tile .led { position: absolute; left: var(--s-2); top: var(--s-2); z-index: var(--z-raised); width: 10px; height: 10px; box-shadow: 0 0 0 2px rgb(0 0 0 / .55); }
+.card.tile h3 { margin: var(--s-2) 0 0; padding: 0; text-align: left; font-size: var(--fs-sm); font-weight: 600; line-height: 1.25; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card.tile .svc-line, .card.tile .badge, .card.tile .led, .card.tile .cap-tag { display: none; }
 .led.ok { background: var(--ok); } .led.warn { background: var(--warn); } .led.bad { background: var(--bad); } .led.off { background: #6b7684; }
 .led { display: inline-block; width: 8px; height: 8px; vertical-align: .05em; }
-.cap-tag { position: absolute; right: 0; top: var(--s-2); z-index: var(--z-raised); background: var(--accent); color: var(--accent-ink); font-size: var(--fs-xs); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 2px var(--s-2); }
-@media (hover: hover) { .card.tile:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 28px rgb(0 0 0 / .5), 0 0 0 1px var(--accent); z-index: var(--z-above); background: var(--card-2); border-color: transparent; }
+@media (hover: hover) { .card.tile:hover { background: transparent; border-color: transparent; }
+  .card.tile:hover .plate { transform: translateY(-3px); box-shadow: 0 12px 28px rgb(0 0 0 / .5), 0 0 0 2px var(--accent); }
   .card.tile:not([data-run=running]):hover .plate { filter: grayscale(.3) brightness(.9); opacity: 1; } }
 #cap-tip { position: fixed; z-index: var(--z-overlay); width: 262px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--sh-2); }
 #cap-tip h4 { margin: 0; padding: var(--s-2) var(--s-3); font-size: var(--fs-lg); font-weight: 600; background: rgb(0 0 0 / .18); }
