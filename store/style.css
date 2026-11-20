@@ -863,3 +863,6 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 
 .opspane .hist tr.run { cursor: pointer; } .opspane .hist tr.run:hover td { background: var(--card-2); }
 .ops-detail { margin: 0 0 1rem; } .ops-detail .logpane pre.logs { max-height: 24rem; }
+
+table.stg th button.sort { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-align: inherit; white-space: nowrap; }
+table.stg th button.sort:hover { color: var(--accent); } table.stg th .sort-i { font-size: .7em; opacity: .8; }

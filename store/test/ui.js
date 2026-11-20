@@ -893,7 +893,8 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   // the Storage page: counters, the chart, the tabs; containers that are not the repository's are acted on only on request
   rotas["/api/images"] = { images: [
     { id: "a".repeat(64), short: "aaaaaaaaaaaa", names: ["docker.io/x/old:1"], size: 900 * 2 ** 20, created: "2026-01-01T00:00:00Z", used_by: [], in_use: false, wanted: false, removable: true, labels: {} },
-    { id: "b".repeat(64), short: "bbbbbbbbbbbb", names: ["docker.io/x/homebox:2", "docker.io/x/homebox:latest"], size: 300 * 2 ** 20, created: "2026-02-01T00:00:00Z", used_by: [{ container: "homebox", unit: "homebox", app: "homebox", state: "running" }], in_use: true, wanted: true, removable: false, labels: {} }] };
+    { id: "b".repeat(64), short: "bbbbbbbbbbbb", names: ["docker.io/x/homebox:2", "docker.io/x/homebox:latest"], size: 300 * 2 ** 20, created: "2026-02-01T00:00:00Z", used_by: [{ container: "homebox", unit: "homebox", app: "homebox", state: "running" }], in_use: true, wanted: true, removable: false, labels: {} },
+    { id: "c".repeat(64), short: "cccccccccccc", names: ["docker.io/x/zeta:1"], size: 600 * 2 ** 20, created: "2026-03-01T00:00:00Z", used_by: [{ container: "z", unit: null, app: null, state: "running" }], in_use: true, wanted: false, removable: false, labels: {} }] };
   rotas["/api/volumes"] = { volumes: [{ name: "vdata", driver: "local", created: "2026-03-01T00:00:00Z", in_use: true }, { name: "vold", driver: "local", created: null, in_use: false }] };
   rotas["/api/containers"] = { containers: [
     { id: "111111111111", name: "durock-loja", image: "docker.io/library/golang:1.27", state: "exited", status: "Exited", created: "2026-01-02T00:00:00Z", unit: null, origin: "external" },
@@ -911,6 +912,20 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const abaA = (rot) => [...$("storage-page").walk()].find((e) => e.attrs && e.attrs.role === "tab" && e.textContent.startsWith(rot));
   confere(/homebox:2/.test(pgA()) && !/old:1\s*<\/?/.test("") && !/Sem uso\s*$/.test(""), "Armazenamento: a abaA Imagens ativas mostra as usadas");
   confere(/homebox:latest/.test(pgA()) && /bbbbbbbbbbbb/.test(pgA()), "Armazenamento: todas as tags e o id curto na mesma linha");
+  // sorting: a click on a header orders the table, a second one reverses it
+  const primeiraLinha = () => [...$("storage-page").walk()].filter((e) => e.tag === "tr" && e.kids.some((k) => k.tag === "td"))[0].textContent;
+  const cabeca = (rot) => [...$("storage-page").walk()].find((e) => e.tag === "button" && e.attrs.class === "sort" && e.textContent.replace(/[▲▼ ]/g, "") === rot);
+  confere(/zeta:1/.test(primeiraLinha()), "ordenar: por padrão, as maiores imagens primeiro");
+  cabeca("Imagem").listeners.click();
+  confere(/homebox:2/.test(primeiraLinha()) && /▲/.test(cabeca("Imagem").textContent), `ordenar: por nome, A a Z (${primeiraLinha().slice(0, 30)})`);
+  cabeca("Imagem").listeners.click();
+  confere(/zeta:1/.test(primeiraLinha()) && /▼/.test(cabeca("Imagem").textContent), "ordenar: o segundo clique inverte");
+  cabeca("Tamanho").listeners.click();
+  confere(/zeta:1/.test(primeiraLinha()), "ordenar: por tamanho começa pelo maior");
+  cabeca("Tamanho").listeners.click();
+  confere(/homebox:2/.test(primeiraLinha()), "ordenar: o segundo clique no tamanho mostra o menor primeiro");
+  const thAtivo = [...$("storage-page").walk()].filter((e) => e.tag === "th" && e.attrs["aria-sort"] && e.attrs["aria-sort"] !== "none");
+  confere(thAtivo.length === 1 && thAtivo[0].attrs["aria-sort"] === "ascending", "ordenar: a coluna ativa diz a direção (aria-sort)");
   abaA("Imagens sem uso").listeners.click();
   confere(/aaaaaaaaaaaa/.test(pgA()) && !/bbbbbbbbbbbb/.test(pgA()) && /Apagar todos/.test(pgA()), "Armazenamento: a abaA de imagens sem uso e o botão de apagar tudo");
   abaA("Volumes ativos").listeners.click();

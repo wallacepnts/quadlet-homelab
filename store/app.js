@@ -35,7 +35,7 @@ const T = {
     stSearch: "Buscar imagens, volumes e containers…", stColImage: "Imagem", stColId: "ID", stColSize: "Tamanho", stColCreated: "Criado", stColUsedBy: "Usada por", stColStatus: "Estado",
     stColName: "Nome", stColDriver: "Driver", stColOrigin: "Origem", stInUse: "Em uso", stWanted: "Pedida por um app", stFree: "Sem uso", stNone: "Nada por aqui.",
     stOriginQh: "do qh", stOriginExt: "de fora", ctrBtnStart: "Iniciar", ctrBtnStop: "Parar", ctrRemove: "Remover", stTypeName: "Digite o nome para confirmar", stRefresh: "Atualizar",
-    stTabNetUnused: "Redes sem uso", stDeleteAll: "Apagar todos", hostName: "Servidor", stForeignNote: "Containers de fora do qh: o painel só age neles quando você pede, e nunca remove um que esteja rodando.",
+    stTabNetUnused: "Redes sem uso", stDeleteAll: "Apagar todos", stSortBy: (c) => `Ordenar por ${c}`, hostName: "Servidor", stForeignNote: "Containers de fora do qh: o painel só age neles quando você pede, e nunca remove um que esteja rodando.",
     categories: "Categorias", allApps: "Todos os apps", tabLogs: "Registros", tabLogsOnly: "Logs", opsTab: "Operações", eventsTab: "Eventos", logContainers: "Containers de fora do qh", seeAll: "Ver tudo →", logAll: "Tudo", logInfo: "Info", logErrors: "Erros", logLines: "linhas", logPause: "Pausar", logResume: "Continuar", logClear: "Limpar", logDownload: "Baixar",
     logSource: "Origem", logPanel: "Painel (qh-store)", logSystem: "Sistema (todas as units)",
     logFilter: "Filtrar linhas…", logFollow: "seguir", logConnecting: "conectando…", logLive: "ao vivo", logEnded: "encerrado", logNoMatch: "(nenhuma linha casa com o filtro)",
@@ -280,7 +280,7 @@ const T = {
     stSearch: "Search images, volumes and containers…", stColImage: "Image", stColId: "ID", stColSize: "Size", stColCreated: "Created", stColUsedBy: "Used by", stColStatus: "Status",
     stColName: "Name", stColDriver: "Driver", stColOrigin: "Origin", stInUse: "In use", stWanted: "Asked for by an app", stFree: "Unused", stNone: "Nothing here.",
     stOriginQh: "qh's", stOriginExt: "external", ctrBtnStart: "Start", ctrBtnStop: "Stop", ctrRemove: "Remove", stTypeName: "Type the name to confirm", stRefresh: "Refresh",
-    stTabNetUnused: "Unused networks", stDeleteAll: "Delete all", hostName: "Server", stForeignNote: "Containers that are not qh's: the panel acts on them only when you ask, and never removes one that is running.",
+    stTabNetUnused: "Unused networks", stDeleteAll: "Delete all", stSortBy: (c) => `Sort by ${c}`, hostName: "Server", stForeignNote: "Containers that are not qh's: the panel acts on them only when you ask, and never removes one that is running.",
     categories: "Categories", allApps: "All apps", tabLogs: "Records", tabLogsOnly: "Logs", opsTab: "Operations", eventsTab: "Events", logContainers: "Containers outside qh", seeAll: "See all →", logAll: "All", logInfo: "Info", logErrors: "Errors", logLines: "lines", logPause: "Pause", logResume: "Resume", logClear: "Clear", logDownload: "Download",
     logSource: "Source", logPanel: "Panel (qh-store)", logSystem: "System (all units)",
     logFilter: "Filter lines…", logFollow: "follow", logConnecting: "connecting…", logLive: "live", logEnded: "ended", logNoMatch: "(no line matches the filter)",
@@ -3728,6 +3728,38 @@ function renderStorage() {
   const quadro = h("div", { class: "stg-table" });
   const casa = (...campos) => !st.q.trim() || campos.join(" ").toLowerCase().includes(st.q.trim().toLowerCase());
 
+  // Sorting: a click on a header orders the table by it, a second click reverses it. One choice per table, kept while the page is open.
+  st.ordem = st.ordem || {};
+  const comparar = (a, b) => {
+    if (a === b) return 0;
+    if (a === null || a === undefined || a === "") return 1;               // what has no value goes last, either way
+    if (b === null || b === undefined || b === "") return -1;
+    return typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), S.lang, { numeric: true, sensitivity: "base" });
+  };
+  const ordenar = (tabela, lista, colunas, padrao) => {
+    const o = st.ordem[tabela] || padrao;
+    const col = colunas.find((c) => c.k === o.k);
+    if (!col) return lista;
+    return lista.map((x, i) => [x, i]).sort((x, y) => {
+      const va = col.v(x[0]), vb = col.v(y[0]);
+      const vazio = (v) => v === null || v === undefined || v === "";
+      if (vazio(va) || vazio(vb)) return comparar(va, vb) || x[1] - y[1];     // empty values last, whatever the direction
+      return (comparar(va, vb) * (o.dir === "desc" ? -1 : 1)) || x[1] - y[1];
+    }).map((x) => x[0]);
+  };
+  const cabecalho = (tabela, colunas, padrao) => {
+    const o = st.ordem[tabela] || padrao;
+    return h("tr", {}, ...colunas.map((c) => {
+      if (!c.k) return h("th", {});
+      const ativa = o.k === c.k;
+      const th = h("th", { class: c.num ? "num" : "", "aria-sort": ativa ? (o.dir === "desc" ? "descending" : "ascending") : "none" },
+        h("button", { type: "button", class: "sort", title: t("stSortBy")(c.rot), onclick: () => {
+          st.ordem[tabela] = ativa ? { k: c.k, dir: o.dir === "desc" ? "asc" : "desc" } : { k: c.k, dir: c.primeiro || "asc" };
+          renderTabela();
+        } }, c.rot, h("span", { class: "sort-i", "aria-hidden": "true" }, ativa ? (o.dir === "desc" ? " ▼" : " ▲") : "")));
+      return th;
+    }));
+  };
   const estadoImg = (im) => (im.removable ? [t("stFree"), "off"] : im.in_use ? [t("stInUse"), "on"] : [t("stWanted"), "wait"]);
   const pilula = (txt, k) => h("span", { class: `pill ${k}` }, txt);
   // A button that asks twice: the first click only says "Confirm".
@@ -3751,10 +3783,15 @@ function renderStorage() {
         h("td", { class: "muted" }, fsTime(c.created)), h("td", {}, h("code", {}, c.by || "—")), h("td", { class: "num" }, c.size ? bytes(c.size) : "")))));
     } catch (e) { fill(cel, h("p", { class: "bad" }, String(e.message))); }
   };
+  const quemUsa = (im) => [...new Set(im.used_by.map((u) => (u.app ? nomeDoApp(u.app) : u.container)))].join(", ");
+  const colsImg = () => [{ k: "name", rot: t("stColImage"), v: (im) => im.names[0] }, { k: "id", rot: t("stColId"), v: (im) => im.short },
+    { k: "size", rot: t("stColSize"), num: true, primeiro: "desc", v: (im) => im.size }, { k: "created", rot: t("stColCreated"), primeiro: "desc", v: (im) => im.created },
+    { k: "used", rot: t("stColUsedBy"), v: quemUsa }, { k: "status", rot: t("stColStatus"), v: (im) => estadoImg(im)[0] }, { v: () => null }];
   const tabelaImagens = (lista) => {
-    const vistas = lista.filter((im) => casa(im.names.join(" "), im.id));
+    const padrao = { k: "size", dir: "desc" };
+    const vistas = ordenar("img", lista.filter((im) => casa(im.names.join(" "), im.id)), colsImg(), padrao);
     return vistas.length ? h("table", { class: "hist stg" },
-      h("tr", {}, ...["stColImage", "stColId", "stColSize", "stColCreated", "stColUsedBy", "stColStatus", ""].map((k) => h("th", { class: k === "stColSize" ? "num" : "" }, k ? t(k) : ""))),
+      cabecalho("img", colsImg(), padrao),
       ...vistas.flatMap((im) => {
         const quem = [...new Set(im.used_by.map((u) => (u.app ? nomeDoApp(u.app) : u.container)))];
         const [txt, k] = estadoImg(im);
@@ -3774,24 +3811,32 @@ function renderStorage() {
           h("td", { class: "stg-actions" }, ...acoes)), detalhes];
       })) : h("p", { class: "muted" }, t("stNone"));
   };
+  const colsVol = () => [{ k: "name", rot: t("stColName"), v: (v) => v.name }, { k: "driver", rot: t("stColDriver"), v: (v) => v.driver },
+    { k: "created", rot: t("stColCreated"), primeiro: "desc", v: (v) => v.created }, { k: "status", rot: t("stColStatus"), v: (v) => (v.in_use ? t("stInUse") : t("stFree")) }];
   const tabelaVolumes = (lista) => {
-    const vistos = lista.filter((v) => casa(v.name));
+    const padrao = { k: "name", dir: "asc" };
+    const vistos = ordenar("vol", lista.filter((v) => casa(v.name)), colsVol(), padrao);
     return vistos.length ? h("table", { class: "hist stg" },
-      h("tr", {}, ...["stColName", "stColDriver", "stColCreated", "stColStatus"].map((k) => h("th", {}, t(k)))),
+      cabecalho("vol", colsVol(), padrao),
       ...vistos.map((v) => h("tr", {}, h("td", {}, h("code", {}, v.name)), h("td", {}, v.driver), h("td", {}, dia(v.created)),
         h("td", {}, pilula(v.in_use ? t("stInUse") : t("stFree"), v.in_use ? "on" : "off"))))) : h("p", { class: "muted" }, t("stNone"));
   };
   const appDaUnit = (u) => S.apps.find((a) => a.units.some((x) => x.unit === u));
+  const colsCtr = () => [{ k: "name", rot: t("stColName"), v: (c) => c.name }, { k: "image", rot: t("stColImage"), v: (c) => c.image },
+    { k: "state", rot: t("stColStatus"), v: (c) => c.state }, { k: "origin", rot: t("stColOrigin"), v: (c) => (c.origin === "qh" ? t("stOriginQh") : t("stOriginExt")) },
+    { k: "created", rot: t("stColCreated"), primeiro: "desc", v: (c) => c.created }, { v: () => null }];
   const tabelaContainers = () => {
+    const padrao = { k: "origin", dir: "asc" };           // the others first; the sort is stable, so the server's order holds inside each group
     const vistos = st.ctrs.filter((c) => casa(c.name, c.image));
+    const ordem = ordenar("ctr", vistos, colsCtr(), padrao);
     const agir = async (c, acao, confirm) => {
       await jobWindow(t({ start: "ctrBtnStart", stop: "ctrBtnStop", remove: "ctrRemove" }[acao]), () => api("/api/containers/action", { name: c.name, action: acao, confirm }));
       loadStorage();
     };
     return h("div", {}, h("p", { class: "muted" }, t("stForeignNote")),
       vistos.length ? h("table", { class: "hist stg" },
-        h("tr", {}, ...["stColName", "stColImage", "stColStatus", "stColOrigin", "stColCreated", ""].map((k) => h("th", {}, k ? t(k) : ""))),
-        ...vistos.flatMap((c) => {
+        cabecalho("ctr", colsCtr(), padrao),
+        ...ordem.flatMap((c) => {
           const dono = c.origin === "qh" ? appDaUnit(c.unit) : null;
           let confirmando = false;
           const campo = h("input", { type: "text", autocomplete: "off", placeholder: t("stTypeName"), "aria-label": t("stTypeName") });
@@ -3817,7 +3862,8 @@ function renderStorage() {
         })) : h("p", { class: "muted" }, t("stNone")));
   };
   const tabelaRedes = () => (st.redes || []).length
-    ? h("table", { class: "hist stg" }, h("tr", {}, h("th", {}, t("stColName"))), ...st.redes.filter((n) => casa(n.name)).map((n) => h("tr", {}, h("td", {}, h("code", {}, n.name)))))
+    ? h("table", { class: "hist stg" }, cabecalho("net", [{ k: "name", rot: t("stColName"), v: (n) => n.name }], { k: "name", dir: "asc" }),
+      ...ordenar("net", st.redes.filter((n) => casa(n.name)), [{ k: "name", v: (n) => n.name }], { k: "name", dir: "asc" }).map((n) => h("tr", {}, h("td", {}, h("code", {}, n.name)))))
     : h("p", { class: "muted" }, t("stNone"));
   // What the tab can clear all at once: the unused images, volumes or networks. A volume is data, so it asks for the word.
   const palavraV = h("input", { type: "text", autocomplete: "off", "aria-label": "volumes", placeholder: "volumes" });

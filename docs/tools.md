@@ -665,6 +665,10 @@ split among its users) and six tabs: active images, unused images, active volume
 that nothing uses and no installed unit asks for; the id is checked again on the server) removes it. The three "unused" tabs end
 in **Delete all** (`/api/prune`, asked twice; for volumes, which are data, also the word `volumes` typed).
 
+Every table can be **sorted**: a click on a column header orders by it (by name, id, size, date, who uses it, status), a second
+click reverses it, and the header shows ▲ or ▼. The choice is kept per table while the page is open; the images start by size,
+largest first. A row with no value in that column goes last, in either direction.
+
 The containers tab lists **every container of the host** (`podman ps -a`), not only the ones of the catalog, each marked as the
 repository's (with a link to its app) or external (a project of your own, a leftover). An external one can be read (logs) and
 started or stopped; removing it needs the container stopped and its name typed. The panel never acts on a container that belongs
