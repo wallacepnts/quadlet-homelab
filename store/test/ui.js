@@ -49,6 +49,7 @@ const docOuvintes = {};
 document.addEventListener = (e, f) => { docOuvintes[e] = f; };
 global.window = { open: (...a) => { (global.abertos ||= []).push(a); } };
 const guardado = new Map();
+const fill_clear = (el) => { el.kids = []; };
 global.localStorage = { getItem: (k) => (k === "qh-lang" ? "pt" : guardado.has(k) ? guardado.get(k) : null), setItem: (k, v) => guardado.set(k, String(v)) };
 global.navigator = { language: "pt-BR" };
 global.location = {};
@@ -111,7 +112,7 @@ global.fetch = async (url, opts = {}) => {
 };
 
 const codigo = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent };")();
+const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent, load, restaurar, renderHomeStats };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 const confere = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU:", msg); } else console.log("ok   ", msg); };
@@ -587,6 +588,24 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   await api.pollPerf(); await esperar(20);
   confere(/12%/.test($("home").textContent) && /25%/.test($("home").textContent) && /91%/.test($("home").textContent), `início: processador, memória e disco (${$("home").textContent.slice(0, 120)})`);
   confere(/↓ 1\.5 MB\/s/.test($("home").textContent), "início: taxa de rede");
+
+  // a reading of the host redraws only the numbers: the recent apps (and their icons) stay the very same elements
+  api.S.recent = ["homebox"]; api.renderHome(); await esperar(10);
+  const blocoRecentes = $("home").kids.find((k) => k.kids && k.kids.some((c) => c.attrs && c.attrs.class === "grid"));
+  rotas["/api/host"] = { ...rotas["/api/host"], cpu: { pct: 33 } };
+  await api.pollPerf(); await esperar(20);
+  confere(blocoRecentes && $("home").kids.includes(blocoRecentes), "início: a leitura do servidor não refaz os apps recentes");
+  confere(/33%/.test($("home").textContent), "início: mas os números mudam");
+  // the page keeps what it learned and paints it first; asking again with the same answer redraws nothing
+  await api.load(); await esperar(40);
+  confere(guardado.has("qh-c:catalog:pt") && guardado.has("qh-c:host") && guardado.has("qh-c:stats"), "cache: o catálogo, o servidor e as medidas ficam guardados no navegador");
+  const gradeC = $("grid").kids.slice();
+  await api.load(); await esperar(40);
+  confere($("grid").kids.length === gradeC.length && $("grid").kids.every((k, i) => k === gradeC[i]), "cache: a mesma resposta do catálogo não redesenha a grade");
+  const antesApps = api.S.apps;
+  api.S.apps = []; fill_clear($("grid")); api.S.view = "apps"; api.S.catJson = null; api.S.upd = {}; api.S.stats = {};
+  api.restaurar();
+  confere(api.S.apps.length === antesApps.length && $("grid").kids.length > 0 && Object.keys(api.S.stats).length > 0, "cache: ao recarregar, a grade e as medidas aparecem antes de qualquer pedido");
 
   rotas["/api/arch"] = { host: "amd64", runs: ["amd64", "arm64"], download: 38617327, version: "1.20.26", updated: "2026-10-15", units: [{ unit: "homebox", ok: true }] };
   api.S.apps.find((x) => x.id === "gitea").license = "AGPL-3.0";

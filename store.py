@@ -203,10 +203,37 @@ def qh_env(lang):
     return env
 
 
+# A short-lived cache of the answers that cost a process or a few `podman` calls (the catalog takes over a second), dropped
+# whenever the panel changes something (any POST, and the end of any job): the page asks again right after an action and must
+# get the new state. A change made from a terminal shows after the validity runs out.
+CACHE, CACHE_LOCK, CACHE_GEN = {}, threading.Lock(), [0]
+
+
+def cached(chave, validade, fn):
+    with CACHE_LOCK:
+        gen = CACHE_GEN[0]
+        v = CACHE.get(chave)
+        if v and v[0] == gen and time.time() - v[1] < validade:
+            return v[2]
+    valor = fn()                      # outside the lock: two asks at once may both compute, which only costs time
+    with CACHE_LOCK:
+        if CACHE_GEN[0] == gen:       # something changed while it ran: this answer is already old
+            CACHE[chave] = (gen, time.time(), valor)
+    return valor
+
+
+def invalidate_caches():
+    with CACHE_LOCK:
+        CACHE_GEN[0] += 1
+        CACHE.clear()
+
+
 def catalog(lang="en"):
-    r = subprocess.run(qh("--catalog"), capture_output=True, text=True,
-                       env=qh_env(lang), cwd=ROOT, timeout=120)
-    return apply_look(json.loads(r.stdout))
+    def correr():
+        r = subprocess.run(qh("--catalog"), capture_output=True, text=True, env=qh_env(lang), cwd=ROOT, timeout=120)
+        json.loads(r.stdout)          # an answer that is not JSON is an error, and is never kept
+        return r.stdout
+    return apply_look(json.loads(cached(("catalog", lang), 15, correr)))
 
 
 # -- how an app looks: its name, icon, icon colour and the address "Open" goes to ------------------------------------
@@ -2809,6 +2836,7 @@ def start_job(app, action, cmd, lang, prepare=None, entrada=None, refrescar=None
             if action in MUDA_VERSAO:
                 for x in (refrescar or [app]):
                     refresh_updates(x)
+            invalidate_caches()          # before the exit code is published, for the same reason as the line above
             job.rc = rc
             if action == "backup" and rc:
                 try:
@@ -2817,6 +2845,7 @@ def start_job(app, action, cmd, lang, prepare=None, entrada=None, refrescar=None
                     pass
         except Exception as e:        # the page must learn the job ended
             job.write(f"\n{type(e).__name__}: {e}\n")
+            invalidate_caches()
             job.rc = 1
         finally:
             try:
@@ -3217,7 +3246,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._download(f)
         if url.path == "/api/resources":
             try:
-                return self._json(200, resources_survey())
+                return self._json(200, cached("resources", 20, resources_survey))
             except (RuntimeError, OSError, subprocess.TimeoutExpired, ValueError) as e:
                 return self._json(502, {"error": f"podman: {e}"})
         if url.path.startswith("/api/files"):
@@ -3284,7 +3313,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/events":
             if PREFIX:
                 return self._json(200, {"events": [], "degraded": False})
-            lista, degradado = ctrinfo.events()
+            lista, degradado = cached("events", 10, ctrinfo.events)
             return self._json(200, {"events": lista, "degraded": degradado})
         if url.path == "/api/links":
             app = q.get("app", "")
@@ -3423,6 +3452,13 @@ class Handler(BaseHTTPRequestHandler):
     # POST --------------------------------------------------------------------
 
     def do_POST(self):
+        invalidate_caches()               # anything a POST does changes what the next answer should say: before it and after it
+        try:
+            return self._post()
+        finally:
+            invalidate_caches()
+
+    def _post(self):
         url = urlparse(self.path)
         if url.path == "/login":
             try:
@@ -5062,6 +5098,14 @@ esac
             assert pedir("/api/logs/stream?unit=qh-store;x", headers=ok)[0] == 400, "only the known sources and real units"
             assert pedir("/api/logs/stream?unit=qh-store", headers=ok)[0] == 200, "the panel's own journal is a source"
             assert log_args("system") == [] and log_args("qh-store") == ["-u", "qh-store.service"] and log_args("nope") is None
+            # the answer cache: kept while valid, dropped by a change, never kept when it was computed across a change
+            conta = []
+            vez = lambda: (conta.append(1), len(conta))[1]
+            assert cached("t", 5, vez) == 1 and cached("t", 5, vez) == 1 and len(conta) == 1, "kept while valid"
+            invalidate_caches()
+            assert cached("t", 5, vez) == 2, "a change drops it"
+            assert cached("t", 0, vez) == 3 and cached("t", 0, vez) == 4, "a validity of zero never keeps"
+            assert cached("u", 5, lambda: (invalidate_caches(), "old")[1]) == "old" and cached("u", 5, lambda: "new") == "new", "computed across a change: not kept"
             assert sse_frame("a\r\nb") == b"data: a b\n\n"
             assert json.loads(pedir("/api/logs/stream?unit=homebox", headers=ok)[2]) == {"output": ""}, "a sandbox answers plainly"
             with tempfile.TemporaryDirectory() as fk:

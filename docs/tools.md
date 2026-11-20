@@ -638,6 +638,23 @@ A job that goes over **several apps** (*Update all*, and *Apply to the installed
 steps of the app in turn: `App 3 of 11 · jellyfin`, moving with each app and, inside the current one, with its steps. It is fed by a
 `=== [i/N] app ===` line that the server prints before each app.
 
+## Not blinking on a reload
+
+Two things made the page look like it re-checked everything: the **catalog** (`qh --catalog`, a process that reads all 96
+manifests) takes over a second and was asked again on each load, and the page kept nothing, so a reload showed an empty grid,
+no recent apps and no numbers until the answers came back.
+
+- **Server:** the answers that cost a process or several `podman` calls are kept for a short time (`cached` in `store.py`): the
+  catalog 15 s, the events 10 s, the unused resources 20 s. Any POST, and the end of any job (before its exit code is published),
+  drops them all, so the page that asks right after an action gets the new state. A change made from a terminal shows when
+  the time runs out. The catalog goes from ~1.2 s to ~20 ms.
+- **Page:** the last answers (catalog, update marks, host numbers, per-app measures, events, stack, unused images) are kept in
+  the browser (`localStorage`, keys `qh-c:*`) and painted **before anything is asked**; the page then asks again and redraws
+  only what changed. A reload shows the grid at once instead of after ~1.3 s.
+- **Not redrawn when nothing changed:** the same catalog or update list leaves the grid as it is (so the icons do not reload); the
+  five-second reading of the host redraws only the four numbers, not the recent apps; Storage, Operations and Events show what
+  they had while the new answer comes.
+
 ## Storage: the disk at a glance
 
 **Storage** in the sidebar is where the disk is seen and cleaned (it replaced the Resources window). Four counters (images, unused images, volumes, unused volumes), a

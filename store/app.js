@@ -507,6 +507,22 @@ const S = {
 const t = (k) => T[S.lang][k];
 const $ = (id) => document.getElementById(id);
 
+// Stale while revalidate: the last answers are kept in the browser and painted at once on a reload, then asked again. Nothing is
+// repainted when the new answer says the same as the old one, so the page does not blink (the catalog alone takes over a second).
+const CACHE_PREFIX = "qh-c:", cacheTexto = {};
+function cacheLer(k) {
+  try { const v = localStorage.getItem(CACHE_PREFIX + k); if (v) { cacheTexto[k] = v; return JSON.parse(v); } } catch (e) { /* no cache */ }
+  return null;
+}
+function cacheGuardar(k, v, texto) {
+  try {
+    const txt = texto || JSON.stringify(v);
+    if (cacheTexto[k] === txt) return;
+    cacheTexto[k] = txt;
+    localStorage.setItem(CACHE_PREFIX + k, txt);
+  } catch (e) { /* a full or blocked storage only costs the head start */ }
+}
+
 // h("div", {class: "x"}, "text", child) — strings become text nodes, never HTML.
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -759,7 +775,7 @@ function setView(view) {
   renderGroups();
   renderGrid();
   if (view !== "logs") closeLogs();
-  if (view === "storage") { S.st.loaded = false; S.st.painted = false; renderStorage(); loadStorage(); }
+  if (view === "storage") { if (!S.st.images) S.st.loaded = false; S.st.painted = false; renderStorage(); loadStorage(); }
   if (view === "metrics") { pollPerf(); pollWidgets(); }
 }
 
@@ -1249,14 +1265,12 @@ async function pollWidgets() {
     pedidos.push(api("/api/resources").then((r) => { S.unused = { images: (r.images || []).slice(0, 3), total: (r.images || []).length, rec: r.reclaimable || 0 }; S.unusedAt = Date.now(); }));
   }
   await Promise.allSettled(pedidos);
+  for (const [chave, campo] of [["events", "events"], ["stack", "stack"], ["unused", "unused"]]) if (S[campo] !== undefined && S[campo] !== null) cacheGuardar(chave, S[campo]);
   renderMetrics();
 }
 
-function renderHome() {
-  const el = $("home");
-  const filtrando = !!S.search.trim() || !!S.filter;
-  if (S.view !== "apps" || !installed().length || filtrando) { fill(el); return; }
-  const hr = new Date().getHours(), saud = t("hello2")[hr < 12 ? 0 : hr < 18 ? 1 : 2];
+// The four numbers at the top of My apps, drawn from the host's last reading and its short history.
+function homeStatsCards() {
   const d = S.hostData || {}, H = S.hist;
   const pct = (v) => (v === undefined || v === null ? "—" : `${Math.round(v)}%`);
   // Heights go through the style object (CSSOM), which the CSP allows; a style attribute it does not.
@@ -1268,13 +1282,28 @@ function renderHome() {
   const ultimo = (arr) => (arr.length ? arr[arr.length - 1] : undefined);
   const maxRede = Math.max(1, ...H.net);
   const cartao = (rot, valor, corpo) => h("div", { class: "stat", "data-stat": rot }, h("small", {}, t("hStat")[rot]), h("b", {}, valor), corpo);
+  return [cartao("cpu", pct(ultimo(H.cpu)), barras(H.cpu)), cartao("mem", pct(ultimo(H.mem)), barras(H.mem)), cartao("disk", pct(ultimo(H.disk)), barras(H.disk)),
+    cartao("net", d.net && d.net.rx_rate !== null && d.net.rx_rate !== undefined ? `↓ ${bytes(d.net.rx_rate)}/s` : "—", barras(H.net, maxRede))];
+}
+
+// The five-second reading redraws only the numbers: the tiles of the recent apps (and their icons) are not touched.
+function renderHomeStats() {
+  if (S.view === "apps" && S.homeStatsEl && S.homeShown) fill(S.homeStatsEl, ...homeStatsCards());
+  else renderHome();
+}
+
+function renderHome() {
+  const el = $("home");
+  const filtrando = !!S.search.trim() || !!S.filter;
+  if (S.view !== "apps" || !installed().length || filtrando) { fill(el); S.homeStatsEl = null; S.homeShown = false; return; }
+  const hr = new Date().getHours(), saud = t("hello2")[hr < 12 ? 0 : hr < 18 ? 1 : 2];
   const mine = installed(), subiu = mine.filter(hasUpdate).length;
   const recentes = (S.recent || []).map((id) => mine.find((a) => a.id === id)).filter(Boolean).slice(0, 6);
+  const estat = h("div", { class: "stats" }, ...homeStatsCards());
+  S.homeStatsEl = estat; S.homeShown = true;
   fill(el,
     h("div", { class: "hello" }, h("b", {}, saud), h("span", {}, t("helloLine")(mine.length, subiu))),
-    h("div", { class: "stats" },
-      cartao("cpu", pct(ultimo(H.cpu)), barras(H.cpu)), cartao("mem", pct(ultimo(H.mem)), barras(H.mem)), cartao("disk", pct(ultimo(H.disk)), barras(H.disk)),
-      cartao("net", d.net && d.net.rx_rate !== null && d.net.rx_rate !== undefined ? `↓ ${bytes(d.net.rx_rate)}/s` : "—", barras(H.net, maxRede))),
+    estat,
     recentes.length ? h("div", {}, h("div", { class: "sect" }, t("recent")), h("div", { class: "grid" }, ...recentes.map(tile))) : null,
     h("div", { class: "sect" }, t("allApps")));
 }
@@ -1317,8 +1346,7 @@ function renderGrid() {
   }
 }
 
-async function load() {
-  const cat = await api(`/api/catalog?lang=${S.lang}`);
+function aplicarCatalogo(cat) {
   S.apps = cat.apps;
   S.rule = cat.access;
   S.podman = cat.podman;
@@ -1330,25 +1358,61 @@ async function load() {
     S.view = ["apps", "store", "metrics", "logs", "storage"].includes(hash) ? hash : (installed().length ? "apps" : "store");
     setTimeout(pollWidgets, 0);          // the cards of the Metrics page that come from the server, now that there is a view to draw them in
   }
+}
+
+function pintarTudo() {
   renderTabs();
   renderGroups();
   renderGrid();
   if (S.current && $("panel").open) renderPanel();
+}
+
+// The last session's answers, before anything is asked: the grid, the update marks and the numbers are there on the first paint.
+function restaurar() {
+  const cat = cacheLer(`catalog:${S.lang}`);
+  if (!cat || !Array.isArray(cat.apps)) return;
+  S.catJson = cacheTexto[`catalog:${S.lang}`];
+  aplicarCatalogo(cat);
+  const u = cacheLer("upd");
+  if (u && u.upd) { S.upd = u.upd; S.checked = u.checked; S.updJson = cacheTexto.upd; }
+  for (const [chave, campo] of [["stats", "stats"], ["host", "hostData"], ["events", "events"], ["stack", "stack"], ["unused", "unused"]]) {
+    const v = cacheLer(chave);
+    if (v !== null) S[campo] = v;
+  }
+  if (S.hostData && typeof pushHist === "function") pushHist(S.hostData);       // the four numbers have a value before the first reading
+  pintarTudo();
+  if (S.checked) $("checked").textContent = `${t("checked")} ${new Date(S.checked * 1000).toLocaleTimeString(S.lang === "pt" ? "pt-BR" : "en")}`;
+}
+
+async function load() {
+  const cat = await api(`/api/catalog?lang=${S.lang}`);
+  const texto = JSON.stringify(cat);
+  const igual = S.catJson === texto;
+  S.catJson = texto;
+  aplicarCatalogo(cat);
+  cacheGuardar(`catalog:${S.lang}`, cat, texto);
+  if (!igual || !S.pintado) pintarTudo();        // the same answer as the one on the screen: nothing to redraw
+  S.pintado = true;
   loadUpdates(false);
   pollStats();
 }
 
 // Asked after the catalog, never before it: the grid does not wait on GitHub.
 async function loadUpdates(refresh) {
-  $("checked").textContent = t("checking");
+  if (refresh || !S.checked) $("checked").textContent = t("checking");      // asking again in the background keeps the last time shown
   $("recheck").disabled = true;
   try {
     const u = await api(`/api/updates${refresh ? "?refresh=1" : ""}`);
+    const novo = JSON.stringify(u.rows);
     S.upd = Object.fromEntries(u.rows.map((r) => [r.unit, r]));
     S.checked = u.checked;
-    renderGroups();
-    renderGrid();
-    if (S.current && $("panel").open) renderPanel();
+    cacheGuardar("upd", { upd: S.upd, checked: S.checked });
+    if (novo !== S.updJson) {
+      S.updJson = novo;
+      renderGroups();
+      renderGrid();
+      if (S.current && $("panel").open) renderPanel();
+    }
   } catch (e) { /* the store works without it */ }
   finally {
     $("recheck").disabled = false;
@@ -2446,6 +2510,7 @@ async function pollStats() {
   if (document.hidden || !S.apps.some((a) => a.installed)) return;
   try {
     S.stats = (await api("/api/stats")).stats;
+    cacheGuardar("stats", S.stats);
     updateResources();
   } catch (e) { /* next turn */ }
 }
@@ -3365,24 +3430,32 @@ function opsPane(appId, pagina) {
         logPane(d.id || e.id, { texto: d.output || "—", nome: `${d.action}-${d.app}` }));
     } catch (err) { fill(detalhe, h("p", { class: "bad" }, String(err.message))); }
   };
+  const desenhar = (entries) => {
+    const linha = (e) => {
+      const tr = h("tr", { tabindex: "0", class: "run" },
+        h("td", {}, quandoDe(e.start)),
+        !filtro && h("td", {}, appName(e.app)),
+        h("td", {}, t("act")[e.action] || e.action, e.unit && e.unit !== e.app ? ` (${e.unit})` : ""),
+        h("td", { class: e.rc === 0 ? "ok" : "bad" }, e.rc === 0 ? "✓" : `✗ ${e.rc ?? "?"}${e.rolled_back ? ` ↩ ${t("rolledBack")}` : ""}`),
+        h("td", {}, `${Math.max(0, Math.round(e.end - e.start))}s`));
+      tr.onclick = () => abrir(e);
+      tr.onkeydown = (ev) => { if (ev.key === "Enter") abrir(e); };
+      return tr;
+    };
+    fill(lista, entries.length
+      ? h("table", { class: "hist" }, h("tr", {}, h("th", {}, t("when")), !filtro && h("th", {}, "App"), h("th", {}, t("what")), h("th", {}, t("result")), h("th", {}, t("took"))), ...entries.map(linha))
+      : h("p", { class: "muted" }, t("noHistory")));
+  };
   const carregar = async () => {
     fill(detalhe);
+    S.opsUltimo = S.opsUltimo || {};
+    const chave = filtro || "";
+    const antes = S.opsUltimo[chave];
+    if (antes) desenhar(antes.entries);                 // the last answer at once; the new one replaces it only if it differs
     try {
-      const { entries } = await api(`/api/history?limit=200${filtro ? `&app=${encodeURIComponent(filtro)}` : ""}`);
-      const linha = (e) => {
-        const tr = h("tr", { tabindex: "0", class: "run" },
-          h("td", {}, quandoDe(e.start)),
-          !filtro && h("td", {}, appName(e.app)),
-          h("td", {}, t("act")[e.action] || e.action, e.unit && e.unit !== e.app ? ` (${e.unit})` : ""),
-          h("td", { class: e.rc === 0 ? "ok" : "bad" }, e.rc === 0 ? "✓" : `✗ ${e.rc ?? "?"}${e.rolled_back ? ` ↩ ${t("rolledBack")}` : ""}`),
-          h("td", {}, `${Math.max(0, Math.round(e.end - e.start))}s`));
-        tr.onclick = () => abrir(e);
-        tr.onkeydown = (ev) => { if (ev.key === "Enter") abrir(e); };
-        return tr;
-      };
-      fill(lista, entries.length
-        ? h("table", { class: "hist" }, h("tr", {}, h("th", {}, t("when")), !filtro && h("th", {}, "App"), h("th", {}, t("what")), h("th", {}, t("result")), h("th", {}, t("took"))), ...entries.map(linha))
-        : h("p", { class: "muted" }, t("noHistory")));
+      const resp = await api(`/api/history?limit=200${filtro ? `&app=${encodeURIComponent(filtro)}` : ""}`);
+      S.opsUltimo[chave] = resp;
+      if (!antes || JSON.stringify(antes.entries) !== JSON.stringify(resp.entries)) desenhar(resp.entries);
     } catch (e) { fill(lista, h("p", { class: "note" }, String(e.message))); }
   };
   const apps = [["", t("allApps")], ["_host", t("hostName")], ...installed().map((a) => [a.id, a.name])];
@@ -3396,11 +3469,18 @@ function opsPane(appId, pagina) {
 // The container events of the last hour, newest first, in the same viewer.
 function eventsPane() {
   const corpo = h("div", {}, h("p", { class: "muted" }, t("working")));
-  api("/api/events").then((r) => {
+  let mostrado = null;
+  // what the page already knows is shown at once; the answer that follows replaces it only when it says something else
+  const pintar = (eventos) => {
     const nome = (e) => { const a = S.apps.find((x) => x.units.some((u) => u.unit === e.unit)); return a ? a.name : e.container; };
-    const linhas = (r.events || []).map((e) => `${new Date(e.t * 1000).toLocaleTimeString(S.lang === "pt" ? "pt-BR" : "en-GB")}  ${nome(e)}  ${t("wEv")[e.kind] || e.kind}${e.text ? ` (${e.text})` : ""}`);
-    fill(corpo, linhas.length ? logPane("events", { texto: linhas.join("\n"), nome: "events" }) : h("p", { class: "muted" }, t("wEventsNone")));
-  }).catch((e) => fill(corpo, h("p", { class: "bad" }, String(e.message))));
+    const linhas = (eventos || []).map((e) => `${new Date(e.t * 1000).toLocaleTimeString(S.lang === "pt" ? "pt-BR" : "en-GB")}  ${nome(e)}  ${t("wEv")[e.kind] || e.kind}${e.text ? ` (${e.text})` : ""}`);
+    const chave = linhas.join("\n");
+    if (chave === mostrado) return;
+    mostrado = chave;
+    fill(corpo, linhas.length ? logPane("events", { texto: chave, nome: "events" }) : h("p", { class: "muted" }, t("wEventsNone")));
+  };
+  if (S.events) pintar(S.events);
+  api("/api/events").then((r) => { S.events = r.events; pintar(r.events); }).catch((e) => { if (mostrado === null) fill(corpo, h("p", { class: "bad" }, String(e.message))); });
   return h("div", {}, h("p", { class: "muted" }, t("mActivityHint")), corpo);
 }
 
@@ -3564,8 +3644,12 @@ async function loadStorage() {
   const st = S.st;
   try {
     const [im, vo, co] = await Promise.all([api("/api/images"), api("/api/volumes"), api("/api/containers")]);
-    st.images = im.images; st.vols = vo.volumes; st.ctrs = co.containers; st.error = null;
-    try { st.redes = (await api("/api/resources")).networks || []; } catch (e) { st.redes = []; }
+    let redes = [];
+    try { redes = (await api("/api/resources")).networks || []; } catch (e) { /* no networks to list */ }
+    const novo = JSON.stringify([im.images, vo.volumes, co.containers, redes]);
+    const igual = st.loaded && st.json === novo && !st.error;
+    st.images = im.images; st.vols = vo.volumes; st.ctrs = co.containers; st.redes = redes; st.error = null; st.json = novo;
+    if (igual) return;                       // the same as what is on the screen
   } catch (e) { st.error = String(e.message); }
   st.loaded = true;
   renderStorage();
@@ -4309,9 +4393,10 @@ async function pollPerf() {
   if (document.hidden || (S.view !== "apps" && S.view !== "metrics")) return;
   try {
     S.hostData = await api("/api/host");
+    cacheGuardar("host", S.hostData);
     pushHist(S.hostData);
     pushMetricas(S.hostData);
-    if (S.view === "metrics") renderMetrics(); else renderHome();
+    if (S.view === "metrics") renderMetrics(); else renderHomeStats();
   } catch (e) { /* next turn */ }
 }
 
@@ -4339,3 +4424,6 @@ pollHost();
 setInterval(pollHost, 30000);
 pollWidgets();
 setInterval(pollWidgets, 30000);
+
+// The last session's answers, once everything above is defined (the first paint uses all of it).
+restaurar();

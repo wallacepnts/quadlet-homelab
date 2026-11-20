@@ -365,6 +365,17 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     console.log("sidebar:", await ev("[...document.querySelectorAll('#nav .nav .nl')].map((e) => e.textContent).join(' | ')"));
   }
 
+  if (MODO === "recarregar") {
+    await esperar(6000);                                   // a first visit fills the cache
+    const contar = "document.querySelectorAll('#grid .tile').length + ' tiles; recentes ' + document.querySelectorAll('#home .grid .tile').length + '; cpu ' + (document.querySelector('#home [data-stat=cpu] b') || {}).textContent";
+    console.log("antes:", await ev(contar));
+    await ev("location.reload()"); await esperar(350);
+    console.log("350 ms depois de recarregar:", await ev(contar));
+    await foto("103-recarregar-350ms");
+    await esperar(3000);
+    console.log("3 s depois:", await ev(contar));
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);
