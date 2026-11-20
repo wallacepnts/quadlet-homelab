@@ -365,6 +365,8 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     confere(rotsL.join(",") === "Tailnet,Rede local", `com as duas redes, o Web UI tem uma linha para cada (${rotsL})`);
     confere(r2("Porta (Tailnet)").attrs.placeholder === "443" && r2("Endereço (Tailnet)").attrs.placeholder === "hb.ts.example", "a linha da tailnet traz o endereço dela como dica");
     confere(r2("Porta (Rede local)").attrs.placeholder === "1234" && r2("Endereço (Rede local)").attrs.placeholder === "srv", "a linha local traz o endereço e a porta locais como dica");
+    confere(r2("Endereço (Tailnet)").value === "hb.ts.example" && r2("Porta (Tailnet)").value === "443" && r2("Porta (Rede local)").value === "1234" && r2("Caminho (Rede local)").value === "/",
+      "os campos do Web UI trazem o endereço padrão como texto de verdade (selecionável), não só como dica");
     hbx.access = { mode: "local" };
     await api.showCustom(hbx); await esperar(100);
     const soLocal = [...folhaC.walk()].filter((e) => e.attrs && e.attrs["class"] === "web-net").map((e) => e.textContent);
@@ -438,7 +440,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     porTexto(folhaC, "Salvar e aplicar")[0].listeners.click(); await esperar(200);
     if (previaL === undefined) delete rotas["/api/custom/preview"]; else rotas["/api/custom/preview"] = previaL;
     const postLook = posts.slice(antesL).find((x) => x.rota === "/api/look");
-    confere(postLook && postLook.corpo.app === "homebox" && postLook.corpo.title === "Minha caixa" && postLook.corpo.webui.tailnet.port === "8443" && postLook.corpo.webui.tailnet.scheme === "https" && postLook.corpo.webui.local.port === "9090" && postLook.corpo.icon_bg === "#336699" && postLook.corpo.icon_bg2 === "#ff8800", `Salvar envia o título, as duas cores do degradê e a Web UI (${JSON.stringify(postLook && postLook.corpo)})`);
+    confere(postLook && postLook.corpo.app === "homebox" && postLook.corpo.title === "Minha caixa" && postLook.corpo.webui.tailnet.port === "8443" && postLook.corpo.webui.tailnet.scheme === "https" && postLook.corpo.webui.local.port === "9090" && postLook.corpo.webui.tailnet.host === "" && postLook.corpo.webui.local.host === "" && postLook.corpo.webui.local.path === "" && postLook.corpo.icon_bg === "#336699" && postLook.corpo.icon_bg2 === "#ff8800", `Salvar envia o título, as duas cores do degradê e a Web UI (${JSON.stringify(postLook && postLook.corpo)})`);
     const postIcone = posts.slice(antesL).find((x) => x.rota === "/api/look/icon");
     confere(postIcone && postIcone.corpo.url === "https://cdn.example/icon.svg", "o endereço do ícone, mudado, vai para o servidor ao salvar");
     delete rotas["/api/look/icon"];

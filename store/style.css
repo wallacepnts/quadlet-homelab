@@ -786,7 +786,10 @@ h4.step { margin: 1rem 0 .4rem; font-size: .95rem; }
 .cust ::placeholder { color: var(--muted); opacity: .75; }
 .cust .field { gap: .35rem; }
 .cust :is(input[type=text], input[type=search], input[type=password], input[type=number]), .cust .combo input { cursor: text; }       /* the text cursor over a text field... */
-.cust select { cursor: default; }                                                                                                  /* ...and the plain arrow on a list, which holds no text to select */
+.cust select { cursor: default; }
+/* every text field in the customization window, whichever tab it is on (the Web UI addresses, the icon address and colours...) */
+#custom :is(input[type=text], input[type=search], input[type=password], input[type=number], input:not([type])) { cursor: text; }
+#custom select { cursor: default; }                                                                                                  /* ...and the plain arrow on a list, which holds no text to select */
 .look-color-2 { display: inline-flex; align-items: center; gap: .5rem; } .look-color-2[hidden] { display: none; }
 
 /* Metrics: one page of cards for the state of the server and what happened in the last hour. */

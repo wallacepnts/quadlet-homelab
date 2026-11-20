@@ -2247,10 +2247,14 @@ function formAparencia(a) {
     const esquema = h("select", { "aria-label": nome(t("lkScheme")) }, h("option", { value: "" }, `${u ? u.protocol.replace(":", "") : "http"} (${t("lkDefault")})`),
       h("option", { value: "http" }, "http"), h("option", { value: "https" }, "https"));
     esquema.value = p0.scheme || "";
-    const host = h("input", { type: "text", value: p0.host || "", placeholder: u ? u.hostname : "host", spellcheck: "false", autocomplete: "off", "aria-label": nome(t("lkHost")) });
-    const porta = h("input", { type: "text", inputmode: "numeric", value: p0.port ? String(p0.port) : "", placeholder: u ? (u.port || (u.protocol === "https:" ? "443" : "80")) : "80", "aria-label": nome(t("lkPort")) });
-    const caminho = h("input", { type: "text", value: p0.path || "", placeholder: "/", spellcheck: "false", autocomplete: "off", "aria-label": nome(t("lkPath")) });
-    const ler = () => ({ scheme: esquema.value, host: host.value.trim(), port: porta.value.trim(), path: caminho.value.trim() });
+    // The fields hold the address Open goes to, as real text (selectable, copyable): what is set, or else the app's own default.
+    // What equals the default is read back as "not set", so the default is never saved as if it were a choice.
+    const dHost = u ? u.hostname : "", dPorta = u ? (u.port || (u.protocol === "https:" ? "443" : "80")) : "80", dCaminho = u ? (u.pathname || "/") : "/";
+    const host = h("input", { type: "text", value: p0.host || dHost, placeholder: dHost || "host", spellcheck: "false", autocomplete: "off", "aria-label": nome(t("lkHost")) });
+    const porta = h("input", { type: "text", inputmode: "numeric", value: p0.port ? String(p0.port) : dPorta, placeholder: dPorta, "aria-label": nome(t("lkPort")) });
+    const caminho = h("input", { type: "text", value: p0.path || dCaminho, placeholder: dCaminho, spellcheck: "false", autocomplete: "off", "aria-label": nome(t("lkPath")) });
+    const sem = (v, padrao) => (v.trim() === padrao ? "" : v.trim());
+    const ler = () => ({ scheme: esquema.value, host: sem(host.value, dHost), port: sem(porta.value, dPorta), path: sem(caminho.value, dCaminho) });
     const el = h("div", { class: "web-row" }, h("div", { class: "web-net" }, rotulo),
       h("div", { class: "web-ui" }, esquema, host, h("span", { class: "web-colon" }, ":"), porta, caminho));
     return { id, el, ler, inicial: { scheme: p0.scheme || "", host: p0.host || "", port: p0.port ? String(p0.port) : "", path: p0.path || "" } };
