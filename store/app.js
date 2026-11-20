@@ -3625,7 +3625,7 @@ function renderStorage() {
     } }, t("resUsageRefresh"))) : null,
     st.chart === "apps" && !st.usage ? h("p", { class: "muted" }, t("resUsageLoading"))
       : h("div", {}, ...linhas.map((l) => h("div", { class: "stg-row" }, h("span", { class: "stg-name", title: l.nome }, l.nome), barraDe(l),
-          h("span", { class: "stg-size" }, bytes(l.total), l.detalhe ? h("small", { class: "muted" }, ` ${l.detalhe}`) : null)))));
+          h("span", { class: "stg-size" }, h("span", { class: "stg-tot" }, bytes(l.total)), l.detalhe ? h("small", { class: "muted" }, l.detalhe) : null)))));
 
   // The tabs and the search.
   const abas = [["imgActive", t("stTabImgActive"), imgAtivas.length], ["imgUnused", t("stTabImgUnused"), imgLivres.length],
