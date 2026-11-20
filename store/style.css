@@ -782,10 +782,11 @@ h4.step { margin: 1rem 0 .4rem; font-size: .95rem; }
   background-position: calc(100% - 1.15rem) 52%, calc(100% - .85rem) 52%; background-size: .32rem .32rem, .32rem .32rem; background-repeat: no-repeat; }
 .cust .combo input { background-position: calc(100% - 1.15rem) 52%, calc(100% - .85rem) 52%; }
 .combo-arrow::after { display: none; }          /* the arrow is drawn by the field itself, as a select's is */
-.cust .field.ro input { background-color: var(--card); color: var(--fg); border-color: var(--line); cursor: default; }       /* read-only, but looks like the others */
+.cust .field.ro input { background-color: var(--card); color: var(--fg); border-color: var(--line); cursor: text; }       /* read-only, but looks like the others, and its text can be selected */
 .cust ::placeholder { color: var(--muted); opacity: .75; }
 .cust .field { gap: .35rem; }
-.cust :is(input[type=text], input[type=search], input[type=password], input[type=number], select), .cust .combo input { cursor: default; }       /* the plain arrow on every field of the sheet, as asked */
+.cust :is(input[type=text], input[type=search], input[type=password], input[type=number]), .cust .combo input { cursor: text; }       /* the text cursor over a text field... */
+.cust select { cursor: default; }                                                                                                  /* ...and the plain arrow on a list, which holds no text to select */
 .look-color-2 { display: inline-flex; align-items: center; gap: .5rem; } .look-color-2[hidden] { display: none; }
 
 /* Metrics: one page of cards for the state of the server and what happened in the last hour. */
