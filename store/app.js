@@ -3209,7 +3209,7 @@ function showInstance(a, personalizar = false) {
 // -- the progress of a job: the plan, which step is under way and for how long ---------------------------------
 // qh prints its plan (`  -> step`), then `[n/N] step` just before it runs each one. This reads that as it arrives and draws the
 // steps (done, under way with a clock, waiting, failed) and a bar, so an install or an update is not a spinner and a log.
-const STEP_RE = /^\[(\d+)\/(\d+)\] (.+)$/, PLAN_RE = /^ {2}-> (.+)$/, APP_RE = /^=== \[(\d+)\/(\d+)\] (.+?) ===$/;     // APP_RE: a job over several apps (update everything, apply the rule)
+const STEP_RE = /^\[(\d+)\/(\d+)\] (.+)$/, PLAN_RE = /^ {2}-> (.+)$/, RECEIPT_RE = /^ {6}\((<?[0-9.]+s|[0-9]+min [0-9]+s)\)$/, APP_RE = /^=== \[(\d+)\/(\d+)\] (.+?) ===$/;     // APP_RE: a job over several apps (update everything, apply the rule)
 
 function stepLabel(desc) {
   const casa = (x) => x.replace(/^.*\/\.config\/containers\//, "~/.config/containers/");
@@ -3237,6 +3237,7 @@ function stepLabel(desc) {
 // Two ways to show it, kept in this browser: the steps with a bar (default), or the terminal, which is the output as it comes.
 function jobProgress(host, opcoes = {}) {
   let plano = [], atual = 0, total = 0, falhou = false, fim = null, buf = "", rodando = false, relogio = null;
+  let durs = [];                                    // what each finished step took, from the receipt line `qh` prints under it
   let appN = 0, appDe = 0, appNome = "";           // which app of how many, when the job goes over several
   const inicio = Date.now();
   let passoInicio = inicio, tFim = null;
@@ -3273,22 +3274,25 @@ function jobProgress(host, opcoes = {}) {
         const agora = !feito && !ruim && n === atual && fim === null;
         return h("li", { class: `pr-step ${ruim ? "bad" : feito ? "done" : agora ? "now" : "wait"}`, title: d },
           h("span", { class: "pr-ico", "aria-hidden": "true" }, ruim ? "✗" : feito ? "✓" : agora ? "▶" : "○"),
-          h("span", { class: "pr-txt" }, stepLabel(d)), agora ? h("span", { class: "muted pr-time" }, ` ${seg(Date.now() - passoInicio)}`) : null);
+          h("span", { class: "pr-txt" }, stepLabel(d)),
+          agora ? h("span", { class: "muted pr-time" }, ` ${seg(Date.now() - passoInicio)}`) : feito && durs[i] ? h("span", { class: "muted pr-time" }, ` ${durs[i]}`) : null);
       })));
   };
   const linha = (l) => {
     let m;
     if ((m = APP_RE.exec(l))) {
       appN = Number(m[1]); appDe = Number(m[2]); appNome = m[3];
-      plano = []; atual = 0; total = 0; falhou = false; rodando = false;        // a new app: its own plan starts fresh
+      plano = []; durs = []; atual = 0; total = 0; falhou = false; rodando = false;        // a new app: its own plan starts fresh
     } else if ((m = PLAN_RE.exec(l))) {
-      if (rodando) { plano = []; atual = 0; total = 0; falhou = false; rodando = false; }   // a second plan: another app of the same job
+      if (rodando) { plano = []; durs = []; atual = 0; total = 0; falhou = false; rodando = false; }   // a second plan: another app of the same job
       plano.push(m[1]);
     } else if ((m = STEP_RE.exec(l))) {
       rodando = true;
       atual = Number(m[1]); total = Number(m[2]); passoInicio = Date.now();
       if (plano.length !== total) plano = Array.from({ length: total }, (_, i) => plano[i] || (i + 1 === atual ? m[3] : `#${i + 1}`));
       else plano[atual - 1] = plano[atual - 1] || m[3];
+    } else if ((m = RECEIPT_RE.exec(l))) {
+      if (atual > 0) durs[atual - 1] = m[1];
     } else if (/^(FALHOU em:|FAILED at:)/.test(l)) falhou = true;
     total = Math.max(total, plano.length);
   };
@@ -3308,7 +3312,7 @@ function jobProgress(host, opcoes = {}) {
       if (relogio) { clearInterval(relogio); relogio = null; }
       desenha();
     },
-    reset() { appN = 0; appDe = 0; appNome = ""; plano = []; atual = 0; total = 0; falhou = false; fim = null; tFim = null; buf = ""; rodando = false; if (relogio) { clearInterval(relogio); relogio = null; } host.hidden = true; fill(host); },
+    reset() { appN = 0; appDe = 0; appNome = ""; plano = []; durs = []; atual = 0; total = 0; falhou = false; fim = null; tFim = null; buf = ""; rodando = false; if (relogio) { clearInterval(relogio); relogio = null; } host.hidden = true; fill(host); },
   };
 }
 

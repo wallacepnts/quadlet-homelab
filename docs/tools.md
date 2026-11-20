@@ -607,6 +607,11 @@ it arrives. Two things made this invisible before: the panel started `qh` with i
 blocks (the whole progress arrived at the end), so the job now runs with `PYTHONUNBUFFERED=1`; and the steps were not announced.
 A job with several plans (*Update all*) starts a new list at each one.
 
+**The receipt.** Under each step that finished, `qh` prints how long it took, on a line of its own: `      (0.4s)`, `      (<0.1s)`,
+`      (12s)` or `      (2min 5s)` (six spaces, no words, so it reads the same in every language; `step_receipt` in `install.py`). The
+panel reads that exact shape and shows the time beside the ✓ of the step; the step under way shows a clock instead. The line is
+in the log too, so a terminal run, the history and a window opened later all say the same. A step that failed prints no receipt.
+
 The progress is the **steps** with the **output under them**, always: there is no *Steps | Terminal* toggle, because a second view of
 the same lines would say it twice. The output is the terminal (the plain text `qh` prints, following it as it arrives), in the panel
 (*What was done*, open while it runs), in the install window, and in the window of *Update all*, of the rule and of a migration.

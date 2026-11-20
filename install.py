@@ -384,6 +384,18 @@ PT = {
 loc = translator(PT)
 
 
+def step_receipt(seconds):
+    """How long a step took, as the line `qh` prints under it: "(0.4s)", "(<0.1s)", "(12s)", "(2min 5s)".
+
+    No words, so it reads the same in every language; the panel parses this exact shape (RECEIPT_RE in app.js)."""
+    if seconds < 0.1:
+        return "(<0.1s)"
+    if seconds < 10:
+        return f"({seconds:.1f}s)"
+    n = round(seconds)
+    return f"({n // 60}min {n % 60}s)" if n >= 60 else f"({n}s)"
+
+
 def say(*a, **kw):
     """print(), translated."""
     print(*(loc(x) if isinstance(x, str) else x for x in a), **kw)
@@ -1176,6 +1188,10 @@ def _selftest_failures():
     assert r["b"] == {"restarts": 7, "exit": 1, "result": "exit-code", "state": "activating", "sub": "auto-restart", "last": 1700000000}
     assert r["c"]["exit"] == 125 and r["c"]["state"] == "failed"
     assert parse_failures("") == {} and parse_failures("Id=x.service\nNRestarts=oops\n") == {}
+
+
+def _selftest_receipt():
+    assert [step_receipt(x) for x in (0.01, 0.4, 3.26, 9.96, 12.4, 59.6, 125)] == ["(<0.1s)", "(0.4s)", "(3.3s)", "(10.0s)", "(12s)", "(1min 0s)", "(2min 5s)"], "the receipt line"
 
 
 def _selftest_env_types():
@@ -3302,6 +3318,7 @@ def selftest():
     _selftest_permissions()
     _selftest_env_types()
     _selftest_failures()
+    _selftest_receipt()
     """Checks the internal-port -> host-port match, which is the part of
     `addresses()` that is easy to get silently wrong."""
     import tempfile, types
@@ -5188,8 +5205,10 @@ def run_one(a, ap, app, access, href_local, feitos=None, verbos=None):
     for n, (desc, action) in enumerate(steps):
         # Said before it runs, so a front end (and a person watching a long step) knows which one is under way.
         say(f"[{n + 1}/{len(steps)}] {desc}")
+        t0 = time.monotonic()
         try:
             action()
+            say(f"      {step_receipt(time.monotonic() - t0)}")      # the receipt: what the step took, read by the panel too
             rotulo = classificar(desc, action)
             if rotulo:
                 feitos[rotulo] = feitos.get(rotulo, 0) + 1

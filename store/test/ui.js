@@ -970,6 +970,18 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     um.feed("homebox: instalação, 1 passos\n  -> mkdir -p /h\n[1/1] mkdir -p /h\n");
     confere(![...$("p-progress").walk()].some((e) => e.attrs && e.attrs.class === "pr-apps"), "um app só: sem a barra geral"); }
 
+  // the receipt under each step: what it took, as `qh` prints it, shown beside the finished step and cleared with the plan
+  { const pr = api.jobProgress($("p-progress")); pr.reset();
+    pr.feed("homebox: instalação, 3 passos\n  -> mkdir -p /h\n  -> cp a b\n  -> systemctl --user restart homebox\n[1/3] mkdir -p /h\n      (<0.1s)\n[2/3] cp a b\n      (3.2s)\n[3/3] systemctl --user restart homebox\n");
+    confere(/<0\.1s/.test(lis($("p-progress"))[0].textContent) && /3\.2s/.test(lis($("p-progress"))[1].textContent), `recibo: cada passo feito mostra quanto levou (${lis($("p-progress")).map((li) => li.textContent).join(" | ")})`);
+    confere(!/s$/.test(lis($("p-progress"))[2].textContent.replace(/\s+\d+s$/, "")) || classe(lis($("p-progress"))[2]) === "now", "recibo: o passo em andamento mostra o relógio, não um recibo");
+    pr.feed("      (2min 5s)\n");
+    pr.finish(0);
+    confere(/2min 5s/.test(lis($("p-progress"))[2].textContent), "recibo: o último passo também, e os minutos");
+    pr.reset();
+    pr.feed("outro: instalação, 1 passos\n  -> mkdir x\n[1/1] mkdir x\n");
+    confere(!/<0\.1s|3\.2s|2min/.test($("p-progress").textContent), "recibo: um plano novo começa sem os tempos do anterior"); }
+
   const pg = api.jobProgress($("p-progress"));
   pg.reset();
   pg.feed("  !  sem TAILNET: aviso\nhomebox: instalação, 4 passos\n  -> mkdir -p /h/.config/containers/volumes/homebox/data\n  -> cp apps/homebox/homebox.container -> /h/x/homebox.container\n  -> systemctl --user restart homebox  (acompanha o log enquanto sobe)\n");
