@@ -1609,6 +1609,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   menuCtx(doMemos);
   const gerenciar = porTexto($("ctx"), "Gerenciar")[0];
   confere($("ctx").classList.contains("open") && !!gerenciar, "o menu tem Gerenciar");
+  confere(porTexto($("ctx"), "Console").length === 1 && porTexto($("ctx"), "Logs").length === 1, "o menu tem Console e Logs (app rodando)");
   gerenciar.listeners.click(); await esperar(50);
   confere(api.current().id === "memos" && $("panel").open && !$("ctx").classList.contains("open"), "Gerenciar abre o painel do app e fecha o menu");
   $("panel").open = false;

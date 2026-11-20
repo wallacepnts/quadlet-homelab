@@ -1023,6 +1023,7 @@ function ctxMenu(x, y, a) {
     rodando && !pausado ? item(t("ctxPause"), () => control(a, "pause")) : null,
     pausado ? item(t("ctxResume"), () => control(a, "play")) : null,
     rodando ? item(t("stopApp"), () => control(a, "stop")) : null,
+    rodando && principal ? item(t("console"), gerir(() => showConsole(principal.unit))) : null,
     principal ? item(t("logs"), gerir(() => showLogs(principal.unit))) : null,
     h("div", { class: "sep" }),
     item(t("remove"), gerir(() => plan("remove")), "dn"));
