@@ -977,6 +977,20 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   api.setView("apps");
   confere($("storage-page").hidden, "Armazenamento: sair esconde a página");
 
+  // states: grey bars while nothing is known yet, and an empty place that says what to do
+  api.S.st.loaded = false; api.S.view = "storage"; api.S.st.painted = false; api.renderGrid();
+  confere([...$("storage-page").walk()].some((e) => e.attrs && e.attrs.class === "skeleton" && e.attrs["aria-busy"] === "true"), "estados: sem dados ainda, o Armazenamento mostra o esqueleto, não uma linha de texto");
+  api.S.st.loaded = true; api.S.st.painted = false;
+  api.S.st.tab = "volUnused"; api.S.st.q = "zzz"; api.renderGrid();
+  confere([...$("storage-page").walk()].some((e) => e.attrs && e.attrs.class === "vazio") && /Limpar a busca/.test($("storage-page").textContent), "estados: uma busca sem resultado oferece Limpar a busca");
+  [...$("storage-page").walk()].find((e) => e.tag === "button" && e.textContent === "Limpar a busca").listeners.click();
+  confere(api.S.st.q === "", "estados: Limpar a busca limpa o campo");
+  api.S.st.tab = "imgActive";
+  const histOrig = rotas["/api/history"]; rotas["/api/history"] = { entries: [] };
+  api.S.opsUltimo = {}; api.S.logTab = "ops"; api.S.logMounted = null; api.setView("logs"); await esperar(80);
+  confere(/Nenhuma ação registrada ainda/.test($("logs-page").textContent) && /aparecem aqui/.test($("logs-page").textContent) && porTexto($("logs-page"), "Instalar um app").length + porTexto($("logs-page"), "Abrir a Loja").length >= 1, "estados: o histórico vazio explica o que aparece ali e leva à Loja");
+  rotas["/api/history"] = histOrig; api.S.opsUltimo = {}; api.S.logMounted = null; api.S.logTab = "logs";
+  api.setView("apps");
   // the Logs page: the panel's own journal first, another source on choosing it, closed on leaving
   api.S.logSrc = null; api.S.logTab = "logs"; api.S.logMounted = null;
   api.setView("logs"); await esperar(30);
@@ -1279,6 +1293,13 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const antesCtl = posts.length;
   [...$("p-actions").walk()].filter((e) => e.attrs && e.attrs.class === "ctl")[1].listeners.click(); await esperar(900);
   confere(posts.slice(antesCtl).some((x) => x.rota === "/api/control" && x.corpo.verb === "pause" && x.corpo.app === "homebox"), "o botão pausar chama /api/control");
+  // stopping can be taken back while the notice is up: Undo starts it again
+  const antesPar = posts.length;
+  [...$("p-actions").walk()].filter((e) => e.attrs && e.attrs.class === "ctl")[2].listeners.click(); await esperar(900);
+  const desfazer = [...$("toast").walk()].find((e) => e.tag === "button" && e.textContent === "Desfazer");
+  confere(posts.slice(antesPar).some((x) => x.rota === "/api/control" && x.corpo.verb === "stop") && /parado/.test($("toast").textContent) && !!desfazer, "parar: o aviso oferece Desfazer");
+  desfazer.listeners.click(); await esperar(900);
+  confere(posts.slice(antesPar).some((x) => x.rota === "/api/control" && x.corpo.verb === "play") && $("toast").hidden === true, "parar: Desfazer inicia o app de novo e fecha o aviso");
   $("panel").open = false;
 
   // customize before installing: the form opens on an app that is not installed, keeps the choice, and the install carries it
@@ -1316,9 +1337,9 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere($("pickdlg").open !== true, "a janela de escolher pasta começa fechada");
   botaoPasta.listeners.click(); await esperar(60);
   confere($("pickdlg").open === true && /Selecionar/.test($("pk-title").textContent), "abre ao clicar no ícone, numa janela chamada Selecionar");
-  confere(/~\/vol/.test($("pk-body").textContent) && /📁 a/.test($("pk-body").textContent), `seletor: lista as pastas permitidas (${$("pk-body").textContent})`);
+  confere(/~\/vol/.test($("pk-body").textContent) && ([...$("pk-body").walk()].filter((e) => e.tag === "button" && /^\s*a$/.test(e.textContent.trim())).length === 1 && [...$("pk-body").walk()].some((e) => e.attrs && e.attrs.class === "i i-folder")), `seletor: lista as pastas permitidas (${$("pk-body").textContent})`);
   rotas["/api/dirs"] = { path: "/h/vol/a", value: "%h/vol/a", shown: "~/vol/a", parent: "/h/vol", at_root: false, dirs: [] };
-  [...$("pk-body").walk()].find((e) => e.tag === "button" && /📁 a/.test(e.textContent)).listeners.click(); await esperar(50);
+  [...$("pk-body").walk()].find((e) => e.tag === "button" && /^\s*a$/.test(e.textContent.trim())).listeners.click(); await esperar(50);
   confere(/~\/vol\/a/.test($("pk-body").textContent) && /Sem subpastas/.test($("pk-body").textContent), "seletor: entra na pasta");
   const novaPasta = [...$("pk-body").walk()].find((e) => e.tag === "input");
   const campoHostPre = [...linhaVol.walk()].find((e) => e.tag === "input");
@@ -1331,6 +1352,9 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   botaoPasta.listeners.click(); await esperar(60);
   $("pk-cancel").onclick();
   confere($("pickdlg").open === false && campoHostPre.value === "%h/vol/a/novo", "seletor: Cancelar fecha sem mudar o campo");
+  // icons: one set, drawn from classes (no emoji in the markup); the folder inside the Host field, the gear on the row
+  confere([...linhaVol.walk()].some((e) => e.attrs && e.attrs.class === "i i-folder") && [...linhaVol.walk()].some((e) => e.attrs && e.attrs.class === "i i-gear"), "ícones: a pasta e a engrenagem vêm do conjunto único de SVG, não de emoji");
+  confere(!/[📁⚙⚠]/u.test(linhaVol.textContent), "ícones: nenhum emoji no texto da linha do volume");
   // the row: Host and Container on the line; the label and read-only behind a gear that marks itself when they are not the default
   const engr = [...linhaVol.walk()].find((e) => e.tag === "button" && e.attrs.title === "Mais opções deste volume");
   const maisVol = [...linhaVol.walk()].find((e) => e.attrs && e.attrs.class === "vol-more");

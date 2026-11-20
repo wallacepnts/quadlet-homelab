@@ -40,7 +40,8 @@ const T = {
     stDist: "Distribuição", stByImage: "Por imagem", stByApp: "Por app (imagem + dados)", stByAppNote: "A imagem compartilhada é dividida entre os apps que a usam; os dados são os de cada app em volumes/.",
     stTabImgActive: "Imagens ativas", stTabImgUnused: "Imagens sem uso", stTabVolActive: "Volumes ativos", stTabVolUnused: "Volumes sem uso", stTabCtrs: "Containers",
     stSearch: "Buscar imagens, volumes e containers…", stColImage: "Imagem", stColId: "ID", stColSize: "Tamanho", stColCreated: "Criado", stColUsedBy: "Usada por", stColStatus: "Estado",
-    stColName: "Nome", stColDriver: "Driver", stColOrigin: "Origem", stInUse: "Em uso", stWanted: "Pedida por um app", stFree: "Sem uso", stNone: "Nada por aqui.",
+    stColName: "Nome", stColDriver: "Driver", stColOrigin: "Origem", stInUse: "Em uso", stWanted: "Pedida por um app", stFree: "Sem uso", stNone: "Nada por aqui.", stNoneSearch: "Nenhum item com esse nome.", stNoneHelp: "Quando houver algo desta lista, ele aparece aqui.", stClearSearch: "Limpar a busca",
+    opsEmptyHelp: "Instalações, atualizações, backups e paradas feitos pelo painel ou pelo qh aparecem aqui, com a saída de cada um.", evEmptyHelp: "Aparecem aqui os containers que iniciaram, pararam, caíram ou ficaram doentes na última hora.",
     stOriginQh: "do qh", stOriginExt: "de fora", ctrBtnStart: "Iniciar", ctrBtnStop: "Parar", ctrRemove: "Remover", stTypeName: "Digite o nome para confirmar", stRefresh: "Atualizar",
     stTabNetUnused: "Redes sem uso", stDeleteAll: "Apagar todos", stSortBy: (c) => `Ordenar por ${c}`, hostName: "Servidor", stForeignNote: "Em um container de fora do qh o painel só age quando você pede, e nunca remove um que esteja rodando. Nos do qh, iniciar e parar passam pelo systemd, e remover abre a remoção do app (com a confirmação e o destino dos dados).", ctrStopFirst: "Pare o container antes de remover", ctrRemoveApp: "Remove o app inteiro: abre a confirmação",
     categories: "Categorias", allApps: "Todos os apps", tabLogs: "Registros", tabLogsOnly: "Logs", opsTab: "Operações", eventsTab: "Eventos", logContainers: "Containers de fora do qh", seeAll: "Ver tudo →", logAll: "Tudo", logInfo: "Info", logErrors: "Erros", logLines: "linhas", logPause: "Pausar", logResume: "Continuar", logClear: "Limpar", logDownload: "Baixar",
@@ -49,7 +50,7 @@ const T = {
     filterUpdates: "Com atualização", filterProblems: "Com problema",
     summaryLine: (r, p, z) => `${r} rodando · ${p} parado(s)${z ? ` · ${z} pausado(s)` : ""}`,
     failFailed: "falhou", failLoop: "reiniciando em loop", failRestarted: "reiniciou", failExit: "saída", failLast: "última falha",
-    loopBadge: (n) => `loop de restart (${n}×)`, failedBadge: (c) => `falhou (saída ${c})`, restartedBadge: (n) => `reiniciou ${n}×`, stoppedBadge: "parado", ctlFailed: "Não foi possível:",
+    loopBadge: (n) => `loop de restart (${n}×)`, failedBadge: (c) => `falhou (saída ${c})`, restartedBadge: (n) => `reiniciou ${n}×`, stoppedBadge: "parado", ctlStopped: (n) => `${n} parado.`, undo: "Desfazer", ctlFailed: "Não foi possível:",
     backupFirst: "Backup antes",
     envType: { bool: "sim/não", number: "número", email: "e-mail", url: "URL", ip: "IP", password: "senha" },
     resLoading: "Verificando o Podman…",
@@ -292,7 +293,8 @@ const T = {
     stDist: "Distribution", stByImage: "By image", stByApp: "By app (image + data)", stByAppNote: "A shared image is split among the apps that use it; the data is each app's own under volumes/.",
     stTabImgActive: "Active images", stTabImgUnused: "Unused images", stTabVolActive: "Active volumes", stTabVolUnused: "Unused volumes", stTabCtrs: "Containers",
     stSearch: "Search images, volumes and containers…", stColImage: "Image", stColId: "ID", stColSize: "Size", stColCreated: "Created", stColUsedBy: "Used by", stColStatus: "Status",
-    stColName: "Name", stColDriver: "Driver", stColOrigin: "Origin", stInUse: "In use", stWanted: "Asked for by an app", stFree: "Unused", stNone: "Nothing here.",
+    stColName: "Name", stColDriver: "Driver", stColOrigin: "Origin", stInUse: "In use", stWanted: "Asked for by an app", stFree: "Unused", stNone: "Nothing here.", stNoneSearch: "No item with that name.", stNoneHelp: "When there is something in this list, it shows up here.", stClearSearch: "Clear the search",
+    opsEmptyHelp: "Installs, updates, backups and stops done by the panel or by qh show up here, with the output of each.", evEmptyHelp: "Containers that started, stopped, crashed or turned unhealthy in the last hour show up here.",
     stOriginQh: "qh's", stOriginExt: "external", ctrBtnStart: "Start", ctrBtnStop: "Stop", ctrRemove: "Remove", stTypeName: "Type the name to confirm", stRefresh: "Refresh",
     stTabNetUnused: "Unused networks", stDeleteAll: "Delete all", stSortBy: (c) => `Sort by ${c}`, hostName: "Server", stForeignNote: "On a container outside qh the panel acts only when you ask, and never removes one that is running. On qh's own, start and stop go through systemd, and remove opens the app's removal (with its confirmation and what to do with the data).", ctrStopFirst: "Stop the container before removing it", ctrRemoveApp: "Removes the whole app: opens the confirmation",
     categories: "Categories", allApps: "All apps", tabLogs: "Records", tabLogsOnly: "Logs", opsTab: "Operations", eventsTab: "Events", logContainers: "Containers outside qh", seeAll: "See all →", logAll: "All", logInfo: "Info", logErrors: "Errors", logLines: "lines", logPause: "Pause", logResume: "Resume", logClear: "Clear", logDownload: "Download",
@@ -301,7 +303,7 @@ const T = {
     filterUpdates: "With updates", filterProblems: "With problems",
     summaryLine: (r, p, z) => `${r} running · ${p} stopped${z ? ` · ${z} paused` : ""}`,
     failFailed: "failed", failLoop: "restart loop", failRestarted: "restarted", failExit: "exit", failLast: "last failure",
-    loopBadge: (n) => `restart loop (${n}×)`, failedBadge: (c) => `failed (exit ${c})`, restartedBadge: (n) => `restarted ${n}×`, stoppedBadge: "stopped", ctlFailed: "Could not:",
+    loopBadge: (n) => `restart loop (${n}×)`, failedBadge: (c) => `failed (exit ${c})`, restartedBadge: (n) => `restarted ${n}×`, stoppedBadge: "stopped", ctlStopped: (n) => `${n} stopped.`, undo: "Undo", ctlFailed: "Could not:",
     backupFirst: "Back up first",
     envType: { bool: "yes/no", number: "number", email: "email", url: "URL", ip: "IP", password: "password" },
     resLoading: "Asking Podman…",
@@ -727,6 +729,7 @@ const daLoja = () => S.apps.filter((a) => !a.instance_of);
 function renderChrome() {
   document.documentElement.lang = S.lang === "pt" ? "pt-BR" : "en";
   $("search").placeholder = t("search");
+  $("search").setAttribute("aria-label", t("search"));
   // Icon buttons: the glyph is drawn in CSS; the words are the accessible name and the tooltip.
   $("lang").textContent = t("lang");
   for (const [id, key] of [["recheck", "recheck"]]) {
@@ -926,16 +929,47 @@ async function restartApp(a) {
       st = await api(`/api/job/${job}?from=0`);
     } while (st.rc === null);
     if (st.rc !== 0) toast(`${t("ctlFailed")} ${a.name} — ${(st.output || "").trim().split("\n").pop()}`);
+    else if (verb === "stop") toast(t("ctlStopped")(a.name), { rotulo: t("undo"), fazer: () => control(a, "play") });
   } catch (e) { toast(e.status === 409 ? t("busy") : `${t("ctlFailed")} ${e.message}`); }
   await load();
 }
 
-function toast(texto) {
+// An icon of the one set (22.4): a mask in the text colour, hidden from a screen reader (the button or the text beside it names it).
+const icone = (nome) => h("span", { class: `i i-${nome}`, "aria-hidden": "true" });
+const ICONE_DO_GLIFO = { "↯": "activity", "⇄": "swap", "⇅": "updown", "∿": "wave", "⌁": "zap", "⌂": "home", "⌗": "grid", "⌫": "eraser", "⌬": "chip", "⏲": "clock",
+  "▤": "layers", "▦": "memory", "◔": "gauge", "♨": "flame", "❖": "stack" };
+
+// Something is loading and there is nothing yet to show: grey bars, not a line of words (it shimmers, unless the person asked for less motion).
+function esqueleto(linhas = 3) {
+  return h("div", { class: "skeleton", "aria-busy": "true", role: "status", "aria-label": t("resLoading") },
+    ...Array.from({ length: linhas }, (_, i) => h("i", { class: i % 3 === 2 ? "short" : "" })));
+}
+
+// An empty place says what goes here and what to do about it, not only that it is empty.
+function vazio(texto, ajuda, rotulo, acao) {
+  return h("div", { class: "vazio" }, h("b", {}, texto), ajuda ? h("p", { class: "muted" }, ajuda) : null,
+    rotulo ? h("button", { type: "button", class: "ghost", onclick: acao }, rotulo) : null);
+}
+
+// Below 720 px a table becomes cards: each cell carries its column's name (CSS draws it).
+function rotularTabelas(el) {
+  for (const tb of el.querySelectorAll("table.stg, table.hist")) {
+    const nomes = [...tb.querySelectorAll("th")].map((x) => x.textContent.trim());
+    for (const tr of tb.querySelectorAll("tr")) [...tr.children].forEach((td, i) => { if (td.tagName === "TD") td.setAttribute("data-label", nomes[i] || ""); });
+  }
+}
+
+// `acao`: a button in the notice, for the thing a person may want to take back (stop → Undo) while it is still on screen.
+function toast(texto, acao) {
   const el = $("toast");
   el.textContent = texto;
+  if (acao) {
+    const b = h("button", { type: "button", class: "link", onclick: () => { el.hidden = true; acao.fazer(); } }, acao.rotulo);
+    el.append(" ", b);
+  }
   el.hidden = false;
   clearTimeout(toast.fim);
-  toast.fim = setTimeout(() => { el.hidden = true; }, 6000);
+  toast.fim = setTimeout(() => { el.hidden = true; }, acao ? 9000 : 6000);
 }
 
 // Runs in the background and refreshes the grid; only a failure is worth a word.
@@ -948,6 +982,7 @@ async function control(a, verb) {
       st = await api(`/api/job/${job}?from=0`);
     } while (st.rc === null);
     if (st.rc !== 0) toast(`${t("ctlFailed")} ${a.name} — ${(st.output || "").trim().split("\n").pop()}`);
+    else if (verb === "stop") toast(t("ctlStopped")(a.name), { rotulo: t("undo"), fazer: () => control(a, "play") });
   } catch (e) { toast(e.status === 409 ? t("busy") : `${t("ctlFailed")} ${e.message}`); }
   await load();
 }
@@ -1179,7 +1214,7 @@ function renderMetrics() {
   }));
   const barra = (valor, nivel) => { const i = h("i", { class: nivel || "" }); i.style.width = `${Math.max(2, Math.min(100, valor))}%`; return h("div", { class: "bar" }, i); };
   const card = (glifo, titulo, sub, corpo, extra = "") => h("div", { class: `mcard ${extra}`.trim() },
-    h("div", { class: "mc-head" }, h("span", { class: "mc-ico", "aria-hidden": "true" }, glifo),
+    h("div", { class: "mc-head" }, h("span", { class: "mc-ico", "aria-hidden": "true" }, icone(ICONE_DO_GLIFO[glifo] || "dot")),
       h("div", {}, h("b", {}, titulo), sub ? h("small", {}, sub) : null)), corpo);
   const linha = (rotulo, valor, extra) => h("div", { class: "w-row" }, h("span", {}, rotulo), h("b", {}, valor), extra || null);
   const grande = (valor, legenda) => h("div", { class: "mc-big" }, h("b", {}, valor), legenda ? h("small", {}, legenda) : null);
@@ -1936,7 +1971,7 @@ const linhas = {
     mais.hidden = true;
     let aberto = false;
     const engrenagem = h("button", { type: "button", class: "vol-gear", title: t("volMore"), "aria-label": t("volMore"), "aria-expanded": "false",
-      onclick: () => { aberto = !aberto; mais.hidden = !aberto; engrenagem.setAttribute("aria-expanded", String(aberto)); } }, "⚙");
+      onclick: () => { aberto = !aberto; mais.hidden = !aberto; engrenagem.setAttribute("aria-expanded", String(aberto)); } }, icone("gear"));
     const marca = () => engrenagem.classList.toggle("on", ro.checked || rotulo.value !== "Z");     // a mark when a row is not the plain default
     ro.addEventListener("change", marca);
     rotulo.addEventListener("change", marca);
@@ -1975,7 +2010,7 @@ function dirPicker(campoHost) {
         h("code", {}, r.shown || t("roots"))),
       r.dirs.length
         ? h("ul", { class: "picker-list" }, ...r.dirs.map((d) =>
-            h("li", {}, h("button", { type: "button", class: "ghost", onclick: () => ir(d.path) }, `📁 ${d.name}`))))
+            h("li", {}, h("button", { type: "button", class: "ghost", onclick: () => ir(d.path) }, icone("folder"), ` ${d.name}`))))
         : h("p", { class: "cust-note" }, r.path ? t("noSubfolders") : t("noRoots")),
       r.path ? novaIn : null);
     $("pk-ok").disabled = !r.path;                    // the list of roots is not a folder to pick
@@ -1997,7 +2032,7 @@ function dirPicker(campoHost) {
     ir(campoHost.value.trim().includes("$") ? "" : campoHost.value.trim());
   };
   // The folder icon sits inside the Host field.
-  const btn = h("button", { type: "button", class: "pick-in", title: t("pickFolder"), "aria-label": t("pickFolder"), onclick: abrir }, "📁");
+  const btn = h("button", { type: "button", class: "pick-in", title: t("pickFolder"), "aria-label": t("pickFolder"), onclick: abrir }, icone("folder"));
   return { btn };
 }
 
@@ -3595,11 +3630,13 @@ function opsPane(appId, pagina) {
     };
     fill(lista, entries.length
       ? h("table", { class: "hist" }, h("tr", {}, h("th", {}, t("when")), !filtro && h("th", {}, "App"), h("th", {}, t("what")), h("th", {}, t("result")), h("th", {}, t("took"))), ...entries.map(linha))
-      : h("p", { class: "muted" }, t("noHistory")));
+      : vazio(t("noHistory"), t("opsEmptyHelp"), t("goStore"), () => setView("store")));
+    rotularTabelas(lista);
   };
   const carregar = async () => {
     fill(detalhe);
     S.opsUltimo = S.opsUltimo || {};
+    if (!S.opsUltimo[filtro || ""]) fill(lista, esqueleto(4));
     const chave = filtro || "";
     const antes = S.opsUltimo[chave];
     if (antes) desenhar(antes.entries);                 // the last answer at once; the new one replaces it only if it differs
@@ -3619,7 +3656,7 @@ function opsPane(appId, pagina) {
 
 // The container events of the last hour, newest first, in the same viewer.
 function eventsPane() {
-  const corpo = h("div", {}, h("p", { class: "muted" }, t("working")));
+  const corpo = h("div", {}, esqueleto(4));
   let mostrado = null;
   // what the page already knows is shown at once; the answer that follows replaces it only when it says something else
   const pintar = (eventos) => {
@@ -3628,7 +3665,7 @@ function eventsPane() {
     const chave = linhas.join("\n");
     if (chave === mostrado) return;
     mostrado = chave;
-    fill(corpo, linhas.length ? logPane("events", { texto: chave, nome: "events" }) : h("p", { class: "muted" }, t("wEventsNone")));
+    fill(corpo, linhas.length ? logPane("events", { texto: chave, nome: "events" }) : vazio(t("wEventsNone"), t("evEmptyHelp")));
   };
   if (S.events) pintar(S.events);
   api("/api/events").then((r) => { S.events = r.events; pintar(r.events); }).catch((e) => { if (mostrado === null) fill(corpo, h("p", { class: "bad" }, String(e.message))); });
@@ -3829,7 +3866,7 @@ const nomeDoApp = (id) => (S.apps.find((a) => a.id === id) || {}).name || id;
 function renderStorage() {
   if (S.view !== "storage") return;
   const st = S.st;
-  if (!st.loaded) { fill($("storage-page"), h("p", { class: "muted" }, t("resLoading"))); return; }
+  if (!st.loaded) { fill($("storage-page"), esqueleto(3), esqueleto(6)); return; }
   if (st.error) { fill($("storage-page"), h("p", { class: "bad" }, st.error)); return; }
   const imgAtivas = st.images.filter((i) => !i.removable), imgLivres = st.images.filter((i) => i.removable);
   const volAtivos = st.vols.filter((v) => v.in_use), volLivres = st.vols.filter((v) => !v.in_use);
@@ -3880,6 +3917,9 @@ function renderStorage() {
   const busca = h("input", { type: "search", placeholder: t("stSearch"), "aria-label": t("stSearch"), value: st.q });
   busca.addEventListener("input", () => { st.q = busca.value; renderTabela(); });
   const quadro = h("div", { class: "stg-table" });
+  const semResultado = () => (st.q.trim()
+    ? vazio(t("stNone"), t("stNoneSearch"), t("stClearSearch"), () => { st.q = ""; renderStorage(); })
+    : vazio(t("stNone"), t("stNoneHelp")));
   const casa = (...campos) => !st.q.trim() || campos.join(" ").toLowerCase().includes(st.q.trim().toLowerCase());
 
   // Sorting: a click on a header orders the table by it, a second click reverses it. One choice per table, kept while the page is open.
@@ -3963,7 +4003,7 @@ function renderStorage() {
         return [h("tr", {}, h("td", {}, ...im.names.map((n) => h("div", {}, n))), h("td", {}, h("code", {}, im.short)), h("td", { class: "num" }, bytes(im.size)),
           h("td", {}, dia(im.created)), h("td", {}, quem.length ? quem.join(", ") : h("span", { class: "muted" }, "—")), h("td", {}, pilula(txt, k)),
           h("td", { class: "stg-actions" }, ...acoes)), detalhes];
-      })) : h("p", { class: "muted" }, t("stNone"));
+      })) : semResultado();
   };
   const colsVol = () => [{ k: "name", rot: t("stColName"), v: (v) => v.name }, { k: "driver", rot: t("stColDriver"), v: (v) => v.driver },
     { k: "created", rot: t("stColCreated"), primeiro: "desc", v: (v) => v.created }, { k: "status", rot: t("stColStatus"), v: (v) => (v.in_use ? t("stInUse") : t("stFree")) }];
@@ -3973,7 +4013,7 @@ function renderStorage() {
     return vistos.length ? h("table", { class: "hist stg" },
       cabecalho("vol", colsVol(), padrao),
       ...vistos.map((v) => h("tr", {}, h("td", {}, h("code", {}, v.name)), h("td", {}, v.driver), h("td", {}, dia(v.created)),
-        h("td", {}, pilula(v.in_use ? t("stInUse") : t("stFree"), v.in_use ? "on" : "off"))))) : h("p", { class: "muted" }, t("stNone"));
+        h("td", {}, pilula(v.in_use ? t("stInUse") : t("stFree"), v.in_use ? "on" : "off"))))) : semResultado();
   };
   const appDaUnit = (u) => S.apps.find((a) => a.units.some((x) => x.unit === u));
   const colsCtr = () => [{ k: "name", rot: t("stColName"), v: (c) => c.name }, { k: "image", rot: t("stColImage"), v: (c) => c.image },
@@ -4022,12 +4062,12 @@ function renderStorage() {
               ? (dono ? h("button", { type: "button", class: "link", onclick: () => openPanel(dono.id) }, dono.name) : pilula(t("stOriginQh"), "on"))
               : pilula(t("stOriginExt"), "wait")),
             h("td", {}, dia(c.created)), h("td", { class: "stg-actions" }, ...acoes))];
-        })) : h("p", { class: "muted" }, t("stNone")));
+        })) : semResultado());
   };
   const tabelaRedes = () => (st.redes || []).length
     ? h("table", { class: "hist stg" }, cabecalho("net", [{ k: "name", rot: t("stColName"), v: (n) => n.name }], { k: "name", dir: "asc" }),
       ...ordenar("net", st.redes.filter((n) => casa(n.name)), [{ k: "name", v: (n) => n.name }], { k: "name", dir: "asc" }).map((n) => h("tr", {}, h("td", {}, h("code", {}, n.name)))))
-    : h("p", { class: "muted" }, t("stNone"));
+    : semResultado();
   // What the tab can clear all at once: the unused images, volumes or networks. A volume is data, so it asks for the word.
   const palavraV = h("input", { type: "text", autocomplete: "off", "aria-label": "volumes", placeholder: "volumes" });
   const apagarVol = duplo(t("stDeleteAll"), limpar("volumes", () => palavraV.value));
@@ -4038,7 +4078,7 @@ function renderStorage() {
       return h("div", { class: "stg-clean" }, h("p", {}, t("resImagesNote")(imgLivres.length, sizeOf(livres))),
         duplo(`${t("stDeleteAll")} (${sizeOf(livres)})`, limpar("images")));
     if (st.tab === "volUnused" && volLivres.length)
-      return h("div", { class: "stg-clean danger" }, h("p", {}, h("b", {}, `⚠ ${t("resVolumesTitle")}`), " ", t("resVolumesWarn")),
+      return h("div", { class: "stg-clean danger" }, h("p", {}, h("b", {}, icone("alert"), ` ${t("resVolumesTitle")}`), " ", t("resVolumesWarn")),
         h("div", { class: "stg-confirm" }, palavraV, apagarVol));
     if (st.tab === "netUnused" && (st.redes || []).length)
       return h("div", { class: "stg-clean" }, h("p", {}, t("stNetNote")), duplo(t("stDeleteAll"), limpar("networks")));
@@ -4048,6 +4088,7 @@ function renderStorage() {
     fill(quadro, st.tab === "imgActive" ? tabelaImagens(imgAtivas) : st.tab === "imgUnused" ? tabelaImagens(imgLivres)
       : st.tab === "volActive" ? tabelaVolumes(volAtivos) : st.tab === "volUnused" ? tabelaVolumes(volLivres)
       : st.tab === "netUnused" ? tabelaRedes() : tabelaContainers());
+    rotularTabelas(quadro);
   }
   renderTabela();
   S.st.painted = true;
@@ -4151,7 +4192,7 @@ function svcLine(a) {
   const ws = (S.svc || {})[a.id] || [];
   const com = ws.find((w) => w.fields && w.fields.length);
   const erro = ws.find((w) => w.error);
-  if (!com) return erro ? h("p", { class: "svc-line muted", title: erro.error }, "⚠") : null;
+  if (!com) return erro ? h("p", { class: "svc-line muted", title: erro.error }, icone("alert")) : null;
   return h("p", { class: "svc-line" }, ...com.fields.slice(0, 2).flatMap((x, i) => [i ? " · " : null,
     h("span", { class: x.level ? `lv-${x.level}` : null }, h("strong", {}, valorSvc(x)), ` ${t("svcField")[x.key] || x.key}`)]).filter(Boolean));
 }

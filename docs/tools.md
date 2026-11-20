@@ -659,6 +659,12 @@ A job that goes over **several apps** (*Update all*, and *Apply to the installed
 steps of the app in turn: `App 3 of 11 · jellyfin`, moving with each app and, inside the current one, with its steps. It is fed by a
 `=== [i/N] app ===` line that the server prints before each app.
 
+## Design: the tokens and the bar
+
+How the panel looks, the tokens in `store/style.css` and the accessibility bar are in [`design.md`](./design.md). `design-audit` (a mode of
+`store/test/browser.js`, read only) opens every page in both themes and fails when a text pair is under 4.5:1, text is under 12 px, a target is under
+24 px or a control has no name.
+
 ## The global variable in `.env.example`
 
 An `.env.example` can name **`${TZ}`**, the way CasaOS's `TZ: $TZ` does, instead of a zone written in by hand. `qh` replaces it while it writes the env

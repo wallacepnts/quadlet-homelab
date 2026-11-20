@@ -452,7 +452,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   if (MODO === "design-audit") {
     // Read only: computed-style checks over every page, in both themes: contrast, tiny text, small targets, missing names.
     const auditoria = `(() => {
-      const num = (c) => (c.match(/[\\d.]+/g) || []).map(Number);
+      const num = (c) => { const v = (c.match(/[\\d.]+/g) || []).map(Number); return c.startsWith("color(") ? [v[0] * 255, v[1] * 255, v[2] * 255, v.length > 3 ? v[3] : 1] : v; };
       const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
       const mistura = (fg, bg) => [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3]));
       const fundo = (el) => { let pilha = []; for (let e = el; e; e = e.parentElement) { const c = num(getComputedStyle(e).backgroundColor); if (c.length === 3) c.push(1); if (c[3] > 0) pilha.push(c); if (c[3] >= 0.99) break; }
@@ -480,7 +480,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
         }
         if (e.matches("button, a[href], [role=tab], [role=menuitem], summary, select, input:not([type=hidden]), textarea") && !e.disabled) {
           const r = e.getBoundingClientRect();
-          if (r.width < 24 || r.height < 24 || (e.matches("button, [role=tab], a[href]") && r.height < 32)) saida.alvos.push({ w: Math.round(r.width), h: Math.round(r.height), t: (e.textContent || e.getAttribute("aria-label") || e.type || "").trim().slice(0, 24), c: caminho(e) });
+          if (!(e.matches("input[type=checkbox], input[type=radio]") && e.closest("label")) && (r.width < 24 || r.height < 24)) saida.alvos.push({ w: Math.round(r.width), h: Math.round(r.height), t: (e.textContent || e.getAttribute("aria-label") || e.type || "").trim().slice(0, 24), c: caminho(e) });
         }
         if (e.matches("button, a[href], [role=tab], [role=menuitem]") && !(e.textContent.trim() || e.getAttribute("aria-label") || e.getAttribute("title"))) saida.semNome.push({ c: caminho(e) });
         if (e.matches("input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea") && !(e.getAttribute("aria-label") || e.getAttribute("aria-labelledby") || e.closest("label") || (e.id && document.querySelector("label[for=" + e.id + "]")))) saida.semNome.push({ c: caminho(e), campo: e.type || e.tagName });
@@ -503,7 +503,37 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
       console.log("  texto pequeno:", unico(todos.pequeno, (x) => x.c + x.t).slice(0, 6).map((x) => `${x.px}px "${x.t}" [${x.v}]`).join(" || "));
       console.log("  alvos:", unico(todos.alvos, (x) => x.c + x.t).slice(0, 6).map((x) => `${x.w}x${x.h} "${x.t}" [${x.v}] ${x.c}`).join(" || "));
       console.log("  sem nome:", unico(todos.semNome, (x) => x.c).slice(0, 6).map((x) => `${x.c}${x.campo ? " (" + x.campo + ")" : ""}`).join(" || "));
+      // The bar (docs/design.md): nothing under 4.5:1, no text under 12 px, no target under 24 px, nothing without a name. A regression fails the run.
+      const contagem = { contraste: unico(todos.contraste, (x) => x.c + x.t).length, pequeno: unico(todos.pequeno, (x) => x.c + x.t).length,
+                         alvos: unico(todos.alvos, (x) => x.c + x.t).length, semNome: unico(todos.semNome, (x) => x.c).length };
+      const passou = Object.values(contagem).every((n) => n === 0);
+      console.log(`  design-audit ${tema}: ${passou ? "OK" : "FALHOU " + JSON.stringify(contagem)}`);
+      if (!passou) process.exitCode = 1;
     }
+  }
+
+  if (MODO === "paginas") {
+    await esperar(2500);
+    for (const [v, n] of [["Meus apps", "111-meus-apps"], ["Loja", "111-loja"], ["Métricas", "111-metricas"], ["Armazenamento", "111-armazenamento"], ["Configurações", "111-configuracoes"]]) {
+      await ev(`[...document.querySelectorAll('#nav .nav, nav button, aside button')].find((b) => b.textContent.trim().replace(/[0-9]+$/, '').trim() === '${v}').click()`); await esperar(2800);
+      await foto(n);
+    }
+  }
+
+  if (MODO === "celular-tabelas") {
+    await esperar(2500);
+    await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await esperar(800);
+    await ev("location.hash = '#storage'; document.getElementById('tab-storage') && document.getElementById('tab-storage').click()"); await esperar(3500);
+    await ev("document.querySelector('#storage-page .stg-tabs').scrollIntoView()"); await esperar(300);
+    console.log("celular: scrollWidth", await ev("document.documentElement.scrollWidth"), "innerWidth", await ev("innerWidth"));
+    await foto("112-celular-armazenamento");
+    await ev("[...document.querySelectorAll('#storage-page [role=tab]')].find((b) => /^Containers/.test(b.textContent)).click()"); await esperar(500);
+    await ev("document.querySelector('#storage-page .stg-table').scrollIntoView()"); await esperar(300);
+    await foto("112-celular-containers");
+    await send("Emulation.setDeviceMetricsOverride", { width: 900, height: 900, deviceScaleFactor: 1, mobile: false }); await esperar(800);
+    await foto("112-tablet-armazenamento");
+    console.log("tablet: scrollWidth", await ev("document.documentElement.scrollWidth"), "innerWidth", await ev("innerWidth"));
+    console.log("largos:", await ev("[...document.querySelectorAll('#storage-page *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && e.getBoundingClientRect().width > 0).slice(0, 6).map((e) => e.tagName + '.' + (e.className || '').toString().slice(0, 30) + ' ' + Math.round(e.getBoundingClientRect().right)).join(' | ')"));
   }
 
   if (MODO === "legado") {
