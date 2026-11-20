@@ -153,6 +153,7 @@ const T = {
     netApply: "Aplicar", netNeed: "Falta no host (uma vez, com sudo):", netNowTs: "O Tailscale vai fazer o login: se aparecer um link abaixo, abra-o.", netDone: "Rede aplicada.",
     netHttps: "Os apps que exigem HTTPS não funcionam com Headscale:",
     pageApps: "Meus apps",
+    sort_installed: "Instalados primeiro", sort_notinstalled: "Não instalados primeiro", sort_category: "Por categoria", moreLabel: "Mais opções", menuDetails: "Ver detalhes",
     bellLabel: "Notificações", bellEmpty: "Tudo em dia.",
     sortBy: "Ordenar", sort_name: "Alfabeticamente", sort_state: "Por estado", sort_recent: "Último uso", sort_cpu: "Uso de processador", sort_mem: "Uso de memória", sort_update: "Com atualização primeiro", scrollLeft: "Rolar para a esquerda", scrollRight: "Rolar para a direita",
     recent: "Usados recentemente", allApps: "Todos os apps", navCollapse: "Recolher a barra lateral", navExpand: "Expandir a barra lateral",
@@ -408,6 +409,7 @@ const T = {
     netApply: "Apply", netNeed: "What the host still needs (once, with sudo):", netNowTs: "Tailscale will sign in: if a link shows up below, open it.", netDone: "Network applied.",
     netHttps: "Apps that insist on HTTPS do not work with Headscale:",
     pageApps: "My apps",
+    sort_installed: "Installed first", sort_notinstalled: "Not installed first", sort_category: "By category", moreLabel: "More options", menuDetails: "View details",
     bellLabel: "Notifications", bellEmpty: "All up to date.",
     sortBy: "Sort", sort_name: "Alphabetically", sort_state: "By state", sort_recent: "Last used", sort_cpu: "CPU use", sort_mem: "Memory use", sort_update: "Updates first", scrollLeft: "Scroll left", scrollRight: "Scroll right",
     recent: "Used recently", allApps: "All apps", navCollapse: "Collapse the sidebar", navExpand: "Expand the sidebar",
@@ -522,6 +524,7 @@ const S = {
   apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preUnit: {}, preUnitAck: {}, portaOk: {}, mh: {},
   order: ["name", "state", "recent", "cpu", "mem", "update"].includes(localStorage.getItem("qh-order")) ? localStorage.getItem("qh-order") : "name",
   recent: (() => { try { const r = JSON.parse(localStorage.getItem("qh-recent") || "[]"); return Array.isArray(r) ? r.slice(0, 8) : []; } catch (e) { return []; } })(),
+  storeOrder: ["name", "installed", "notinstalled", "category"].includes(localStorage.getItem("qh-store-order")) ? localStorage.getItem("qh-store-order") : "name",
   cat: null,                // the category chosen in the title of My apps (null = all)    // how My apps is sorted
   view: null,               // "apps" (what is installed) or "store" (the catalog); kept in the URL hash
   stats: {},                // unit -> {cpu, mem}, from /api/stats
@@ -1200,14 +1203,34 @@ function tile(a) {
   return carta;
 }
 
+// The "…" of a store row: a small menu beside the button, like the Steam list's.
+function storeMenu(btn, a) {
+  const m = $("ctx"), gh = a.source && /^https:\/\/github\.com\//.test(a.source);
+  const item = (rotulo, acao) => h("button", { type: "button", role: "menuitem", class: "it", onclick: () => { hideCtx(); acao(); } }, rotulo);
+  const ext = (u) => () => window.open(u, "_blank", "noopener");
+  fill(m, item(t("menuDetails"), () => openPanel(a.id, true, "store")),
+    a.installed || a.deprecated ? null : item(t("getApp"), () => instalar(a.id)),
+    a.website ? item(t("lkSite"), ext(a.website)) : null,
+    a.source ? item(t(gh ? "lkRepoGh" : "lkRepo"), ext(a.source)) : null,
+    a.docs ? item(t("lkDocs"), ext(a.docs)) : null);
+  m.classList.add("open");
+  const r = btn.getBoundingClientRect ? btn.getBoundingClientRect() : { left: 0, bottom: 0, right: 0 };
+  const w = m.offsetWidth || 220, vw = globalThis.innerWidth || 1200, vh = globalThis.innerHeight || 800;
+  m.style.left = `${Math.max(8, Math.min(r.right - w, vw - w - 8))}px`;
+  m.style.top = `${Math.max(8, Math.min(r.bottom + 4, vh - (m.offsetHeight || 160) - 8))}px`;
+}
+
 function storeCard(a) {
-  return h("button", { class: "card store", type: "button", onclick: () => openPanel(a.id, true, "store") },
+  return h("div", { class: "card store" },
+    h("button", { type: "button", class: "store-open", "aria-label": a.name, onclick: () => openPanel(a.id, true, "store") }),
     iconPlate(a, "lg"),
     h("div", { class: "tx" }, h("h3", {}, a.name, a.deprecated ? h("span", { class: "badge warn" }, a.installed ? `${t("deprecatedBadge")} · ${t("installedBadge")}` : t("deprecatedBadge")) : null),
       h("p", { class: "desc" }, plain(a.description[S.lang] || a.description.en)),
       h("span", { class: "tag" }, groupOf(a))),
-    a.deprecated ? null : h("span", { class: a.installed ? "get got" : "get", "aria-hidden": "true",
-      onclick: a.installed ? null : (ev) => { ev.stopPropagation(); instalar(a.id); } }, a.installed ? `✓ ${t("installedBadge")}` : t("getApp")));
+    h("button", { type: "button", class: "more", title: t("moreLabel"), "aria-label": `${t("moreLabel")} ${a.name}`, onclick: (ev) => { ev.stopPropagation(); storeMenu(ev.currentTarget || ev.target, a); } }, "···"),
+    a.deprecated ? null : (a.installed
+      ? h("span", { class: "get got", "aria-hidden": "true" }, `✓ ${t("installedBadge")}`)
+      : h("button", { type: "button", class: "get", onclick: () => instalar(a.id) }, t("getApp"))));
 }
 
 // -- home: greeting, the server at a glance, what you used last --------------------------------------
@@ -1372,10 +1395,18 @@ async function pollWidgets() {
   renderMetrics();
 }
 
+const ORDENS_LOJA = ["name", "installed", "notinstalled", "category"];
+const lojaMostrada = () => daLoja().filter((a) => !S.group || groupOf(a) === S.group);
 const ORDENS = ["name", "state", "recent", "cpu", "mem", "update"];
 function renderHome() {
   const el = $("home");
   const filtrando = !!S.search.trim() || !!S.filter;
+  if (S.view === "store" && !S.search.trim()) {
+    fill(el, h("div", { class: "sect" }, h("span", { class: "title-text" }, S.group || t("allApps")), h("small", {}, `(${lojaMostrada().length})`),
+      h("label", { class: "order" }, t("sortBy"), h("select", { "aria-label": t("sortBy"), onchange: (ev) => { S.storeOrder = ev.target.value; try { localStorage.setItem("qh-store-order", S.storeOrder); } catch (e) { /* session only */ } renderGrid(); } },
+        ...ORDENS_LOJA.map((k) => h("option", { value: k, selected: S.storeOrder === k }, t(`sort_${k}`))))), h("span", { class: "rule" })));
+    return;
+  }
   if (S.view !== "apps" || !installed().length || filtrando) { fill(el); return; }
   const mine = installed();
   const recentes = (S.recent || []).map((id) => mine.find((a) => a.id === id)).filter(Boolean).slice(0, 8);
@@ -1422,6 +1453,10 @@ function renderGrid() {
   const pool = meus ? installed().filter(FILTERS[S.filter] || (() => true)).filter((a) => !S.cat || groupOf(a) === S.cat)
                     : daLoja().filter((a) => !S.group || groupOf(a) === S.group);
   const shown = pool.filter((a) => matches(a, q));
+  if (!meus) {
+    const chave = { installed: (a) => (a.installed ? 0 : 1), notinstalled: (a) => (a.installed ? 1 : 0), category: () => 0 }[S.storeOrder] || (() => 0);
+    shown.sort((x, y) => chave(x) - chave(y) || (S.storeOrder === "category" ? groupOf(x).localeCompare(groupOf(y), S.lang) : 0) || x.name.localeCompare(y.name, S.lang));
+  }
   if (meus) {
     const uso = (a, k) => { const r = resources(a); return r ? r[k] : -1; };
     const chave = {
