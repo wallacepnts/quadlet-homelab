@@ -32,9 +32,9 @@
   --accent: #7b9bff; --accent-ink: #0b1020; --accent-soft: #1c2442;
   --ok: #4ade80; --warn: #facc15; --bad: #f87171; color-scheme: dark; }
 /* Petróleo (a Steam-library-like look, kept straight): blue-green slate, a soft glow at the top, bluish panels, a brighter accent. */
-:root[data-theme=petroleo] { --bg: #16202d; --card: #1c2a3b; --card-2: #223449; --fg: #cfdbe6; --muted: #93a0ad; --line: #2e4258; --accent: #2dd4bf; --accent-ink: #04201c; --accent-soft: #123a3b;
+:root[data-theme=petroleo] { --bg: #1b2838; --card: #1c2a3b; --card-2: #223449; --fg: #cfdbe6; --muted: #93a0ad; --line: #2e4258; --accent: #2dd4bf; --accent-ink: #04201c; --accent-soft: #123a3b;
   --ok: #5ba32b; --warn: #f2b84b; --bad: #f0705a; color-scheme: dark; }
-:root[data-theme=petroleo] body:not(.has-bg) { background: radial-gradient(1100px 380px at 50% -120px, rgba(102, 192, 244, .14), transparent 70%), linear-gradient(180deg, #1b2838, #141c27) fixed; }
+:root[data-theme=petroleo] body:not(.has-bg) { background: linear-gradient(180deg, #1b2838, #171d25) fixed; }
 :root[data-theme=petroleo] #nav { background: #171a21; border-right-color: #000; }
 :root[data-theme=light] { color-scheme: light; }
 
@@ -1002,7 +1002,9 @@ main.apps, #home .grid { grid-template-columns: repeat(auto-fill, minmax(var(--c
 .led.ok { background: var(--ok); } .led.warn { background: var(--warn); } .led.bad { background: var(--bad); } .led.off { background: #6b7684; }
 .led { display: inline-block; width: 8px; height: 8px; vertical-align: .05em; }
 @media (hover: hover) { .card.tile:hover { background: transparent; border-color: transparent; }
-  .card.tile:hover .plate { transform: translateY(-3px); box-shadow: 0 12px 28px rgb(0 0 0 / .5), 0 0 0 2px var(--accent); }
+  .card.tile:hover { z-index: var(--z-above); }
+  .card.tile:hover .plate { transform: scale(1.08); box-shadow: 0 14px 30px rgb(0 0 0 / .55); }
+  .card.tile:hover .plate::before { opacity: 1; transform: none; }
   .card.tile:not([data-run=running]):hover .plate { filter: grayscale(.3) brightness(.9); opacity: 1; } }
 #cap-tip { position: fixed; z-index: var(--z-overlay); width: 262px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--sh-2); }
 #cap-tip h4 { margin: 0; padding: var(--s-2) var(--s-3); font-size: var(--fs-lg); font-weight: 600; background: rgb(0 0 0 / .18); }
@@ -1014,3 +1016,11 @@ main.apps, #home .grid { grid-template-columns: repeat(auto-fill, minmax(var(--c
 #cap-tip .cap-btns button:last-child { flex: none; width: 38px; }
 :root[data-theme=petroleo] #cap-tip { background: linear-gradient(180deg, #2a475e, #1b2838); border-color: #000; }
 :root[data-theme=petroleo] #cap-tip .cap-btns button.go { background: linear-gradient(180deg, #75b022, #588a1b); color: #fff; }
+
+.card.tile .plate::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transform: translateX(-12%); transition: opacity var(--dur-3, 300ms) var(--ease), transform 420ms var(--ease);
+  background: linear-gradient(115deg, rgb(255 255 255 / .22) 0%, rgb(255 255 255 / .08) 42%, transparent 43%); }
+#cap-tip { background: rgb(36 52 68 / .88); backdrop-filter: blur(10px); border: 0; box-shadow: 0 10px 30px rgb(0 0 0 / .5); }
+:root[data-theme=petroleo] #cap-tip { background: rgb(42 71 94 / .9); }
+#cap-tip:not([hidden]) { animation: cap-in 180ms var(--ease) both; }
+@keyframes cap-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #cap-tip:not([hidden]) { animation: none; } .card.tile .plate, .card.tile .plate::before { transition: none; } }
