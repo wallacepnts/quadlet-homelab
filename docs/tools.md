@@ -301,7 +301,7 @@ qh-store:
         - http://<tailscale-ip>:8484
 ```
 
-**History** (the header button, and one per service) lists every action the
+**History** (the **Operations** tab of the Records page, and the **History** tab in each app's window) lists every action the
 store ran — install, update, remove, backup, restore, access, settings, and
 start/stop/restart — with when, how it ended, how long it took and its output.
 It is one line of JSON per action in
@@ -309,7 +309,14 @@ It is one line of JSON per action in
 keeps only its last 20 000 characters, the login credentials `qh` prints after
 an install are masked as `***`, and the file is cut to its newest half when it
 passes 2 MB. "From" is the address the store saw; behind tsdproxy that is the
-proxy's, since there is one token and so one user.
+proxy's, since there is one token and so one user. A click on a line opens its output in the same viewer the logs use
+(search, level filter, download).
+
+**Records** (the sidebar; it replaced the separate Logs page and the History window) is one page with four tabs: **Logs** (the
+stream of a source: an app, the panel `qh-store`, the whole user journal `system`, or any container of the host that is not the
+repository's, as `ctr:<name>`, read with `podman logs -f`), **Operations** (the history above, filterable by app), **Events**
+(what the containers did in the last hour, the full list behind the *Activity* card of Metrics) and the **Server console**. An
+app's window has the same three views as tabs (Console, Logs, History). The Storage page opens Records on a container's log.
 
 Each panel also links to the project, its documentation and issues, its
 releases, the image's page on its registry, and this repository's recipe. The
@@ -744,7 +751,7 @@ difference as a diff (red what runs now, green what the repository says) before 
 
 ## The Clean theme
 
-The panel is a navigation on the left (My apps, Store, Metrics, Logs, Storage, History, Files, Settings), and the page in the middle. The navigation starts open and folds to
+The panel is a navigation on the left (My apps, Store, Metrics, Records, Storage, Files, Settings), and the page in the middle. The navigation starts open and folds to
 icons (⇤), and the choice is kept. The font is Plus Jakarta Sans (OFL, served by the panel itself).
 
 - **My apps** is a home: a greeting, four cards with the server (processor, memory, disk, network, each with its last

@@ -855,3 +855,6 @@ table.stg td code { font-size: .78rem; } .stg-actions { white-space: nowrap; dis
 .pill.on { background: #dcfce7; color: #166534; } .pill.wait { background: #fef3c7; color: #92400e; } .pill.off { background: var(--card-2); color: var(--muted); }
 button.link { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; }
 @media (max-width: 720px) { .stg-row { grid-template-columns: 1fr 6rem; } .stg-track { grid-column: 1 / -1; order: 3; } }
+
+.opspane .hist tr.run { cursor: pointer; } .opspane .hist tr.run:hover td { background: var(--card-2); }
+.ops-detail { margin: 0 0 1rem; } .ops-detail .logpane pre.logs { max-height: 24rem; }

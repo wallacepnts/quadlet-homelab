@@ -111,7 +111,7 @@ global.fetch = async (url, opts = {}) => {
 };
 
 const codigo = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, openHistory, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent };")();
+const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 const confere = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU:", msg); } else console.log("ok   ", msg); };
@@ -549,12 +549,15 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     `links: Projeto, Documentação e Problemas, nessa ordem (${ancorasProjeto.map((a) => a.textContent).join("|")})`);
   confere(ancorasProjeto.find((a) => /Problemas/.test(a.textContent)).attrs.href === "https://github.com/o/r/issues"
     && ancorasProjeto.every((a) => a.attrs.target === "_blank" && /noopener/.test(a.attrs.rel)), "Problemas leva às issues, e todos abrem em outra aba com noopener");
-  await api.openHistory("homebox"); await esperar(50);
-  const linhasHist = [...$("h-list").walk()].filter((e) => e.tag === "tr" && e.attrs.class === "run");
-  confere($("history").open && linhasHist.length === 3 && /✓/.test(linhasHist[0].textContent) && /✗ 1/.test(linhasHist[1].textContent) && /voltou à versão anterior/.test(linhasHist[2].textContent) && !/voltou/.test(linhasHist[1].textContent), "histórico: linhas com o resultado, e a que voltou à versão anterior");
-  await linhasHist[1].onclick();
-  confere(/Job failed/.test($("h-out").textContent) && /de 127\.0\.0\.1/.test($("h-out").textContent), "histórico: a saída e de onde veio");
-  $("history").open = false;
+  // History, in the app's window (a third tab beside Console and Logs): a click opens the output in the same viewer
+  api.showHistory("homebox"); await esperar(60);
+  const linhasHist = [...$("p-section").walk()].filter((e) => e.tag === "tr" && e.attrs.class === "run");
+  confere(linhasHist.length === 3 && /✓/.test(linhasHist[0].textContent) && /✗ 1/.test(linhasHist[1].textContent) && /voltou à versão anterior/.test(linhasHist[2].textContent) && !/voltou/.test(linhasHist[1].textContent), "histórico: linhas com o resultado, e a que voltou à versão anterior");
+  await linhasHist[1].onclick(); await esperar(40);
+  confere(/Job failed/.test($("p-section").textContent) && /de 127\.0\.0\.1/.test($("p-section").textContent), "histórico: a saída e de onde veio");
+  const abasApp = [...$("p-section").walk()].filter((e) => e.attrs && e.attrs.role === "tab").map((e) => e.textContent);
+  confere(abasApp.join("|") === "Console|Logs|Histórico", `janela do app: Console, Logs e Histórico (${abasApp.join("|")})`);
+  $("panel").open = false;
 
   // an app that is not installed, and a host the image supports
   rotas["/api/host"] = { cpus: 4, load: 1, mem: { total: 8 * 2 ** 30, used: 2 * 2 ** 30 }, temp: 50, uptime: 90000,
@@ -863,7 +866,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   walk().find((e) => e.tag === "button" && e.textContent === "Limpar").listeners.click();
   confere(arN.textContent === "", "logs: limpar esvazia a tela");
   const abasJ = walk().filter((e) => e.attrs && e.attrs.role === "tab");
-  confere(abasJ.length === 2 && abasJ.find((e) => e.textContent === "Logs").attrs["aria-selected"] === "true", "janela do app: abas Console e Logs, com a dos logs ativa");
+  confere(abasJ.length === 3 && abasJ.find((e) => e.textContent === "Logs").attrs["aria-selected"] === "true", "janela do app: abas Console, Logs e Histórico, com a dos logs ativa");
   abasJ.find((e) => e.textContent === "Console").listeners.click();
   confere(fn.closed === true && walk().some((e) => e.attrs && e.attrs.class === "term"), "janela do app: a aba Console fecha o stream e abre o terminal");
   $("panel").open = false;
@@ -898,8 +901,11 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(/durock-loja/.test(pgA()) && /de fora/.test(pgA()) && /Homebox/.test(pgA()) && /nunca remove um que esteja rodando/.test(pgA()), "Armazenamento: containers, de fora e do qh, com a nota");
   const botaoCA = (rot) => [...$("storage-page").walk()].filter((e) => e.tag === "button" && e.textContent === rot);
   confere(botaoCA("Parar").length === 0 && botaoCA("Iniciar").length === 1 && botaoCA("Remover").length === 1, "Armazenamento: só o container de fora ganha ações, e Remover só no parado");
-  botaoCA("Logs")[0].listeners.click(); await esperar(40);
-  confere(/boot ok/.test(pgA()), "Armazenamento: os logs de um container de fora");
+  const nFontes = fontes.length;
+  botaoCA("Logs")[0].listeners.click(); await esperar(60);
+  confere(api.S.view === "logs" && fontes[fontes.length - 1].url === "/api/logs/stream?unit=ctr%3Adurock-loja" && fontes.length === nFontes + 1,
+    `Armazenamento: os logs de um container de fora abrem na página Registros (${fontes[fontes.length - 1].url})`);
+  api.setView("storage"); await esperar(80);
   const nPosts = posts.length;
   botaoCA("Remover")[0].listeners.click();
   const campoN = [...$("storage-page").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "Digite o nome para confirmar");
@@ -917,10 +923,11 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere($("storage-page").hidden, "Armazenamento: sair esconde a página");
 
   // the Logs page: the panel's own journal first, another source on choosing it, closed on leaving
+  api.S.logSrc = null; api.S.logTab = "logs"; api.S.logMounted = null;
   api.setView("logs"); await esperar(30);
   const fp = fontes[fontes.length - 1];
   confere(fp.url === "/api/logs/stream?unit=qh-store" && !$("logs-page").hidden && $("grid").hidden, `página Logs: abre o journal do painel (${fp.url})`);
-  confere($("page-title").textContent === "Logs", "página Logs: o título");
+  confere($("page-title").textContent === "Registros", "página Registros: o título");
   const sel = [...$("logs-page").walk()].find((e) => e.tag === "select");
   sel.value = "system"; sel.listeners.change();
   const fsys = fontes[fontes.length - 1];
@@ -935,6 +942,24 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   api.setView("logs"); [...$("logs-page").walk()].find((e) => e.attrs && e.attrs.role === "tab" && e.textContent === "Logs").listeners.click();
   api.setView("apps");
   confere(fsys.closed === true && $("logs-page").hidden, "página Logs: sair fecha o stream e esconde a página");
+  // the Records page: Operations (the history, with its viewer), Events, and the containers of the host in the source list
+  rotas["/api/events"] = { events: [{ t: 1700000100, container: "homebox", unit: "homebox", kind: "die", text: "exit 1" }, { t: 1700000000, container: "durock-loja", unit: null, kind: "start", text: "" }] };
+  rotas["/api/containers"] = { containers: [{ name: "durock-loja", origin: "external", state: "exited", image: "x" }, { name: "homebox", origin: "qh", state: "running", image: "y" }] };
+  api.S.logTab = "logs"; api.S.logSrc = null; api.S.logMounted = null; api.S.ctrNomes = undefined; api.S.histApp = null;
+  api.setView("logs"); await esperar(80);
+  const abasR = () => [...$("logs-page").walk()].filter((e) => e.attrs && e.attrs.role === "tab");
+  confere(abasR().map((e) => e.textContent).join("|") === "Logs|Operações|Eventos|Console do servidor", `Registros: as quatro abas (${abasR().map((e) => e.textContent).join("|")})`);
+  const opcoesSel = [...$("logs-page").walk()].filter((e) => e.tag === "option").map((e) => e.attrs.value);
+  confere(opcoesSel.includes("ctr:durock-loja") && !opcoesSel.includes("ctr:homebox"), `Registros: os containers de fora entram no seletor de origem (${opcoesSel.join(",")})`);
+  const nFontesR = fontes.length;
+  abasR().find((e) => e.textContent === "Operações").listeners.click(); await esperar(80);
+  const linhasOps = [...$("logs-page").walk()].filter((e) => e.tag === "tr" && e.attrs.class === "run");
+  confere(linhasOps.length === 3 && fontes[nFontesR - 1].closed === true, "Registros: a aba Operações lista o histórico e fecha o stream de logs");
+  await linhasOps[1].onclick(); await esperar(40);
+  confere(/Job failed/.test($("logs-page").textContent) && [...$("logs-page").walk()].some((e) => e.attrs && e.attrs.class === "logs"), "Registros: a saída de uma operação abre no mesmo visor dos logs");
+  abasR().find((e) => e.textContent === "Eventos").listeners.click(); await esperar(80);
+  confere(/homebox/i.test($("logs-page").textContent) && /durock-loja/.test($("logs-page").textContent) && /exit 1/.test($("logs-page").textContent), "Registros: a aba Eventos lista o que os containers fizeram");
+  api.setView("apps");
 
   // console: the screen engine, the keys, and the WebSocket
   const tm = api.termNew();

@@ -2606,6 +2606,16 @@ def log_args(unit):
     return ["-u", f"{unit}.service"] if unit_exists(unit) else None
 
 
+def log_source(unit):
+    """What a log stream reads: ("journal", args) for an app, the panel or the system, ("container", name) for `ctr:<name>`
+    (any container Podman knows, so one of a project of the person's own is read too), or None for anything else."""
+    if isinstance(unit, str) and unit.startswith("ctr:"):
+        nome = unit[4:]
+        return ("container", nome) if any(c["name"] == nome for c in containers_state()) else None
+    args = log_args(unit)
+    return ("journal", args) if args is not None else None
+
+
 def unit_exists(unit):
     return bool(NOME.match(unit or "")) and any(I.APPS.glob(f"*/{unit}.container"))
 
@@ -2929,7 +2939,10 @@ class Handler(BaseHTTPRequestHandler):
         Ends when the browser goes away. An idle journal writes nothing, so a comment line goes out
         every HEARTBEAT seconds — that write is what notices a closed tab and frees the process."""
         import select
-        if PREFIX and "QH_JOURNALCTL" not in os.environ:
+        fonte = log_source(unit)
+        if fonte is None:
+            return self._json(400, {"error": loc("unknown unit")})
+        if PREFIX and ("QH_PODMAN" if fonte[0] == "container" else "QH_JOURNALCTL") not in os.environ:
             return self._json(200, {"output": ""})          # a sandbox has no journal of its own
         if not STREAMS.acquire(blocking=False):
             return self._json(429, {"error": loc("too many log streams open")})
@@ -2942,9 +2955,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Security-Policy", CSP)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
-            proc = subprocess.Popen([JOURNALCTL, "--user", *log_args(unit), "-n", "200", "-f",
-                                     "--no-pager", "-o", "short-iso"],
-                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+            cmd = ([ctrinfo.PODMAN, "logs", "-f", "--tail", "200", "--timestamps", fonte[1]] if fonte[0] == "container"
+                   else [JOURNALCTL, "--user", *fonte[1], "-n", "200", "-f", "--no-pager", "-o", "short-iso"])
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
             while True:
                 pronto, _, _ = select.select([proc.stdout], [], [], HEARTBEAT)
                 if pronto:
@@ -3392,7 +3405,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._shell(unit)
         if url.path == "/api/logs/stream":
             unit = q.get("unit", "")
-            if log_args(unit) is None:
+            if log_source(unit) is None:
                 return self._json(400, {"error": loc("unknown unit")})
             return self._stream_logs(unit)
         if url.path == "/api/logs":
@@ -4914,6 +4927,7 @@ case "$*" in
   "volume ls --format json") echo '{json.dumps(vols_j)}';;
   "volume ls --filter dangling=true --format json") echo '[{{"Name":"vf"}}]';;
   "logs --tail 200 --timestamps stray") echo "line from stray";;
+  "logs -f --tail 200 --timestamps stray") echo "2026-01-01T00:00:00Z streamed from stray";;
   "start stray"|"rm stray"|"stop busy") echo ok;;
   *) echo "unexpected: $*" >&2; exit 1;;
 esac
@@ -4949,6 +4963,9 @@ esac
                     assert [(v["name"], v["in_use"]) for v in vs] == [("vu", True), ("vf", False)], vs
                     assert json.loads(pedir("/api/containers/logs?name=stray", headers=ok)[2])["output"].strip() == "line from stray"
                     assert pedir("/api/containers/logs?name=nope", headers=ok)[0] == 404
+                    st, _, c = pedir("/api/logs/stream?unit=ctr:stray", headers=ok)
+                    assert st == 200 and b"streamed from stray" in c, c
+                    assert pedir("/api/logs/stream?unit=ctr:nope", headers=ok)[0] == 400 and pedir("/api/logs/stream?unit=ctr:", headers=ok)[0] == 400, "only a container Podman knows"
                     acao = lambda **d: pedir("/api/containers/action", json.dumps(d).encode(), api)
                     assert acao(name=nome_h, action="stop")[0] == 400, "a repository container is the app's business"
                     assert acao(name="nope", action="start")[0] == 404 and acao(name="stray", action="bogus")[0] == 400

@@ -352,6 +352,19 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await foto("101-console-cursor");
   }
 
+  if (MODO === "registros") {
+    await esperar(2500);
+    await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Registros/.test(b.textContent.trim())).click()"); await esperar(1500);
+    console.log("origens:", await ev("[...document.querySelectorAll('#logs-page option')].map((o) => o.value).filter((v) => /^ctr:/.test(v)).slice(0, 4).join(',')"));
+    await ev("[...document.querySelectorAll('#logs-page [role=tab]')].find((b) => /^Opera/.test(b.textContent)).click()"); await esperar(1200);
+    await foto("102-registros-operacoes");
+    await ev("document.querySelector('#logs-page tr.run').click()"); await esperar(800);
+    await foto("102-registros-operacao-detalhe");
+    await ev("[...document.querySelectorAll('#logs-page [role=tab]')].find((b) => /^Eventos/.test(b.textContent)).click()"); await esperar(1200);
+    await foto("102-registros-eventos");
+    console.log("sidebar:", await ev("[...document.querySelectorAll('#nav .nav .nl')].map((e) => e.textContent).join(' | ')"));
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);

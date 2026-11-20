@@ -36,7 +36,7 @@ const T = {
     stColName: "Nome", stColDriver: "Driver", stColOrigin: "Origem", stInUse: "Em uso", stWanted: "Pedida por um app", stFree: "Sem uso", stNone: "Nada por aqui.",
     stOriginQh: "do qh", stOriginExt: "de fora", ctrBtnStart: "Iniciar", ctrBtnStop: "Parar", ctrRemove: "Remover", stTypeName: "Digite o nome para confirmar", stRefresh: "Atualizar",
     stTabNetUnused: "Redes sem uso", stDeleteAll: "Apagar todos", hostName: "Servidor", stForeignNote: "Containers de fora do qh: o painel só age neles quando você pede, e nunca remove um que esteja rodando.",
-    categories: "Categorias", allApps: "Todos os apps", tabLogs: "Logs", logAll: "Tudo", logInfo: "Info", logErrors: "Erros", logLines: "linhas", logPause: "Pausar", logResume: "Continuar", logClear: "Limpar", logDownload: "Baixar",
+    categories: "Categorias", allApps: "Todos os apps", tabLogs: "Registros", tabLogsOnly: "Logs", opsTab: "Operações", eventsTab: "Eventos", logContainers: "Containers de fora do qh", seeAll: "Ver tudo →", logAll: "Tudo", logInfo: "Info", logErrors: "Erros", logLines: "linhas", logPause: "Pausar", logResume: "Continuar", logClear: "Limpar", logDownload: "Baixar",
     logSource: "Origem", logPanel: "Painel (qh-store)", logSystem: "Sistema (todas as units)",
     logFilter: "Filtrar linhas…", logFollow: "seguir", logConnecting: "conectando…", logLive: "ao vivo", logEnded: "encerrado", logNoMatch: "(nenhuma linha casa com o filtro)",
     filterUpdates: "Com atualização", filterProblems: "Com problema",
@@ -281,7 +281,7 @@ const T = {
     stColName: "Name", stColDriver: "Driver", stColOrigin: "Origin", stInUse: "In use", stWanted: "Asked for by an app", stFree: "Unused", stNone: "Nothing here.",
     stOriginQh: "qh's", stOriginExt: "external", ctrBtnStart: "Start", ctrBtnStop: "Stop", ctrRemove: "Remove", stTypeName: "Type the name to confirm", stRefresh: "Refresh",
     stTabNetUnused: "Unused networks", stDeleteAll: "Delete all", hostName: "Server", stForeignNote: "Containers that are not qh's: the panel acts on them only when you ask, and never removes one that is running.",
-    categories: "Categories", allApps: "All apps", tabLogs: "Logs", logAll: "All", logInfo: "Info", logErrors: "Errors", logLines: "lines", logPause: "Pause", logResume: "Resume", logClear: "Clear", logDownload: "Download",
+    categories: "Categories", allApps: "All apps", tabLogs: "Records", tabLogsOnly: "Logs", opsTab: "Operations", eventsTab: "Events", logContainers: "Containers outside qh", seeAll: "See all →", logAll: "All", logInfo: "Info", logErrors: "Errors", logLines: "lines", logPause: "Pause", logResume: "Resume", logClear: "Clear", logDownload: "Download",
     logSource: "Source", logPanel: "Panel (qh-store)", logSystem: "System (all units)",
     logFilter: "Filter lines…", logFollow: "follow", logConnecting: "connecting…", logLive: "live", logEnded: "ended", logNoMatch: "(no line matches the filter)",
     filterUpdates: "With updates", filterProblems: "With problems",
@@ -704,7 +704,7 @@ function renderChrome() {
     $(id).title = t(key);
     $(id).setAttribute("aria-label", t(key));
   }
-  for (const [id, key] of [["history-btn", "history"], ["files-btn", "files"], ["settings-btn", "settings"]]) {
+  for (const [id, key] of [["files-btn", "files"], ["settings-btn", "settings"]]) {
     fill($(id), h("span", { class: "nl" }, t(key)));
     $(id).title = t(key);
   }
@@ -1178,7 +1178,7 @@ function renderMetrics() {
       const dito = [...e.partes.values()].map((k) => `${t("wEv")[k.kind] || k.kind}${k.n > 1 ? ` ${k.n}×` : ""}${k.text ? ` (${k.text})` : ""}`).join(", ");
       return h("button", { type: "button", class: `w-ev ev-${e.kind}`, onclick: () => app && openPanel(app.id) },
         h("span", { class: "ev-when" }, desde(e.t)), h("b", {}, nomeDe(e.unit)), h("span", {}, dito));
-    }))
+    }), h("button", { type: "button", class: "link", onclick: () => { S.logTab = "events"; S.logMounted = null; setView("logs"); } }, t("seeAll")))
     : h("p", { class: "muted" }, S.events ? t("wEventsNone") : t("working")), "wide"));
   // The busiest containers, from the per-app numbers the panel already polls.
   const gastam = S.apps.filter((a) => a.installed).map((a) => ({ a, r: resources(a) })).filter((x) => x.r).sort((x, y) => y.r.cpu - x.r.cpu).slice(0, 6);
@@ -1496,7 +1496,7 @@ function renderPanelTabs(a) {
   barra.hidden = !gerenciando(a);
   $("p-danger").hidden = !gerenciando(a);
   if (!gerenciando(a)) { fill(barra); fill($("p-danger")); return; }
-  const rot = { resumo: t("tabSummary"), config: t("tabConfig"), files: `${t("files")} ↗`, backups: t("backups"), history: `${t("history")} ↗` };
+  const rot = { resumo: t("tabSummary"), config: t("tabConfig"), files: `${t("files")} ↗`, backups: t("backups"), history: t("history") };
   fill(barra, ...TABS.filter((k) => k !== "files" || a.has_data).map((k) =>
     h("button", { type: "button", role: "tab", class: "tab" + (S.tab === k ? " on" : ""), "aria-selected": String(S.tab === k),
                   onclick: () => setTab(k) }, rot[k])));
@@ -1508,7 +1508,7 @@ function renderPanelTabs(a) {
 function setTab(k) {
   const a = current();
   if (k === "files") { $("panel").close(); openFiles(a.id); return; }
-  if (k === "history") { openHistory(a.id); return; }
+  if (k === "history") { const u = mainUnit(a); if (u) showHistory(u.unit); return; }
   S.tab = k;
   const p = $("panel");
   for (const n of TABS) p.classList.toggle(`tab-${n}`, n === k);
@@ -1812,48 +1812,7 @@ async function showNotes(a) {
 
 // -- history: what was done, when, and how it ended, kept on disk -----------------
 
-async function openHistory(appId = null) {
-  S.histApp = appId;
-  $("history").showModal();
-  await renderHistory();
-}
-
 const appName = (id) => id === "_host" ? t("hostName") : (S.apps.find((a) => a.id === id) || { name: id }).name;
-
-async function renderHistory() {
-  $("h-out").hidden = true;
-  $("h-title").textContent = S.histApp ? `${t("history")} — ${appName(S.histApp)}` : t("history");
-  try {
-    const { entries } = await api(`/api/history?limit=200${S.histApp ? `&app=${encodeURIComponent(S.histApp)}` : ""}`);
-    const quando = (s) => new Date(s * 1000).toLocaleString(S.lang === "pt" ? "pt-BR" : "en");
-    const linha = (e) => {
-      const tr = h("tr", { tabindex: "0", class: "run" },
-        h("td", {}, quando(e.start)),
-        !S.histApp && h("td", {}, appName(e.app)),
-        h("td", {}, t("act")[e.action] || e.action, e.unit && e.unit !== e.app ? ` (${e.unit})` : ""),
-        h("td", { class: e.rc === 0 ? "ok" : "bad" }, e.rc === 0 ? "✓" : `✗ ${e.rc ?? "?"}${e.rolled_back ? ` ↩ ${t("rolledBack")}` : ""}`),
-        h("td", {}, `${Math.max(0, Math.round(e.end - e.start))}s`));
-      tr.onclick = () => showRun(e);
-      tr.onkeydown = (ev) => { if (ev.key === "Enter") showRun(e); };
-      return tr;
-    };
-    fill($("h-list"), entries.length
-      ? h("table", { class: "hist" },
-          h("tr", {}, h("th", {}, t("when")), !S.histApp && h("th", {}, "App"), h("th", {}, t("what")),
-            h("th", {}, t("result")), h("th", {}, t("took"))),
-          ...entries.map(linha))
-      : h("p", { class: "muted" }, t("noHistory")));
-  } catch (e) { fill($("h-list"), h("p", { class: "note" }, String(e.message))); }
-}
-
-async function showRun(e) {
-  try {
-    const d = await api(`/api/history/${encodeURIComponent(e.id)}`);
-    $("h-out").textContent = `${t("act")[d.action] || d.action} · ${appName(d.app)} · ${t("from")} ${d.from || "?"}\n\n${d.output || "—"}`;
-    $("h-out").hidden = false;
-    $("h-out").scrollTop = 0;
-  } catch (err) { $("h-out").textContent = String(err.message); $("h-out").hidden = false; }
-}
 
 // -- Customize: a drop-in beside the unit, the way CasaOS lets you edit an app -------------
 // The unit stays the repository's. Each group is shown as the unit carries it now (with
@@ -3309,12 +3268,13 @@ const nivelDe = (l) => (/\b(error|erro|fail(ed|ure)?|fatal|panic|critical|except
   : /\bwarn(ing)?\b/i.test(l) ? "warn" : "info");
 
 // The log of one source (an app's unit, "qh-store" or "system") as a toolbar, the lines and a footer.
-function logPane(unit) {
+function logPane(unit, opcoes = {}) {
+  const estatico = typeof opcoes.texto === "string";
   const linhas = [];
   let nivel = null, pausado = false;
   const filtro = h("input", { type: "search", placeholder: t("logFilter"), "aria-label": t("logFilter") });
-  const seguir = h("input", { type: "checkbox", checked: true });
-  const estado = h("span", { class: "muted" }, t("logConnecting"));
+  const seguir = h("input", { type: "checkbox", checked: !estatico });
+  const estado = h("span", { class: "muted" }, estatico ? "" : t("logConnecting"));
   const total = h("span", { class: "muted" }, "");
   const area = h("pre", { class: "logs" });
   const chips = [[null, t("logAll")], ["info", t("logInfo")], ["error", t("logErrors")]].map(([k, r]) => {
@@ -3347,23 +3307,26 @@ function logPane(unit) {
   const limpar = h("button", { type: "button", class: "ghost", onclick: () => { linhas.length = 0; pintar(); } }, t("logClear"));
   const baixar = h("button", { type: "button", class: "ghost", onclick: () => {
     if (typeof Blob === "undefined") return;
-    const a = h("a", { href: URL.createObjectURL(new Blob([linhas.join("\n") + "\n"], { type: "text/plain" })), download: `${unit}.log` });
+    const a = h("a", { href: URL.createObjectURL(new Blob([linhas.join("\n") + "\n"], { type: "text/plain" })), download: `${opcoes.nome || unit}.log` });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   } }, t("logDownload"));
-  const es = new EventSource(`/api/logs/stream?unit=${encodeURIComponent(unit)}`);
-  S.logSource = es;
-  es.onopen = () => { estado.textContent = t("logLive"); };
-  es.onmessage = (ev) => {
-    linhas.push(ev.data);
-    if (linhas.length > LOG_MAX) linhas.splice(0, linhas.length - LOG_MAX);
-    agendar();
-  };
-  es.onerror = () => {         // the server ended it (journalctl stopped) or the connection dropped
-    estado.textContent = t("logEnded");
-    es.close();
-    if (S.logSource === es) S.logSource = null;
-  };
+  if (estatico) { opcoes.texto.split("\n").forEach((l) => linhas.push(l)); pintar(); }
+  else {
+    const es = new EventSource(`/api/logs/stream?unit=${encodeURIComponent(unit)}`);
+    S.logSource = es;
+    es.onopen = () => { estado.textContent = t("logLive"); };
+    es.onmessage = (ev) => {
+      linhas.push(ev.data);
+      if (linhas.length > LOG_MAX) linhas.splice(0, linhas.length - LOG_MAX);
+      agendar();
+    };
+    es.onerror = () => {         // the server ended it (journalctl stopped) or the connection dropped
+      estado.textContent = t("logEnded");
+      es.close();
+      if (S.logSource === es) S.logSource = null;
+    };
+  }
   return h("div", { class: "logpane" },
     h("div", { class: "row logbar" }, h("span", { class: "seg", role: "group" }, ...chips), filtro,
       h("label", { class: "check" }, seguir, ` ${t("logFollow")}`), pausa, limpar, baixar, estado),
@@ -3373,7 +3336,7 @@ function logPane(unit) {
 // The two tabs of an app's window: the log and the console, as CasaOS has them.
 function unitTabs(unit, ativa) {
   const aba = (k, rotulo, abrir) => h("button", { type: "button", role: "tab", "aria-selected": String(ativa === k), onclick: () => { if (ativa !== k) abrir(unit); } }, rotulo);
-  return h("div", { class: "unit-tabs", role: "tablist" }, aba("console", t("console"), showConsole), aba("logs", t("logs"), showLogs));
+  return h("div", { class: "unit-tabs", role: "tablist" }, aba("console", t("console"), showConsole), aba("logs", t("logs"), showLogs), aba("history", t("history"), showHistory));
 }
 
 function showLogs(unit) {
@@ -3381,24 +3344,105 @@ function showLogs(unit) {
   section(h("h3", {}, unit), unitTabs(unit, "logs"), logPane(unit));
 }
 
-// The Logs page: one source at a time, chosen on top; the stream stays open only while the page does.
+function showHistory(unit) {
+  closeLogs();
+  const app = S.apps.find((a) => a.units.some((u) => u.unit === unit));
+  section(h("h3", {}, unit), unitTabs(unit, "history"), opsPane(app ? app.id : null, false));
+}
+
+// -- Operations (the history of what the panel and `qh` did) and Events (what the containers did), as panes ----------
+
+const quandoDe = (seg) => fsTime(new Date(seg * 1000).toISOString());
+
+// The history, newest first; a click opens the output of that run in the same viewer the logs use. `pagina` adds the app filter.
+function opsPane(appId, pagina) {
+  const lista = h("div", { class: "ops-list" }), detalhe = h("div", { class: "ops-detail" });
+  let filtro = appId;
+  const abrir = async (e) => {
+    try {
+      const d = await api(`/api/history/${encodeURIComponent(e.id)}`);
+      fill(detalhe, h("p", { class: "muted" }, `${t("act")[d.action] || d.action} · ${appName(d.app)} · ${t("from")} ${d.from || "?"}`),
+        logPane(d.id || e.id, { texto: d.output || "—", nome: `${d.action}-${d.app}` }));
+    } catch (err) { fill(detalhe, h("p", { class: "bad" }, String(err.message))); }
+  };
+  const carregar = async () => {
+    fill(detalhe);
+    try {
+      const { entries } = await api(`/api/history?limit=200${filtro ? `&app=${encodeURIComponent(filtro)}` : ""}`);
+      const linha = (e) => {
+        const tr = h("tr", { tabindex: "0", class: "run" },
+          h("td", {}, quandoDe(e.start)),
+          !filtro && h("td", {}, appName(e.app)),
+          h("td", {}, t("act")[e.action] || e.action, e.unit && e.unit !== e.app ? ` (${e.unit})` : ""),
+          h("td", { class: e.rc === 0 ? "ok" : "bad" }, e.rc === 0 ? "✓" : `✗ ${e.rc ?? "?"}${e.rolled_back ? ` ↩ ${t("rolledBack")}` : ""}`),
+          h("td", {}, `${Math.max(0, Math.round(e.end - e.start))}s`));
+        tr.onclick = () => abrir(e);
+        tr.onkeydown = (ev) => { if (ev.key === "Enter") abrir(e); };
+        return tr;
+      };
+      fill(lista, entries.length
+        ? h("table", { class: "hist" }, h("tr", {}, h("th", {}, t("when")), !filtro && h("th", {}, "App"), h("th", {}, t("what")), h("th", {}, t("result")), h("th", {}, t("took"))), ...entries.map(linha))
+        : h("p", { class: "muted" }, t("noHistory")));
+    } catch (e) { fill(lista, h("p", { class: "note" }, String(e.message))); }
+  };
+  const apps = [["", t("allApps")], ["_host", t("hostName")], ...installed().map((a) => [a.id, a.name])];
+  const sel = h("select", { "aria-label": "App" }, ...apps.map(([v, r]) => h("option", { value: v }, r)));
+  sel.value = filtro || "";
+  sel.addEventListener("change", () => { filtro = sel.value || null; S.histApp = filtro; carregar(); });
+  carregar();
+  return h("div", { class: "opspane" }, pagina ? h("div", { class: "row logsrc" }, h("label", {}, "App "), sel) : null, detalhe, lista);
+}
+
+// The container events of the last hour, newest first, in the same viewer.
+function eventsPane() {
+  const corpo = h("div", {}, h("p", { class: "muted" }, t("working")));
+  api("/api/events").then((r) => {
+    const nome = (e) => { const a = S.apps.find((x) => x.units.some((u) => u.unit === e.unit)); return a ? a.name : e.container; };
+    const linhas = (r.events || []).map((e) => `${new Date(e.t * 1000).toLocaleTimeString(S.lang === "pt" ? "pt-BR" : "en-GB")}  ${nome(e)}  ${t("wEv")[e.kind] || e.kind}${e.text ? ` (${e.text})` : ""}`);
+    fill(corpo, linhas.length ? logPane("events", { texto: linhas.join("\n"), nome: "events" }) : h("p", { class: "muted" }, t("wEventsNone")));
+  }).catch((e) => fill(corpo, h("p", { class: "bad" }, String(e.message))));
+  return h("div", {}, h("p", { class: "muted" }, t("mActivityHint")), corpo);
+}
+
+// The Records page: the log of a source, the operations, the events, the server's own console.
 function pageTabs(ativa) {
   const aba = (k, rotulo) => h("button", { type: "button", role: "tab", "aria-selected": String(ativa === k),
     onclick: () => { if (ativa !== k) { S.logTab = k; S.logMounted = null; renderLogsPage(); } } }, rotulo);
-  return h("div", { class: "unit-tabs", role: "tablist" }, aba("logs", t("tabLogs")), aba("console", t("consoleServer")));
+  return h("div", { class: "unit-tabs", role: "tablist" }, aba("logs", t("tabLogsOnly")), aba("ops", t("opsTab")), aba("events", t("eventsTab")), aba("console", t("consoleServer")));
 }
+
+// Open the Records page on a log source (an app's unit, "qh-store", "system" or "ctr:<container>").
+function abrirRegistros(fonte) { S.logTab = "logs"; S.logSrc = fonte; S.logMounted = null; setView("logs"); }
 
 function renderLogsPage() {
   if (S.view !== "logs") return;
-  const fonte = S.logTab === "console" ? "host-console" : (S.logSrc || "qh-store");
-  if (S.logMounted === fonte) return;
+  const aba = S.logTab || "logs";
+  const chave = aba === "logs" ? `logs:${S.logSrc || "qh-store"}` : aba === "ops" ? `ops:${S.histApp || ""}` : aba;
+  if (S.logMounted === chave) return;
   closeLogs();
-  S.logMounted = fonte;
-  if (S.logTab === "console") { fill($("logs-page"), pageTabs("console"), consolePane("host")); return; }
-  const opcoes = [["qh-store", t("logPanel")], ["system", t("logSystem")],
+  S.logMounted = chave;
+  if (aba === "console") { fill($("logs-page"), pageTabs(aba), consolePane("host")); return; }
+  if (aba === "ops") { fill($("logs-page"), pageTabs(aba), opsPane(S.histApp, true)); return; }
+  if (aba === "events") { fill($("logs-page"), pageTabs(aba), eventsPane()); return; }
+  const fonte = S.logSrc || "qh-store";
+  const fontes = () => [["qh-store", t("logPanel")], ["system", t("logSystem")],
     ...installed().flatMap((a) => a.units.filter((u) => u.installed).map((u) => [u.unit, a.units.length > 1 ? `${a.name} · ${u.unit}` : a.name]))];
-  const sel = h("select", { "aria-label": t("logSource") }, ...opcoes.map(([v, r]) => h("option", { value: v }, r)));
-  sel.value = fonte;
+  const sel = h("select", { "aria-label": t("logSource") });
+  // The containers of the host come from Podman, once: the list paints at once, and the select takes them in when they arrive
+  // (the stream already open is left alone).
+  const pintarOpcoes = () => {
+    fill(sel, ...fontes().map(([v, r]) => h("option", { value: v }, r)),
+      ...((S.ctrNomes || []).length ? [h("optgroup", { label: t("logContainers") }, ...S.ctrNomes.map((n) => h("option", { value: `ctr:${n}` }, n)))] : []));
+    sel.value = fonte;
+  };
+  if (!S.ctrNomes) {
+    S.ctrNomes = [];
+    api("/api/containers").then((r) => {
+      S.ctrNomes = (r.containers || []).filter((c) => c.origin === "external").map((c) => c.name);
+      if (S.logMounted === chave) pintarOpcoes();
+    }).catch(() => {});
+  }
+  pintarOpcoes();
   sel.addEventListener("change", () => { S.logSrc = sel.value; S.logMounted = null; renderLogsPage(); });
   fill($("logs-page"), pageTabs("logs"), h("div", { class: "row logsrc" }, h("label", {}, `${t("logSource")} `), sel), logPane(fonte));
 }
@@ -3658,21 +3702,12 @@ function renderStorage() {
         h("tr", {}, ...["stColName", "stColImage", "stColStatus", "stColOrigin", "stColCreated", ""].map((k) => h("th", {}, k ? t(k) : ""))),
         ...vistos.flatMap((c) => {
           const dono = c.origin === "qh" ? appDaUnit(c.unit) : null;
-          const cel = h("td", { colspan: "6" });
-          const logs = h("tr", { hidden: true }, cel);
-          let confirmando = false, aberto = false;
+          let confirmando = false;
           const campo = h("input", { type: "text", autocomplete: "off", placeholder: t("stTypeName"), "aria-label": t("stTypeName") });
           const rodando = c.state === "running";
           const acoes = [];
           if (c.origin === "external") {
-            acoes.push(h("button", { type: "button", class: "ghost", onclick: async () => {
-              aberto = !aberto;
-              logs.hidden = !aberto;
-              if (!aberto) return;
-              fill(cel, h("p", { class: "muted" }, t("resUsageLoading")));
-              try { fill(cel, h("pre", { class: "logs" }, (await api(`/api/containers/logs?name=${encodeURIComponent(c.name)}`)).output || "—")); }
-              catch (e) { fill(cel, h("p", { class: "bad" }, String(e.message))); }
-            } }, t("logs")));
+            acoes.push(h("button", { type: "button", class: "ghost", onclick: () => abrirRegistros(`ctr:${c.name}`) }, t("logs")));
             acoes.push(h("button", { type: "button", class: "ghost", onclick: () => agir(c, rodando ? "stop" : "start") }, rodando ? t("ctrBtnStop") : t("ctrBtnStart")));
             if (!rodando) {
               const apagar = h("button", { type: "button", class: "ghost force", onclick: () => {
@@ -3687,7 +3722,7 @@ function renderStorage() {
             h("td", {}, c.origin === "qh"
               ? (dono ? h("button", { type: "button", class: "link", onclick: () => openPanel(dono.id) }, dono.name) : pilula(t("stOriginQh"), "on"))
               : pilula(t("stOriginExt"), "wait")),
-            h("td", {}, dia(c.created)), h("td", { class: "stg-actions" }, ...acoes)), logs];
+            h("td", {}, dia(c.created)), h("td", { class: "stg-actions" }, ...acoes))];
         })) : h("p", { class: "muted" }, t("stNone")));
   };
   const tabelaRedes = () => (st.redes || []).length
@@ -3734,8 +3769,6 @@ $("lang").addEventListener("click", () => {
 $("p-close").addEventListener("click", () => $("panel").close());
 $("c-close").addEventListener("click", () => $("custom").close());
 $("panel").addEventListener("close", () => { closeLogs(); renderLogsPage(); });
-$("history-btn").addEventListener("click", () => openHistory(null));
-$("h-close").addEventListener("click", () => $("history").close());
 $("files-btn").addEventListener("click", () => openFiles(""));
 $("f-close").addEventListener("click", () => $("files").close());
 $("files").addEventListener("dragover", (ev) => { ev.preventDefault(); $("files").classList.add("drop"); });
@@ -3751,7 +3784,7 @@ $("b-close").addEventListener("click", () => $("bulk").close());
 $("i-close").addEventListener("click", () => $("install").close());
 // A click on the dim area around a window closes it, as a click on the ✕ does. Not the code editor (an edit could be lost), and only when
 // the press and the release were both out there, so selecting text and letting go outside does not close it.
-for (const id of ["panel", "install", "bulk", "history", "files", "settings"]) {
+for (const id of ["panel", "install", "bulk", "files", "settings"]) {
   const d = $(id);
   const fora = (ev) => { const r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); };
   let apertou = false;
