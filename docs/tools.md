@@ -673,8 +673,10 @@ restart, a boot), and nothing else is rewritten. It reaches **every container of
   page lists those apps; **Restart the apps now** also hands them over (the line is commented out in the `.env`, so the global
   zone governs) and restarts them. A new install, with a zone chosen, leaves the `TZ=` of the example out of the env file it writes.
   With no zone chosen, nothing changes: the `.env.example` still carries `America/Sao_Paulo` and each app uses its own.
-- The field takes any IANA zone the host knows (`/usr/share/zoneinfo`; a name that is not one is refused) and offers the server's
-  own (`/etc/localtime`). `qh --tz` shows the chosen zone, the host's, and the apps with a zone of their own. **Remove the global
+- The field takes any IANA zone the host knows (`/usr/share/zoneinfo`; a name that is not one is refused). Its list is **short and
+  searchable**, not the 490 names at once: opened, it offers the server's own zone (`/etc/localtime`, marked) and a handful of common
+  ones; typing narrows it (`sao` finds `America/Sao_Paulo`, `lis` finds `Europe/Lisbon`, at most 60 shown, scrolling), and Enter takes the
+  first match. `qh --tz` shows the chosen zone, the host's, and the apps with a zone of their own. **Remove the global
   zone** deletes both files and goes back to each app's own `.env`.
 
 ## Not blinking on a reload

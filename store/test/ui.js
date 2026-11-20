@@ -1441,6 +1441,20 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const btnTz = (r) => [...$("s-body").walk()].find((e) => e.tag === "button" && e.textContent === r);
   confere(!!campoTz && campoTz.value === "Europe/Lisbon" && /Fuso deste servidor: America\/Sao_Paulo/.test($("s-body").textContent), "fuso: o campo traz o fuso escolhido e o do servidor");
   confere(/2 app\(s\) têm um TZ próprio no \.env e ignoram o fuso global: Memos, Gitea/.test($("s-body").textContent), "fuso: diz quais apps têm um TZ próprio e ignoram o fuso global");
+  // the list: short on focus (common zones, the server's own marked), narrowed by what is typed, Enter takes the first match
+  const listaTz = [...$("s-body").walk()].find((e) => e.attrs && e.attrs.class === "combo-list tz-list");
+  const itensTz = () => [...listaTz.walk()].filter((e) => e.tag === "button").map((e) => e.textContent);
+  campoTz.listeners.focus();
+  confere(listaTz.hidden === false && itensTz().length <= 25 && itensTz().some((n) => /America\/Sao_Paulo/.test(n) && /do servidor/.test(n)), `fuso: a lista abre curta, com os fusos comuns (${itensTz().length})`);
+  confere(/4 fusos: digite para buscar/.test(listaTz.textContent), "fuso: e diz quantos há e que dá para buscar");
+  campoTz.value = "lis"; campoTz.listeners.input();
+  confere(itensTz().join(",") === "Europe/Lisbon", `fuso: digitar afina a lista ("lis" → ${itensTz()})`);
+  campoTz.value = "xyz"; campoTz.listeners.input();
+  confere(itensTz().length === 0 && /Nenhum fuso com esse nome/.test(listaTz.textContent), "fuso: sem resultado, diz que nenhum casa");
+  campoTz.value = "tok"; campoTz.listeners.input();
+  campoTz.listeners.keydown({ key: "Enter", preventDefault() {} });
+  confere(campoTz.value === "Asia/Tokyo" && listaTz.hidden === true, "fuso: Enter toma o primeiro resultado e fecha a lista");
+  campoTz.value = "Europe/Lisbon";
   const nTz = posts.length;
   campoTz.value = "Marte/Olympus"; btnTz("Salvar fuso").listeners.click(); await esperar(30);
   confere(posts.length === nTz && /Escolha um fuso da lista/.test($("s-body").textContent), "fuso: um nome que não é fuso é recusado, sem pedir nada ao servidor");

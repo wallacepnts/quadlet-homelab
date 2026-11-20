@@ -893,3 +893,7 @@ dialog.pick .picker-list li { border-bottom: 1px solid var(--line); }
 dialog.pick .picker-list button { width: 100%; justify-content: flex-start; text-align: left; background: transparent; box-shadow: none; border-radius: 0; padding: .7rem .3rem; font-weight: 500; }
 dialog.pick .picker-list button:hover { background: var(--card-2); filter: none; }
 .pk-foot { display: flex; justify-content: flex-end; gap: .6rem; margin-top: .6rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+
+.tz-list { max-height: 15rem; } .tz-list .tz-none { padding: .4rem .6rem; color: var(--muted); font-size: .8rem; }
+.tz-list button { font-family: ui-monospace, monospace; font-size: .85rem; }
+#settings-page .combo-arrow::after { display: block; }

@@ -427,9 +427,14 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   if (MODO === "fuso") {
     await esperar(2500);
     await ev("document.getElementById('settings-btn').click()"); await esperar(2500);
-    console.log("fuso:", await ev("(() => { const i = document.querySelector('#s-body input[aria-label=\"Fuso horário\"]'); const o = document.querySelectorAll('#tz-lista option').length; return i ? 'campo ok, ' + o + ' fusos, placeholder ' + i.placeholder : 'sem campo'; })()"));
-    await ev("document.querySelector('#s-body input[aria-label=\"Fuso horário\"]').scrollIntoView({block: 'center'})"); await esperar(300);
-    await foto("109-fuso");
+    await ev("document.querySelector('#s-body input[aria-label=\"Fuso horário\"]').scrollIntoView({block: 'start'})"); await esperar(300);
+    await ev("document.querySelector('#s-body input[aria-label=\"Fuso horário\"]').closest('.combo').querySelector('.combo-arrow').click()"); await esperar(400);
+    console.log("lista:", await ev("document.querySelectorAll('#s-body .tz-list button').length + ' sugeridos'"));
+    await foto("109-fuso-lista");
+    const alvo = await ev("(() => { const r = document.querySelector('#s-body input[aria-label=\"Fuso horário\"]').getBoundingClientRect(); return [Math.round(r.left + 40), Math.round(r.top + 15)]; })()");
+    await ev("(() => { const i = document.querySelector('#s-body input[aria-label=\"Fuso horário\"]'); i.value = 'sao'; i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await esperar(300);
+    console.log("digitando sao:", await ev("[...document.querySelectorAll('#s-body .tz-list button')].map((b) => b.textContent).join(', ')"));
+    await foto("109-fuso-busca");
   }
 
   if (MODO === "legado") {

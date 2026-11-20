@@ -26,6 +26,7 @@ const T = {
     tzSaved: (z) => `Fuso global: ${z}`, tzSave: "Salvar fuso", tzApply: "Reiniciar os apps agora", tzDrop: "Remover o fuso global",
     tzOwn: (n, l) => `${n} app(s) têm um TZ próprio no .env e ignoram o fuso global: ${l}. “Reiniciar os apps agora” os entrega ao global.`, tzAllSame: "Todos os apps seguem o fuso global.",
     tzBad: "Escolha um fuso da lista (como America/Sao_Paulo ou Europe/Lisbon).", tzRunning: "Aplicando o fuso horário",
+    tzHostTag: "do servidor", tzNoMatch: "Nenhum fuso com esse nome.", tzMore: (n) => `+${n} fusos: digite mais para afinar a busca.`, tzType: (n) => `${n} fusos: digite para buscar (ex.: sao, lis, tokyo).`,
     pickFolder: "Escolher pasta", newFolder: "nova subpasta (opcional)", useFolder: "Usar esta pasta", up: "Subir",
     roots: "pastas permitidas", noSubfolders: "Sem subpastas aqui.", noRoots: "Nenhuma das pastas permitidas existe ainda: digite o caminho.",
     preIntro: "Antes de instalar: o que você escolher aqui é conferido agora e aplicado logo depois da instalação.",
@@ -276,6 +277,7 @@ const T = {
     tzSaved: (z) => `Global zone: ${z}`, tzSave: "Save zone", tzApply: "Restart the apps now", tzDrop: "Remove the global zone",
     tzOwn: (n, l) => `${n} app(s) have a TZ of their own in the .env and ignore the global zone: ${l}. “Restart the apps now” hands them over to the global one.`, tzAllSame: "Every app follows the global zone.",
     tzBad: "Pick a zone from the list (like America/Sao_Paulo or Europe/Lisbon).", tzRunning: "Applying the time zone",
+    tzHostTag: "this server's", tzNoMatch: "No zone with that name.", tzMore: (n) => `+${n} zones: type more to narrow it down.`, tzType: (n) => `${n} zones: type to search (e.g. sao, lis, tokyo).`,
     pickFolder: "Choose folder", newFolder: "new sub-folder (optional)", useFolder: "Use this folder", up: "Up",
     roots: "permitted folders", noSubfolders: "No sub-folders here.", noRoots: "None of the permitted folders exists yet: type the path.",
     preIntro: "Before installing: what you choose here is checked now and applied right after the install.",
@@ -2906,8 +2908,41 @@ async function openSettings() {
 async function tzSection() {
   let z;
   try { z = await api("/api/tz"); } catch (e) { return h("section", {}, h("h3", {}, t("tzTitle")), h("p", { class: "bad" }, String(e.message))); }
-  const lista = h("datalist", { id: "tz-lista" }, ...z.zones.map((n) => h("option", { value: n })));
-  const campo = h("input", { type: "text", value: z.saved || "", placeholder: z.host, list: "tz-lista", spellcheck: "false", autocomplete: "off", "aria-label": t("tzField") });
+  // A list of our own, short and searchable: the 490 names of the database would fill the screen. Empty, it offers a few common ones
+  // (and the server's own); typing narrows it ("sao" finds America/Sao_Paulo, "lis" finds Europe/Lisbon), at most 60 shown, scrolling.
+  const campo = h("input", { type: "text", value: z.saved || "", placeholder: z.host, role: "combobox", "aria-expanded": "false", spellcheck: "false", autocomplete: "off", "aria-label": t("tzField") });
+  const lista = h("ul", { class: "combo-list tz-list", role: "listbox" });
+  lista.hidden = true;
+  const norm = (x) => x.toLowerCase().replace(/[_/]/g, " ");
+  const COMUNS = [z.host, "UTC", "America/Sao_Paulo", "America/Manaus", "America/Fortaleza", "America/New_York", "America/Chicago", "America/Los_Angeles", "America/Mexico_City",
+    "America/Argentina/Buenos_Aires", "Europe/Lisbon", "Europe/London", "Europe/Madrid", "Europe/Paris", "Europe/Berlin", "Asia/Tokyo", "Asia/Shanghai", "Asia/Kolkata", "Australia/Sydney"];
+  const sugeridos = [...new Set(COMUNS)].filter((n) => z.zones.includes(n));
+  const fecha = () => { lista.hidden = true; campo.setAttribute("aria-expanded", "false"); };
+  const pintar = (filtrar) => {           // opened by a click or focus: the suggestions; narrowed only by what is being typed
+    const q = filtrar ? norm(campo.value.trim()) : "";
+    const achados = q ? z.zones.filter((n) => norm(n).includes(q)) : sugeridos;
+    const botao = (n) => h("li", { role: "option" }, h("button", { type: "button", onclick: (ev) => { ev.stopPropagation(); campo.value = n; fecha(); } }, n,
+      n === z.host ? h("small", { class: "muted" }, ` · ${t("tzHostTag")}`) : null));
+    fill(lista, ...(achados.length ? achados.slice(0, 60).map(botao) : [h("li", { class: "tz-none" }, t("tzNoMatch"))]),
+      ...(q && achados.length > 60 ? [h("li", { class: "tz-none" }, t("tzMore")(achados.length - 60))] : []),
+      ...(!q ? [h("li", { class: "tz-none" }, t("tzType")(z.zones.length))] : []));
+  };
+  const abre = () => { pintar(false); lista.hidden = false; campo.setAttribute("aria-expanded", "true"); document.addEventListener("click", fecha, { once: true }); };
+  campo.addEventListener("focus", abre);
+  campo.addEventListener("click", (ev) => { ev.stopPropagation(); if (lista.hidden) abre(); });
+  campo.addEventListener("input", () => { pintar(true); lista.hidden = false; campo.setAttribute("aria-expanded", "true"); document.addEventListener("click", fecha, { once: true }); });
+  campo.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") fecha();
+    else if (ev.key === "Enter") {                                   // Enter takes the first match (or keeps a name that is already exact)
+      ev.preventDefault();
+      const q = norm(campo.value.trim());
+      const exato = z.zones.find((n) => norm(n) === q);
+      const primeiro = exato || (q ? z.zones.find((n) => norm(n).includes(q)) : null);
+      if (primeiro) campo.value = primeiro;
+      fecha();
+    }
+  });
+  const seta = h("button", { type: "button", class: "combo-arrow", "aria-label": t("tzField"), onclick: (ev) => { ev.stopPropagation(); lista.hidden ? abre() : fecha(); } });
   const aviso = h("p", { class: "note" });
   aviso.hidden = true;
   const lido = () => campo.value.trim();
@@ -2921,9 +2956,9 @@ async function tzSection() {
   const proprios = z.saved ? z.apps : [];                  // the apps whose env file still carries a TZ of its own
   const nome = (id) => (S.apps.find((a) => a.id === id) || {}).name || id;
   return h("section", {}, h("h3", {}, t("tzTitle")), h("p", { class: "muted" }, t("tzDesc")),
-    h("label", { class: "field" }, t("tzField"), campo, lista),
+    h("label", { class: "field" }, t("tzField"), h("div", { class: "combo" }, campo, seta, lista)),
     h("div", { class: "row" }, h("span", { class: "muted" }, t("tzHost")(z.host)),
-      h("button", { type: "button", class: "link", onclick: () => { campo.value = z.host; } }, t("tzUseHost"))),
+      h("button", { type: "button", class: "link", onclick: () => { campo.value = z.host; fecha(); } }, t("tzUseHost"))),
     h("p", { class: "muted" }, z.saved ? t("tzSaved")(z.saved) : t("tzNone")),
     z.saved ? (proprios.length ? h("p", { class: "note" }, t("tzOwn")(proprios.length, proprios.slice(0, 6).map((a) => nome(a.app)).join(", ")))
       : h("p", { class: "muted" }, t("tzAllSame"))) : null,
