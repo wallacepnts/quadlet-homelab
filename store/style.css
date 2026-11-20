@@ -365,6 +365,11 @@ pre.term { width: 100%; height: 22rem; overflow: auto; white-space: pre; margin:
            background: #000; color: #ddd; font-size: .78rem; padding: .8rem; border: 1px solid var(--line);
            border-radius: 8px; cursor: text; }
 pre.term:focus { outline: 2px solid var(--accent); }
+pre.term .cur { background: #ddd; color: #000; } pre.term .cur:empty::after { content: "\00a0"; }
+pre.term:not(:focus) .cur { background: transparent; color: inherit; outline: 1px solid #ddd; outline-offset: -1px; }
+pre.term:focus .cur { animation: term-blink 1.1s steps(1) infinite; }
+@keyframes term-blink { 50% { background: transparent; color: inherit; } }
+@media (prefers-reduced-motion: reduce) { pre.term:focus .cur { animation: none; } }
 
 /* Folder picker */
 .picker { flex-basis: 100%; border: 1px solid var(--line); border-radius: 8px; padding: .5rem .7rem; margin-top: .3rem; background: var(--card); }

@@ -3603,7 +3603,11 @@ function consolePane(unit) {
   const enviar = (d) => { if (S.termWs && S.termWs.readyState === 1) S.termWs.send(JSON.stringify({ t: "in", d })); };
   const pintar = () => {
     S.termTimer = null;
-    tela.textContent = term.lines.join("\n");
+    // The caret: a block over the character under it (or an empty one at the end of the line), so the text itself is unchanged.
+    const ls = term.lines, r = Math.min(term.row, ls.length - 1), c = term.col, linha = ls[r];
+    const antes = ls.slice(0, r).concat([linha.slice(0, c)]).join("\n");
+    const depois = linha.slice(c + 1) + (r < ls.length - 1 ? "\n" + ls.slice(r + 1).join("\n") : "");
+    fill(tela, antes, h("span", { class: "cur" }, linha.slice(c, c + 1)), depois);
     tela.scrollTop = tela.scrollHeight;
   };
   tela.addEventListener("keydown", (ev) => {

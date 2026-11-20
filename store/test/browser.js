@@ -341,6 +341,15 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await foto("100-armazenamento-containers");
   }
 
+  if (MODO === "console") {
+    await esperar(2500);
+    await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Logs/.test(b.textContent.trim())).click()"); await esperar(800);
+    await ev("[...document.querySelectorAll('#logs-page [role=tab]')].find((b) => /Console do servidor/.test(b.textContent)).click()"); await esperar(2000);
+    await ev("document.querySelector('#logs-page pre.term').focus()"); await esperar(300);
+    console.log("cursor:", await ev("(() => { const c = document.querySelector('#logs-page pre.term .cur'); return c ? getComputedStyle(c).backgroundColor + ' | ' + JSON.stringify(c.textContent) : 'nenhum'; })()"));
+    await foto("101-console-cursor");
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);
