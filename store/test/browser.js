@@ -395,6 +395,14 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     console.log("fechou:", await ev("!document.getElementById('logwin').open"));
   }
 
+  if (MODO === "volumes-sem-uso") {
+    await esperar(2500);
+    await ev("document.getElementById('tab-storage').click()"); await esperar(2500);
+    await ev("[...document.querySelectorAll('#storage-page [role=tab]')].find((b) => /^Volumes sem uso/.test(b.textContent)).click()"); await esperar(400);
+    await ev("document.querySelector('#storage-page .stg-tabs').scrollIntoView()"); await esperar(300);
+    await foto("106-volumes-sem-uso");
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);

@@ -869,3 +869,10 @@ table.stg th button.sort:hover { color: var(--accent); } table.stg th .sort-i { 
 
 dialog#logwin { width: min(72rem, 96vw); }
 #lw-body pre.logs { max-height: none; height: calc(100vh - 16rem); font-size: .8rem; }
+
+.stg-clean { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.4rem; padding: .9rem 1.1rem; margin: 0 0 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); }
+.stg-clean > p { margin: 0; flex: 1 1 22rem; line-height: 1.45; }
+.stg-clean.danger { border-color: color-mix(in srgb, #dc2626 45%, var(--line)); background: color-mix(in srgb, #dc2626 7%, var(--card-2)); }
+.stg-clean.danger b { color: #dc2626; }
+.stg-confirm { display: flex; align-items: center; gap: .6rem; flex: 0 0 auto; } .stg-confirm input { width: 11rem; }
+.stg-clean button:disabled { opacity: .5; cursor: not-allowed; }

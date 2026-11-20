@@ -93,7 +93,7 @@ const T = {
     imgDetails: "Detalhes", imgHistory: "Camadas", imgRemove: "Apagar", imgNone: "Nenhuma imagem.",
     
     resImagesNote: (n, s) => `${n} imagem(ns) que nenhuma unit instalada nem container usa, até ${s}. Cada atualização deixa a anterior aqui. O espaço real pode ser menor: camadas são compartilhadas entre imagens.`,
-    resSure: "Confirmar", resVolumesWarn: "Volume guarda dados. Digite volumes para apagar:",
+    resSure: "Confirmar", resVolumesTitle: "Isto apaga dados.", resVolumesWarn: "Um volume guarda os dados de um app que não está mais usando. Digite volumes para liberar o botão.", stNetNote: "Redes que nenhum container usa e nenhuma unit declara.",
     cleanHint: (n, s) => `${n} imagem(ns) sem uso ocupam até ${s}.`, cleanOpen: "Limpar…",
     resWorking: "Apagando…",
     permsTitle: "Permissões", perm: {
@@ -338,7 +338,7 @@ const T = {
     imgDetails: "Details", imgHistory: "Layers", imgRemove: "Delete", imgNone: "No images.",
     
     resImagesNote: (n, s) => `${n} image(s) that no installed unit or container uses, up to ${s}. Every update leaves the previous one here. The real space may be less: layers are shared between images.`,
-    resSure: "Confirm", resVolumesWarn: "A volume holds data. Type volumes to delete:",
+    resSure: "Confirm", resVolumesTitle: "This deletes data.", resVolumesWarn: "A volume holds the data of an app that is no longer using it. Type volumes to enable the button.", stNetNote: "Networks that no container uses and no unit declares.",
     cleanHint: (n, s) => `${n} unused image(s) take up to ${s}.`, cleanOpen: "Clean up…",
     resWorking: "Deleting…",
     permsTitle: "Permissions", perm: {
@@ -3884,14 +3884,18 @@ function renderStorage() {
     : h("p", { class: "muted" }, t("stNone"));
   // What the tab can clear all at once: the unused images, volumes or networks. A volume is data, so it asks for the word.
   const palavraV = h("input", { type: "text", autocomplete: "off", "aria-label": "volumes", placeholder: "volumes" });
+  const apagarVol = duplo(t("stDeleteAll"), limpar("volumes", () => palavraV.value));
+  apagarVol.disabled = true;                              // only once the word is typed
+  palavraV.addEventListener("input", () => { apagarVol.disabled = palavraV.value.trim() !== "volumes"; });
   const limpeza = () => {
     if (st.tab === "imgUnused" && imgLivres.length)
-      return h("div", { class: "stg-clean" }, h("p", { class: "muted" }, t("resImagesNote")(imgLivres.length, sizeOf(livres))),
+      return h("div", { class: "stg-clean" }, h("p", {}, t("resImagesNote")(imgLivres.length, sizeOf(livres))),
         duplo(`${t("stDeleteAll")} (${sizeOf(livres)})`, limpar("images")));
     if (st.tab === "volUnused" && volLivres.length)
-      return h("div", { class: "stg-clean" }, h("p", { class: "note" }, t("resVolumesWarn")), h("div", { class: "row" }, palavraV, duplo(t("stDeleteAll"), limpar("volumes", () => palavraV.value))));
+      return h("div", { class: "stg-clean danger" }, h("p", {}, h("b", {}, `⚠ ${t("resVolumesTitle")}`), " ", t("resVolumesWarn")),
+        h("div", { class: "stg-confirm" }, palavraV, apagarVol));
     if (st.tab === "netUnused" && (st.redes || []).length)
-      return h("div", { class: "stg-clean" }, duplo(t("stDeleteAll"), limpar("networks")));
+      return h("div", { class: "stg-clean" }, h("p", {}, t("stNetNote")), duplo(t("stDeleteAll"), limpar("networks")));
     return null;
   };
   function renderTabela() {

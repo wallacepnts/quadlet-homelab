@@ -772,9 +772,12 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(/removed x/.test($("b-out").textContent), "a saída do trabalho aparece");
   $("bulk").open = false;
   abaS("Volumes sem uso").listeners.click();
-  confere(/Digite volumes para apagar/.test($("storage-page").textContent), "volumes: o aviso de que é dado e pede a palavra");
+  confere(/Isto apaga dados/.test($("storage-page").textContent) && /Digite volumes/.test($("storage-page").textContent), "volumes: o aviso de que é dado e pede a palavra");
   const campoV = [...$("storage-page").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "volumes");
-  campoV.value = "volumes";
+  const apagarV = btnS("Apagar todos")[0];
+  confere(apagarV.disabled === true, "volumes: o botão só libera depois de digitar a palavra");
+  campoV.value = "volumes"; campoV.listeners.input();
+  confere(apagarV.disabled === false, "volumes: digitada a palavra, o botão libera");
   const antesV = posts.length;
   btnS("Apagar todos")[0].listeners.click(); btnS("Confirmar")[0].listeners.click(); await esperar(900);
   confere(posts.slice(antesV).some((x) => x.rota === "/api/prune" && x.corpo.kind === "volumes" && x.corpo.confirm === "volumes"), "volumes: a palavra vai junto");
