@@ -898,7 +898,8 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   rotas["/api/volumes"] = { volumes: [{ name: "vdata", driver: "local", created: "2026-03-01T00:00:00Z", in_use: true }, { name: "vold", driver: "local", created: null, in_use: false }] };
   rotas["/api/containers"] = { containers: [
     { id: "111111111111", name: "durock-loja", image: "docker.io/library/golang:1.27", state: "exited", status: "Exited", created: "2026-01-02T00:00:00Z", unit: null, origin: "external" },
-    { id: "222222222222", name: "homebox", image: "docker.io/x/homebox:2", state: "running", status: "Up", created: "2026-02-01T00:00:00Z", unit: "homebox", origin: "qh" }] };
+    { id: "222222222222", name: "homebox", image: "docker.io/x/homebox:2", state: "running", status: "Up", created: "2026-02-01T00:00:00Z", unit: "homebox", origin: "qh" },
+    { id: "333333333333", name: "stray-run", image: "x", state: "running", status: "Up", created: "2026-02-02T00:00:00Z", unit: null, origin: "external" }] };
   rotas["/api/containers/logs"] = { output: "boot ok" };
   rotas["/api/containers/action"] = { job: "jc1" }; rotas["/api/job/jc1"] = { output: "ok\n", next: 1, rc: 0 };
   api.S.st.tab = "imgActive"; api.setView("storage"); await esperar(80);
@@ -935,7 +936,18 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   abaA("Containers").listeners.click();
   confere(/durock-loja/.test(pgA()) && /de fora/.test(pgA()) && /Homebox/.test(pgA()) && /nunca remove um que esteja rodando/.test(pgA()), "Armazenamento: containers, de fora e do qh, com a nota");
   const botaoCA = (rot) => [...$("storage-page").walk()].filter((e) => e.tag === "button" && e.textContent === rot);
-  confere(botaoCA("Parar").length === 0 && botaoCA("Iniciar").length === 1 && botaoCA("Remover").length === 1, "Armazenamento: só o container de fora ganha ações, e Remover só no parado");
+  confere(botaoCA("Logs").length === 3 && botaoCA("Parar").length === 2 && botaoCA("Iniciar").length === 1, "Armazenamento: logs, iniciar e parar em todos os containers, os do qh também");
+  const removerCA = botaoCA("Remover");
+  confere(removerCA.length === 2 && removerCA.filter((b) => b.disabled === true || b.attrs.disabled === true).length === 1 && botaoCA("Remover…").length === 1,
+    "Armazenamento: Remover em todos: de fora (travado se está rodando) e, no do qh, Remover… do app");
+  const nU = posts.length;
+  const trHome = [...$("storage-page").walk()].filter((e) => e.tag === "tr" && e.kids.some((k) => k.tag === "td")).find((tr) => /^homebox/.test(tr.textContent));
+  [...trHome.walk()].find((e) => e.tag === "button" && e.textContent === "Parar").listeners.click(); await esperar(900);
+  confere(posts.slice(nU).some((x) => x.rota === "/api/unit" && x.corpo.unit === "homebox" && x.corpo.verb === "stop"), "Armazenamento: parar um container do qh passa pela unit do systemd");
+  $("bulk").open = false;
+  [...trHome.walk()].find((e) => e.tag === "button" && e.textContent === "Remover…").listeners.click(); await esperar(80);
+  confere(api.S.current === "homebox" && $("panel").open, "Armazenamento: Remover… num container do qh abre a remoção do app");
+  $("panel").open = false;
   const nFontes = fontes.length;
   botaoCA("Logs")[0].listeners.click(); await esperar(60);
   confere(api.S.view === "logs" && fontes[fontes.length - 1].url === "/api/logs/stream?unit=ctr%3Adurock-loja" && fontes.length === nFontes + 1,

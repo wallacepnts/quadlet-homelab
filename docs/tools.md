@@ -671,8 +671,10 @@ largest first. A row with no value in that column goes last, in either direction
 
 The containers tab lists **every container of the host** (`podman ps -a`), not only the ones of the catalog, each marked as the
 repository's (with a link to its app) or external (a project of your own, a leftover). An external one can be read (logs) and
-started or stopped; removing it needs the container stopped and its name typed. The panel never acts on a container that belongs
-to an app: those are the app's controls. The API: `/api/containers`, `/api/containers/logs?name=`, `/api/containers/action`
+started or stopped; removing it needs the container stopped (the button is locked while it runs) and its name typed. **Logs, Start /
+Stop and Remove are on every row.** On a container of the repository they go through the app: Start and Stop through the unit
+(`systemctl`, since a plain `podman stop` would be undone by the restart policy), and **Remove…** opens the app's own removal, with
+its confirmation and what to do with the data. The API still refuses `/api/containers/action` on a container of the repository. The API: `/api/containers`, `/api/containers/logs?name=`, `/api/containers/action`
 (`start`, `stop`, `remove`, as a job, so it shows in the history), `/api/volumes`.
 
 ## The Home: the host, and what happened

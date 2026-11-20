@@ -35,7 +35,7 @@ const T = {
     stSearch: "Buscar imagens, volumes e containers…", stColImage: "Imagem", stColId: "ID", stColSize: "Tamanho", stColCreated: "Criado", stColUsedBy: "Usada por", stColStatus: "Estado",
     stColName: "Nome", stColDriver: "Driver", stColOrigin: "Origem", stInUse: "Em uso", stWanted: "Pedida por um app", stFree: "Sem uso", stNone: "Nada por aqui.",
     stOriginQh: "do qh", stOriginExt: "de fora", ctrBtnStart: "Iniciar", ctrBtnStop: "Parar", ctrRemove: "Remover", stTypeName: "Digite o nome para confirmar", stRefresh: "Atualizar",
-    stTabNetUnused: "Redes sem uso", stDeleteAll: "Apagar todos", stSortBy: (c) => `Ordenar por ${c}`, hostName: "Servidor", stForeignNote: "Containers de fora do qh: o painel só age neles quando você pede, e nunca remove um que esteja rodando.",
+    stTabNetUnused: "Redes sem uso", stDeleteAll: "Apagar todos", stSortBy: (c) => `Ordenar por ${c}`, hostName: "Servidor", stForeignNote: "Em um container de fora do qh o painel só age quando você pede, e nunca remove um que esteja rodando. Nos do qh, iniciar e parar passam pelo systemd, e remover abre a remoção do app (com a confirmação e o destino dos dados).", ctrStopFirst: "Pare o container antes de remover", ctrRemoveApp: "Remove o app inteiro: abre a confirmação",
     categories: "Categorias", allApps: "Todos os apps", tabLogs: "Registros", tabLogsOnly: "Logs", opsTab: "Operações", eventsTab: "Eventos", logContainers: "Containers de fora do qh", seeAll: "Ver tudo →", logAll: "Tudo", logInfo: "Info", logErrors: "Erros", logLines: "linhas", logPause: "Pausar", logResume: "Continuar", logClear: "Limpar", logDownload: "Baixar",
     logSource: "Origem", logPanel: "Painel (qh-store)", logSystem: "Sistema (todas as units)",
     logFilter: "Filtrar linhas…", logFollow: "seguir", logConnecting: "conectando…", logLive: "ao vivo", logEnded: "encerrado", logNoMatch: "(nenhuma linha casa com o filtro)",
@@ -280,7 +280,7 @@ const T = {
     stSearch: "Search images, volumes and containers…", stColImage: "Image", stColId: "ID", stColSize: "Size", stColCreated: "Created", stColUsedBy: "Used by", stColStatus: "Status",
     stColName: "Name", stColDriver: "Driver", stColOrigin: "Origin", stInUse: "In use", stWanted: "Asked for by an app", stFree: "Unused", stNone: "Nothing here.",
     stOriginQh: "qh's", stOriginExt: "external", ctrBtnStart: "Start", ctrBtnStop: "Stop", ctrRemove: "Remove", stTypeName: "Type the name to confirm", stRefresh: "Refresh",
-    stTabNetUnused: "Unused networks", stDeleteAll: "Delete all", stSortBy: (c) => `Sort by ${c}`, hostName: "Server", stForeignNote: "Containers that are not qh's: the panel acts on them only when you ask, and never removes one that is running.",
+    stTabNetUnused: "Unused networks", stDeleteAll: "Delete all", stSortBy: (c) => `Sort by ${c}`, hostName: "Server", stForeignNote: "On a container outside qh the panel acts only when you ask, and never removes one that is running. On qh's own, start and stop go through systemd, and remove opens the app's removal (with its confirmation and what to do with the data).", ctrStopFirst: "Stop the container before removing it", ctrRemoveApp: "Removes the whole app: opens the confirmation",
     categories: "Categories", allApps: "All apps", tabLogs: "Records", tabLogsOnly: "Logs", opsTab: "Operations", eventsTab: "Events", logContainers: "Containers outside qh", seeAll: "See all →", logAll: "All", logInfo: "Info", logErrors: "Errors", logLines: "lines", logPause: "Pause", logResume: "Resume", logClear: "Clear", logDownload: "Download",
     logSource: "Source", logPanel: "Panel (qh-store)", logSystem: "System (all units)",
     logFilter: "Filter lines…", logFollow: "follow", logConnecting: "connecting…", logLive: "live", logEnded: "ended", logNoMatch: "(no line matches the filter)",
@@ -3841,18 +3841,27 @@ function renderStorage() {
           let confirmando = false;
           const campo = h("input", { type: "text", autocomplete: "off", placeholder: t("stTypeName"), "aria-label": t("stTypeName") });
           const rodando = c.state === "running";
-          const acoes = [];
+          const acoes = [h("button", { type: "button", class: "ghost", onclick: () => abrirRegistros(`ctr:${c.name}`) }, t("logs"))];
+          const verbo = rodando ? "stop" : "start";
+          // A container of the repository is the unit's: starting and stopping go through systemd (a plain `podman stop` would be
+          // undone by the restart policy). One of somebody else's is Podman's own.
+          acoes.push(h("button", { type: "button", class: "ghost", onclick: async () => {
+            if (c.origin === "external") return agir(c, verbo);
+            await jobWindow(rodando ? t("ctrBtnStop") : t("ctrBtnStart"), () => api("/api/unit", { unit: c.unit, verb: verbo }));
+            loadStorage();
+          } }, rodando ? t("ctrBtnStop") : t("ctrBtnStart")));
           if (c.origin === "external") {
-            acoes.push(h("button", { type: "button", class: "ghost", onclick: () => abrirRegistros(`ctr:${c.name}`) }, t("logs")));
-            acoes.push(h("button", { type: "button", class: "ghost", onclick: () => agir(c, rodando ? "stop" : "start") }, rodando ? t("ctrBtnStop") : t("ctrBtnStart")));
-            if (!rodando) {
-              const apagar = h("button", { type: "button", class: "ghost force", onclick: () => {
-                if (!confirmando) { confirmando = true; campo.hidden = false; apagar.textContent = t("confirm"); return; }
-                agir(c, "remove", campo.value);
-              } }, t("ctrRemove"));
-              campo.hidden = true;
-              acoes.push(campo, apagar);
-            }
+            // removing asks for the name, and only a stopped container can go
+            const apagar = h("button", { type: "button", class: "ghost force", disabled: rodando, title: rodando ? t("ctrStopFirst") : "", onclick: () => {
+              if (rodando) return;
+              if (!confirmando) { confirmando = true; campo.hidden = false; apagar.textContent = t("confirm"); return; }
+              agir(c, "remove", campo.value);
+            } }, t("ctrRemove"));
+            campo.hidden = true;
+            acoes.push(campo, apagar);
+          } else if (dono) {
+            // the container is the app's: removing it is removing the app, which has its own confirmation (and what to do with the data)
+            acoes.push(h("button", { type: "button", class: "ghost force", title: t("ctrRemoveApp"), onclick: () => { openPanel(dono.id); plan("remove"); } }, `${t("ctrRemove")}…`));
           }
           return [h("tr", {}, h("td", {}, c.name), h("td", {}, h("code", {}, c.image)), h("td", {}, pilula(c.state || "—", rodando ? "on" : "off")),
             h("td", {}, c.origin === "qh"
