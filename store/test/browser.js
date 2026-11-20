@@ -376,6 +376,14 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     console.log("3 s depois:", await ev(contar));
   }
 
+  if (MODO === "armazenar-recarregar") {
+    await esperar(2500);
+    await ev("document.getElementById('tab-storage').click()"); await esperar(4000);
+    await ev("location.reload()"); await esperar(400);
+    console.log("400 ms depois de recarregar:", await ev("document.getElementById('storage-page').textContent.replace(/\\s+/g, ' ').slice(0, 120)"));
+    await foto("104-armazenamento-recarregar");
+  }
+
   if (MODO === "legado") {
     // reads only: the banner of an old media-stack install, and what the new apps look like in the store
     await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(2000);

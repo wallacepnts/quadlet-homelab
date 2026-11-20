@@ -903,6 +903,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   api.S.st.tab = "imgActive"; api.setView("storage"); await esperar(80);
   const pgA = () => $("storage-page").textContent;
   confere($("page-title").textContent === "Armazenamento" && !$("storage-page").hidden && $("grid").hidden, "Armazenamento: a página abre e esconde a grade");
+  confere(guardado.has("qh-c:storage"), "Armazenamento: as listas ficam guardadas no navegador, para um reload mostrá-las na hora");
   confere(/Imagens\s*2/.test(pgA().replace(/\s+/g, " ")) || /Imagens/.test(pgA()) && /Volumes/.test(pgA()), "Armazenamento: os quatro contadores");
   confere(/Distribuição/.test(pgA()) && /docker\.io\/x\/old:1/.test(pgA()) && /900 MB/.test(pgA()), "Armazenamento: o gráfico lista as imagens com o tamanho");
   const barrasG = [...$("storage-page").walk()].filter((e) => e.attrs && e.attrs.class === "bad" && e.tag === "i");

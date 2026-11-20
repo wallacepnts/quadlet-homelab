@@ -2058,9 +2058,13 @@ def runtime_state(unit, reveal=False):
 
 
 def images_state():
-    """Every image on the disk: size, which apps use it, build date, version labels, and whether it can go."""
+    """Every image on the disk: size, which apps use it, build date, version labels, and whether it can go. Kept 5 s."""
     if PREFIX and "QH_PODMAN" not in os.environ:
         return []
+    return cached("images", 5, _images_state)
+
+
+def _images_state():
     casa = Path(PREFIX or Path.home())
     nomes, digests = resources.wanted_images(casa)
     unidades = container_units()
@@ -2076,23 +2080,27 @@ def images_state():
 
 
 def containers_state():
-    """Every container of the host, the repository's and the others, for the Storage page."""
+    """Every container of the host, the repository's and the others, for the Storage page. Kept 5 s: three pages read it."""
     if PREFIX and "QH_PODMAN" not in os.environ:
         return []
-    return ctrinfo.container_views(resources.podman_json("ps", "-a"), lambda n: container_units().get(n))
+    return cached("containers", 5, lambda: ctrinfo.container_views(resources.podman_json("ps", "-a"), lambda n: container_units().get(n)))
 
 
 def volumes_state():
     if PREFIX and "QH_PODMAN" not in os.environ:
         return []
-    soltos = {v["Name"] for v in resources.podman_json("volume", "ls", "--filter", "dangling=true")}
-    return ctrinfo.volume_views(resources.podman_json("volume", "ls"), soltos)
+
+    def ler():
+        soltos = {v["Name"] for v in resources.podman_json("volume", "ls", "--filter", "dangling=true")}
+        return ctrinfo.volume_views(resources.podman_json("volume", "ls"), soltos)
+    return cached("volumes", 5, ler)
 
 
 def container_action(nome, acao):
     """start, stop or remove a container that is NOT one of the repository's. Runs inside a job.
 
     The panel acts on what it does not own only on a person's explicit request, and never removes one that is running."""
+    invalidate_caches()               # fresh: the state of a container is what decides whether it may be removed
     alvo = next((c for c in containers_state() if c["name"] == nome), None)
     if alvo is None:
         print(loc("unknown container"))
@@ -2117,6 +2125,7 @@ def image_history(iid):
 
 def image_remove(iid):
     """Removes one image that nothing uses and no installed unit asks for. Runs inside a job."""
+    invalidate_caches()               # what a destructive step checks is read fresh, never from the short cache
     alvo = next((i for i in images_state() if i["id"] == iid), None)
     if alvo is None or not alvo["removable"]:
         print(loc("this image is in use or an installed unit asks for it: not removed"))

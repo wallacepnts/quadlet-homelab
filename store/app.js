@@ -1379,6 +1379,11 @@ function restaurar() {
     const v = cacheLer(chave);
     if (v !== null) S[campo] = v;
   }
+  const arm = cacheLer("storage");              // the Storage page, too: a reload on it shows the last lists at once
+  if (arm && Array.isArray(arm.images)) {
+    Object.assign(S.st, { images: arm.images, vols: arm.vols, ctrs: arm.ctrs, redes: arm.redes || [], loaded: true, error: null });
+    S.st.json = JSON.stringify([arm.images, arm.vols, arm.ctrs, arm.redes || []]);
+  }
   if (S.hostData && typeof pushHist === "function") pushHist(S.hostData);       // the four numbers have a value before the first reading
   pintarTudo();
   if (S.checked) $("checked").textContent = `${t("checked")} ${new Date(S.checked * 1000).toLocaleTimeString(S.lang === "pt" ? "pt-BR" : "en")}`;
@@ -3643,12 +3648,14 @@ S.st = { tab: "imgActive", q: "", chart: "images", loaded: false };
 async function loadStorage() {
   const st = S.st;
   try {
-    const [im, vo, co] = await Promise.all([api("/api/images"), api("/api/volumes"), api("/api/containers")]);
-    let redes = [];
-    try { redes = (await api("/api/resources")).networks || []; } catch (e) { /* no networks to list */ }
+    // all four at once: the networks (`/api/resources`) no longer wait for the other three
+    const [im, vo, co, rec] = await Promise.all([api("/api/images"), api("/api/volumes"), api("/api/containers"),
+      api("/api/resources").catch(() => ({ networks: [] }))]);
+    const redes = rec.networks || [];
     const novo = JSON.stringify([im.images, vo.volumes, co.containers, redes]);
     const igual = st.loaded && st.json === novo && !st.error;
     st.images = im.images; st.vols = vo.volumes; st.ctrs = co.containers; st.redes = redes; st.error = null; st.json = novo;
+    cacheGuardar("storage", { images: st.images, vols: st.vols, ctrs: st.ctrs, redes });
     if (igual) return;                       // the same as what is on the screen
   } catch (e) { st.error = String(e.message); }
   st.loaded = true;
