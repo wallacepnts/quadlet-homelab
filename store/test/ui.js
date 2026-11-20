@@ -91,7 +91,7 @@ const rotas = {
     { key: "TZ", value: "UTC", active: true, help: "Time zone", sensitive: false },
     { key: "PORT", value: "8080", active: false, help: "", sensitive: false },
     { key: "API_TOKEN", value: "s3cret", active: true, help: "", sensitive: true }] }] },
-  "/api/custom": { unit: "homebox", env_file: [{ key: "PUID", value: "1000", type: "text" }, { key: "TZ", value: "America/Sao_Paulo", type: "text" }], networks: ["__default", "a-net.network", "tsdproxy-net.network"], network_base: "tsdproxy-net.network", network_override: "", file: "~/x/homebox.container.d/50-store.conf", override: false, text: null, base_changed: false,
+  "/api/custom": { unit: "homebox", env_file: [{ key: "PUID", value: "1000", type: "text" }, { key: "TZ", value: "Europe/Lisbon", type: "text", global: true }], networks: ["__default", "a-net.network", "tsdproxy-net.network"], network_base: "tsdproxy-net.network", network_override: "", file: "~/x/homebox.container.d/50-store.conf", override: false, text: null, base_changed: false,
     base: {}, base_restart: "always", restart: "always", restarts: ["always", "on-failure", "no"], roots: ["~/.config/containers/volumes"],
     caps_ok: ["CHOWN", "KILL", "NET_RAW"], quadlet: true, limits: { memory: false, cpu: false },
     effective: { ports: [{ bind: "", host: 8085, container: 3000, proto: "tcp" }, { raw: "${DNS}:53:53/udp", opaque: true }],
@@ -1294,7 +1294,11 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const filaEnv = [...formPre().walk()].filter((e) => e.attrs && e.attrs.class === "cust-row env-file");
   confere(filaEnv.length === 2 && /PUID/.test(filaEnv[0].textContent + filaEnv[0].kids[0].value) && /\.env/.test(filaEnv[0].textContent), "instalar: as variáveis do .env já vêm preenchidas na seção Variáveis de ambiente");
   const camposEnv = [...formPre().walk()].filter((e) => e.tag === "input" && (e.attrs["aria-label"] === "PUID" || e.attrs["aria-label"] === "TZ"));
-  confere(camposEnv.map((c) => c.value).join(",") === "1000,America/Sao_Paulo", `instalar: os valores do exemplo (${camposEnv.map((c) => c.value)})`);
+  confere(camposEnv.map((c) => c.value).join(",") === "1000,Europe/Lisbon", `instalar: os valores do exemplo, e no TZ o fuso global (${camposEnv.map((c) => c.value)})`);
+  const linhaTz = filaEnv[1];
+  confere(camposEnv[1].attrs.readonly !== undefined && /fuso global/.test(linhaTz.textContent) && camposEnv[0].attrs.readonly === undefined, "instalar: o TZ traz o fuso global, travado e marcado como global; os outros seguem editáveis");
+  const soEsteBtn = [...linhaTz.walk()].find((e) => e.tag === "button" && e.textContent === "Só este app");
+  confere(!!soEsteBtn, "instalar: o TZ oferece “Só este app” para dar um fuso próprio");
   confere(filaEnv[0].kids[0].attrs.readonly !== undefined && /mude o valor aqui/.test(formPre().textContent), "instalar: o nome é fixo e a dica explica que o valor sai certo na instalação");
   porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
   confere(posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.envfile === undefined, "instalar: sem mexer nos valores, o payload não leva envfile");
@@ -1303,6 +1307,14 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const comEnv = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config;
   confere(comEnv.envfile && comEnv.envfile.PUID === "1234" && Object.keys(comEnv.envfile).length === 1, `instalar: só o valor mudado vai como envfile (${JSON.stringify(comEnv.envfile)})`);
   camposEnv[0].value = "1000";
+  soEsteBtn.listeners.click();
+  confere(camposEnv[1].attrs.readonly === undefined, "instalar: “Só este app” destrava o campo do TZ");
+  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  confere(posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.envfile === undefined, "instalar: destravar sem mudar o valor não grava nada");
+  camposEnv[1].value = "Asia/Tokyo";
+  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  confere((posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.envfile || {}).TZ === "Asia/Tokyo", "instalar: um fuso diferente do global vai como envfile (o TZ só deste app)");
+  camposEnv[1].value = "Europe/Lisbon";
   // the folder picker inside the Host field: a window, with the list, going down, and choosing with a new sub-folder
   rotas["/api/dirs"] = { path: "/h/vol", value: "%h/vol", shown: "~/vol", parent: null, at_root: true, dirs: [{ name: "a", path: "/h/vol/a" }] };
   const botaoPasta = [...formPre().walk()].filter((e) => e.tag === "button" && e.attrs.title === "Escolher pasta")[0];

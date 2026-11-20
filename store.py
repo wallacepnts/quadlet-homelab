@@ -1382,8 +1382,9 @@ ENV_VALOR_MAX = 500
 def env_file_defaults(unit):
     """[{key, value}]: the active lines of the `.env.example` that becomes this unit's env file, what a new install starts with.
 
-    Left out: a secret (a password type, or a name that says so), a value that holds a `${...}` the install fills in (the tailnet), and
-    `TZ` when a zone is chosen for every app (the new env file leaves it out). Those are not for the form to show or to rewrite."""
+    Left out: a secret (a password type, or a name that says so) and a value that holds a `${...}` the install fills in (the tailnet).
+    `TZ` is shown with the zone chosen for every app in Settings (`global`) when there is one: the new env file leaves its own `TZ` out, so
+    the app follows that zone, and only a value that differs from it is written (a zone of that app alone)."""
     app = unit_pasta(unit)
     if not app:
         return []
@@ -1401,6 +1402,7 @@ def env_file_defaults(unit):
         if not e["active"] or e.get("type") == "password" or SENSIVEL.search(e["key"]) or "${" in e["value"]:
             continue
         if e["key"] == "TZ" and global_tz:
+            saida.append({"key": "TZ", "value": global_tz, "type": "text", "global": True})
             continue
         saida.append({"key": e["key"], "value": e["value"], "type": e.get("type", "text")})
     return saida
@@ -4641,6 +4643,13 @@ def selftest():
             padroes = {e["key"]: e["value"] for e in pb["env_file"]}
             assert padroes.get("PUID") == "1000" and padroes.get("TZ") == "America/Sao_Paulo", pb["env_file"]
             assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["env_file"] == [], "an installed unit has its own .env: the sheet does not show the example"
+            # with a zone chosen for every app, the TZ row carries that zone and says so; a value of its own goes into the .env
+            I.save_tz("Europe/Lisbon", Path(PREFIX))
+            try:
+                tzl = {e["key"]: e for e in json.loads(pedir("/api/custom?unit=bazarr&pre=1", headers=ok)[2])["env_file"]}
+                assert tzl["TZ"]["value"] == "Europe/Lisbon" and tzl["TZ"]["global"] is True and "global" not in tzl["PUID"], tzl
+            finally:
+                I.save_tz(None, Path(PREFIX))
             cfg_b = {"ports": pb["effective"]["ports"], "volumes": pb["effective"]["volumes"], "env": pb["effective"]["env"],
                      "devices": pb["effective"]["devices"], "caps": pb["effective"]["caps"], "restart": pb["restart"] or ""}
             for ruim_e in ({"NAO_EXISTE": "x"}, {"PUID": "1\n2"}, {"PUID": "x" * 600}, ["PUID"]):

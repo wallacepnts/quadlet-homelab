@@ -198,7 +198,7 @@ const T = {
     portsHint: "Publicar uma porta abre o app na rede local, qualquer que seja a regra de acesso.",
     volumesHint: (r) => `Pastas permitidas: ${r.join(", ")}. Para liberar outra, escreva o caminho em ~/.config/quadlet-homelab/store-roots.`,
     custEnvHint: "As variáveis do arquivo .env ficam em Configurar; aqui entram as extras.",
-    custEnvFilled: "As variáveis do .env que será criado já vêm preenchidas: mude o valor aqui e ele sai certo na instalação. O que você acrescentar abaixo entra direto no container.", envFromFile: "Vem do arquivo .env",
+    custEnvFilled: "As variáveis do .env que será criado já vêm preenchidas: mude o valor aqui e ele sai certo na instalação. O que você acrescentar abaixo entra direto no container.", envFromFile: "Vem do arquivo .env", envGlobal: "fuso global", envOwn: "Só este app", envGlobalHint: "O fuso definido em Configurações → Fuso horário dos apps. Para mudar para todos, altere lá; “Só este app” dá um fuso só a este.",
     capsHint: "Por padrão o container começa sem nenhuma permissão especial do sistema. Cada caixa devolve uma, só para este app. Em geral não precisa mexer: marque só se o log do app reclamar de uma operação negada. Para uma que não esteja na lista, edite a unit à mão.",
     capInfo: { CHOWN: "trocar o dono de arquivos", DAC_OVERRIDE: "ignorar as permissões dos arquivos", FOWNER: "agir como dono dos arquivos", FSETID: "manter os bits setuid/setgid",
       KILL: "mandar sinais a processos de outro usuário", NET_BIND_SERVICE: "escutar em portas abaixo de 1024", NET_RAW: "sockets crus (ping e ferramentas de rede)",
@@ -450,7 +450,7 @@ const T = {
     portsHint: "Publishing a port opens the app on the local network, whatever the access rule says.",
     volumesHint: (r) => `Allowed folders: ${r.join(", ")}. To allow another, write its path in ~/.config/quadlet-homelab/store-roots.`,
     custEnvHint: "Variables of the .env file are under Configure; extras go here.",
-    custEnvFilled: "The variables of the .env that will be created come filled in: change a value here and it is right from the install. What you add below goes straight into the container.", envFromFile: "Comes from the .env file",
+    custEnvFilled: "The variables of the .env that will be created come filled in: change a value here and it is right from the install. What you add below goes straight into the container.", envFromFile: "Comes from the .env file", envGlobal: "global zone", envOwn: "This app only", envGlobalHint: "The zone set in Settings → Time zone of the apps. To change it for all, change it there; “This app only” gives this one a zone of its own.",
     capsHint: "By default the container starts with no special system permission. Each box gives one back, for this app only. You rarely need to touch it: tick one only if the app's log complains about a denied operation. For one that is not on the list, edit the unit by hand.",
     capInfo: { CHOWN: "change file owners", DAC_OVERRIDE: "ignore file permissions", FOWNER: "act as the files' owner", FSETID: "keep setuid/setgid bits",
       KILL: "send signals to another user's processes", NET_BIND_SERVICE: "listen on ports below 1024", NET_RAW: "raw sockets (ping and network tools)",
@@ -2063,9 +2063,20 @@ async function formDaUnidade(a, u, pre, topo = null) {
   const envFile = (pre ? d.env_file || [] : []).map((v) => {
     const guardado = guardada && guardada.envfile && guardada.envfile[v.key];
     const valor = campo("text", guardado !== undefined && guardado !== false ? guardado : v.value, "", { "aria-label": v.key, spellcheck: "false" });
+    // The zone chosen for every app in Settings (`global`): the row follows it and is locked; "this app only" unlocks it, and a
+    // different value is then written into this app's .env as a zone of its own.
+    let soEste = null;
+    if (v.global) {
+      const propria = guardado !== undefined && guardado !== false && guardado !== v.value;
+      if (!propria) valor.setAttribute("readonly", "");
+      valor.classList.add("env-global-value");
+      soEste = h("button", { type: "button", class: "link", hidden: propria, onclick: () => { valor.removeAttribute("readonly"); valor.focus(); soEste.hidden = true; } }, t("envOwn"));
+    }
     return { key: v.key, ini: v.value, valor, row: h("div", { class: "cust-row env-file", "data-kind": "env" },
       h("input", { type: "text", value: v.key, readonly: true, class: "env-name", "aria-label": `${t("hKey")} ${v.key}` }), valor,
-      h("span", { class: "env-from", title: t("envFromFile") }, ".env")) };
+      h("span", { class: "env-tail" },
+        h("span", { class: v.global ? "env-from env-global" : "env-from", title: v.global ? t("envGlobalHint") : t("envFromFile") }, v.global ? t("envGlobal") : ".env"),
+        soEste)) };
   });
   const envFileConfig = () => Object.fromEntries(envFile.filter((f) => f.valor.value !== f.ini).map((f) => [f.key, f.valor.value]));
   const G = {

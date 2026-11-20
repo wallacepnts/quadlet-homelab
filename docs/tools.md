@@ -450,8 +450,10 @@ On the sheet of an **install** (before the app exists), the **Environment variab
 install is about to write **already filled in**, from the app's `.env.example`: the name is fixed (marked `.env`), the value is yours to change. A
 changed value is written into that `.env` right after the install (the job prints `written in the .env: KEY=value`), not into the unit, so
 Configure and the file stay the one place the app reads them from; an untouched one is left as the example has it. Only active, non-secret
-lines are shown: a password or token is not (they have their own prompts), nor a value the install fills in itself (`${TAILNET}`), nor `TZ` when a
-zone is chosen for every app. What you add as an extra variable below still goes into the unit. The server refuses a key the example does not
+lines are shown: a password or token is not (they have their own prompts), nor a value the install fills in itself (`${TAILNET}`). **`TZ` carries the zone
+chosen for every app** in Settings (marked *global zone*, and locked): the app follows it, and the `.env` is written without a `TZ=` line. To give that
+one app a zone of its own, **This app only** unlocks the field, and a different value is then written into its `.env`. With no global zone chosen,
+`TZ` shows the example's value like the other lines. What you add as an extra variable below still goes into the unit. The server refuses a key the example does not
 have, a value with a line break, or one over 500 characters. An installed app does not show this block: its own `.env` is under Configure.
 
 The **Network** is a drop-down of the networks that make sense for the unit (the one it joins is chosen): its own, the tailnet proxy's (`tsdproxy-net`) any the repository does not own (yours), and **Local network (Podman default)**, which writes only a reset of `Network=` so the container sits on Podman's own network and is reached through the ports it publishes (the access rule has to be local or both). The private networks of other stacks are not offered, since joining one would put the container beside another app's database; changing it writes `Network=`
