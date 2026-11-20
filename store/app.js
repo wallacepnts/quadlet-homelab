@@ -138,6 +138,11 @@ const T = {
     recent: "Usados recentemente", allApps: "Todos os apps", navCollapse: "Recolher a barra lateral", navExpand: "Expandir a barra lateral",
     portConflict: "Uma porta que este app publica já está em uso:", portTaken: (p, proto, unit, dono) => `${p}/${proto} (${unit}) ${dono ? `é do ${dono}` : "está em escuta por outro programa"}.`,
     portSuggest: (n) => `A próxima livre é a ${n}.`, portUse: (n) => `Usar a porta ${n}`, portAnyway: "Instalar mesmo assim",
+    tabMetrics: "Métricas", mLive: "ao vivo", mPerformance: "Desempenho", mLoad: "Carga", mCores: "Núcleos", mCached: "Cache", mActivity: "Atividade", mActivityHint: "eventos dos containers, última hora",
+    mTopHint: "os containers mais ocupados", mDiskIo: "E/S de disco", mRead: "Leitura", mWrite: "Escrita", mBusy: "Ocupado", mReceived: "recebido", mStorage: "Armazenamento", mStorageHint: "onde ficam os dados",
+    mFree: "livres", mEnvironment: "Ambiente", mTemp: "temperatura", mFans: "Ventoinhas", mUnavailable: "indisponível", mHardware: "Hardware", mBoard: "Placa", mHost: "Servidor", mName: "Nome",
+    mSystem: "Sistema", mArch: "Arquitetura", mStack: "Pilha", mRunning: "Rodando", mStopped: "Parados", mImages: "Imagens", mVolumes: "Volumes", mContainers: "Containers",
+    mTrialsHint: "apps em modo de teste", mNoTrials: "Nenhum app temporário.", mBiggest: "as maiores", mNoUnused: "Nenhuma imagem sobrando.",
     wHost: "Este servidor", wNow: "agora", wAgo: (x) => `há ${x}`, wPressure: "Pressão do sistema", wPressureHint: "% do tempo em que algo esperou, nos últimos 10 s",
     wPr: { cpu: "Processador", memory: "Memória", io: "Disco (E/S)" }, wAvg: "média de", wSwap: "Swap", wUsed: "Em uso", wNoSwap: "O servidor não usa swap.", wDiskIo: "Disco: leitura e escrita",
     wLink: "Rede física", wUp: "ligada", wDown: "desligada", wTop: "Maiores consumidores", wTrials: "Expira em breve", wUnused: "Imagens sem uso", wUnusedTotal: (n, tam) => `${n} sem uso, até ${tam}`,
@@ -368,6 +373,11 @@ const T = {
     recent: "Used recently", allApps: "All apps", navCollapse: "Collapse the sidebar", navExpand: "Expand the sidebar",
     portConflict: "A port this app publishes is already in use:", portTaken: (p, proto, unit, dono) => `${p}/${proto} (${unit}) ${dono ? `belongs to ${dono}` : "is listened on by another program"}.`,
     portSuggest: (n) => `The next free one is ${n}.`, portUse: (n) => `Use port ${n}`, portAnyway: "Install anyway",
+    tabMetrics: "Metrics", mLive: "live", mPerformance: "Performance", mLoad: "Load", mCores: "Cores", mCached: "Cached", mActivity: "Activity", mActivityHint: "container events, last hour",
+    mTopHint: "the busiest containers", mDiskIo: "Disk I/O", mRead: "Read", mWrite: "Write", mBusy: "Busy", mReceived: "received", mStorage: "Storage", mStorageHint: "where the data lives",
+    mFree: "free", mEnvironment: "Environment", mTemp: "temperature", mFans: "Fans", mUnavailable: "unavailable", mHardware: "Hardware", mBoard: "Board", mHost: "Host", mName: "Name",
+    mSystem: "System", mArch: "Architecture", mStack: "Stack", mRunning: "Running", mStopped: "Stopped", mImages: "Images", mVolumes: "Volumes", mContainers: "Containers",
+    mTrialsHint: "apps in trial mode", mNoTrials: "No temporary apps.", mBiggest: "the biggest", mNoUnused: "No image left over.",
     wHost: "This server", wNow: "now", wAgo: (x) => `${x} ago`, wPressure: "System pressure", wPressureHint: "% of the time something waited, in the last 10 s",
     wPr: { cpu: "Processor", memory: "Memory", io: "Disk (I/O)" }, wAvg: "average of", wSwap: "Swap", wUsed: "In use", wNoSwap: "The server uses no swap.", wDiskIo: "Disk: read and write",
     wLink: "Physical network", wUp: "up", wDown: "down", wTop: "Top consumers", wTrials: "Expiring soon", wUnused: "Unused images", wUnusedTotal: (n, tam) => `${n} unused, up to ${tam}`,
@@ -469,7 +479,7 @@ const S = {
   lang: localStorage.getItem("qh-lang") || (navigator.language.startsWith("pt") ? "pt" : "en"),
   backupFirst: localStorage.getItem("qh-backup-first") === "1",   // the box next to Update, remembered
   rule: "tailnet",          // the host's access rule (qh --set-access)
-  apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preUnit: {}, preUnitAck: {}, portaOk: {},
+  apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preUnit: {}, preUnitAck: {}, portaOk: {}, mh: {},
   view: null,               // "apps" (what is installed) or "store" (the catalog); kept in the URL hash
   stats: {},                // unit -> {cpu, mem}, from /api/stats
   upd: {}, checked: null,   // unit -> qh-updates --host row; when it was asked
@@ -691,7 +701,8 @@ function renderChrome() {
 
 // The page title and the tabs: cheap, so the grid may call it at every refresh.
 function renderHead() {
-  $("page-title").textContent = S.view === "store" ? t("tabStore") : t("pageApps");
+  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "metrics" ? t("tabMetrics") : t("pageApps");
+  $("search-box").hidden = S.view === "metrics";
   renderTabs();
 }
 
@@ -708,6 +719,9 @@ function renderTabs() {
   };
   aba("tab-apps", "tabApps", "apps", installed().length);
   aba("tab-store", "tabStore", "store", daLoja().length);
+  fill($("tab-metrics"), h("span", { class: "nl" }, t("tabMetrics")));
+  $("tab-metrics").title = t("tabMetrics");
+  $("tab-metrics").setAttribute("aria-selected", String(S.view === "metrics"));
 }
 
 function setView(view) {
@@ -718,6 +732,7 @@ function setView(view) {
   renderTabs();
   renderGroups();
   renderGrid();
+  if (view === "metrics") { pollPerf(); pollWidgets(); }
 }
 
 // What needs a look among the installed: something newer to take (a release upstream, or the
@@ -1052,9 +1067,10 @@ function pushHist(d) {
   poe("net", d.net && d.net.rx_rate !== null && d.net.rx_rate !== undefined ? d.net.rx_rate : null);
 }
 
-// -- Home: the host's state beyond the four numbers, and what happened in the last hour -----------------------------------
+// -- Metrics: one page for the state of the server, and what happened in the last hour -------------------------------------
 
 const nivelPressao = (v) => (v >= 40 ? "bad" : v >= 10 ? "warn" : "ok");
+const MH_MAX = 90;                   // the points the charts keep: 90 readings of 5 s, seven and a half minutes
 
 function desde(seg) {
   const n = Math.max(0, Math.round(Date.now() / 1000 - seg));
@@ -1075,67 +1091,131 @@ function eventosAgrupados(lista) {
   return [...porUnit.values()].sort((x, y) => y.t - x.t);
 }
 
-function widgetsHome() {
-  const d = S.hostData || {};
-  const card = (titulo, corpo, dica) => h("div", { class: "widget" }, h("div", { class: "w-title" }, h("b", {}, titulo), dica ? h("small", {}, dica) : null), corpo);
-  const barraW = (pct, nivel) => { const i = h("i", { class: nivel || "" }); i.style.width = `${Math.max(2, Math.min(100, pct))}%`; return h("div", { class: "bar" }, i); };
+// The readings the charts draw: a longer tail than the Home's four little sparklines.
+function pushMetricas(d) {
+  const poe = (k, v) => { if (v === null || v === undefined || Number.isNaN(v)) return; (S.mh[k] = S.mh[k] || []).push(v); if (S.mh[k].length > MH_MAX) S.mh[k].shift(); };
+  poe("cpu", d.cpu && d.cpu.pct);
+  poe("read", d.io && d.io.read_rate);
+  poe("write", d.io && d.io.write_rate);
+  poe("rx", d.net && d.net.rx_rate);
+  poe("tx", d.net && d.net.tx_rate);
+}
+
+function renderMetrics() {
+  const el = $("metrics");
+  if (S.view !== "metrics") return;
+  const d = S.hostData || {}, M = S.mh || {};
+  const pct = (v, casas = 0) => (v === undefined || v === null ? "—" : `${v.toFixed(casas)}%`);
+  const barras = (arr, escala) => h("div", { class: "spark big" }, ...(arr || []).map((v) => {
+    const b = h("i");
+    b.style.height = `${Math.max(3, Math.min(100, escala ? (v / escala) * 100 : v))}%`;
+    return b;
+  }));
+  const barra = (valor, nivel) => { const i = h("i", { class: nivel || "" }); i.style.width = `${Math.max(2, Math.min(100, valor))}%`; return h("div", { class: "bar" }, i); };
+  const card = (glifo, titulo, sub, corpo, extra = "") => h("div", { class: `mcard ${extra}`.trim() },
+    h("div", { class: "mc-head" }, h("span", { class: "mc-ico", "aria-hidden": "true" }, glifo),
+      h("div", {}, h("b", {}, titulo), sub ? h("small", {}, sub) : null)), corpo);
   const linha = (rotulo, valor, extra) => h("div", { class: "w-row" }, h("span", {}, rotulo), h("b", {}, valor), extra || null);
-  const appDeUnit = (u) => S.apps.find((a) => a.units.some((x) => x.unit === u || x.unit === `${u}`));
+  const grande = (valor, legenda) => h("div", { class: "mc-big" }, h("b", {}, valor), legenda ? h("small", {}, legenda) : null);
+  const appDeUnit = (u) => S.apps.find((a) => a.units.some((x) => x.unit === u));
   const nomeDe = (u) => (appDeUnit(u) || {}).name || u;
+  const mbps = (v) => (v === null || v === undefined ? "—" : `${((v * 8) / 1e6).toFixed(v * 8 < 1e7 ? 1 : 0)} Mb/s`);
   const cartoes = [];
-  // Pressure: how much of the last 10 s something waited for the CPU, memory or the disk; a box can sit at 30% CPU and still be slow.
-  if (d.pressure) {
-    cartoes.push(card(t("wPressure"), h("div", {},
-      ...["cpu", "memory", "io"].filter((k) => d.pressure[k]).map((k) => {
-        const v = d.pressure[k].some.avg10;
-        return h("div", { class: "w-pr" }, linha(t("wPr")[k], `${v.toFixed(v < 10 ? 1 : 0)}%`, h("small", { class: "muted" }, `${t("wAvg")} 1 min ${d.pressure[k].some.avg60.toFixed(1)}%`)), barraW(v, nivelPressao(v)));
-      })), t("wPressureHint")));
+  const vivo = t("mLive");
+  // Performance: the processor, as a number and a chart, with the load the kernel reports
+  cartoes.push(card("∿", t("mPerformance"), vivo, h("div", {},
+    grande(d.cpu && d.cpu.pct !== undefined ? pct(d.cpu.pct) : "—", "CPU"), barras(M.cpu),
+    h("div", { class: "mc-foot" }, linha(t("mLoad"), d.loads ? d.loads.map((x) => x.toFixed(2)).join(" · ") : "—"), linha(t("mCores"), String(d.cpus || "—"))))));
+  if (d.mem) {
+    const usada = (d.mem.used / d.mem.total) * 100;
+    cartoes.push(card("▦", t("hStat").mem, vivo, h("div", {}, grande(pct(usada), `${mib(d.mem.used)} / ${mib(d.mem.total)}`), barra(usada, usada > 90 ? "bad" : usada > 75 ? "warn" : ""),
+      h("div", { class: "mc-chips" }, d.mem.cached ? h("span", {}, `${t("mCached")} ${mib(d.mem.cached)}`) : null, d.mem.slab ? h("span", {}, `Slab ${mib(d.mem.slab)}`) : null))));
   }
   if (d.swap) {
-    cartoes.push(card(t("wSwap"), d.swap.total
-      ? h("div", {}, linha(t("wUsed"), `${mib(d.swap.used)} / ${mib(d.swap.total)}`), barraW((d.swap.used / d.swap.total) * 100, d.swap.used / d.swap.total > 0.5 ? "warn" : ""))
+    const sw = d.swap.total ? (d.swap.used / d.swap.total) * 100 : 0;
+    cartoes.push(card("⇄", t("wSwap"), vivo, d.swap.total ? h("div", {}, grande(pct(sw), `${mib(d.swap.used)} / ${mib(d.swap.total)}`), barra(sw, sw > 75 ? "bad" : sw > 40 ? "warn" : ""))
       : h("p", { class: "muted" }, t("wNoSwap"))));
   }
-  if (d.io) {
-    cartoes.push(card(t("wDiskIo"), h("div", {}, linha("↓", d.io.read_rate === null ? "—" : `${bytes(d.io.read_rate)}/s`), linha("↑", d.io.write_rate === null ? "—" : `${bytes(d.io.write_rate)}/s`))));
-  }
-  if (d.links && d.links.length) {
-    cartoes.push(card(t("wLink"), h("div", {}, ...d.links.map((l) =>
-      linha(l.name, l.state === "up" ? t("wUp") : t("wDown"), h("small", { class: "muted" }, [l.wireless ? "Wi-Fi" : "", l.speed ? `${l.speed} Mb/s` : ""].filter(Boolean).join(" · ")))))));
-  }
-  // The top consumers: from the per-app numbers the panel already polls.
-  const gastam = S.apps.filter((a) => a.installed).map((a) => ({ a, r: resources(a) })).filter((x) => x.r);
-  if (gastam.length) {
-    const topo = (chave, fmt) => [...gastam].sort((x, y) => y.r[chave] - x.r[chave]).slice(0, 3).map((x) => linha(x.a.name, fmt(x.r[chave])));
-    cartoes.push(card(t("wTop"), h("div", { class: "w-two" }, h("div", {}, h("small", { class: "muted" }, "CPU"), ...topo("cpu", (v) => `${v.toFixed(1)}%`)),
-      h("div", {}, h("small", { class: "muted" }, t("hStat").mem), ...topo("mem", mib)))));
-  }
-  const vencem = S.apps.filter((a) => a.installed && a.trial);
-  if (vencem.length) cartoes.push(card(t("wTrials"), h("div", {}, ...vencem.map((a) => linha(a.name, trialWhen(a.trial))))));
-  if (S.unused && S.unused.total) {
-    cartoes.push(card(t("wUnused"), h("div", {}, ...S.unused.images.map((i) => linha(String(i.name).replace(/^(docker\.io|ghcr\.io|lscr\.io|quay\.io)\//, ""), mib(i.size))),
-      h("div", { class: "w-foot" }, h("span", { class: "muted" }, t("wUnusedTotal")(S.unused.total, mib(S.unused.rec))), h("button", { type: "button", class: "link", onclick: openResources }, t("cleanOpen"))))));
-  }
   // What happened in the last hour: starts, stops, crashes (with the exit code), health that failed and came back.
-  const ev = eventosAgrupados(S.events).slice(0, 7);
-  const eventos = card(t("wEvents"), ev.length
-    ? h("div", { class: "w-events" }, ...ev.map((e) => {
+  const ev = eventosAgrupados(S.events);
+  cartoes.push(card("↯", t("mActivity"), t("mActivityHint"), ev.length
+    ? h("div", { class: "w-events" }, ...ev.slice(0, 8).map((e) => {
       const app = appDeUnit(e.unit);
       const dito = [...e.partes.values()].map((k) => `${t("wEv")[k.kind] || k.kind}${k.n > 1 ? ` ${k.n}×` : ""}${k.text ? ` (${k.text})` : ""}`).join(", ");
       return h("button", { type: "button", class: `w-ev ev-${e.kind}`, onclick: () => app && openPanel(app.id) },
         h("span", { class: "ev-when" }, desde(e.t)), h("b", {}, nomeDe(e.unit)), h("span", {}, dito));
     }))
-    : h("p", { class: "muted" }, S.events ? t("wEventsNone") : t("working")));
-  return h("div", {}, h("div", { class: "sect" }, t("wHost")), h("div", { class: "widgets" }, eventos, ...cartoes));
+    : h("p", { class: "muted" }, S.events ? t("wEventsNone") : t("working")), "wide"));
+  // The busiest containers, from the per-app numbers the panel already polls.
+  const gastam = S.apps.filter((a) => a.installed).map((a) => ({ a, r: resources(a) })).filter((x) => x.r).sort((x, y) => y.r.cpu - x.r.cpu).slice(0, 6);
+  cartoes.push(card("♨", t("wTop"), t("mTopHint"), gastam.length
+    ? h("div", { class: "mc-tiles" }, ...gastam.map((x) => h("button", { type: "button", class: "mc-tile", onclick: () => openPanel(x.a.id) },
+      h("b", {}, x.a.name), h("span", { class: x.r.cpu >= 50 ? "bad" : "" }, `${x.r.cpu.toFixed(1)}%`), h("small", {}, mib(x.r.mem)), barra(x.r.cpu, x.r.cpu >= 50 ? "bad" : "")))) : h("p", { class: "muted" }, t("working")), "wide"));
+  if (d.pressure) {
+    cartoes.push(card("◔", t("wPressure"), t("wPressureHint"), h("div", {}, ...["cpu", "memory", "io"].filter((k) => d.pressure[k]).map((k) => {
+      const some = d.pressure[k].some, full = d.pressure[k].full;
+      return h("div", { class: "w-pr" }, linha(t("wPr")[k], pct(some.avg10, some.avg10 < 10 ? 1 : 0)), barra(some.avg10, nivelPressao(some.avg10)),
+        h("small", { class: "muted" }, `1 min ${some.avg60.toFixed(1)}% · 5 min ${some.avg300.toFixed(1)}%${full ? ` · full ${full.avg10.toFixed(1)}%` : ""}`));
+    }))));
+  }
+  if (d.io) {
+    cartoes.push(card("⇅", t("mDiskIo"), vivo, h("div", {}, linha(t("mRead"), d.io.read_rate === null ? "—" : `${bytes(d.io.read_rate)}/s`), linha(t("mWrite"), d.io.write_rate === null ? "—" : `${bytes(d.io.write_rate)}/s`),
+      barras(M.read, Math.max(1, ...(M.read || [1]), ...(M.write || [1]))),
+      d.io.busy !== null && d.io.busy !== undefined ? h("div", { class: "w-pr" }, linha(t("mBusy"), pct(d.io.busy)), barra(d.io.busy, d.io.busy > 90 ? "bad" : d.io.busy > 60 ? "warn" : "")) : null)));
+  }
+  if (d.net) {
+    cartoes.push(card("⌗", t("hStat").net, vivo, h("div", {}, grande(`↓ ${mbps(d.net.rx_rate)}`, t("mReceived")), barras(M.rx), linha("↑", mbps(d.net.tx_rate)))));
+  }
+  if (d.links && d.links.length) {
+    const principal = d.links.find((l) => l.state === "up") || d.links[0];
+    const outros = d.links.filter((l) => l !== principal);
+    cartoes.push(card("⌁", t("wLink"), vivo, h("div", {},
+      h("div", { class: "mc-iface" }, h("b", {}, principal.name), h("span", { class: principal.state === "up" ? "ok" : "bad" }, principal.state === "up" ? t("wUp") : t("wDown")),
+        h("small", {}, [principal.wireless ? "Wi-Fi" : "Ethernet", principal.speed ? `${principal.speed} Mb/s` : ""].filter(Boolean).join(" · "))),
+      ...outros.map((l) => linha(l.name, l.state === "up" ? t("wUp") : t("wDown"))))));
+  }
+  if (d.disk || (d.filesystems && d.filesystems.length)) {
+    const dd = d.disk ? (d.disk.used / d.disk.total) * 100 : null;
+    cartoes.push(card("▤", t("mStorage"), t("mStorageHint"), h("div", {},
+      d.disk ? h("div", {}, grande(pct(dd), `${bytes(d.disk.total - d.disk.used)} ${t("mFree")}`), barra(dd, dd > 90 ? "bad" : dd > 75 ? "warn" : "")) : null,
+      ...(d.filesystems || []).map((f) => { const u = (f.used / f.total) * 100; return h("div", { class: "w-pr" }, linha(f.mount, pct(u), h("small", { class: "muted" }, `${f.type} · ${bytes(f.total)}`)), barra(u, u > 90 ? "bad" : u > 75 ? "warn" : "")); }))));
+  }
+  if (d.temp !== null && d.temp !== undefined) {
+    cartoes.push(card("♨", t("mEnvironment"), vivo, h("div", {}, grande(`${d.temp.toFixed(0)}°C`, t("mTemp")), barra((d.temp / 100) * 100, d.temp >= 85 ? "bad" : d.temp >= 70 ? "warn" : ""),
+      linha(t("mFans"), d.fans ? d.fans.map((r) => `${r} rpm`).join(" · ") : t("mUnavailable")))));
+  }
+  const hw = d.host || {};
+  cartoes.push(card("⌬", t("mHardware"), null, h("div", {}, linha(t("mCores"), String(d.cpus || "—")), linha("CPU", hw.cpu_model || "—"), linha(t("mBoard"), hw.board || "—"),
+    d.mem ? linha(t("hStat").mem, bytes(d.mem.total)) : null)));
+  cartoes.push(card("⌂", t("mHost"), null, h("div", {}, linha(t("mName"), hw.name || "—"), linha(t("mSystem"), hw.os || "—"), linha("Kernel", hw.kernel || "—"), linha(t("mArch"), hw.arch || "—"),
+    linha("Uptime", d.uptime ? tempoLongo(d.uptime) : "—"))));
+  const mine = S.apps.filter((a) => a.installed), st = S.stack || {};
+  cartoes.push(card("❖", t("mStack"), S.podman ? `Podman ${S.podman}` : null, h("div", { class: "mc-grid4" },
+    ...[[t("tabApps"), mine.length], [t("mRunning"), st.running ?? "—"], [t("mStopped"), st.stopped ?? "—"], [t("mImages"), st.images ?? "—"], [t("mVolumes"), st.volumes ?? "—"], [t("mContainers"), st.containers ?? "—"]]
+      .map(([r, v]) => h("div", { class: "mc-num" }, h("small", {}, r), h("b", {}, String(v)))))));
+  const vencem = mine.filter((a) => a.trial);
+  cartoes.push(card("⏲", t("wTrials"), t("mTrialsHint"), vencem.length ? h("div", {}, ...vencem.map((a) => linha(a.name, trialWhen(a.trial)))) : h("p", { class: "muted" }, t("mNoTrials"))));
+  cartoes.push(card("⌫", t("wUnused"), t("mBiggest"), S.unused && S.unused.total
+    ? h("div", {}, ...S.unused.images.map((i) => linha(String(i.name).replace(/^(docker\.io|ghcr\.io|lscr\.io|quay\.io)\//, ""), mib(i.size))),
+      h("div", { class: "w-foot" }, h("span", { class: "muted" }, t("wUnusedTotal")(S.unused.total, mib(S.unused.rec))), h("button", { type: "button", class: "link", onclick: openResources }, t("cleanOpen"))))
+    : h("p", { class: "muted" }, S.unused ? t("mNoUnused") : t("working")), "wide"));
+  fill(el, h("div", { class: "mcards" }, ...cartoes));
+}
+
+// "3 days 4 h", "5 h 12 min": how long, in the two biggest units.
+function tempoLongo(seg) {
+  const dias = Math.floor(seg / 86400), horas = Math.floor((seg % 86400) / 3600), min = Math.floor((seg % 3600) / 60);
+  return dias ? `${dias} d ${horas} h` : horas ? `${horas} h ${min} min` : `${min} min`;
 }
 
 async function pollWidgets() {
-  if (document.hidden || S.view !== "apps") return;
-  try { S.events = (await api("/api/events")).events; } catch (e) { /* the card keeps what it had */ }
+  if (document.hidden || S.view !== "metrics") return;
+  const pedidos = [api("/api/events").then((r) => { S.events = r.events; }), api("/api/stack").then((r) => { S.stack = r.stack; })];
   if (!S.unusedAt || Date.now() - S.unusedAt > 300000) {
-    try { const r = await api("/api/resources"); S.unused = { images: (r.images || []).slice(0, 3), total: (r.images || []).length, rec: r.reclaimable || 0 }; S.unusedAt = Date.now(); } catch (e) { /* later */ }
+    pedidos.push(api("/api/resources").then((r) => { S.unused = { images: (r.images || []).slice(0, 3), total: (r.images || []).length, rec: r.reclaimable || 0 }; S.unusedAt = Date.now(); }));
   }
-  renderHome();
+  await Promise.allSettled(pedidos);
+  renderMetrics();
 }
 
 function renderHome() {
@@ -1162,7 +1242,6 @@ function renderHome() {
       cartao("cpu", pct(ultimo(H.cpu)), barras(H.cpu)), cartao("mem", pct(ultimo(H.mem)), barras(H.mem)), cartao("disk", pct(ultimo(H.disk)), barras(H.disk)),
       cartao("net", d.net && d.net.rx_rate !== null && d.net.rx_rate !== undefined ? `↓ ${bytes(d.net.rx_rate)}/s` : "—", barras(H.net, maxRede))),
     recentes.length ? h("div", {}, h("div", { class: "sect" }, t("recent")), h("div", { class: "grid" }, ...recentes.map(tile))) : null,
-    widgetsHome(),
     h("div", { class: "sect" }, t("allApps")));
 }
 
@@ -1177,6 +1256,11 @@ function renderLegacy() {
 }
 
 function renderGrid() {
+  const metricas = S.view === "metrics";
+  $("grid").hidden = metricas;
+  $("home").hidden = metricas;
+  $("metrics").hidden = !metricas;
+  if (metricas) { $("empty").hidden = true; renderMetrics(); renderHead(); return; }
   renderLegacy();
   const q = S.search.trim().toLowerCase();
   const meus = S.view === "apps";
@@ -1205,8 +1289,8 @@ async function load() {
   S.legacy = cat.legacy || [];
   if (!S.view) {
     const hash = (location.hash || "").slice(1);
-    S.view = ["apps", "store"].includes(hash) ? hash : (installed().length ? "apps" : "store");
-    setTimeout(pollWidgets, 0);          // the Home cards that come from the server, now that there is a view to draw them in
+    S.view = ["apps", "store", "metrics"].includes(hash) ? hash : (installed().length ? "apps" : "store");
+    setTimeout(pollWidgets, 0);          // the cards of the Metrics page that come from the server, now that there is a view to draw them in
   }
   renderTabs();
   renderGroups();
@@ -3440,6 +3524,7 @@ function showConsole(unit) {
 $("search").addEventListener("input", (e) => { S.search = e.target.value; renderGrid(); });
 $("tab-apps").addEventListener("click", () => setView("apps"));
 $("tab-store").addEventListener("click", () => setView("store"));
+$("tab-metrics").addEventListener("click", () => setView("metrics"));
 $("lang").addEventListener("click", () => {
   S.lang = S.lang === "pt" ? "en" : "pt";
   localStorage.setItem("qh-lang", S.lang);
@@ -3985,11 +4070,12 @@ const bytes = (n) => n >= 2 ** 40 ? `${(n / 2 ** 40).toFixed(1)} TB` : n >= 2 **
 
 // Server numbers for the home tiles; the rates need two readings, so the second comes soon after the first.
 async function pollPerf() {
-  if (document.hidden || S.view !== "apps") return;
+  if (document.hidden || (S.view !== "apps" && S.view !== "metrics")) return;
   try {
     S.hostData = await api("/api/host");
     pushHist(S.hostData);
-    renderHome();
+    pushMetricas(S.hostData);
+    if (S.view === "metrics") renderMetrics(); else renderHome();
   } catch (e) { /* next turn */ }
 }
 

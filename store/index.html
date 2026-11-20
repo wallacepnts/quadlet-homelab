@@ -16,6 +16,7 @@
   <nav id="tabs" role="tablist">
     <button id="tab-apps" type="button" role="tab" class="nav"></button>
     <button id="tab-store" type="button" role="tab" class="nav"></button>
+    <button id="tab-metrics" type="button" role="tab" class="nav"></button>
   </nav>
   <div class="nav-sep"></div>
   <button id="history-btn" type="button" class="nav"></button>
@@ -27,7 +28,7 @@
 <div class="page">
 <header class="pagehead">
   <h1 id="page-title"></h1><span class="sp"></span>
-  <div class="search"><input id="search" type="search" autocomplete="off"></div>
+  <div class="search" id="search-box"><input id="search" type="search" autocomplete="off"></div>
   <div class="tools">
     <button id="recheck" type="button" class="icon"></button>
     <button id="lang" type="button" class="icon text"></button>
@@ -37,6 +38,7 @@
 <p id="summary" class="muted" hidden></p>
 <section id="legacy" class="note legacy" aria-label="Migração" hidden></section>
 <section id="home" aria-label="Início"></section>
+<section id="metrics" aria-label="Métricas" hidden></section>
 <div id="toast" role="status" hidden></div>
 <main id="grid"></main>
 <p id="empty" hidden></p>

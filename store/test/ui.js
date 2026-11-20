@@ -111,7 +111,7 @@ global.fetch = async (url, opts = {}) => {
 };
 
 const codigo = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, openResources, hintClean, openHistory, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, pollJobs, pollPerf, iconPlate, renderHome, touchRecent };")();
+const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, openResources, hintClean, openHistory, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 const confere = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU:", msg); } else console.log("ok   ", msg); };
@@ -444,26 +444,37 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     confere(!posts.slice(antesL).some((x) => x.rota === "/api/custom/apply") && !$("custom").open, "só a aparência mudou: nada da unit é aplicado, e a tela fecha");
     delete rotas["/api/look"]; Object.assign(hbx, antesS); }
 
-  // Home: the host cards (pressure, swap, disk I/O, link), the top consumers, the events of the last hour, the trials, the unused images
-  { const antes = { hostData: api.S.hostData, events: api.S.events, unused: api.S.unused, stats: api.S.stats };
-    api.S.hostData = { ...(api.S.hostData || {}), cpu: { pct: 10 }, mem: { total: 100, used: 50 }, disk: { total: 100, used: 50 }, net: { rx_rate: 10, tx_rate: 10 },
-      pressure: { cpu: { some: { avg10: 53.8, avg60: 52.4, avg300: 37.4 } }, memory: { some: { avg10: 0.1, avg60: 0.1, avg300: 0.2 }, full: { avg10: 0, avg60: 0, avg300: 0 } }, io: { some: { avg10: 12.2, avg60: 3, avg300: 1 }, full: { avg10: 8, avg60: 2, avg300: 1 } } },
-      swap: { total: 2 * 2 ** 30, used: 2 ** 29 }, io: { read_rate: 1048576, write_rate: 2048 }, links: [{ name: "eno1", state: "down", speed: null, wireless: false }, { name: "wlan0", state: "up", speed: null, wireless: true }] };
+  // Metrics: one page of cards for the server (performance, memory, swap, pressure, disk, network, link, storage, hardware, host, stack...) and the events
+  { const antes = { hostData: api.S.hostData, events: api.S.events, unused: api.S.unused, stack: api.S.stack, mh: api.S.mh, view: api.S.view };
+    api.S.hostData = { cpus: 4, cpu: { pct: 37.5 }, loads: [11.9, 10.6, 8.5], mem: { total: 16 * 2 ** 30, used: 10 * 2 ** 30, cached: 5.7 * 2 ** 30, buffers: 0, slab: 600 * 2 ** 20 },
+      disk: { total: 100 * 2 ** 30, used: 73 * 2 ** 30 }, net: { rx_rate: 775000, tx_rate: 44000 }, uptime: 2700, temp: 65,
+      pressure: { cpu: { some: { avg10: 53.8, avg60: 52.4, avg300: 37.4 } }, memory: { some: { avg10: 0.1, avg60: 0.1, avg300: 0.2 }, full: { avg10: 0.9, avg60: 0, avg300: 0 } }, io: { some: { avg10: 12.2, avg60: 3, avg300: 1 }, full: { avg10: 8, avg60: 2, avg300: 1 } } },
+      swap: { total: 2 * 2 ** 30, used: 1.5 * 2 ** 30 }, io: { read_rate: 1048576, write_rate: 2048, busy: 100 },
+      links: [{ name: "eno1", state: "down", speed: null, wireless: false }, { name: "wlan0", state: "up", speed: null, wireless: true }],
+      host: { name: "caixa", kernel: "7.3.4", os: "openSUSE Tumbleweed", arch: "x86_64", cpu_model: "Intel i5", board: "Gigabyte · H270" },
+      filesystems: [{ device: "/dev/nvme0n1p2", mount: "/", type: "btrfs", total: 245 * 2 ** 30, used: 176 * 2 ** 30, mounts: 8 }], fans: null };
     const agora = Math.floor(Date.now() / 1000);
     api.S.events = [{ t: agora - 30, container: "homebox", unit: "homebox", kind: "die", text: "exit 1" }, { t: agora - 90, container: "homebox", unit: "homebox", kind: "die", text: "exit 1" },
       { t: agora - 150, container: "homebox", unit: "homebox", kind: "die", text: "exit 1" }, { t: agora - 4000, container: "gitea", unit: "gitea", kind: "recovered", text: null }];
     api.S.unused = { images: [{ name: "docker.io/x/big", size: 3 * 2 ** 30 }], total: 4, rec: 5 * 2 ** 30 };
-    api.setView("apps"); api.renderHome();
-    const casa = $("home").textContent;
-    confere(/Pressão do sistema/.test(casa) && /Processador\s*54%/.test(casa) && /Swap/.test(casa) && /512 MB \/ 2\.0 GB/.test(casa), `Home: pressão e swap (${casa.slice(0, 160)})`);
-    confere(/Disco: leitura e escrita/.test(casa) && /↓\s*1\.0 MB\/s/.test(casa) && /eno1\s*desligada/.test(casa) && /wlan0\s*ligada/.test(casa) && /Wi-Fi/.test(casa), "Home: E/S de disco e as interfaces de rede");
-    confere(/O que aconteceu na última hora/.test(casa) && /Homebox\s*caiu 3× \(exit 1\)/.test(casa) && /Gitea\s*se recuperou/.test(casa), `Home: uma linha por app, com a contagem do que ele fez (${casa.match(/Homebox[^]{0,40}/)})`);
-    confere(/Imagens sem uso/.test(casa) && /4 sem uso, até 5\.0 GB/.test(casa) && /big\s*3\.0 GB/.test(casa), "Home: as maiores imagens sem uso, com o total");
-    const barraPressao = [...$("home").walk()].filter((e) => e.tag === "i" && e.attrs.class === "bad");
-    confere(barraPressao.length >= 1, "pressão alta (≥ 40%) fica na cor de problema");
-    api.S.events = []; api.renderHome();
-    confere(/Nada fora do normal/.test($("home").textContent), "sem eventos: diz que está tudo normal");
-    Object.assign(api.S, antes); api.renderHome(); }
+    api.S.stack = { containers: 38, running: 32, stopped: 6, images: 70, volumes: 16 };
+    api.S.mh = { cpu: [10, 20, 30], read: [1, 2], write: [1], rx: [5, 6], tx: [1] };
+    api.setView("metrics"); await esperar(60);
+    const casa = $("metrics").textContent;
+    confere($("metrics").hidden === false && $("grid").hidden === true && $("home").hidden === true && $("tab-metrics").attrs["aria-selected"] === "true" && $("page-title").textContent === "Métricas", "a página de Métricas ocupa o lugar da grade e da Home");
+    confere(/Desempenho/.test(casa) && /38%/.test(casa) && /Carga\s*11\.90 · 10\.60 · 8\.50/.test(casa) && /Núcleos\s*4/.test(casa), `Métricas: desempenho, com a carga e os núcleos (${casa.slice(0, 120)})`);
+    confere(/Memória/.test(casa) && /10\.0 GB \/ 16\.0 GB/.test(casa) && /Cache 5\.7 GB/.test(casa) && /Slab 600 MB/.test(casa) && /Swap/.test(casa) && /1\.5 GB \/ 2\.0 GB/.test(casa), "Métricas: memória (com cache e slab) e swap");
+    confere(/Pressão do sistema/.test(casa) && /full 0\.9%/.test(casa) && /E\/S de disco/.test(casa) && /↓ 6\.2 Mb\/s/.test(casa) && /Ocupado\s*100%/.test(casa), "Métricas: pressão (com o full), E/S de disco ocupado e a rede em Mb/s");
+    confere(/eno1\s*desligada/.test(casa) && /wlan0/.test(casa) && /Wi-Fi/.test(casa) && /\/\s*73%|btrfs/.test(casa) && /Temperatura|temperatura/.test(casa) && /65°C/.test(casa) && /indisponível/.test(casa), "Métricas: as interfaces, o armazenamento, a temperatura e as ventoinhas");
+    confere(/Gigabyte · H270/.test(casa) && /Intel i5/.test(casa) && /openSUSE Tumbleweed/.test(casa) && /Kernel\s*7\.3\.4/.test(casa) && /Uptime\s*45 min/.test(casa), "Métricas: hardware e servidor");
+    confere(/Pilha/.test(casa) && /Parados\s*6/.test(casa) && /Imagens\s*70/.test(casa) && /Volumes\s*16/.test(casa), "Métricas: a pilha do Podman");
+    confere(/Atividade/.test(casa) && /Homebox\s*caiu 3× \(exit 1\)/.test(casa) && /Gitea\s*se recuperou/.test(casa), `Métricas: uma linha por app, com a contagem do que ele fez (${casa.match(/Homebox[^]{0,40}/)})`);
+    confere(/Imagens sem uso/.test(casa) && /4 sem uso, até 5\.0 GB/.test(casa) && /big\s*3\.0 GB/.test(casa), "Métricas: as maiores imagens sem uso, com o total");
+    confere([...$("metrics").walk()].filter((e) => e.tag === "i" && e.attrs.class === "bad").length >= 2, "pressão alta e disco 100% ocupado ficam na cor de problema");
+    api.S.events = []; api.renderMetrics && api.renderMetrics();
+    api.setView("apps"); await esperar(30);
+    confere($("metrics").hidden === true && $("grid").hidden === false && $("home").hidden === false && !/Pressão do sistema/.test($("home").textContent), "voltando para Meus apps: a Home não tem mais os cartões do servidor");
+    Object.assign(api.S, antes); api.setView(antes.view || "apps"); }
 
   // a port the app would publish is already in use: the install stops, says which and who has it, offers the next free one, and can go on anyway
   { const g = api.S.apps.find((x) => x.id === "gitea"); const antesG = { installed: g.installed, asks: g.asks, options: g.options };

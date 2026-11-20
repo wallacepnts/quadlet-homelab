@@ -2189,6 +2189,35 @@ def ports_check(app, proc="/proc"):
     return {"ports": saida, "conflicts": conflitos}
 
 
+
+STACK = {"at": 0.0, "out": None}
+
+
+def stack_counts(df, ps):
+    """{containers, running, stopped, images, images_unused, volumes}: what Podman holds, from `system df` and `ps -a` (JSON, already parsed)."""
+    por_tipo = {x.get("Type"): x for x in df or []}
+    estados = [c.get("State") for c in ps or []]
+    return {"containers": len(estados), "running": estados.count("running"), "stopped": sum(1 for e in estados if e != "running"),
+            "images": (por_tipo.get("Images") or {}).get("Total"), "images_in_use": (por_tipo.get("Images") or {}).get("Active"),
+            "volumes": (por_tipo.get("Local Volumes") or {}).get("Total")}
+
+
+def stack():
+    """What the Podman of this user holds, for the Metrics page: cached for half a minute (it is a few `podman` calls)."""
+    if PREFIX:
+        return None
+    if STACK["out"] is not None and time.time() - STACK["at"] < 30:
+        return STACK["out"]
+    try:
+        rc1, df, _ = ctrinfo.podman("system", "df", "--format", "json", timeout=20)
+        rc2, ps, _ = ctrinfo.podman("ps", "-a", "--format", "json", timeout=20)
+        saida = stack_counts(json.loads(df) if rc1 == 0 and df.strip() else [], json.loads(ps) if rc2 == 0 and ps.strip() else [])
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+    STACK.update(at=time.time(), out=saida)
+    return saida
+
+
 def host_summary(proc="/proc", sys_="/sys", disk_path=None, prev=None, now=time.monotonic):
     """Load, CPU, memory, disk, network, temperature and uptime of the host: a few small file reads.
 
@@ -2202,18 +2231,21 @@ def host_summary(proc="/proc", sys_="/sys", disk_path=None, prev=None, now=time.
         except OSError:
             return ""
     r = {"cpus": os.cpu_count() or 1, "load": None, "mem": None, "temp": None, "uptime": None,
-         "cpu": None, "disk": None, "net": None, "pressure": None, "swap": None, "io": None, "links": None}
+         "cpu": None, "disk": None, "net": None, "pressure": None, "swap": None, "io": None, "links": None,
+         "loads": None, "host": None, "filesystems": None, "fans": None}
     t0 = now()
     if prev.get("at") is not None and t0 - prev["at"] < 1 and prev.get("out"):
         return prev["out"]
     try:
-        r["load"] = float(ler(f"{proc}/loadavg").split()[0])
+        cargas = [float(x) for x in ler(f"{proc}/loadavg").split()[:3]]
+        r["load"], r["loads"] = cargas[0], cargas
     except (ValueError, IndexError):
         pass
     mem = dict(re.findall(r"^(\w+):\s+(\d+)", ler(f"{proc}/meminfo"), re.M))
     if mem.get("MemTotal") and mem.get("MemAvailable"):
         total = int(mem["MemTotal"])
-        r["mem"] = {"total": total * 1024, "used": (total - int(mem["MemAvailable"])) * 1024}
+        r["mem"] = {"total": total * 1024, "used": (total - int(mem["MemAvailable"])) * 1024,
+                    "cached": int(mem.get("Cached", 0)) * 1024, "buffers": int(mem.get("Buffers", 0)) * 1024, "slab": int(mem.get("Slab", 0)) * 1024}
     temps = []
     for f in Path(sys_, "class/thermal").glob("thermal_zone*/temp"):
         try:
@@ -2277,19 +2309,22 @@ def host_summary(proc="/proc", sys_="/sys", disk_path=None, prev=None, now=time.
         total_s, livre_s = int(mem["SwapTotal"]) * 1024, int(mem.get("SwapFree", 0)) * 1024
         r["swap"] = {"total": total_s, "used": max(0, total_s - livre_s)}
     # disk I/O: bytes read and written by the whole disks (not their partitions, not loop or ram devices), as a rate between two readings
-    lidos = escritos = 0
+    lidos = escritos = ticks = 0
     algum = False
     for l in ler(f"{proc}/diskstats").splitlines():
         c = l.split()
         if len(c) >= 10 and re.fullmatch(r"(sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme\d+n\d+|mmcblk\d+)", c[2]):
             lidos, escritos, algum = lidos + int(c[5]) * 512, escritos + int(c[9]) * 512, True
+            ticks = max(ticks, int(c[12])) if len(c) > 12 else ticks
     if algum:
-        taxa_io = (None, None)
+        taxa_io, ocupado = (None, None), None
         if "io" in prev and t0 > prev["io"][0]:
             dt = t0 - prev["io"][0]
             taxa_io = (max(0, round((lidos - prev["io"][1]) / dt)), max(0, round((escritos - prev["io"][2]) / dt)))
-        prev["io"] = (t0, lidos, escritos)
-        r["io"] = {"read_rate": taxa_io[0], "write_rate": taxa_io[1]}
+            if len(prev["io"]) > 3:         # milliseconds the busiest disk spent working, over the time between the readings
+                ocupado = max(0.0, min(100.0, round((ticks - prev["io"][3]) / (dt * 10), 1)))
+        prev["io"] = (t0, lidos, escritos, ticks)
+        r["io"] = {"read_rate": taxa_io[0], "write_rate": taxa_io[1], "busy": ocupado}
     # the link: each real interface, up or down, and its speed when the driver says it
     links = []
     for d in sorted(Path(sys_, "class/net").glob("*")):
@@ -2303,6 +2338,36 @@ def host_summary(proc="/proc", sys_="/sys", disk_path=None, prev=None, now=time.
         links.append({"name": d.name, "state": estado_if, "speed": velocidade if velocidade and velocidade > 0 else None,
                       "wireless": (d / "wireless").exists() or (d / "phy80211").exists()})
     r["links"] = links or None
+    # who this machine is
+    def dmi(nome):
+        return ler(f"{sys_}/class/dmi/id/{nome}").strip() or None
+    modelo = next((m.group(1).strip() for m in re.finditer(r"^model name\s*:\s*(.+)$", ler(f"{proc}/cpuinfo"), re.M)), None)
+    os_nome = next((m.group(1) for m in re.finditer(r'^PRETTY_NAME="?([^"\n]+)"?', ler(f"{proc}/../etc/os-release") if proc == "/proc" else "", re.M)), None)
+    r["host"] = {"name": ler(f"{proc}/sys/kernel/hostname").strip() or (socket.gethostname() if proc == "/proc" else None),
+                 "kernel": ler(f"{proc}/sys/kernel/osrelease").strip() or None, "os": os_nome, "arch": platform.machine() if proc == "/proc" else None,
+                 "cpu_model": modelo, "board": " · ".join(x for x in (dmi("board_vendor"), dmi("board_name")) if x) or None}
+    # the filesystems on real disks, one row for each device (a btrfs subvolume is the same disk again): the shortest mount point names it
+    dispositivos = {}
+    for l in ler(f"{proc}/mounts").splitlines():
+        c = l.split()
+        if len(c) >= 3 and c[2] in ("btrfs", "ext4", "ext3", "xfs", "f2fs", "vfat", "exfat", "ntfs", "ntfs3", "zfs") and c[0].startswith("/"):
+            dispositivos.setdefault(c[0], []).append((c[1].replace("\\040", " "), c[2]))
+    fs = []
+    for dev, pontos in dispositivos.items():
+        ponto, tipo = min(pontos, key=lambda x: len(x[0]))
+        try:
+            u = shutil.disk_usage(ponto)
+        except OSError:
+            continue
+        fs.append({"device": dev, "mount": ponto, "type": tipo, "total": u.total, "used": u.used, "mounts": len(pontos)})
+    r["filesystems"] = sorted(fs, key=lambda x: x["mount"]) or None
+    ventoinhas = []
+    for f in sorted(Path(sys_, "class/hwmon").glob("hwmon*/fan*_input")):
+        try:
+            ventoinhas.append(int(ler(f).strip()))
+        except ValueError:
+            pass
+    r["fans"] = ventoinhas or None
     prev["at"], prev["out"] = t0, r
     return r
 
@@ -3133,6 +3198,8 @@ class Handler(BaseHTTPRequestHandler):
             if not service_dir(app):
                 return self._json(400, {"error": loc("unknown service")})
             return self._json(200, ports_check(app))
+        if url.path == "/api/stack":
+            return self._json(200, {"stack": stack()})
         if url.path == "/api/events":
             if PREFIX:
                 return self._json(200, {"events": [], "degraded": False})
@@ -4880,6 +4947,16 @@ esac
                 Path(fk, "proc/pressure/memory").write_text("some avg10=0.00 avg60=0.10 avg300=0.20 total=1\nfull avg10=0.00 avg60=0.00 avg300=0.05 total=2\n")
                 Path(fk, "proc/pressure/io").write_text("some avg10=12.25 avg60=3.00 avg300=1.00 total=9\nfull avg10=8.00 avg60=2.00 avg300=0.50 total=8\n")
                 Path(fk, "proc/meminfo").write_text("MemTotal: 1000 kB\nMemAvailable: 250 kB\nSwapTotal: 2048 kB\nSwapFree: 512 kB\n")
+                Path(fk, "proc/mounts").write_text("/dev/sda1 / ext4 rw 0 0\n/dev/sda1 /home ext4 rw 0 0\ntmpfs /run tmpfs rw 0 0\n")
+                Path(fk, "proc/cpuinfo").write_text("processor : 0\nmodel name\t: Test CPU @ 3.00GHz\n")
+                Path(fk, "proc/sys/kernel").mkdir(parents=True)
+                Path(fk, "proc/sys/kernel/hostname").write_text("caixa\n")
+                Path(fk, "proc/sys/kernel/osrelease").write_text("7.0.0-test\n")
+                Path(fk, "sys/class/dmi/id").mkdir(parents=True)
+                Path(fk, "sys/class/dmi/id/board_vendor").write_text("Acme\n")
+                Path(fk, "sys/class/dmi/id/board_name").write_text("Board 1\n")
+                Path(fk, "sys/class/hwmon/hwmon0").mkdir(parents=True)
+                Path(fk, "sys/class/hwmon/hwmon0/fan1_input").write_text("1200\n")
                 Path(fk, "proc/diskstats").write_text("   8       0 sda 100 0 2000 0 50 0 4000 0 0 0 0 0 0 0 0 0 0\n   8       1 sda1 90 0 1800 0 40 0 3000 0 0 0 0 0 0 0 0 0 0\n   7 0 loop0 1 0 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n")
                 Path(fk, "sys/class/net/eth0").mkdir(parents=True)
                 Path(fk, "sys/class/net/eth0/operstate").write_text("up\n")
@@ -4897,6 +4974,9 @@ esac
                 assert r["disk"]["total"] > 0 and r["disk"]["used"] >= 0
                 assert r["pressure"]["cpu"]["some"]["avg10"] == 1.5 and "full" not in r["pressure"]["cpu"] and r["pressure"]["io"]["full"]["avg60"] == 2.0, r["pressure"]
                 assert r["swap"] == {"total": 2048 * 1024, "used": 1536 * 1024}, r["swap"]
+                assert r["loads"] == [2.0, 1.0, 0.5] and r["host"]["name"] == "caixa" and r["host"]["kernel"] == "7.0.0-test" and r["host"]["cpu_model"] == "Test CPU @ 3.00GHz" and r["host"]["board"] == "Acme · Board 1", (r["loads"], r["host"])
+                assert [(f["device"], f["mount"], f["type"], f["mounts"]) for f in r["filesystems"]] == [("/dev/sda1", "/", "ext4", 2)], r["filesystems"]
+                assert r["fans"] == [1200] and r["mem"]["cached"] == 0, (r["fans"], r["mem"])
                 assert r["io"]["read_rate"] is None, "first reading: no rate yet"
                 assert [(l["name"], l["state"], l["speed"], l["wireless"]) for l in r["links"]] == [("eth0", "up", 1000, False), ("wlan0", "down", None, True)], r["links"]
                 assert host_summary(f"{fk}/proc", f"{fk}/sys", fk, estado, lambda: relogio[0] + 0.5) is r, "a second reading under a second later reuses the answer"
@@ -4906,10 +4986,19 @@ esac
                 r = host_summary(f"{fk}/proc", f"{fk}/sys", fk, estado, lambda: relogio[0])
                 assert r["cpu"]["pct"] == 50.0, r["cpu"]
                 assert (r["net"]["rx_rate"], r["net"]["tx_rate"]) == (1000, 250), r["net"]
-                assert (r["io"]["read_rate"], r["io"]["write_rate"]) == (0, 0), "no change in the counters, no I/O"
+                assert (r["io"]["read_rate"], r["io"]["write_rate"]) == (0, 0) and r["io"]["busy"] == 0.0, "no change in the counters, no I/O"
+                Path(fk, "proc/diskstats").write_text("   8       0 sda 100 0 2000 0 50 0 4000 0 0 500 0 0 0 0 0 0 0\n")      # 500 ms busy in the 2 s since the last reading
+                relogio[0] = 104.0
+                r = host_summary(f"{fk}/proc", f"{fk}/sys", fk, estado, lambda: relogio[0])
+                assert r["io"]["busy"] == 25.0, r["io"]
                 assert host_summary(f"{fk}/none", f"{fk}/none", fk, {})["mem"] is None, "a host that says nothing gives None, not a crash"
             assert "uptime" in json.loads(pedir("/api/host", headers=ok)[2]), "/api/host answers"
 
+            # the Podman stack, in numbers
+            assert stack_counts([{"Type": "Images", "Total": 70, "Active": 33}, {"Type": "Local Volumes", "Total": 16}],
+                                [{"State": "running"}, {"State": "running"}, {"State": "exited"}]) == {
+                "containers": 3, "running": 2, "stopped": 1, "images": 70, "images_in_use": 33, "volumes": 16}
+            assert json.loads(pedir("/api/stack", headers=ok)[2]) == {"stack": None}, "a sandbox has no Podman to ask"
             # ports: what listens (from /proc/net), and a conflict with the port a service would publish, with the next free one
             with tempfile.TemporaryDirectory() as fk2:
                 Path(fk2, "net").mkdir()
