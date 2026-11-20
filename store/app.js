@@ -153,6 +153,7 @@ const T = {
     netApply: "Aplicar", netNeed: "Falta no host (uma vez, com sudo):", netNowTs: "O Tailscale vai fazer o login: se aparecer um link abaixo, abra-o.", netDone: "Rede aplicada.",
     netHttps: "Os apps que exigem HTTPS não funcionam com Headscale:",
     pageApps: "Meus apps",
+    bellLabel: "Notificações", bellEmpty: "Tudo em dia.",
     sortBy: "Ordenar", sort_name: "Alfabeticamente", sort_state: "Por estado", sort_recent: "Último uso", sort_cpu: "Uso de processador", sort_mem: "Uso de memória", sort_update: "Com atualização primeiro", scrollLeft: "Rolar para a esquerda", scrollRight: "Rolar para a direita",
     recent: "Usados recentemente", allApps: "Todos os apps", navCollapse: "Recolher a barra lateral", navExpand: "Expandir a barra lateral",
     portConflict: "Uma porta que este app publica já está em uso:", portTaken: (p, proto, unit, dono) => `${p}/${proto} (${unit}) ${dono ? `é do ${dono}` : "está em escuta por outro programa"}.`,
@@ -407,6 +408,7 @@ const T = {
     netApply: "Apply", netNeed: "What the host still needs (once, with sudo):", netNowTs: "Tailscale will sign in: if a link shows up below, open it.", netDone: "Network applied.",
     netHttps: "Apps that insist on HTTPS do not work with Headscale:",
     pageApps: "My apps",
+    bellLabel: "Notifications", bellEmpty: "All up to date.",
     sortBy: "Sort", sort_name: "Alphabetically", sort_state: "By state", sort_recent: "Last used", sort_cpu: "CPU use", sort_mem: "Memory use", sort_update: "Updates first", scrollLeft: "Scroll left", scrollRight: "Scroll right",
     recent: "Used recently", allApps: "All apps", navCollapse: "Collapse the sidebar", navExpand: "Expand the sidebar",
     portConflict: "A port this app publishes is already in use:", portTaken: (p, proto, unit, dono) => `${p}/${proto} (${unit}) ${dono ? `belongs to ${dono}` : "is listened on by another program"}.`,
@@ -762,6 +764,7 @@ function renderHead() {
   $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : S.view === "storage" ? t("tabStorage") : S.view === "files" ? t("files") : S.view === "settings" ? t("settings") : t("pageApps");
   $("search-box").hidden = ["metrics", "logs", "storage", "files", "settings"].includes(S.view);
   renderTabs();
+  renderBell();
 }
 
 const installed = () => S.apps.filter((a) => a.installed);
@@ -809,32 +812,42 @@ const hasUpdate = (a) => behind(a).length > 0 || a.units.some((u) => u.installed
 const hasProblem = (a) => { const st = health(a); return !!st && st[0] === "bad"; };
 const FILTERS = { updates: hasUpdate, problems: hasProblem };
 
-// Meus apps: counters as filters, and one line of what is running. Categories are for the catalog.
+// Meus apps has no chips or summary line any more: updates and problems live in the bell (renderBell).
 function renderFilters() {
-  const mine = installed();
-  const contar = (f) => mine.filter(f).length;
-  const chip = (key, label, n) => h("button", {
-    type: "button", "aria-pressed": String(S.filter === key),
-    onclick: () => { S.filter = S.filter === key ? null : key; renderGroups(); renderGrid(); },
-  }, `${label} `, h("span", { class: "count" }, String(n)));
-  const rodando = mine.filter((a) => runState(a) === "running").length;
-  const pausados = mine.filter((a) => runState(a) === "paused").length;
-  const parados = mine.length - rodando - pausados;
-  $("groups").hidden = !mine.length;
-  $("groups").classList.remove("rail");
-  fill($("groups"), chip(null, t("all"), mine.length),
-    chip("updates", t("filterUpdates"), contar(hasUpdate)), chip("problems", t("filterProblems"), contar(hasProblem)));
-  $("summary").hidden = !mine.length;
-  const comAtualizacao = contar(hasUpdate);
-  fill($("summary"), t("summaryLine")(rodando, parados, pausados),
-    comAtualizacao ? " " : null,
-    comAtualizacao ? h("button", { type: "button", id: "update-all", class: "ghost",
+  $("groups").hidden = true;
+  $("summary").hidden = true;
+}
+
+// The bell in the corner: what needs a look (updates, problems) and the update-all button.
+function renderBell() {
+  const mine = installed(), subir = mine.filter(hasUpdate), mal = mine.filter(hasProblem), n = subir.length + mal.length;
+  const rodando = mine.filter((a) => runState(a) === "running").length, pausados = mine.filter((a) => runState(a) === "paused").length;
+  const bell = $("bell");
+  fill(bell, icone("bell"), n ? h("span", { class: "bell-n" }, String(n)) : null);
+  bell.title = t("bellLabel"); bell.setAttribute("aria-label", n ? `${t("bellLabel")} (${n})` : t("bellLabel"));
+  const lista = (titulo, apps) => apps.length ? h("div", { class: "notif-sec" }, h("h4", {}, titulo, h("span", { class: "count" }, String(apps.length))),
+    ...apps.map((a) => h("button", { type: "button", class: "notif-it", onclick: () => { fecharBell(); openPanel(a.id); } }, iconPlate(a, "xs"), h("span", {}, a.name)))) : null;
+  fill($("notif"), h("h3", {}, t("bellLabel")),
+    n ? null : h("p", { class: "muted" }, t("bellEmpty")),
+    lista(t("filterUpdates"), subir),
+    subir.length ? h("button", { type: "button", id: "update-all", class: "ghost",
       onclick: (ev) => {
         const b = ev.target;
         if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = t("updateAllSure"); return; }
+        fecharBell();
         jobWindow(t("updatingAll"), () => api("/api/update-all", {}));
-      } }, t("updateAll")(comAtualizacao)) : null);
+      } }, t("updateAll")(subir.length)) : null,
+    lista(t("filterProblems"), mal),
+    mine.length ? h("p", { class: "muted notif-foot" }, t("summaryLine")(rodando, mine.length - rodando - pausados, pausados)) : null);
 }
+function fecharBell() { $("notif").hidden = true; $("bell").setAttribute("aria-expanded", "false"); }
+$("bell").addEventListener("click", (ev) => {
+  ev.stopPropagation();
+  const abrir = $("notif").hidden;
+  $("notif").hidden = !abrir; $("bell").setAttribute("aria-expanded", String(abrir));
+});
+document.addEventListener("click", (ev) => { if (!$("notif").hidden && !(ev.target.closest && ev.target.closest("#notif"))) fecharBell(); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharBell(); });
 
 function renderGroups() {
   if (S.view === "apps") return renderFilters();

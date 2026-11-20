@@ -623,7 +623,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(botoesCat.slice(1).every((b) => /\d+$/.test(b.textContent.trim())) && botoesCat[0].textContent.trim().endsWith(String(api.S.apps.filter((x) => !x.hidden).length)) || botoesCat.length > 1,
     "Loja: cada categoria mostra quantos apps tem");
   api.setView("apps");
-  confere(!$("groups").classList.contains("rail"), "Meus apps: os filtros voltam à faixa");
+  confere($("groups").hidden, "Meus apps: sem faixa de filtros");
   api.setView("store");
   confere(/descontinuado/.test(cartaoGitea.textContent) && !/instalado/.test(cartaoGitea.textContent.replace("descontinuado", "")),
     "Loja: o cartão de um app descontinuado leva o selo");
@@ -1212,13 +1212,9 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   mh.units = [unidade("homebox", { drift: "changed", image: "x:2" })];
   mm.units = [unidade("memos", { service: "failed", container: "down" })];
   api.setView("apps");
-  const chips = () => botoes($("groups")).map((b) => b.textContent.trim());
-  confere(chips().join("|") === "Todos 2|Com atualização 1|Com problema 1", `filtros com contadores (${chips().join("|")})`);
-  confere(/1 rodando · 1 parado/.test($("summary").textContent), `resumo no topo (${$("summary").textContent})`);
-  botoes($("groups"))[1].listeners.click();
-  confere($("grid").kids.length === 1 && /Homebox/.test($("grid").textContent), "filtro 'com atualização' mostra só o app com atualização");
-  botoes($("groups"))[2].listeners.click();
-  confere($("grid").kids.length === 1 && /Memos/.test($("grid").textContent), "filtro 'com problema' mostra só o app com problema");
+  confere($("groups").hidden, "Meus apps: sem as pastilhas de filtro");
+  confere(/1 rodando · 1 parado/.test($("notif").textContent), `resumo no sino (${$("notif").textContent})`);
+  confere(/Homebox/.test($("notif").textContent) && /Memos/.test($("notif").textContent), "sino: lista o app com atualização e o com problema");
   botoes($("groups"))[2].listeners.click();
   confere($("grid").kids.length === 2, "clicar de novo no filtro ativo volta a mostrar todos");
   api.setView("store"); api.setView("apps");
@@ -1621,7 +1617,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const ua = api.S.apps.find((x) => x.id === "homebox");
   ua.units = [unidade("homebox", { drift: "changed" })];
   api.setView("apps");
-  const botaoTodos = [...$("summary").walk()].find((e) => e.tag === "button" && e.attrs.id === "update-all");
+  const botaoTodos = [...$("notif").walk()].find((e) => e.tag === "button" && e.attrs.id === "update-all");
   confere(!!botaoTodos && /Atualizar todos \(1\)/.test(botaoTodos.textContent), `Meus apps: botão Atualizar todos com a contagem (${botaoTodos && botaoTodos.textContent})`);
   rotas["/api/update-all"] = { job: "ju", apps: ["homebox"] }; rotas["/api/job/ju"] = { output: "homebox ok\n", next: 1, rc: 0 };
   const antesTodos = posts.length;
@@ -1868,8 +1864,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(!/Gitea/.test(grade.textContent), "Meus apps: o que não está instalado não aparece");
   const abas = ["tab-apps", "tab-store"].map($);
   confere(/Meus apps2/.test(abas[0].textContent) && /Loja3/.test(abas[1].textContent), "abas com contagem");
-  confere(abas[0].attrs["aria-selected"] === "true" && $("groups").hidden === false
-    && botoes($("groups")).length === 3 && !/Ferramentas|Produtividade/.test($("groups").textContent), "a aba ativa é Meus apps, com filtros e sem categorias");
+  confere(abas[0].attrs["aria-selected"] === "true" && $("groups").hidden === true, "a aba ativa é Meus apps, sem faixa de filtros");
   const doMemos = tiles.find((k) => /Memos/.test(k.textContent)), doHome = tiles.find((k) => /Homebox/.test(k.textContent));
   const ancora = [...doMemos.walk()].find((e) => e.tag === "a");
   confere(ancora && ancora.attrs.href === "https://memos.example.ts" && ancora.attrs.target === "_blank" && /noopener/.test(ancora.attrs.rel),
