@@ -1978,7 +1978,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   api.S.hist = { cpu: [10, 20, 12], mem: [25, 25], disk: [65], net: [1024, 2048] };
   api.S.recent = [];
   api.renderHome();
-  confere(/Bom dia|Boa tarde|Boa noite/.test($("home").textContent), "início: saudação");
+  confere(!/Boa noite|Bom dia|Boa tarde/.test($("home").textContent), "início: sem saudação");
   confere(!/Usados recentemente/.test($("home").textContent), "sem uso ainda: sem a fileira de recentes");
   api.touchRecent("homebox"); api.renderHome();
   confere(/Usados recentemente/.test($("home").textContent) && /Homebox|HomeBox/i.test($("home").textContent) && /Todos os apps/.test($("home").textContent), "depois de abrir um app, ele aparece em Usados recentemente");

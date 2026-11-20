@@ -152,8 +152,8 @@ const T = {
     netTailnet: "Nome da rede", netTailnetHint: "os apps ganham nomes nela", netServer: "Endereço do servidor Headscale", netServerHint: "um endereço que seus aparelhos alcancem (a LAN serve em casa)",
     netApply: "Aplicar", netNeed: "Falta no host (uma vez, com sudo):", netNowTs: "O Tailscale vai fazer o login: se aparecer um link abaixo, abra-o.", netDone: "Rede aplicada.",
     netHttps: "Os apps que exigem HTTPS não funcionam com Headscale:",
-    pageApps: "Meus apps", hello2: ["Bom dia", "Boa tarde", "Boa noite"], helloLine: (n, u) => `${n} apps${u ? `, ${u} com atualização` : ""}. Clique com o botão direito num app para ver o estado.`,
-    sortBy: "Ordenar", sortName: "Alfabeticamente", sortState: "Por estado", scrollLeft: "Rolar para a esquerda", scrollRight: "Rolar para a direita",
+    pageApps: "Meus apps",
+    sortBy: "Ordenar", sort_name: "Alfabeticamente", sort_state: "Por estado", sort_recent: "Último uso", sort_cpu: "Uso de processador", sort_mem: "Uso de memória", sort_update: "Com atualização primeiro", scrollLeft: "Rolar para a esquerda", scrollRight: "Rolar para a direita",
     recent: "Usados recentemente", allApps: "Todos os apps", navCollapse: "Recolher a barra lateral", navExpand: "Expandir a barra lateral",
     portConflict: "Uma porta que este app publica já está em uso:", portTaken: (p, proto, unit, dono) => `${p}/${proto} (${unit}) ${dono ? `é do ${dono}` : "está em escuta por outro programa"}.`,
     portSuggest: (n) => `A próxima livre é a ${n}.`, portUse: (n) => `Usar a porta ${n}`, portAnyway: "Instalar mesmo assim",
@@ -406,8 +406,8 @@ const T = {
     netTailnet: "Network name", netTailnetHint: "the apps get names in it", netServer: "Headscale server address", netServerHint: "an address your devices can reach (the LAN does at home)",
     netApply: "Apply", netNeed: "What the host still needs (once, with sudo):", netNowTs: "Tailscale will sign in: if a link shows up below, open it.", netDone: "Network applied.",
     netHttps: "Apps that insist on HTTPS do not work with Headscale:",
-    pageApps: "My apps", hello2: ["Good morning", "Good afternoon", "Good evening"], helloLine: (n, u) => `${n} apps${u ? `, ${u} with an update` : ""}. Right-click an app to see its state.`,
-    sortBy: "Sort", sortName: "Alphabetically", sortState: "By state", scrollLeft: "Scroll left", scrollRight: "Scroll right",
+    pageApps: "My apps",
+    sortBy: "Sort", sort_name: "Alphabetically", sort_state: "By state", sort_recent: "Last used", sort_cpu: "CPU use", sort_mem: "Memory use", sort_update: "Updates first", scrollLeft: "Scroll left", scrollRight: "Scroll right",
     recent: "Used recently", allApps: "All apps", navCollapse: "Collapse the sidebar", navExpand: "Expand the sidebar",
     portConflict: "A port this app publishes is already in use:", portTaken: (p, proto, unit, dono) => `${p}/${proto} (${unit}) ${dono ? `belongs to ${dono}` : "is listened on by another program"}.`,
     portSuggest: (n) => `The next free one is ${n}.`, portUse: (n) => `Use port ${n}`, portAnyway: "Install anyway",
@@ -518,7 +518,9 @@ const S = {
   backupFirst: localStorage.getItem("qh-backup-first") === "1",   // the box next to Update, remembered
   rule: "tailnet",          // the host's access rule (qh --set-access)
   apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preUnit: {}, preUnitAck: {}, portaOk: {}, mh: {},
-  order: localStorage.getItem("qh-order") === "state" ? "state" : "name",    // how My apps is sorted
+  order: ["name", "state", "recent", "cpu", "mem", "update"].includes(localStorage.getItem("qh-order")) ? localStorage.getItem("qh-order") : "name",
+  recent: (() => { try { const r = JSON.parse(localStorage.getItem("qh-recent") || "[]"); return Array.isArray(r) ? r.slice(0, 8) : []; } catch (e) { return []; } })(),
+  cat: null,                // the category chosen in the title of My apps (null = all)    // how My apps is sorted
   view: null,               // "apps" (what is installed) or "store" (the catalog); kept in the URL hash
   stats: {},                // unit -> {cpu, mem}, from /api/stats
   upd: {}, checked: null,   // unit -> qh-updates --host row; when it was asked
@@ -1356,23 +1358,25 @@ async function pollWidgets() {
   renderMetrics();
 }
 
+const ORDENS = ["name", "state", "recent", "cpu", "mem", "update"];
 function renderHome() {
   const el = $("home");
   const filtrando = !!S.search.trim() || !!S.filter;
   if (S.view !== "apps" || !installed().length || filtrando) { fill(el); return; }
-  const hr = new Date().getHours(), saud = t("hello2")[hr < 12 ? 0 : hr < 18 ? 1 : 2];
-  const mine = installed(), subiu = mine.filter(hasUpdate).length;
+  const mine = installed();
   const recentes = (S.recent || []).map((id) => mine.find((a) => a.id === id)).filter(Boolean).slice(0, 8);
+  const cats = [...new Set(mine.map(groupOf))].sort((x, y) => x.localeCompare(y, S.lang));
   const fila = h("div", { class: "row-scroll" }, ...recentes.map(tile));
   const rolar = (d) => () => fila.scrollBy({ left: d * fila.clientWidth * .9, behavior: "smooth" });
   fill(el,
-    h("div", { class: "hello" }, h("b", {}, saud), h("span", {}, t("helloLine")(mine.length, subiu))),
     recentes.length ? h("div", {}, h("div", { class: "sect" }, t("recent"), h("span", { class: "rule" }),
       h("button", { type: "button", class: "arrow", "aria-label": t("scrollLeft"), onclick: rolar(-1) }, icone("chevron-left")),
       h("button", { type: "button", class: "arrow", "aria-label": t("scrollRight"), onclick: rolar(1) }, icone("chevron-right"))), fila) : null,
-    h("div", { class: "sect" }, t("allApps"), h("small", {}, `(${mine.length})`), h("label", { class: "order" }, t("sortBy"),
+    h("div", { class: "sect" }, h("select", { class: "title-select", "aria-label": t("allApps"), onchange: (ev) => { S.cat = ev.target.value || null; renderGrid(); } },
+        h("option", { value: "", selected: !S.cat }, t("allApps")), ...cats.map((c) => h("option", { value: c, selected: S.cat === c }, c))),
+      h("small", {}, `(${mine.length})`), h("label", { class: "order" }, t("sortBy"),
       h("select", { "aria-label": t("sortBy"), onchange: (ev) => { S.order = ev.target.value; try { localStorage.setItem("qh-order", S.order); } catch (e) { /* session only */ } renderGrid(); } },
-        ...["name", "state"].map((k) => h("option", { value: k, selected: S.order === k }, t(k === "name" ? "sortName" : "sortState"))))), h("span", { class: "rule" })));
+        ...ORDENS.map((k) => h("option", { value: k, selected: S.order === k }, t(`sort_${k}`))))), h("span", { class: "rule" })));
 }
 
 // An install made under an app the repository split (media-stack): said above everything, with the way to move it.
@@ -1401,12 +1405,17 @@ function renderGrid() {
   renderLegacy();
   const q = S.search.trim().toLowerCase();
   const meus = S.view === "apps";
-  const pool = meus ? installed().filter(FILTERS[S.filter] || (() => true))
+  const pool = meus ? installed().filter(FILTERS[S.filter] || (() => true)).filter((a) => !S.cat || groupOf(a) === S.cat)
                     : daLoja().filter((a) => !S.group || groupOf(a) === S.group);
   const shown = pool.filter((a) => matches(a, q));
   if (meus) {
-    const peso = (a) => (S.order === "state" ? { running: 0, paused: 1 }[runState(a)] ?? 2 : 0);
-    shown.sort((x, y) => peso(x) - peso(y) || x.name.localeCompare(y.name, S.lang));
+    const uso = (a, k) => { const r = resources(a); return r ? r[k] : -1; };
+    const chave = {
+      state: (a) => ({ running: 0, paused: 1 }[runState(a)] ?? 2),
+      recent: (a) => { const i = (S.recent || []).indexOf(a.id); return i < 0 ? 99 : i; },
+      cpu: (a) => -uso(a, "cpu"), mem: (a) => -uso(a, "mem"), update: (a) => (hasUpdate(a) ? 0 : 1),
+    }[S.order] || (() => 0);
+    shown.sort((x, y) => chave(x) - chave(y) || x.name.localeCompare(y.name, S.lang));
   }
   $("grid").className = meus ? "apps" : "";
   fill($("grid"), ...shown.map(meus ? tile : storeCard));
