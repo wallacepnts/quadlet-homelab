@@ -450,10 +450,9 @@ On the sheet of an **install** (before the app exists), the **Environment variab
 install is about to write **already filled in**, from the app's `.env.example`: the name is fixed (marked `.env`), the value is yours to change. A
 changed value is written into that `.env` right after the install (the job prints `written in the .env: KEY=value`), not into the unit, so
 Configure and the file stay the one place the app reads them from; an untouched one is left as the example has it. Only active, non-secret
-lines are shown: a password or token is not (they have their own prompts), nor a value the install fills in itself (`${TAILNET}`). **`TZ` carries the zone
-chosen for every app** in Settings (marked *global zone*, and locked): the `.env` is written with that zone, and follows it when it changes. To give that
-one app a zone of its own, **This app only** unlocks the field, and a different value is then written into its `.env`. With no global zone chosen,
-`TZ` shows the example's value like the other lines. What you add as an extra variable below still goes into the unit. The server refuses a key the example does not
+lines are shown: a password or token is not (they have their own prompts), nor a value the install fills in itself (`${TAILNET}`). **A global variable is shown as the variable**, the way CasaOS shows `TZ: $TZ`: the example says `TZ=${TZ}`, `PUID=${PUID}` or `PGID=${PGID}`, the
+field holds `${TZ}`, and beside it, in grey, what the install will write (`→ Europe/Lisbon`). Writing another value in the field gives that one app a
+value of its own (a literal; a `${...}` is refused). What you add as an extra variable below still goes into the unit. The server refuses a key the example does not
 have, a value with a line break, or one over 500 characters. An installed app does not show this block: its own `.env` is under Configure.
 
 The **Network** is a drop-down of the networks that make sense for the unit (the one it joins is chosen): its own, the tailnet proxy's (`tsdproxy-net`) any the repository does not own (yours), and **Local network (Podman default)**, which writes only a reset of `Network=` so the container sits on Podman's own network and is reached through the ports it publishes (the access rule has to be local or both). The private networks of other stacks are not offered, since joining one would put the container beside another app's database; changing it writes `Network=`
@@ -660,6 +659,21 @@ A job that goes over **several apps** (*Update all*, and *Apply to the installed
 steps of the app in turn: `App 3 of 11 · jellyfin`, moving with each app and, inside the current one, with its steps. It is fed by a
 `=== [i/N] app ===` line that the server prints before each app.
 
+## Global variables in `.env.example`
+
+An `.env.example` can name three **global variables**, the way CasaOS's `TZ: $TZ` does, instead of a number or a zone written in by hand:
+
+| Variable | What the install writes |
+| --- | --- |
+| `${TZ}` | the time zone chosen in Settings (else the host's own, from `/etc/localtime`) |
+| `${PUID}` | the uid of the user running Podman (`id -u`) |
+| `${PGID}` | the gid of the user running Podman (`id -g`) |
+
+`qh` replaces them while it writes the env file (`write_example`; the plan shows `(global variables: TZ=..., PUID=..., PGID=...)`), so an
+`.env` never holds a reference, only the value. Only these three, and only in the `${NAME}` form, are replaced; `<your-tailnet>` is the tailnet's own
+placeholder. 29 apps use `${TZ}` and 12 use `${PUID}`/`${PGID}`. (`karaoke-eternal` keeps its `1000`: its unit sets `User=1000`, and the two must agree.)
+An installed app keeps the value its `.env` got; the zone follows a change in Settings (below), the uid does not move.
+
 ## The time zone of the apps
 
 One **global** zone, chosen in **Settings, Time zone of the apps**. It is kept in two places, so nothing contradicts it:
@@ -676,7 +690,7 @@ One **global** zone, chosen in **Settings, Time zone of the apps**. It is kept i
   `tz` sets the container's `/etc/localtime` (it works even in an image with no `tzdata`, which `TZ` alone does not), and `env` sets `TZ` for
   the apps that read the variable. It reaches **every container of your user, those outside qh included**, at its next start.
 - **The apps' env files:** saving a zone also rewrites the `TZ=` line in the `.env` of every installed app that **was following** the zone: the one
-  that holds the previous global zone, or the repository's default (`America/Sao_Paulo`, what every `.env.example` ships with). So Configure shows the
+  that holds the previous global zone, the repository's old default (`America/Sao_Paulo`) or the host's own zone (what a new install got while none was chosen). So Configure shows the
   real zone, and the `.env` agrees with the container. An app whose `.env` holds **any other zone** has one of its own and keeps it: the page lists
   those apps ("another zone in the .env, kept as it is"), and `qh --tz` too. To make one follow the global zone, change its `TZ` under Configure.
 
@@ -686,8 +700,8 @@ takes the zone at its next start (an update, a restart, a boot).
 - **Restart the apps now** (`qh --apply-tz --apply`; without `--apply` it shows the plan) is the optional push: it restarts every
   app that is **running** (a stopped one stays stopped), so the zone is in effect at once. It is a job like the others (a header and a
   bar for each app, the time of each step).
-- A **new install**, with a zone chosen, writes `TZ=<zone>` into the env file it creates (the install sheet shows the row locked as *global zone*;
-  **This app only** gives that one app another). With no zone chosen, nothing changes: each app uses what its `.env` says.
+- A **new install** writes the zone into the env file it creates: the example says `TZ=${TZ}` and the install fills the variable in with the zone chosen
+  here (else the host's own). The install sheet shows the variable and what it resolves to; another value gives that one app a zone of its own.
 - The field takes any IANA zone the host knows (`/usr/share/zoneinfo`; a name that is not one is refused). Its list is **short and
   searchable**, not the 490 names at once: opened, it offers the server's own zone (`/etc/localtime`, marked) and a handful of common
   ones; typing narrows it (`sao` finds `America/Sao_Paulo`, `lis` finds `Europe/Lisbon`, at most 60 shown, scrolling), and Enter takes the

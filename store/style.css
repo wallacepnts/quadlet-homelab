@@ -903,4 +903,5 @@ dialog.pick .picker-list button:hover { background: var(--card-2); filter: none;
 .cust-row.env-file, .cust-row.env-file[data-kind=env] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 3.4rem; }
 .env-tail { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; min-width: 0; } .env-tail .link { font-size: .75rem; white-space: nowrap; } .env-tail .link[hidden] { display: none; }
 .cust-row.env-file .env-global { background: var(--card-2); color: var(--fg); } .cust-row.env-file input[readonly].env-global-value { background: var(--card-2); color: var(--muted); cursor: default; }
-.cust-row.env-file, .cust-row.env-file[data-kind=env] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 5.6rem; }
+.cust-row.env-file, .cust-row.env-file[data-kind=env] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 9rem; }
+.env-tail .env-resolved { font-size: .75rem; color: var(--muted); font-family: ui-monospace, monospace; overflow-wrap: anywhere; }

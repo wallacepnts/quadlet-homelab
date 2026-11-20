@@ -324,7 +324,7 @@ PT = {
     'every container takes it at its next start; restart the running apps now with: qh --apply-tz --apply':
         'todo container o usa na próxima partida; reinicie já os apps rodando com: qh --apply-tz --apply',
     'time zone chosen:': 'fuso escolhido:', '(none: each app keeps what its .env says)': '(nenhum: cada app mantém o que o seu .env diz)',
-    'time zone of this host:': 'fuso deste host:', 'apps whose .env holds another zone (a zone of their own, kept as it is):':
+    'global variables': 'variáveis globais', 'time zone of this host:': 'fuso deste host:', 'apps whose .env holds another zone (a zone of their own, kept as it is):':
         'apps cujo .env tem outro fuso (um fuso próprio, mantido como está):',
     'every app with a TZ follows the global zone': 'todo app com TZ segue o fuso global',
     'what is installed, running, and changed in the repository': 'o que está instalado, rodando, e mudou no repositório',
@@ -1214,6 +1214,13 @@ def _selftest_receipt():
 
 def _selftest_tz():
     import tempfile
+    v = global_vars(None)
+    assert set(v) == set(GLOBAL_VARS) and v["PUID"] == str(os.getuid()) and v["PGID"] == str(os.getgid()) and valid_tz(v["TZ"]), v
+    assert fill_global_vars("TZ=${TZ}\nPUID=${PUID}\nX=${TAILNET}\nPGID=${PGID}\nY=$TZ\n") == f"TZ={v['TZ']}\nPUID={v['PUID']}\nX=${{TAILNET}}\nPGID={v['PGID']}\nY=$TZ\n", "only the three, only in the ${NAME} form"
+    with tempfile.TemporaryDirectory() as t0:
+        assert global_vars(Path(t0))["TZ"] == host_tz(), "no zone chosen: the host's"
+        save_tz("Asia/Tokyo", Path(t0))
+        assert global_vars(Path(t0))["TZ"] == "Asia/Tokyo" and fill_global_vars("${TZ}", Path(t0)) == "Asia/Tokyo"
     assert valid_tz("UTC") and valid_tz("America/Sao_Paulo") and valid_tz("Europe/Lisbon"), "real zones"
     for ruim in ("", "../etc/passwd", "/etc/localtime", "America/Nao_Existe", "a b", "America//Sao_Paulo", None, 5):
         assert not valid_tz(ruim), ruim
@@ -1417,13 +1424,13 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
             continue
         steps.append((f"cp {ex.relative_to(ROOT)} -> {target}"
                       + ("  (substituting ${TAILNET})" if tailnet else ""),
-                      lambda ex=ex, target=target: write_example(ex, Path(target), tailnet)))
+                      lambda ex=ex, target=target: write_example(ex, Path(target), tailnet, s.home)))
         written.append(target)
         # The zone chosen for the apps goes into the file just written, when the example carries a `TZ=` line.
-        zona = saved_tz(s.home)
-        if zona and TZ_LINE.search(ex.read_text()):
-            steps.append((f"time zone: TZ={zona} (the global one) in {Path(target).name}",
-                          lambda target=target, zona=zona: set_env_value(target, "TZ", zona)))
+        if GLOBAL_VAR_REF.search(ex.read_text()):
+            vals = global_vars(s.home)
+            nomes = ", ".join(f"{k}={vals[k]}" for k in GLOBAL_VARS if f"${{{k}}}" in ex.read_text())
+            steps[-1] = (steps[-1][0] + f"  ({loc('global variables')}: {nomes})", steps[-1][1])
 
     # Only on a file this run actually writes: an existing .env is the user's,
     # and a question that silently rewrites it would be a trap. Must come after
@@ -1543,7 +1550,23 @@ ACCESS_MODES = ("local", "tailnet", "both")
 # `env` sets `TZ` for the apps that read the variable. A container takes it at its next start. The env files follow too, so they never
 # contradict the zone: saving a zone rewrites the `TZ=` line of every installed app that was FOLLOWING the zone (it carries the previous
 # global zone, or the repository's default); an app that carries any other zone has one of its own and keeps it.
-TZ_REPO_DEFAULT = "America/Sao_Paulo"      # what the `.env.example` files ship with
+TZ_REPO_DEFAULT = "America/Sao_Paulo"      # what the `.env.example` files used to ship with, and what an old install still holds
+
+# Global variables, as CasaOS has them (`TZ: $TZ`): an `.env.example` names `${TZ}`, `${PUID}` or `${PGID}` and the install writes the
+# value into the .env it creates. They come from one place: the zone chosen in Settings (else the host's own), and the user that runs Podman.
+GLOBAL_VARS = ("TZ", "PUID", "PGID")
+GLOBAL_VAR_REF = re.compile(r"\$\{(" + "|".join(GLOBAL_VARS) + r")\}")
+
+
+def global_vars(home=None):
+    """{name: value} of the global variables: TZ (the chosen zone, else the host's), PUID and PGID (the user running Podman)."""
+    return {"TZ": saved_tz(home) or host_tz(), "PUID": str(os.getuid()), "PGID": str(os.getgid())}
+
+
+def fill_global_vars(texto, home=None):
+    """The text with each `${TZ}` / `${PUID}` / `${PGID}` replaced by its value."""
+    valores = global_vars(home)
+    return GLOBAL_VAR_REF.sub(lambda m: valores[m.group(1)], texto)
 ZONEINFO = Path("/usr/share/zoneinfo")
 TZ_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+){0,2}$")
 TZ_LINE = re.compile(r"^TZ=(.*)$", re.M)
@@ -1607,9 +1630,9 @@ def host_tz():
 def sync_tz_envs(zona, anterior, home=None):
     """Put `zona` into the `TZ=` line of every installed app's env file that followed the zone before: [(app, file, was)].
 
-    A line is following when it holds the previous global zone, or the repository's default (a zone never chosen). Any other value is
-    a zone of that app's own, and stays."""
-    seguem = {anterior, TZ_REPO_DEFAULT} - {None, zona}
+    A line is following when it holds the previous global zone, the repository's old default, or the host's own zone (what a new install
+    got while none was chosen). Any other value is a zone of that app's own, and stays."""
+    seguem = {anterior, TZ_REPO_DEFAULT, host_tz()} - {None, zona}
     feitos = []
     for app, env, atual, _ in tz_targets(home):
         if atual in seguem:
@@ -2703,10 +2726,11 @@ def novo_config(source, destination, uid):
         run(["podman", "unshare", "chown", f"{uid}:{uid}", str(destination)])
 
 
-def write_example(source, destination, tailnet):
+def write_example(source, destination, tailnet, home=None):
     txt = source.read_text()
     if tailnet:
         txt = txt.replace("<your-tailnet>", tailnet)
+    txt = fill_global_vars(txt, home)
     destination.parent.mkdir(parents=True, exist_ok=True)
     # 0600 like the secret files: 54 apps ship a .env.example, several with a
     # credential field the README tells you to fill in by hand, and

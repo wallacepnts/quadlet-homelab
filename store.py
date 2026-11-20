@@ -1382,11 +1382,11 @@ ENV_VALOR_MAX = 500
 
 
 def env_file_defaults(unit):
-    """[{key, value}]: the active lines of the `.env.example` that becomes this unit's env file, what a new install starts with.
+    """[{key, value, type, var?, resolved?}]: the active lines of the `.env.example` that becomes this unit's env file, what a new install starts with.
 
-    Left out: a secret (a password type, or a name that says so) and a value that holds a `${...}` the install fills in (the tailnet).
-    `TZ` is shown with the zone chosen for every app in Settings (`global`) when there is one: the new env file leaves its own `TZ` out, so
-    the app follows that zone, and only a value that differs from it is written (a zone of that app alone)."""
+    A value that is a global variable (`${TZ}`, `${PUID}`, `${PGID}`) is shown as the variable, with `resolved` the value the install will
+    write (the zone chosen in Settings, else the host's; the user running Podman); typing another value gives that app one of its own.
+    Left out: a secret (a password type, or a name that says so) and a value that holds any other `${...}` the install fills in (the tailnet)."""
     app = unit_pasta(unit)
     if not app:
         return []
@@ -1398,15 +1398,16 @@ def env_file_defaults(unit):
         return []
     if achado is None:
         return []
-    global_tz = I.saved_tz(Path(PREFIX) if PREFIX else None)
+    valores = I.global_vars(Path(PREFIX) if PREFIX else None)
     saida = []
     for e in I.parse_env(achado.read_text()):
-        if not e["active"] or e.get("type") == "password" or SENSIVEL.search(e["key"]) or "${" in e["value"]:
+        if not e["active"] or e.get("type") == "password" or SENSIVEL.search(e["key"]):
             continue
-        if e["key"] == "TZ" and global_tz:
-            saida.append({"key": "TZ", "value": global_tz, "type": "text", "global": True})
-            continue
-        saida.append({"key": e["key"], "value": e["value"], "type": e.get("type", "text")})
+        m = I.GLOBAL_VAR_REF.fullmatch(e["value"])
+        if m:
+            saida.append({"key": e["key"], "value": e["value"], "type": "text", "var": m.group(1), "resolved": valores[m.group(1)]})
+        elif "${" not in e["value"]:
+            saida.append({"key": e["key"], "value": e["value"], "type": e.get("type", "text")})
     return saida
 
 
@@ -3964,7 +3965,8 @@ class Handler(BaseHTTPRequestHandler):
                     if pedido:
                         padrao = {e["key"]: e["value"] for e in env_file_defaults(nome)}
                         if (not isinstance(pedido, dict) or any(k not in padrao for k in pedido)
-                                or any(not isinstance(v, str) or "\n" in v or "\r" in v or len(v) > ENV_VALOR_MAX for v in pedido.values())):
+                                or any(not isinstance(v, str) or "\n" in v or "\r" in v or len(v) > ENV_VALOR_MAX or (v != padrao[k] and "${" in v)
+                                       for k, v in pedido.items())):
                             return self._json(400, {"error": f"{nome}: " + loc("a variable of the .env that does not exist, or a value that is not valid")})
                         mudou = {k: v for k, v in pedido.items() if v != padrao[k]}
                         if mudou:
@@ -4643,22 +4645,24 @@ def selftest():
             # the .env variables come filled in on the install sheet; the ones changed there are written into the .env the install makes
             pb = json.loads(pedir("/api/custom?unit=bazarr&pre=1", headers=ok)[2])
             padroes = {e["key"]: e["value"] for e in pb["env_file"]}
-            assert padroes.get("PUID") == "1000" and padroes.get("TZ") == "America/Sao_Paulo", pb["env_file"]
+            assert padroes.get("PUID") == "${PUID}" and padroes.get("TZ") == "${TZ}", pb["env_file"]
+            por_chave = {e["key"]: e for e in pb["env_file"]}
+            assert por_chave["PUID"]["var"] == "PUID" and por_chave["PUID"]["resolved"] == str(os.getuid()) and por_chave["TZ"]["resolved"], por_chave
             assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["env_file"] == [], "an installed unit has its own .env: the sheet does not show the example"
-            # with a zone chosen for every app, the TZ row carries that zone and says so; a value of its own goes into the .env
+            # the TZ row is the variable, and what it resolves to follows the zone chosen in Settings
             I.save_tz("Europe/Lisbon", Path(PREFIX))
             try:
                 tzl = {e["key"]: e for e in json.loads(pedir("/api/custom?unit=bazarr&pre=1", headers=ok)[2])["env_file"]}
-                assert tzl["TZ"]["value"] == "Europe/Lisbon" and tzl["TZ"]["global"] is True and "global" not in tzl["PUID"], tzl
+                assert tzl["TZ"]["value"] == "${TZ}" and tzl["TZ"]["resolved"] == "Europe/Lisbon", tzl
             finally:
                 I.save_tz(None, Path(PREFIX))
             cfg_b = {"ports": pb["effective"]["ports"], "volumes": pb["effective"]["volumes"], "env": pb["effective"]["env"],
                      "devices": pb["effective"]["devices"], "caps": pb["effective"]["caps"], "restart": pb["restart"] or ""}
-            for ruim_e in ({"NAO_EXISTE": "x"}, {"PUID": "1\n2"}, {"PUID": "x" * 600}, ["PUID"]):
+            for ruim_e in ({"NAO_EXISTE": "x"}, {"PUID": "1\n2"}, {"PUID": "x" * 600}, ["PUID"], {"PUID": "${TZ}"}):
                 st, _, corpo = pedir("/api/run", json.dumps({"app": "bazarr", "action": "install", "custom": {"bazarr": {**cfg_b, "envfile": ruim_e}}}).encode(), api)
                 assert st == 400, (ruim_e, st, corpo)
             st, _, corpo = pedir("/api/run", json.dumps({"app": "bazarr", "action": "install",
-                                                         "custom": {"bazarr": {**cfg_b, "envfile": {"PUID": "1234", "PGID": "1000"}}}}).encode(), api)
+                                                         "custom": {"bazarr": {**cfg_b, "envfile": {"PUID": "1234", "PGID": "${PGID}"}}}}).encode(), api)
             assert st == 202, (st, corpo)
             for _ in range(600):
                 estado = json.loads(pedir(f"/api/job/{json.loads(corpo)['job']}", headers=ok)[2])
@@ -4666,8 +4670,8 @@ def selftest():
                     break
                 time.sleep(0.5)
             envb = I.Service("bazarr", PREFIX).env_file_for("bazarr")
-            assert estado["rc"] == 0 and "PUID=1234" in Path(envb).read_text() and "PGID=1000" in Path(envb).read_text(), (estado["output"][-300:], Path(envb).read_text())
-            assert "PUID=1000" not in Path(envb).read_text(), "the changed value replaced the example's"
+            assert estado["rc"] == 0 and "PUID=1234" in Path(envb).read_text() and f"PGID={os.getgid()}" in Path(envb).read_text(), (estado["output"][-300:], Path(envb).read_text())
+            assert "${" not in Path(envb).read_text(), "a global variable is written as its value, never as a reference"
 
             # the panel on its own: settings (the access rule), update everything, delete the data with a typed name
             def espera_job(corpo_json):
