@@ -823,7 +823,7 @@ function renderBell() {
   const mine = installed(), subir = mine.filter(hasUpdate), mal = mine.filter(hasProblem), n = subir.length + mal.length;
   const rodando = mine.filter((a) => runState(a) === "running").length, pausados = mine.filter((a) => runState(a) === "paused").length;
   const bell = $("bell");
-  fill(bell, icone("bell"), n ? h("span", { class: "bell-n" }, String(n)) : null);
+  fill(bell, n ? h("span", { class: "bell-n" }, String(n)) : null);
   bell.title = t("bellLabel"); bell.setAttribute("aria-label", n ? `${t("bellLabel")} (${n})` : t("bellLabel"));
   const lista = (titulo, apps) => apps.length ? h("div", { class: "notif-sec" }, h("h4", {}, titulo, h("span", { class: "count" }, String(apps.length))),
     ...apps.map((a) => h("button", { type: "button", class: "notif-it", onclick: () => { fecharBell(); openPanel(a.id); } }, iconPlate(a, "xs"), h("span", {}, a.name)))) : null;
