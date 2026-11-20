@@ -3338,14 +3338,21 @@ for (const id of ["panel", "install", "bulk", "history", "files", "resources", "
   d.addEventListener("mousedown", (ev) => { apertou = fora(ev); });
   d.addEventListener("click", (ev) => { if (apertou && fora(ev)) d.close(); apertou = false; });
 }
-// In the customization sheet a click in a text field puts the caret at the end of its text, wherever in the field it landed (the top or
-// bottom edge used to send it to the start or to the end, depending on where). A selection (a drag, a double click) is left alone.
+// In the customization sheet, a click in the empty part of a text field, after its text, puts the caret at the end of the text, wherever
+// across the field's height it landed (the top and bottom edges used to send it to the start or to the end, depending on where). A click on
+// the text itself puts the caret there, as usual, and a selection (a drag, a double click) is left alone.
+let medidor = null;
+function fimDoTexto(i) {          // the x, on the page, where the text of a field ends
+  const c = getComputedStyle(i);
+  medidor = medidor || document.createElement("canvas").getContext("2d");
+  medidor.font = c.font || `${c.fontSize} ${c.fontFamily}`;
+  const r = i.getBoundingClientRect();
+  return r.left + (parseFloat(c.borderLeftWidth) || 0) + (parseFloat(c.paddingLeft) || 0) - (i.scrollLeft || 0) + medidor.measureText(i.value).width;
+}
 $("custom").addEventListener("mouseup", (ev) => {
   const i = ev.target;
-  if (i && i.tagName === "INPUT" && ["text", "search", "password"].includes(i.type) && i.selectionStart === i.selectionEnd) {
-    const fim = i.value.length;
-    i.setSelectionRange(fim, fim);
-  }
+  if (!i || i.tagName !== "INPUT" || !["text", "search", "password"].includes(i.type) || i.selectionStart !== i.selectionEnd) return;
+  if (ev.clientX > fimDoTexto(i)) i.setSelectionRange(i.value.length, i.value.length);
 });
 $("lb-close").addEventListener("click", () => $("lightbox").close());
 $("lb-prev").addEventListener("click", () => lightboxGo(-1));

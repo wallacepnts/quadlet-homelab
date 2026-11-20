@@ -400,14 +400,22 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     const um = api.iconPlate({ id: "x", name: "X", icon: "x.svg", icon_cfg: { bg: "#112233" } });
     confere(um.style["--bgc"] === "#112233", `uma cor só continua valendo (${um.style["--bgc"]})`); }
 
-  // a click in a text field of the sheet puts the caret at the end; a selection is left alone
+  // a click in the empty part after the text puts the caret at the end, at any height; on the text it stays where it was; a selection is left alone
   { let posicao = null;
-    const campo = (ini, fim) => ({ tagName: "INPUT", type: "text", value: "ghcr.io/o/r", selectionStart: ini, selectionEnd: fim, setSelectionRange(a, b) { posicao = [a, b]; } });
-    $("custom").listeners.mouseup({ target: campo(0, 0) });
-    confere(posicao && posicao[0] === 11 && posicao[1] === 11, "clicar no campo leva o cursor ao fim do texto");
-    posicao = null; $("custom").listeners.mouseup({ target: campo(2, 6) });
+    global.getComputedStyle = () => ({ font: "16px x", fontSize: "16px", fontFamily: "x", borderLeftWidth: "1px", paddingLeft: "10px" });
+    El.prototype.getContext = () => ({ measureText: (txt) => ({ width: txt.length * 8 }) });
+    const campo = (ini, fim) => ({ tagName: "INPUT", type: "text", value: "ghcr.io/o/r", scrollLeft: 0, selectionStart: ini, selectionEnd: fim,
+      getBoundingClientRect: () => ({ left: 100 }), setSelectionRange(a, b) { posicao = [a, b]; } });
+    // the text ends at x = 100 + 1 + 10 + 11 * 8 = 199
+    $("custom").listeners.mouseup({ target: campo(0, 0), clientX: 300, clientY: 2 });
+    confere(posicao && posicao[0] === 11 && posicao[1] === 11, "depois do texto, no alto do campo: o cursor vai ao fim");
+    posicao = null; $("custom").listeners.mouseup({ target: campo(11, 11), clientX: 300, clientY: 38 });
+    confere(posicao && posicao[0] === 11, "depois do texto, embaixo: também ao fim");
+    posicao = null; $("custom").listeners.mouseup({ target: campo(4, 4), clientX: 150, clientY: 20 });
+    confere(posicao === null, "sobre o texto: o cursor fica onde se clicou");
+    posicao = null; $("custom").listeners.mouseup({ target: campo(2, 6), clientX: 300 });
     confere(posicao === null, "uma seleção (arrastar, clique duplo) não é desfeita");
-    posicao = null; $("custom").listeners.mouseup({ target: { tagName: "BUTTON", type: "button" } });
+    posicao = null; $("custom").listeners.mouseup({ target: { tagName: "BUTTON", type: "button" }, clientX: 300 });
     confere(posicao === null, "só os campos de texto são afetados"); }
 
   // the Appearance tab saves on its own: the title and the Web UI go to /api/look, and nothing of the unit is applied

@@ -223,6 +223,17 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("document.querySelector('#custom .web-ui').scrollIntoView({block: 'center'})"); await esperar(300);
     await foto("97-webui-duas");
     console.log("redes:", await ev("[...document.querySelectorAll('#custom select[aria-label=\"Rede\"] option')].map((o) => o.textContent).join(' | ')"));
+    { // real clicks: after the text (at the top, at the bottom) the caret goes to the end; on the text it stays where it was clicked
+      const caixa = await ev("(() => { const i = document.querySelector('#custom input[aria-label=\"Imagem do contêiner\"]'); i.scrollIntoView({block: 'center'}); const r = i.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, n: i.value.length }; })()");
+      const clique = async (x, y) => { await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 }); await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 }); await esperar(150); };
+      const pos = async () => ev("document.querySelector('#custom input[aria-label=\"Imagem do contêiner\"]').selectionStart");
+      await clique(caixa.l + caixa.w - 12, caixa.t + 3);
+      console.log("caret depois do texto, no alto:", await pos(), "de", caixa.n);
+      await clique(caixa.l + 20, caixa.t + caixa.h / 2);
+      console.log("caret sobre o texto (início):", await pos());
+      await clique(caixa.l + caixa.w - 12, caixa.t + caixa.h - 3);
+      console.log("caret depois do texto, embaixo:", await pos(), "de", caixa.n);
+    }
     console.log("tags:", await ev("[...document.querySelectorAll('#custom datalist option')].slice(0, 6).map((o) => o.value).join(' ') + ' (' + document.querySelectorAll('#custom datalist option').length + ')'"));
     console.log("campos:", await ev("[...document.querySelectorAll('#custom input[aria-label=\"Imagem do contêiner\"], #custom input[aria-label=\"Versão (tag)\"]')].map((i) => i.value + '|' + i.placeholder + '|' + i.readOnly).join(' ; ')"));
     await ev("document.querySelector('#custom .combo-arrow').click()"); await esperar(400);
