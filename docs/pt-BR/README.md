@@ -87,6 +87,26 @@ criação, então uma unit certa no disco pode estar rodando num container com
 as anteriores. Tag móvel (`latest`) é sempre puxada. Para passar por cima,
 use `--reinstall`.
 
+## Por que rootless
+
+A maior parte dos gerenciadores de containers usa o Docker, com um daemon único que roda como root, e o grupo `docker` é root sem
+senha no host. Aqui nada roda como root: os containers vivem nos namespaces do seu usuário, os serviços são units
+`systemd --user`, e o painel é um processo seu que nunca guarda o socket de containers. O pouco que o host precisa uma vez (a faixa
+de subuid, o lingering) são passos com `sudo` que você dá de propósito; o instalador e o painel não os dão.
+
+| | Docker com daemon root | Este repositório |
+| --- | --- | --- |
+| Modelo de privilégio | O daemon é root; o grupo `docker` é root | Podman rootless, containers em namespaces de usuário |
+| Se um container for escapado | O host inteiro: sistema, arquivos, credenciais | Um usuário sem privilégios |
+| Motor | Um daemon: se cair, todos os apps caem | Sem daemon: cada container é supervisionado pelo systemd |
+| Gerência dos serviços | Política de reinício própria | Units Quadlet nativas: dependências, saúde, ordem de início |
+| Volumes | `/var/lib/docker`, do root | Pastas suas, com rótulo SELinux privado (`:Z`) por serviço |
+| Versões | `latest` é comum | Versão ou digest fixado em toda imagem; o `check.py` recusa tag flutuante |
+| Dentro do container | O que a imagem traz | Medido por container: `DropCapability=ALL`, `NoNewPrivileges`, `PidsLimit`, `ReadOnly`, `User` onde o app aceita (regra 20) |
+| O socket de containers | Costuma ser montado nos apps | Nunca é montado num app |
+
+O estado medido de cada container, e o que cada imagem recusou, está em [`docs/pt-BR/endurecimento.md`](./endurecimento.md).
+
 ## Requisitos
 
 - **Podman 6.0 ou mais novo.** O mínimo do repositório inteiro (regra 23 das

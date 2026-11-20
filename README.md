@@ -87,6 +87,26 @@ labels in at creation, so a unit correct on disk can still be backed by a
 container running the previous ones. A moving tag (`latest`) is always
 pulled. To go through anyway, use `--reinstall`.
 
+## Why rootless
+
+Most container managers run Docker through one daemon that runs as root, and the `docker` group is passwordless root on the host.
+Here nothing runs as root: the containers live in your user's namespaces, the services are `systemd --user` units, and the panel is
+a process of yours that never holds a container socket. The few things the host needs once (the subuid range, lingering) are
+`sudo` steps you take on purpose; the installer and the panel do not.
+
+| | Docker with a root daemon | This repository |
+| --- | --- | --- |
+| Privilege model | The daemon is root; the `docker` group is root | Rootless Podman, containers in user namespaces |
+| If a container is escaped | The whole host: system, files, credentials | A user without privileges |
+| Engine | One daemon: if it dies, every app dies | No daemon: each container is supervised by systemd |
+| Service management | Its own restart policy | Native Quadlet units: dependencies, health, start order |
+| Volumes | Root-owned `/var/lib/docker` | Folders of yours, with a private SELinux label (`:Z`) per service |
+| Versions | `latest` is common | A pinned version or digest on every image; `check.py` refuses a floating tag |
+| Inside the container | What the image brings | Measured per container: `DropCapability=ALL`, `NoNewPrivileges`, `PidsLimit`, `ReadOnly`, `User` where the app takes them (rule 20) |
+| The container socket | Often mounted into apps | Never mounted into an app |
+
+The measured state of each container, and what each image refused, is in [`docs/hardening.md`](./docs/hardening.md).
+
 ## Requirements
 
 - **Podman 6.0 or newer.** The minimum of the whole repository (rule 23 of the
