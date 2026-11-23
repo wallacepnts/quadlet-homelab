@@ -1141,3 +1141,5 @@ main:not(.apps)[data-cols="3"] .card.store { --ico: 72px; --btn: 6.5rem; --gap: 
 .card.store .tags .tag { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
 main:not(.apps)[data-cols="3"] .card.store .tags { padding-right: 0; }
 main:not(.apps)[data-cols="3"] .card.store .tags .tag:nth-child(n+2) { display: none; }
+.card.store .plate { align-self: start; }
+.card.store .tx h3 { margin-top: 0; line-height: 1.2; }
