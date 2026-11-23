@@ -1110,7 +1110,6 @@ main:not(.apps)[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)
 .card.store p.desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow: hidden; line-height: 1.35; margin: var(--s-1) 0; }
 .card.store { min-height: 112px; }
 .card.store .tags { display: flex; flex-wrap: wrap; gap: var(--s-1); padding-right: 9.5rem; }
-.card.store .get.up { background: #4a7d14; color: #fff; }
 .card.store .get:disabled { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); cursor: not-allowed; }
 .card.store.off .plate { filter: grayscale(1); opacity: .6; }
 main:not(.apps)[data-cols="3"] .card.store { grid-template-columns: 72px minmax(0, 1fr); min-height: 96px; gap: var(--s-3); }

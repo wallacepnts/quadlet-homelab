@@ -1941,7 +1941,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     // an installed app with a newer version
     aHome.units[0].drift = "changed"; api.renderGrid();
     k = grade.kids.filter((x) => x.attrs && /card store/.test(x.attrs.class)).find((x) => /Homebox/.test(x.textContent));
-    confere(botoes(k).some((b) => b.textContent === "Atualizar"), "Loja: app instalado com versão nova mostra o botão Atualizar");
+    confere(!botoes(k).some((b) => b.textContent === "Atualizar") && /Instalado|instalado/i.test(k.textContent), "Loja: app instalado com versão nova continua só Instalado (atualizar é em Meus apps e no sino)");
     aHome.units[0].drift = null;
     // 3. the filter and the order
     api.S.storeFilter = "installed"; api.renderGrid();

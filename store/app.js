@@ -1305,11 +1305,7 @@ function indisponivel(a) {
 function botaoLoja(a) {
   const ocupado = S.activeApp === a.id ? S.activeAction : null;
   if (ocupado) return h("span", { class: "get got", "aria-live": "polite" }, ocupado === "install" ? t("installingNow") : t("updatingNow"));
-  if (a.installed) {
-    const novo = behind(a)[0], deriva = a.units.some((u) => u.installed && u.drift);
-    if (novo || deriva) return h("button", { type: "button", class: "get up", onclick: () => { openPanel(a.id); updateNow(novo ? "upgrade" : "update"); } }, t("update"));
-    return h("span", { class: "get got", "aria-hidden": "true" }, t("installedBadge"));
-  }
+  if (a.installed) return h("span", { class: "get got", "aria-hidden": "true" }, t("installedBadge"));      // updating is done from My apps and the bell, not here
   const motivo = indisponivel(a);
   if (motivo) return h("button", { type: "button", class: "get", disabled: true, title: motivo, "aria-label": `${t("unavailable")}: ${motivo}` }, t("unavailable"));
   return h("button", { type: "button", class: "get", onclick: () => instalar(a.id) }, t("getApp"));

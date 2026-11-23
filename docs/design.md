@@ -48,7 +48,7 @@ looked at by hand when a page is added.
 
 My apps shows each app as a square cover: the icon on its own colour, the name under it (like Plex), nothing laid over the picture. A stopped app is gray. Resting the pointer on a cover for a second grows it with a glass sheen and opens a translucent card beside it (state, use, version, category, Open/Stop/customize). The title of the list is a category selector with a sort control (alphabetical, state, last used, CPU, memory, updates first); the recently used apps are a scrolling row. State and updates live in the bell at the top right, not on the covers. Every icon's drawing is measured and scaled to the same share of its plate on every screen; a tile icon (a coloured rounded square) fills the cover in its own colour, and a colour chosen in Customize replaces the whole background.
 
-The **Petrol** theme (Settings → Appearance) is a flat slate blue with the teal accent. The Store is a list of square covers (1, 2 or 3 per row), each with a same-size Install / Installed / Update / Unavailable button at the bottom right, a "···" menu, up to three labels, and, after a second, a card with the first screenshot. A row of the newest apps, a filter (all, installed, not installed) and the same sort control sit above it.
+The **Petrol** theme (Settings → Appearance) is a flat slate blue with the teal accent. The Store is a list of square covers (1, 2 or 3 per row), each with a same-size Install / Installed / Unavailable button at the bottom right, a "···" menu, up to three labels, and, after a second, a card with the first screenshot. A row of the newest apps, a filter (all, installed, not installed) and the same sort control sit above it.
 
 ## What this panel does not do
 
