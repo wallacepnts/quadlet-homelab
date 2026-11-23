@@ -442,7 +442,7 @@ contra a memória e o número de núcleos do host. Onde faltam os controladores 
 desligados, com o motivo, e o servidor recusa salvar um limite de qualquer jeito. Um limite que a
 própria unit traz não se tira por aqui. Vale na próxima partida do container. Confira o seu com
 `cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers`.
-Delegá-los é uma mudança de root que este repositório não faz por você: um drop-in como
+Delegá-los é uma mudança de root que o `qh` não faz sozinho (o `bootstrap.sh` oferece, perguntando antes: padrão não; sem terminal só imprime o comando): um drop-in como
 `/etc/systemd/system/user@.service.d/delegate.conf` com `[Service]` e `Delegate=cpu cpuset io
 memory pids`, e depois sair e entrar de novo. Este caminho foi escrito e testado contra um
 `cgroup.controllers` de mentira, não num host que delega.

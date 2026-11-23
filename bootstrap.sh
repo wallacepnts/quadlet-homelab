@@ -74,6 +74,10 @@ pt*)
     M_PGPUASK="adicionar seu usuário a esse grupo agora (usa sudo)? [s/N]"
     M_PGPUOK="feito. Saia e entre de novo na sessão para valer."
     M_PGPUFAIL="não deu certo; rode à mão:"
+    M_PDLG="limites de memória e CPU: o systemd do seu usuário não delega esses controladores, então os controles deslizantes de Personalizar ficam desligados (com um limite o container nem sobe)."
+    M_PDLGASK="ligar agora (cria /etc/systemd/system/user@.service.d/delegate.conf, usa sudo)? [s/N]"
+    M_PDLGOK="feito. Saia e entre de novo na sessão (ou reinicie) para valer."
+    M_PDLGDONE="a delegação já está configurada: falta sair e entrar de novo na sessão (ou reiniciar)."
     M_POPEN="abra o painel no navegador e instale os apps por ele."
     ;;
 *)
@@ -121,6 +125,10 @@ pt*)
     M_PGPUASK="add your user to that group now (uses sudo)? [y/N]"
     M_PGPUOK="done. Log out and back in for it to apply."
     M_PGPUFAIL="that did not work; run it by hand:"
+    M_PDLG="memory and CPU limits: your user's systemd does not delegate those controllers, so the sliders in Customize stay off (with a limit the container would not start)."
+    M_PDLGASK="turn it on now (creates /etc/systemd/system/user@.service.d/delegate.conf, uses sudo)? [y/N]"
+    M_PDLGOK="done. Log out and back in (or reboot) for it to apply."
+    M_PDLGDONE="delegation is already set up: log out and back in (or reboot) for it to apply."
     M_POPEN="open the panel in a browser and install apps from there."
     ;;
 esac
@@ -331,6 +339,37 @@ setup_gpu() {
     say "  $cmd"
 }
 setup_gpu
+
+# 6c. The memory and CPU limits of Customize need those cgroup controllers delegated to the user's systemd; without them a
+#     container with a limit does not start, so the panel keeps the sliders off. Turning it on is a root change (a drop-in
+#     for user@.service) and takes a new login: asked like the video card, never done on its own. NO_DELEGATE_CHECK=1 skips.
+setup_delegate() {
+    [ "${NO_DELEGATE_CHECK:-}" = 1 ] && return 0
+    local uid dir ctl cmd resp="" arq=/etc/systemd/system/user@.service.d/delegate.conf
+    uid=$(id -u)
+    ctl=/sys/fs/cgroup/user.slice/user-$uid.slice/user@$uid.service/cgroup.controllers
+    [ -r "$ctl" ] || return 0
+    tr ' ' '\n' < "$ctl" | grep -qx memory && tr ' ' '\n' < "$ctl" | grep -qx cpu && return 0
+    printf '\n'
+    if [ -f "$arq" ]; then say "$M_PDLGDONE"; return 0; fi
+    say "$M_PDLG"
+    cmd="sudo sh -c 'mkdir -p /etc/systemd/system/user@.service.d && printf \"[Service]\\nDelegate=cpu cpuset io memory pids\\n\" > $arq && systemctl daemon-reload'"
+    if [ "${PANEL_DRY:-}" != 1 ] && { : < /dev/tty; } 2>/dev/null; then
+        printf '  %s ' "$M_PDLGASK"
+        { read -r resp < /dev/tty; } 2>/dev/null || resp=""
+        case "$resp" in
+            s|S|y|Y|sim|yes)
+                if sudo sh -c "mkdir -p /etc/systemd/system/user@.service.d && printf '[Service]\nDelegate=cpu cpuset io memory pids\n' > $arq && systemctl daemon-reload"; then
+                    say "$M_PDLGOK"
+                else
+                    say "$M_PGPUFAIL  $cmd"
+                fi
+                return 0 ;;
+        esac
+    fi
+    say "  $cmd"
+}
+setup_delegate
 
 # 7. Hand over. With the panel up, that is where to go; with an argument, a service's plan (a dry-run).
 printf '\n'

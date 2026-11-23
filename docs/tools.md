@@ -535,6 +535,7 @@ Delegating them is a root change that this repository does not make for you: a d
 `/etc/systemd/system/user@.service.d/delegate.conf` with `[Service]` and `Delegate=cpu cpuset io
 memory pids`, then log out and in. This path was written and tested against a stand-in
 `cgroup.controllers`, not on a host that delegates them.
+`bootstrap.sh` offers to write that file (it asks first, default no; with no terminal it only prints the command).
 
 `store/test/ui.js` runs the page in Node against a stand-in DOM, and
 `store/test/browser.js` drives a real Chromium through it (`node
