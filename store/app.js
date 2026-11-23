@@ -2469,14 +2469,19 @@ function formAparencia(a) {
   const pinta = () => {
     if (cor) { placa.setAttribute("data-custom", "1"); placa.style.setProperty("--bgc", fundoIcone(cor, cor2)); } else placa.removeAttribute("data-custom");
   };
-  const c1 = par(cor, t("lkIconBg"), (v) => { cor = v; if (!cor) cor2 = ""; mostra(); pinta(); });
+  // With no colour chosen, the swatch and the hint show the icon's own default (a tile icon's colour), not a blank.
+  const rgbHex = (txt) => { const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(txt || ""); return m ? `#${[1, 2, 3].map((i) => (+m[i]).toString(16).padStart(2, "0")).join("")}` : ""; };
+  const c1 = par(cor, t("lkIconBg"), (v) => { cor = v; if (!cor) cor2 = ""; mostra(); pinta(); mostraPadrao(); });
+  function mostraPadrao() { const p = rgbHex(placa._tile); c1.hex.placeholder = p || "#rrggbb"; if (!cor && p) c1.seletor.value = p; }
+  mostraPadrao();
+  img.addEventListener("load", mostraPadrao);
   const c2 = par(cor2, t("lkIconBg2"), (v) => { cor2 = v; pinta(); });
   const campoCor = c1.seletor, campoHex = c1.hex;
   const grupo2 = h("span", { class: "look-color-2" }, h("span", { class: "look-color-label" }, "→"), c2.seletor, c2.hex);
   const degrade = h("button", { type: "button", class: "link", onclick: () => {
     if (cor2 || !cor) { cor2 = ""; c2.hex.value = ""; } else { cor2 = "#7b9bff"; c2.hex.value = cor2; c2.seletor.value = cor2; }
     mostra(); pinta(); } }, "");
-  const semCor = h("button", { type: "button", class: "link", onclick: () => { cor = ""; cor2 = ""; c1.hex.value = ""; c2.hex.value = ""; mostra(); pinta(); } }, t("lkIconBgNone"));
+  const semCor = h("button", { type: "button", class: "link", onclick: () => { cor = ""; cor2 = ""; c1.hex.value = ""; c2.hex.value = ""; mostra(); pinta(); mostraPadrao(); } }, t("lkIconBgNone"));
   // The second pair and the gradient button follow the first colour: with none there is nothing to blend.
   function mostra() {
     grupo2.hidden = !cor2;
