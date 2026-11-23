@@ -26,6 +26,19 @@ PORT = re.compile(r"^(?:([^:]+):)?(\d+):(\d+)(/\w+)?$")
 SKIP_FILES = {"app.json", MARKER, ".gitignore"}
 
 
+DRAFT = ".draft"
+DRAFT_TTL = 6 * 3600
+
+
+def fresh_draft(folder):
+    """An unrecorded instance folder the panel made to customize before installing, not yet stale."""
+    import time
+    try:
+        return time.time() - (Path(folder) / DRAFT).stat().st_mtime < DRAFT_TTL
+    except OSError:
+        return False
+
+
 def is_instance(folder):
     return (Path(folder) / MARKER).is_file()
 

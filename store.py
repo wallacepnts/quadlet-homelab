@@ -3628,6 +3628,29 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": erro}) if erro else self._json(200, {"look": look_load().get(app, {}), "icon": True})
             erros = look_save(app, {k: d[k] for k in ("title", "icon_bg", "icon_bg2", "webui") if k in d})
             return self._json(400, {"error": "; ".join(erros)}) if erros else self._json(200, {"look": look_load().get(app, {})})
+        if url.path in ("/api/instance/draft", "/api/instance/discard"):
+            # The folder of an instance that does not exist yet, so the sheet can customize it before the install:
+            # unrecorded (nothing is installed, no unit is written), dropped by `discard` or, stale, by the next qh run.
+            casa = Path(PREFIX) if PREFIX else Path.home()
+            if url.path.endswith("/draft"):
+                app, nome = d.get("app", ""), d.get("name", "")
+                base = I.APPS / app if NOME.match(app or "") else None
+                if (base is None or not base.is_dir() or not isinstance(nome, str) or I.instances.is_instance(base)
+                        or I.instances.refusal(base) or I.instances.name_problem(app, nome, I.taken_names(casa))):
+                    return self._json(400, {"error": loc("unknown action")})
+                try:
+                    novo = I.create_instance(app, nome, casa, False, draft=True)
+                except SystemExit as e:
+                    return self._json(400, {"error": str(e)})
+                invalidate_caches()
+                return self._json(200, {"id": novo})
+            alvo = I.APPS / d.get("id", "")
+            if (not NOME.match(d.get("id") or "") or not alvo.is_dir() or not I.instances.is_instance(alvo)
+                    or d["id"] in I.instances.load(casa) or not (alvo / I.instances.DRAFT).is_file()):
+                return self._json(400, {"error": loc("unknown action")})
+            shutil.rmtree(alvo)
+            invalidate_caches()
+            return self._json(200, {"ok": True})
         if url.path in ("/api/custom/preview", "/api/custom/apply", "/api/custom/reset"):
             unit = d.get("unit", "")
             if not unit_exists(unit):
@@ -3957,7 +3980,7 @@ class Handler(BaseHTTPRequestHandler):
                 planos, envs = {}, {}
                 for nome, cfg in custom.items():
                     caminho = next(I.APPS.glob(f"*/{nome}.container"), None) if unit_exists(nome) else None
-                    if caminho is None or caminho.parent.name != app:
+                    if caminho is None or caminho.parent.name != (f"{app}-{nova}" if nova else app):
                         return self._json(400, {"error": loc("unknown unit")})
                     cfg = dict(cfg) if isinstance(cfg, dict) else cfg
                     # The variables of the `.env` the sheet showed filled in: only the ones the person changed, and only keys the example has.
@@ -3980,7 +4003,7 @@ class Handler(BaseHTTPRequestHandler):
                 def depois(planos=planos, envs=envs):
                     feito = True
                     for nome, valores in envs.items():           # the .env the install has just written
-                        arq = I.Service(app, PREFIX or None).env_file_for(nome)
+                        arq = I.Service(f"{app}-{nova}" if nova else app, PREFIX or None).env_file_for(nome)
                         for chave, valor in valores.items():
                             if arq and Path(arq).exists():
                                 I.set_env_value(arq, chave, valor)
@@ -4003,7 +4026,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(400, {"error": loc("unknown action")})
                 escritos = {}
                 for nome, texto in unidades_proprias.items():
-                    if not unit_exists(nome) or unit_pasta(nome) != app:
+                    if not unit_exists(nome) or unit_pasta(nome) != (f"{app}-{nova}" if nova else app):
                         return self._json(400, {"error": loc("unknown unit")})
                     rev = unit_review(nome, texto)
                     if rev["errors"]:

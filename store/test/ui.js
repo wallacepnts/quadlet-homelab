@@ -1617,11 +1617,18 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const ua = api.S.apps.find((x) => x.id === "homebox");
   ua.units = [unidade("homebox", { drift: "changed" })];
   api.setView("apps");
-  { const base = api.S.apps.find((x) => x.id === "homebox"); const antesPosts = posts.length; $("custom").close && $("custom").close();
-    api.showInstanceSheet(base);
-    const campo = [...$("c-body").walk()].find((e) => e.tag === "input");
-    confere($("custom").open && !$("panel").open && campo && /\S/.test(campo.value || "") && posts.length === antesPosts, `nova instalação personalizada: abre direto, com o nome sugerido (${campo && campo.value}) e nada é criado`);
-    $("custom").close(); }
+  { const catA = rotas["/api/catalog"], draftA = rotas["/api/instance/draft"], discA = rotas["/api/instance/discard"];
+    const b0 = api.S.apps.find((x) => x.id === "homebox"), antesPosts = posts.length;
+    rotas["/api/instance/draft"] = { id: "homebox-2" }; rotas["/api/instance/discard"] = { ok: true };
+    rotas["/api/catalog"] = { ...catA, apps: [...catA.apps, { ...b0, id: "homebox-2", name: "HomeBox [2]", instance_of: "homebox", installed: false, units: b0.units.map((u) => ({ ...u, unit: "homebox-2", installed: false })), main_unit: "homebox-2" }] };
+    if ($("custom").open) $("custom").close();
+    await api.showInstanceSheet(b0); await esperar(150);
+    const campo = [...$("c-body").walk()].find((e) => e.tag === "input" && e.attrs && e.attrs.placeholder);
+    confere($("custom").open && !$("panel").open && campo && /\S/.test(campo.value || ""), `nova instalação personalizada: abre direto na tela de personalizar, com o nome sugerido (${campo && campo.value})`);
+    confere(posts.slice(antesPosts).every((p) => !/\/api\/run/.test(p.rota || "")), "nova instalação personalizada: nada é instalado antes de clicar em Instalar");
+    $("custom").close(); $("custom").listeners.close(); await esperar(30);
+    confere(posts.slice(antesPosts).some((p) => /instance\/discard/.test(p.rota || "")), "nova instalação personalizada: fechar descarta o rascunho");
+    for (const [k, v] of Object.entries({ "/api/catalog": catA, "/api/instance/draft": draftA, "/api/instance/discard": discA })) { if (v === undefined) delete rotas[k]; else rotas[k] = v; } }
   const botaoTodos = [...$("notif").walk()].find((e) => e.tag === "button" && e.attrs.id === "update-all");
   confere(!!botaoTodos && /Atualizar todos \(1\)/.test(botaoTodos.textContent), `Meus apps: botão Atualizar todos com a contagem (${botaoTodos && botaoTodos.textContent})`);
   rotas["/api/update-all"] = { job: "ju", apps: ["homebox"] }; rotas["/api/job/ju"] = { output: "homebox ok\n", next: 1, rc: 0 };

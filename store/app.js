@@ -2490,7 +2490,7 @@ function formAparencia(a) {
   return { el, salvar };
 }
 
-async function showCustom(a, unit, pre = false) {
+async function showCustom(a, unit, pre = false, inst = null) {
   const todas = pre ? a.units : a.units.filter((u) => u.installed);
   const principal = a.units.find((u) => u.unit === a.main_unit) || mainUnit(a);
   // The app itself first, then its helpers (database, cache, workers) in their own tabs.
@@ -2509,7 +2509,7 @@ async function showCustom(a, unit, pre = false) {
     fill(abas, ...formas.map((x) => h("button", { type: "button", role: "tab", "aria-selected": String(x === f),
       onclick: () => mostrar(x) }, x.unit.startsWith(`${a.id}-`) ? x.unit.slice(a.id.length + 1) : x.unit)));
     abas.hidden = formas.length < 2;
-    fill(corpo, pre ? h("p", { class: "cust-note" }, t("preIntro")) : h("p", { class: "cust-note" }, t("custIntro")), f.el);
+    fill(corpo, inst ? inst.linha : null, pre ? h("p", { class: "cust-note" }, t("preIntro")) : h("p", { class: "cust-note" }, t("custIntro")), f.el);
   };
 
   // Every unit with a change is checked first; the first with an error is brought forward and nothing goes on.
@@ -2545,6 +2545,15 @@ async function showCustom(a, unit, pre = false) {
     for (const f of mudadas) if (!(f.unit in proprias)) S.preCustom[a.id][f.unit] = f.config();
     if (!Object.keys(S.preCustom[a.id]).length) delete S.preCustom[a.id];
     if (Object.keys(proprias).length) { S.preUnit[a.id] = proprias; S.preUnitAck[a.id] = true; } else { delete S.preUnit[a.id]; delete S.preUnitAck[a.id]; }
+    if (inst) {
+      const custom = S.preCustom[a.id] || null, unidades = S.preUnit[a.id] || null, ack = !!S.preUnitAck[a.id];
+      inst.manter = true;
+      $("custom").close();
+      await installFlow(inst.base, () => api("/api/run", { app: inst.base.id, action: "install", instance: inst.nome,
+        ...(custom ? { custom } : {}), ...(unidades ? { custom_units: unidades, ack } : {}) }), {});
+      delete S.preCustom[a.id]; delete S.preUnit[a.id]; delete S.preUnitAck[a.id];
+      return;
+    }
     $("custom").close();
     if ($("panel").open) await plan("install"); else await instalar(a.id);
   };
@@ -3351,29 +3360,45 @@ function suggestInstanceName(a) {
   return `${prefixo}${n}`;
 }
 
-// "New custom install" from the store menu: the sheet opens on its own, with the suggested name; nothing is created
-// until Install, and the instance then opens in its customization.
-function showInstanceSheet(a) {
-  const nome = h("input", { type: "text", placeholder: t("instanceName"), autocomplete: "off", "aria-label": t("instanceName") });
-  nome.value = suggestInstanceName(a);
+// "New custom install" from the store menu: the custom-install sheet of the instance, on its own, with the suggested name
+// at the top. The instance's folder is a draft (nothing installed, nothing recorded) so the sheet can read its units;
+// the draft goes away if the sheet is closed, and the instance is created only by Install.
+async function showInstanceSheet(a) {
+  const est = { base: a, nome: suggestInstanceName(a), id: null, manter: false, linha: null };
+  const campo = h("input", { type: "text", placeholder: t("instanceName"), autocomplete: "off", "aria-label": t("instanceName") });
   const final = h("p", { class: "help" });
-  const mostra = () => { final.textContent = nome.value.trim() ? t("instanceFinal")(`${a.id}-${nome.value.trim()}`) : ""; };
-  nome.addEventListener("input", mostra);
-  mostra();
-  const criar = async () => {
-    const v = nome.value.trim();
-    if (!v) { nome.focus(); return; }
-    $("custom").close();
-    await installFlow(a, () => api("/api/run", { app: a.id, action: "install", instance: v }), { personalizar: `${a.id}-${v}` });
+  est.linha = h("div", { class: "inst-name" }, h("label", {}, t("instanceName")), campo, final);
+  const aviso = (txt) => { fill($("c-body"), h("p", { class: "note" }, txt)); };
+  const descartar = async (id) => { if (id) { try { await api("/api/instance/discard", { id }); } catch (e) { /* the next qh run drops a stale draft */ } } };
+  const abrir = async (nome) => {
+    const velho = est.id;
+    est.id = null;
+    await descartar(velho);
+    if (velho) { delete S.preCustom[velho]; delete S.preUnit[velho]; delete S.preUnitAck[velho]; }
+    try { est.id = (await api("/api/instance/draft", { app: a.id, name: nome })).id; }
+    catch (e) { est.nome = nome; if (!$("custom").open) $("custom").showModal(); fill($("c-foot"), h("span", { class: "grow" }), h("button", { type: "button", class: "ghost", onclick: () => $("custom").close() }, t("cancel"))); aviso(String(e.message)); return false; }
+    est.nome = nome;
+    await load();
+    const d = S.apps.find((x) => x.id === est.id);
+    if (!d) { aviso(t("none")); return false; }
+    final.textContent = t("instanceFinal")(est.id);
+    await showCustom(d, null, true, est);
+    return true;
   };
-  nome.addEventListener("keydown", (ev) => { if (ev.key === "Enter") criar(); });
-  $("c-title").textContent = `${t("newCustomInstall").replace("…", "")} · ${a.name}`;
-  $("c-tabs").hidden = true;
-  fill($("c-body"), h("div", { class: "row" }, nome), final, h("p", { class: "help" }, t("instanceCustomHint")));
-  fill($("c-foot"), h("span", { class: "grow" }), h("button", { type: "button", class: "ghost", onclick: () => $("custom").close() }, t("cancel")),
-    h("button", { type: "button", onclick: criar }, t("install")));
-  if (!$("custom").open) $("custom").showModal();
-  nome.focus(); nome.select && nome.select();
+  campo.value = est.nome;
+  campo.addEventListener("change", async () => {
+    const v = campo.value.trim();
+    if (!v || v === est.nome) { campo.value = est.nome; return; }
+    campo.disabled = true;
+    const ok = await abrir(v);
+    campo.disabled = false;
+    if (!ok) { /* the error is in the sheet; the old name stays in the field */ }
+    campo.focus();
+  });
+  $("custom").addEventListener("close", () => { if (!est.manter) descartar(est.id); }, { once: true });
+  S.current = a.id;
+  await abrir(est.nome);
+  campo.focus();
 }
 
 function showInstance(a, personalizar = false) {

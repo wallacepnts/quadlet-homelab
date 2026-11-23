@@ -5472,7 +5472,7 @@ def sync_instances(home, prune=True):
     if mudou:
         instances.save(home, reg)
     for d in list(APPS.iterdir()) if prune else []:
-        if d.is_dir() and instances.is_instance(d) and d.name not in reg:
+        if d.is_dir() and instances.is_instance(d) and d.name not in reg and not instances.fresh_draft(d):
             shutil.rmtree(d)
 
 
@@ -5483,8 +5483,9 @@ def taken_names(home):
             | set(instances.load(home)))
 
 
-def create_instance(app, inst, home, record):
-    """Makes `<app>-<inst>`: returns its name, or raises SystemExit with the reason. `record` saves it (an apply)."""
+def create_instance(app, inst, home, record, draft=False):
+    """Makes `<app>-<inst>`: returns its name, or raises SystemExit with the reason. `record` saves it (an apply).
+    `draft` leaves a mark so the folder stays a few hours unrecorded: the panel customizes it before the install."""
     base = APPS / app
     if not base.is_dir() or instances.is_instance(base):
         raise SystemExit(f"{app}: --instance needs one of the apps in apps/ (not an instance, not a single unit)")
@@ -5493,6 +5494,8 @@ def create_instance(app, inst, home, record):
         raise SystemExit(f"{app}: {motivo}")
     nome = f"{app}-{inst}"
     ports = instances.make(base, APPS / nome, inst, all_host_ports(), manifest)
+    if draft:
+        (APPS / nome / instances.DRAFT).write_text("")
     if record:
         reg = instances.load(home)
         reg[nome] = {"app": app, "name": inst, "ports": ports}

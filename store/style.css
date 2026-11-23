@@ -1075,3 +1075,7 @@ main:not(.apps) { grid-template-columns: repeat(var(--store-cols), minmax(0, 1fr
 @media (hover: none) { .card.store .more { opacity: 1; } }
 
 @media (min-width: 900px) { dialog#custom.sheet { width: min(66rem, 94vw); } }
+
+.inst-name { display: grid; gap: var(--s-1); margin: 0 0 var(--s-4); padding: 0 0 var(--s-3); border-bottom: 1px solid var(--line); }
+.inst-name label { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.inst-name .help { margin: 0; }
