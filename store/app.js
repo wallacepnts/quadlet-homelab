@@ -189,7 +189,7 @@ const T = {
     tabSummary: "Resumo", tabConfig: "Configurar", removeHint: "Remover o app e, se você quiser, os dados dele",
     cfgEnvHint: "Variáveis e opções do app", cfgLoginHint: "Usuário e senha de entrada", cfgCustomHint: "Portas, volumes e o .container", cfgInstanceHint: "Outra cópia do app, com dados próprios",
     customize: "Personalizar", customizedBadge: "personalizado", cPorts: "Portas", cVolumes: "Volumes",
-    cEnv: "Variáveis de ambiente", cDevices: "Dispositivos", cCaps: "Permissões extras do container",
+    cEnv: "Variáveis de ambiente", cDevices: "Dispositivos", cGroups: "Grupos do container", groupName: "keep-groups, render, 105…", addGpu: "+ Usar a placa de vídeo (GPU)", devicesHint: "Um dispositivo do host que o app precisa enxergar: placa de vídeo, adaptador USB. O caminho é o mesmo dentro do container.", groupsHint: "Para um dispositivo funcionar sem root, o container precisa dos grupos do seu usuário: escreva keep-groups. Também aceita o nome ou o número de um grupo.", cCaps: "Permissões extras do container",
     cRestart: "Política de reinício", add: "Adicionar", fromUnit: "(vem da unit)", removeRow: "Remover",
     ipOpt: "IP (opcional)", hostPort: "Porta no host", contPort: "Porta no container",
     hostPath: "Pasta no host", contPath: "Caminho no container", labelZ: "rótulo privado (Z)",
@@ -445,7 +445,7 @@ const T = {
     tabSummary: "Summary", tabConfig: "Configure", removeHint: "Remove the app and, if you want, its data",
     cfgEnvHint: "The app's variables and options", cfgLoginHint: "Username and password to sign in", cfgCustomHint: "Ports, volumes and the .container", cfgInstanceHint: "Another copy of the app, with its own data",
     customize: "Customize", customizedBadge: "customized", cPorts: "Ports", cVolumes: "Volumes",
-    cEnv: "Environment variables", cDevices: "Devices", cCaps: "Extra container permissions",
+    cEnv: "Environment variables", cDevices: "Devices", cGroups: "Container groups", groupName: "keep-groups, render, 105…", addGpu: "+ Use the video card (GPU)", devicesHint: "A host device the app has to see: a video card, a USB adapter. The path is the same inside the container.", groupsHint: "For a device to work without root, the container needs your user's groups: write keep-groups. A group name or number works too.", cCaps: "Extra container permissions",
     cRestart: "Restart policy", add: "Add", fromUnit: "(from the unit)", removeRow: "Remove",
     ipOpt: "IP (optional)", hostPort: "Host port", contPort: "Container port",
     hostPath: "Host folder", contPath: "Path in the container", labelZ: "private label (Z)",
@@ -2129,6 +2129,11 @@ const linhas = {
     const d = campo("text", it && it.path, t("devPath"));
     return { els: [d], read: () => d.value.trim() === "" ? null : { path: d.value.trim() } };
   },
+  groups(it) {
+    if (it && it.opaque) return opaca(it);
+    const g = campo("text", it && it.name, t("groupName"));
+    return { els: [g], read: () => g.value.trim() === "" ? null : { name: g.value.trim() } };
+  },
 };
 
 // The folder picker beside a volume's host path (what CasaOS has): the folders inside the permitted roots,
@@ -2197,7 +2202,8 @@ function grupo(nome, titulo, dica, itens, cab = null, fixos = []) {
   return { el: h("div", { class: "cust-group" },
       h("h4", {}, titulo, h("button", { type: "button", class: "ghost", onclick: () => { juntar(null); mostrar(); } }, `+ ${t("add")}`)),
       dica && h("p", { class: "cust-note" }, dica), caixa),
-    read: () => rows.map((r) => r.read()).filter(Boolean) };
+    read: () => rows.map((r) => r.read()).filter(Boolean),
+    add: (it) => { juntar(it); mostrar(); } };
 }
 
 // A slider with the stops written under it, as in CasaOS; the last stop is "no limit". It only changes the
@@ -2229,7 +2235,7 @@ async function formDaUnidade(a, u, pre, topo = null) {
   const guardada = pre && (S.preCustom[a.id] || {})[unit];
   if (guardada) {          // what was chosen before comes back in the form
     d = { ...d, effective: { ...d.effective, ports: guardada.ports, volumes: guardada.volumes, env: guardada.env,
-                             devices: guardada.devices, caps: guardada.caps },
+                             devices: guardada.devices, caps: guardada.caps, groups: guardada.groups || d.effective.groups || [] },
           restart: guardada.restart || d.restart, limit_values: { memory: guardada.limits.memory, cpus: guardada.limits.cpus } };
   }
   // The variables of the `.env` the install is about to write, filled in with the example's values: a change here is written into that
@@ -2251,8 +2257,15 @@ async function formDaUnidade(a, u, pre, topo = null) {
     ports: grupo("ports", t("cPorts"), t("portsHint"), d.effective.ports, [t("hHost"), t("hContainer"), t("hProto"), t("hIp"), ""]),
     volumes: grupo("volumes", t("cVolumes"), t("volumesHint")(d.roots), d.effective.volumes, [t("hHost"), t("hContainer"), "", ""]),
     env: grupo("env", t("cEnv"), envFile.length ? t("custEnvFilled") : t("custEnvHint"), d.effective.env, [t("hKey"), t("hValue"), ""], envFile),
-    devices: grupo("devices", t("cDevices"), null, d.effective.devices),
+    devices: grupo("devices", t("cDevices"), t("devicesHint"), d.effective.devices),
+    groups: grupo("groups", t("cGroups"), t("groupsHint"), d.effective.groups || []),
   };
+  // The usual one: the video card for hardware transcoding. The render node, and the user's own groups following it in.
+  const gpu = h("button", { type: "button", class: "ghost", onclick: () => {
+    const tem = (g, f) => G[g].read().some(f);
+    if (!tem("devices", (x) => x.path.startsWith("/dev/dri/renderD128"))) G.devices.add({ path: "/dev/dri/renderD128" });
+    if (!tem("groups", (x) => x.name === "keep-groups")) G.groups.add({ name: "keep-groups" });
+  } }, t("addGpu"));
   const tem = new Set(d.effective.caps.map((c) => c.name));
   const caps = [...new Set([...d.caps_ok, ...tem])].map((n) =>
     ({ n, box: h("input", { type: "checkbox", id: `cap-${unit}-${n}`, checked: tem.has(n) }) }));
@@ -2261,7 +2274,7 @@ async function formDaUnidade(a, u, pre, topo = null) {
   // with the reason. Its value still goes back as it is, so what the unit already says is never "changed".
   const lv = d.limit_values || { memory: "", cpus: "" };
   let mem = lv.memory, cpus = lv.cpus;
-  const config = () => ({ ports: G.ports.read(), volumes: G.volumes.read(), env: G.env.read(), devices: G.devices.read(),
+  const config = () => ({ ports: G.ports.read(), volumes: G.volumes.read(), env: G.env.read(), devices: G.devices.read(), groups: G.groups.read(),
     caps: caps.filter((c) => c.box.checked).map((c) => ({ name: c.n })), restart: reinicio.value,
     limits: { memory: String(mem).trim(), cpus: String(cpus).trim() }, image: imagemConfig(), network: redeConfig(),
     ...(Object.keys(envFileConfig()).length ? { envfile: envFileConfig() } : {}) });
@@ -2346,7 +2359,7 @@ async function formDaUnidade(a, u, pre, topo = null) {
     notaRede,
     d.base_changed ? h("p", { class: "note" }, t("baseChanged")) : null,
     d.override ? h("p", { class: "cust-note" }, `${t("filePath")}: ${d.file}`) : null,
-    G.ports.el, G.volumes.el, G.env.el, G.devices.el,
+    G.ports.el, G.volumes.el, G.env.el, G.devices.el, h("div", { class: "cust-presets" }, gpu), G.groups.el,
     h("div", { class: "cust-group" }, h("h4", {}, t("cLimits")),
       h("p", { class: "cust-note" }, d.limits.memory && d.limits.cpu ? t("limitsHint") : t("limitsOff")),
       limiteDeslizante(PARADAS_MEM, { nome: t("limMemory") }, lv.memory, (v) => { mem = v; }, d.limits.memory),

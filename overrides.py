@@ -47,7 +47,7 @@ from pathlib import Path
 DROPIN = "50-store.conf"
 # (group, Quadlet key) — all in [Container]. Restart is [Service] and handled apart.
 GROUPS = (("ports", "PublishPort"), ("volumes", "Volume"), ("env", "Environment"),
-          ("devices", "AddDevice"), ("caps", "AddCapability"))
+          ("devices", "AddDevice"), ("caps", "AddCapability"), ("groups", "GroupAdd"))
 RESTARTS = ("always", "on-failure", "on-abnormal", "on-abort", "on-success", "no")
 # What a new capability may be. Podman's eleven defaults, plus the ones a service
 # commonly asks for. SYS_ADMIN, NET_ADMIN, SYS_PTRACE and the like are left out:
@@ -56,6 +56,8 @@ CAPS_OK = ("CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID", "KILL", "NET_BIND_SERVIC
            "SETFCAP", "SETGID", "SETPCAP", "SETUID", "SYS_CHROOT", "SYS_NICE", "MKNOD", "AUDIT_WRITE")
 ENV_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
 CONTAINER_PATH = re.compile(r"^/[A-Za-z0-9._@+/-]*$")
+# `keep-groups` (the user's own groups follow into the container: what a /dev/dri or /dev/ttyUSB0 needs), a name or a numeric id
+GROUP = re.compile(r"^(keep-groups|[0-9]{1,10}|[A-Za-z_][A-Za-z0-9_.-]{0,31})$")
 DEVICE = re.compile(r"^/dev/[A-Za-z0-9._/-]+(:/dev/[A-Za-z0-9._/-]+)?(:[rwm]{1,3})?$")
 CDI = re.compile(r"^[A-Za-z0-9.-]+/[A-Za-z0-9_-]+=[A-Za-z0-9._-]+$")
 PORT = re.compile(r"^(?:(?P<bind>\[[0-9a-fA-F:]+\]|[0-9.]+):)?(?P<host>\d{1,5}):(?P<container>\d{1,5})"
@@ -240,6 +242,8 @@ def parse_item(grupo, raw):
         return {"path": raw}
     elif grupo == "caps":
         return {"name": _cap(raw)}
+    elif grupo == "groups":
+        return {"name": raw.strip()}
     return {"raw": raw, "opaque": True}
 
 
@@ -368,6 +372,9 @@ def _valida_item(grupo, it, ctx, propria, erros):
             erros.append(f"dispositivo {it['path']!r}: use /dev/... ou um nome CDI")
         elif it["path"].startswith("/dev/") and not ctx.existe(it["path"].split(":")[0]):
             erros.append(f"dispositivo {it['path']}: não existe neste host")
+    elif grupo == "groups":
+        if not GROUP.match(it["name"]):
+            erros.append(f"grupo {it['name']!r}: use keep-groups, um nome de grupo ou um número")
     elif grupo == "caps":
         if it["name"] not in CAPS_OK:
             erros.append(f"capability {it['name']}: fora da lista permitida; para outra, edite a unit à mão")
@@ -719,6 +726,7 @@ def selftest():
     assert erro("env", {"key": "1X", "value": "a"}) and erro("env", {"key": "OK", "value": "a\nB=2"})
     assert erro("env", {"key": "A", "value": "outro"}), "a repeated key"
     assert not erro("caps", {"name": "NET_RAW"}) and erro("caps", {"name": "SYS_ADMIN"}), "the short list"
+    assert not erro("groups", {"name": "keep-groups"}) and not erro("groups", {"name": "render"}) and not erro("groups", {"name": "105"}) and erro("groups", {"name": "a b"}) and erro("groups", {"name": "-x"}), "GroupAdd: keep-groups, a name or a number"
     assert not erro("devices", {"path": "/dev/dri"}) and erro("devices", {"path": "/dev/nao"}) and erro("devices", {"path": "/etc/passwd"})
     assert erro("ports", {"raw": "8080", "opaque": True}), "an opaque entry that is not the unit's is refused"
     t, e, _ = validate_and_render(base, nada, "sempre", ctx)

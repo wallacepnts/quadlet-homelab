@@ -170,6 +170,15 @@ mount. `User=` is, and it changes the answer:
 | `UserNS=keep-id` | 1000 (you) |
 | `User=1000` | **100999** |
 
+## Host devices (GPU, USB) in rootless Podman
+
+`AddDevice=` hands a host device to the container (the panel's Customize → Devices). For a device a group owns
+(`/dev/dri/renderD128` is `root:render`, `/dev/ttyUSB0` is `dialout`) the container also needs your user's groups:
+`GroupAdd=keep-groups` (the panel's "Container groups"; needs crun, Podman's default). Pass the one node the app needs
+(`renderD128`), not the whole `/dev/dri`. Without the groups the device shows up but the app gets "permission denied". The
+"Use the video card (GPU)" button adds both lines. Your user has to be in the group on the host (`usermod -aG render,video`,
+then a new login) when the service runs outside a graphical session.
+
 ## Refusals on record
 
 The error that showed up, so the attempt is not repeated. This is the half that

@@ -1607,6 +1607,8 @@ def clean_config(config):
                 limpos.append({"key": str(i["key"]), "value": str(i.get("value", ""))})
             elif grupo == "devices":
                 limpos.append({"path": str(i["path"])})
+            elif grupo == "groups":
+                limpos.append({"name": str(i["name"]).strip()})
             else:
                 limpos.append({"name": str(i["name"]).upper().removeprefix("CAP_")})
         saida[grupo] = limpos
@@ -4497,6 +4499,9 @@ def selftest():
             assert st == 200 and not pre["errors"] and pre["changed"], pre
             assert "PublishPort=8123:7745" in pre["text"] and "Restart=on-failure" in pre["text"] and "AddCapability=NET_RAW" in pre["text"]
             assert 'NOVA="a b $$x 100%%"' in pre["text"], pre["text"]
+            st, g = previa({**boa, "groups": [{"name": "keep-groups"}]})
+            assert st == 200 and not g["errors"] and "GroupAdd=keep-groups" in g["text"], g
+            assert previa({**boa, "groups": [{"name": "a b"}]})[1]["errors"], "a group name with a space"
             assert any("rede local" in w for w in pre["warnings"]), "a new published port says it opens the LAN"
             if O.quadlet_binary():
                 assert "--publish 8123:7745" in pre["generated"], pre["generated"]

@@ -334,6 +334,10 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
     const p2 = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
     confere(p2.config.image === "ghcr.io/o/r:2.9.9", `escolher outra versão vira Image= (${p2.config.image})`);
+    porTexto(folhaC, "+ Usar a placa de vídeo (GPU)")[0].listeners.click();
+    porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+    const p3 = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
+    confere(p3.config.devices.some((x) => x.path === "/dev/dri/renderD128") && p3.config.groups.some((x) => x.name === "keep-groups"), "o botão da GPU põe o dispositivo e o keep-groups");
     $("custom").open = false; rotas["/api/tags"] = { tags: ["1.2.0", "1.1.0"] };
     Object.assign(u0, { image: antes.image, installed_image: antes.inst, templated: antes.templ }); g.installed = antes.installed; }
 
