@@ -3366,8 +3366,7 @@ function suggestInstanceName(a) {
 async function showInstanceSheet(a) {
   const est = { base: a, nome: suggestInstanceName(a), id: null, manter: false, linha: null };
   const campo = h("input", { type: "text", placeholder: t("instanceName"), autocomplete: "off", "aria-label": t("instanceName") });
-  const final = h("p", { class: "help" });
-  est.linha = h("div", { class: "inst-name" }, h("label", {}, t("instanceName")), campo, final);
+  est.linha = h("div", { class: "inst-name" }, h("label", {}, t("instanceName")), campo);
   const aviso = (txt) => { fill($("c-body"), h("p", { class: "note" }, txt)); };
   const descartar = async (id) => { if (id) { try { await api("/api/instance/discard", { id }); } catch (e) { /* the next qh run drops a stale draft */ } } };
   const abrir = async (nome) => {
@@ -3381,7 +3380,6 @@ async function showInstanceSheet(a) {
     await load();
     const d = S.apps.find((x) => x.id === est.id);
     if (!d) { aviso(t("none")); return false; }
-    final.textContent = t("instanceFinal")(est.id);
     await showCustom(d, null, true, est);
     return true;
   };
