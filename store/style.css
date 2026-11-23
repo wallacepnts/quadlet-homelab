@@ -1098,3 +1098,6 @@ input.slider-val[aria-invalid=true] { border-bottom-color: var(--bad); }
 .check.cap span { min-width: 0; letter-spacing: .02em; }
 .check.cap small { line-height: 1.35; }
 @media (max-width: 640px) { .cust .caps { grid-template-columns: 1fr; } }
+
+button.foot-link { background: none; box-shadow: none; color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: var(--fs-sm); text-decoration: underline dotted; text-underline-offset: 3px; padding: 0 var(--s-1); min-height: 28px; }
+button.foot-link:hover { color: var(--fg); background: none; }

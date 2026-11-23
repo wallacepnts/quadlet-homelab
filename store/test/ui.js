@@ -119,6 +119,15 @@ const confere = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU:", m
 const $ = (id) => document.getElementById(id);
 const botoes = (raiz) => [...raiz.walk()].filter((e) => e.tag === "button");
 const porTexto = (raiz, texto) => botoes(raiz).filter((e) => e.textContent === texto);
+// "See what will be written" toggles: a click while it is open closes it, so the helper clicks again until a preview is asked for.
+const prever = async (raiz) => {
+  for (let i = 0; i < 2; i++) {
+    const antes = posts.length;
+    const b = porTexto(raiz, "Ver o que será escrito")[0] || porTexto(raiz, "Esconder o que será escrito")[0];
+    b.listeners.click(); await esperar(100);
+    if (posts.length > antes) return;
+  }
+};
 // An installed app's changes live in the Configure tab: open it, then find the row's button.
 const cfgBtn = async (texto) => { porTexto($("p-tabs"), "Configurar")[0].listeners.click(); await esperar(30); return porTexto($("p-section"), texto)[0]; };
 // The customize sheet: in the fake DOM the dialog does not contain its parts, so they are read as one.
@@ -327,15 +336,15 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     const origem = rotas["/api/custom"]; await api.showCustom(g, null, true); await esperar(120);
     const cs = [...folhaC.walk()].filter((e) => e.tag === "input" && (e.attrs["aria-label"] === "Imagem do contêiner" || e.attrs["aria-label"] === "Versão (tag)"));
     confere(cs[1].value === "3.0.1", `tag vazia: abre com a última versão (${cs[1].value})`);
-    porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+    await prever(folhaC);
     const p1 = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
     confere(p1.config.image === "", `a versão sugerida não conta como mudança (${p1.config.image})`);
     cs[1].value = "2.9.9"; cs[1].listeners.input && cs[1].listeners.input();
-    porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+    await prever(folhaC);
     const p2 = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
     confere(p2.config.image === "ghcr.io/o/r:2.9.9", `escolher outra versão vira Image= (${p2.config.image})`);
     porTexto(folhaC, "+ Usar a placa de vídeo (GPU)")[0].listeners.click();
-    porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+    await prever(folhaC);
     const p3 = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
     confere(p3.config.devices.some((x) => x.path === "/dev/dri/renderD128") && p3.config.groups.some((x) => x.name === "keep-groups"), "o botão da GPU põe o dispositivo e o keep-groups");
     $("custom").open = false; rotas["/api/tags"] = { tags: ["1.2.0", "1.1.0"] };
@@ -1306,15 +1315,15 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(camposEnv.map((c) => c.value).join(",") === "1000,${TZ},error", `instalar: o TZ é a variável, como no CasaOS; as outras trazem o valor do exemplo (${camposEnv.map((c) => c.value)})`);
   confere(/→ Europe\/Lisbon/.test(filaEnv[1].textContent) && !/→/.test(filaEnv[0].textContent) && !/→/.test(filaEnv[2].textContent), "instalar: ao lado do TZ, o que a variável vale (o fuso das Configurações); as comuns não têm");
   confere(filaEnv[0].kids[0].attrs.readonly !== undefined && /valor das Configurações/.test(formPre().textContent), "instalar: o nome é fixo e a dica explica a variável global");
-  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  await prever(folhaC);
   confere(posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.envfile === undefined, "instalar: sem mexer nos valores, o payload não leva envfile (a variável fica variável)");
   camposEnv[2].value = "debug";
-  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  await prever(folhaC);
   const comEnv = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config;
   confere(comEnv.envfile && comEnv.envfile.DELUGE_LOGLEVEL === "debug" && Object.keys(comEnv.envfile).length === 1, `instalar: só o valor mudado vai como envfile (${JSON.stringify(comEnv.envfile)})`);
   camposEnv[2].value = "error";
   camposEnv[1].value = "Asia/Tokyo";
-  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  await prever(folhaC);
   confere((posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.envfile || {}).TZ === "Asia/Tokyo", "instalar: trocar a variável por um fuso dá um fuso só a este app");
   camposEnv[1].value = "${TZ}";
   // the folder picker inside the Host field: a window, with the list, going down, and choosing with a new sub-folder
@@ -1735,7 +1744,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   hostIn.value = "8123"; contIn.value = "80";
   [...linhasDe("Volumes")[0].walk()].find((e) => e.tag === "button" && e.attrs.class === "x").listeners.click(); await esperar(20);
   confere(linhasDe("Volumes").length === 1, "remover tira a linha do volume");
-  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  await prever(folhaC);
   const pre = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
   confere(pre.unit === "homebox" && pre.config.ports.length === 3, "o payload leva a lista inteira de portas");
   confere(JSON.stringify(pre.config.ports[2]) === '{"bind":"","host":8123,"container":80,"proto":"tcp"}', "a porta nova, com os tipos certos");
@@ -1750,7 +1759,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const opcoes = [...[...formulario().walk()].find((e) => e.attrs.class === "combo-list").walk()].filter((e) => e.tag === "button").map((e) => e.textContent);
   confere(opcoes.join(",") === "1.2.0,1.1.0", `a tag oferece as versões do registry (${opcoes})`);
   campos[1].value = "9.9.9";
-  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  await prever(folhaC);
   const preI = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
   confere(/:9\.9\.9$/.test(preI.config.image), `com a tag mudada, o payload leva a imagem completa (${preI.config.image})`);
   campos[1].value = "";
@@ -1760,17 +1769,17 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const botoesRede = [...[...formulario().walk()].filter((e) => e.attrs && e.attrs.class === "combo-list")[1].walk()].filter((e) => e.tag === "button");
   confere(botoesRede[0].textContent === "Rede local (padrão do Podman)" && botoesRede.some((b) => b.textContent === "tsdproxy-net"), `a rede local do Podman é uma das escolhas (${botoesRede.map((b) => b.textContent)})`);
   botoesRede.find((b) => b.textContent === "a-net").listeners.click({ stopPropagation() {} });
-  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  await prever(folhaC);
   const preR = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
   confere(preR.config.network === "a-net.network", `escolhida outra rede, o payload a leva (${preR.config.network})`);
   botoesRede[0].listeners.click({ stopPropagation() {} });
-  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  await prever(folhaC);
   const preD = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
   confere(preD.config.network === "__default", `escolhida a rede local, o payload leva __default (${preD.config.network})`);
   // a name that is not in the list: a new network, said in the note, sent with its suffix
   campoRede.value = "minha-rede"; campoRede.listeners.input();
   confere(/Rede nova: "minha-rede" será criada/.test(folhaC.textContent), "um nome novo avisa que a rede será criada");
-  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  await prever(folhaC);
   const preN = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
   confere(preN.config.network === "minha-rede.network", `o nome novo vai com o sufixo .network (${preN.config.network})`);
   campoRede.value = "a-net"; campoRede.listeners.input();
@@ -1786,7 +1795,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(rot("Título").value === "Homebox", `o título já traz o nome do app como texto do campo, igual aos outros (${rot("Título").value})`);
   confere(rot("URL do ícone").value === "i.svg", `o campo do ícone já traz o endereço em uso (${rot("URL do ícone").value})`);
   confere(!porTexto(folhaC, "Usar").length && !porTexto(folhaC, "Escolher arquivo…").length, "sem os botões Usar e Escolher arquivo");
-  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);       // the preview as it was, for what follows
+  await prever(folhaC);       // the preview as it was, for what follows
   { const hbx = api.S.apps.find((x) => x.id === "homebox"); const antesW = { look: hbx.look, web: hbx.web };
     hbx.web = [{ unit: "homebox", local: "http://srv:1234/", tailnet: null }]; hbx.look = { webui: { local: { scheme: "https", port: 8443, path: "/ui" } } };
     hbx.access = { mode: "local" };
@@ -1859,13 +1868,13 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(cm.attrs.disabled === undefined && cc.attrs.disabled === undefined && cm.value === "2" && cc.value === "6" && /Valem na próxima partida/.test(formulario().textContent),
     `com os controladores delegados: deslizantes ligados, no valor atual (1 GB, sem limite de CPU), e a dica (${cm.value}/${cc.value})`);
   cm.value = "3"; cm.listeners.input(); cc.value = "3"; cc.listeners.input();
-  porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+  await prever(folhaC);
   const prelim = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.limits;
   confere(prelim.memory === "2g" && prelim.cpus === "2", `os limites vão na configuração (${JSON.stringify(prelim)})`);
   // the value is a box too: a size the stops do not have is typed, and the slider goes to the nearest stop
   { const caixas = [...folhaC.walk()].filter((e) => e.tag === "input" && e.attrs.class === "slider-val");
     caixas[0].value = "1536m"; caixas[0].listeners.change(); caixas[1].value = "2.5"; caixas[1].listeners.change();
-    porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+    await prever(folhaC);
     const digit = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.limits;
     confere(digit.memory === "1536m" && digit.cpus === "2.5", `limites digitados vão como escritos (${JSON.stringify(digit)})`);
     caixas[0].value = "5 GB"; caixas[0].listeners.change();
@@ -1874,7 +1883,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     caixas[0].value = "abc"; caixas[0].listeners.change();
     confere(caixas[0].attrs["aria-invalid"] === "true", "um valor que não é tamanho é marcado como inválido");
     caixas[0].value = "sem limite"; caixas[0].listeners.change();
-    porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+    await prever(folhaC);
     confere(posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.limits.memory === "", "digitar 'sem limite' tira o limite"); }
   rotas["/api/custom"] = { ...rotas["/api/custom"], limits: { memory: false, cpu: false }, limit_values: { memory: "", cpus: "" } };
   $("panel").open = false;

@@ -195,7 +195,7 @@ const T = {
     ipOpt: "IP (opcional)", hostPort: "Porta no host", contPort: "Porta no container",
     hostPath: "Pasta no host", contPath: "Caminho no container", labelZ: "rótulo privado (Z)",
     labelz: "compartilhado (z)", labelNone: "sem rótulo", readOnly: "só leitura", envKey: "NOME",
-    envValue: "valor", devPath: "/dev/…", previewBtn: "Pré-visualizar", saveApply: "Salvar e aplicar",
+    envValue: "valor", devPath: "/dev/…", previewBtn: "Ver o que será escrito", previewHide: "Esconder o que será escrito", saveApply: "Salvar e aplicar",
     revertBtn: "Reverter ao padrão", fileToWrite: "Arquivo que será gravado", generated: "Comando que o Quadlet gera",
     nothingChanged: "Nada diferente da unit do repositório.", filePath: "Arquivo",
     custIntro: "Muda esta instalação sem tocar na unit do repositório: a mudança fica num arquivo ao lado, " +
@@ -452,7 +452,7 @@ const T = {
     ipOpt: "IP (optional)", hostPort: "Host port", contPort: "Container port",
     hostPath: "Host folder", contPath: "Path in the container", labelZ: "private label (Z)",
     labelz: "shared (z)", labelNone: "no label", readOnly: "read-only", envKey: "NAME",
-    envValue: "value", devPath: "/dev/…", previewBtn: "Preview", saveApply: "Save and apply",
+    envValue: "value", devPath: "/dev/…", previewBtn: "See what will be written", previewHide: "Hide what will be written", saveApply: "Save and apply",
     revertBtn: "Revert to default", fileToWrite: "File that will be written", generated: "Command Quadlet generates",
     nothingChanged: "Nothing different from the repository's unit.", filePath: "File",
     custIntro: "Changes this installation without touching the repository's unit: the change lives in a file " +
@@ -2320,7 +2320,7 @@ async function formDaUnidade(a, u, pre, topo = null) {
     caps: caps.filter((c) => c.box.checked).map((c) => ({ name: c.n })), restart: reinicio.value,
     limits: { memory: String(mem).trim(), cpus: String(cpus).trim() }, image: imagemConfig(), network: redeConfig(),
     ...(Object.keys(envFileConfig()).length ? { envfile: envFileConfig() } : {}) });
-  const saida = h("div", { class: "cust-out" });
+  const saida = h("div", { class: "cust-out", hidden: true });
   // The unit as text: what it is, and the person's own version of it. Saved as a whole file the install and every
   // update then use, instead of the repository's; the form above does not apply to a unit rewritten this way.
   const rawSec = rawUnit(a, unit, d, pre);
@@ -2416,6 +2416,7 @@ async function formDaUnidade(a, u, pre, topo = null) {
     saida);
 
   async function previa() {
+    saida.hidden = false;
     try {
       const r = await api("/api/custom/preview", { unit, config: config(), ...(pre ? { pre: true } : {}) });
       fill(saida,
@@ -2427,7 +2428,7 @@ async function formDaUnidade(a, u, pre, topo = null) {
       return r;
     } catch (e) { fill(saida, h("p", { class: "note" }, String(e.message))); return { errors: [String(e.message)], changed: false }; }
   }
-  return { unit, el, d, config, previa, guardada: !!guardada, raw: rawSec };
+  return { unit, el, d, config, previa, saida, guardada: !!guardada, raw: rawSec };
 }
 
 // The `.container` as text, in the Customize screen: read it, change it, check it, keep it as the person's own.
@@ -2629,8 +2630,15 @@ async function showCustom(a, unit, pre = false, inst = null) {
   const corpo = $("c-body"), abas = $("c-tabs");
   $("c-title").textContent = pre ? `${t("install")} ${a.name}` : `${t("customize")} · ${a.name}`;
 
+  // "See what will be written": a quiet link; the preview opens in the sheet, under the fields, and the link closes it again.
+  const verEscrito = h("button", { type: "button", class: "link foot-link", onclick: async () => {
+    if (!ativa.saida.hidden) { ativa.saida.hidden = true; } else { await ativa.previa(); ativa.saida.scrollIntoView && ativa.saida.scrollIntoView({ block: "nearest" }); }
+    rotuloVer();
+  } });
+  const rotuloVer = () => { verEscrito.textContent = ativa && !ativa.saida.hidden ? t("previewHide") : t("previewBtn"); };
   const mostrar = (f) => {
     ativa = f;
+    rotuloVer();
     fill(abas, ...formas.map((x) => h("button", { type: "button", role: "tab", "aria-selected": String(x === f),
       onclick: () => mostrar(x) }, x.unit.startsWith(`${a.id}-`) ? x.unit.slice(a.id.length + 1) : x.unit)));
     abas.hidden = formas.length < 2;
@@ -2712,7 +2720,7 @@ async function showCustom(a, unit, pre = false, inst = null) {
   };
 
   fill($("c-foot"),
-    h("button", { type: "button", class: "ghost", onclick: () => ativa.previa() }, t("previewBtn")),
+    verEscrito,
     pre && (S.preCustom[a.id] || S.preUnit[a.id]) ? h("button", { type: "button", class: "danger", onclick: descartar }, t("preDiscard")) : null,
     !pre && formas.some((f) => f.d.override) ? h("button", { type: "button", class: "danger", onclick: reverter }, t("revertBtn")) : null,
     !pre && formas.some((f) => f.d.custom_unit) ? h("button", { type: "button", class: "danger", title: t("rawUnitReset"), onclick: async () => {
