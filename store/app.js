@@ -1835,8 +1835,9 @@ function novaInstancia(a, abrir) {
   const abre = abrir ? h("a", { class: "btn split-main", href: abrir, target: "_blank", rel: "noopener noreferrer" }, t("open")) : null;
   const vias = abre ? opcoesAbrir(a).map(([rotulo, url]) => [`${t("openVia")} ${rotulo.toLowerCase()} — ${url.replace(/^https?:\/\//, "").replace(/\/$/, "")}`, () => window.open(url, "_blank", "noopener")]) : [];
   if (!pode) return abre ? (vias.length ? splitButton(abre, vias, t("openVia")) : abre) : h("span", {});
-  if (!abre) return h("button", { type: "button", class: "split-main", onclick: () => showInstance(a) }, t("newInstance"));
-  return splitButton(abre, [...vias, [`${t("newInstance")}…`, () => showInstance(a)], [t("installCustom"), () => showInstance(a, true)]], t("newInstance"));
+  const nova = () => { S.current = a.id; showInstanceSheet(a); };
+  if (!abre) return h("button", { type: "button", class: "split-main", onclick: nova }, t("newCustomInstall").replace("…", ""));
+  return splitButton(abre, [...vias, [t("newCustomInstall"), nova]], t("newCustomInstall").replace("…", ""));
 }
 
 function renderPanel() {

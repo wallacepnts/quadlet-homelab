@@ -276,26 +276,18 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   { const hb = api.S.apps.find((x) => x.id === "homebox"); const webAntes = hb.web; hb.installed = true; hb.web = [{ unit: "homebox", local: "http://x:1", tailnet: null }]; const acBase = hb.access; hb.access = { mode: "local" };
     api.openPanel("homebox", false, "store"); await esperar(60);
     const nomes = botoes($("p-actions")).map((b) => b.textContent).join("|");
-    confere($("p-tabs").hidden && !/Gerenciar/.test(nomes) && nomes === "|Nova instância…|Instalação personalizada…" && /Categoria/.test($("p-actions").textContent) && $("p-danger").hidden && $("p-tech").hidden,
+    confere($("p-tabs").hidden && !/Gerenciar/.test(nomes) && nomes === "|Nova instalação personalizada…" && /Categoria/.test($("p-actions").textContent) && $("p-danger").hidden && $("p-tech").hidden,
       `loja, app instalado: o mesmo cartão, sem abas, zona de perigo nem Gerenciar (${nomes})`);
     confere([...$("p-actions").walk()].some((e) => e.tag === "a" && e.textContent === "Abrir"), "loja, app instalado: o botão Abrir no lugar do Instalar");
-    porTexto($("p-actions"), "Nova instância…")[0].listeners.click(); await esperar(40);
-    const nomeI = [...$("p-section").walk()].find((e) => e.tag === "input" && e.attrs.type === "text");
-    confere(!!nomeI, "o submenu do Abrir leva a criar uma nova instância");
-    const runA = rotas["/api/run"]; rotas["/api/run"] = { job: "jn" }; rotas["/api/job/jn"] = { rc: 0, next: 1, output: "ok\n" };
-    nomeI.value = "casa"; const antesN = posts.length;
-    porTexto($("p-section"), "Criar instância")[0].listeners.click(); await esperar(1200);
-    confere(posts.slice(antesN).some((x) => x.rota === "/api/run" && x.corpo.instance === "casa") && $("install").open, "criar a instância usa a janela de instalação");
-    $("install").open = false;
-    // customized: the same, and when it is done the install window offers to customize the new instance
-    api.S.apps.push({ ...hb, id: "homebox-casa", name: "Homebox casa", instance_of: "homebox", installed: true });
-    api.openPanel("homebox", false, "store"); await esperar(30);
-    porTexto($("p-actions"), "Instalação personalizada…")[0].listeners.click(); await esperar(40);
-    const nomeC = [...$("p-section").walk()].find((e) => e.tag === "input" && e.attrs.type === "text");
-    nomeC.value = "casa";
-    porTexto($("p-section"), "Criar e personalizar")[0].listeners.click(); await esperar(1200);
-    confere(!$("i-custom").hidden && $("i-custom").textContent === "Personalizar a instância", "instância personalizada: ao terminar, a janela oferece Personalizar a instância");
-    api.S.apps.pop(); $("install").open = false;
+    { const catA = rotas["/api/catalog"], draftA = rotas["/api/instance/draft"], discA = rotas["/api/instance/discard"];
+      rotas["/api/instance/draft"] = { id: "homebox-2" }; rotas["/api/instance/discard"] = { ok: true };
+      rotas["/api/catalog"] = { ...catA, apps: [...catA.apps, { ...hb, id: "homebox-2", name: "HomeBox [2]", instance_of: "homebox", installed: false, units: hb.units.map((u) => ({ ...u, unit: "homebox-2", installed: false })), main_unit: "homebox-2" }] };
+      if ($("custom").open) $("custom").close();
+      porTexto($("p-actions"), "Nova instalação personalizada…")[0].listeners.click(); await esperar(150);
+      confere($("custom").open, "o submenu do Abrir leva direto à instalação personalizada da nova instância");
+      $("custom").close(); $("custom").listeners.close(); await esperar(30);
+      for (const [k, v] of Object.entries({ "/api/catalog": catA, "/api/instance/draft": draftA, "/api/instance/discard": discA })) { if (v === undefined) delete rotas[k]; else rotas[k] = v; } }
+    const runA = rotas["/api/run"];
     if (runA === undefined) delete rotas["/api/run"]; else rotas["/api/run"] = runA; delete rotas["/api/job/jn"];
     hb.web = webAntes; hb.access = acBase;
     api.openPanel("homebox"); await esperar(30); }
