@@ -1081,3 +1081,5 @@ main:not(.apps) { grid-template-columns: repeat(var(--store-cols), minmax(0, 1fr
 .inst-name .help { margin: 0; }
 
 .plate[data-tone=tile] { --pmax: 100%; --pbd: none; --pbg: var(--tilec, none); }
+
+input.hex.is-default { color: var(--muted); }
