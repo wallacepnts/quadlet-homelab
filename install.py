@@ -73,6 +73,24 @@ ROOT = Path(__file__).resolve().parent
 APPS = ROOT / "apps"
 
 
+def drafts_root(home):
+    """Where the store customizes a new instance before it exists: the user's cache, never the repository (apps/ is the project's own)."""
+    return Path(home) / ".cache/quadlet-homelab/drafts"
+
+
+DRAFTS_HOME = None     # the home the run is pointed at (--prefix), so drafts are looked for in the right cache
+
+
+def app_dir(name, home=None):
+    """The folder of an app: apps/<name>, else the draft of that name (a new instance being customized by the store)."""
+    d = APPS / name
+    if not d.is_dir():
+        r = drafts_root(home or DRAFTS_HOME or Path.home()) / name
+        if r.is_dir():
+            return r
+    return d
+
+
 
 
 # --------------------------------------------------------------------------
@@ -695,7 +713,7 @@ class Service:
     def __init__(self, name, prefix=None, only=None, options=None):
         self.name = name
         self.only = only
-        self.dir = APPS / name
+        self.dir = app_dir(name, prefix)
         if not self.dir.is_dir():
             raise SystemExit(f"apps/{name} does not exist")
         self.home = Path(prefix) if prefix else Path.home()
@@ -4841,10 +4859,10 @@ def app_cards(pastas):
     the READMEs shows too; that table is generated from the same files (`check.py --readme`)."""
     en, pt = {}, {}
     for d in pastas:
-        m = manifest.load(APPS / d)
+        m = manifest.load(app_dir(d))
         if not m:
             continue
-        logo = manifest.icon_file(APPS / d)
+        logo = manifest.icon_file(app_dir(d))
         en[d] = {"icon": f"/assets/{d}/{logo}" if logo else None, "name": m.get("title", d),
                  "description": (m.get("short_desc") or {}).get("en", ""),
                  "long": (m.get("description") or {}).get("en", ""), "author": m.get("author"),
@@ -5049,9 +5067,11 @@ def show_catalog(apps=None, home=None):
     pastas = sorted(x.name for x in APPS.iterdir()
                     if x.is_dir() and (apps is None or x.name in apps)
                     and any(x.glob("*.container")))
+    if apps:          # a name asked for that is a store draft (a new instance being customized) is not in apps/: it is read from its own folder
+        pastas = sorted({*pastas, *(x for x in apps if not (APPS / x).is_dir() and app_dir(x).is_dir() and any(app_dir(x).glob("*.container")))})
     en, pt = app_cards(pastas)
     falhas = {} if SANDBOX else unit_failures(sorted(
-        u.stem for d in pastas for u in (APPS / d).glob("*.container") if u.stem in ativos))
+        u.stem for d in pastas for u in app_dir(d).glob("*.container") if u.stem in ativos))
     saida = {
         "access": saved_access(Path(home) if home else None) or "tailnet",
         "tailnet": bool(tailnet),
@@ -5190,7 +5210,7 @@ def find_app(name):
     every folder, which is unambiguous by rule 1 — one basename, one unit, in
     the whole repository — and `check.py` fails the build if that ever breaks.
     """
-    if (APPS / name).is_dir():
+    if app_dir(name).is_dir():
         return name, None
     hits = sorted(APPS.glob(f"*/{name}.container"))
     return (hits[0].parent.name, name) if hits else (None, None)
@@ -5200,7 +5220,7 @@ def parse_options(app, dados, perguntar, home=None):
     """{option: value} from `--option KEY=VALUE` (checked against the app's options), or None to use what is saved.
 
     In a terminal, an option left out of a first install is asked. A bad key or value ends the run."""
-    m = manifest.load(APPS / app)
+    m = manifest.load(app_dir(app, home))
     ops = m.get("options") or {}
     escolhidas = {}
     for x in dados or []:
@@ -5496,8 +5516,13 @@ def sync_instances(home, prune=True):
     if mudou:
         instances.save(home, reg)
     for d in list(APPS.iterdir()) if prune else []:
-        if d.is_dir() and instances.is_instance(d) and d.name not in reg and not instances.fresh_draft(d):
+        if d.is_dir() and instances.is_instance(d) and d.name not in reg:
             shutil.rmtree(d)
+    # the drafts of the store (outside the repository): a stale one goes
+    rascunhos = drafts_root(home)
+    for d in list(rascunhos.iterdir()) if prune and rascunhos.is_dir() else []:
+        if d.is_dir() and not instances.fresh_draft(d):
+            shutil.rmtree(d, ignore_errors=True)
 
 
 def taken_names(home):
@@ -5517,10 +5542,12 @@ def create_instance(app, inst, home, record, draft=False):
     if motivo:
         raise SystemExit(f"{app}: {motivo}")
     nome = f"{app}-{inst}"
-    ports = instances.make(base, APPS / nome, inst, all_host_ports(), manifest)
+    destino = drafts_root(home) / nome if draft else APPS / nome
+    ports = instances.make(base, destino, inst, all_host_ports(), manifest)
     if draft:
-        (APPS / nome / instances.DRAFT).write_text("")
+        (destino / instances.DRAFT).write_text("")
     if record:
+        shutil.rmtree(drafts_root(home) / nome, ignore_errors=True)         # the real instance replaces its draft
         reg = instances.load(home)
         reg[nome] = {"app": app, "name": inst, "ports": ports}
         instances.save(home, reg)
@@ -5839,6 +5866,7 @@ def main():
     # Set by --trial-expire: the consent for what it deletes was given when the trial was armed.
     ap.set_defaults(confirmed=False)
     a = ap.parse_args()
+    globals()["DRAFTS_HOME"] = Path(a.prefix) if a.prefix else None          # where the store's drafts are looked for (see app_dir)
 
     if a.selftest:
         selftest()

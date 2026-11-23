@@ -179,6 +179,23 @@ BACKUP = re.compile(r"-\d{8}-\d{6}\.tar\.gz")     # what --backup names its arch
 VERBOS = {"start", "stop", "restart", "force-stop", "force-restart"}
 
 PREFIX = None              # --prefix: the sandbox every qh call is pointed at
+
+
+def drafts_dir():
+    """The folder of the drafts of new instances (outside the repository)."""
+    return I.drafts_root(Path(PREFIX) if PREFIX else Path.home())
+
+
+def app_dir(nome):
+    """apps/<name>, or the draft of that name (a new instance being customized), under the sandbox this store points at."""
+    return I.app_dir(nome, Path(PREFIX) if PREFIX else None)
+
+
+def app_glob(padrao):
+    """`I.APPS.glob`, plus the drafts' folder when the pattern names one file (a unit); a wildcard file name scans the real apps only."""
+    yield from I.APPS.glob(padrao)
+    if "*" not in padrao.rsplit("/", 1)[-1] and drafts_dir().is_dir():
+        yield from drafts_dir().glob(padrao)
 JOBS, JOB_LOCK = {}, threading.Lock()
 # What is installed against what upstream released. Network-bound, and
 # upstream does not move by the hour: kept on disk for a day, so a restart does
@@ -860,7 +877,7 @@ def svc_slots(apps):
     saida = []
     cfg = W.load(svc_home())
     for a in apps:
-        ws = manifest.load(I.APPS / a["id"]).get("widgets") or []
+        ws = manifest.load(app_dir(a["id"])).get("widgets") or []
         instaladas = {u["unit"] for u in a["units"] if u["installed"]}
         for w in ws if isinstance(ws, list) else []:
             if not isinstance(w, dict) or w.get("type") not in W.TYPES:
@@ -1133,7 +1150,7 @@ def issues_url(repo):
 
 def docs_url(app):
     """The documentation link the service's `app.json` names (`docs`), or None."""
-    v = (manifest.load(I.APPS / app).get("docs") or "").strip()
+    v = (manifest.load(app_dir(app)).get("docs") or "").strip()
     return v if v.startswith("https://") else None
 
 
@@ -1316,7 +1333,7 @@ def unit_source(unit, pre=False):
     if p is not None:
         return p, p.read_text(), O.read_override(p)
     if pre and unit_exists(unit):
-        caminho = next(I.APPS.glob(f"*/{unit}.container"))
+        caminho = next(app_glob(f"*/{unit}.container"))
         sv = I.Service(caminho.parent.name, PREFIX)
         modo, href = I.effective_access(sv)
         return None, I.unit_bytes(sv.source(caminho.name), modo, href).decode(), None
@@ -1447,13 +1464,13 @@ SERVICE_EXEC = ("ExecStart", "ExecStartPre", "ExecStartPost", "ExecStop", "ExecS
 
 
 def unit_pasta(unit):
-    c = next(I.APPS.glob(f"*/{unit}.container"), None)
+    c = next(app_glob(f"*/{unit}.container"), None)
     return c.parent.name if c else None
 
 
 def unit_repo_text(unit):
     """The repository's `.container` as written: what the editor starts from when the person has not rewritten it."""
-    c = next(I.APPS.glob(f"*/{unit}.container"), None)
+    c = next(app_glob(f"*/{unit}.container"), None)
     return c.read_text() if c else ""
 
 
@@ -1500,7 +1517,7 @@ def quadlet_check_text(unit, texto):
         copia = Path(tmp) / "units"
         copia.mkdir()
         # Every unit of the repository, so what this one names (a network of another app) is there to be found.
-        for f in [*I.APPS.glob("*/*.container"), *I.APPS.glob("*/*.network")]:
+        for f in [*app_glob("*/*.container"), *app_glob("*/*.network")]:
             shutil.copy2(f, copia / f.name)
         (copia / f"{unit}.container").write_text(texto)
         r = subprocess.run([binario, "-dryrun", "-user"], capture_output=True, text=True,
@@ -1644,7 +1661,7 @@ def pre_check(unit, unit_texto, texto):
         if systemd_dir().is_dir():
             shutil.copytree(systemd_dir(), arvore, ignore=shutil.ignore_patterns("*.tmp"))
         arvore.mkdir(exist_ok=True)
-        for rede in I.APPS.glob("*/*.network"):
+        for rede in app_glob("*/*.network"):
             if not any(arvore.rglob(rede.name)):
                 shutil.copy(rede, arvore / rede.name)
         alvo = arvore / f"{unit}.container"
@@ -1881,7 +1898,7 @@ def cgroup_usage(caminho):
 
 def container_units():
     if not NOMES:
-        for u in I.APPS.glob("*/*.container"):
+        for u in app_glob("*/*.container"):
             NOMES[I.container_name(u)] = u.stem
     return NOMES
 
@@ -2104,7 +2121,7 @@ def inspect_unit(unit):
     """`podman inspect` of the container of `unit`, or None when there is none (not running, or a sandbox)."""
     if PREFIX and "QH_PODMAN" not in os.environ:
         return None
-    caminho = next(I.APPS.glob(f"*/{unit}.container"), None)
+    caminho = next(app_glob(f"*/{unit}.container"), None)
     if caminho is None:
         return None
     rc, out, _ = ctrinfo.podman("inspect", I.container_name(caminho))
@@ -2125,7 +2142,7 @@ def health_state(unit):
 
 def health_run(unit):
     """Runs the probe now, as the container's own `podman healthcheck run`. (rc, state after) ; rc 0 is healthy."""
-    caminho = next(I.APPS.glob(f"*/{unit}.container"), None)
+    caminho = next(app_glob(f"*/{unit}.container"), None)
     rc, out, err = ctrinfo.podman("healthcheck", "run", I.container_name(caminho), timeout=60)
     return rc, (out or err).strip(), health_state(unit)
 
@@ -2135,7 +2152,7 @@ def runtime_state(unit, reveal=False):
     if raw is None:
         return None
     p = installed_unit(unit)
-    texto = p.read_text() if p is not None else next(I.APPS.glob(f"*/{unit}.container")).read_text()
+    texto = p.read_text() if p is not None else next(app_glob(f"*/{unit}.container")).read_text()
     return ctrinfo.runtime_view(raw, ctrinfo.secret_env_keys(texto), reveal)
 
 
@@ -2220,7 +2237,7 @@ def image_remove(iid):
 def force_unit(unit, restart):
     """A container that does not answer to the stop: `podman kill` first, then the unit is stopped (stays so after a reboot, as
     the Stop button does) or restarted. Runs inside a job."""
-    caminho = next(I.APPS.glob(f"*/{unit}.container"))
+    caminho = next(app_glob(f"*/{unit}.container"))
     nome = I.container_name(caminho)
     if PREFIX:
         print(f"({loc('sandbox, not executed')}: podman kill {nome}; systemctl --user {'restart' if restart else 'mask --now'} {unit})")
@@ -2323,7 +2340,7 @@ def ports_check(app, proc="/proc"):
     if not saida:
         return {"ports": [], "conflicts": []}
     donos = {}
-    for outra in I.APPS.glob("*/*.container"):
+    for outra in app_glob("*/*.container"):
         dono = outra.parent.name
         if dono == app or not I.Service(dono, PREFIX).installed():
             continue
@@ -2650,7 +2667,7 @@ def service_dir(app):
     """The folder of a service the store may act on, or None."""
     if not NOME.match(app or ""):
         return None
-    d = I.APPS / app
+    d = app_dir(app)
     return d if d.is_dir() and any(d.glob("*.container")) else None
 
 
@@ -2735,7 +2752,7 @@ def log_source(unit):
 
 
 def unit_exists(unit):
-    return bool(NOME.match(unit or "")) and any(I.APPS.glob(f"*/{unit}.container"))
+    return bool(NOME.match(unit or "")) and any(app_glob(f"*/{unit}.container"))
 
 
 def chain(app):
@@ -3019,7 +3036,7 @@ class Handler(BaseHTTPRequestHandler):
                 nome = HOST_SHELL
                 job = Job(HOST_SHELL, "shell", self.client_address[0], unit)
             else:
-                caminho = next(I.APPS.glob(f"*/{unit}.container"))
+                caminho = next(app_glob(f"*/{unit}.container"))
                 nome = I.container_name(caminho)
                 job = Job(caminho.parent.name, "shell", self.client_address[0], unit)
             self.send_response(101, "Switching Protocols")
@@ -3245,7 +3262,7 @@ class Handler(BaseHTTPRequestHandler):
         """The logo or a screenshot of an app, from its own folder: nothing outside it, nothing but images.
 
         An SVG is served with a policy that lets it draw and nothing else, so opening one in a tab runs no script."""
-        base = (I.APPS / app).resolve()
+        base = app_dir(app).resolve()
         arquivo = (base / nome).resolve()
         if not base.is_dir() or base not in arquivo.parents or arquivo.suffix.lower() not in IMAGENS or not arquivo.is_file():
             return self._json(404, {"error": "not found"})
@@ -3631,8 +3648,9 @@ class Handler(BaseHTTPRequestHandler):
             erros = look_save(app, {k: d[k] for k in ("title", "icon_bg", "icon_bg2", "webui") if k in d})
             return self._json(400, {"error": "; ".join(erros)}) if erros else self._json(200, {"look": look_load().get(app, {})})
         if url.path in ("/api/instance/draft", "/api/instance/discard"):
-            # The folder of an instance that does not exist yet, so the sheet can customize it before the install:
-            # unrecorded (nothing is installed, no unit is written), dropped by `discard` or, stale, by the next qh run.
+            # The folder of an instance that does not exist yet, so the sheet can customize it before the install: kept in the
+            # user's cache (never in the repository), unrecorded (nothing is installed, no unit is written), dropped by `discard`
+            # or, stale, by the next qh run. The answer carries the app's catalog entry, built from that folder.
             casa = Path(PREFIX) if PREFIX else Path.home()
             if url.path.endswith("/draft"):
                 app, nome = d.get("app", ""), d.get("name", "")
@@ -3644,14 +3662,17 @@ class Handler(BaseHTTPRequestHandler):
                     novo = I.create_instance(app, nome, casa, False, draft=True)
                 except SystemExit as e:
                     return self._json(400, {"error": str(e)})
-                invalidate_caches()
-                return self._json(200, {"id": novo})
-            alvo = I.APPS / d.get("id", "")
-            if (not NOME.match(d.get("id") or "") or not alvo.is_dir() or not I.instances.is_instance(alvo)
-                    or d["id"] in I.instances.load(casa) or not (alvo / I.instances.DRAFT).is_file()):
+                try:
+                    r = subprocess.run(qh("--catalog", novo), capture_output=True, text=True, env=qh_env(lang), cwd=ROOT, timeout=60)
+                    entrada = apply_look(json.loads(r.stdout))["apps"][0]
+                except (ValueError, IndexError, OSError, subprocess.SubprocessError):
+                    shutil.rmtree(drafts_dir() / novo, ignore_errors=True)
+                    return self._json(500, {"error": loc("could not read the draft")})
+                return self._json(200, {"id": novo, "app": entrada})
+            alvo = drafts_dir() / d.get("id", "")
+            if not NOME.match(d.get("id") or "") or not alvo.is_dir() or not (alvo / I.instances.DRAFT).is_file():
                 return self._json(400, {"error": loc("unknown action")})
             shutil.rmtree(alvo)
-            invalidate_caches()
             return self._json(200, {"ok": True})
         if url.path in ("/api/custom/preview", "/api/custom/apply", "/api/custom/reset"):
             unit = d.get("unit", "")
@@ -3672,7 +3693,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": "; ".join(plano["errors"]), "errors": plano["errors"]})
             novos = [] if reverter else new_volume_dirs(plano["base_text"], plano)
             texto = None if reverter else plano["text"]
-            pasta = next(I.APPS.glob(f"*/{unit}.container")).parent.name
+            pasta = next(app_glob(f"*/{unit}.container")).parent.name
             job = start_job(pasta, "revert" if reverter else "customize", [], lang,
                             lambda: apply_override(unit, texto, novos, plano.get("new_network")), origem=self.client_address[0], unit=unit)
             if job is None:
@@ -3966,7 +3987,7 @@ class Handler(BaseHTTPRequestHandler):
                 extra = [*extra, f"--instance={nova}"]
             escolhas = d.get("options") or {}
             if escolhas:
-                ops = (manifest.load(I.APPS / app).get("options") or {})
+                ops = (manifest.load(app_dir(app)).get("options") or {})
                 if (action != "install" or not isinstance(escolhas, dict)
                         or any(k not in ops or v not in ops[k]["values"] for k, v in escolhas.items())):
                     return self._json(400, {"error": loc("unknown action")})
@@ -3981,7 +4002,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(400, {"error": loc("unknown action")})
                 planos, envs = {}, {}
                 for nome, cfg in custom.items():
-                    caminho = next(I.APPS.glob(f"*/{nome}.container"), None) if unit_exists(nome) else None
+                    caminho = next(app_glob(f"*/{nome}.container"), None) if unit_exists(nome) else None
                     if caminho is None or caminho.parent.name != (f"{app}-{nova}" if nova else app):
                         return self._json(400, {"error": loc("unknown unit")})
                     cfg = dict(cfg) if isinstance(cfg, dict) else cfg
@@ -4132,7 +4153,7 @@ class Handler(BaseHTTPRequestHandler):
             # The verbs Quadlet units take (rule 4): never enable/disable.
             # Recorded under the service, with the unit beside it, so a service's
             # history holds its restarts as well as its installs.
-            pasta = next(I.APPS.glob(f"*/{unit}.container")).parent.name
+            pasta = next(app_glob(f"*/{unit}.container")).parent.name
             if verbo in ("force-stop", "force-restart"):
                 job = start_job(pasta, verbo, [], lang, lambda: force_unit(unit, verbo == "force-restart"),
                                 origem=self.client_address[0], unit=unit)
@@ -5144,7 +5165,7 @@ esac
 
             # what Podman says: health with the last runs, what really runs (values masked), the images, and the force verbs
             with tempfile.TemporaryDirectory() as fk2:
-                nome_h = I.container_name(next(I.APPS.glob("*/homebox.container")))
+                nome_h = I.container_name(next(app_glob("*/homebox.container")))
                 alvo_secret = next(iter(ctrinfo.secret_env_keys(installed_unit("homebox").read_text())), "ADMIN_TOKEN")
                 inspecao = {"Id": "f" * 64, "Name": nome_h, "ImageName": "docker.io/x/homebox:1", "Image": "a" * 64, "Created": "2026-11-18T00:00:00Z",
                             "Path": "/app", "Args": ["serve"], "RestartCount": 1,

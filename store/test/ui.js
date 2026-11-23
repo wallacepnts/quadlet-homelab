@@ -289,13 +289,12 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
       `loja, app instalado: o mesmo cartão, sem abas, zona de perigo nem Gerenciar (${nomes})`);
     confere([...$("p-actions").walk()].some((e) => e.tag === "a" && e.textContent === "Abrir"), "loja, app instalado: o botão Abrir no lugar do Instalar");
     { const catA = rotas["/api/catalog"], draftA = rotas["/api/instance/draft"], discA = rotas["/api/instance/discard"];
-      rotas["/api/instance/draft"] = { id: "homebox-2" }; rotas["/api/instance/discard"] = { ok: true };
-      rotas["/api/catalog"] = { ...catA, apps: [...catA.apps, { ...hb, id: "homebox-2", name: "HomeBox [2]", instance_of: "homebox", installed: false, units: hb.units.map((u) => ({ ...u, unit: "homebox-2", installed: false })), main_unit: "homebox-2" }] };
+      rotas["/api/instance/draft"] = { id: "homebox-2", app: { ...hb, id: "homebox-2", name: "HomeBox [2]", instance_of: "homebox", installed: false, units: hb.units.map((u) => ({ ...u, unit: "homebox-2", installed: false })), main_unit: "homebox-2" } }; rotas["/api/instance/discard"] = { ok: true };
       if ($("custom").open) $("custom").close();
       porTexto($("p-actions"), "Nova instalação personalizada…")[0].listeners.click(); await esperar(150);
       confere($("custom").open, "o submenu do Abrir leva direto à instalação personalizada da nova instância");
       $("custom").close(); $("custom").listeners.close(); await esperar(30);
-      for (const [k, v] of Object.entries({ "/api/catalog": catA, "/api/instance/draft": draftA, "/api/instance/discard": discA })) { if (v === undefined) delete rotas[k]; else rotas[k] = v; } }
+      for (const [k, v] of Object.entries({ "/api/instance/draft": draftA, "/api/instance/discard": discA })) { if (v === undefined) delete rotas[k]; else rotas[k] = v; } }
     const runA = rotas["/api/run"];
     if (runA === undefined) delete rotas["/api/run"]; else rotas["/api/run"] = runA; delete rotas["/api/job/jn"];
     hb.web = webAntes; hb.access = acBase;
@@ -1663,8 +1662,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   api.setView("apps");
   { const catA = rotas["/api/catalog"], draftA = rotas["/api/instance/draft"], discA = rotas["/api/instance/discard"];
     const b0 = api.S.apps.find((x) => x.id === "homebox"), antesPosts = posts.length;
-    rotas["/api/instance/draft"] = { id: "homebox-2" }; rotas["/api/instance/discard"] = { ok: true };
-    rotas["/api/catalog"] = { ...catA, apps: [...catA.apps, { ...b0, id: "homebox-2", name: "HomeBox [2]", instance_of: "homebox", installed: false, units: b0.units.map((u) => ({ ...u, unit: "homebox-2", installed: false })), main_unit: "homebox-2" }] };
+    rotas["/api/instance/draft"] = { id: "homebox-2", app: { ...b0, id: "homebox-2", name: "HomeBox [2]", instance_of: "homebox", installed: false, units: b0.units.map((u) => ({ ...u, unit: "homebox-2", installed: false })), main_unit: "homebox-2" } }; rotas["/api/instance/discard"] = { ok: true };
     if ($("custom").open) $("custom").close();
     await api.showInstanceSheet(b0); await esperar(150);
     const campo = [...$("c-body").walk()].find((e) => e.tag === "input" && e.attrs && e.attrs.placeholder);
@@ -1680,7 +1678,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
         confere(posts.length === antesM && /começa por/.test($("c-body").textContent), "um nome que não começa pelo nome base é recusado, sem criar nada"); } }
     $("custom").close(); $("custom").listeners.close(); await esperar(30);
     confere(posts.slice(antesPosts).some((p) => /instance\/discard/.test(p.rota || "")), "nova instalação personalizada: fechar descarta o rascunho");
-    for (const [k, v] of Object.entries({ "/api/catalog": catA, "/api/instance/draft": draftA, "/api/instance/discard": discA })) { if (v === undefined) delete rotas[k]; else rotas[k] = v; } }
+    for (const [k, v] of Object.entries({ "/api/instance/draft": draftA, "/api/instance/discard": discA })) { if (v === undefined) delete rotas[k]; else rotas[k] = v; } }
   const botaoTodos = [...$("notif").walk()].find((e) => e.tag === "button" && e.attrs.id === "update-all");
   confere(!!botaoTodos && /Atualizar todos \(1\)/.test(botaoTodos.textContent), `Meus apps: botão Atualizar todos com a contagem (${botaoTodos && botaoTodos.textContent})`);
   rotas["/api/update-all"] = { job: "ju", apps: ["homebox"] }; rotas["/api/job/ju"] = { output: "homebox ok\n", next: 1, rc: 0 };

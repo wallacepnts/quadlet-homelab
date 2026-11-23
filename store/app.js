@@ -3744,27 +3744,21 @@ async function showInstanceSheet(a) {
     if (!nome.startsWith(est.prefixo)) return t("instNameHint")(est.prefixo);
     const suf = nome.slice(est.prefixo.length);
     if (!/^[a-z0-9][a-z0-9-]{0,30}$/.test(suf)) return t("instNameBad");
-    let novo;
-    try { novo = (await api("/api/instance/draft", { app: a.id, name: suf })).id; } catch (e) { return String(e.message); }
+    let r;
+    try { r = await api("/api/instance/draft", { app: a.id, name: suf, lang: S.lang }); } catch (e) { return String(e.message); }
     const velho = est.id;
-    est.id = novo; est.nome = suf;
+    est.id = r.id; est.nome = suf;
     if (velho) { await descartar(velho); delete S.preCustom[velho]; delete S.preUnit[velho]; delete S.preUnitAck[velho]; }
-    await load();
-    const d = S.apps.find((x) => x.id === novo);
-    if (!d) return t("none");
-    await showCustom(d, null, true, est);
+    await showCustom(r.app, null, true, est);        // the draft's entry comes with the answer: the catalog never lists it
     return null;
   };
   // The server says no to a name that is taken (an instance recorded but not installed, say): go one number up.
-  let erro = null;
+  let erro = null, d = null;
   for (let i = 0; i < 20 && !est.id; i++) {
-    try { est.id = (await api("/api/instance/draft", { app: a.id, name: est.nome })).id; }
+    try { const r = await api("/api/instance/draft", { app: a.id, name: est.nome, lang: S.lang }); est.id = r.id; d = r.app; }
     catch (e) { erro = e; est.nome = est.nome.replace(/(\d+)?$/, (n) => String((Number(n) || 1) + 1)); }
   }
   if (!est.id) { aviso(String(erro && erro.message)); return; }
-  await load();
-  const d = S.apps.find((x) => x.id === est.id);
-  if (!d) { aviso(t("none")); return; }
   await showCustom(d, null, true, est);
 }
 
