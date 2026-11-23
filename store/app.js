@@ -3364,39 +3364,20 @@ function suggestInstanceName(a) {
 // at the top. The instance's folder is a draft (nothing installed, nothing recorded) so the sheet can read its units;
 // the draft goes away if the sheet is closed, and the instance is created only by Install.
 async function showInstanceSheet(a) {
-  const est = { base: a, nome: suggestInstanceName(a), id: null, manter: false, linha: null };
-  const campo = h("input", { type: "text", placeholder: t("instanceName"), autocomplete: "off", "aria-label": t("instanceName") });
-  est.linha = h("div", { class: "inst-name" }, h("label", {}, t("instanceName")), campo);
-  const aviso = (txt) => { fill($("c-body"), h("p", { class: "note" }, txt)); };
-  const descartar = async (id) => { if (id) { try { await api("/api/instance/discard", { id }); } catch (e) { /* the next qh run drops a stale draft */ } } };
-  const abrir = async (nome) => {
-    const velho = est.id;
-    est.id = null;
-    await descartar(velho);
-    if (velho) { delete S.preCustom[velho]; delete S.preUnit[velho]; delete S.preUnitAck[velho]; }
-    try { est.id = (await api("/api/instance/draft", { app: a.id, name: nome })).id; }
-    catch (e) { est.nome = nome; if (!$("custom").open) $("custom").showModal(); fill($("c-foot"), h("span", { class: "grow" }), h("button", { type: "button", class: "ghost", onclick: () => $("custom").close() }, t("cancel"))); aviso(String(e.message)); return false; }
-    est.nome = nome;
-    await load();
-    const d = S.apps.find((x) => x.id === est.id);
-    if (!d) { aviso(t("none")); return false; }
-    await showCustom(d, null, true, est);
-    return true;
+  const est = { base: a, nome: suggestInstanceName(a), id: null, manter: false, linha: null };      // the form's own "container name" is the name the person sees
+  const aviso = (txt) => {
+    fill($("c-body"), h("p", { class: "note" }, txt));
+    fill($("c-foot"), h("span", { class: "grow" }), h("button", { type: "button", class: "ghost", onclick: () => $("custom").close() }, t("cancel")));
+    if (!$("custom").open) $("custom").showModal();
   };
-  campo.value = est.nome;
-  campo.addEventListener("change", async () => {
-    const v = campo.value.trim();
-    if (!v || v === est.nome) { campo.value = est.nome; return; }
-    campo.disabled = true;
-    const ok = await abrir(v);
-    campo.disabled = false;
-    if (!ok) { /* the error is in the sheet; the old name stays in the field */ }
-    campo.focus();
-  });
+  const descartar = async (id) => { if (id) { try { await api("/api/instance/discard", { id }); } catch (e) { /* the next qh run drops a stale draft */ } } };
   $("custom").addEventListener("close", () => { if (!est.manter) descartar(est.id); }, { once: true });
   S.current = a.id;
-  await abrir(est.nome);
-  campo.focus();
+  try { est.id = (await api("/api/instance/draft", { app: a.id, name: est.nome })).id; } catch (e) { aviso(String(e.message)); return; }
+  await load();
+  const d = S.apps.find((x) => x.id === est.id);
+  if (!d) { aviso(t("none")); return; }
+  await showCustom(d, null, true, est);
 }
 
 function showInstance(a, personalizar = false) {
