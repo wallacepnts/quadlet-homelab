@@ -1862,6 +1862,17 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
   const prelim = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.limits;
   confere(prelim.memory === "2g" && prelim.cpus === "2", `os limites vão na configuração (${JSON.stringify(prelim)})`);
+  // the value is a box too: a size the stops do not have is typed, and the slider goes to the nearest stop
+  { const caixas = [...folhaC.walk()].filter((e) => e.tag === "input" && e.attrs.class === "slider-val");
+    caixas[0].value = "1536m"; caixas[0].listeners.change(); caixas[1].value = "2.5"; caixas[1].listeners.change();
+    porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+    const digit = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.limits;
+    confere(digit.memory === "1536m" && digit.cpus === "2.5", `limites digitados vão como escritos (${JSON.stringify(digit)})`);
+    caixas[0].value = "abc"; caixas[0].listeners.change();
+    confere(caixas[0].attrs["aria-invalid"] === "true", "um valor que não é tamanho é marcado como inválido");
+    caixas[0].value = "sem limite"; caixas[0].listeners.change();
+    porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
+    confere(posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.limits.memory === "", "digitar 'sem limite' tira o limite"); }
   rotas["/api/custom"] = { ...rotas["/api/custom"], limits: { memory: false, cpu: false }, limit_values: { memory: "", cpus: "" } };
   $("panel").open = false;
   rotas["/api/custom"] = { ...rotas["/api/custom"], override: false };

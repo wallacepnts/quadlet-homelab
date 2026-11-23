@@ -189,7 +189,7 @@ const T = {
     tabSummary: "Resumo", tabConfig: "Configurar", removeHint: "Remover o app e, se você quiser, os dados dele",
     cfgEnvHint: "Variáveis e opções do app", cfgLoginHint: "Usuário e senha de entrada", cfgCustomHint: "Portas, volumes e o .container", cfgInstanceHint: "Outra cópia do app, com dados próprios",
     customize: "Personalizar", customizedBadge: "personalizado", cPorts: "Portas", cVolumes: "Volumes",
-    cEnv: "Variáveis de ambiente", cDevices: "Dispositivos", cGroups: "Grupos do container", groupName: "keep-groups, render, 105…", addGpu: "+ Usar a placa de vídeo (GPU)", devicesHint: "Um dispositivo do host que o app precisa enxergar: placa de vídeo, adaptador USB. O caminho é o mesmo dentro do container.", groupsHint: "Para um dispositivo funcionar sem root, o container precisa dos grupos do seu usuário: escreva keep-groups. Também aceita o nome ou o número de um grupo.", cCaps: "Permissões extras do container",
+    cEnv: "Variáveis de ambiente", typeValue: "Clique para digitar um valor (ex.: 1536m, 3g, 2.5)", cDevices: "Dispositivos", cGroups: "Grupos do container", groupName: "keep-groups, render, 105…", addGpu: "+ Usar a placa de vídeo (GPU)", devicesHint: "Um dispositivo do host que o app precisa enxergar: placa de vídeo, adaptador USB. O caminho é o mesmo dentro do container.", groupsHint: "Para um dispositivo funcionar sem root, o container precisa dos grupos do seu usuário: escreva keep-groups. Também aceita o nome ou o número de um grupo.", cCaps: "Permissões extras do container",
     cRestart: "Política de reinício", add: "Adicionar", fromUnit: "(vem da unit)", removeRow: "Remover",
     ipOpt: "IP (opcional)", hostPort: "Porta no host", contPort: "Porta no container",
     hostPath: "Pasta no host", contPath: "Caminho no container", labelZ: "rótulo privado (Z)",
@@ -445,7 +445,7 @@ const T = {
     tabSummary: "Summary", tabConfig: "Configure", removeHint: "Remove the app and, if you want, its data",
     cfgEnvHint: "The app's variables and options", cfgLoginHint: "Username and password to sign in", cfgCustomHint: "Ports, volumes and the .container", cfgInstanceHint: "Another copy of the app, with its own data",
     customize: "Customize", customizedBadge: "customized", cPorts: "Ports", cVolumes: "Volumes",
-    cEnv: "Environment variables", cDevices: "Devices", cGroups: "Container groups", groupName: "keep-groups, render, 105…", addGpu: "+ Use the video card (GPU)", devicesHint: "A host device the app has to see: a video card, a USB adapter. The path is the same inside the container.", groupsHint: "For a device to work without root, the container needs your user's groups: write keep-groups. A group name or number works too.", cCaps: "Extra container permissions",
+    cEnv: "Environment variables", typeValue: "Click to type a value (e.g. 1536m, 3g, 2.5)", cDevices: "Devices", cGroups: "Container groups", groupName: "keep-groups, render, 105…", addGpu: "+ Use the video card (GPU)", devicesHint: "A host device the app has to see: a video card, a USB adapter. The path is the same inside the container.", groupsHint: "For a device to work without root, the container needs your user's groups: write keep-groups. A group name or number works too.", cCaps: "Extra container permissions",
     cRestart: "Restart policy", add: "Add", fromUnit: "(from the unit)", removeRow: "Remove",
     ipOpt: "IP (optional)", hostPort: "Host port", contPort: "Container port",
     hostPath: "Host folder", contPath: "Path in the container", labelZ: "private label (Z)",
@@ -2209,16 +2209,43 @@ function grupo(nome, titulo, dica, itens, cab = null, fixos = []) {
 // A slider with the stops written under it, as in CasaOS; the last stop is "no limit". It only changes the
 // value once moved, so a limit the unit already has that is not one of the stops is kept as it is.
 function limiteDeslizante(paradas, rotulos, atual, aoMudar, ligado) {
+  const mem = rotulos.tipo === "mem";
+  // The number a typed value stands for (bytes for memory, cores for CPU), to put the slider on the nearest stop; null when it is not one.
+  const valor = (txt) => {
+    const m = (mem ? /^(\d+(?:\.\d+)?)\s*([kmg])?b?$/i : /^(\d+(?:\.\d+)?)()$/).exec(String(txt).trim());
+    if (!m || !Number(m[1])) return null;
+    return Number(m[1]) * (mem ? { "": 1, k: 1024, m: 1024 ** 2, g: 1024 ** 3 }[m[2].toLowerCase()] : 1);
+  };
   const i0 = atual === "" ? paradas.length - 1 : Math.max(0, paradas.findIndex((p, i) => i < paradas.length - 1 && p.v === atual));
-  const r = h("input", { type: "range", min: 0, max: paradas.length - 1, step: 1, value: i0, disabled: !ligado,
-                         "aria-label": rotulos.nome });
+  const perto = (n) => paradas.slice(0, -1).reduce((m, p, i) => (Math.abs(valor(p.v) - n) < Math.abs(valor(paradas[m].v) - n) ? i : m), 0);
+  const r = h("input", { type: "range", min: 0, max: paradas.length - 1, step: 1, value: i0, disabled: !ligado, "aria-label": rotulos.nome });
   r.value = String(i0);
-  const lido = h("span", { class: "slider-val" }, atual === "" ? t("noLimit") : atual);
+  const texto0 = atual === "" ? t("noLimit") : (paradas.find((p) => p.v === atual) || { rotulo: atual }).rotulo;
+  // The value is a box too: a size the stops do not have (1536m, 3g, 2.5) is written here.
+  const lido = h("input", { type: "text", class: "slider-val", value: texto0, disabled: !ligado, autocomplete: "off", spellcheck: "false",
+    "aria-label": `${rotulos.nome} (${t("typeValue")})`, title: t("typeValue") });
   r.addEventListener("input", () => {
     const p = paradas[Number(r.value)];
     aoMudar(p.v);
-    lido.textContent = p.v === "" ? t("noLimit") : p.rotulo;
+    lido.value = p.v === "" ? t("noLimit") : p.rotulo;
+    lido.removeAttribute("aria-invalid");
   });
+  const aceitar = () => {
+    const txt = lido.value.trim();
+    if (txt === "" || txt === "∞" || txt.toLowerCase() === t("noLimit").toLowerCase()) {
+      aoMudar(""); r.value = String(paradas.length - 1); lido.value = t("noLimit"); lido.removeAttribute("aria-invalid"); return;
+    }
+    const n = valor(txt);
+    if (n === null) { lido.setAttribute("aria-invalid", "true"); return; }
+    lido.removeAttribute("aria-invalid");
+    const v = txt.replace(/\s+/g, "").replace(/b$/i, "").toLowerCase();      // "2 GB" and "2gb" are 2g
+    const conhecida = paradas.find((p) => p.v === v);
+    aoMudar(v);
+    r.value = String(perto(n));
+    lido.value = conhecida ? conhecida.rotulo : v;
+  };
+  lido.addEventListener("change", aceitar);
+  lido.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); aceitar(); } });
   return h("div", { class: "slider" }, h("div", { class: "slider-head" }, h("span", {}, rotulos.nome), lido), r,
     h("div", { class: "slider-ticks", "aria-hidden": "true" }, ...paradas.map((p) => h("span", {}, p.v === "" ? "∞" : p.rotulo))));
 }
@@ -2362,8 +2389,8 @@ async function formDaUnidade(a, u, pre, topo = null) {
     G.ports.el, G.volumes.el, G.env.el, G.devices.el, h("div", { class: "cust-presets" }, gpu), G.groups.el,
     h("div", { class: "cust-group" }, h("h4", {}, t("cLimits")),
       h("p", { class: "cust-note" }, d.limits.memory && d.limits.cpu ? t("limitsHint") : t("limitsOff")),
-      limiteDeslizante(PARADAS_MEM, { nome: t("limMemory") }, lv.memory, (v) => { mem = v; }, d.limits.memory),
-      limiteDeslizante(PARADAS_CPU, { nome: t("limCpus") }, lv.cpus, (v) => { cpus = v; }, d.limits.cpu)),
+      limiteDeslizante(PARADAS_MEM, { nome: t("limMemory"), tipo: "mem" }, lv.memory, (v) => { mem = v; }, d.limits.memory),
+      limiteDeslizante(PARADAS_CPU, { nome: t("limCpus"), tipo: "cpu" }, lv.cpus, (v) => { cpus = v; }, d.limits.cpu)),
     h("div", { class: "cust-group" }, h("h4", {}, t("cRestart")), reinicio),
     // Advanced: tucked away, with each permission said in words, since the names mean nothing to most people.
     h("details", { class: "cust-group tech adv", open: caps.some((c) => c.box.checked) },
