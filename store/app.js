@@ -158,6 +158,9 @@ const T = {
     fInstalled: "Instalados", fNot: "Não instalados", filterLabel: "Filtrar a lista", colsGroup: "Apps por linha", colsLabel: (n) => `${n} por linha`, sort_added: "Adicionados recentemente",
     instNameHint: (p) => `O nome começa por "${p}"; o que vem depois é o nome da instância.`, instNameBad: "Depois do nome base, use letras minúsculas, números e - (até 31 caracteres).",
     onlyHere: "Só nesta máquina", onlyHereHint: "Publica as portas só em 127.0.0.1: o app só abre aqui (e pela tailnet, se houver).", usingNow: (m, c) => `Em uso agora: ${m} de memória, ${c}% de CPU.`, suggestLimit: "Sugerir um limite (o dobro)",
+    expBtn: "Exportar", impBtn: "Importar", expFile: "personalizacao", expUnit: "container", expHint: "Salva as escolhas desta tela num arquivo .json (sem as senhas do Obrigatório). Valores do .env que você alterou vão no arquivo.", impHint: "Preenche a tela com um arquivo exportado antes; você confere e instala.",
+    expDone: "Exportado. O arquivo pode levar valores do .env que você alterou: não o compartilhe se tiver senhas.", impBad: "Arquivo inválido: use um .json exportado por esta tela.",
+    impWrongApp: (x, y) => `Este arquivo é de ${x}, não de ${y}.`, impOk: (n) => `Importado (${n} container(s)). Confira e instale.`, impPartial: (n, l) => `Importado (${n} container(s)), mas não coube: ${l}.`,
     secObrig: "Obrigatório", secGeral: "Geral", secAcesso: "Acesso", secDados: "Dados", secRecursos: "Recursos", secAvancado: "Avançado",
     changesCount: (n) => (n === 1 ? "1 alteração" : `${n} alterações`), changedHere: "Alterado aqui:", restoreField: "Voltar ao que era", restoreAll: "Restaurar tudo", fillRequired: "Preencha o que é obrigatório.",
     bellLabel: "Notificações", bellEmpty: "Tudo em dia.",
@@ -421,6 +424,9 @@ const T = {
     fInstalled: "Installed", fNot: "Not installed", filterLabel: "Filter the list", colsGroup: "Apps per row", colsLabel: (n) => `${n} per row`, sort_added: "Recently added",
     instNameHint: (p) => `The name starts with "${p}"; what follows is the instance's name.`, instNameBad: "After the base name use lowercase letters, digits and - (up to 31 characters).",
     onlyHere: "Only on this machine", onlyHereHint: "Publishes the ports on 127.0.0.1 only: the app opens here (and over the tailnet, if any).", usingNow: (m, c) => `In use now: ${m} of memory, ${c}% of CPU.`, suggestLimit: "Suggest a limit (twice that)",
+    expBtn: "Export", impBtn: "Import", expFile: "customization", expUnit: "container", expHint: "Saves this sheet's choices in a .json file (without the Required passwords). .env values you changed go in the file.", impHint: "Fills the sheet from a file exported before; you check it and install.",
+    expDone: "Exported. The file may carry .env values you changed: do not share it if they hold passwords.", impBad: "Invalid file: use a .json exported by this sheet.",
+    impWrongApp: (x, y) => `This file is from ${x}, not ${y}.`, impOk: (n) => `Imported (${n} container(s)). Check it and install.`, impPartial: (n, l) => `Imported (${n} container(s)), but did not fit: ${l}.`,
     secObrig: "Required", secGeral: "General", secAcesso: "Access", secDados: "Data", secRecursos: "Resources", secAvancado: "Advanced",
     changesCount: (n) => (n === 1 ? "1 change" : `${n} changes`), changedHere: "Changed here:", restoreField: "Put it back", restoreAll: "Restore all", fillRequired: "Fill in what is required.",
     bellLabel: "Notifications", bellEmpty: "All up to date.",
@@ -997,6 +1003,14 @@ function rotularTabelas(el) {
 }
 
 // `acao`: a button in the notice, for the thing a person may want to take back (stop → Undo) while it is still on screen.
+// A file saved by the browser: the text, under a name.
+function baixar(nome, texto) {
+  const url = URL.createObjectURL(new Blob([texto], { type: "application/json" }));
+  const a = h("a", { href: url, download: nome });
+  try { document.body.append(a); a.click(); a.remove(); } catch (e) { /* the page has no DOM click (tests) */ }
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function toast(texto, acao) {
   const el = $("toast");
   el.textContent = texto;
@@ -2617,10 +2631,31 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null)
       return r;
     } catch (e) { fill(saida, h("p", { class: "note" }, String(e.message))); return { errors: [String(e.message)], changed: false }; }
   }
+  // What an imported file puts in the form: each group of rows, the permissions, the restart policy, the limits, the image, the network.
+  const importar = (c) => {
+    const ignorados = [];
+    if (!c || typeof c !== "object") return ignorados;
+    for (const g of ["ports", "volumes", "env", "devices", "groups"]) if (Array.isArray(c[g])) G[g].set(c[g].filter((x) => x && typeof x === "object"));
+    if (Array.isArray(c.caps)) {
+      const nomes = new Set(c.caps.map((x) => x && x.name));
+      caps.forEach((k) => { k.box.checked = nomes.has(k.n); });
+      for (const n of nomes) if (n && !caps.some((k) => k.n === n)) ignorados.push(`${t("cCaps")}: ${n}`);
+    }
+    if (typeof c.restart === "string" && d.restarts.includes(c.restart)) reinicio.value = c.restart;
+    if (c.limits && typeof c.limits === "object") {
+      if (typeof c.limits.memory === "string") slMem.definir(c.limits.memory);
+      if (typeof c.limits.cpus === "string") slCpu.definir(c.limits.cpus);
+    }
+    if (typeof c.image === "string" && c.image) { const m = /^(.*?)(?::([^/:]+))?$/.exec(c.image); campoImagem.value = m[1]; campoTag.value = m[2] || ""; }
+    if (typeof c.network === "string" && c.network) { rede.value = rotuloRede(c.network); avisoRede(); }
+    if (c.envfile && typeof c.envfile === "object") envFile.forEach((f) => { if (typeof c.envfile[f.key] === "string") f.valor.value = c.envfile[f.key]; });
+    recalc(); agenda();
+    return ignorados;
+  };
   recalc();
   const restaurarTudo = () => { for (const k of ordem) for (const c of campos[k] || []) if (c.mudou()) c.restaurar(); recalc(); };
   const mudancas = () => ordem.flatMap((k) => mudados(k).map((c) => ({ sec: k, r: c.r })));
-  return { unit, el, d, config, previa, saida, guardada: !!guardada, raw: rawSec, mudancas, restaurarTudo, faltam, irPara, recalc, set aoMudar(f) { api2.aoMudar = f; } };
+  return { unit, el, d, config, previa, saida, guardada: !!guardada, raw: rawSec, mudancas, restaurarTudo, faltam, irPara, recalc, importar, set aoMudar(f) { api2.aoMudar = f; } };
 }
 
 // The `.container` as text, in the Customize screen: read it, change it, check it, keep it as the person's own.
@@ -2766,8 +2801,9 @@ function formAparencia(a) {
     const ler = () => ({ scheme: esquema.value, host: sem(host.value, dHost), port: sem(porta.value, dPorta), path: sem(caminho.value, dCaminho) });
     const el = h("div", { class: "web-row" }, h("div", { class: "web-net" }, rotulo),
       h("div", { class: "web-ui" }, esquema, host, h("span", { class: "web-colon" }, ":"), porta, caminho));
+    const aplicar = (w) => { esquema.value = (w && w.scheme) || ""; host.value = (w && w.host) || dHost; porta.value = w && w.port ? String(w.port) : dPorta; caminho.value = (w && w.path) || dCaminho; };
     const reset = () => { esquema.value = p0.scheme || ""; host.value = p0.host || dHost; porta.value = p0.port ? String(p0.port) : dPorta; caminho.value = p0.path || dCaminho; };
-    return { id, el, ler, reset, inicial: { scheme: p0.scheme || "", host: p0.host || "", port: p0.port ? String(p0.port) : "", path: p0.path || "" } };
+    return { id, el, ler, reset, aplicar, inicial: { scheme: p0.scheme || "", host: p0.host || "", port: p0.port ? String(p0.port) : "", path: p0.path || "" } };
   });
   const aviso = h("p", { class: "cust-note", role: "status" });
   const look = h("div", { class: "look" },
@@ -2817,7 +2853,18 @@ function formAparencia(a) {
         restaurar: () => { cor = cor0; cor2 = cor20; c1.hex.value = cor0; c2.hex.value = cor20; if (cor0) c1.seletor.value = cor0; mostra(); pinta(); mostraPadrao(); } }],
     web: [{ r: t("lkWebUi"), alvo: web, mudou: () => JSON.stringify(webui()) !== iniWeb, restaurar: () => linhas.forEach((l) => l.reset()) }],
   };
-  return { el, look, web, campos, salvar };
+  // The look as a file (export) and from a file (import).
+  const exportar = () => ({ ...atual(), icon: campoIcone.value.trim() });
+  const importar = (l) => {
+    if (!l || typeof l !== "object") return;
+    titulo.value = typeof l.title === "string" && l.title ? l.title : (lk.title || nomeOriginal);
+    campoIcone.value = typeof l.icon === "string" && l.icon ? l.icon : iconeIni;
+    cor = /^#[0-9a-fA-F]{6}$/.test(l.icon_bg || "") ? l.icon_bg.toLowerCase() : ""; cor2 = cor && /^#[0-9a-fA-F]{6}$/.test(l.icon_bg2 || "") ? l.icon_bg2.toLowerCase() : "";
+    c1.hex.value = cor; c2.hex.value = cor2; if (cor) c1.seletor.value = cor; if (cor2) c2.seletor.value = cor2;
+    mostra(); pinta(); mostraPadrao();
+    if (l.webui && typeof l.webui === "object") for (const r of linhas) if (l.webui[r.id] && typeof l.webui[r.id] === "object") r.aplicar(l.webui[r.id]);
+  };
+  return { el, look, web, campos, salvar, exportar, importar };
 }
 
 async function showCustom(a, unit, pre = false, inst = null) {
@@ -2837,6 +2884,31 @@ async function showCustom(a, unit, pre = false, inst = null) {
   const corpo = $("c-body"), abas = $("c-tabs");
   $("c-title").textContent = pre ? `${t("install")} ${a.name}` : `${t("customize")} · ${a.name}`;
 
+  // Export and import: the choices of the sheet as a file (never the secrets typed under Required), and back.
+  const baseId = inst ? inst.base.id : a.id;
+  const chave = (f) => (principal && f.unit === principal.unit ? "main" : f.unit.startsWith(`${a.id}-`) ? f.unit.slice(a.id.length + 1) : f.unit);
+  const exportar = () => {
+    const dados = { qh_custom: 1, app: baseId, name: a.name_default || a.name, look: aparencia.exportar(), units: Object.fromEntries(formas.map((f) => [chave(f), f.config()])) };
+    baixar(`${baseId}-${t("expFile")}.json`, JSON.stringify(dados, null, 2));
+    toast(t("expDone"));
+  };
+  const arquivo = h("input", { type: "file", accept: "application/json,.json", hidden: true, "aria-hidden": "true", tabindex: "-1" });
+  arquivo.addEventListener("change", async () => {
+    const f = arquivo.files && arquivo.files[0];
+    if (!f) return;
+    if (f.size > 262144) return toast(t("impBad"));
+    let dados;
+    try { dados = JSON.parse(await f.text()); } catch (e) { return toast(t("impBad")); }
+    if (!dados || dados.qh_custom !== 1 || !dados.units || typeof dados.units !== "object") return toast(t("impBad"));
+    if (dados.app !== baseId) return toast(t("impWrongApp")(dados.app, baseId));
+    const ignorados = []; let n = 0;
+    aparencia.importar(dados.look);
+    for (const fo of formas) { const c = dados.units[chave(fo)]; if (c) { ignorados.push(...fo.importar(c)); n++; } }
+    for (const k of Object.keys(dados.units)) if (!formas.some((fo) => chave(fo) === k)) ignorados.push(`${t("expUnit")} ${k}`);
+    atualiza();
+    toast(ignorados.length ? t("impPartial")(n, ignorados.join(", ")) : t("impOk")(n));
+    try { arquivo.value = ""; } catch (e) { /* the same file can be chosen again */ }
+  });
   // The count of changes, a way back to the original, and the main button (Install waits for what is required).
   const cont = h("span", { class: "cust-count", role: "status" });
   const restaurarTudo = h("button", { type: "button", class: "link foot-link", onclick: () => { formas.forEach((f) => f.restaurarTudo()); atualiza(); } }, t("restoreAll"));
@@ -2944,6 +3016,9 @@ async function showCustom(a, unit, pre = false, inst = null) {
 
   fill($("c-foot"),
     verEscrito,
+    h("button", { type: "button", class: "link foot-link", title: t("expHint"), onclick: exportar }, t("expBtn")),
+    h("button", { type: "button", class: "link foot-link", title: t("impHint"), onclick: () => arquivo.click && arquivo.click() }, t("impBtn")),
+    arquivo,
     pre && (S.preCustom[a.id] || S.preUnit[a.id]) ? h("button", { type: "button", class: "danger", onclick: descartar }, t("preDiscard")) : null,
     !pre && formas.some((f) => f.d.override) ? h("button", { type: "button", class: "danger", onclick: reverter }, t("revertBtn")) : null,
     !pre && formas.some((f) => f.d.custom_unit) ? h("button", { type: "button", class: "danger", title: t("rawUnitReset"), onclick: async () => {

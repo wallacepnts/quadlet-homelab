@@ -52,7 +52,7 @@ O tema **Petróleo** (Configurações → Aparência) é um azul-ardósia liso c
 
 ## A tela de instalação personalizada
 
-Uma tela em seções (Obrigatório, quando o app pede um segredo ou um valor; Geral, Acesso, Dados, Recursos, Avançado). Um ponto na aba quer dizer que algo nela mudou (cor de destaque) ou está errado (vermelho); uma barra sob as abas diz o que mudou naquela seção, cada item com um botão que volta ao que era; o rodapé conta as alterações e tem "Restaurar tudo". A checagem do próprio servidor roda um instante depois da última mudança e os erros aparecem no topo da seção a que pertencem. O Instalar espera pelos campos obrigatórios; Ctrl+Enter instala.
+Uma tela em seções (Obrigatório, quando o app pede um segredo ou um valor; Geral, Acesso, Dados, Recursos, Avançado). Um ponto na aba quer dizer que algo nela mudou (cor de destaque) ou está errado (vermelho); uma barra sob as abas diz o que mudou naquela seção, cada item com um botão que volta ao que era; o rodapé conta as alterações e tem "Restaurar tudo". A checagem do próprio servidor roda um instante depois da última mudança e os erros aparecem no topo da seção a que pertencem. O Instalar espera pelos campos obrigatórios; Ctrl+Enter instala. **Exportar** salva as escolhas da tela (imagem e versão, portas, volumes, variáveis, dispositivos, grupos, limites, reinício, permissões, rede, aparência) num `.json`, nunca as senhas escritas em Obrigatório; **Importar** preenche a tela com um arquivo assim (do mesmo app; o que não couber é dito), e as checagens rodam como em qualquer mudança.
 
 ## O que este painel não faz
 

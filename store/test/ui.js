@@ -356,6 +356,25 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
       confere(!/alterações/.test($("c-foot").textContent) && cs[1].value !== "2.9.9", "Restaurar tudo volta ao que era e some a contagem");
       porTexto(folhaC, "Só nesta máquina")[0].listeners.click(); await prever(folhaC);
       { const pr = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.ports; confere(pr.length > 0 && pr.every((x) => x.opaque || x.bind === "127.0.0.1"), `"Só nesta máquina" põe as portas em 127.0.0.1 (${JSON.stringify(pr).slice(0, 80)})`); }
+      // export and import: the choices as a file, and back
+      { let guardado = null; const cob = URL.createObjectURL, rev = URL.revokeObjectURL; URL.createObjectURL = (b) => { guardado = b; return "blob:teste"; }; URL.revokeObjectURL = () => {};
+        porTexto(folhaC, "Exportar")[0].listeners.click(); await esperar(30);
+        const dados = guardado ? JSON.parse(await guardado.text()) : null;
+        confere(dados && dados.qh_custom === 1 && dados.app === "gitea" && dados.units.main && Array.isArray(dados.units.main.ports) && dados.units.main.ports.every((x) => x.opaque || x.bind === "127.0.0.1"), `Exportar leva as escolhas da tela (${dados ? Object.keys(dados.units).join(",") : "nada"})`);
+        confere(!/gitea-chave|abc/.test(JSON.stringify(dados)), "o arquivo não leva o que foi escrito em Obrigatório");
+        URL.createObjectURL = cob; URL.revokeObjectURL = rev;
+        // import: change the form, then bring the file back
+        porTexto(folhaC, "Restaurar tudo")[0].listeners.click(); await esperar(10);
+        const entrada = [...$("c-foot").walk()].find((e) => e.tag === "input" && e.attrs.type === "file");
+        const arq = JSON.stringify({ ...dados, units: { main: { ...dados.units.main, ports: [{ bind: "", host: 9191, container: 3000, proto: "tcp" }], restart: "on-failure" } } });
+        entrada.files = [{ size: arq.length, text: async () => arq }]; await entrada.listeners.change(); await esperar(30);
+        const antesI = posts.length; await prever(folhaC);
+        const ci = posts.slice(antesI).filter((x) => x.rota === "/api/custom/preview").pop().corpo.config;
+        confere(ci.ports.some((x) => x.host === 9191) && ci.restart === "on-failure", `Importar preenche a tela (${JSON.stringify(ci.ports).slice(0, 60)}, ${ci.restart})`);
+        const outro = JSON.stringify({ ...dados, app: "outro" }); entrada.files = [{ size: outro.length, text: async () => outro }]; await entrada.listeners.change(); await esperar(30);
+        confere(!!$("toast").hidden === false && /é de outro/.test($("toast").textContent), "arquivo de outro app é recusado, dizendo de qual é");
+        entrada.files = [{ size: 5, text: async () => "isso não é json" }]; await entrada.listeners.change(); await esperar(30);
+        confere(/inválido/i.test($("toast").textContent), "arquivo inválido é recusado"); }
       // required first
       g.asks = { secrets: [{ secret: "gitea-chave", field: { label: "Chave de acesso", required: true }, exists: false, instruction: "gere uma" }], vars: [] };
       await api.showCustom(g, null, true); await esperar(120);

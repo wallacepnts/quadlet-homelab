@@ -52,7 +52,7 @@ The **Petrol** theme (Settings → Appearance) is a flat slate blue with the tea
 
 ## The custom install sheet
 
-One screen in sections (Required when the app needs a secret or a value, General, Access, Data, Resources, Advanced). A dot on a tab means something in it changed (accent) or is wrong (red); a bar under the tabs names what changed in that section, each with a button that puts it back; the footer counts the changes and has "Restore all". The server's own check runs a moment after the last change and its errors show at the top of the section they belong to. Install waits for the required fields; Ctrl+Enter installs.
+One screen in sections (Required when the app needs a secret or a value, General, Access, Data, Resources, Advanced). A dot on a tab means something in it changed (accent) or is wrong (red); a bar under the tabs names what changed in that section, each with a button that puts it back; the footer counts the changes and has "Restore all". The server's own check runs a moment after the last change and its errors show at the top of the section they belong to. Install waits for the required fields; Ctrl+Enter installs. **Export** saves the sheet's choices (image and version, ports, volumes, variables, devices, groups, limits, restart, permissions, network, look) as a `.json`, never the passwords typed under Required; **Import** fills the sheet from such a file (of the same app; what does not fit is said), and the checks run as on any change.
 
 ## What this panel does not do
 
