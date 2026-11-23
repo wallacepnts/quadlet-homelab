@@ -2217,14 +2217,28 @@ function limiteDeslizante(paradas, rotulos, atual, aoMudar, ligado) {
     return Number(m[1]) * (mem ? { "": 1, k: 1024, m: 1024 ** 2, g: 1024 ** 3 }[m[2].toLowerCase()] : 1);
   };
   const i0 = atual === "" ? paradas.length - 1 : Math.max(0, paradas.findIndex((p, i) => i < paradas.length - 1 && p.v === atual));
-  const perto = (n) => paradas.slice(0, -1).reduce((m, p, i) => (Math.abs(valor(p.v) - n) < Math.abs(valor(paradas[m].v) - n) ? i : m), 0);
-  const r = h("input", { type: "range", min: 0, max: paradas.length - 1, step: 1, value: i0, disabled: !ligado, "aria-label": rotulos.nome });
-  r.value = String(i0);
-  const texto0 = atual === "" ? t("noLimit") : (paradas.find((p) => p.v === atual) || { rotulo: atual }).rotulo;
+  // Where a typed value sits between the stops (they double each time, so the scale is a log one); the last stop is "no limit".
+  const fins = paradas.slice(0, -1).map((p) => valor(p.v));
+  const posicao = (n) => {
+    if (n <= fins[0]) return 0;
+    for (let i = 1; i < fins.length; i++) if (n <= fins[i]) return i - 1 + Math.log(n / fins[i - 1]) / Math.log(fins[i] / fins[i - 1]);
+    return Math.min(paradas.length - 1.1, fins.length - 1 + Math.log(n / fins[fins.length - 1]) / Math.log(2));
+  };
+  // The words for a typed size: "5g" is 5 GB, "1536m" is 1536 MB; a CPU count is the number.
+  const rotuloDe = (v) => {
+    const parada = paradas.find((p) => p.v === v);
+    if (parada) return parada.rotulo;
+    const m = mem ? /^(\d+(?:\.\d+)?)([kmg])?$/.exec(v) : null;
+    return m && m[2] ? `${m[1]} ${m[2].toUpperCase()}B` : v;
+  };
+  const r = h("input", { type: "range", min: 0, max: paradas.length - 1, step: "any", value: i0, disabled: !ligado, "aria-label": rotulos.nome });
+  r.value = String(atual !== "" && i0 === 0 && valor(atual) !== null && valor(atual) !== fins[0] ? posicao(valor(atual)) : i0);
+  const texto0 = atual === "" ? t("noLimit") : rotuloDe(atual);
   // The value is a box too: a size the stops do not have (1536m, 3g, 2.5) is written here.
   const lido = h("input", { type: "text", class: "slider-val", value: texto0, disabled: !ligado, autocomplete: "off", spellcheck: "false",
     "aria-label": `${rotulos.nome} (${t("typeValue")})`, title: t("typeValue") });
   r.addEventListener("input", () => {
+    r.value = String(Math.round(Number(r.value)));                   // dragged, it moves from stop to stop
     const p = paradas[Number(r.value)];
     aoMudar(p.v);
     lido.value = p.v === "" ? t("noLimit") : p.rotulo;
@@ -2239,10 +2253,9 @@ function limiteDeslizante(paradas, rotulos, atual, aoMudar, ligado) {
     if (n === null) { lido.setAttribute("aria-invalid", "true"); return; }
     lido.removeAttribute("aria-invalid");
     const v = txt.replace(/\s+/g, "").replace(/b$/i, "").toLowerCase();      // "2 GB" and "2gb" are 2g
-    const conhecida = paradas.find((p) => p.v === v);
     aoMudar(v);
-    r.value = String(perto(n));
-    lido.value = conhecida ? conhecida.rotulo : v;
+    r.value = String(posicao(n));
+    lido.value = rotuloDe(v);
   };
   lido.addEventListener("change", aceitar);
   lido.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); aceitar(); } });

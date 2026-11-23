@@ -1868,6 +1868,9 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     porTexto(folhaC, "Pré-visualizar")[0].listeners.click(); await esperar(100);
     const digit = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.limits;
     confere(digit.memory === "1536m" && digit.cpus === "2.5", `limites digitados vão como escritos (${JSON.stringify(digit)})`);
+    caixas[0].value = "5 GB"; caixas[0].listeners.change();
+    { const barra = [...folhaC.walk()].filter((e) => e.tag === "input" && e.attrs.type === "range")[0];
+      confere(caixas[0].value === "5 GB" && Number(barra.value) > 4.1 && Number(barra.value) < 4.6, `5 GB aparece como "5 GB" e o controle fica entre o 4 GB e o 8 GB (${caixas[0].value}, ${barra.value})`); }
     caixas[0].value = "abc"; caixas[0].listeners.change();
     confere(caixas[0].attrs["aria-invalid"] === "true", "um valor que não é tamanho é marcado como inválido");
     caixas[0].value = "sem limite"; caixas[0].listeners.change();
