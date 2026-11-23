@@ -70,6 +70,7 @@ pt*)
     M_PTOKEN="login (o token):"
     M_PFW="se o firewall estiver ativo, libere a porta 8484 (ex.: sudo firewall-cmd --add-port=8484/tcp --permanent)"
     M_PLINGER="para o painel subir sozinho no boot: loginctl enable-linger $USER"
+    M_PGPU="placa de vídeo: para os apps usarem a GPU (Jellyfin, Immich…), seu usuário precisa estar no grupo %s. Rode uma vez: sudo usermod -aG %s $USER   e entre de novo na sessão."
     M_POPEN="abra o painel no navegador e instale os apps por ele."
     ;;
 *)
@@ -113,6 +114,7 @@ pt*)
     M_PTOKEN="login (the token):"
     M_PFW="if a firewall is active, open port 8484 (e.g. sudo firewall-cmd --add-port=8484/tcp --permanent)"
     M_PLINGER="so the panel starts at boot on its own: loginctl enable-linger $USER"
+    M_PGPU="video card: for apps to use the GPU (Jellyfin, Immich…), your user has to be in the %s group. Run once: sudo usermod -aG %s $USER   then log in again."
     M_POPEN="open the panel in a browser and install apps from there."
     ;;
 esac
@@ -294,6 +296,14 @@ setup_panel() {
     say "$M_PUP $PANEL_URL"
     say "$M_PTOKEN $(cat "$token")"
     loginctl enable-linger "$USER" >/dev/null 2>&1 || say "$M_PLINGER"
+    # A video card the user cannot open: said, never fixed from here (it takes sudo, and a pipe is no place for that).
+    if [ -e /dev/dri/renderD128 ]; then
+        gpu_group=$(stat -c %G /dev/dri/renderD128 2>/dev/null)
+        if [ -n "$gpu_group" ] && [ "$gpu_group" != "UNKNOWN" ] && ! id -nG | tr ' ' '\n' | grep -qx "$gpu_group"; then
+            # shellcheck disable=SC2059
+            say "$(printf "$M_PGPU" "$gpu_group" "$gpu_group,video")"
+        fi
+    fi
 }
 setup_panel
 
