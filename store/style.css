@@ -1131,3 +1131,13 @@ main:not(.apps)[data-cols="3"] .card.store .tags { padding-right: 7.5rem; }
 #home .sect .seg button { padding: 0 var(--s-2); }
 #home .sect .order select { max-width: 10.5rem; }
 #home .sect .seg.cols { margin-left: auto; }
+
+/* The row has two bands: the name and the description above, the labels and the button on one line below (so a long text never runs under the button). */
+.card.store { --ico: 88px; --btn: 8.5rem; --gap: var(--s-4); }
+main:not(.apps)[data-cols="3"] .card.store { --ico: 72px; --btn: 6.5rem; --gap: var(--s-3); }
+.card.store .tx { align-self: start; padding-bottom: 38px; }
+.card.store .tx h3 { padding-right: 40px; }
+.card.store .tags { position: absolute; left: calc(var(--s-2) + var(--ico) + var(--gap)); right: calc(var(--s-2) + var(--btn) + var(--s-2)); bottom: var(--s-2); padding-right: 0; flex-wrap: nowrap; overflow: hidden; z-index: 1; pointer-events: none; }
+.card.store .tags .tag { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+main:not(.apps)[data-cols="3"] .card.store .tags { padding-right: 0; }
+main:not(.apps)[data-cols="3"] .card.store .tags .tag:nth-child(n+2) { display: none; }

@@ -1327,8 +1327,8 @@ function storeCard(a) {
     h("button", { type: "button", class: "store-open", "aria-label": a.name, onclick: () => { ocultarCartao(); openPanel(a.id, true, "store"); } }),
     iconPlate(a, "lg"),
     h("div", { class: "tx" }, h("h3", {}, a.name, a.deprecated ? h("span", { class: "badge warn" }, a.installed ? `${t("deprecatedBadge")} · ${t("installedBadge")}` : t("deprecatedBadge")) : null),
-      h("p", { class: "desc" }, plain(a.description[S.lang] || a.description.en)),
-      h("div", { class: "tags" }, ...etiquetasLoja(a).map((x) => h("span", { class: "tag" }, x)))),
+      h("p", { class: "desc" }, plain(a.description[S.lang] || a.description.en))),
+    h("div", { class: "tags" }, ...etiquetasLoja(a).map((x) => h("span", { class: "tag" }, x))),
     h("button", { type: "button", class: "more", title: t("moreLabel"), "aria-label": `${t("moreLabel")} ${a.name}`, onclick: (ev) => { ev.stopPropagation(); ocultarCartao(); storeMenu(ev.currentTarget || ev.target, a); } }, "···"),
     a.deprecated ? null : botaoLoja(a));
 }
