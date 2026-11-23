@@ -189,7 +189,8 @@ const T = {
     tabSummary: "Resumo", tabConfig: "Configurar", removeHint: "Remover o app e, se você quiser, os dados dele",
     cfgEnvHint: "Variáveis e opções do app", cfgLoginHint: "Usuário e senha de entrada", cfgCustomHint: "Portas, volumes e o .container", cfgInstanceHint: "Outra cópia do app, com dados próprios",
     customize: "Personalizar", customizedBadge: "personalizado", cPorts: "Portas", cVolumes: "Volumes",
-    cEnv: "Variáveis de ambiente", typeValue: "Clique para digitar um valor (ex.: 1536m, 3g, 2.5)", cDevices: "Dispositivos", cGroups: "Grupos do container", groupName: "keep-groups, render, 105…", addGpu: "+ Usar a placa de vídeo (GPU)", devicesHint: "Um dispositivo do host que o app precisa enxergar: placa de vídeo, adaptador USB. O caminho é o mesmo dentro do container.", groupsHint: "Para um dispositivo funcionar sem root, o container precisa dos grupos do seu usuário: escreva keep-groups. Também aceita o nome ou o número de um grupo.", cCaps: "Permissões extras do container",
+    cEnv: "Variáveis de ambiente", restartOpt: { always: "Sempre", "on-failure": "Só se falhar", "on-abnormal": "Só se terminar de forma anormal", "on-abort": "Só se for interrompido", "on-success": "Só se terminar com sucesso", no: "Nunca" },
+    typeValue: "Clique para digitar um valor (ex.: 1536m, 3g, 2.5)", cDevices: "Dispositivos", cGroups: "Grupos do container", groupName: "keep-groups, render, 105…", addGpu: "+ Usar a placa de vídeo (GPU)", devicesHint: "Um dispositivo do host que o app precisa enxergar: placa de vídeo, adaptador USB. O caminho é o mesmo dentro do container.", groupsHint: "Para um dispositivo funcionar sem root, o container precisa dos grupos do seu usuário: escreva keep-groups. Também aceita o nome ou o número de um grupo.", cCaps: "Permissões extras do container",
     cRestart: "Política de reinício", add: "Adicionar", fromUnit: "(vem da unit)", removeRow: "Remover",
     ipOpt: "IP (opcional)", hostPort: "Porta no host", contPort: "Porta no container",
     hostPath: "Pasta no host", contPath: "Caminho no container", labelZ: "rótulo privado (Z)",
@@ -445,7 +446,8 @@ const T = {
     tabSummary: "Summary", tabConfig: "Configure", removeHint: "Remove the app and, if you want, its data",
     cfgEnvHint: "The app's variables and options", cfgLoginHint: "Username and password to sign in", cfgCustomHint: "Ports, volumes and the .container", cfgInstanceHint: "Another copy of the app, with its own data",
     customize: "Customize", customizedBadge: "customized", cPorts: "Ports", cVolumes: "Volumes",
-    cEnv: "Environment variables", typeValue: "Click to type a value (e.g. 1536m, 3g, 2.5)", cDevices: "Devices", cGroups: "Container groups", groupName: "keep-groups, render, 105…", addGpu: "+ Use the video card (GPU)", devicesHint: "A host device the app has to see: a video card, a USB adapter. The path is the same inside the container.", groupsHint: "For a device to work without root, the container needs your user's groups: write keep-groups. A group name or number works too.", cCaps: "Extra container permissions",
+    cEnv: "Environment variables", restartOpt: { always: "Always", "on-failure": "Only on failure", "on-abnormal": "Only on an abnormal exit", "on-abort": "Only if interrupted", "on-success": "Only on a clean exit", no: "Never" },
+    typeValue: "Click to type a value (e.g. 1536m, 3g, 2.5)", cDevices: "Devices", cGroups: "Container groups", groupName: "keep-groups, render, 105…", addGpu: "+ Use the video card (GPU)", devicesHint: "A host device the app has to see: a video card, a USB adapter. The path is the same inside the container.", groupsHint: "For a device to work without root, the container needs your user's groups: write keep-groups. A group name or number works too.", cCaps: "Extra container permissions",
     cRestart: "Restart policy", add: "Add", fromUnit: "(from the unit)", removeRow: "Remove",
     ipOpt: "IP (optional)", hostPort: "Host port", contPort: "Container port",
     hostPath: "Host folder", contPath: "Path in the container", labelZ: "private label (Z)",
@@ -2309,7 +2311,7 @@ async function formDaUnidade(a, u, pre, topo = null) {
   const tem = new Set(d.effective.caps.map((c) => c.name));
   const caps = [...new Set([...d.caps_ok, ...tem])].map((n) =>
     ({ n, box: h("input", { type: "checkbox", id: `cap-${unit}-${n}`, checked: tem.has(n) }) }));
-  const reinicio = escolha(d.restarts.map((r) => [r, r]), d.restart || "always");
+  const reinicio = escolha(d.restarts.map((r) => [r, t("restartOpt")[r] ? `${t("restartOpt")[r]} (${r})` : r]), d.restart || "always");
   // Limits need the controllers delegated to the user; a field the host cannot honour is shown, disabled,
   // with the reason. Its value still goes back as it is, so what the unit already says is never "changed".
   const lv = d.limit_values || { memory: "", cpus: "" };
