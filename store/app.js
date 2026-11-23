@@ -156,6 +156,10 @@ const T = {
     sort_installed: "Instalados primeiro", sort_notinstalled: "Não instalados primeiro", sort_category: "Por categoria", newCustomInstall: "Nova instalação personalizada…", moreLabel: "Mais opções", menuDetails: "Ver detalhes",
     unavailable: "Indisponível", archNo: (a) => `Este app não publica imagem para ${a}.`, installingNow: "Instalando…", updatingNow: "Atualizando…", needsTag: (n) => `precisa de ${n}`, tagDb: "banco de dados",
     fInstalled: "Instalados", fNot: "Não instalados", filterLabel: "Filtrar a lista", colsGroup: "Apps por linha", colsLabel: (n) => `${n} por linha`, sort_added: "Adicionados recentemente",
+    instNameHint: (p) => `O nome começa por "${p}"; o que vem depois é o nome da instância.`, instNameBad: "Depois do nome base, use letras minúsculas, números e - (até 31 caracteres).",
+    onlyHere: "Só nesta máquina", onlyHereHint: "Publica as portas só em 127.0.0.1: o app só abre aqui (e pela tailnet, se houver).", usingNow: (m, c) => `Em uso agora: ${m} de memória, ${c}% de CPU.`, suggestLimit: "Sugerir um limite (o dobro)",
+    secObrig: "Obrigatório", secGeral: "Geral", secAcesso: "Acesso", secDados: "Dados", secRecursos: "Recursos", secAvancado: "Avançado",
+    changesCount: (n) => (n === 1 ? "1 alteração" : `${n} alterações`), changedHere: "Alterado aqui:", restoreField: "Voltar ao que era", restoreAll: "Restaurar tudo", fillRequired: "Preencha o que é obrigatório.",
     bellLabel: "Notificações", bellEmpty: "Tudo em dia.",
     sortBy: "Ordenar", sort_name: "Alfabeticamente", sort_state: "Por estado", sort_recent: "Último uso", sort_cpu: "Uso de processador", sort_mem: "Uso de memória", sort_update: "Com atualização primeiro", scrollLeft: "Rolar para a esquerda", scrollRight: "Rolar para a direita",
     recent: "Usados recentemente", allApps: "Todos os apps", navCollapse: "Recolher a barra lateral", navExpand: "Expandir a barra lateral",
@@ -415,6 +419,10 @@ const T = {
     sort_installed: "Installed first", sort_notinstalled: "Not installed first", sort_category: "By category", newCustomInstall: "New custom install…", moreLabel: "More options", menuDetails: "View details",
     unavailable: "Unavailable", archNo: (a) => `This app does not publish an image for ${a}.`, installingNow: "Installing…", updatingNow: "Updating…", needsTag: (n) => `needs ${n}`, tagDb: "database",
     fInstalled: "Installed", fNot: "Not installed", filterLabel: "Filter the list", colsGroup: "Apps per row", colsLabel: (n) => `${n} per row`, sort_added: "Recently added",
+    instNameHint: (p) => `The name starts with "${p}"; what follows is the instance's name.`, instNameBad: "After the base name use lowercase letters, digits and - (up to 31 characters).",
+    onlyHere: "Only on this machine", onlyHereHint: "Publishes the ports on 127.0.0.1 only: the app opens here (and over the tailnet, if any).", usingNow: (m, c) => `In use now: ${m} of memory, ${c}% of CPU.`, suggestLimit: "Suggest a limit (twice that)",
+    secObrig: "Required", secGeral: "General", secAcesso: "Access", secDados: "Data", secRecursos: "Resources", secAvancado: "Advanced",
+    changesCount: (n) => (n === 1 ? "1 change" : `${n} changes`), changedHere: "Changed here:", restoreField: "Put it back", restoreAll: "Restore all", fillRequired: "Fill in what is required.",
     bellLabel: "Notifications", bellEmpty: "All up to date.",
     sortBy: "Sort", sort_name: "Alphabetically", sort_state: "By state", sort_recent: "Last used", sort_cpu: "CPU use", sort_mem: "Memory use", sort_update: "Updates first", scrollLeft: "Scroll left", scrollRight: "Scroll right",
     recent: "Used recently", allApps: "All apps", navCollapse: "Collapse the sidebar", navExpand: "Expand the sidebar",
@@ -2090,12 +2098,22 @@ function busy(on) {
 
 // "Install" installs: no second confirmation. Only what cannot be guessed (a secret to paste, a variable, a choice the
 // developer offers) or a reason not to (discontinued, Podman too old) brings the panel up first.
-async function instalar(id) {
+// What the custom-install sheet asked (a secret, a variable) goes into the install form, so it is not asked twice.
+function preencherForm(v) {
+  if (!v) return;
+  for (const i of $("p-form").querySelectorAll("[data-secret]")) if (v.secrets && v.secrets[i.dataset.secret]) i.value = v.secrets[i.dataset.secret];
+  for (const i of $("p-form").querySelectorAll("[data-var]")) if (v.vars && v.vars[i.dataset.var]) i.value = v.vars[i.dataset.var];
+}
+async function instalar(id, valores = null) {
   const aberto = $("panel").open && S.current === id;
   if (!aberto) openPanel(id, false, "store");
   const a = current();
   if (!a.deprecated && !a.podman_too_old) await plan("install");
-  const falta = ["secret", "var", "option"].some((k) => $("p-form").querySelector(`[data-${k}]`));
+  preencherForm(valores);
+  // With the answers already given, only what is still empty (and required), or a choice to make, keeps the panel in front.
+  const falta = valores
+    ? !!$("p-form").querySelector("[data-option]") || [...$("p-form").querySelectorAll("[data-secret],[data-var]")].some((i) => i.required && !i.value)
+    : ["secret", "var", "option"].some((k) => $("p-form").querySelector(`[data-${k}]`));
   if (!a.deprecated && !a.podman_too_old && !$("p-form").hidden && !falta) { await run("install"); return; }
   if (!$("panel").open) $("panel").showModal();
 }
@@ -2276,7 +2294,9 @@ function grupo(nome, titulo, dica, itens, cab = null, fixos = []) {
       h("h4", {}, titulo, h("button", { type: "button", class: "ghost", onclick: () => { juntar(null); mostrar(); } }, `+ ${t("add")}`)),
       dica && h("p", { class: "cust-note" }, dica), caixa),
     read: () => rows.map((r) => r.read()).filter(Boolean),
-    add: (it) => { juntar(it); mostrar(); } };
+    add: (it) => { juntar(it); mostrar(); },
+    restaurar: () => { rows.length = 0; itens.forEach(juntar); mostrar(); },
+    set: (novos) => { rows.length = 0; novos.forEach(juntar); mostrar(); } };
 }
 
 // A slider with the stops written under it, as in CasaOS; the last stop is "no limit". It only changes the
@@ -2310,9 +2330,11 @@ function limiteDeslizante(paradas, rotulos, atual, aoMudar, ligado) {
   // The value is a box too: a size the stops do not have (1536m, 3g, 2.5) is written here.
   const lido = h("input", { type: "text", class: "slider-val", value: texto0, disabled: !ligado, autocomplete: "off", spellcheck: "false",
     "aria-label": `${rotulos.nome} (${t("typeValue")})`, title: t("typeValue") });
+  let corrente = atual;
   r.addEventListener("input", () => {
     r.value = String(Math.round(Number(r.value)));                   // dragged, it moves from stop to stop
     const p = paradas[Number(r.value)];
+    corrente = p.v;
     aoMudar(p.v);
     lido.value = p.v === "" ? t("noLimit") : p.rotulo;
     lido.removeAttribute("aria-invalid");
@@ -2320,20 +2342,28 @@ function limiteDeslizante(paradas, rotulos, atual, aoMudar, ligado) {
   const aceitar = () => {
     const txt = lido.value.trim();
     if (txt === "" || txt === "∞" || txt.toLowerCase() === t("noLimit").toLowerCase()) {
-      aoMudar(""); r.value = String(paradas.length - 1); lido.value = t("noLimit"); lido.removeAttribute("aria-invalid"); return;
+      corrente = ""; aoMudar(""); r.value = String(paradas.length - 1); lido.value = t("noLimit"); lido.removeAttribute("aria-invalid"); return;
     }
     const n = valor(txt);
     if (n === null) { lido.setAttribute("aria-invalid", "true"); return; }
     lido.removeAttribute("aria-invalid");
     const v = txt.replace(/\s+/g, "").replace(/b$/i, "").toLowerCase();      // "2 GB" and "2gb" are 2g
-    aoMudar(v);
+    corrente = v; aoMudar(v);
     r.value = String(posicao(n));
     lido.value = rotuloDe(v);
   };
   lido.addEventListener("change", aceitar);
   lido.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); aceitar(); } });
-  return h("div", { class: "slider" }, h("div", { class: "slider-head" }, h("span", {}, rotulos.nome), lido), r,
+  const caixa = h("div", { class: "slider" }, h("div", { class: "slider-head" }, h("span", {}, rotulos.nome), lido), r,
     h("div", { class: "slider-ticks", "aria-hidden": "true" }, ...paradas.map((p) => h("span", {}, p.v === "" ? "∞" : p.rotulo))));
+  caixa.mudou = () => corrente !== atual;
+  caixa.definir = (v) => { lido.value = v; aceitar(); };
+  caixa.restaurar = () => {
+    corrente = atual; aoMudar(atual);
+    r.value = String(atual !== "" && i0 === 0 && valor(atual) !== null && valor(atual) !== fins[0] ? posicao(valor(atual)) : i0);
+    lido.value = atual === "" ? t("noLimit") : rotuloDe(atual); lido.removeAttribute("aria-invalid");
+  };
+  return caixa;
 }
 const PARADAS_MEM = [["256m", "256 MB"], ["512m", "512 MB"], ["1g", "1 GB"], ["2g", "2 GB"], ["4g", "4 GB"], ["8g", "8 GB"], ["", ""]]
   .map(([v, rotulo]) => ({ v, rotulo }));
@@ -2342,7 +2372,7 @@ const PARADAS_CPU = [["0.25", "¼"], ["0.5", "½"], ["1", "1"], ["2", "2"], ["4"
 
 // The form of ONE unit (a container). `pre`: before an install — it works on the unit as it will be written
 // and the choice is kept in S.preCustom; the install applies it once the unit exists.
-async function formDaUnidade(a, u, pre, topo = null) {
+async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null) {
   const unit = u.unit;
   let d = await api(`/api/custom?unit=${encodeURIComponent(unit)}${pre ? "&pre=1" : ""}`);
   const guardada = pre && (S.preCustom[a.id] || {})[unit];
@@ -2391,6 +2421,12 @@ async function formDaUnidade(a, u, pre, topo = null) {
     caps: caps.filter((c) => c.box.checked).map((c) => ({ name: c.n })), restart: reinicio.value,
     limits: { memory: String(mem).trim(), cpus: String(cpus).trim() }, image: imagemConfig(), network: redeConfig(),
     ...(Object.keys(envFileConfig()).length ? { envfile: envFileConfig() } : {}) });
+  // What the app uses now (when it is running here), and a limit of twice that to start from: a limit under the real use makes it restart.
+  const uso = S.stats[unit];
+  const usoAgora = uso && d.limits.memory ? h("p", { class: "cust-note" }, t("usingNow")(mib(uso.mem), uso.cpu.toFixed(1)), " ",
+    h("button", { type: "button", class: "link", onclick: () => slMem.definir(`${Math.max(256, Math.ceil((uso.mem / 1048576) * 2 / 128) * 128)}m`) }, t("suggestLimit"))) : null;
+  const slMem = limiteDeslizante(PARADAS_MEM, { nome: t("limMemory"), tipo: "mem" }, lv.memory, (v) => { mem = v; }, d.limits.memory);
+  const slCpu = limiteDeslizante(PARADAS_CPU, { nome: t("limCpus"), tipo: "cpu" }, lv.cpus, (v) => { cpus = v; }, d.limits.cpu);
   const saida = h("div", { class: "cust-out", hidden: true });
   // The unit as text: what it is, and the person's own version of it. Saved as a whole file the install and every
   // update then use, instead of the repository's; the form above does not apply to a unit rewritten this way.
@@ -2461,30 +2497,111 @@ async function formDaUnidade(a, u, pre, topo = null) {
     const mudou = campoImagem.value.trim() !== repoIni || campoTag.value.trim() !== tagBase;
     return mudou || d.image_override ? ref : "";          // untouched: the unit, and its pinned version, are left alone
   };
-  const el = h("form", { class: "cust", onsubmit: (ev) => ev.preventDefault() },
-    h("div", { class: "cust-two" },
-      h("label", { class: "field" }, t("dockerImage"), campoImagem),
-      h("label", { class: "field" }, t("dockerTag"), h("div", { class: "combo" }, campoTag, seta, lista))),
-    h("p", { class: "cust-note" }, t("tagHint")),
-    lerLeitura(t("containerName"), unit),
-    topo,
-    h("label", { class: "field" }, t("lkNetwork"), h("div", { class: "combo" }, rede, setaRede, listaRede)),
-    notaRede,
-    d.base_changed ? h("p", { class: "note" }, t("baseChanged")) : null,
-    d.override ? h("p", { class: "cust-note" }, `${t("filePath")}: ${d.file}`) : null,
-    G.ports.el, G.volumes.el, G.env.el, G.devices.el, h("div", { class: "cust-presets" }, gpu), G.groups.el,
-    h("div", { class: "cust-group" }, h("h4", {}, t("cLimits")),
-      h("p", { class: "cust-note" }, d.limits.memory && d.limits.cpu ? t("limitsHint") : t("limitsOff")),
-      limiteDeslizante(PARADAS_MEM, { nome: t("limMemory"), tipo: "mem" }, lv.memory, (v) => { mem = v; }, d.limits.memory),
-      limiteDeslizante(PARADAS_CPU, { nome: t("limCpus"), tipo: "cpu" }, lv.cpus, (v) => { cpus = v; }, d.limits.cpu)),
-    h("div", { class: "cust-group" }, h("h4", {}, t("cRestart")), reinicio),
-    // Advanced: tucked away, with each permission said in words, since the names mean nothing to most people.
-    h("details", { class: "cust-group tech adv", open: caps.some((c) => c.box.checked) },
-      h("summary", {}, t("cCaps")), h("p", { class: "cust-note" }, t("capsHint")),
-      h("div", { class: "caps" }, ...caps.map((c) => h("label", { class: "check cap", for: `cap-${unit}-${c.n}`, title: t("capInfo")[c.n] || c.n },
-        c.box, h("span", {}, c.n, t("capInfo")[c.n] ? h("small", {}, t("capInfo")[c.n]) : null))))),
-    rawSec.el,
-    saida);
+  // The screen in sections (Required, General, Access, Data, Resources, Advanced): one at a time, each with a dot when something in it
+  // changed (or is wrong) and a bar that says what changed and puts it back.
+  const iniG = Object.fromEntries(Object.keys(G).map((g) => [g, JSON.stringify(G[g].read())]));
+  const gr = (g, r) => ({ r, alvo: G[g].el, mudou: () => JSON.stringify(G[g].read()) !== iniG[g], restaurar: () => G[g].restaurar() });
+  const capsIni = JSON.stringify([...tem].sort()), reinicioIni = reinicio.value;
+  const campos = {
+    geral: [{ r: `${t("dockerImage")} · ${t("dockerTag")}`, alvo: campoImagem, mudou: () => campoImagem.value.trim() !== repoIni || campoTag.value.trim() !== tagBase,
+      restaurar: () => { campoImagem.value = repoIni; campoTag.value = tagBase; } }, ...(topo ? topo.campos.look : [])],
+    acesso: [...(topo ? topo.campos.web : []), { r: t("lkNetwork"), alvo: rede, mudou: () => valorRede() !== redeIni, restaurar: () => { rede.value = rotuloRede(redeIni); avisoRede(); } }, gr("ports", t("cPorts"))],
+    dados: [gr("volumes", t("cVolumes")), gr("env", t("cEnv")), ...(envFile.length ? [{ r: ".env", alvo: envFile[0].valor, mudou: () => Object.keys(envFileConfig()).length > 0,
+      restaurar: () => envFile.forEach((f) => { f.valor.value = f.ini; }) }] : [])],
+    recursos: [{ r: t("limMemory"), alvo: slMem, mudou: () => slMem.mudou(), restaurar: () => slMem.restaurar() }, { r: t("limCpus"), alvo: slCpu, mudou: () => slCpu.mudou(), restaurar: () => slCpu.restaurar() },
+      gr("devices", t("cDevices")), gr("groups", t("cGroups"))],
+    avancado: [{ r: t("cRestart"), alvo: reinicio, mudou: () => reinicio.value !== reinicioIni, restaurar: () => { reinicio.value = reinicioIni; } },
+      { r: t("cCaps"), alvo: null, mudou: () => JSON.stringify(caps.filter((c) => c.box.checked).map((c) => c.n).sort()) !== capsIni, restaurar: () => caps.forEach((c) => { c.box.checked = tem.has(c.n); }) }],
+  };
+  // For a new instance the container name is the field that names it: written, it makes a new draft (`app-<what follows the base name>`).
+  let nomeContainer = lerLeitura(t("containerName"), unit);
+  if (inst && inst.renomear) {
+    const entrada = h("input", { type: "text", value: unit, spellcheck: "false", autocomplete: "off", "aria-label": t("containerName") });
+    const nota = h("p", { class: "cust-note" }, t("instNameHint")(inst.prefixo));
+    entrada.addEventListener("change", async () => {
+      const v = entrada.value.trim();
+      if (v === unit) return;
+      entrada.disabled = true;
+      const erro = await inst.renomear(v);
+      if (erro) { entrada.disabled = false; entrada.value = unit; nota.textContent = erro; nota.classList.add("bad"); }
+    });
+    nomeContainer = h("div", {}, h("label", { class: "field" }, t("containerName"), entrada), nota);
+  }
+  const paineis = {
+    geral: [d.base_changed ? h("p", { class: "note" }, t("baseChanged")) : null, d.override ? h("p", { class: "cust-note" }, `${t("filePath")}: ${d.file}`) : null,
+      h("div", { class: "cust-two" }, h("label", { class: "field" }, t("dockerImage"), campoImagem), h("label", { class: "field" }, t("dockerTag"), h("div", { class: "combo" }, campoTag, seta, lista))),
+      h("p", { class: "cust-note" }, t("tagHint")), nomeContainer, topo ? topo.look : null],
+    acesso: [topo ? topo.web : null, h("label", { class: "field" }, t("lkNetwork"), h("div", { class: "combo" }, rede, setaRede, listaRede)), notaRede, G.ports.el,
+      h("div", { class: "cust-presets" }, h("button", { type: "button", class: "ghost", title: t("onlyHereHint"), onclick: () => G.ports.set(G.ports.read().map((p) => (p.opaque || p.raw ? p : { ...p, bind: "127.0.0.1" }))) }, t("onlyHere")),
+        h("span", { class: "cust-note" }, t("onlyHereHint")))],
+    dados: [G.volumes.el, G.env.el],
+    recursos: [G.devices.el, h("div", { class: "cust-presets" }, gpu), G.groups.el,
+      h("div", { class: "cust-group" }, h("h4", {}, t("cLimits")), h("p", { class: "cust-note" }, d.limits.memory && d.limits.cpu ? t("limitsHint") : t("limitsOff")),
+        usoAgora, slMem, slCpu)],
+    avancado: [h("div", { class: "cust-group" }, h("h4", {}, t("cRestart")), reinicio),
+      h("details", { class: "cust-group tech adv", open: caps.some((c) => c.box.checked) },
+        h("summary", {}, t("cCaps")), h("p", { class: "cust-note" }, t("capsHint")),
+        h("div", { class: "caps" }, ...caps.map((c) => h("label", { class: "check cap", for: `cap-${unit}-${c.n}`, title: t("capInfo")[c.n] || c.n },
+          c.box, h("span", {}, c.n, t("capInfo")[c.n] ? h("small", {}, t("capInfo")[c.n]) : null))))),
+      rawSec.el],
+  };
+  const ordem = [...(extras && extras.length ? ["obrig"] : []), "geral", "acesso", "dados", "recursos", "avancado"];
+  const nomes = { obrig: t("secObrig"), geral: t("secGeral"), acesso: t("secAcesso"), dados: t("secDados"), recursos: t("secRecursos"), avancado: t("secAvancado") };
+  const erros = Object.fromEntries(ordem.map((k) => [k, []]));
+  const uls = Object.fromEntries(ordem.map((k) => [k, h("ul", { class: "cust-errors cust-live", hidden: true })]));
+  const caixas = Object.fromEntries(ordem.map((k) => [k, h("div", { class: "cust-sec", role: "tabpanel", hidden: true },
+    uls[k], ...(k === "obrig" ? extras : paineis[k]))]));
+  const abas = h("nav", { class: "cust-secs", role: "tablist" }), barra = h("div", { class: "cust-changes", hidden: true });
+  let ativa = ordem[0];
+  const botaoAba = Object.fromEntries(ordem.map((k) => [k, h("button", { type: "button", role: "tab", onclick: () => irPara(k) }, nomes[k])]));
+  const faltam = () => (extras || []).filter((x) => String(x.tagName || x.tag || "").toLowerCase() === "input" && (x.required || (x.attrs && x.attrs.required !== undefined)) && !String(x.value || "").trim());
+  const mudados = (k) => (campos[k] || []).filter((c) => c.mudou());
+  const classe = (msg) => (/^(porta|port|PublishPort)|\b(porta|port)\b/i.test(msg) ? "acesso" : /rede|network/i.test(msg) ? "acesso" : /^volume|vari[aá]vel|\.env|env/i.test(msg) ? "dados"
+    : /dispositivo|device|grupo|group|mem[oó]ria|memory|cpu/i.test(msg) ? "recursos" : /capabilit|permiss|rein[ií]cio|restart/i.test(msg) ? "avancado" : "geral");
+  function pintaBarra() {
+    const lista = mudados(ativa);
+    barra.hidden = !lista.length;
+    fill(barra, h("span", {}, t("changedHere")), ...lista.map((c) => h("button", { type: "button", class: "chg", title: t("restoreField"),
+      onclick: () => { c.restaurar(); recalc(); } }, `${c.r} ↺`)));
+  }
+  function recalc() {
+    for (const k of ordem) {
+      const m = mudados(k);
+      for (const c of campos[k] || []) if (c.alvo && c.alvo.classList) c.alvo.classList.toggle("changed", m.includes(c));
+      botaoAba[k].classList.toggle("changed", m.length > 0);
+      botaoAba[k].classList.toggle("bad", erros[k].length > 0 || (k === "obrig" && faltam().length > 0));
+    }
+    pintaBarra();
+    if (api2.aoMudar) api2.aoMudar();
+  }
+  function irPara(k) {
+    ativa = k;
+    for (const x of ordem) { caixas[x].hidden = x !== k; botaoAba[x].setAttribute("aria-selected", String(x === k)); }
+    pintaBarra();
+  }
+  const el = h("form", { class: "cust", onsubmit: (ev) => ev.preventDefault() }, abas, barra, ...ordem.map((k) => caixas[k]), saida);
+  fill(abas, ...ordem.map((k) => botaoAba[k]));
+  irPara(ordem[0]);
+  // What is wrong, as the person types: the server's own check (the preview), a moment after the last change, shown at the top of the
+  // section it belongs to and as a red dot on its tab.
+  let espera = null, vez = 0;
+  async function validaAgora() {
+    const minha = ++vez;
+    let r;
+    try { r = await api("/api/custom/preview", { unit, config: config(), ...(pre ? { pre: true } : {}) }); } catch (e) { return; }
+    if (minha !== vez) return;
+    for (const k of ordem) erros[k] = [];
+    for (const m of r.errors || []) erros[classe(m)].push(m);
+    for (const k of ordem) {
+      const ul = uls[k];
+      ul.hidden = !erros[k].length;
+      fill(ul, ...erros[k].map((m) => h("li", {}, m)));
+    }
+    recalc();
+  }
+  const agenda = () => { recalc(); clearTimeout(espera); espera = setTimeout(validaAgora, 700); };
+  for (const ev of ["input", "change", "click"]) el.addEventListener(ev, agenda);
+  const api2 = { aoMudar: null };
 
   async function previa() {
     saida.hidden = false;
@@ -2496,10 +2613,14 @@ async function formDaUnidade(a, u, pre, topo = null) {
         r.changed ? h("details", { open: true }, h("summary", {}, t("fileToWrite")), h("pre", {}, r.text))
                   : (r.errors.length ? null : h("p", { class: "cust-note" }, t("nothingChanged"))),
         r.generated ? h("details", {}, h("summary", {}, t("generated")), h("pre", {}, r.generated)) : null);
+      if (r.errors.length) irPara(classe(r.errors[0]));
       return r;
     } catch (e) { fill(saida, h("p", { class: "note" }, String(e.message))); return { errors: [String(e.message)], changed: false }; }
   }
-  return { unit, el, d, config, previa, saida, guardada: !!guardada, raw: rawSec };
+  recalc();
+  const restaurarTudo = () => { for (const k of ordem) for (const c of campos[k] || []) if (c.mudou()) c.restaurar(); recalc(); };
+  const mudancas = () => ordem.flatMap((k) => mudados(k).map((c) => ({ sec: k, r: c.r })));
+  return { unit, el, d, config, previa, saida, guardada: !!guardada, raw: rawSec, mudancas, restaurarTudo, faltam, irPara, recalc, set aoMudar(f) { api2.aoMudar = f; } };
 }
 
 // The `.container` as text, in the Customize screen: read it, change it, check it, keep it as the person's own.
@@ -2645,10 +2766,11 @@ function formAparencia(a) {
     const ler = () => ({ scheme: esquema.value, host: sem(host.value, dHost), port: sem(porta.value, dPorta), path: sem(caminho.value, dCaminho) });
     const el = h("div", { class: "web-row" }, h("div", { class: "web-net" }, rotulo),
       h("div", { class: "web-ui" }, esquema, host, h("span", { class: "web-colon" }, ":"), porta, caminho));
-    return { id, el, ler, inicial: { scheme: p0.scheme || "", host: p0.host || "", port: p0.port ? String(p0.port) : "", path: p0.path || "" } };
+    const reset = () => { esquema.value = p0.scheme || ""; host.value = p0.host || dHost; porta.value = p0.port ? String(p0.port) : dPorta; caminho.value = p0.path || dCaminho; };
+    return { id, el, ler, reset, inicial: { scheme: p0.scheme || "", host: p0.host || "", port: p0.port ? String(p0.port) : "", path: p0.path || "" } };
   });
   const aviso = h("p", { class: "cust-note", role: "status" });
-  const el = h("div", { class: "look" },
+  const look = h("div", { class: "look" },
     h("h4", {}, t("tabLook")),
     campo(t("lkTitle"), titulo),
     h("div", { class: "look-icon" }, placa,
@@ -2656,10 +2778,11 @@ function formAparencia(a) {
         campo(t("lkIconUrl"), campoIcone),
         h("div", { class: "look-color" }, h("span", { class: "look-color-label" }, t("lkIconBg")), campoCor, campoHex, grupo2, degrade, semCor))),
     h("p", { class: "cust-note" }, t("lkIconHint")),
-    h("div", { class: "cust-group" }, h("h4", {}, t("lkWebUi")),
-      ...linhas.map((l) => l.el),
-      h("p", { class: "cust-note" }, t("lkWebHint"))),
     aviso);
+  const web = h("div", { class: "cust-group" }, h("h4", {}, t("lkWebUi")),
+    ...linhas.map((l) => l.el),
+    h("p", { class: "cust-note" }, t("lkWebHint")));
+  const el = h("div", { class: "look" }, look, web);
   // A network not shown now (the rule changed) keeps what was saved for it.
   const webui = () => ({ ...Object.fromEntries(["tailnet", "local"].filter((id) => w0[id] && !linhas.some((l) => l.id === id)).map((id) => [id, w0[id]])),
     ...Object.fromEntries(linhas.map((l) => [l.id, l.ler()])) });
@@ -2684,7 +2807,17 @@ function formAparencia(a) {
     if (JSON.stringify(atual()) !== inicial) { await api("/api/look", { app: a.id, ...atual() }); mudou = true; }
     return mudou;
   };
-  return { el, salvar };
+  // What the "changes" bar of the sheet follows: each part of the look, what it was, and how to put it back.
+  const iniWeb = JSON.stringify(webui());
+  const campos = {
+    look: [
+      { r: t("lkTitle"), alvo: titulo, mudou: () => titulo.value.trim() !== (lk.title || nomeOriginal).trim(), restaurar: () => { titulo.value = lk.title || nomeOriginal; } },
+      { r: t("lkIconUrl"), alvo: campoIcone, mudou: () => campoIcone.value.trim() !== iconeIni.trim(), restaurar: () => { campoIcone.value = iconeIni; } },
+      { r: t("lkIconBg"), alvo: campoHex, mudou: () => cor !== cor0 || cor2 !== cor20,
+        restaurar: () => { cor = cor0; cor2 = cor20; c1.hex.value = cor0; c2.hex.value = cor20; if (cor0) c1.seletor.value = cor0; mostra(); pinta(); mostraPadrao(); } }],
+    web: [{ r: t("lkWebUi"), alvo: web, mudou: () => JSON.stringify(webui()) !== iniWeb, restaurar: () => linhas.forEach((l) => l.reset()) }],
+  };
+  return { el, look, web, campos, salvar };
 }
 
 async function showCustom(a, unit, pre = false, inst = null) {
@@ -2694,13 +2827,27 @@ async function showCustom(a, unit, pre = false, inst = null) {
   const unidades = [...todas].sort((x, y) => (y === principal) - (x === principal));
   unit = unit || (principal && unidades.includes(principal) ? principal : unidades[0]).unit;
   const aparencia = formAparencia(a);
+  // What the install cannot go on without (a password the app asks for, a variable with no default): at the top of the sheet, marked as required,
+  // and Install waits until it is filled in. Not for an instance (it has none of its own).
+  const obrig = pre && !inst ? asksFields(a) : [];
   const formas = [];
-  try { for (const u of unidades) formas.push(await formDaUnidade(a, u, pre, u === principal ? aparencia.el : null)); }
+  try { for (const u of unidades) formas.push(await formDaUnidade(a, u, pre, u === principal ? aparencia : null, u === principal ? obrig : null, u === principal ? inst : null)); }
   catch (e) { return section(h("p", { class: "note" }, String(e.message))); }
   let ativa = formas.find((f) => f.unit === unit) || formas[0];
   const corpo = $("c-body"), abas = $("c-tabs");
   $("c-title").textContent = pre ? `${t("install")} ${a.name}` : `${t("customize")} · ${a.name}`;
 
+  // The count of changes, a way back to the original, and the main button (Install waits for what is required).
+  const cont = h("span", { class: "cust-count", role: "status" });
+  const restaurarTudo = h("button", { type: "button", class: "link foot-link", onclick: () => { formas.forEach((f) => f.restaurarTudo()); atualiza(); } }, t("restoreAll"));
+  const principalBtn = h("button", { type: "button", onclick: () => (pre ? confirmarInstalacao() : aplicar()) }, pre ? t("install") : t("saveApply"));
+  function atualiza() {
+    const n = formas.reduce((s, f) => s + f.mudancas().length, 0), falta = formas.some((f) => f.faltam().length);
+    cont.textContent = n ? t("changesCount")(n) : "";
+    restaurarTudo.hidden = !n;
+    principalBtn.disabled = !!(pre && falta);
+    principalBtn.title = pre && falta ? t("fillRequired") : "";
+  }
   // "See what will be written": a quiet link; the preview opens in the sheet, under the fields, and the link closes it again.
   const verEscrito = h("button", { type: "button", class: "link foot-link", onclick: async () => {
     if (!ativa.saida.hidden) { ativa.saida.hidden = true; } else { await ativa.previa(); ativa.saida.scrollIntoView && ativa.saida.scrollIntoView({ block: "nearest" }); }
@@ -2725,7 +2872,7 @@ async function showCustom(a, unit, pre = false, inst = null) {
     }
     return formas.filter((f) => f.r.changed);
   };
-  const instalar = async () => {
+  const confirmarInstalacao = async () => {      // not `instalar`: that name is the global one this ends in (instalar(id, values))
     try { await aparencia.salvar(); } catch (e) { mostrar(formas.find((f) => f.unit === (principal && principal.unit)) || formas[0]); return; }
     const mudadas = await conferir();
     if (!mudadas) return;
@@ -2758,8 +2905,13 @@ async function showCustom(a, unit, pre = false, inst = null) {
       delete S.preCustom[a.id]; delete S.preUnit[a.id]; delete S.preUnitAck[a.id];
       return;
     }
+    const valores = { secrets: {}, vars: {} };
+    for (const x of obrig) {
+      if (x.dataset && x.dataset.secret && x.value) valores.secrets[x.dataset.secret] = x.value;
+      else if (x.dataset && x.dataset.var && x.value) valores.vars[x.dataset.var] = x.value;
+    }
     $("custom").close();
-    if ($("panel").open) await plan("install"); else await instalar(a.id);
+    if ($("panel").open) { await plan("install"); preencherForm(valores); } else await instalar(a.id, valores);
   };
   const aplicar = async () => {
     // A unit whose code was edited is saved as the person's own first (reviewed, and the warnings acknowledged).
@@ -2799,9 +2951,13 @@ async function showCustom(a, unit, pre = false, inst = null) {
       $("custom").close();
       await follow(() => api("/api/custom/unit-reset", { unit: f.unit }));
     } }, t("rawRestore")) : null,
+    cont, restaurarTudo,
     h("span", { class: "grow" }),
     h("button", { type: "button", class: "ghost", onclick: () => $("custom").close() }, t("cancel")),
-    pre ? h("button", { type: "button", onclick: instalar }, t("install")) : h("button", { type: "button", onclick: aplicar }, t("saveApply")));
+    principalBtn);
+  formas.forEach((f) => { f.aoMudar = atualiza; });
+  atualiza();
+  $("custom").onkeydown = (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter" && !principalBtn.disabled) { ev.preventDefault(); principalBtn.click(); } };
   mostrar(ativa);
   if (!$("custom").open) $("custom").showModal();
 }
@@ -3582,6 +3738,23 @@ async function showInstanceSheet(a) {
   const descartar = async (id) => { if (id) { try { await api("/api/instance/discard", { id }); } catch (e) { /* the next qh run drops a stale draft */ } } };
   $("custom").addEventListener("close", () => { if (!est.manter) descartar(est.id); }, { once: true });
   S.current = a.id;
+  // The container name written in the form names the instance: what follows the app's own name is the instance's.
+  est.prefixo = `${a.main_unit || a.id}-`;
+  est.renomear = async (nome) => {
+    if (!nome.startsWith(est.prefixo)) return t("instNameHint")(est.prefixo);
+    const suf = nome.slice(est.prefixo.length);
+    if (!/^[a-z0-9][a-z0-9-]{0,30}$/.test(suf)) return t("instNameBad");
+    let novo;
+    try { novo = (await api("/api/instance/draft", { app: a.id, name: suf })).id; } catch (e) { return String(e.message); }
+    const velho = est.id;
+    est.id = novo; est.nome = suf;
+    if (velho) { await descartar(velho); delete S.preCustom[velho]; delete S.preUnit[velho]; delete S.preUnitAck[velho]; }
+    await load();
+    const d = S.apps.find((x) => x.id === novo);
+    if (!d) return t("none");
+    await showCustom(d, null, true, est);
+    return null;
+  };
   // The server says no to a name that is taken (an instance recorded but not installed, say): go one number up.
   let erro = null;
   for (let i = 0; i < 20 && !est.id; i++) {

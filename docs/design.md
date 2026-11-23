@@ -50,6 +50,10 @@ My apps shows each app as a square cover: the icon on its own colour, the name u
 
 The **Petrol** theme (Settings → Appearance) is a flat slate blue with the teal accent. The Store is a list of square covers (1, 2 or 3 per row), each with a same-size Install / Installed / Unavailable button at the bottom right, a "···" menu, up to three labels, and, after a second, a card with the first screenshot. A row of the newest apps, a filter (all, installed, not installed) and the same sort control sit above it.
 
+## The custom install sheet
+
+One screen in sections (Required when the app needs a secret or a value, General, Access, Data, Resources, Advanced). A dot on a tab means something in it changed (accent) or is wrong (red); a bar under the tabs names what changed in that section, each with a button that puts it back; the footer counts the changes and has "Restore all". The server's own check runs a moment after the last change and its errors show at the top of the section they belong to. Install waits for the required fields; Ctrl+Enter installs.
+
 ## What this panel does not do
 
 No emoji as icons, no gradient text, no glass as decoration, no bounce or elastic motion, no neon accents, no modal for what a line of text can say. Dialogs

@@ -193,7 +193,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await esperar(2500);
     const pos = async (dlg, btn) => ev(`(() => { const d = document.getElementById('${dlg}'), b = document.getElementById('${btn}'); const r = d.getBoundingClientRect(), x = b.getBoundingClientRect(); return '${dlg}: topo +' + Math.round(x.top - r.top) + ' direita -' + Math.round(r.right - x.right) + ' (' + Math.round(x.width) + 'x' + Math.round(x.height) + ')'; })()`);
     await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1200);
-    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)')); c.click(); })()"); await esperar(2500);
+    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)')); (c.querySelector('.store-open') || c).click(); })()"); await esperar(2500);
     console.log(await pos("panel", "p-close")); await foto("95-fechar-loja");
     await ev("document.getElementById('p-close').click()"); await esperar(300);
     await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Meus/.test(b.textContent.trim())).click()"); await esperar(800);
@@ -213,6 +213,23 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     }
   }
 
+  if (MODO === "secoes") {
+    // reads only: the sections of the custom install sheet of an app that is not installed (never saves)
+    await esperar(2500);
+    await ev("(() => { const a = S.apps.find((x) => !x.installed && !x.instance_of && !x.deprecated && x.id !== 'tsdproxy'); S.current = a.id; showCustom(a, null, true); })()"); await esperar(4000);
+    console.log("abas:", await ev("[...document.querySelectorAll('#custom .cust-secs button')].map((b) => b.textContent).join(' | ')"));
+    for (const nome of ["Geral", "Acesso", "Dados", "Recursos", "Avançado"]) {
+      await ev(`[...document.querySelectorAll('#custom .cust-secs button')].find((b) => b.textContent === '${nome}').click()`); await esperar(500);
+      await foto(`98-secao-${nome.toLowerCase()}`);
+    }
+    // a change: the image field, then the dot, the bar and the count
+    await ev("[...document.querySelectorAll('#custom .cust-secs button')].find((b) => b.textContent === 'Geral').click()"); await esperar(300);
+    await ev("(() => { const i = document.querySelector('#custom input[aria-label=\"Versão (tag)\"]'); i.value = '1.0.0-teste'; i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await esperar(1500);
+    await foto("98-secao-alterada");
+    console.log("rodapé:", await ev("document.getElementById('c-foot').textContent"));
+    await ev("document.getElementById('custom').close()");
+  }
+
   if (MODO === "personalizada") {
     // reads only: the custom install sheet of an app that is not installed (never saves)
     await esperar(2500);
@@ -220,6 +237,13 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)')); c.click(); })()"); await esperar(2500);
     await ev("document.querySelector('#p-actions .split-arrow').click()"); await esperar(300);
     await ev("[...document.querySelectorAll('.split-menu button')].find((b) => /personalizada/i.test(b.textContent)).click()"); await esperar(4000);
+    // the sections of the sheet: each tab, one at a time (a photo of each)
+    console.log("abas:", await ev("[...document.querySelectorAll('#custom .cust-secs button')].map((b) => b.textContent).join(' | ')"));
+    for (const nome of ["Geral", "Acesso", "Dados", "Recursos", "Avançado"]) {
+      await ev(`[...document.querySelectorAll('#custom .cust-secs button')].find((b) => b.textContent === '${nome}').click()`); await esperar(500);
+      await foto(`97-secao-${nome.toLowerCase()}`);
+    }
+    await ev("[...document.querySelectorAll('#custom .cust-secs button')].find((b) => b.textContent === 'Acesso').click()"); await esperar(300);
     console.log("web-ui:", await ev("[...document.querySelectorAll('#custom .web-net')].map((e) => e.textContent).join(' | ')"));
     await ev("document.querySelector('#custom .web-ui').scrollIntoView({block: 'center'})"); await esperar(300);
     await foto("97-webui-duas");

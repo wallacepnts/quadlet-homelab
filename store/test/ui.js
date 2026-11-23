@@ -347,6 +347,43 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     await prever(folhaC);
     const p3 = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo;
     confere(p3.config.devices.some((x) => x.path === "/dev/dri/renderD128") && p3.config.groups.some((x) => x.name === "keep-groups"), "o botão da GPU põe o dispositivo e o keep-groups");
+    // Phase 26: sections, the count of changes, the way back, what is required first
+    { const formu = () => [...folhaC.walk()].find((e) => e.tag === "form");
+      const nomesAbas = botoes(folhaC).map((b) => b.textContent).filter((x) => ["Geral", "Acesso", "Dados", "Recursos", "Avançado", "Obrigatório"].includes(x));
+      confere(nomesAbas.join("|") === "Geral|Acesso|Dados|Recursos|Avançado", `instalação personalizada em seções (${nomesAbas.join("|")})`);
+      formu().listeners.input && formu().listeners.input(); await esperar(10);
+      confere(/\d+ alterações/.test($("c-foot").textContent) && /Restaurar tudo/.test($("c-foot").textContent), `o rodapé conta as alterações (${$("c-foot").textContent.slice(0, 60)})`);
+      porTexto(folhaC, "Restaurar tudo")[0].listeners.click(); await esperar(10);
+      confere(!/alterações/.test($("c-foot").textContent) && cs[1].value !== "2.9.9", "Restaurar tudo volta ao que era e some a contagem");
+      porTexto(folhaC, "Só nesta máquina")[0].listeners.click(); await prever(folhaC);
+      { const pr = posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.ports; confere(pr.length > 0 && pr.every((x) => x.opaque || x.bind === "127.0.0.1"), `"Só nesta máquina" põe as portas em 127.0.0.1 (${JSON.stringify(pr).slice(0, 80)})`); }
+      // required first
+      g.asks = { secrets: [{ secret: "gitea-chave", field: { label: "Chave de acesso", required: true }, exists: false, instruction: "gere uma" }], vars: [] };
+      await api.showCustom(g, null, true); await esperar(120);
+      const abasNovas = botoes(folhaC).map((b) => b.textContent).filter((x) => ["Geral", "Obrigatório"].includes(x));
+      const instalarBtn = porTexto(folhaC, "Instalar")[0];
+      confere(abasNovas[0] === "Obrigatório" && instalarBtn.disabled === true, "o obrigatório vem primeiro e o Instalar espera");
+      const campoChave = [...folhaC.walk()].find((e) => e.attrs && e.attrs["data-secret"] === "gitea-chave");
+      campoChave.value = "abc"; formu().listeners.input(); await esperar(10);
+      confere(instalarBtn.disabled === false, "preenchido o obrigatório, o Instalar libera");
+      // Install with what was written in the sheet: the secret reaches /api/run, and the panel never needed to be shown
+      { const runA = rotas["/api/run"], planA = rotas["/api/plan"]; rotas["/api/plan"] = { rc: 0, output: "x", nothing: false }; rotas["/api/run"] = { job: "jx" }; rotas["/api/job/jx"] = { rc: 0, next: 1, output: "ok\n" };
+        $("panel").open = false;
+        const antesR = posts.length; const abertoAntes = $("panel").open;
+        instalarBtn.listeners.click(); await esperar(1500);
+        const run = posts.slice(antesR).find((x) => x.rota === "/api/run");
+        confere(run && run.corpo.secrets && run.corpo.secrets["gitea-chave"] === "abc" && !$("panel").open && !abertoAntes, `Instalar na tela manda o segredo escrito ali (${run ? JSON.stringify(run.corpo.secrets) : "sem /api/run"})`);
+        $("install").open = false; if (runA === undefined) delete rotas["/api/run"]; else rotas["/api/run"] = runA; delete rotas["/api/job/jx"];
+        if (planA === undefined) delete rotas["/api/plan"]; else rotas["/api/plan"] = planA;
+        await api.showCustom(g, null, true); await esperar(120); }
+      // live errors: the server's own check, a moment after the last change, at the section it belongs to
+      const prevA = rotas["/api/custom/preview"];
+      rotas["/api/custom/preview"] = { errors: ["porta 8080: já está em uso"], warnings: [], changed: true, text: "x", generated: "" };
+      formu().listeners.input(); await esperar(900);
+      const abaAcesso = botoes(folhaC).find((b) => b.textContent === "Acesso");
+      confere(abaAcesso.classList.contains("bad") && /porta 8080: já está em uso/.test($("c-body").textContent), "erro de porta aparece na seção Acesso, enquanto se digita");
+      if (prevA === undefined) delete rotas["/api/custom/preview"]; else rotas["/api/custom/preview"] = prevA;
+      g.asks = { secrets: [], vars: [] }; if ($("custom").open) $("custom").close(); }
     $("custom").open = false; rotas["/api/tags"] = { tags: ["1.2.0", "1.1.0"] };
     Object.assign(u0, { image: antes.image, installed_image: antes.inst, templated: antes.templ }); g.installed = antes.installed; }
 
@@ -1633,6 +1670,14 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     const campo = [...$("c-body").walk()].find((e) => e.tag === "input" && e.attrs && e.attrs.placeholder);
     confere($("custom").open && !$("panel").open && campo && /\S/.test(campo.value || ""), `nova instalação personalizada: abre direto na tela de personalizar, com o nome sugerido (${campo && campo.value})`);
     confere(posts.slice(antesPosts).every((p) => !/\/api\/run/.test(p.rota || "")), "nova instalação personalizada: nada é instalado antes de clicar em Instalar");
+    // the container name written in the form names the instance
+    { const nomeC = [...$("c-body").walk()].find((e) => e.tag === "input" && e.attrs && e.attrs["aria-label"] === "Nome do contêiner" && !e.attrs.readonly);
+      confere(!!nomeC, "nova instalação personalizada: o nome do contêiner é editável e dá nome à instância");
+      if (nomeC) { const antesN = posts.length; nomeC.value = "homebox-casa"; nomeC.listeners.change && nomeC.listeners.change(); await esperar(200);
+        confere(posts.slice(antesN).some((p) => p.rota === "/api/instance/draft" && p.corpo.name === "casa"), "escrever homebox-casa cria o rascunho 'casa'");
+        const antesM = posts.length; const nomeD = [...$("c-body").walk()].find((e) => e.tag === "input" && e.attrs && e.attrs["aria-label"] === "Nome do contêiner" && !e.attrs.readonly);
+        nomeD.value = "outro"; nomeD.listeners.change(); await esperar(100);
+        confere(posts.length === antesM && /começa por/.test($("c-body").textContent), "um nome que não começa pelo nome base é recusado, sem criar nada"); } }
     $("custom").close(); $("custom").listeners.close(); await esperar(30);
     confere(posts.slice(antesPosts).some((p) => /instance\/discard/.test(p.rota || "")), "nova instalação personalizada: fechar descarta o rascunho");
     for (const [k, v] of Object.entries({ "/api/catalog": catA, "/api/instance/draft": draftA, "/api/instance/discard": discA })) { if (v === undefined) delete rotas[k]; else rotas[k] = v; } }

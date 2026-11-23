@@ -1142,3 +1142,19 @@ main:not(.apps)[data-cols="3"] .card.store .tags { padding-right: 0; }
 main:not(.apps)[data-cols="3"] .card.store .tags .tag:nth-child(n+2) { display: none; }
 .card.store .plate { align-self: start; }
 .card.store .tx h3 { margin-top: 0; line-height: 1.2; }
+
+/* ---- Custom install: sections, the bar of changes, live errors ---- */
+.cust-secs { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin: 0 0 var(--s-3); overflow-x: auto; position: sticky; top: 0; background: var(--card); z-index: var(--z-raised); }
+.cust-secs button { flex: none; background: transparent; color: var(--muted); border: 0; border-bottom: 3px solid transparent; box-shadow: none; padding: var(--s-2) var(--s-4); min-height: 36px; text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); font-weight: 600; position: relative; }
+.cust-secs button[aria-selected=true] { color: var(--fg); border-bottom-color: var(--accent); }
+.cust-secs button:hover { color: var(--fg); background: var(--card-2); }
+.cust-secs button.changed::after, .cust-secs button.bad::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: var(--s-2); vertical-align: .1em; background: var(--accent); }
+.cust-secs button.bad::after { background: var(--bad); }
+.cust-changes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-3); padding: var(--s-2) var(--s-3); background: var(--accent-soft); font-size: var(--fs-sm); }
+.cust-changes button.chg { background: var(--card); color: var(--fg); border: 1px solid var(--accent); box-shadow: none; padding: 0 var(--s-2); min-height: 24px; text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); font-weight: 500; }
+.cust-changes button.chg:hover { background: var(--card-2); }
+.cust-sec[hidden] { display: none; }
+ul.cust-live { margin: 0 0 var(--s-3); }
+.cust :is(input, select, textarea).changed, .cust .changed:is(input, select) { border-color: var(--accent); box-shadow: inset 3px 0 var(--accent); }
+.cust .cust-group.changed, .cust .slider.changed, .cust .web-ui.changed { box-shadow: inset 3px 0 var(--accent); padding-left: var(--s-3); }
+.cust-count { color: var(--accent); font-size: var(--fs-sm); font-weight: 600; margin-right: var(--s-2); }

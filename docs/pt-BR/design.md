@@ -50,6 +50,10 @@ Meus apps mostra cada app como uma capa quadrada: o ícone na própria cor e o n
 
 O tema **Petróleo** (Configurações → Aparência) é um azul-ardósia liso com o acento verde-azulado. A Loja é uma lista de capas quadradas (1, 2 ou 3 por linha), cada uma com um botão Instalar / Instalado / Indisponível do mesmo tamanho no canto inferior direito, um menu "···", até três etiquetas e, depois de um segundo, um cartão com a primeira captura de tela. Uma fileira dos apps mais novos, um filtro (todos, instalados, não instalados) e o mesmo controle de ordem ficam acima dela.
 
+## A tela de instalação personalizada
+
+Uma tela em seções (Obrigatório, quando o app pede um segredo ou um valor; Geral, Acesso, Dados, Recursos, Avançado). Um ponto na aba quer dizer que algo nela mudou (cor de destaque) ou está errado (vermelho); uma barra sob as abas diz o que mudou naquela seção, cada item com um botão que volta ao que era; o rodapé conta as alterações e tem "Restaurar tudo". A checagem do próprio servidor roda um instante depois da última mudança e os erros aparecem no topo da seção a que pertencem. O Instalar espera pelos campos obrigatórios; Ctrl+Enter instala.
+
 ## O que este painel não faz
 
 Nada de emoji como ícone, texto com gradiente, vidro como enfeite, movimento com quique ou elástico, acento neon, nem janela modal para o que uma linha de texto diz. Os diálogos
