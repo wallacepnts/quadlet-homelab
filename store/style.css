@@ -1089,3 +1089,12 @@ input.hex.is-default { color: var(--muted); }
 input.slider-val { width: 7.5rem; min-height: 28px; padding: 0 var(--s-2); text-align: right; background: transparent; border: 0; border-bottom: 1px dashed var(--line); box-shadow: none; color: var(--accent); font-weight: 700; }
 input.slider-val:hover:not(:disabled), input.slider-val:focus { border-bottom-color: var(--accent); background: var(--card-2); }
 input.slider-val[aria-invalid=true] { border-bottom-color: var(--bad); }
+
+/* ---- Extra permissions: a tidy grid of equal tiles (two columns, one on a narrow screen), a ticked one outlined ---- */
+.cust .caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-3); }
+.check.cap { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-2) var(--s-3); background: var(--card); border: 1px solid var(--line); cursor: pointer; }
+.check.cap:hover { background: var(--card-2); }
+.check.cap:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.check.cap span { min-width: 0; letter-spacing: .02em; }
+.check.cap small { line-height: 1.35; }
+@media (max-width: 640px) { .cust .caps { grid-template-columns: 1fr; } }
