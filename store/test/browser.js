@@ -216,7 +216,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   if (MODO === "secoes") {
     // reads only: the sections of the custom install sheet of an app that is not installed (never saves)
     await esperar(2500);
-    await ev("(() => { const a = S.apps.find((x) => !x.installed && !x.instance_of && !x.deprecated && x.id !== 'tsdproxy'); S.current = a.id; showCustom(a, null, true); })()"); await esperar(4000);
+    await ev("(() => { const a = S.apps.find((x) => x.id === (window.__app || 'immich') && !x.instance_of) || S.apps.find((x) => !x.installed && !x.instance_of && !x.deprecated && x.id !== 'tsdproxy'); S.current = a.id; showCustom(a, null, true); })()"); await esperar(4000);
     console.log("abas:", await ev("[...document.querySelectorAll('#custom .cust-secs button')].map((b) => b.textContent).join(' | ')"));
     for (const nome of ["Geral", "Acesso", "Dados", "Recursos", "Avançado"]) {
       await ev(`[...document.querySelectorAll('#custom .cust-secs button')].find((b) => b.textContent === '${nome}').click()`); await esperar(500);
@@ -225,6 +225,11 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     // a change: the image field, then the dot, the bar and the count
     await ev("[...document.querySelectorAll('#custom .cust-secs button')].find((b) => b.textContent === 'Geral').click()"); await esperar(300);
     await ev("(() => { const i = document.querySelector('#custom input[aria-label=\"Versão (tag)\"]'); i.value = '1.0.0-teste'; i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await esperar(1500);
+    await ev("[...document.querySelectorAll('#c-tabs button')][1] && [...document.querySelectorAll('#c-tabs button')][1].click()"); await esperar(500);
+    console.log("containers:", await ev("[...document.querySelectorAll('#c-tabs button')].map((b) => b.textContent).join(' | ')"));
+    await foto("98-containers");
+    await ev("(() => { const i = document.querySelector('#custom input[aria-label=\"Versão (tag)\"]'); i.value = '99'; i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await esperar(1200);
+    await foto("98-container-aviso");
     await foto("98-secao-alterada");
     console.log("rodapé:", await ev("document.getElementById('c-foot').textContent"));
     await ev("document.getElementById('custom').close()");

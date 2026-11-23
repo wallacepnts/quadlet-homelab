@@ -401,6 +401,24 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
       const abaAcesso = botoes(folhaC).find((b) => b.textContent === "Acesso");
       confere(abaAcesso.classList.contains("bad") && /porta 8080: já está em uso/.test($("c-body").textContent), "erro de porta aparece na seção Acesso, enquanto se digita");
       if (prevA === undefined) delete rotas["/api/custom/preview"]; else rotas["/api/custom/preview"] = prevA;
+      // Phase 27: an app with a helper container (a cache beside it)
+      { const un0 = g.units, main0 = g.main_unit;
+        g.units = [{ ...un0[0], unit: "gitea" }, { unit: "gitea-redis", installed: false, image: "docker.io/valkey/valkey:7", installed_image: null, templated: false }]; g.main_unit = "gitea";
+        await api.showCustom(g, null, true); await esperar(150);
+        const chips = () => botoes($("c-tabs")).map((b) => b.textContent);
+        confere(chips().join("|") === "App|Cache · redis", `os containers: o app e o auxiliar com o papel (${chips().join("|")})`);
+        botoes($("c-tabs"))[1].listeners.click(); await esperar(30);
+        const alertas = () => [...folhaC.walk()].filter((e) => e.attrs && e.attrs.class === "cust-alert");
+        const tagR = [...folhaC.walk()].find((e) => e.tag === "input" && e.attrs && e.attrs["aria-label"] === "Versão (tag)");
+        const formuR = () => [...folhaC.walk()].find((e) => e.tag === "form");
+        confere(!alertas().some((x) => x.hidden === false && /ilegíveis/.test(x.textContent)), "sem mudar a versão do cache: sem aviso de dados");
+        confere(alertas().some((x) => x.hidden === false && /Publicar a porta/.test(x.textContent)), "uma porta publicada num cache avisa");
+        tagR.value = "8"; formuR().listeners.input(); await esperar(30);
+        confere(alertas().some((x) => x.hidden === false && /ilegíveis/.test(x.textContent) && /7 para 8/.test(x.textContent)), "mudar a versão maior de um cache avisa dos dados e do backup");
+        confere(botoes($("c-tabs"))[1].classList.contains("changed") && /Cache 1/.test($("c-foot").textContent), `a aba do container e o rodapé mostram a alteração (${$("c-foot").textContent.slice(0, 70)})`);
+        porTexto(folhaC, "Restaurar este container")[0].listeners.click(); await esperar(30);
+        confere(!botoes($("c-tabs"))[1].classList.contains("changed") && !alertas().some((x) => x.hidden === false && /ilegíveis/.test(x.textContent)), "Restaurar este container desfaz só o dele e some o aviso");
+        g.units = un0; g.main_unit = main0; }
       g.asks = { secrets: [], vars: [] }; if ($("custom").open) $("custom").close(); }
     $("custom").open = false; rotas["/api/tags"] = { tags: ["1.2.0", "1.1.0"] };
     Object.assign(u0, { image: antes.image, installed_image: antes.inst, templated: antes.templ }); g.installed = antes.installed; }

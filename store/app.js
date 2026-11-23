@@ -161,6 +161,10 @@ const T = {
     expBtn: "Exportar", impBtn: "Importar", expFile: "personalizacao", expUnit: "container", expHint: "Salva as escolhas desta tela num arquivo .json (sem as senhas do Obrigatório). Valores do .env que você alterou vão no arquivo.", impHint: "Preenche a tela com um arquivo exportado antes; você confere e instala.",
     expDone: "Exportado. O arquivo pode levar valores do .env que você alterou: não o compartilhe se tiver senhas.", impBad: "Arquivo inválido: use um .json exportado por esta tela.",
     impWrongApp: (x, y) => `Este arquivo é de ${x}, não de ${y}.`, impOk: (n) => `Importado (${n} container(s)). Confira e instale.`, impPartial: (n, l) => `Importado (${n} container(s)), mas não coube: ${l}.`,
+    roleApp: "App", roleHelper: "Auxiliar", role_db: "Banco de dados", role_cache: "Cache", role_queue: "Fila", role_search: "Busca", unitsLabel: "Containers:",
+    warnMajor: (r, a, b) => `Mudar a versão de ${a} para ${b} num ${r.toLowerCase()} pode tornar os dados ilegíveis: faça um backup antes.`,
+    warnDbPort: (r) => `Publicar a porta de um ${r.toLowerCase()} deixa qualquer um na rede tentar conectar; o app já fala com ele por dentro.`,
+    restoreEvery: "Restaurar todos", restoreThis: "Restaurar este container", requiredOf: (n) => `Pedido por ${n}`,
     secObrig: "Obrigatório", secGeral: "Geral", secAcesso: "Acesso", secDados: "Dados", secRecursos: "Recursos", secAvancado: "Avançado",
     changesCount: (n) => (n === 1 ? "1 alteração" : `${n} alterações`), changedHere: "Alterado aqui:", restoreField: "Voltar ao que era", restoreAll: "Restaurar tudo", fillRequired: "Preencha o que é obrigatório.",
     bellLabel: "Notificações", bellEmpty: "Tudo em dia.",
@@ -427,6 +431,10 @@ const T = {
     expBtn: "Export", impBtn: "Import", expFile: "customization", expUnit: "container", expHint: "Saves this sheet's choices in a .json file (without the Required passwords). .env values you changed go in the file.", impHint: "Fills the sheet from a file exported before; you check it and install.",
     expDone: "Exported. The file may carry .env values you changed: do not share it if they hold passwords.", impBad: "Invalid file: use a .json exported by this sheet.",
     impWrongApp: (x, y) => `This file is from ${x}, not ${y}.`, impOk: (n) => `Imported (${n} container(s)). Check it and install.`, impPartial: (n, l) => `Imported (${n} container(s)), but did not fit: ${l}.`,
+    roleApp: "App", roleHelper: "Helper", role_db: "Database", role_cache: "Cache", role_queue: "Queue", role_search: "Search", unitsLabel: "Containers:",
+    warnMajor: (r, a, b) => `Changing the version from ${a} to ${b} on a ${r.toLowerCase()} can leave its data unreadable: back it up first.`,
+    warnDbPort: (r) => `Publishing a ${r.toLowerCase()}'s port lets anyone on the network try to connect; the app already reaches it inside.`,
+    restoreEvery: "Restore all", restoreThis: "Restore this container", requiredOf: (n) => `Asked by ${n}`,
     secObrig: "Required", secGeral: "General", secAcesso: "Access", secDados: "Data", secRecursos: "Resources", secAvancado: "Advanced",
     changesCount: (n) => (n === 1 ? "1 change" : `${n} changes`), changedHere: "Changed here:", restoreField: "Put it back", restoreAll: "Restore all", fillRequired: "Fill in what is required.",
     bellLabel: "Notifications", bellEmpty: "All up to date.",
@@ -2384,6 +2392,14 @@ const PARADAS_MEM = [["256m", "256 MB"], ["512m", "512 MB"], ["1g", "1 GB"], ["2
 const PARADAS_CPU = [["0.25", "¼"], ["0.5", "½"], ["1", "1"], ["2", "2"], ["4", "4"], ["8", "8"], ["", ""]]
   .map(([v, rotulo]) => ({ v, rotulo }));
 
+// What a helper container of an app is, by its name and its image: a database, a cache, a queue, a search index. Those keep data (or sit
+// beside the app's), so the sheet is more careful with them.
+const PAPEIS = [[/postgres|mariadb|mysql|mongo|cockroach|clickhouse/i, "db"], [/redis|valkey|memcached|dragonfly/i, "cache"],
+  [/rabbit|nats|kafka|mosquitto/i, "queue"], [/meili|elastic|typesense|opensearch|solr/i, "search"]];
+const papelDe = (unit, imagem = "") => { const txt = `${unit} ${imagem}`; const m = PAPEIS.find(([r]) => r.test(txt)); return m ? m[1] : null; };
+// The main number of a version tag ("16-alpine" → 16, "v17.2" → 17), or null.
+const maiorDe = (tag) => { const m = /(\d+)/.exec(String(tag || "")); return m ? Number(m[1]) : null; };
+
 // The form of ONE unit (a container). `pre`: before an install — it works on the unit as it will be written
 // and the choice is kept in S.preCustom; the install applies it once the unit exists.
 async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null) {
@@ -2511,6 +2527,17 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null)
     const mudou = campoImagem.value.trim() !== repoIni || campoTag.value.trim() !== tagBase;
     return mudou || d.image_override ? ref : "";          // untouched: the unit, and its pinned version, are left alone
   };
+  // A database, cache or queue beside the app: a new major version can leave its data unreadable, and its port is for the app, not the network.
+  const aux = !!a.main_unit && unit !== a.main_unit, papel = aux ? papelDe(unit, repoIni) : null;
+  const avisoMaior = h("p", { class: "cust-alert", role: "alert", hidden: true }), avisoPorta = h("p", { class: "cust-alert", role: "alert", hidden: true });
+  const avisos = () => {
+    if (!papel) return;
+    const antes = maiorDe(tagBase), agora = maiorDe(campoTag.value);
+    const muda = antes !== null && agora !== null && antes !== agora;
+    avisoMaior.hidden = !muda; if (muda) avisoMaior.textContent = t("warnMajor")(t(`role_${papel}`), antes, agora);
+    const aberta = G.ports.read().some((x) => !x.opaque && !x.raw && x.host);
+    avisoPorta.hidden = !aberta; if (aberta) avisoPorta.textContent = t("warnDbPort")(t(`role_${papel}`));
+  };
   // The screen in sections (Required, General, Access, Data, Resources, Advanced): one at a time, each with a dot when something in it
   // changed (or is wrong) and a bar that says what changed and puts it back.
   const iniG = Object.fromEntries(Object.keys(G).map((g) => [g, JSON.stringify(G[g].read())]));
@@ -2544,8 +2571,8 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null)
   const paineis = {
     geral: [d.base_changed ? h("p", { class: "note" }, t("baseChanged")) : null, d.override ? h("p", { class: "cust-note" }, `${t("filePath")}: ${d.file}`) : null,
       h("div", { class: "cust-two" }, h("label", { class: "field" }, t("dockerImage"), campoImagem), h("label", { class: "field" }, t("dockerTag"), h("div", { class: "combo" }, campoTag, seta, lista))),
-      h("p", { class: "cust-note" }, t("tagHint")), nomeContainer, topo ? topo.look : null],
-    acesso: [topo ? topo.web : null, h("label", { class: "field" }, t("lkNetwork"), h("div", { class: "combo" }, rede, setaRede, listaRede)), notaRede, G.ports.el,
+      h("p", { class: "cust-note" }, t("tagHint")), avisoMaior, nomeContainer, topo ? topo.look : null],
+    acesso: [topo ? topo.web : null, h("label", { class: "field" }, t("lkNetwork"), h("div", { class: "combo" }, rede, setaRede, listaRede)), notaRede, avisoPorta, G.ports.el,
       h("div", { class: "cust-presets" }, h("button", { type: "button", class: "ghost", title: t("onlyHereHint"), onclick: () => G.ports.set(G.ports.read().map((p) => (p.opaque || p.raw ? p : { ...p, bind: "127.0.0.1" }))) }, t("onlyHere")),
         h("span", { class: "cust-note" }, t("onlyHereHint")))],
     dados: [G.volumes.el, G.env.el],
@@ -2586,6 +2613,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null)
       botaoAba[k].classList.toggle("bad", erros[k].length > 0 || (k === "obrig" && faltam().length > 0));
     }
     pintaBarra();
+    avisos();
     if (api2.aoMudar) api2.aoMudar();
   }
   function irPara(k) {
@@ -2655,7 +2683,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null)
   recalc();
   const restaurarTudo = () => { for (const k of ordem) for (const c of campos[k] || []) if (c.mudou()) c.restaurar(); recalc(); };
   const mudancas = () => ordem.flatMap((k) => mudados(k).map((c) => ({ sec: k, r: c.r })));
-  return { unit, el, d, config, previa, saida, guardada: !!guardada, raw: rawSec, mudancas, restaurarTudo, faltam, irPara, recalc, importar, set aoMudar(f) { api2.aoMudar = f; } };
+  return { unit, el, d, config, previa, saida, guardada: !!guardada, raw: rawSec, mudancas, restaurarTudo, faltam, irPara, recalc, importar, temErro: () => ordem.some((k) => erros[k].length) || faltam().length > 0, set aoMudar(f) { api2.aoMudar = f; } };
 }
 
 // The `.container` as text, in the Customize screen: read it, change it, check it, keep it as the person's own.
@@ -2876,7 +2904,8 @@ async function showCustom(a, unit, pre = false, inst = null) {
   const aparencia = formAparencia(a);
   // What the install cannot go on without (a password the app asks for, a variable with no default): at the top of the sheet, marked as required,
   // and Install waits until it is filled in. Not for an instance (it has none of its own).
-  const obrig = pre && !inst ? asksFields(a) : [];
+  const donos = pre && !inst ? needs(a) : [];
+  const obrig = pre && !inst ? [...donos.flatMap((x) => { const c = asksFields(x); return c.length ? [h("h4", {}, t("requiredOf")(x.name)), ...c] : []; }), ...asksFields(a)] : [];
   const formas = [];
   try { for (const u of unidades) formas.push(await formDaUnidade(a, u, pre, u === principal ? aparencia : null, u === principal ? obrig : null, u === principal ? inst : null)); }
   catch (e) { return section(h("p", { class: "note" }, String(e.message))); }
@@ -2911,12 +2940,16 @@ async function showCustom(a, unit, pre = false, inst = null) {
   });
   // The count of changes, a way back to the original, and the main button (Install waits for what is required).
   const cont = h("span", { class: "cust-count", role: "status" });
-  const restaurarTudo = h("button", { type: "button", class: "link foot-link", onclick: () => { formas.forEach((f) => f.restaurarTudo()); atualiza(); } }, t("restoreAll"));
+  const restaurarTudo = h("button", { type: "button", class: "link foot-link", onclick: () => { formas.forEach((f) => f.restaurarTudo()); atualiza(); } }, formas.length > 1 ? t("restoreEvery") : t("restoreAll"));
+  const restaurarEste = h("button", { type: "button", class: "link foot-link", onclick: () => { ativa.restaurarTudo(); atualiza(); } }, t("restoreThis"));
   const principalBtn = h("button", { type: "button", onclick: () => (pre ? confirmarInstalacao() : aplicar()) }, pre ? t("install") : t("saveApply"));
   function atualiza() {
     const n = formas.reduce((s, f) => s + f.mudancas().length, 0), falta = formas.some((f) => f.faltam().length);
-    cont.textContent = n ? t("changesCount")(n) : "";
+    const por = formas.map((f) => [rotuloUnid(f), f.mudancas().length]).filter(([, k]) => k);
+    cont.textContent = n ? (formas.length > 1 ? `${t("changesCount")(n)} (${por.map(([r, k]) => `${r} ${k}`).join(" · ")})` : t("changesCount")(n)) : "";
     restaurarTudo.hidden = !n;
+    restaurarEste.hidden = formas.length < 2 || !ativa || !ativa.mudancas().length;
+    if (typeof pintaChips === "function" && chipsUnid) pintaChips();
     principalBtn.disabled = !!(pre && falta);
     principalBtn.title = pre && falta ? t("fillRequired") : "";
   }
@@ -2926,11 +2959,22 @@ async function showCustom(a, unit, pre = false, inst = null) {
     rotuloVer();
   } });
   const rotuloVer = () => { verEscrito.textContent = ativa && !ativa.saida.hidden ? t("previewHide") : t("previewBtn"); };
+  // The containers: one chip each, "App" or the role and the name ("Database · postgres"), a dot when something in it changed (or is wrong).
+  const nomeCurto = (x) => (x.unit.startsWith(`${a.id}-`) ? x.unit.slice(a.id.length + 1) : x.unit);
+  const rotuloUnid = (x) => (x.unit === (principal && principal.unit) ? t("roleApp") : (() => { const p = papelDe(x.unit, (x.d && (x.d.image_override || "")) || ""); return p ? t(`role_${p}`) : t("roleHelper"); })());
+  const chipsUnid = formas.map((x) => h("button", { type: "button", role: "tab", onclick: () => mostrar(x) },
+    x.unit === (principal && principal.unit) ? t("roleApp") : `${rotuloUnid(x)} · ${nomeCurto(x)}`));
+  const pintaChips = () => formas.forEach((x, i) => {
+    chipsUnid[i].setAttribute("aria-selected", String(x === ativa));
+    chipsUnid[i].classList.toggle("changed", x.mudancas().length > 0);
+    chipsUnid[i].classList.toggle("bad", x.temErro());
+  });
   const mostrar = (f) => {
     ativa = f;
     rotuloVer();
-    fill(abas, ...formas.map((x) => h("button", { type: "button", role: "tab", "aria-selected": String(x === f),
-      onclick: () => mostrar(x) }, x.unit.startsWith(`${a.id}-`) ? x.unit.slice(a.id.length + 1) : x.unit)));
+    fill(abas, h("span", { class: "units-label" }, t("unitsLabel")), ...chipsUnid);
+    pintaChips();
+    atualiza();
     abas.hidden = formas.length < 2;
     fill(corpo, inst ? inst.linha : null, pre ? h("p", { class: "cust-note" }, t("preIntro")) : h("p", { class: "cust-note" }, t("custIntro")), f.el);
   };
@@ -3026,7 +3070,7 @@ async function showCustom(a, unit, pre = false, inst = null) {
       $("custom").close();
       await follow(() => api("/api/custom/unit-reset", { unit: f.unit }));
     } }, t("rawRestore")) : null,
-    cont, restaurarTudo,
+    cont, restaurarEste, restaurarTudo,
     h("span", { class: "grow" }),
     h("button", { type: "button", class: "ghost", onclick: () => $("custom").close() }, t("cancel")),
     principalBtn);

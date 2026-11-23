@@ -1158,3 +1158,17 @@ ul.cust-live { margin: 0 0 var(--s-3); }
 .cust :is(input, select, textarea).changed, .cust .changed:is(input, select) { border-color: var(--accent); box-shadow: inset 3px 0 var(--accent); }
 .cust .cust-group.changed, .cust .slider.changed, .cust .web-ui.changed { box-shadow: inset 3px 0 var(--accent); padding-left: var(--s-3); }
 .cust-count { color: var(--accent); font-size: var(--fs-sm); font-weight: 600; margin-right: var(--s-2); }
+
+/* ---- Multi-container sheet: the containers as chips (apart from the section tabs), roles, alerts ---- */
+#c-tabs { align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-5); border-bottom: 1px solid var(--line); background: var(--card-2); }
+#c-tabs .units-label { color: var(--muted); font-size: var(--fs-xs); letter-spacing: .1em; text-transform: uppercase; margin-right: var(--s-1); flex: none; }
+#c-tabs button { flex: none; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 28px; padding: 0 var(--s-3); font-size: var(--fs-sm); font-weight: 500; }
+#c-tabs button[aria-selected=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+#c-tabs button.changed::after, #c-tabs button.bad::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: var(--s-2); vertical-align: .1em; background: var(--accent); }
+#c-tabs button[aria-selected=true].changed::after { background: var(--accent-ink); }
+#c-tabs button.bad::after { background: var(--bad); }
+.cust-alert { margin: 0 0 var(--s-3); padding: var(--s-2) var(--s-3); background: color-mix(in srgb, var(--warn) 18%, transparent); border-left: 3px solid var(--warn); color: var(--fg); font-size: var(--fs-sm); }
+.cust-alert[hidden] { display: none; }
+#c-tabs button { text-transform: none; letter-spacing: 0; }
+button.foot-link { white-space: nowrap; }
+#c-foot { flex-wrap: wrap; row-gap: var(--s-1); }
