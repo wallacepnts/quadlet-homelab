@@ -3421,9 +3421,11 @@ async function unitVerb(unit, verb) {
 
 // The name an instance would get: the pattern the others already follow, one step on. Instances end in a number
 // ("casa2" → "casa3"), else the first free number from 2 (`memos` → `memos-2`). It is a suggestion, in the field.
+// Only an instance that exists counts: the unrecorded draft of an earlier sheet (listed by the catalog, not installed) does not use a name up.
 function suggestInstanceName(a) {
-  const ids = new Set(S.apps.map((x) => x.id));
-  const usados = S.apps.filter((x) => x.instance_of === a.id).map((x) => x.id.slice(a.id.length + 1));
+  const reais = S.apps.filter((x) => x.installed || !x.instance_of);
+  const ids = new Set(reais.map((x) => x.id));
+  const usados = reais.filter((x) => x.instance_of === a.id).map((x) => x.id.slice(a.id.length + 1));
   const alvo = usados.map((n) => /^(.*?)(\d+)$/.exec(n)).filter(Boolean).sort((x, y) => Number(y[2]) - Number(x[2]))[0];
   let prefixo = alvo ? alvo[1] : "", n = alvo ? Number(alvo[2]) + 1 : 2;
   while (ids.has(`${a.id}-${prefixo}${n}`)) n++;
@@ -3443,7 +3445,13 @@ async function showInstanceSheet(a) {
   const descartar = async (id) => { if (id) { try { await api("/api/instance/discard", { id }); } catch (e) { /* the next qh run drops a stale draft */ } } };
   $("custom").addEventListener("close", () => { if (!est.manter) descartar(est.id); }, { once: true });
   S.current = a.id;
-  try { est.id = (await api("/api/instance/draft", { app: a.id, name: est.nome })).id; } catch (e) { aviso(String(e.message)); return; }
+  // The server says no to a name that is taken (an instance recorded but not installed, say): go one number up.
+  let erro = null;
+  for (let i = 0; i < 20 && !est.id; i++) {
+    try { est.id = (await api("/api/instance/draft", { app: a.id, name: est.nome })).id; }
+    catch (e) { erro = e; est.nome = est.nome.replace(/(\d+)?$/, (n) => String((Number(n) || 1) + 1)); }
+  }
+  if (!est.id) { aviso(String(erro && erro.message)); return; }
   await load();
   const d = S.apps.find((x) => x.id === est.id);
   if (!d) { aviso(t("none")); return; }

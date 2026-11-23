@@ -296,14 +296,16 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   { const base = { id: "memos" };
     const antes = api.S.apps.length;
     confere(api.suggestInstanceName(base) === "2", "sem instâncias: sugere 2 (memos-2)");
-    api.S.apps.push({ id: "memos-casa", instance_of: "memos" });
+    api.S.apps.push({ id: "memos-casa", instance_of: "memos", installed: true });
     confere(api.suggestInstanceName(base) === "2", "instância sem número no nome: continua em 2");
-    api.S.apps.push({ id: "memos-2", instance_of: "memos" });
+    api.S.apps.push({ id: "memos-2", instance_of: "memos", installed: true });
     confere(api.suggestInstanceName(base) === "3", "memos-2 existe: sugere 3");
-    api.S.apps.push({ id: "memos-casa7", instance_of: "memos" });
+    api.S.apps.push({ id: "memos-casa7", instance_of: "memos", installed: true });
     confere(api.suggestInstanceName(base) === "casa8", "segue o padrão com prefixo (casa7 → casa8)");
-    api.S.apps.push({ id: "memos-casa8", instance_of: "memos" });
+    api.S.apps.push({ id: "memos-casa8", instance_of: "memos", installed: true });
     confere(api.suggestInstanceName(base) === "casa9", "e pula o que já existe");
+    api.S.apps.push({ id: "memos-casa9", instance_of: "memos", installed: false });
+    confere(api.suggestInstanceName(base) === "casa9", "um rascunho (instância não instalada) não gasta o nome");
     api.S.apps.length = antes; }
 
   // Requires: other apps and the stack's own containers, never the tailnet proxy; Access says how it is reached
