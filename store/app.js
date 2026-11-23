@@ -1086,6 +1086,37 @@ function analyseImage(img) {
   return { tone, ...(tile ? { tile } : {}), h: matiz, fit: tone === "full" || tone === "tile" ? 1 : +preso(reforco / caixa, 0.9, 1.35).toFixed(2) };
 }
 
+// A tile icon (its own coloured square) with the colour taken out, so the colour chosen for the cover replaces the whole background:
+// what is near the tile colour turns transparent, and the soft edge of what stays is un-mixed from it.
+function semFundoTile(img, tile) {
+  const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(tile || "");
+  if (!m || !img.naturalWidth) return null;
+  const bg = [+m[1], +m[2], +m[3]], N = Math.min(256, img.naturalWidth), cv = document.createElement("canvas");
+  cv.width = cv.height = N;
+  const cx = cv.getContext("2d", { willReadFrequently: true });
+  cx.drawImage(img, 0, 0, N, N);
+  let im;
+  try { im = cx.getImageData(0, 0, N, N); } catch (e) { return null; }
+  const d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    const dist = Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]);
+    const k = preso((dist - 16) / 80, 0, 1);
+    if (k < 1) for (let c = 0; c < 3; c++) d[i + c] = k ? preso((d[i + c] - (1 - k) * bg[c]) / k, 0, 255) : d[i + c];
+    d[i + 3] = Math.round(d[i + 3] * k);
+  }
+  cx.putImageData(im, 0, 0);
+  return cv.toDataURL("image/png");
+}
+// On a tile icon, a chosen background replaces the tile's own; without one the original comes back.
+function trocaFundoTile(p, img, ligado) {
+  if (!p._tile) return;
+  if (ligado) {
+    if (img._cut === undefined) img._cut = semFundoTile(img, p._tile);
+    if (img._cut) { if (!img._orig) img._orig = img.src; if (img.src !== img._cut) img.src = img._cut; }
+  } else if (img._orig && img.src !== img._orig) img.src = img._orig;
+}
+
 // The background behind an icon: one colour, or a gradient from the first to the second.
 const fundoIcone = (c1, c2) => (c2 ? `linear-gradient(160deg, ${c1}, ${c2})` : c1);
 
@@ -1097,6 +1128,8 @@ function decoratePlate(p, a, img) {
     const tone = cfg.tone || info.tone;
     if (tone && tone !== "light") p.setAttribute("data-tone", tone); else p.removeAttribute("data-tone");
     if (tone === "tile" && info.tile) p.style.setProperty("--tilec", info.tile);
+    p._tile = tone === "tile" ? info.tile : null;
+    trocaFundoTile(p, img, !!cfg.bg && tone === "tile");
     if (cfg.bg && tone !== "full") { p.setAttribute("data-custom", "1"); p.style.setProperty("--bgc", fundoIcone(cfg.bg, cfg.bg2)); } else p.removeAttribute("data-custom");
   };
   p.style.setProperty("--h", String(hueDe(a.id)));
@@ -2420,6 +2453,7 @@ function formAparencia(a) {
   };
   const pinta = () => {
     if (cor) { placa.setAttribute("data-custom", "1"); placa.style.setProperty("--bgc", fundoIcone(cor, cor2)); } else placa.removeAttribute("data-custom");
+    trocaFundoTile(placa, img, !!cor);
   };
   const c1 = par(cor, t("lkIconBg"), (v) => { cor = v; if (!cor) cor2 = ""; mostra(); pinta(); });
   const c2 = par(cor2, t("lkIconBg2"), (v) => { cor2 = v; pinta(); });
