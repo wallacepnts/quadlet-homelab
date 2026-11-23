@@ -70,7 +70,10 @@ pt*)
     M_PTOKEN="login (o token):"
     M_PFW="se o firewall estiver ativo, libere a porta 8484 (ex.: sudo firewall-cmd --add-port=8484/tcp --permanent)"
     M_PLINGER="para o painel subir sozinho no boot: loginctl enable-linger $USER"
-    M_PGPU="placa de vídeo: para os apps usarem a GPU (Jellyfin, Immich…), seu usuário precisa estar no grupo %s. Rode uma vez: sudo usermod -aG %s $USER   e entre de novo na sessão."
+    M_PGPU="placa de vídeo: para os apps usarem a GPU (Jellyfin, Immich…), seu usuário precisa estar no grupo %s (e entrar de novo na sessão depois)."
+    M_PGPUASK="adicionar seu usuário a esse grupo agora (usa sudo)? [s/N]"
+    M_PGPUOK="feito. Saia e entre de novo na sessão para valer."
+    M_PGPUFAIL="não deu certo; rode à mão:"
     M_POPEN="abra o painel no navegador e instale os apps por ele."
     ;;
 *)
@@ -114,7 +117,10 @@ pt*)
     M_PTOKEN="login (the token):"
     M_PFW="if a firewall is active, open port 8484 (e.g. sudo firewall-cmd --add-port=8484/tcp --permanent)"
     M_PLINGER="so the panel starts at boot on its own: loginctl enable-linger $USER"
-    M_PGPU="video card: for apps to use the GPU (Jellyfin, Immich…), your user has to be in the %s group. Run once: sudo usermod -aG %s $USER   then log in again."
+    M_PGPU="video card: for apps to use the GPU (Jellyfin, Immich…), your user has to be in the %s group (and log in again afterwards)."
+    M_PGPUASK="add your user to that group now (uses sudo)? [y/N]"
+    M_PGPUOK="done. Log out and back in for it to apply."
+    M_PGPUFAIL="that did not work; run it by hand:"
     M_POPEN="open the panel in a browser and install apps from there."
     ;;
 esac
@@ -296,16 +302,35 @@ setup_panel() {
     say "$M_PUP $PANEL_URL"
     say "$M_PTOKEN $(cat "$token")"
     loginctl enable-linger "$USER" >/dev/null 2>&1 || say "$M_PLINGER"
-    # A video card the user cannot open: said, never fixed from here (it takes sudo, and a pipe is no place for that).
-    if [ -e /dev/dri/renderD128 ]; then
-        gpu_group=$(stat -c %G /dev/dri/renderD128 2>/dev/null)
-        if [ -n "$gpu_group" ] && [ "$gpu_group" != "UNKNOWN" ] && ! id -nG | tr ' ' '\n' | grep -qx "$gpu_group"; then
-            # shellcheck disable=SC2059
-            say "$(printf "$M_PGPU" "$gpu_group" "$gpu_group,video")"
-        fi
-    fi
 }
 setup_panel
+
+# 6b. A video card the user cannot open (the group that owns /dev/dri/renderD128 is not theirs): apps cannot use the GPU
+#     until they are in it. It takes sudo, so it is asked, never done on its own: on a terminal the answer decides
+#     (the default is no); with no terminal, or under PANEL_DRY, the command is only printed. NO_GPU_CHECK=1 skips this.
+setup_gpu() {
+    [ "${NO_GPU_CHECK:-}" = 1 ] && return 0
+    [ -e /dev/dri/renderD128 ] || return 0
+    local grupo cmd resp=""
+    grupo=$(stat -c %G /dev/dri/renderD128 2>/dev/null)
+    { [ -z "$grupo" ] || [ "$grupo" = UNKNOWN ]; } && return 0
+    id -nG | tr ' ' '\n' | grep -qx "$grupo" && return 0
+    cmd="sudo usermod -aG $grupo,video $USER"
+    printf '\n'
+    # shellcheck disable=SC2059
+    say "$(printf "$M_PGPU" "$grupo")"
+    if [ "${PANEL_DRY:-}" != 1 ] && { : < /dev/tty; } 2>/dev/null; then       # a terminal that can really be opened
+        printf '  %s ' "$M_PGPUASK"
+        { read -r resp < /dev/tty; } 2>/dev/null || resp=""
+        case "$resp" in
+            s|S|y|Y|sim|yes)
+                if $cmd; then say "$M_PGPUOK"; else say "$M_PGPUFAIL  $cmd"; fi
+                return 0 ;;
+        esac
+    fi
+    say "  $cmd"
+}
+setup_gpu
 
 # 7. Hand over. With the panel up, that is where to go; with an argument, a service's plan (a dry-run).
 printf '\n'
