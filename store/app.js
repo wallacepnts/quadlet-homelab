@@ -1035,7 +1035,7 @@ async function pollMonitor() {
 // already serves (same origin, so the canvas may read it) — its hue, whether it is a full square, mostly white,
 // vivid or grey, and how much room it takes, so every logo weighs the same. app.json `icon` overrides any of it.
 let ICON_INFO = {};
-try { ICON_INFO = JSON.parse(localStorage.getItem("qh-icons3")) || {}; } catch (e) { ICON_INFO = {}; }
+try { ICON_INFO = JSON.parse(localStorage.getItem("qh-icons4")) || {}; } catch (e) { ICON_INFO = {}; }
 const hueDe = (txt) => { let n = 0; for (const c of String(txt)) n = (n * 31 + c.charCodeAt(0)) % 360; return n; };
 const preso = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -1071,11 +1071,23 @@ function analyseImage(img) {
   // A rounded tile (the icon is its own coloured square, corners transparent): it fills the cover, the corners painted with the colour of its edge.
   const meio = [[N >> 1, 3], [N >> 1, N - 4], [3, N >> 1], [N - 4, N >> 1]].map(([x, y]) => (y * N + x) * 4);
   const ladoOpaco = meio.every((i) => d[i + 3] > 230);
-  let tile = null;
+  let tile = null, gcaixa = 0;
   if (ladoOpaco && cantos < 3 && caixa > 0.92 && area > 0.8) {
     const m = (k) => Math.round(meio.reduce((acc, i) => acc + d[i + k], 0) / 4);
     const spread = Math.max(...[0, 1, 2].map((k) => Math.max(...meio.map((i) => d[i + k])) - Math.min(...meio.map((i) => d[i + k]))));
-    if (spread < 40) tile = `rgb(${m(0)}, ${m(1)}, ${m(2)})`;
+    if (spread < 40) {
+      tile = `rgb(${m(0)}, ${m(1)}, ${m(2)})`;
+      // the size of the drawing itself, off the tile: it is what is made the same size in every icon
+      const bg = [m(0), m(1), m(2)];
+      let gx0 = N, gy0 = N, gx1 = -1, gy1 = -1;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const i = (y * N + x) * 4;
+        if (d[i + 3] < 128 || Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]) < 48) continue;
+        gx0 = Math.min(gx0, x); gx1 = Math.max(gx1, x); gy0 = Math.min(gy0, y); gy1 = Math.max(gy1, y);
+      }
+      gcaixa = gx1 >= 0 ? Math.max(gx1 - gx0 + 1, gy1 - gy0 + 1) / N : 0;
+      if (gcaixa < 0.1) tile = null;
+    }
   }
   let tone = "light";
   if (tile) tone = "tile";
@@ -1083,7 +1095,9 @@ function analyseImage(img) {
   else if (mBranco > 0.2 || mLum > 0.82 || (mSat < 0.15 && mLum > 0.3 && mLum < 0.75)) tone = "dark";
   else if (mSat > 0.5) tone = "color";
   const reforco = preso(Math.pow(0.6 / area, 0.18), 0.95, 1.18);
-  return { tone, ...(tile ? { tile } : {}), h: matiz, fit: tone === "full" || tone === "tile" ? 1 : +preso(reforco / caixa, 0.9, 1.35).toFixed(2) };
+  // Every drawing is made to fill the same share of its plate (ALVO), whatever the file's own margins are.
+  const ALVO = 0.66, fit = tone === "full" ? 1 : tone === "tile" ? +preso(ALVO / (0.7 * gcaixa), 0.8, 1.7).toFixed(2) : +preso(ALVO / (0.7 * caixa), 0.9, 1.5).toFixed(2);
+  return { tone, ...(tile ? { tile } : {}), h: matiz, fit };
 }
 
 // A tile icon (its own coloured square) with the colour taken out, so the colour chosen for the cover replaces the whole background:
@@ -1109,12 +1123,13 @@ function semFundoTile(img, tile) {
   return cv.toDataURL("image/png");
 }
 // On a tile icon, a chosen background replaces the tile's own; without one the original comes back.
-function trocaFundoTile(p, img, ligado) {
+function trocaFundoTile(p, img) {
   if (!p._tile) return;
-  if (ligado) {
-    if (img._cut === undefined) img._cut = semFundoTile(img, p._tile);
-    if (img._cut) { if (!img._orig) img._orig = img.src; if (img.src !== img._cut) img.src = img._cut; }
-  } else if (img._orig && img.src !== img._orig) img.src = img._orig;
+  if (!img.naturalWidth) { img.addEventListener("load", () => trocaFundoTile(p, img), { once: true }); return; }
+  if (img._cut === undefined) img._cut = semFundoTile(img, p._tile);
+  if (!img._cut) { p.setAttribute("data-tone", "full"); return; }          // it could not be read: the whole tile, as it is
+  if (!img._orig) img._orig = img.src;
+  if (img.src !== img._cut) img.src = img._cut;
 }
 
 // The background behind an icon: one colour, or a gradient from the first to the second.
@@ -1129,7 +1144,7 @@ function decoratePlate(p, a, img) {
     if (tone && tone !== "light") p.setAttribute("data-tone", tone); else p.removeAttribute("data-tone");
     if (tone === "tile" && info.tile) p.style.setProperty("--tilec", info.tile);
     p._tile = tone === "tile" ? info.tile : null;
-    trocaFundoTile(p, img, !!cfg.bg && tone === "tile");
+    trocaFundoTile(p, img);
     if (cfg.bg && tone !== "full") { p.setAttribute("data-custom", "1"); p.style.setProperty("--bgc", fundoIcone(cfg.bg, cfg.bg2)); } else p.removeAttribute("data-custom");
   };
   p.style.setProperty("--h", String(hueDe(a.id)));
@@ -1140,7 +1155,7 @@ function decoratePlate(p, a, img) {
     const info = analyseImage(img);
     if (!info) return;
     ICON_INFO[a.icon] = info;
-    try { localStorage.setItem("qh-icons3", JSON.stringify(ICON_INFO)); } catch (e) { /* the cache is a courtesy */ }
+    try { localStorage.setItem("qh-icons4", JSON.stringify(ICON_INFO)); } catch (e) { /* the cache is a courtesy */ }
     aplica(info);
   };
   if (img.complete && img.naturalWidth) ler(); else img.addEventListener("load", ler, { once: true });
@@ -2453,7 +2468,6 @@ function formAparencia(a) {
   };
   const pinta = () => {
     if (cor) { placa.setAttribute("data-custom", "1"); placa.style.setProperty("--bgc", fundoIcone(cor, cor2)); } else placa.removeAttribute("data-custom");
-    trocaFundoTile(placa, img, !!cor);
   };
   const c1 = par(cor, t("lkIconBg"), (v) => { cor = v; if (!cor) cor2 = ""; mostra(); pinta(); });
   const c2 = par(cor2, t("lkIconBg2"), (v) => { cor2 = v; pinta(); });

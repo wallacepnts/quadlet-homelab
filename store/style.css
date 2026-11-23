@@ -994,7 +994,7 @@ nav#groups:not(.rail) button { text-transform: uppercase; letter-spacing: .05em;
 main.apps, #home .grid { grid-template-columns: repeat(auto-fill, minmax(var(--cap-w), 1fr)); gap: var(--s-4) var(--s-3); }
 .card.tile { overflow: visible; background: transparent; border: 0; box-shadow: none; }
 .card.tile > .tile-open { display: block; padding: 0; gap: 0; text-align: left; }
-.card.tile .plate { position: relative; display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 1 / 1; --ps: 50%; --pmax: 72%; box-shadow: 0 2px 10px rgb(0 0 0 / .3); transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease), filter var(--dur-2); }
+.card.tile .plate { position: relative; display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 1 / 1; --ps: 70%; --pmax: 100%; box-shadow: 0 2px 10px rgb(0 0 0 / .3); transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease), filter var(--dur-2); }
 .card.tile .plate::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 30% 15%, rgb(255 255 255 / .2), transparent 55%); pointer-events: none; }
 .card.tile h3 { margin: var(--s-2) 0 0; padding: 0; text-align: left; font-size: var(--fs-sm); font-weight: 600; line-height: 1.25; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card.tile .svc-line, .card.tile .badge, .card.tile .led, .card.tile .cap-tag { display: none; }
@@ -1056,7 +1056,7 @@ main.apps, #home .grid { grid-template-columns: repeat(auto-fill, minmax(var(--c
 main:not(.apps) { grid-template-columns: repeat(var(--store-cols), minmax(0, 1fr)); gap: var(--s-2) var(--s-3); }
 .card.store { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: var(--s-4); padding: var(--s-2); background: var(--card); border: 0; border-radius: 0; box-shadow: none; }
 .card.store:hover { background: var(--card-2); }
-.card.store .plate { width: 88px; height: 88px; --ps: 56%; --pmax: 70%; }
+.card.store .plate { width: 88px; height: 88px; --ps: 70%; --pmax: 100%; }
 .card.store h3 { font-size: var(--fs-lg); font-weight: 500; }
 .card.store p.desc { margin: var(--s-1) 0 var(--s-2); }
 .card.store .tag { display: inline-block; background: var(--card-2); color: var(--muted); padding: 0 var(--s-2); font-size: var(--fs-xs); }
@@ -1080,4 +1080,4 @@ main:not(.apps) { grid-template-columns: repeat(var(--store-cols), minmax(0, 1fr
 .inst-name label { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
 .inst-name .help { margin: 0; }
 
-.plate[data-tone=tile] { --k: 0; --pmax: 100%; --ps: 100%; --pbd: none; --pbg: var(--tilec, none); } .plate[data-tone=tile] img { object-fit: cover; }
+.plate[data-tone=tile] { --pmax: 100%; --pbd: none; --pbg: var(--tilec, none); }
