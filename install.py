@@ -1169,6 +1169,29 @@ def podman_version():
     return v
 
 
+_ADDED = None
+
+
+def added_dates():
+    """{app folder: epoch of the first commit that touched it}, read once from the repository's history, oldest first; {} when the
+    folder is no git clone (a copy, a sandbox). The store sorts by it ("added recently")."""
+    global _ADDED
+    if _ADDED is None:
+        _ADDED = {}
+        try:
+            r = subprocess.run(["git", "-C", str(ROOT), "log", "--reverse", "--name-only", "--format=@%at", "--", "apps"],
+                               capture_output=True, text=True, timeout=20)
+            quando = 0
+            for linha in r.stdout.splitlines():
+                if linha.startswith("@"):
+                    quando = int(linha[1:] or 0)
+                elif linha.startswith("apps/") and linha.count("/") >= 2:
+                    _ADDED.setdefault(linha.split("/")[1], quando)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            _ADDED = {}
+    return _ADDED
+
+
 def min_podman(s):
     """The oldest Podman this service runs on, as "6.0": the repository's minimum, or more when the service declares
     `[store] min_podman` or its units use a Quadlet key that arrived later (`QUADLET_KEY_SINCE`). The largest counts."""
@@ -4942,6 +4965,7 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None):
         "deprecated": deprecation(s.ini),
         "notes": manifest.notes(s.dir),
         "min_podman": min_podman(s),
+        "added": added_dates().get(d),
         "requires_https": s.ini.get("store", "requires_https", fallback="") == "true" if s.ini.has_section("store") else False,
         "podman_too_old": bool(podman_too_old(s)),
         # Armed with `--trial`: the store shows when it ends, and offers to keep it.

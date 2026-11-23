@@ -154,6 +154,8 @@ const T = {
     netHttps: "Os apps que exigem HTTPS não funcionam com Headscale:",
     pageApps: "Meus apps",
     sort_installed: "Instalados primeiro", sort_notinstalled: "Não instalados primeiro", sort_category: "Por categoria", newCustomInstall: "Nova instalação personalizada…", moreLabel: "Mais opções", menuDetails: "Ver detalhes",
+    unavailable: "Indisponível", archNo: (a) => `Este app não publica imagem para ${a}.`, installingNow: "Instalando…", updatingNow: "Atualizando…", needsTag: (n) => `precisa de ${n}`, tagDb: "banco de dados",
+    fInstalled: "Instalados", fNot: "Não instalados", filterLabel: "Filtrar a lista", colsGroup: "Apps por linha", colsLabel: (n) => `${n} por linha`, sort_added: "Adicionados recentemente",
     bellLabel: "Notificações", bellEmpty: "Tudo em dia.",
     sortBy: "Ordenar", sort_name: "Alfabeticamente", sort_state: "Por estado", sort_recent: "Último uso", sort_cpu: "Uso de processador", sort_mem: "Uso de memória", sort_update: "Com atualização primeiro", scrollLeft: "Rolar para a esquerda", scrollRight: "Rolar para a direita",
     recent: "Usados recentemente", allApps: "Todos os apps", navCollapse: "Recolher a barra lateral", navExpand: "Expandir a barra lateral",
@@ -411,6 +413,8 @@ const T = {
     netHttps: "Apps that insist on HTTPS do not work with Headscale:",
     pageApps: "My apps",
     sort_installed: "Installed first", sort_notinstalled: "Not installed first", sort_category: "By category", newCustomInstall: "New custom install…", moreLabel: "More options", menuDetails: "View details",
+    unavailable: "Unavailable", archNo: (a) => `This app does not publish an image for ${a}.`, installingNow: "Installing…", updatingNow: "Updating…", needsTag: (n) => `needs ${n}`, tagDb: "database",
+    fInstalled: "Installed", fNot: "Not installed", filterLabel: "Filter the list", colsGroup: "Apps per row", colsLabel: (n) => `${n} per row`, sort_added: "Recently added",
     bellLabel: "Notifications", bellEmpty: "All up to date.",
     sortBy: "Sort", sort_name: "Alphabetically", sort_state: "By state", sort_recent: "Last used", sort_cpu: "CPU use", sort_mem: "Memory use", sort_update: "Updates first", scrollLeft: "Scroll left", scrollRight: "Scroll right",
     recent: "Used recently", allApps: "All apps", navCollapse: "Collapse the sidebar", navExpand: "Expand the sidebar",
@@ -526,7 +530,9 @@ const S = {
   apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preUnit: {}, preUnitAck: {}, portaOk: {}, mh: {},
   order: ["name", "state", "recent", "cpu", "mem", "update"].includes(localStorage.getItem("qh-order")) ? localStorage.getItem("qh-order") : "name",
   recent: (() => { try { const r = JSON.parse(localStorage.getItem("qh-recent") || "[]"); return Array.isArray(r) ? r.slice(0, 8) : []; } catch (e) { return []; } })(),
-  storeOrder: ["name", "installed", "notinstalled", "category"].includes(localStorage.getItem("qh-store-order")) ? localStorage.getItem("qh-store-order") : "name",
+  storeOrder: ["name", "installed", "notinstalled", "category", "added", "update"].includes(localStorage.getItem("qh-store-order")) ? localStorage.getItem("qh-store-order") : "name",
+  storeFilter: "all",       // the store: all, installed, notinstalled
+  storeCols: [1, 2, 3].includes(Number(localStorage.getItem("qh-store-cols"))) ? Number(localStorage.getItem("qh-store-cols")) : 2,
   cat: null,                // the category chosen in the title of My apps (null = all)    // how My apps is sorted
   view: null,               // "apps" (what is installed) or "store" (the catalog); kept in the URL hash
   stats: {},                // unit -> {cpu, mem}, from /api/stats
@@ -1185,6 +1191,7 @@ function mostrarCartao(alvo, a) {
   clearTimeout(cartaoFim); clearTimeout(cartaoIni);
   cartaoIni = setTimeout(() => {
     if ($("ctx").classList.contains("open") || document.querySelector("dialog[open]")) return;
+    $("cap-tip").className = "";
     const el = $("cap-tip"), principal = mainUnit(a), [cor, estado] = runDot(a), rodando = runState(a) !== "stopped";
     const novo = behind(a)[0], url = openUrl(a), res = resText(a);
     const linha = (k, v) => v ? [h("dt", {}, k), h("dd", {}, v)] : [];
@@ -1265,6 +1272,9 @@ function tile(a) {
 }
 
 // The "…" of a store row: a small menu beside the button, like the Steam list's.
+// A square cover of a store app, for the "added recently" row.
+const capaLoja = (a) => h("button", { type: "button", class: "card tile", "data-run": "running", onclick: () => openPanel(a.id, true, "store") }, iconPlate(a), h("h3", {}, a.name));
+
 function storeMenu(btn, a) {
   const m = $("ctx"), gh = a.source && /^https:\/\/github\.com\//.test(a.source);
   const item = (rotulo, acao) => h("button", { type: "button", role: "menuitem", class: "it", onclick: () => { hideCtx(); acao(); } }, rotulo);
@@ -1282,17 +1292,65 @@ function storeMenu(btn, a) {
   m.style.top = `${Math.max(8, Math.min(r.bottom + 4, vh - (m.offsetHeight || 160) - 8))}px`;
 }
 
+// Why an app cannot be installed here, or null: a Podman older than it needs, or an architecture it does not publish.
+const ARQ_HOST = { x86_64: "amd64", aarch64: "arm64", arm64: "arm64", amd64: "amd64" };
+function indisponivel(a) {
+  if (a.podman_too_old) return t("podmanOld")(a.min_podman, S.podman);
+  const host = ARQ_HOST[(((S.hostData || {}).host || {}).arch) || ""];
+  const lista = (a.architectures || []).map((x) => String(x).replace(/^linux\//, ""));
+  if (host && lista.length && !lista.includes(host)) return t("archNo")(host);
+  return null;
+}
+// The button of a store row: what it can do now (install, update, wait, or nothing, with the reason).
+function botaoLoja(a) {
+  const ocupado = S.activeApp === a.id ? S.activeAction : null;
+  if (ocupado) return h("span", { class: "get got", "aria-live": "polite" }, ocupado === "install" ? t("installingNow") : t("updatingNow"));
+  if (a.installed) {
+    const novo = behind(a)[0], deriva = a.units.some((u) => u.installed && u.drift);
+    if (novo || deriva) return h("button", { type: "button", class: "get up", onclick: () => { openPanel(a.id); updateNow(novo ? "upgrade" : "update"); } }, t("update"));
+    return h("span", { class: "get got", "aria-hidden": "true" }, t("installedBadge"));
+  }
+  const motivo = indisponivel(a);
+  if (motivo) return h("button", { type: "button", class: "get", disabled: true, title: motivo, "aria-label": `${t("unavailable")}: ${motivo}` }, t("unavailable"));
+  return h("button", { type: "button", class: "get", onclick: () => instalar(a.id) }, t("getApp"));
+}
+// The labels under a row's description: its category, what it needs that is not installed, a database of its own.
+function etiquetasLoja(a) {
+  const banco = a.units.some((u) => /(postgres|mariadb|mysql|mongo|redis|valkey|memcached)/.test(u.unit));
+  return [groupOf(a), ...(a.installed ? [] : needs(a).map((x) => t("needsTag")(x.name))), ...(banco ? [t("tagDb")] : [])].slice(0, 3);
+}
+
 function storeCard(a) {
-  return h("div", { class: "card store" },
-    h("button", { type: "button", class: "store-open", "aria-label": a.name, onclick: () => openPanel(a.id, true, "store") }),
+  const motivo = a.installed || a.deprecated ? null : indisponivel(a);
+  return h("div", { class: `card store${motivo ? " off" : ""}`,
+    onmouseenter: (ev) => mostrarCartaoLoja(ev.currentTarget || ev.target, a), onmouseleave: () => agendarOcultar() },
+    h("button", { type: "button", class: "store-open", "aria-label": a.name, onclick: () => { ocultarCartao(); openPanel(a.id, true, "store"); } }),
     iconPlate(a, "lg"),
     h("div", { class: "tx" }, h("h3", {}, a.name, a.deprecated ? h("span", { class: "badge warn" }, a.installed ? `${t("deprecatedBadge")} · ${t("installedBadge")}` : t("deprecatedBadge")) : null),
       h("p", { class: "desc" }, plain(a.description[S.lang] || a.description.en)),
-      h("span", { class: "tag" }, groupOf(a))),
-    h("button", { type: "button", class: "more", title: t("moreLabel"), "aria-label": `${t("moreLabel")} ${a.name}`, onclick: (ev) => { ev.stopPropagation(); storeMenu(ev.currentTarget || ev.target, a); } }, "···"),
-    a.deprecated ? null : (a.installed
-      ? h("span", { class: "get got", "aria-hidden": "true" }, t("installedBadge"))
-      : h("button", { type: "button", class: "get", onclick: () => instalar(a.id) }, t("getApp"))));
+      h("div", { class: "tags" }, ...etiquetasLoja(a).map((x) => h("span", { class: "tag" }, x)))),
+    h("button", { type: "button", class: "more", title: t("moreLabel"), "aria-label": `${t("moreLabel")} ${a.name}`, onclick: (ev) => { ev.stopPropagation(); ocultarCartao(); storeMenu(ev.currentTarget || ev.target, a); } }, "···"),
+    a.deprecated ? null : botaoLoja(a));
+}
+
+// The card over a store row, after a second: the first screenshot, the whole description and who makes it.
+function mostrarCartaoLoja(alvo, a) {
+  clearTimeout(cartaoFim); clearTimeout(cartaoIni);
+  cartaoIni = setTimeout(() => {
+    if ($("ctx").classList.contains("open") || document.querySelector("dialog[open]")) return;
+    const el = $("cap-tip"), foto = (a.screenshots || [])[0];
+    const linha = (k, v) => v ? [h("dt", {}, k), h("dd", {}, v)] : [];
+    el.className = "wide";
+    fill(el, foto ? h("img", { class: "shot", src: foto, alt: "", loading: "lazy" }) : null, h("h4", {}, a.name),
+      h("p", { class: "cap-desc" }, plain(a.description[S.lang] || a.description.en)),
+      h("dl", {}, ...linha(t("capCategory"), groupOf(a)), ...linha(t("factAuthor"), a.author), ...linha(t("factLicense"), a.license), ...linha(t("factArch"), (a.architectures || []).join(", "))));
+    el.onmouseenter = () => { clearTimeout(cartaoFim); }; el.onmouseleave = () => agendarOcultar();
+    el.hidden = false;
+    const r = alvo.getBoundingClientRect ? alvo.getBoundingClientRect() : { left: 0, right: 0, top: 0 };
+    const w = el.offsetWidth || 320, vw = globalThis.innerWidth || 1200, vh = globalThis.innerHeight || 800;
+    el.style.left = `${r.right + 8 + w > vw ? Math.max(8, r.left - w - 8) : r.right + 8}px`;
+    el.style.top = `${Math.max(8, Math.min(r.top, vh - (el.offsetHeight || 260) - 8))}px`;
+  }, 1000);
 }
 
 // -- home: greeting, the server at a glance, what you used last --------------------------------------
@@ -1457,16 +1515,31 @@ async function pollWidgets() {
   renderMetrics();
 }
 
-const ORDENS_LOJA = ["name", "installed", "notinstalled", "category"];
-const lojaMostrada = () => daLoja().filter((a) => !S.group || groupOf(a) === S.group);
+const ORDENS_LOJA = ["name", "installed", "notinstalled", "category", "added", "update"];
+const FILTROS_LOJA = { all: () => true, installed: (a) => a.installed, notinstalled: (a) => !a.installed };
+const lojaMostrada = () => daLoja().filter((a) => (!S.group || groupOf(a) === S.group) && (FILTROS_LOJA[S.storeFilter] || FILTROS_LOJA.all)(a));
 const ORDENS = ["name", "state", "recent", "cpu", "mem", "update"];
 function renderHome() {
   const el = $("home");
   const filtrando = !!S.search.trim() || !!S.filter;
   if (S.view === "store" && !S.search.trim()) {
-    fill(el, h("div", { class: "sect" }, h("span", { class: "title-text" }, S.group || t("allApps")), h("small", {}, `(${lojaMostrada().length})`),
-      h("label", { class: "order" }, t("sortBy"), h("select", { "aria-label": t("sortBy"), onchange: (ev) => { S.storeOrder = ev.target.value; try { localStorage.setItem("qh-store-order", S.storeOrder); } catch (e) { /* session only */ } renderGrid(); } },
-        ...ORDENS_LOJA.map((k) => h("option", { value: k, selected: S.storeOrder === k }, t(`sort_${k}`))))), h("span", { class: "rule" })));
+    const novos = !S.group && S.storeFilter === "all" ? daLoja().filter((a) => a.added && !a.deprecated).sort((x, y) => y.added - x.added).slice(0, 8) : [];
+    const fila = h("div", { class: "row-scroll" }, ...novos.map(capaLoja));
+    const rolar = (d) => () => fila.scrollBy({ left: d * fila.clientWidth * .9, behavior: "smooth" });
+    const seg = (valor, atual, rotulo, ao) => h("button", { type: "button", "aria-pressed": String(valor === atual), onclick: () => ao(valor) }, rotulo);
+    fill(el,
+      novos.length ? h("div", {}, h("div", { class: "sect" }, t("sort_added"), h("span", { class: "rule" }),
+        h("button", { type: "button", class: "arrow", "aria-label": t("scrollLeft"), onclick: rolar(-1) }, icone("chevron-left")),
+        h("button", { type: "button", class: "arrow", "aria-label": t("scrollRight"), onclick: rolar(1) }, icone("chevron-right"))), fila) : null,
+      h("div", { class: "sect" }, h("span", { class: "title-text" }, S.group || t("allApps")), h("small", {}, `(${lojaMostrada().length})`),
+        h("div", { class: "seg", role: "group", "aria-label": t("filterLabel") },
+          ...[["all", t("all")], ["installed", t("fInstalled")], ["notinstalled", t("fNot")]].map(([k, r]) => seg(k, S.storeFilter, r, (v) => { S.storeFilter = v; renderGrid(); }))),
+        h("label", { class: "order" }, t("sortBy"), h("select", { "aria-label": t("sortBy"), onchange: (ev) => { S.storeOrder = ev.target.value; try { localStorage.setItem("qh-store-order", S.storeOrder); } catch (e) { /* session only */ } renderGrid(); } },
+          ...ORDENS_LOJA.map((k) => h("option", { value: k, selected: S.storeOrder === k }, t(`sort_${k}`))))),
+        h("span", { class: "rule" }),
+        h("div", { class: "seg cols", role: "group", "aria-label": t("colsGroup") },
+          ...[1, 2, 3].map((n) => h("button", { type: "button", "aria-pressed": String(S.storeCols === n), title: t("colsLabel")(n), "aria-label": t("colsLabel")(n),
+            onclick: () => { S.storeCols = n; try { localStorage.setItem("qh-store-cols", String(n)); } catch (e) { /* session only */ } renderGrid(); } }, String(n))))));
     return;
   }
   if (S.view !== "apps" || !installed().length || filtrando) { fill(el); return; }
@@ -1513,10 +1586,11 @@ function renderGrid() {
   const q = S.search.trim().toLowerCase();
   const meus = S.view === "apps";
   const pool = meus ? installed().filter(FILTERS[S.filter] || (() => true)).filter((a) => !S.cat || groupOf(a) === S.cat)
-                    : daLoja().filter((a) => !S.group || groupOf(a) === S.group);
+                    : lojaMostrada();
   const shown = pool.filter((a) => matches(a, q));
   if (!meus) {
-    const chave = { installed: (a) => (a.installed ? 0 : 1), notinstalled: (a) => (a.installed ? 1 : 0), category: () => 0 }[S.storeOrder] || (() => 0);
+    const chave = { installed: (a) => (a.installed ? 0 : 1), notinstalled: (a) => (a.installed ? 1 : 0), category: () => 0,
+      added: (a) => -(a.added || 0), update: (a) => (hasUpdate(a) ? 0 : 1) }[S.storeOrder] || (() => 0);
     shown.sort((x, y) => chave(x) - chave(y) || (S.storeOrder === "category" ? groupOf(x).localeCompare(groupOf(y), S.lang) : 0) || x.name.localeCompare(y.name, S.lang));
   }
   if (meus) {
@@ -1529,6 +1603,7 @@ function renderGrid() {
     shown.sort((x, y) => chave(x) - chave(y) || x.name.localeCompare(y.name, S.lang));
   }
   $("grid").className = meus ? "apps" : "";
+  if (meus) $("grid").removeAttribute("data-cols"); else $("grid").setAttribute("data-cols", String(S.storeCols));
   fill($("grid"), ...shown.map(meus ? tile : storeCard));
   renderHome();
   renderHead();
@@ -3166,6 +3241,9 @@ async function pollJobs() {
   try { j = (await api("/api/jobs/active")).job; } catch (e) { return; }
   const selo = $("job-badge"), antes = S.activeJob;
   S.activeJob = j ? j.id : null;
+  const app0 = S.activeApp, acao0 = S.activeAction;
+  S.activeApp = j && j.app ? j.app : null; S.activeAction = j && j.app ? j.action : null;
+  if ((S.activeApp !== app0 || S.activeAction !== acao0) && S.view === "store") renderGrid();
   selo.hidden = !j;
   if (j) {
     $("job-badge-text").textContent = textoJob(j);

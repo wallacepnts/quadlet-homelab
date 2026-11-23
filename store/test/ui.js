@@ -1917,6 +1917,50 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const cartoes = grade.kids.filter((k) => k.attrs && k.attrs.class === "card store");
   confere(grade.className === "" && cartoes.length === 3 && /Gitea/.test(grade.textContent), "Loja: o catálogo todo, em cartões");
   confere($("groups").hidden === false, "Loja: com categorias");
+  // the store, round two: the button says what the app can do, a filter and an order, the columns, the shelf of the newest
+  { const textoDe = (id) => cartoes.find((k) => new RegExp(id).test(k.textContent));
+    const [aGitea, aMemos, aHome] = ["gitea", "memos", "homebox"].map((id) => api.S.apps.find((x) => x.id === id));
+    const guard = { podman: aGitea.podman_too_old, min: aGitea.min_podman, arq: aGitea.architectures, added: [aGitea.added, aMemos.added, aHome.added], job: [api.S.activeApp, api.S.activeAction] };
+    const botoesDe = (k) => botoes(k).map((b) => b.textContent);
+    // 1. a Podman too old: disabled, with the reason
+    aGitea.podman_too_old = true; aGitea.min_podman = "7.0"; api.renderGrid();
+    let k = grade.kids.filter((x) => x.attrs && /card store/.test(x.attrs.class)).find((x) => /Gitea/.test(x.textContent));
+    const botaoG = botoes(k).find((b) => b.textContent === "Indisponível");
+    confere(!!botaoG && botaoG.attrs.disabled !== undefined && /Podman 7\.0/.test(botaoG.attrs.title || ""), "Loja: Podman antigo demais deixa o botão indisponível, com o motivo");
+    aGitea.podman_too_old = false;
+    // an architecture the app does not publish
+    api.S.hostData = { host: { arch: "x86_64" } }; aGitea.architectures = ["arm64"]; api.renderGrid();
+    k = grade.kids.filter((x) => x.attrs && /card store/.test(x.attrs.class)).find((x) => /Gitea/.test(x.textContent));
+    confere(botoes(k).some((b) => b.textContent === "Indisponível" && /amd64/.test(b.attrs.title || "")), "Loja: arquitetura que o app não publica deixa o botão indisponível");
+    aGitea.architectures = guard.arq;
+    // a job running on the app
+    api.S.activeApp = "gitea"; api.S.activeAction = "install"; api.renderGrid();
+    k = grade.kids.filter((x) => x.attrs && /card store/.test(x.attrs.class)).find((x) => /Gitea/.test(x.textContent));
+    confere(/Instalando…/.test(k.textContent), "Loja: durante o job o botão diz Instalando…");
+    api.S.activeApp = null; api.S.activeAction = null;
+    // an installed app with a newer version
+    aHome.units[0].drift = "changed"; api.renderGrid();
+    k = grade.kids.filter((x) => x.attrs && /card store/.test(x.attrs.class)).find((x) => /Homebox/.test(x.textContent));
+    confere(botoes(k).some((b) => b.textContent === "Atualizar"), "Loja: app instalado com versão nova mostra o botão Atualizar");
+    aHome.units[0].drift = null;
+    // 3. the filter and the order
+    api.S.storeFilter = "installed"; api.renderGrid();
+    confere(grade.kids.filter((x) => x.attrs && /card store/.test(x.attrs.class)).every((x) => !/Gitea/.test(x.textContent)) && /Homebox/.test(grade.textContent), "Loja: o filtro Instalados mostra só os instalados");
+    api.S.storeFilter = "notinstalled"; api.renderGrid();
+    confere(!/Homebox/.test(grade.textContent) && /Gitea/.test(grade.textContent), "Loja: o filtro Não instalados mostra só os que faltam");
+    api.S.storeFilter = "all";
+    aGitea.added = 300; aMemos.added = 100; aHome.added = 200; api.S.storeOrder = "added"; api.renderGrid();
+    const ordem = grade.kids.filter((x) => x.attrs && /card store/.test(x.attrs.class)).map((x) => /Gitea/.test(x.textContent) ? "g" : /Memos/.test(x.textContent) ? "m" : "h").join("");
+    confere(ordem === "ghm", `Loja: ordenar por adicionados recentemente (${ordem})`);
+    api.S.storeOrder = "name";
+    // the shelf of the newest and the columns
+    api.renderHome();
+    confere([...$("home").walk()].some((e) => e.attrs && e.attrs.class === "row-scroll") && /Adicionados recentemente/.test($("home").textContent), "Loja: faixa de adicionados recentemente");
+    api.S.storeCols = 3; api.renderGrid();
+    confere(grade.attrs["data-cols"] === "3", "Loja: três apps por linha vai no atributo da grade");
+    api.S.storeCols = 2; api.renderGrid();
+    Object.assign(aGitea, { podman_too_old: guard.podman, min_podman: guard.min, architectures: guard.arq, added: guard.added[0] }); aMemos.added = guard.added[1]; aHome.added = guard.added[2];
+    api.S.hostData = undefined; api.renderGrid(); }
   confere(cartoes.find((k) => /Homebox/.test(k.textContent)).textContent.includes("instalado")
     && !cartoes.find((k) => /Gitea/.test(k.textContent)).textContent.includes("instalado"), "Loja: marca o que já está instalado");
   const guardados = api.S.apps; api.S.apps = guardados.map((a) => ({ ...a, installed: false }));

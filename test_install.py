@@ -537,6 +537,8 @@ def scenario_local(home):
     web = cat["web"][0]
     check(web["local"] and web["local"].startswith("http://") and web["tailnet"] is None,
           f"--catalog still gives the LAN address, and no tailnet one without a tailnet ({web['local']})")
+    check(cat["added"] is None or (isinstance(cat["added"], int) and cat["added"] > 1_600_000_000),
+          f"--catalog says when the app first appeared in the history (an epoch), or nothing outside a clone ({cat['added']})")
 
 
 def scenario_catalog(home):

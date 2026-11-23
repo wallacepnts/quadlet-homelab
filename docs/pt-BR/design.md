@@ -44,9 +44,11 @@ nome. **Uma contagem acima de zero reprova a execução** (código de saída 1).
 O que ele não vê: o sentido (o texto está claro?), a ordem do foco, a leitura de um leitor de tela e os estados que pedem um clique para aparecer. Esses se olham à mão quando
 uma página entra.
 
-## Capas e o tema Petróleo
+## Capas, o tema Petróleo e a Loja
 
-Meus apps mostra cada app como uma capa quadrada: o ícone na própria cor, o nome numa faixa escura embaixo, o estado como uma lâmpada quadrada (canto superior esquerdo) e a etiqueta ATUALIZAR (canto superior direito) quando há versão nova. App parado fica cinza. Pousar o mouse na capa abre um cartão com estado, uso, versão e categoria, e os botões Abrir / Parar / personalizar. O tema **Petróleo** (Configurações → Aparência) é um azul-acinzentado escuro com o acento verde-azulado; as capas valem em todos os temas.
+Meus apps mostra cada app como uma capa quadrada: o ícone na própria cor e o nome embaixo (como no Plex), sem nada por cima da imagem. App parado fica cinza. Pousar o mouse na capa por um segundo faz ela crescer com um reflexo de vidro e abre um cartão translúcido ao lado (estado, uso, versão, categoria, Abrir/Parar/personalizar). O título da lista é um seletor de categoria, com o controle de ordem (alfabética, estado, último uso, processador, memória, atualização primeiro); os apps usados recentemente ficam numa fileira rolável. O estado e as atualizações ficam no sino do canto superior direito, não nas capas. O desenho de cada ícone é medido e escalado para a mesma proporção da placa em todas as telas; um ícone em azulejo (quadrado arredondado colorido) preenche a capa na própria cor, e a cor escolhida em Personalizar troca o fundo inteiro.
+
+O tema **Petróleo** (Configurações → Aparência) é um azul-ardósia liso com o acento verde-azulado. A Loja é uma lista de capas quadradas (1, 2 ou 3 por linha), cada uma com um botão Instalar / Instalado / Atualizar / Indisponível do mesmo tamanho no canto inferior direito, um menu "···", até três etiquetas e, depois de um segundo, um cartão com a primeira captura de tela. Uma fileira dos apps mais novos, um filtro (todos, instalados, não instalados) e o mesmo controle de ordem ficam acima dela.
 
 ## O que este painel não faz
 
