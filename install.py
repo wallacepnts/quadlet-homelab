@@ -2912,29 +2912,37 @@ def parse_env(texto):
     """
     ativo = re.compile(rf"^({ENV_CHAVE})=(.*)$")
     comentado = re.compile(rf"^#\s*({ENV_CHAVE})=(.*)$")
-    entradas, vistos, ajuda, tipo = [], {}, [], "text"
+    entradas, vistos, tipo = [], {}, "text"
+    ajuda, idioma = {"": [], "en": [], "pt": []}, ""      # the help: comment lines, or `# en:` / `# pt:` blocks (a block runs to the next tag)
     for linha in texto.splitlines():
         m_ativo, m_com = ativo.match(linha), comentado.match(linha)
         if m_ativo or m_com:
             m = m_ativo or m_com
             chave = m.group(1)
             entrada = {"key": chave, "value": m.group(2), "active": bool(m_ativo),
-                       "help": " ".join(ajuda)[:300], "type": tipo}
+                       "help": " ".join(ajuda["en"] or ajuda[""])[:300], "type": tipo}
+            if ajuda["pt"]:
+                entrada["help_pt"] = " ".join(ajuda["pt"])[:300]
             if chave not in vistos:
                 vistos[chave] = len(entradas)
                 entradas.append(entrada)
             elif m_ativo and not entradas[vistos[chave]]["active"]:
                 entradas[vistos[chave]] = entrada
-            ajuda, tipo = [], "text"
+            ajuda, idioma, tipo = {"": [], "en": [], "pt": []}, "", "text"
         elif linha.startswith("#"):
             texto_linha = linha.lstrip("#").strip()
             tem_tipo = qhui.ENV_TYPE_LINE.match(texto_linha)
             if tem_tipo:                # `# type: number`: a hint to the form, not part of the help
                 tipo = tem_tipo.group(1).lower()
             else:
-                ajuda.append(texto_linha)
+                marca = re.match(r"^(en|pt):\s*(.*)$", texto_linha)
+                if marca:
+                    idioma = marca.group(1)
+                    texto_linha = marca.group(2)
+                if texto_linha:
+                    ajuda[idioma].append(texto_linha)
         elif not linha.strip():
-            ajuda, tipo = [], "text"
+            ajuda, idioma, tipo = {"": [], "en": [], "pt": []}, "", "text"
     return entradas
 
 
@@ -4041,6 +4049,8 @@ def selftest():
     assert parse_env("# A=1\nA=2\n")[0] == {"key": "A", "value": "2", "active": True, "help": "", "type": "text"}, \
         "the active line wins over a commented one"
     assert parse_env("# Leave it true until the first account exists\n") == []
+    bi = parse_env("# en: The zone.\n# more of it\n# pt: O fuso.\n# e mais\nTZ=UTC\n\n# Plain.\nB=1\n")
+    assert bi[0]["help"] == "The zone. more of it" and bi[0]["help_pt"] == "O fuso. e mais" and "help_pt" not in bi[1] and bi[1]["help"] == "Plain.", bi
 
     # the deprecation notice: English by default, its own Portuguese when there is one
     from configparser import ConfigParser

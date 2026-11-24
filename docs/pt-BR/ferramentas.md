@@ -213,6 +213,10 @@ valor é uma linha só, e o arquivo anterior fica em `<nome>.env.bak` (modo
 serviço parado continua parado. Chaves com cara de credencial viram campo de
 senha.
 
+O comentário logo acima de uma opção é a ajuda dela: o painel a mostra atrás de um botão "?" ao lado da variável. Ela é escrita uma vez
+por idioma, `# en: …` e `# pt: …` (a marca vale para as linhas de comentário seguintes, até a próxima marca ou uma linha em branco), e o
+painel mostra a do seu idioma. O `check.py` recusa uma opção comentada a que falte um dos dois.
+
 Uma opção pode dizer o que guarda com uma linha `# type:` entre os comentários logo
 acima dela no `.env.example`: `number`, `bool`, `email`, `url`, `ip` ou `password`
 (texto, quando não há). O formulário mostra a caixa certa — campo numérico, caixa de

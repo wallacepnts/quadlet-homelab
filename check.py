@@ -444,6 +444,30 @@ def deprecated_problemas(valor):
     return saida
 
 
+def env_help_problemas(texto):
+    """What is wrong with the help of a `.env.example`, as [(line, message)]: the comment above a setting is what the panel's "?" shows,
+    and it is written once per language, `# en: …` and `# pt: …` (a tag runs over the comment lines that follow it)."""
+    saida, tags, primeira, atual = [], set(), None, None
+    for n, linha in enumerate(texto.splitlines(), 1):
+        if re.match(r"^#?\s*[A-Za-z_][A-Za-z0-9_]*=", linha):
+            if primeira is not None and tags != {"en", "pt"}:
+                faltam = " and ".join(f"`# {x}:`" for x in ("en", "pt") if x not in tags)
+                saida.append((primeira, f"the help is in both languages: {faltam} is missing"))
+            tags, primeira, atual = set(), None, None
+        elif linha.startswith("#"):
+            corpo = linha.lstrip("#").strip()
+            if ENV_TYPE_LINE.match(corpo):
+                continue
+            m = re.match(r"^(en|pt):\s*\S", corpo)
+            if m:
+                tags.add(m.group(1))
+            if corpo and primeira is None:
+                primeira = n
+        elif not linha.strip():
+            tags, primeira = set(), None
+    return saida
+
+
 def env_type_problemas(texto):
     """What is wrong with the `# type:` hints of a `.env.example`, as [(line, message)].
 
@@ -749,8 +773,11 @@ def check_manifest(folders):
         for unit, msg in image_template_problemas(folder):
             error("manifest", f"apps/{folder.name}: app.json [image] {unit} {msg}")
         for exemplo in sorted(folder.glob("*.env.example")):
-            for n, msg in env_type_problemas(exemplo.read_text()):
+            for n, msg in env_type_problemas(exemplo.read_text()) + env_help_problemas(exemplo.read_text()):
                 error("manifest", f"apps/{folder.name}/{exemplo.name}:{n}: {msg}")
+        for exemplo in sorted((folder / "options").glob("*.env.example")):
+            for n, msg in env_help_problemas(exemplo.read_text()):
+                error("manifest", f"apps/{folder.name}/options/{exemplo.name}:{n}: {msg}")
         for missing in sorted(declared - recipes):
             error("manifest", f"apps/{folder.name}: Secret={missing} has no recipe in "
                               f"app.json [secrets] — install.py cannot generate it")
@@ -1097,6 +1124,10 @@ def selftest():
         assert any("mode-typo" in x and "no option value" in x for x in ps) and any("mode-ext.txt" in x for x in ps)
         assert any("mode-a.env.example:1" in x for x in ps) and any("mode-a.container.conf:1" in x for x in ps) and any("[Install]" in x for x in ps), ps
 
+    # .env.example help in both languages
+    assert env_help_problemas("# en: Zone.\n# pt: Fuso.\nTZ=UTC\n") == [] and env_help_problemas("TZ=UTC\n") == []
+    assert env_help_problemas("# Zone.\nTZ=UTC\n") and env_help_problemas("# en: Zone.\nTZ=UTC\n") and env_help_problemas("# pt: Fuso.\nTZ=UTC\n")
+    assert env_help_problemas("# en: Zone.\n# more\n# pt: Fuso.\n# mais\n# type: number\nTZ=1\n") == []
     # .env.example type hints
     assert env_type_problemas("# CPU\n# type: number\nCORES=2\n") == []
     assert env_type_problemas("# type: number\nRAM=4G\n") and env_type_problemas("# type: nope\nX=1\n")

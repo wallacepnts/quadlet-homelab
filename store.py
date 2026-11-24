@@ -1467,12 +1467,14 @@ def env_file_defaults(unit, opcoes=None):
         try:
             for e in I.parse_env(ex.read_text()):
                 if e["help"] and e["key"] not in ajudas:
-                    ajudas[e["key"]] = e["help"]
+                    ajudas[e["key"]] = (e["help"], e.get("help_pt"))
         except OSError:
             pass
     for linha in saida:
         if linha["key"] in ajudas:
-            linha["help"] = ajudas[linha["key"]]
+            linha["help"], pt = ajudas[linha["key"]]
+            if pt:
+                linha["help_pt"] = pt
     return saida
 
 

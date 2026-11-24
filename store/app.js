@@ -2451,8 +2451,9 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
     // A value that is a global variable (`${TZ}`) is shown as the variable, as CasaOS shows `$TZ`: the install writes what it stands for
     // (the zone chosen in Settings). Writing another value gives this app one of its own.
     const resolvido = v.var ? h("span", { class: "env-resolved", title: t("envVarHint") }, `→ ${v.resolved}`) : null;
-    const ajuda = v.help ? h("p", { class: "env-help", hidden: true }, plain(v.help)) : null;
-    const quePraQue = v.help ? h("button", { type: "button", class: "env-q", title: t("envWhat"), "aria-label": `${t("envWhat")}: ${v.key}`, "aria-expanded": "false",
+    const textoAjuda = S.lang === "pt" && v.help_pt ? v.help_pt : v.help;
+    const ajuda = textoAjuda ? h("p", { class: "env-help", hidden: true }, plain(textoAjuda)) : null;
+    const quePraQue = textoAjuda ? h("button", { type: "button", class: "env-q", title: t("envWhat"), "aria-label": `${t("envWhat")}: ${v.key}`, "aria-expanded": "false",
       onclick: () => { ajuda.hidden = !ajuda.hidden; quePraQue.setAttribute("aria-expanded", String(!ajuda.hidden)); } }, "?") : null;
     return { key: v.key, ini: v.value, valor, row: h("div", { class: "cust-row env-file", "data-kind": "env" },
       h("input", { type: "text", value: v.key, readonly: true, class: "env-name", "aria-label": `${t("hKey")} ${v.key}` }), valor,
@@ -3179,6 +3180,8 @@ function envInput(e, id) {
   return { el, read: () => el.value };
 }
 
+const envHelp = (e) => (S.lang === "pt" && e.help_pt ? e.help_pt : e.help);
+
 async function showEnv(a) {
   try {
     const { files } = await api(`/api/env?app=${encodeURIComponent(a.id)}`);
@@ -3193,9 +3196,9 @@ async function showEnv(a) {
         return { e, caixa, valor, read, linha: h("div", { class: "env-row" },
           caixa, h("label", { for: id }, e.key), valor,
           e.type && e.type !== "text" ? h("span", { class: "muted env-type" }, t("envType")[e.type] || e.type) : null,
-          e.help && h("button", { type: "button", class: "env-q", title: t("envWhat"), "aria-label": `${t("envWhat")}: ${e.key}`, "aria-expanded": "false",
+          envHelp(e) && h("button", { type: "button", class: "env-q", title: t("envWhat"), "aria-label": `${t("envWhat")}: ${e.key}`, "aria-expanded": "false",
             onclick: (ev) => { const p = ev.currentTarget.parentNode.querySelector(".help"); p.hidden = !p.hidden; ev.currentTarget.setAttribute("aria-expanded", String(!p.hidden)); } }, "?"),
-          e.help && h("p", { class: "help", hidden: true }, plain(e.help))) };
+          envHelp(e) && h("p", { class: "help", hidden: true }, plain(envHelp(e)))) };
       });
       linhas.push(h("h4", {}, f.file), ...campos.map((c) => c.linha));
       f.campos = campos;

@@ -226,6 +226,10 @@ names are accepted, a value is a single line, and the previous file is kept as
 `try-restart`, so a stopped service stays stopped. Keys that look like
 credentials are password fields.
 
+The comment right above a setting is its help: the panel shows it behind a "?" button beside the variable. It is written once per
+language, `# en: …` and `# pt: …` (a tag runs over the comment lines that follow it, up to the next tag or a blank line), and the panel shows
+the one of its own language. `check.py` refuses a commented setting that lacks either.
+
 A setting can say what it holds with a `# type:` line among the comments right above
 it in the `.env.example`: `number`, `bool`, `email`, `url`, `ip` or `password`
 (plain text when there is none). The form then shows the right box — a number field, a
