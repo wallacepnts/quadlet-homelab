@@ -1418,10 +1418,20 @@ def env_file_defaults(unit, opcoes=None):
     if achado is None:
         return []
     valores = I.global_vars(Path(PREFIX) if PREFIX else None)
+    # What the install writes where the example says `<your-tailnet>` or `${APP_ADDRS}`: shown as it will be (only on the real host; a sandbox has no tailnet)
+    tailnet = "" if PREFIX else I.find_tailnet()
+    try:
+        enderecos = I.app_addrs(s, I.effective_access(s)[0], tailnet)
+    except (SystemExit, OSError):
+        enderecos = None
     saida = []
     for e in I.parse_env(achado.read_text()):
         if not e["active"] or e.get("type") == "password" or SENSIVEL.search(e["key"]):
             continue
+        if enderecos is not None and "${APP_ADDRS}" in e["value"]:
+            e = {**e, "value": e["value"].replace("${APP_ADDRS}", enderecos)}
+        if tailnet and "<your-tailnet>" in e["value"]:
+            e = {**e, "value": e["value"].replace("<your-tailnet>", tailnet)}
         m = I.GLOBAL_VAR_REF.fullmatch(e["value"])
         if m:
             saida.append({"key": e["key"], "value": e["value"], "type": "text", "var": m.group(1), "resolved": valores[m.group(1)]})

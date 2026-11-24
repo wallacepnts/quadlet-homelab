@@ -673,6 +673,10 @@ file (`write_example`; the plan shows `(global variables: TZ=...)`): the zone ch
 holds a reference, only the value, and only `${TZ}` in the `${NAME}` form is replaced (`<your-tailnet>` is the tailnet's own placeholder). 29 apps use it.
 An installed app keeps the value its `.env` got; the zone follows a change in Settings (below).
 
+An `.env.example` can also name **`${APP_ADDRS}`**, the address(es) clients use to reach the app (any-sync-bundle's `ANY_SYNC_BUNDLE_INIT_EXTERNAL_ADDRS`): `qh`
+fills it from the access rule and the name the unit asks tsdproxy for (`app_addrs`): `<name>.<your-tailnet>.ts.net` on the tailnet, the host's address on the LAN,
+both comma-separated when it is on both. The panel's custom sheet shows the resolved value, not the placeholder.
+
 `PUID` and `PGID` are **not** global variables, on purpose. Podman and Quadlet do not read them: they belong to the image's entrypoint (the linuxserver.io
 images), and in rootless Podman they are ids **inside** the container, where the host user is root unless the unit asks for `UserNS=keep-id`. They are a number
 the app's own example says (`1000`), not something one value for every app could stand for.

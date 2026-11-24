@@ -558,6 +558,13 @@ def scenario_local(home):
     texto_env = envf.read_text()
     check("redis://meu-redis:6379/" in texto_env and "\nANY_SYNC_BUNDLE_INIT_MONGO_URI=mongodb://mongo:27017/?replicaSet=rs0" in texto_env,
           "options: an update keeps a value the person changed and turns on one that is off (an install from before the variables moved to the .env)")
+    run("any-sync-bundle", "--apply", "--local", "--prefix", f"{home}/enderecolan")
+    env_lan = next(path(f"{home}/enderecolan", "env").rglob("any-sync-bundle.env")).read_text()
+    check(re.search(r"^ANY_SYNC_BUNDLE_INIT_EXTERNAL_ADDRS=\d+\.\d+\.\d+\.\d+$", env_lan, re.M) and "${APP_ADDRS}" not in env_lan and "<your-" not in env_lan,
+          "the address the clients use comes from the access rule: --local writes the host's LAN address (no placeholder, no ${APP_ADDRS} left)")
+    run("any-sync-bundle", "--apply", "--prefix", f"{home}/enderecotn")
+    env_tn = next(path(f"{home}/enderecotn", "env").rglob("any-sync-bundle.env")).read_text()
+    check("EXTERNAL_ADDRS=any-sync." in env_tn and "${APP_ADDRS}" not in env_tn, "on the tailnet it is the name tsdproxy gives the app (the tailnet placeholder in a sandbox)")
     ext_plano = run("any-sync-bundle", "--option", "mode=external", "--prefix", f"{home}/nolog").stdout
     aio_plano = run("any-sync-bundle", "--option", "mode=aio", "--prefix", f"{home}/aiolog").stdout
     check("restart any-sync-bundle  (follows the log" in aio_plano.replace("systemctl --user ", "") and "restart any-sync-bundle  (follows the log" not in ext_plano.replace("systemctl --user ", ""),

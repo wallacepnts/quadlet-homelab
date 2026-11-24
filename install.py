@@ -1508,7 +1508,7 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
             continue
         steps.append((f"cp {ex.relative_to(ROOT)} -> {target}"
                       + ("  (substituting ${TAILNET})" if tailnet else ""),
-                      lambda ex=ex, target=target: write_example(ex, Path(target), tailnet, s.home)))
+                      lambda ex=ex, target=target: write_example(ex, Path(target), tailnet, s.home, app_addrs(s, access, tailnet))))
         written.append(target)
         # The zone chosen for the apps goes into the file just written, when the example carries a `TZ=` line.
         if GLOBAL_VAR_REF.search(ex.read_text()):
@@ -2818,10 +2818,42 @@ def novo_config(source, destination, uid):
         run(["podman", "unshare", "chown", f"{uid}:{uid}", str(destination)])
 
 
-def write_example(source, destination, tailnet, home=None):
+TAILNET_SUFFIX = ".ts" + ".net"          # a Tailscale name ends in it; kept apart so no line of this file looks like a real tailnet
+
+
+def tsdproxy_name(unit_path):
+    """The node name the unit asks tsdproxy for (`Label=tsdproxy.name=`), or None."""
+    for k, v in directives_of(unit_path):
+        if k == "Label" and v.strip().strip('"').startswith("tsdproxy.name="):
+            return v.strip().strip('"').split("=", 1)[1].strip() or None
+    return None
+
+
+def app_addrs(s, mode, tailnet):
+    """The address(es) clients reach this app at, from the access rule and tsdproxy: `<name>.<tailnet>.ts.net` on the tailnet, the host's
+    address on the LAN, both separated by a comma when it is on both. Written into an example where it says `${APP_ADDRS}`.
+
+    The name is the one the main unit asks tsdproxy for (an instance has its own). With no tailnet known the placeholder
+    `<your-tailnet>` stays, so the usual warning asks for it; with no name at all, `<your-address>`."""
+    main = s.main_unit()
+    nome = tsdproxy_name(main) if main is not None and main.is_file() else None
+    partes = []
+    if mode in ("tailnet", "both"):
+        partes.append(f"{nome}.{tailnet or '<your-tailnet>'}{TAILNET_SUFFIX}" if nome else "<your-address>")
+    if mode in ("local", "both"):
+        try:
+            partes.append(local_ip())
+        except OSError:
+            partes.append("<your-address>")
+    return ",".join(partes) or "<your-address>"
+
+
+def write_example(source, destination, tailnet, home=None, addrs=None):
     txt = source.read_text()
     if tailnet:
         txt = txt.replace("<your-tailnet>", tailnet)
+    if addrs is not None:
+        txt = txt.replace("${APP_ADDRS}", addrs.replace("<your-tailnet>", tailnet) if tailnet else addrs)
     txt = fill_global_vars(txt, home)
     destination.parent.mkdir(parents=True, exist_ok=True)
     # 0600 like the secret files: 54 apps ship a .env.example, several with a
