@@ -2458,10 +2458,10 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
     return { key: v.key, ini: v.value, valor, row: h("div", { class: "cust-row env-file", "data-kind": "env" },
       h("span", { class: "env-namebox" }, quePraQue || h("span", { class: "env-q-gap" }),
         h("input", { type: "text", value: v.key, readonly: true, class: "env-name", "aria-label": `${t("hKey")} ${v.key}` })), valor,
-      ajuda,
       h("span", { class: "env-tail" },
         h("span", { class: v.var ? "env-from env-global" : "env-from", title: v.var ? t("envVarHint") : t("envFromFile") }, v.var ? t("envVar") : ".env"),
-        resolvido)) };
+        resolvido),
+      ajuda) };
   });
   const envFileConfig = () => Object.fromEntries(envFile.filter((f) => f.valor.value !== f.ini).map((f) => [f.key, f.valor.value]));
   const G = {
