@@ -20,10 +20,10 @@ and is maintained by hand.
 | `adguardhome` | yes | 1 (`net_bind_service`) |
 | `anki` | yes | **none** + `User=65532` |
 | `any-sync-bundle` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
-| `any-sync-bundle-minio` | no | podman default |
-| `any-sync-bundle-mongo` | no | podman default |
-| `any-sync-bundle-mongo44` | no | podman default |
-| `any-sync-bundle-redis` | no | podman default |
+| `any-sync-bundle-minio` | yes | **none** + `User=1000` |
+| `any-sync-bundle-mongo` | yes | **none** + `User=999` |
+| `any-sync-bundle-mongo44` | yes | **none** + `User=999` |
+| `any-sync-bundle-redis` | yes | **none** + `User=999` |
 | `audiobookshelf` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `authentik` | yes | **none** + `User=1000` |
 | `authentik-postgres` | yes | **none** + `User=70` |
@@ -258,8 +258,21 @@ The `external`, `external44` and `s3` modes (app.json `options.mode`) were writt
 MongoDB 8.0.4 and 4.4 both reach `PRIMARY` with the units' own probes; Redis Stack starts with the memory limit read from its `.env`
 (`any-sync-bundle-redis.env`, through `/bin/sh -c`: the image's own `REDIS_ARGS` works but then loads every Stack module, not only RedisBloom as
 upstream does, and failed here on the duplicate `--loadmodule`); the `-minimal` bundle runs against them (`filenode` up, external URIs from the `.env`); MinIO makes the bucket
-`anytype-data` with the `mkdir` in its start command, answers `/minio/health/live` and the all-in-one bundle logs `using S3 storage backend`. Nothing was
-measured for hardening (rule 20): the table says `podman default`, with `PidsLimit` and `NoNewPrivileges` only.
+`anytype-data` with the `mkdir` in its start command, answers `/minio/health/live` and the all-in-one bundle logs `using S3 storage backend`. Hardening (rule 20) was measured the same day, each image with the flags and then exercised, not only started:
+
+| container | `DropCapability=ALL` | `ReadOnly` + `Tmpfs=/tmp` | `User=` | what was exercised |
+| --- | --- | --- | --- | --- |
+| Redis Stack | yes | yes | yes (999, volume chowned) | `PING`, `BF.ADD` (RedisBloom), `SET`, `BGREWRITEAOF`, `GET` |
+| MinIO | yes | yes | yes (1000, volume chowned) | health 200, `mc cp` and `mc cat` of an object in `anytype-data` |
+| MongoDB 8.0.4 and 4.4.30 | **only with `User=999`** | yes | yes (999, volume chowned) | `rs.initiate`, an insert, a restart of the container and the document still there |
+| bundle `-minimal` | yes | yes | yes (1000, data chowned) | four services started against the hardened Mongo and Redis, files in `/data`, a restart |
+
+Refused, with the error: MongoDB with `DropCapability=ALL` and no `User=` (`chown: changing ownership of '/data/db': Operation not permitted`: the image's
+entrypoint runs as root and chowns its folders before dropping to `mongodb`, so it needs the `CHOWN` capability; with `User=999` it skips that step). Redis and
+MinIO with `User=` and a volume nobody chowned (`Can't open or create append-only dir: Permission denied`, `mkdir: cannot create directory '/data/anytype-data'`):
+the engine's own `podman unshare chown` of a unit's volumes (the same one `User=` always asks for) is what makes it work.
+The bundle `-minimal` takes all of it, but it is the same unit as the all-in-one image, which needs five capabilities (its embedded Mongo and Redis switch users):
+the unit keeps them, and the table row stays that of the all-in-one image. The helper units are separate and carry what was measured.
 
 Two findings changed the units: the `-minimal` image is a single Go binary, with **no shell** (no `sh`, `bash`, `ls`), so the unit's `CMD-SHELL` probe
 cannot run on it; the `external` modes turn it off in the drop-in (`HealthCmd=none`, `Notify=false`) and wait from the host instead
@@ -272,6 +285,18 @@ MongoDB URI, a Redis URI, an S3 bucket for the files and a data directory, and n
 (`--replSet rs0`) and Redis with the RedisBloom module. What rule 22 asks for is still met by the default: the all-in-one image carries both inside it, so the
 default mode is one container, one volume and a `tar` for a backup. The modes with MongoDB and Redis in their own containers exist for a large library, not
 because a choice was skipped.
+
+**MongoDB's data folder (found by running the whole install through systemd, 2026-11-24).** The `mongo` images declare `/data/db` and `/data/configdb` as
+`VOLUME`s. Upstream's `compose.external.yml` mounts the host folder at `/data`, which does not cover them: Podman creates anonymous volumes for the two, and Quadlet
+runs the container with `--rm`, which deletes anonymous volumes with it, so the database was **emptied at every restart** and the backup (6 KB) held none of it.
+The units mount `/data/db` and `/data/configdb` themselves, one folder each under `volumes/<app>/mongo/` (`mongo44/` for 4.4); the test now writes a document, restarts the
+unit, reads it back, and the backup of the same instance holds the files (420 KB) and restores a dropped collection.
+
+**The three modes were installed and removed for real** (2026-11-24, as test instances of a scratch copy of the repository, `--local` so tsdproxy registers nothing, with the
+real all-in-one instance running beside them): `external`, `external44` and `s3` came up through systemd with the helpers healthy, hardened as in the table above (the
+engine's own `podman unshare chown` of the volumes made `User=` work), the bundle logged its external Mongo and Redis or `using S3 storage backend`, and `--remove --purge`
+took each away. The host-side wait of the `-minimal` mode reads the published port from `podman port %p` (`%p` is the unit's name, which is the container's), so a second
+instance with another host port waits on its own.
 
 ### authentik
 

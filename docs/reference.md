@@ -23,11 +23,22 @@ how many containers.
 apps/<app>/
 ├── <app>.container
 ├── <app>-net.network       # only for a stack that talks to itself
-├── .env.example
+├── .env.example            # the .env of the main unit (<app>.env.example when the app has more than one env file)
+├── <unit>.env.example      # a unit with an env file of its own (EnvironmentFile=…/<unit>.env), declared in app.json "config" if the unit is optional
 ├── app.json                # everything the app says about itself: see manifest.md
 ├── icon.svg                # the logo (or .png, .webp, .jpg)
+├── options/                # only for an app with install options (app.json "options"): what each value carries
+│   ├── <key>-<value>.env.example        # KEY=value lines the value turns on in the main unit's .env
+│   └── <key>-<value>.container.conf     # Quadlet lines the value adds to the main unit's drop-in ([Container] / [Service])
 └── screenshots/            # optional: 1.png, 2.png ...
 ```
+
+**Variables and unit lines never go in `app.json` or in a `.container`.** A variable is in an `.env.example` (the default) or in an
+`options/<key>-<value>.env.example` (what an install mode turns on); a line a mode adds to the main unit is in an
+`options/<key>-<value>.container.conf`. The manifest only names the options, their values, the units and the secrets they need. `check.py`
+reads `options/` against the manifest (a file named after no option value, a line of the wrong shape, a `.container.conf` the Quadlet
+generator refuses). The suffix is `.env.example`, not `.env`: `.gitignore` ignores `*.env`. The sheet shows what a mode adds to the unit in
+Customize → Advanced.
 
 There is no README per app: `app.json` holds the title, the one-line description in both languages, the
 category, the notes the panel shows, the secret recipes and the rest ([the manifest](./manifest.md)), and the

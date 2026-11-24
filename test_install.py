@@ -558,6 +558,10 @@ def scenario_local(home):
     texto_env = envf.read_text()
     check("redis://meu-redis:6379/" in texto_env and "\nANY_SYNC_BUNDLE_INIT_MONGO_URI=mongodb://mongo:27017/?replicaSet=rs0" in texto_env,
           "options: an update keeps a value the person changed and turns on one that is off (an install from before the variables moved to the .env)")
+    ext_plano = run("any-sync-bundle", "--option", "mode=external", "--prefix", f"{home}/nolog").stdout
+    aio_plano = run("any-sync-bundle", "--option", "mode=aio", "--prefix", f"{home}/aiolog").stdout
+    check("restart any-sync-bundle  (follows the log" in aio_plano.replace("systemctl --user ", "") and "restart any-sync-bundle  (follows the log" not in ext_plano.replace("systemctl --user ", ""),
+          "options: a mode that turns the probe off does not announce 'follows the log while it starts' (nothing holds the start); the all-in-one still does")
     p44 = run("any-sync-bundle", "--option", "mode=external44", "--prefix", f"{home}/avx").stdout
     check("podman pull docker.io/mongo:4.4" in p44 and "mongo:8.0.4" not in p44 and "-minimal" in p44,
           "options: the external44 mode brings MongoDB 4.4 (a CPU without AVX), not 8.0, with the -minimal bundle")

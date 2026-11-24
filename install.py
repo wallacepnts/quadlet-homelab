@@ -1586,7 +1586,7 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
         # no-op, and then a new unit, a new .env and a new secret do not take
         # effect — the container keeps the old ones. `restart` also brings up
         # what was stopped.
-        cname = container_name(main) if waits_for_health(main) else None
+        cname = container_name(main) if waits_for_health(main, s) else None
         mark = "  (follows the log while it starts)" if cname else ""
         if unit_masked(s.home, unit):
             steps.append(skipped_restart(unit))
@@ -2251,7 +2251,7 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
 
     for unit in targets:
         path = paths.get(unit)
-        cname = container_name(path) if path and waits_for_health(path) else None
+        cname = container_name(path) if path and waits_for_health(path, s) else None
         mark = "  (follows the log while it starts)" if cname else ""
         if unit_masked(s.home, unit):
             steps.append(skipped_restart(unit))
@@ -3089,9 +3089,21 @@ def store_secret(s, name, value):
 SANDBOX = False     # with --prefix: touches files, not systemd nor podman
 
 
-def waits_for_health(unit_path):
-    """True when the unit makes systemd hold the start until it is healthy."""
-    return ("Notify", "healthy") in directives_of(unit_path)
+def waits_for_health(unit_path, s=None):
+    """True when the unit makes systemd hold the start until it is healthy.
+
+    With the service `s`, the main unit counts what the chosen install mode adds to it (`options/<key>-<value>.container.conf`): a mode that
+    turns the probe off (`Notify=false`) holds nothing, whatever the unit file says."""
+    if ("Notify", "healthy") not in directives_of(unit_path):
+        return False
+    if s is not None and s.manifest.get("options"):
+        main = s.main_unit()
+        if main is not None and Path(unit_path).name == main.name:
+            conf = manifest.option_unit_conf(s.manifest, s.options, s.dir)
+            notas = re.findall(r"^Notify=(\S+)", conf, re.M)
+            if notas and notas[-1] != "healthy":
+                return False
+    return True
 
 
 def container_name(unit_path):

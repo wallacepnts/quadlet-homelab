@@ -9,8 +9,13 @@ Exec=--replSet rs0 --port 27017
 Network=any-sync-bundle-net.network
 NetworkAlias=mongo
 
-Volume=%h/.config/containers/volumes/any-sync-bundle/mongo44:/data/db:Z
+Volume=%h/.config/containers/volumes/any-sync-bundle/mongo44/db:/data/db:Z
+Volume=%h/.config/containers/volumes/any-sync-bundle/mongo44/configdb:/data/configdb:Z
 
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=999
 PidsLimit=512
 NoNewPrivileges=true
 

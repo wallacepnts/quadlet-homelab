@@ -137,6 +137,61 @@ def sidecars_soltos(textos, principal, da_opcao=()):
     return saida
 
 
+CONF_SECOES = {"Unit", "Container", "Service"}
+
+
+def options_problemas(folder, manifesto=None):
+    """What is wrong with `options/` in one app folder, as a list of messages.
+
+    The files are what an install option's value carries (docs/manifest.md): `<key>-<value>.env.example` (`KEY=value` lines the value
+    turns on in the `.env`) and `<key>-<value>.container.conf` (Quadlet lines for the main unit's drop-in). Each has to be named after a real
+    option and value, so a typo fails here and does not pass in silence; a file of another kind does not belong; the lines have the shape of
+    their kind."""
+    pasta = Path(folder) / "options"
+    if not pasta.is_dir():
+        return []
+    m = manifesto if manifesto is not None else manifest.load(Path(folder))
+    validos = {f"{k}-{v}" for k, o in (m.get("options") or {}).items() if isinstance(o, dict) for v in (o.get("values") or {})}
+    erros = []
+    for f in sorted(pasta.iterdir()):
+        if f.is_dir():
+            erros.append(f"options/{f.name}: a folder does not belong here")
+            continue
+        for sufixo in (".env.example", ".container.conf"):
+            if f.name.endswith(sufixo):
+                nome = f.name[: -len(sufixo)]
+                break
+        else:
+            erros.append(f"options/{f.name}: only <key>-<value>.env.example and <key>-<value>.container.conf belong here")
+            continue
+        if nome not in validos:
+            erros.append(f"options/{f.name}: no option value is named {nome!r} (app.json options: {', '.join(sorted(validos)) or 'none'})")
+        secao = None
+        for n, linha in enumerate(f.read_text().splitlines(), 1):
+            l = linha.strip()
+            if not l or l.startswith("#"):
+                continue
+            if sufixo == ".env.example":
+                if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", l):
+                    erros.append(f"options/{f.name}:{n}: a line is KEY=value (or a # comment)")
+            else:
+                m2 = re.match(r"^\[([A-Za-z]+)\]$", l)
+                if m2:
+                    secao = m2.group(1)
+                    if secao not in CONF_SECOES:
+                        erros.append(f"options/{f.name}:{n}: section [{secao}]: only {', '.join(sorted(CONF_SECOES))}")
+                elif not re.match(r"^[A-Za-z]+=", l) or secao is None:
+                    erros.append(f"options/{f.name}:{n}: a line is Key=value under a [Section] (or a # comment)")
+    return erros
+
+
+def check_options(folders):
+    """`options/` of every app against its manifest (see options_problemas)."""
+    for folder in folders:
+        for msg in options_problemas(folder):
+            error("options", f"apps/{folder.name}/{msg}")
+
+
 def check_units(folders):
     seen = defaultdict(list)
     for folder in folders:
@@ -1024,6 +1079,24 @@ def selftest():
     assert sidecars_soltos(_t, "app", {"app-cache"}) == [] and sidecars_soltos(_t, "app", {"app-cache", "app-db"}) == []
     assert sidecars_soltos({**_t, "app": "[Unit]\nRequires=app-db.service app-cache.service\n"}, "app") == [], "named by the main unit: pulled up"
 
+    # options/: named after a real option and value, each file the shape of its kind
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as _d:
+        _o = Path(_d, "options")
+        _o.mkdir()
+        _m = {"options": {"mode": {"question": "q", "default": "a", "values": {"a": {"label": "A"}, "ext": {"label": "E"}}}}}
+        (_o / "mode-ext.env.example").write_text("# why\nHOST=db\nPORT=5\n")
+        (_o / "mode-ext.container.conf").write_text("# why\n[Container]\nNotify=false\n\n[Service]\nExecStartPost=/x\n")
+        assert options_problemas(_d, _m) == [], options_problemas(_d, _m)
+        (_o / "mode-typo.env.example").write_text("A=1\n")
+        (_o / "mode-ext.txt").write_text("x")
+        (_o / "mode-a.env.example").write_text("not a variable line\n")
+        (_o / "mode-a.container.conf").write_text("Notify=false\n")
+        (_o / "mode-ext.container.conf").write_text("[Install]\nWantedBy=x\n")
+        ps = options_problemas(_d, _m)
+        assert any("mode-typo" in x and "no option value" in x for x in ps) and any("mode-ext.txt" in x for x in ps)
+        assert any("mode-a.env.example:1" in x for x in ps) and any("mode-a.container.conf:1" in x for x in ps) and any("[Install]" in x for x in ps), ps
+
     # .env.example type hints
     assert env_type_problemas("# CPU\n# type: number\nCORES=2\n") == []
     assert env_type_problemas("# type: number\nRAM=4G\n") and env_type_problemas("# type: nope\nX=1\n")
@@ -1264,6 +1337,29 @@ def check_quadlet(folders, exigido=False):
         env = {**os.environ, "QUADLET_UNIT_DIRS": tmp}
         r = subprocess.run([gerador, "-dryrun", "-user"], capture_output=True, text=True, env=env, timeout=120)
     erros, avisos = quadlet_problemas(r.stderr, donos)
+    # each `options/<key>-<value>.container.conf` as the main unit's drop-in, over the same tree: the generator has to take it
+    for folder in folders:
+        pasta = folder / "options"
+        principal = main_unit(folder)
+        if not principal or not pasta.is_dir():
+            continue
+        for conf in sorted(pasta.glob("*.container.conf")):
+            with tempfile.TemporaryDirectory(prefix="qh-quadlet-") as tmp2:
+                for f in sorted(folder.iterdir()):
+                    if f.is_file() and f.suffix in (".container", ".network"):
+                        Path(tmp2, f.name).write_bytes(f.read_bytes())
+                for outra in folders:                 # the networks of other apps this one joins (tsdproxy-net)
+                    for rede in outra.glob("*.network"):
+                        if not Path(tmp2, rede.name).exists():
+                            Path(tmp2, rede.name).write_bytes(rede.read_bytes())
+                dropin = Path(tmp2, f"{principal.name}.d")
+                dropin.mkdir()
+                (dropin / "20-options.conf").write_text(conf.read_text())
+                r2 = subprocess.run([gerador, "-dryrun", "-user"], capture_output=True, text=True,
+                                    env={**os.environ, "QUADLET_UNIT_DIRS": tmp2}, timeout=120)
+            for unit, msg in quadlet_problemas(r2.stderr, {principal.name: folder})[0]:
+                if unit == principal.name:
+                    error("quadlet", f"apps/{folder.name}/options/{conf.name} (as the drop-in of {principal.name}): {msg}")
     for unit, msg in erros:
         pasta = donos.get(unit)
         error("quadlet", f"apps/{pasta.name if pasta else '?'}/{unit}: {msg}")
@@ -1312,6 +1408,7 @@ def main():
         print(loc(f"{feitos} unit(s) reformatted"))
         return 0
     check_units(folders)
+    check_options(folders)
     check_quadlet(folders, exigido="--quadlet" in sys.argv)
     check_layout(folders)
     check_manifest_format(folders)

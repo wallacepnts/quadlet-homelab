@@ -23,11 +23,22 @@ por quantos containers.
 apps/<app>/
 ├── <app>.container
 ├── <app>-net.network       # só pra stack que conversa entre si
-├── .env.example
+├── .env.example            # o .env da unit principal (<app>.env.example quando o app tem mais de um arquivo de variáveis)
+├── <unit>.env.example      # uma unit com arquivo de variáveis próprio (EnvironmentFile=…/<unit>.env), declarado em "config" no app.json se a unit é opcional
 ├── app.json                # tudo o que o app diz de si mesmo: veja manifesto.md
 ├── icon.svg                # o logo (ou .png, .webp, .jpg)
+├── options/                # só para app com opções de instalação (app.json "options"): o que cada valor leva
+│   ├── <chave>-<valor>.env.example      # linhas CHAVE=valor que o valor liga no .env da unit principal
+│   └── <chave>-<valor>.container.conf   # linhas do Quadlet que o valor acrescenta ao drop-in da unit principal ([Container] / [Service])
 └── screenshots/            # opcional: 1.png, 2.png ...
 ```
+
+**Variável e linha de unit nunca ficam no `app.json` nem numa `.container`.** Uma variável está num `.env.example` (o padrão) ou num
+`options/<chave>-<valor>.env.example` (o que um modo de instalação liga); uma linha que um modo acrescenta à unit principal está num
+`options/<chave>-<valor>.container.conf`. O manifesto só nomeia as opções, os valores, as units e os segredos de que precisam. O `check.py` lê
+`options/` contra o manifesto (arquivo com nome de nenhum valor de opção, linha de forma errada, `.container.conf` que o gerador do Quadlet
+recusa). O sufixo é `.env.example`, não `.env`: o `.gitignore` ignora `*.env`. A tela mostra o que um modo acrescenta à unit em
+Personalizar → Avançado.
 
 Não há README por app: o `app.json` guarda o título, a descrição de uma linha nos dois idiomas, a categoria,
 as notas que o painel mostra, as receitas de secret e o resto ([o manifesto](./manifesto.md)), e a linha da
