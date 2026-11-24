@@ -253,18 +253,19 @@ exits cleanly, with code 0.
 store grows. The embedded MongoDB flushes and checkpoints on shutdown, and systemd's default is 90 s and then `SIGKILL`,
 which would kill Mongo mid-write, on the very stop the backup asked for.
 
-The `external44` mode runs MongoDB 4.4 for a CPU without AVX (MongoDB 5.0 and later need it; upstream's compose keeps this as a commented block and
-points to its FAQ). It has its own data folder (`volumes/any-sync-bundle/mongo44`, mounted at `/data/db` as upstream does), apart from the 8.0 one, because the two
-formats are not interchangeable, and its health check uses the old `mongo` shell instead of `mongosh`. Not run on a host either.
+The `external`, `external44` and `s3` modes (app.json `options.mode`) were written from upstream's `compose.external.yml` and `compose.s3.yml` and
+**run on a host** (2026-11-24, the images by hand with the flags Quadlet generates, in a scratch network; the installed all-in-one instance was not touched):
+MongoDB 8.0.4 and 4.4 both reach `PRIMARY` with the units' own probes; Redis Stack starts with the memory limit read from its `.env`
+(`any-sync-bundle-redis.env`, through `/bin/sh -c`: the image's own `REDIS_ARGS` works but then loads every Stack module, not only RedisBloom as
+upstream does, and failed here on the duplicate `--loadmodule`); the `-minimal` bundle runs against them (`filenode` up, external URIs from the `.env`); MinIO makes the bucket
+`anytype-data` with the `mkdir` in its start command, answers `/minio/health/live` and the all-in-one bundle logs `using S3 storage backend`. Nothing was
+measured for hardening (rule 20): the table says `podman default`, with `PidsLimit` and `NoNewPrivileges` only.
 
-The `external` and `s3` modes (app.json `options.mode`) were written from upstream's `compose.external.yml` and `compose.s3.yml`
-(same images, commands and variables; Mongo's replica set is started by the health check, as upstream does) and checked by
-`check.py` and the Quadlet generator, **not run on a host**. Their units carry no hardening beyond `PidsLimit` and
-`NoNewPrivileges`: nothing was measured (rule 20), so the table says `podman default`. Two things differ from upstream and should be
-confirmed on the first run: MinIO's bucket `anytype-data` is made by `mkdir` in the container's start command (a directory at the
-drive's root is a bucket) instead of upstream's one-shot `minio-init`, and the S3 key is a generated secret, not `minioadmin`. The
-`-minimal` image of `external` mode runs the same health probe as the all-in-one image (`bash -c </dev/tcp/…`), which assumes bash
-is there.
+Two findings changed the units: the `-minimal` image is a single Go binary, with **no shell** (no `sh`, `bash`, `ls`), so the unit's `CMD-SHELL` probe
+cannot run on it; the `external` modes turn it off in the drop-in (`HealthCmd=none`, `Notify=false`) and wait from the host instead
+(`ExecStartPost`: the published port always accepts, because of the proxy, so it asks for a connection that stays open and not a refused one; tested
+against a port with no backend, which fails). And the MongoDB 4.4 mode keeps its own data folder (`volumes/any-sync-bundle/mongo44`, `/data/db`) and the
+old `mongo` shell in its probe: MongoDB 5.0 and later need AVX.
 
 ### authentik
 

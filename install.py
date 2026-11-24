@@ -1392,6 +1392,7 @@ def options_dropin_text(s):
     extras = [u for u in nomes if u in manifest.option_units(m)]
     env, segredos = option_env_split(s)[1], manifest.option_secret_env(m, s.options)
     sufixo = manifest.option_image_suffix(m, s.options)
+    linhas = manifest.option_lines(m, s.options)
     imagem = None
     if sufixo:
         # The same release under another variant of its tag: read from the main unit as the repository has it now.
@@ -1399,15 +1400,18 @@ def options_dropin_text(s):
         base = next((v for k, v in directives_of(main) if k == "Image"), "") if main is not None and main.is_file() else ""
         if base and ":" in base.rsplit("/", 1)[-1] and "@" not in base:
             imagem = base + sufixo
-    if not (extras or env or segredos or imagem):
+    if not (extras or env or segredos or imagem or linhas["Container"] or linhas["Service"]):
         return None
     texto = ""
     if extras:
         deps = " ".join(f"{u}.service" for u in extras)
         texto += f"[Unit]\nAfter={deps}\nRequires={deps}\n\n"
-    if env or segredos or imagem:
+    if env or segredos or imagem or linhas["Container"]:
         texto += "[Container]\n" + (f"Image={imagem}\n" if imagem else "") + "".join(f"Environment={k}={v}\n" for k, v in env.items())
         texto += "".join(f"Secret={n},type=env,target={var}\n" for n, var in segredos)
+        texto += "".join(f"{x}\n" for x in linhas["Container"])
+    if linhas["Service"]:
+        texto += ("\n" if texto else "") + "[Service]\n" + "".join(f"{x}\n" for x in linhas["Service"])
     return texto
 
 

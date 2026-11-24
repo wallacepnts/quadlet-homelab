@@ -251,6 +251,19 @@ O `TimeoutStopSec` é longo de propósito: o compose do upstream dá `stop_grace
 cresce. O MongoDB embutido descarrega e faz checkpoint ao desligar, e o padrão do systemd é 90 s e depois `SIGKILL`, que
 mataria o Mongo no meio de uma escrita, justo no stop que o backup pediu.
 
+Os modos `external`, `external44` e `s3` (`options.mode` do app.json) foram escritos a partir do `compose.external.yml` e do `compose.s3.yml` do projeto e
+**rodados num host** (2026-11-24, as imagens à mão, com as flags que o Quadlet gera, numa rede de teste; a instância tudo-em-um instalada não foi tocada): o MongoDB
+8.0.4 e o 4.4 chegam a `PRIMARY` com as sondas das próprias units; o Redis Stack sobe com o limite de memória lido do seu `.env` (`any-sync-bundle-redis.env`, por
+`/bin/sh -c`: o `REDIS_ARGS` da imagem funciona, mas carrega todos os módulos do Stack, não só o RedisBloom como o projeto faz, e aqui falhou por `--loadmodule` duplicado); o
+bundle `-minimal` roda contra eles (`filenode` no ar, URIs externas vindas do `.env`); o MinIO cria o bucket `anytype-data` com o `mkdir` do comando de início, responde em
+`/minio/health/live` e o bundle tudo-em-um registra `using S3 storage backend`. Nada foi medido de hardening (regra 20): a tabela diz `podman default`, só com `PidsLimit` e
+`NoNewPrivileges`.
+
+Dois achados mudaram as units: a imagem `-minimal` é um único binário Go, **sem shell** (sem `sh`, `bash`, `ls`), então a sonda `CMD-SHELL` da unit não roda nela; os
+modos `external` a desligam no drop-in (`HealthCmd=none`, `Notify=false`) e esperam de fora (`ExecStartPost`: a porta publicada sempre aceita, por causa do proxy, então a
+espera pede uma conexão que fica aberta, não uma recusada; testado contra uma porta sem backend, que falha). E o modo MongoDB 4.4 mantém a pasta de dados própria
+(`volumes/any-sync-bundle/mongo44`, `/data/db`) e o shell antigo `mongo` na sonda: o MongoDB 5.0 em diante exige AVX.
+
 ### authentik
 
 O health check do worker é o mesmo `ak healthcheck` do servidor, e só dá saudável quando o worker já subiu: medido em cerca

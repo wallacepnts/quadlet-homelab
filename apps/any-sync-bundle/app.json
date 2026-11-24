@@ -17,6 +17,7 @@
   "category": "Productivity",
   "no_gui": true,
   "secrets": { "any-sync-bundle-minio-key": "rand-alnum 32" },
+  "config": { "any-sync-bundle-redis.env.example": "%h/.config/containers/env/any-sync-bundle-redis.env" },
   "options": {
     "mode": {
       "question": { "en": "How should it run?", "pt": "Como deve rodar?" },
@@ -38,6 +39,12 @@
           "env": {
             "ANY_SYNC_BUNDLE_INIT_MONGO_URI": "mongodb://mongo:27017/?replicaSet=rs0",
             "ANY_SYNC_BUNDLE_INIT_REDIS_URI": "redis://redis:6379/"
+          },
+          "lines": {
+            "Container": ["HealthCmd=none", "Notify=false"],
+            "Service": [
+              "ExecStartPost=/usr/bin/bash -c 'for i in $$(seq 1 80); do ( exec 3<>/dev/tcp/127.0.0.1/33010 && read -t 1 <&3; [ $$? -gt 128 ] ) 2>/dev/null && exit 0; sleep 1; done; exit 1'"
+            ]
           }
         },
         "external44": {
@@ -50,6 +57,12 @@
           "env": {
             "ANY_SYNC_BUNDLE_INIT_MONGO_URI": "mongodb://mongo:27017/?replicaSet=rs0",
             "ANY_SYNC_BUNDLE_INIT_REDIS_URI": "redis://redis:6379/"
+          },
+          "lines": {
+            "Container": ["HealthCmd=none", "Notify=false"],
+            "Service": [
+              "ExecStartPost=/usr/bin/bash -c 'for i in $$(seq 1 80); do ( exec 3<>/dev/tcp/127.0.0.1/33010 && read -t 1 <&3; [ $$? -gt 128 ] ) 2>/dev/null && exit 0; sleep 1; done; exit 1'"
+            ]
           }
         },
         "s3": {

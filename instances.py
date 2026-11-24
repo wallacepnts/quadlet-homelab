@@ -245,9 +245,12 @@ def derive_manifest(m, base_name, inst, ids):
     for k in ("secrets", "validate", "units"):
         if k in novo:
             novo[k] = keys(novo[k])
+    def caminho(s):
+        # a host path of ours (the `[config]` destination of an example): renamed as the `EnvironmentFile=` path of a unit is
+        return rename("EnvironmentFile=" + s, ids, suffix)[len("EnvironmentFile="):] if isinstance(s, str) else s
     for k in ("config", "vars"):
         if k in novo and isinstance(novo[k], dict):
-            novo[k] = {(rename(a, ids, suffix) if k == "config" else a): r(b) for a, b in novo[k].items()}
+            novo[k] = {(rename(a, ids, suffix) if k == "config" else a): (caminho(b) if k == "config" else r(b)) for a, b in novo[k].items()}
     if isinstance(novo.get("login"), dict):
         novo["login"] = {a: r(b) if a in ("password", "credentials") else b for a, b in novo["login"].items()}
     if isinstance(novo.get("units"), dict):
@@ -304,6 +307,8 @@ def selftest():
                              "login": {"user": "u", "password": "memos-key"}}, "memos", "casa", ids2)
         assert m["title"] == "Memos (casa)" and "memos-key-casa" in m["secrets"] and "memos-casa" in m["units"]
         assert m["login"]["password"] == "memos-key-casa" and m["instance"] == {"of": "memos", "name": "casa"}
+        mc = derive_manifest({"title": "Memos", "config": {"memos-db.env.example": "%h/.config/containers/env/memos-db.env"}}, "memos", "casa", {"memos", "memos-db"})
+        assert mc["config"] == {"memos-db-casa.env.example": "%h/.config/containers/env/memos-db-casa.env"}, "a [config] destination is a host path of ours: renamed"
         save(tmp, {"memos-casa": {"app": "memos"}})
         assert load(tmp)["memos-casa"]["app"] == "memos" and load(Path(tmp) / "none") == {}
     print("instances selftest: ok")

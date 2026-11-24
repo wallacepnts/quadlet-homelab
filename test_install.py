@@ -544,6 +544,10 @@ def scenario_local(home):
           "--catalog APP --option K=V: the units of that choice, without installing anything (the default leaves the optional one out)")
     run("any-sync-bundle", "--option", "mode=external", "--apply", "--prefix", home)
     dropin = next(path(home, "systemd").rglob("any-sync-bundle.container.d/20-options.conf")).read_text()
+    check("HealthCmd=none" in dropin and "Notify=false" in dropin and "ExecStartPost=" in dropin,
+          "options: the -minimal image has no shell, so the mode turns the in-container probe off and waits for the port from the host")
+    check(next(path(home, "env").rglob("any-sync-bundle-redis.env")).read_text().count("REDIS_MAXMEMORY=256mb") == 1,
+          "options: the redis container has an .env of its own (any-sync-bundle-redis.env), from its own example")
     envf = next(path(home, "env").rglob("any-sync-bundle.env"))
     check("-minimal" in dropin and "Requires=any-sync-bundle-mongo.service any-sync-bundle-redis.service" in dropin and "ANY_SYNC_BUNDLE_INIT_MONGO_URI" not in dropin,
           "options: the external mode puts the -minimal image and the two units it needs on the main unit (the variables go to the .env, not here)")

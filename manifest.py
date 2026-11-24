@@ -337,9 +337,11 @@ def option_problems(data, folder=None):
 
     `options.<key>` is a choice the developer offers at the first install (a database, say):
     `{"question": "...", "default": "<value>", "values": {"<value>": {"label": "...", "units": [...],
-    "env": {"VAR": "x"}, "secrets": ["name", "other:VAR"], "image_suffix": "-minimal"}}}`. A value switches on the optional
-    units it names, adds the variables to the `.env`, brings the secrets it needs and, with `image_suffix`, runs the main unit's
-    image under the same tag with that suffix (a lighter variant of the same release). With `folder`, a named unit has to be a
+    "env": {"VAR": "x"}, "secrets": ["name", "other:VAR"], "image_suffix": "-minimal",
+    "lines": {"Container": ["Notify=false"], "Service": ["ExecStartPost=..."]}}}}`. A value switches on the optional
+    units it names, adds the variables to the `.env`, brings the secrets it needs, with `image_suffix` runs the main unit's
+    image under the same tag with that suffix (a lighter variant of the same release) and, with `lines`, adds those lines to the
+    main unit's drop-in (a variant whose image has no shell cannot run the unit's health probe, say) With `folder`, a named unit has to be a
     `.container` there; a named secret has to be one `secrets` makes."""
     ops = data.get("options")
     if ops is None:
@@ -372,13 +374,16 @@ def option_problems(data, folder=None):
             if not isinstance(v, dict):
                 erros.append(f"{ov} must be an object")
                 continue
-            for k in set(v) - {"label", "units", "env", "secrets", "image_suffix"}:
+            for k in set(v) - {"label", "units", "env", "secrets", "image_suffix", "lines"}:
                 erros.append(f"{ov}: unknown key {k!r}")
             if not _text_ok(v.get("label")):
                 erros.append(f'{ov}: "label" is required (a text, or {{"en": "...", "pt": "..."}})')
             for k in ("units", "secrets"):
                 if k in v and not (isinstance(v[k], list) and all(isinstance(x, str) and x for x in v[k])):
                     erros.append(f'{ov}: "{k}" is a list of names')
+            if "lines" in v and not (isinstance(v["lines"], dict) and set(v["lines"]) <= {"Container", "Service"}
+                                     and all(isinstance(ls, list) and all(isinstance(x, str) and re.fullmatch(r"[A-Za-z]+=.+", x) for x in ls) for ls in v["lines"].values())):
+                erros.append(f'{ov}: "lines" is {{"Container": ["Key=value"], "Service": ["Key=value"]}}')
             if "image_suffix" in v and not (isinstance(v["image_suffix"], str) and re.fullmatch(r"[A-Za-z0-9._-]{1,30}", v["image_suffix"])):
                 erros.append(f'{ov}: "image_suffix" is a short text of letters, digits, . _ - (like "-minimal")')
             if "env" in v and not (isinstance(v["env"], dict) and all(isinstance(a, str) and isinstance(b, str)
@@ -426,6 +431,15 @@ def option_image_suffix(data, chosen=None):
     """The suffix the chosen values put on the main unit's image tag ("" when none does)."""
     return next((v for chave, nome in chosen_options(data, chosen).items()
                  for v in [data["options"][chave]["values"][nome].get("image_suffix", "")] if v), "")
+
+
+def option_lines(data, chosen=None):
+    """{"Container": [...], "Service": [...]}: the lines the chosen values add to the main unit's drop-in."""
+    saida = {"Container": [], "Service": []}
+    for chave, nome in chosen_options(data, chosen).items():
+        for sec, ls in data["options"][chave]["values"][nome].get("lines", {}).items():
+            saida[sec] += ls
+    return saida
 
 
 def option_secrets(data, chosen=None):
