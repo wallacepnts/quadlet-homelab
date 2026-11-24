@@ -1352,6 +1352,33 @@ def deprecation(ini):
     return {"en": en, "pt": ini.get("store", "deprecated_pt", fallback="").strip() or en}
 
 
+def option_env_split(s):
+    """(vars for the `.env`, vars for the drop-in, the `.env` path, its example) of the chosen options' `env`.
+
+    A variable the app's `.env.example` names (commented or not) is a setting the person can see and edit in the `.env`, so the mode
+    turns it on there; one it does not name goes in the main unit's drop-in as an `Environment=`."""
+    todas = manifest.option_env(s.manifest, s.options) if s.manifest.get("options") else {}
+    main = s.main_unit()
+    env = s.env_file_for(main.stem) if main is not None and main.is_file() else None
+    exemplo = next((ex for ex, alvo in s.examples() if alvo is not None and env and str(alvo) == str(env)), None)
+    nomeadas = set(re.findall(r"^#?\s*([A-Za-z_][A-Za-z0-9_]*)=", exemplo.read_text(), re.M)) if exemplo else set()
+    return ({k: v for k, v in todas.items() if k in nomeadas}, {k: v for k, v in todas.items() if k not in nomeadas}, env, exemplo)
+
+
+def option_env_steps(s):
+    """The step that turns the chosen options' variables on in the `.env` (after the `.env` exists). An active value is the person's: kept."""
+    no_env, _, env, _ = option_env_split(s)
+    if not no_env or not env:
+        return []
+    def garantir(env=Path(env), vars=dict(no_env)):
+        if not env.exists():
+            return
+        for k, v in vars.items():
+            if not re.search(rf"^{re.escape(k)}=", env.read_text(), re.M):
+                set_env_value(env, k, v)
+    return [(f"turn on {', '.join(no_env)} in {Path(env).name}  (the install mode's variables; an active value is kept)", garantir)]
+
+
 def options_dropin_text(s):
     """The drop-in of the main unit for the chosen options, or None when they add nothing.
 
@@ -1363,7 +1390,7 @@ def options_dropin_text(s):
         return None
     nomes = [u.stem for u in s.units if u.suffix == ".container"]
     extras = [u for u in nomes if u in manifest.option_units(m)]
-    env, segredos = manifest.option_env(m, s.options), manifest.option_secret_env(m, s.options)
+    env, segredos = option_env_split(s)[1], manifest.option_secret_env(m, s.options)
     sufixo = manifest.option_image_suffix(m, s.options)
     imagem = None
     if sufixo:
@@ -1480,6 +1507,8 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
             vals = global_vars(s.home)
             nomes = ", ".join(f"{k}={vals[k]}" for k in GLOBAL_VARS if f"${{{k}}}" in ex.read_text())
             steps[-1] = (steps[-1][0] + f"  ({loc('global variables')}: {nomes})", steps[-1][1])
+
+    steps.extend(option_env_steps(s))         # the install mode's variables, on in the `.env` just written (or already there)
 
     # Only on a file this run actually writes: an existing .env is the user's,
     # and a question that silently rewrites it would be a trap. Must come after
@@ -2166,6 +2195,7 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
     # What the chosen install options add to the main unit (the image variant, env, the units it needs) follows the repository's unit:
     # a new tag has to reach the drop-in too, or the unit goes on running the old image under it.
     steps.extend(option_steps(s, dest, warnings))
+    steps.extend(option_env_steps(s))
     steps.extend(pulls)
     warnings.extend(pin_warnings(pins))
     steps.append(("systemctl --user daemon-reload",

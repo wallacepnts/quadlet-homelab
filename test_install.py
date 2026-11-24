@@ -544,8 +544,16 @@ def scenario_local(home):
           "--catalog APP --option K=V: the units of that choice, without installing anything (the default leaves the optional one out)")
     run("any-sync-bundle", "--option", "mode=external", "--apply", "--prefix", home)
     dropin = next(path(home, "systemd").rglob("any-sync-bundle.container.d/20-options.conf")).read_text()
-    check("-minimal" in dropin and "Requires=any-sync-bundle-mongo.service any-sync-bundle-redis.service" in dropin and "ANY_SYNC_BUNDLE_INIT_MONGO_URI=" in dropin,
-          "options: the external mode puts the -minimal image, its env and the two units it needs on the main unit")
+    envf = next(path(home, "env").rglob("any-sync-bundle.env"))
+    check("-minimal" in dropin and "Requires=any-sync-bundle-mongo.service any-sync-bundle-redis.service" in dropin and "ANY_SYNC_BUNDLE_INIT_MONGO_URI" not in dropin,
+          "options: the external mode puts the -minimal image and the two units it needs on the main unit (the variables go to the .env, not here)")
+    check("\nANY_SYNC_BUNDLE_INIT_MONGO_URI=mongodb://mongo:27017/?replicaSet=rs0" in envf.read_text() and "\nANY_SYNC_BUNDLE_INIT_REDIS_URI=redis://redis:6379/" in envf.read_text(),
+          "options: the external mode turns its variables on in the .env, where they can be seen and edited")
+    envf.write_text(envf.read_text().replace("redis://redis:6379/", "redis://meu-redis:6379/").replace("\nANY_SYNC_BUNDLE_INIT_MONGO_URI=mongodb://mongo:27017/?replicaSet=rs0", "\n# ANY_SYNC_BUNDLE_INIT_MONGO_URI=old"))
+    run("any-sync-bundle", "--update", "--apply", "--prefix", home)
+    texto_env = envf.read_text()
+    check("redis://meu-redis:6379/" in texto_env and "\nANY_SYNC_BUNDLE_INIT_MONGO_URI=mongodb://mongo:27017/?replicaSet=rs0" in texto_env,
+          "options: an update keeps a value the person changed and turns on one that is off (an install from before the variables moved to the .env)")
     p44 = run("any-sync-bundle", "--option", "mode=external44", "--prefix", f"{home}/avx").stdout
     check("podman pull docker.io/mongo:4.4" in p44 and "mongo:8.0.4" not in p44 and "-minimal" in p44,
           "options: the external44 mode brings MongoDB 4.4 (a CPU without AVX), not 8.0, with the -minimal bundle")
