@@ -1,0 +1,30 @@
+[Unit]
+Description=Any-Sync-Bundle MongoDB 4.4 (external mode, for a CPU without AVX)
+
+[Container]
+Image=docker.io/mongo:4.4
+ContainerName=any-sync-bundle-mongo44
+Exec=--replSet rs0 --port 27017
+
+Network=any-sync-bundle-net.network
+NetworkAlias=mongo
+
+Volume=%h/.config/containers/volumes/any-sync-bundle/mongo44:/data/db:Z
+
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL RESULT=$$(mongo --quiet --host 127.0.0.1:27017 --eval 'try { if (rs.status().ok === 1) 1; else { rs.initiate({_id:"rs0", members:[{_id:0, host:"mongo:27017"}]}); rs.status().ok; } } catch (e) { rs.initiate({_id:"rs0", members:[{_id:0, host:"mongo:27017"}]}); rs.status().ok; }'); test "$$RESULT" = "1"
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=10s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+TimeoutStopSec=120
+
+[Install]
+WantedBy=default.target

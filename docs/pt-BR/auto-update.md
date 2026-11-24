@@ -76,6 +76,8 @@ Algumas imagens não estão na última release, e não por acaso:
 
 - **karakeep-meilisearch** está fixado na versão que o `docker-compose` do próprio karakeep valida, não na do
   upstream do Meilisearch. Um Meilisearch mais novo pode pedir uma reindexação que o app não conhece.
+- **any-sync-bundle-mongo44** fica no MongoDB 4.4 de propósito: é a versão para CPU sem AVX (a 5.0 em diante exige), que o compose
+  do projeto mantém como alternativa comentada. O `upstream` é `-`: não há versão mais nova a seguir.
 - **zabbix-postgres** fica na major que o compose oficial valida, não no Postgres mais novo: uma major do banco é
   uma migração à parte.
 - **paperless-ngx-postgres** (a opção PostgreSQL) fica na major que o compose `postgres-tika` oficial valida (18), na

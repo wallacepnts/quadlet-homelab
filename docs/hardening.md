@@ -22,6 +22,7 @@ and is maintained by hand.
 | `any-sync-bundle` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `any-sync-bundle-minio` | no | podman default |
 | `any-sync-bundle-mongo` | no | podman default |
+| `any-sync-bundle-mongo44` | no | podman default |
 | `any-sync-bundle-redis` | no | podman default |
 | `audiobookshelf` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `authentik` | yes | **none** + `User=1000` |
@@ -251,6 +252,10 @@ exits cleanly, with code 0.
 `TimeoutStopSec` is long on purpose: upstream's compose gives it `stop_grace_period: 2m`, and the reason shows up as the
 store grows. The embedded MongoDB flushes and checkpoints on shutdown, and systemd's default is 90 s and then `SIGKILL`,
 which would kill Mongo mid-write, on the very stop the backup asked for.
+
+The `external44` mode runs MongoDB 4.4 for a CPU without AVX (MongoDB 5.0 and later need it; upstream's compose keeps this as a commented block and
+points to its FAQ). It has its own data folder (`volumes/any-sync-bundle/mongo44`, mounted at `/data/db` as upstream does), apart from the 8.0 one, because the two
+formats are not interchangeable, and its health check uses the old `mongo` shell instead of `mongosh`. Not run on a host either.
 
 The `external` and `s3` modes (app.json `options.mode`) were written from upstream's `compose.external.yml` and `compose.s3.yml`
 (same images, commands and variables; Mongo's replica set is started by the health check, as upstream does) and checked by

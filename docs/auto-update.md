@@ -74,6 +74,8 @@ Some images are not on the latest release, and not by accident:
 
 - **karakeep-meilisearch** is pinned to the version karakeep's own `docker-compose` validates, not to Meilisearch's
   upstream. A newer Meilisearch can need a re-index the app does not know about.
+- **any-sync-bundle-mongo44** stays on MongoDB 4.4 on purpose: it is the version for a CPU without AVX (5.0 and later need it), which the
+  upstream compose keeps as a commented alternative. `upstream` is `-`: no newer release is the point.
 - **zabbix-postgres** stays on the major the official compose validates, not the newest Postgres: a major of the
   database is its own migration.
 - **paperless-ngx-postgres** (the PostgreSQL option) stays on the major the official `postgres-tika` compose validates

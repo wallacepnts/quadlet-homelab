@@ -30,10 +30,22 @@
         },
         "external": {
           "label": {
-            "en": "MongoDB and Redis in their own containers (for a large library)",
-            "pt": "MongoDB e Redis em containers próprios (para uma biblioteca grande)"
+            "en": "MongoDB 8 and Redis in their own containers (for a large library)",
+            "pt": "MongoDB 8 e Redis em containers próprios (para uma biblioteca grande)"
           },
           "units": ["any-sync-bundle-mongo", "any-sync-bundle-redis"],
+          "image_suffix": "-minimal",
+          "env": {
+            "ANY_SYNC_BUNDLE_INIT_MONGO_URI": "mongodb://mongo:27017/?replicaSet=rs0",
+            "ANY_SYNC_BUNDLE_INIT_REDIS_URI": "redis://redis:6379/"
+          }
+        },
+        "external44": {
+          "label": {
+            "en": "MongoDB 4.4 and Redis in their own containers (for a CPU without AVX)",
+            "pt": "MongoDB 4.4 e Redis em containers próprios (para CPU sem AVX)"
+          },
+          "units": ["any-sync-bundle-mongo44", "any-sync-bundle-redis"],
           "image_suffix": "-minimal",
           "env": {
             "ANY_SYNC_BUNDLE_INIT_MONGO_URI": "mongodb://mongo:27017/?replicaSet=rs0",
@@ -61,6 +73,7 @@
   "units": {
     "any-sync-bundle-mongo": { "upstream": "compose:grishy/any-sync-bundle:compose.external.yml" },
     "any-sync-bundle-redis": { "upstream": "compose:grishy/any-sync-bundle:compose.external.yml" },
-    "any-sync-bundle-minio": { "upstream": "compose:grishy/any-sync-bundle:compose.s3.yml" }
+    "any-sync-bundle-minio": { "upstream": "compose:grishy/any-sync-bundle:compose.s3.yml" },
+    "any-sync-bundle-mongo44": { "upstream": "-" }
   }
 }

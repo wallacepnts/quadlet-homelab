@@ -546,6 +546,9 @@ def scenario_local(home):
     dropin = next(path(home, "systemd").rglob("any-sync-bundle.container.d/20-options.conf")).read_text()
     check("-minimal" in dropin and "Requires=any-sync-bundle-mongo.service any-sync-bundle-redis.service" in dropin and "ANY_SYNC_BUNDLE_INIT_MONGO_URI=" in dropin,
           "options: the external mode puts the -minimal image, its env and the two units it needs on the main unit")
+    p44 = run("any-sync-bundle", "--option", "mode=external44", "--prefix", f"{home}/avx").stdout
+    check("podman pull docker.io/mongo:4.4" in p44 and "mongo:8.0.4" not in p44 and "-minimal" in p44,
+          "options: the external44 mode brings MongoDB 4.4 (a CPU without AVX), not 8.0, with the -minimal bundle")
     unidade = next(path(home, "systemd").rglob("any-sync-bundle.container"))
     arq = next(path(home, "systemd").rglob("any-sync-bundle.container.d/20-options.conf"))
     unidade.write_text(unidade.read_text().replace("1.7.0-2026-10-12", "1.6.0-2026-08-18")); arq.write_text(arq.read_text().replace("-minimal", "-OLD"))
