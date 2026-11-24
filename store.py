@@ -609,6 +609,21 @@ def backups(app):
     return sorted(saida, key=lambda x: x["file"], reverse=True)
 
 
+def all_backups():
+    """Every archive in the backup folder, newest first: {app, file, size, date}. The app is read from the name and
+    checked the way `backup_file` does, so a stray file in the folder is not listed."""
+    d = backup_dir()
+    if not d.is_dir():
+        return []
+    saida = []
+    for f in d.iterdir():
+        m = re.fullmatch(r"(.+?)(-\d{8}-\d{6}\.tar\.gz)", f.name)
+        if m and backup_file(m.group(1), f.name):
+            st = f.stat()
+            saida.append({"app": m.group(1), "file": f.name, "size": st.st_size, "date": int(st.st_mtime)})
+    return sorted(saida, key=lambda x: (x["date"], x["file"]), reverse=True)
+
+
 def bump_cmd(app, aplicar):
     """qh-updates --bump for this one service: the repository's Image= and Pinned lines."""
     return [sys.executable, str(ROOT / "updates.py"), app, "--bump"] + (["--apply"] if aplicar else [])
@@ -3398,6 +3413,8 @@ class Handler(BaseHTTPRequestHandler):
             r = subprocess.CompletedProcess(cmds[-1], rc)
             vazio = (em_dia(saida) if todos else bump_vazio(saida) and (not algum or em_dia(saida))) if action == "upgrade" else em_dia(saida)
             return self._json(200, {"rc": r.returncode, "output": saida, "nothing": vazio})
+        if url.path == "/api/backups/all":
+            return self._json(200, {"dir": str(backup_dir()), "backups": all_backups()})
         if url.path in ("/api/login", "/api/backups", "/api/backup/file"):
             app = q.get("app", "")
             if not service_dir(app):
@@ -4473,6 +4490,9 @@ def selftest():
             st, _, corpo = pedir("/api/backup/upload?app=homebox", corpo, up)
             assert st == 201, (st, corpo)
             assert len(json.loads(pedir("/api/backups?app=homebox", headers=ok)[2])["backups"]) == 2
+            todos = json.loads(pedir("/api/backups/all", headers=ok)[2])["backups"]
+            assert {x["file"] for x in todos} >= {x["file"] for x in json.loads(pedir("/api/backups?app=homebox", headers=ok)[2])["backups"]} \
+                and all(x["app"] for x in todos), "the global list has every app's backups, each with its app"
             assert not list(backup_dir().glob(".*.part")), "no partial file left behind"
 
             # backup before updating: opt-in, only for an update, and the archive is made before the update runs

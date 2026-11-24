@@ -122,7 +122,7 @@ const T = {
     instanceOf: (b) => `instância de ${b}`,
     readyToInstall: (n) => `Pronto para instalar ${n}. Leva cerca de um minuto.`,
     planTitle: "O que vai acontecer",
-    envWhat: "Para que serve", downloadsTitle: "Arquivos para baixar", tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBg2: "Segunda cor", lkGradient: "+ Degradê", lkNoGradient: "Sem degradê", lkIconBgNone: "Restaurar a cor original", lkWebUi: "Web UI", openVia: "Abrir pela",lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetDefault: "Rede local (padrão do Podman)", lkNetworkNewPre: "Uma rede nova só pode ser criada depois de instalar: instale e personalize o app, ou escolha uma das redes da lista.", lkNetworkNew: (n) => `Rede nova: "${n}" será criada, e o app entra nela.`, lkNetworkHint: "tsdproxy-net é a rede da tailnet; a rede local do Podman só alcança as portas publicadas. Sair da rede do tsdproxy faz o endereço da tailnet deixar de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
+    backupsNav: "Backups", backupsApp: "App", backupsAll: "Todos os apps", backupsNoApp: "O app deste backup não está no catálogo.", envWhat: "Para que serve", downloadsTitle: "Arquivos para baixar", tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBg2: "Segunda cor", lkGradient: "+ Degradê", lkNoGradient: "Sem degradê", lkIconBgNone: "Restaurar a cor original", lkWebUi: "Web UI", openVia: "Abrir pela",lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetDefault: "Rede local (padrão do Podman)", lkNetworkNewPre: "Uma rede nova só pode ser criada depois de instalar: instale e personalize o app, ou escolha uma das redes da lista.", lkNetworkNew: (n) => `Rede nova: "${n}" será criada, e o app entra nela.`, lkNetworkHint: "tsdproxy-net é a rede da tailnet; a rede local do Podman só alcança as portas publicadas. Sair da rede do tsdproxy faz o endereço da tailnet deixar de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
     emptyRows: "Clique em “+” para adicionar um.", hHost: "Host", hContainer: "Contêiner", hProto: "Protocolo", hIp: "IP (opcional)", hKey: "Chave", hValue: "Valor", hLabel: "Rótulo",
     qlPlaceholder: "Buscar apps… (Enter abre, Esc fecha)", qlOpen: "Abrir", qlStore: "Ver na loja", qlManage: "Gerenciar", qlWeb: (q) => `Buscar “${q}” na web`, qlNone: "Nenhum app com esse nome.",
     appearance: "Aparência", apTheme: "Tema", apThemes: { system: "Como o sistema", light: "Claro", dark: "Escuro", petroleo: "Petróleo" }, apAccent: "Cor de destaque",
@@ -395,7 +395,7 @@ const T = {
     instanceOf: (b) => `instance of ${b}`,
     readyToInstall: (n) => `Ready to install ${n}. It takes about a minute.`,
     planTitle: "What will happen",
-    envWhat: "What it is for", downloadsTitle: "Files to download", tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBg2: "Second colour", lkGradient: "+ Gradient", lkNoGradient: "No gradient", lkIconBgNone: "Restore the original colour", lkWebUi: "Web UI", openVia: "Open via",lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetDefault: "Local network (Podman default)", lkNetworkNewPre: "A new network can only be created after installing: install the app and customize it, or pick one from the list.", lkNetworkNew: (n) => `New network: "${n}" will be created, and the app joins it.`, lkNetworkHint: "tsdproxy-net is the tailnet network; Podman's own network reaches only the published ports. Leaving the tsdproxy network ends the tailnet address.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
+    backupsNav: "Backups", backupsApp: "App", backupsAll: "All apps", backupsNoApp: "This backup's app is not in the catalog.", envWhat: "What it is for", downloadsTitle: "Files to download", tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBg2: "Second colour", lkGradient: "+ Gradient", lkNoGradient: "No gradient", lkIconBgNone: "Restore the original colour", lkWebUi: "Web UI", openVia: "Open via",lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetDefault: "Local network (Podman default)", lkNetworkNewPre: "A new network can only be created after installing: install the app and customize it, or pick one from the list.", lkNetworkNew: (n) => `New network: "${n}" will be created, and the app joins it.`, lkNetworkHint: "tsdproxy-net is the tailnet network; Podman's own network reaches only the published ports. Leaving the tsdproxy network ends the tailnet address.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
     emptyRows: "Click “+” to add one.", hHost: "Host", hContainer: "Container", hProto: "Protocol", hIp: "IP (optional)", hKey: "Key", hValue: "Value", hLabel: "Label",
     qlPlaceholder: "Search apps… (Enter opens, Esc closes)", qlOpen: "Open", qlStore: "See in the store", qlManage: "Manage", qlWeb: (q) => `Search the web for “${q}”`, qlNone: "No app by that name.",
     appearance: "Appearance", apTheme: "Theme", apThemes: { system: "Like the system", light: "Light", dark: "Dark", petroleo: "Petrol" }, apAccent: "Accent colour",
@@ -784,7 +784,7 @@ function renderChrome() {
     $(id).title = t(key);
     $(id).setAttribute("aria-label", t(key));
   }
-  for (const [id, key] of [["files-btn", "files"], ["settings-btn", "settings"]]) {
+  for (const [id, key] of [["backups-btn", "backupsNav"], ["files-btn", "files"], ["settings-btn", "settings"]]) {
     fill($(id), h("span", { class: "nl" }, t(key)));
     $(id).title = t(key);
   }
@@ -801,8 +801,8 @@ function renderChrome() {
 
 // The page title and the tabs: cheap, so the grid may call it at every refresh.
 function renderHead() {
-  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : S.view === "storage" ? t("tabStorage") : S.view === "files" ? t("files") : S.view === "settings" ? t("settings") : t("pageApps");
-  $("search-box").hidden = ["metrics", "logs", "storage", "files", "settings"].includes(S.view);
+  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : S.view === "storage" ? t("tabStorage") : S.view === "files" ? t("files") : S.view === "backups" ? t("backupsNav") : S.view === "settings" ? t("settings") : t("pageApps");
+  $("search-box").hidden = ["metrics", "logs", "storage", "files", "backups", "settings"].includes(S.view);
   renderTabs();
   renderBell();
 }
@@ -830,6 +830,7 @@ function renderTabs() {
   $("tab-storage").title = t("tabStorage");
   $("tab-storage").setAttribute("aria-selected", String(S.view === "storage"));
   $("files-btn").setAttribute("aria-selected", String(S.view === "files"));
+  $("backups-btn").setAttribute("aria-selected", String(S.view === "backups"));
   $("settings-btn").setAttribute("aria-selected", String(S.view === "settings"));
 }
 
@@ -1611,7 +1612,8 @@ function renderGrid() {
   $("storage-page").hidden = S.view !== "storage";
   $("files-page").hidden = S.view !== "files";
   $("settings-page").hidden = S.view !== "settings";
-  if (S.view === "files" || S.view === "settings") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderHead(); return; }
+  $("backups-page").hidden = S.view !== "backups";
+  if (S.view === "files" || S.view === "settings" || S.view === "backups") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderHead(); return; }
   if (S.view === "storage") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; if (!S.st.painted) renderStorage(); renderHead(); return; }
   if (S.view === "logs") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderLogsPage(); renderHead(); return; }
   if (metricas) { $("empty").hidden = true; renderMetrics(); renderHead(); return; }
@@ -4808,6 +4810,35 @@ $("files-page").addEventListener("drop", (ev) => {
   uploadFiles([...((ev.dataTransfer || {}).files || [])]);
 });
 $("settings-btn").addEventListener("click", openSettings);
+$("backups-btn").addEventListener("click", openBackups);
+
+// Every backup of every app in one place: filter by app, download, or start the restore (which opens the app's own confirmation).
+async function openBackups() {
+  if (S.view !== "backups") setView("backups");
+  const corpo = $("b-body");
+  let b;
+  try { b = await api("/api/backups/all"); } catch (e) { return fill(corpo, h("p", { class: "bad" }, String(e.message))); }
+  const apps = [...new Set(b.backups.map((x) => x.app))].sort();
+  const filtro = h("select", { "aria-label": t("backupsApp") }, h("option", { value: "" }, t("backupsAll")), ...apps.map((id) => h("option", { value: id }, (S.apps.find((a) => a.id === id) || { name: id }).name)));
+  const lista = h("div", { class: "bk-list" });
+  const desenha = () => {
+    const itens = b.backups.filter((x) => !filtro.value || x.app === filtro.value);
+    fill(lista, ...(itens.length ? itens.map((x) => {
+      const a = S.apps.find((y) => y.id === x.app);
+      return h("div", { class: "bk-row" },
+        h("div", { class: "bk-app" }, h("strong", {}, a ? a.name : x.app), h("small", { class: "muted" }, x.file)),
+        h("span", { class: "muted" }, new Date(x.date * 1000).toLocaleString(S.lang === "pt" ? "pt-BR" : "en")),
+        h("span", { class: "muted" }, tamanho(x.size)),
+        h("span", { class: "bk-act" },
+          h("a", { class: "button ghost", href: `/api/backup/file?app=${encodeURIComponent(x.app)}&file=${encodeURIComponent(x.file)}`, download: x.file }, `⬇ ${t("download")}`),
+          a ? h("button", { type: "button", onclick: async () => { openPanel(a.id); await plan("restore", x.file); } }, t("restoreAction"))
+            : h("span", { class: "muted", title: t("backupsNoApp") }, "—")));
+    }) : [h("p", { class: "muted" }, t("noBackups"))]));
+  };
+  filtro.addEventListener("change", desenha);
+  fill(corpo, h("div", { class: "bk-bar" }, h("label", {}, t("backupsApp"), " ", filtro), h("span", { class: "muted" }, `${t("backupDir")}: ${b.dir}`)), lista);
+  desenha();
+}
 $("b-close").addEventListener("click", () => $("bulk").close());
 $("i-close").addEventListener("click", () => $("install").close());
 // A click on the dim area around a window closes it, as a click on the ✕ does. Not the code editor (an edit could be lost), and only when
