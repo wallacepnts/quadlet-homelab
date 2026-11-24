@@ -267,6 +267,12 @@ cannot run on it; the `external` modes turn it off in the drop-in (`HealthCmd=no
 against a port with no backend, which fails). And the MongoDB 4.4 mode keeps its own data folder (`volumes/any-sync-bundle/mongo44`, `/data/db`) and the
 old `mongo` shell in its probe: MongoDB 5.0 and later need AVX.
 
+**Why there is no SQLite option (rule 22).** The bundle has no lighter database to choose: `start-bundle --help` (1.7.0-2026-10-12) lists a
+MongoDB URI, a Redis URI, an S3 bucket for the files and a data directory, and nothing else for storage. Upstream's compose starts MongoDB as a replica set
+(`--replSet rs0`) and Redis with the RedisBloom module. What rule 22 asks for is still met by the default: the all-in-one image carries both inside it, so the
+default mode is one container, one volume and a `tar` for a backup. The modes with MongoDB and Redis in their own containers exist for a large library, not
+because a choice was skipped.
+
 ### authentik
 
 The worker's health check is the same `ak healthcheck` as the server's, and it reports healthy only once the worker is up:

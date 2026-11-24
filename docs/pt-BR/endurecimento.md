@@ -264,6 +264,12 @@ modos `external` a desligam no drop-in (`HealthCmd=none`, `Notify=false`) e espe
 espera pede uma conexão que fica aberta, não uma recusada; testado contra uma porta sem backend, que falha). E o modo MongoDB 4.4 mantém a pasta de dados própria
 (`volumes/any-sync-bundle/mongo44`, `/data/db`) e o shell antigo `mongo` na sonda: o MongoDB 5.0 em diante exige AVX.
 
+**Por que não há opção SQLite (regra 22).** O bundle não tem banco mais leve para escolher: o `start-bundle --help` (1.7.0-2026-10-12) lista uma URI de
+MongoDB, uma URI de Redis, um bucket S3 para os arquivos e um diretório de dados, e mais nada de armazenamento. O compose do projeto sobe o MongoDB como
+conjunto de réplicas (`--replSet rs0`) e o Redis com o módulo RedisBloom. O que a regra 22 pede continua cumprido pelo modo padrão: a imagem tudo-em-um traz os
+dois dentro, então o padrão é um container, um volume e um `tar` de backup. Os modos com MongoDB e Redis em containers próprios existem para uma biblioteca
+grande, não porque uma escolha foi pulada.
+
 ### authentik
 
 O health check do worker é o mesmo `ak healthcheck` do servidor, e só dá saudável quando o worker já subiu: medido em cerca

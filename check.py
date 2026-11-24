@@ -121,6 +121,22 @@ def main_unit(folder):
 # checks
 # --------------------------------------------------------------------------
 
+def sidecars_soltos(textos, principal, da_opcao=()):
+    """The sidecar units (stems) that nothing pulls up: no `Requires=`/`Wants=`/`After=` names them, and no unit joins them as `Network=<stem>.container`.
+
+    `textos` is {stem: the unit's text}. A unit an install option names (`da_opcao`, app.json `options`) is pulled up by the drop-in the chosen value
+    writes (`Requires=`/`After=` on the main unit): the unit text cannot say it, so it is not loose."""
+    juntos = " ".join(textos.values())
+    saida = []
+    for stem in textos:
+        if stem == principal or stem in da_opcao:
+            continue
+        puxado = re.search(rf"(Requires|Wants|After)=[^\n]*\b{re.escape(stem)}\.service", juntos)
+        if not puxado and f"Network={stem}.container" not in juntos:
+            saida.append(stem)
+    return saida
+
+
 def check_units(folders):
     seen = defaultdict(list)
     for folder in folders:
@@ -149,15 +165,9 @@ def check_units(folders):
         # toolbx) has no main unit to hang them from.
         principal = main_unit(folder)
         if nets and principal and len(conts) > 1:
-            juntos = " ".join(c.read_text() for c in conts)
-            for c in conts:
-                if c.stem == principal.stem:
-                    continue
-                puxado = re.search(rf"(Requires|Wants|After)=[^\n]*\b{re.escape(c.stem)}"
-                                   rf"\.service", juntos)
-                if not puxado and f"Network={c.stem}.container" not in juntos:
-                    warn("sidecar", f"apps/{folder.name}/{c.name} is pulled up by nothing "
-                                    f"— add Wants={c.stem}.service to {principal.name}")
+            for stem in sidecars_soltos({c.stem: c.read_text() for c in conts}, principal.stem, manifest.option_units(manifest.load(folder))):
+                warn("sidecar", f"apps/{folder.name}/{stem}.container is pulled up by nothing "
+                                f"— add Wants={stem}.service to {principal.name}")
 
     # The basename becomes the unit name across the whole host, even across
     # subfolders: two files with the same name in different folders really collide.
@@ -1007,6 +1017,12 @@ def selftest():
     # [store] repo: owner/repo on GitHub, or a full https URL
     assert repo_problemas("netbootxyz/netboot.xyz") == [] and repo_problemas("https://codeberg.org/o/r") == []
     assert repo_problemas("") and repo_problemas("not a repo") and repo_problemas("http://github.com/o/r") and repo_problemas("a/b/c")
+
+    # a sidecar nothing pulls up is loose, unless an install option names it (the chosen value's drop-in pulls it up)
+    _t = {"app": "[Unit]\nDescription=a\n", "app-db": "[Unit]\nDescription=db\n", "app-cache": "[Unit]\nDescription=c\nRequires=app-db.service\n"}
+    assert sidecars_soltos(_t, "app") == ["app-cache"], "app-db is named by app-cache's Requires=; app-cache by nothing"
+    assert sidecars_soltos(_t, "app", {"app-cache"}) == [] and sidecars_soltos(_t, "app", {"app-cache", "app-db"}) == []
+    assert sidecars_soltos({**_t, "app": "[Unit]\nRequires=app-db.service app-cache.service\n"}, "app") == [], "named by the main unit: pulled up"
 
     # .env.example type hints
     assert env_type_problemas("# CPU\n# type: number\nCORES=2\n") == []

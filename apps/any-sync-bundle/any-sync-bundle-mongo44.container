@@ -2,7 +2,7 @@
 Description=Any-Sync-Bundle MongoDB 4.4 (external mode, for a CPU without AVX)
 
 [Container]
-Image=docker.io/mongo:4.4
+Image=docker.io/mongo:4.4.30
 ContainerName=any-sync-bundle-mongo44
 Exec=--replSet rs0 --port 27017
 
