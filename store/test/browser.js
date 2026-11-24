@@ -231,6 +231,9 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await ev("[...document.querySelectorAll('#custom .cust-secs button')].find((b) => b.textContent === 'Dados').click()"); await esperar(500);
     console.log("env:", await ev("[...document.querySelectorAll('#custom .env-name')].map((i) => i.value).join(' | ')"));
     await foto("99-instancia-env");
+    await ev("[...document.querySelectorAll('#custom .cust-secs button')].find((b) => b.textContent === 'Avançado').click()"); await esperar(500);
+    console.log("modo acrescenta:", await ev("(document.querySelector('#custom .mode-text') || {}).textContent"));
+    await foto("99-instancia-modo");
     await ev("document.getElementById('custom').close()"); await esperar(800);
   }
 

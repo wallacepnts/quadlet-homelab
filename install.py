@@ -1396,7 +1396,7 @@ def options_dropin_text(s):
     extras = [u for u in nomes if u in manifest.option_units(m)]
     env, segredos = {}, manifest.option_secret_env(m, s.options)
     sufixo = manifest.option_image_suffix(m, s.options)
-    linhas = manifest.option_lines(m, s.options)
+    conf = manifest.option_unit_conf(m, s.options, s.dir)
     imagem = None
     if sufixo:
         # The same release under another variant of its tag: read from the main unit as the repository has it now.
@@ -1404,18 +1404,18 @@ def options_dropin_text(s):
         base = next((v for k, v in directives_of(main) if k == "Image"), "") if main is not None and main.is_file() else ""
         if base and ":" in base.rsplit("/", 1)[-1] and "@" not in base:
             imagem = base + sufixo
-    if not (extras or env or segredos or imagem or linhas["Container"] or linhas["Service"]):
+    if not (extras or env or segredos or imagem or conf.strip()):
         return None
     texto = ""
     if extras:
         deps = " ".join(f"{u}.service" for u in extras)
         texto += f"[Unit]\nAfter={deps}\nRequires={deps}\n\n"
-    if env or segredos or imagem or linhas["Container"]:
+    if env or segredos or imagem:
         texto += "[Container]\n" + (f"Image={imagem}\n" if imagem else "") + "".join(f"Environment={k}={v}\n" for k, v in env.items())
         texto += "".join(f"Secret={n},type=env,target={var}\n" for n, var in segredos)
-        texto += "".join(f"{x}\n" for x in linhas["Container"])
-    if linhas["Service"]:
-        texto += ("\n" if texto else "") + "[Service]\n" + "".join(f"{x}\n" for x in linhas["Service"])
+    if conf.strip():
+        # the lines the app's folder says (options/<key>-<value>.container.conf): a section may repeat, as in any drop-in
+        texto += ("\n" if texto else "") + "".join(l for l in conf.splitlines(keepends=True) if not l.lstrip().startswith("#")).strip("\n") + "\n"
     return texto
 
 

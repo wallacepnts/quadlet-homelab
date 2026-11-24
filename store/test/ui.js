@@ -421,6 +421,11 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
         porTexto(folhaC, "Restaurar este container")[0].listeners.click(); await esperar(30);
         confere(!botoes($("c-tabs"))[1].classList.contains("changed") && !alertas().some((x) => x.hidden === false && /ilegíveis/.test(x.textContent)), "Restaurar este container desfaz só o dele e some o aviso");
         g.units = un0; g.main_unit = main0; }
+      // what the install mode adds to the unit is shown (Advanced), not a hidden part of it
+      { const antesM = rotas["/api/custom"]; rotas["/api/custom"] = { ...antesM, mode_dropin: "[Container]\nImage=ghcr.io/o/r:1.0-minimal\nHealthCmd=none\n" };
+        await api.showCustom(g, null, true); await esperar(150);
+        confere([...folhaC.walk()].some((e) => e.attrs && e.attrs.class === "mode-text" && /HealthCmd=none/.test(e.textContent)) && /O que o modo de instalação acrescenta/.test(folhaC.textContent), "o que o modo acrescenta à unit aparece em Avançado");
+        rotas["/api/custom"] = antesM; }
       // Phase 29: the install mode in the sheet (app.json options): choosing redraws the containers and keeps what was filled in
       { const op0 = g.options, un0 = g.units, main0 = g.main_unit, ol0 = g.options_locked;
         const opcao = (chosen) => [{ key: "database", question: "Qual banco?", default: "sqlite", chosen, values: [{ value: "sqlite", label: "SQLite" }, { value: "postgres", label: "PostgreSQL" }] }];

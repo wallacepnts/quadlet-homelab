@@ -1172,3 +1172,5 @@ ul.cust-live { margin: 0 0 var(--s-3); }
 #c-tabs button { text-transform: none; letter-spacing: 0; }
 button.foot-link { white-space: nowrap; }
 #c-foot { flex-wrap: wrap; row-gap: var(--s-1); }
+
+.mode-adds pre.mode-text { margin: 0; padding: var(--s-2) var(--s-3); background: var(--card-2); font: var(--fs-sm)/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }

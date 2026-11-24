@@ -38,13 +38,7 @@
             "pt": "MongoDB 8 e Redis em containers próprios (para uma biblioteca grande)"
           },
           "units": ["any-sync-bundle-mongo", "any-sync-bundle-redis"],
-          "image_suffix": "-minimal",
-          "lines": {
-            "Container": ["HealthCmd=none", "Notify=false"],
-            "Service": [
-              "ExecStartPost=/usr/bin/bash -c 'for i in $$(seq 1 80); do ( exec 3<>/dev/tcp/127.0.0.1/33010 && read -t 1 <&3; [ $$? -gt 128 ] ) 2>/dev/null && exit 0; sleep 1; done; exit 1'"
-            ]
-          }
+          "image_suffix": "-minimal"
         },
         "external44": {
           "label": {
@@ -52,13 +46,7 @@
             "pt": "MongoDB 4.4 e Redis em containers próprios (para CPU sem AVX)"
           },
           "units": ["any-sync-bundle-mongo44", "any-sync-bundle-redis"],
-          "image_suffix": "-minimal",
-          "lines": {
-            "Container": ["HealthCmd=none", "Notify=false"],
-            "Service": [
-              "ExecStartPost=/usr/bin/bash -c 'for i in $$(seq 1 80); do ( exec 3<>/dev/tcp/127.0.0.1/33010 && read -t 1 <&3; [ $$? -gt 128 ] ) 2>/dev/null && exit 0; sleep 1; done; exit 1'"
-            ]
-          }
+          "image_suffix": "-minimal"
         },
         "s3": {
           "label": {

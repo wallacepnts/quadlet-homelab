@@ -1439,6 +1439,22 @@ def env_file_defaults(unit, opcoes=None):
     return saida
 
 
+def mode_dropin(unit, opcoes=None):
+    """The text the install mode adds to the main unit (its drop-in: the image variant, the units it needs, the lines of its
+    `options/<key>-<value>.container.conf`), or None: shown in the Customize screen so it is not a hidden part of the unit."""
+    app = unit_pasta(unit)
+    if not app:
+        return None
+    try:
+        s = I.Service(app, PREFIX or None, None, opcoes)
+        main = s.main_unit()
+        if main is None or main.stem != unit:
+            return None
+        return I.options_dropin_text(s)
+    except SystemExit:
+        return None
+
+
 def custom_state(unit, pre=False, opcoes=None):
     """What the Customize screen starts from: the unit, what it carries now, and the rules."""
     p, unit_texto, texto = unit_source(unit, pre)
@@ -1461,7 +1477,8 @@ def custom_state(unit, pre=False, opcoes=None):
             "limits": cgroup_limits(), "limit_values": O.merged_limits(unit_texto, texto),
             "image_base": image_of(unit_texto), "image_override": image_of(texto),
             "network_base": network_of(unit_texto), "network_override": network_of(texto, True), "networks": network_choices(unit_texto, unit_pasta(unit)),
-            "env_file": env_file_defaults(unit, opcoes) if p is None else []}
+            "env_file": env_file_defaults(unit, opcoes) if p is None else [],
+            "mode_dropin": mode_dropin(unit, opcoes)}
 
 
 # -- the unit as text: see it, rewrite it, or install the person's own -------------------------------
