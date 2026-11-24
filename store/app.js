@@ -2454,13 +2454,13 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
     const textoAjuda = S.lang === "pt" && v.help_pt ? v.help_pt : v.help;
     const ajuda = textoAjuda ? h("p", { class: "env-help", hidden: true }, plain(textoAjuda)) : null;
     const quePraQue = textoAjuda ? h("button", { type: "button", class: "env-q", title: t("envWhat"), "aria-label": `${t("envWhat")}: ${v.key}`, "aria-expanded": "false",
-      onclick: () => { ajuda.hidden = !ajuda.hidden; quePraQue.setAttribute("aria-expanded", String(!ajuda.hidden)); } }, "?") : null;
+      onclick: () => alternaAjuda(ajuda, quePraQue) }, "?") : null;
     return { key: v.key, ini: v.value, valor, row: h("div", { class: "cust-row env-file", "data-kind": "env" },
-      h("input", { type: "text", value: v.key, readonly: true, class: "env-name", "aria-label": `${t("hKey")} ${v.key}` }), valor,
+      h("span", { class: "env-namebox" }, quePraQue || h("span", { class: "env-q-gap" }),
+        h("input", { type: "text", value: v.key, readonly: true, class: "env-name", "aria-label": `${t("hKey")} ${v.key}` })), valor,
       ajuda,
       h("span", { class: "env-tail" },
-        h("span", { class: "env-pillrow" },
-          h("span", { class: v.var ? "env-from env-global" : "env-from", title: v.var ? t("envVarHint") : t("envFromFile") }, v.var ? t("envVar") : ".env"), quePraQue),
+        h("span", { class: v.var ? "env-from env-global" : "env-from", title: v.var ? t("envVarHint") : t("envFromFile") }, v.var ? t("envVar") : ".env"),
         resolvido)) };
   });
   const envFileConfig = () => Object.fromEntries(envFile.filter((f) => f.valor.value !== f.ini).map((f) => [f.key, f.valor.value]));
@@ -3180,6 +3180,15 @@ function envInput(e, id) {
   return { el, read: () => el.value };
 }
 
+// The "?" of an env variable: one explanation open at a time (opening another closes the previous one).
+let ajudaAberta = null;
+function alternaAjuda(texto, botao) {
+  if (ajudaAberta && ajudaAberta.texto !== texto) { ajudaAberta.texto.hidden = true; ajudaAberta.botao.setAttribute("aria-expanded", "false"); }
+  texto.hidden = !texto.hidden;
+  botao.setAttribute("aria-expanded", String(!texto.hidden));
+  ajudaAberta = texto.hidden ? null : { texto, botao };
+}
+
 const envHelp = (e) => (S.lang === "pt" && e.help_pt ? e.help_pt : e.help);
 
 async function showEnv(a) {
@@ -3197,7 +3206,7 @@ async function showEnv(a) {
           caixa, h("label", { for: id }, e.key), valor,
           e.type && e.type !== "text" ? h("span", { class: "muted env-type" }, t("envType")[e.type] || e.type) : null,
           envHelp(e) && h("button", { type: "button", class: "env-q", title: t("envWhat"), "aria-label": `${t("envWhat")}: ${e.key}`, "aria-expanded": "false",
-            onclick: (ev) => { const p = ev.currentTarget.parentNode.querySelector(".help"); p.hidden = !p.hidden; ev.currentTarget.setAttribute("aria-expanded", String(!p.hidden)); } }, "?"),
+            onclick: (ev) => alternaAjuda(ev.currentTarget.parentNode.querySelector(".help"), ev.currentTarget) }, "?"),
           envHelp(e) && h("p", { class: "help", hidden: true }, plain(envHelp(e)))) };
       });
       linhas.push(h("h4", {}, f.file), ...campos.map((c) => c.linha));

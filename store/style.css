@@ -1233,3 +1233,6 @@ a.button.ghost { display: inline-flex; align-items: center; min-height: 36px; pa
 .cfg-bk-title { margin: var(--s-5) 0 var(--s-2); }
 .cfg-bks { display: grid; gap: var(--s-2); }
 .cfg-bk { display: grid; grid-template-columns: minmax(0, 1fr) 5rem auto auto; gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-3); background: var(--card-2); border-radius: var(--radius-sm); }
+
+button.env-q { border-radius: 4px; }
+.env-q-gap { flex: none; width: 24px; }

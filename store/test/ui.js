@@ -1424,11 +1424,11 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     "a tela mostra a imagem, o nome do contêiner e a dica de lista vazia");
   // the variables of the .env that the install will write come filled in; a changed value rides along, an untouched one does not
   const filaEnv = [...formPre().walk()].filter((e) => e.attrs && e.attrs.class === "cust-row env-file");
-  confere(filaEnv.length === 3 && /PUID/.test(filaEnv[0].textContent + filaEnv[0].kids[0].value) && /variável global/.test(filaEnv[1].textContent) && !/variável global/.test(filaEnv[0].textContent), "instalar: as variáveis do .env já vêm na seção Variáveis de ambiente, só o TZ marcado como global");
+  confere(filaEnv.length === 3 && /PUID/.test(filaEnv[0].textContent + [...filaEnv[0].walk()].find((e) => e.tag === "input").value) && /variável global/.test(filaEnv[1].textContent) && !/variável global/.test(filaEnv[0].textContent), "instalar: as variáveis do .env já vêm na seção Variáveis de ambiente, só o TZ marcado como global");
   const camposEnv = [...formPre().walk()].filter((e) => e.tag === "input" && ["PUID", "TZ", "DELUGE_LOGLEVEL"].includes(e.attrs["aria-label"]));
   confere(camposEnv.map((c) => c.value).join(",") === "1000,${TZ},error", `instalar: o TZ é a variável, como no CasaOS; as outras trazem o valor do exemplo (${camposEnv.map((c) => c.value)})`);
   confere(/→ Europe\/Lisbon/.test(filaEnv[1].textContent) && !/→/.test(filaEnv[0].textContent) && !/→/.test(filaEnv[2].textContent), "instalar: ao lado do TZ, o que a variável vale (o fuso das Configurações); as comuns não têm");
-  confere(filaEnv[0].kids[0].attrs.readonly !== undefined && /valor das Configurações/.test(formPre().textContent), "instalar: o nome é fixo e a dica explica a variável global");
+  confere([...filaEnv[0].walk()].find((e) => e.tag === "input").attrs.readonly !== undefined && /valor das Configurações/.test(formPre().textContent), "instalar: o nome é fixo e a dica explica a variável global");
   await prever(folhaC);
   confere(posts.filter((x) => x.rota === "/api/custom/preview").pop().corpo.config.envfile === undefined, "instalar: sem mexer nos valores, o payload não leva envfile (a variável fica variável)");
   camposEnv[2].value = "debug";

@@ -2920,9 +2920,9 @@ def parse_env(texto):
             m = m_ativo or m_com
             chave = m.group(1)
             entrada = {"key": chave, "value": m.group(2), "active": bool(m_ativo),
-                       "help": " ".join(ajuda["en"] or ajuda[""])[:300], "type": tipo}
+                       "help": " ".join(ajuda["en"] or ajuda[""])[:1500], "type": tipo}
             if ajuda["pt"]:
-                entrada["help_pt"] = " ".join(ajuda["pt"])[:300]
+                entrada["help_pt"] = " ".join(ajuda["pt"])[:1500]
             if chave not in vistos:
                 vistos[chave] = len(entradas)
                 entradas.append(entrada)
