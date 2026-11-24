@@ -1228,3 +1228,7 @@ button.env-q[aria-expanded=true] { background: var(--accent); color: var(--accen
 .bk-act { display: flex; gap: var(--s-2); align-items: center; }
 a.button.ghost { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--s-4); border-radius: var(--r-pill); text-decoration: none; background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
 @media (max-width: 720px) { .bk-row { grid-template-columns: 1fr auto; } }
+
+.cfg-bk-title { margin: var(--s-5) 0 var(--s-2); }
+.cfg-bks { display: grid; gap: var(--s-2); }
+.cfg-bk { display: grid; grid-template-columns: minmax(0, 1fr) 5rem auto auto; gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-3); background: var(--card-2); border-radius: var(--radius-sm); }
