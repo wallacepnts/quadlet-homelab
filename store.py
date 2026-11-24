@@ -1446,6 +1446,18 @@ def env_file_defaults(unit, opcoes=None):
                     linha["value"] = v
                 else:
                     saida.append({"key": k, "value": v, "type": "text"})
+    # What each variable is for: the comment above it in the app's examples (the unit's own and the install modes'), shown behind a "?"
+    ajudas = {}
+    for ex in [*sorted(Path(s.dir).glob("*.env.example")), *sorted((Path(s.dir) / "options").glob("*.env.example"))]:
+        try:
+            for e in I.parse_env(ex.read_text()):
+                if e["help"] and e["key"] not in ajudas:
+                    ajudas[e["key"]] = e["help"]
+        except OSError:
+            pass
+    for linha in saida:
+        if linha["key"] in ajudas:
+            linha["help"] = ajudas[linha["key"]]
     return saida
 
 

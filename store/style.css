@@ -1210,3 +1210,10 @@ button.foot-link { white-space: nowrap; }
 
 .dl-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-2); }
 a.dl-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--s-4); background: var(--accent); color: var(--accent-ink); border-radius: var(--r-pill); text-decoration: none; font-weight: 600; }
+
+.env-namebox { display: flex; align-items: center; gap: var(--s-2); min-width: 0; } .env-namebox .env-name { flex: 1; min-width: 0; }
+button.env-q { flex: none; width: 24px; min-height: 24px; height: 24px; padding: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: var(--fs-sm); box-shadow: inset 0 0 0 1px var(--accent); }
+button.env-q[aria-expanded=true] { background: var(--accent); color: var(--accent-ink); }
+.cust-row.env-file .env-help { grid-column: 1 / -1; margin: 0; padding: var(--s-2) var(--s-3); background: var(--accent-soft); border-radius: var(--radius-sm); font-size: var(--fs-sm); }
+.env-row { flex-wrap: wrap; } .env-row .help[hidden] { display: none; }
+.env-pillrow { display: flex; align-items: center; gap: var(--s-2); }
