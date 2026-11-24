@@ -293,6 +293,12 @@
     "login": {
       "type": "object"
     },
+    "downloads": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
     "choices": {
       "type": "object"
     },

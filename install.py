@@ -5067,6 +5067,10 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         "instance_of": (s.manifest.get("instance") or {}).get("of"),
         "icon_cfg": s.manifest.get("icon") or None,
         "options_locked": bool(instaladas) and bool(saved_options(s.home, d)),
+        # Files the app generates for its clients, offered as a download on its page (app.json downloads): "<volume folder>/<path>"
+        "downloads": [{"file": f"{(Path(s.volume_roots()[0]).name if instaladas and s.volume_roots() else d)}/{b['file']}", "label": {"en": manifest.text(b["label"], "en"), "pt": manifest.text(b["label"], "pt")},
+                       "hint": {"en": manifest.text(b.get("hint", ""), "en"), "pt": manifest.text(b.get("hint", ""), "pt")}}
+                      for b in (s.manifest.get("downloads") or [])],
         "permissions": permissions(s.ds),
         "main_unit": principal.stem if principal else None,
         # Images the project hosts, named in app.json (store): https only,

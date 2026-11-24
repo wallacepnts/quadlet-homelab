@@ -21,6 +21,16 @@
     "any-sync-bundle-redis.env.example": "%h/.config/containers/env/any-sync-bundle-redis.env",
     "any-sync-bundle-minio.env.example": "%h/.config/containers/env/any-sync-bundle-minio.env"
   },
+  "downloads": [
+    {
+      "file": "data/client-config.yml",
+      "label": { "en": "Download client-config.yml", "pt": "Baixar client-config.yml" },
+      "hint": {
+        "en": "Import it in the Anytype client (self-hosted network) to point it at this server.",
+        "pt": "Importe no cliente do Anytype (rede própria) para apontá-lo para este servidor."
+      }
+    }
+  ],
   "options": {
     "mode": {
       "question": { "en": "How should it run?", "pt": "Como deve rodar?" },

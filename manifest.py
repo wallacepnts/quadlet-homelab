@@ -100,7 +100,7 @@ def dump(data):
 
 KEY_ORDER = ["$schema", "title", "short_desc", "description", "author", "website", "source", "docs", "demo", "video", "license", "architectures", "category",
              "min_podman", "requires_https", "no_gui", "deprecated", "secrets", "validate", "config", "vars", "ask",
-             "login", "choices", "options", "widgets", "icon", "backup", "units", "instance"]
+             "login", "downloads", "choices", "options", "widgets", "icon", "backup", "units", "instance"]
 
 
 def ordered(data):
@@ -575,7 +575,7 @@ def schema(grupos):
         "category": {"enum": list(grupos)}, "min_podman": {"type": "string"},
         "requires_https": {"type": "boolean"}, "no_gui": {"const": True}, "deprecated": par,
         "secrets": mapa(texto), "validate": mapa(texto), "config": mapa(texto),
-        "vars": mapa(texto), "ask": mapa(campo), "login": {"type": "object"}, "choices": {"type": "object"},
+        "vars": mapa(texto), "ask": mapa(campo), "login": {"type": "object"}, "downloads": {"type": "array", "items": {"type": "object"}}, "choices": {"type": "object"},
         "options": {"type": "object"}, "widgets": {"type": "array", "items": {"type": "object", "required": ["type"]}},
         "icon": {"type": "object", "additionalProperties": False, "properties": {
             "bg": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, "fit": {"type": "number"}, "tone": {"enum": list(ICON_TONES)}}},
@@ -627,6 +627,19 @@ def problems(data, grupos, folder=None):
             erros.append(f'"{k}" must be an object')
     if "units" in data and not isinstance(data["units"], dict):
         erros.append('"units" must be an object')
+    if "downloads" in data:
+        baixas = data["downloads"]
+        if not isinstance(baixas, list) or not baixas:
+            erros.append('"downloads" is a list of {file, label, hint}')
+        else:
+            for i, b in enumerate(baixas):
+                f = b.get("file") if isinstance(b, dict) else None
+                if not isinstance(b, dict) or set(b) - {"file", "label", "hint"}:
+                    erros.append(f'"downloads" {i}: takes only file, label, hint')
+                elif not isinstance(f, str) or f.startswith("/") or ".." in f.split("/") or not f.strip("/"):
+                    erros.append(f'"downloads" {i}: "file" is a path inside the app\'s volumes folder, no leading "/" and no ".."')
+                elif not _text_ok(b.get("label")) or ("hint" in b and not _text_ok(b["hint"])):
+                    erros.append(f'"downloads" {i}: "label" (and "hint") are text, or {{en, pt}}')
     if "no_gui" in data and data["no_gui"] is not True:
         erros.append('"no_gui" is true (leave it out for an app with a web interface)')
     if "ask" in data:

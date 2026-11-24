@@ -565,6 +565,10 @@ def scenario_local(home):
     run("any-sync-bundle", "--apply", "--prefix", f"{home}/enderecotn")
     env_tn = next(path(f"{home}/enderecotn", "env").rglob("any-sync-bundle.env")).read_text()
     check("EXTERNAL_ADDRS=any-sync." in env_tn and "${APP_ADDRS}" not in env_tn, "on the tailnet it is the name tsdproxy gives the app (the tailnet placeholder in a sandbox)")
+    cat_dl = subprocess.run([sys.executable, "-c", "import install as I; from pathlib import Path; "
+                          "print(I.catalog_entry('any-sync-bundle', Path('/nonexistent'), '', {}, {}, {}, {})['downloads'])"],
+                         capture_output=True, text=True, cwd=Path(__file__).parent).stdout
+    check("any-sync-bundle/data/client-config.yml" in cat_dl, "the app's page offers the file it generates for the client (app.json downloads, under the app's volume folder)")
     ext_plano = run("any-sync-bundle", "--option", "mode=external", "--prefix", f"{home}/nolog").stdout
     aio_plano = run("any-sync-bundle", "--option", "mode=aio", "--prefix", f"{home}/aiolog").stdout
     check("restart any-sync-bundle  (follows the log" in aio_plano.replace("systemctl --user ", "") and "restart any-sync-bundle  (follows the log" not in ext_plano.replace("systemctl --user ", ""),
