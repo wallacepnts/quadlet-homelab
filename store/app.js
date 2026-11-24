@@ -2913,7 +2913,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   const obrig = pre && !inst ? [...donos.flatMap((x) => { const c = asksFields(x); return c.length ? [h("h4", {}, t("requiredOf")(x.name)), ...c] : []; }), ...asksFields(a)] : [];
   // The install mode the app offers (app.json "options"): at the top of General, and choosing another redraws the containers it switches on.
   const escolhas = Object.fromEntries((a.options || []).map((o) => [o.key, (S.opcoes[a.id] || {})[o.key] || o.chosen]));
-  const modo = pre && !inst && (a.options || []).length && !a.options_locked ? h("div", { class: "cust-group install-mode" }, h("h4", {}, t("installMode")),
+  const modo = pre && (a.options || []).length && !a.options_locked ? h("div", { class: "cust-group install-mode" }, h("h4", {}, t("installMode")),
     ...a.options.map((o) => {
       const sel = h("select", { "aria-label": o.question }, ...o.values.map((v) => h("option", { value: v.value, selected: v.value === escolhas[o.key] }, v.label)));
       sel.value = escolhas[o.key];
@@ -3044,6 +3044,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
       inst.manter = true;
       $("custom").close();
       await installFlow(inst.base, () => api("/api/run", { app: inst.base.id, action: "install", instance: inst.nome,
+        ...(Object.keys(escolhas).length ? { options: { ...escolhas } } : {}),
         ...(custom ? { custom } : {}), ...(unidades ? { custom_units: unidades, ack } : {}) }), {});
       delete S.preCustom[a.id]; delete S.preUnit[a.id]; delete S.preUnitAck[a.id];
       return;
