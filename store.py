@@ -1661,7 +1661,8 @@ def pre_check(unit, unit_texto, texto):
         if systemd_dir().is_dir():
             shutil.copytree(systemd_dir(), arvore, ignore=shutil.ignore_patterns("*.tmp"))
         arvore.mkdir(exist_ok=True)
-        for rede in app_glob("*/*.network"):
+        # the drafts' own networks too (a new instance being customized: its `.container` names `<app>-net-<name>.network`, which only its folder has)
+        for rede in [*app_glob("*/*.network"), *(drafts_dir().glob("*/*.network") if drafts_dir().is_dir() else [])]:
             if not any(arvore.rglob(rede.name)):
                 shutil.copy(rede, arvore / rede.name)
         alvo = arvore / f"{unit}.container"
@@ -4529,6 +4530,10 @@ def selftest():
             assert st_o == 200 and "paperless-ngx-postgres" in [u["unit"] for u in json.loads(corpo_o)["app"]["units"]], (st_o, corpo_o[:200])
             assert pedir("/api/catalog-option?app=paperless-ngx&option=database%3Dnada", headers=ok)[0] == 400, "a value the app does not offer"
             assert pedir("/api/catalog-option?app=nao-existe", headers=ok)[0] == 400, "an unknown app"
+            # a new instance's draft: the network its unit names exists only in its own folder, and the preview has to resolve it
+            nome_d = I.create_instance("any-sync-bundle", "t", Path(PREFIX), False, draft=True)
+            assert not custom_plan("any-sync-bundle-t", {}, pre=True)["errors"], custom_plan("any-sync-bundle-t", {}, pre=True)["errors"]
+            shutil.rmtree(drafts_dir() / nome_d)
             assert "SYS_ADMIN" not in est["caps_ok"] and set(est["limits"]) == {"memory", "cpu"}
             for ruim in ("../x", "nao-existe"):
                 assert pedir(f"/api/custom?unit={ruim}", headers=ok)[0] == 400, ruim
