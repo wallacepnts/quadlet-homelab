@@ -2411,7 +2411,9 @@ const maiorDe = (tag) => { const m = /(\d+)/.exec(String(tag || "")); return m ?
 // and the choice is kept in S.preCustom; the install applies it once the unit exists.
 async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null, modo = null) {
   const unit = u.unit;
-  let d = await api(`/api/custom?unit=${encodeURIComponent(unit)}${pre ? "&pre=1" : ""}`);
+  // The install mode being looked at: the .env the sheet shows is the one that mode would write.
+  const modoPedido = pre ? (a.options || []).map((o) => `&option=${encodeURIComponent(`${o.key}=${(S.opcoes[a.id] || {})[o.key] || o.chosen}`)}`).join("") : "";
+  let d = await api(`/api/custom?unit=${encodeURIComponent(unit)}${pre ? "&pre=1" : ""}${modoPedido}`);
   const guardada = pre && (S.preCustom[a.id] || {})[unit];
   if (guardada) {          // what was chosen before comes back in the form
     d = { ...d, effective: { ...d.effective, ports: guardada.ports, volumes: guardada.volumes, env: guardada.env,
@@ -2643,6 +2645,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
   // section it belongs to and as a red dot on its tab.
   let espera = null, vez = 0;
   async function validaAgora() {
+    if (!$("custom").open) return;                  // the sheet was closed (a draft goes with it): nothing to check
     const minha = ++vez;
     let r;
     try { r = await api("/api/custom/preview", { unit, config: config(), ...(pre ? { pre: true } : {}) }); } catch (e) { return; }

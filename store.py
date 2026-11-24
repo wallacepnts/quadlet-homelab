@@ -1398,17 +1398,19 @@ def image_of(texto):
 ENV_VALOR_MAX = 500
 
 
-def env_file_defaults(unit):
+def env_file_defaults(unit, opcoes=None):
     """[{key, value, type, var?, resolved?}]: the active lines of the `.env.example` that becomes this unit's env file, what a new install starts with.
 
     A value that is a global variable (`${TZ}`) is shown as the variable, with `resolved` the value the install will write (the zone
     chosen in Settings, else the host's); typing another value gives that app one of its own.
-    Left out: a secret (a password type, or a name that says so) and a value that holds any other `${...}` the install fills in (the tailnet)."""
+    Left out: a secret (a password type, or a name that says so) and a value that holds any other `${...}` the install fills in (the tailnet).
+    `opcoes`: the install choices being looked at; the variables the chosen mode turns on come with the mode's value, whether the example has
+    them on or commented."""
     app = unit_pasta(unit)
     if not app:
         return []
     try:
-        s = I.Service(app, PREFIX or None)
+        s = I.Service(app, PREFIX or None, None, opcoes)
         alvo = s.env_file_for(unit)
         achado = next((ex for ex, destino in s.examples() if destino and alvo and Path(destino) == Path(alvo)), None)
     except SystemExit:
@@ -1425,10 +1427,19 @@ def env_file_defaults(unit):
             saida.append({"key": e["key"], "value": e["value"], "type": "text", "var": m.group(1), "resolved": valores[m.group(1)]})
         elif "${" not in e["value"]:
             saida.append({"key": e["key"], "value": e["value"], "type": e.get("type", "text")})
+    if opcoes:
+        no_env, _, env_modo, _ = I.option_env_split(s)
+        if no_env and alvo and env_modo and Path(env_modo) == Path(alvo):
+            for k, v in no_env.items():
+                linha = next((x for x in saida if x["key"] == k), None)
+                if linha:
+                    linha["value"] = v
+                else:
+                    saida.append({"key": k, "value": v, "type": "text"})
     return saida
 
 
-def custom_state(unit, pre=False):
+def custom_state(unit, pre=False, opcoes=None):
     """What the Customize screen starts from: the unit, what it carries now, and the rules."""
     p, unit_texto, texto = unit_source(unit, pre)
     base = O.base_of(unit_texto)
@@ -1450,7 +1461,7 @@ def custom_state(unit, pre=False):
             "limits": cgroup_limits(), "limit_values": O.merged_limits(unit_texto, texto),
             "image_base": image_of(unit_texto), "image_override": image_of(texto),
             "network_base": network_of(unit_texto), "network_override": network_of(texto, True), "networks": network_choices(unit_texto, unit_pasta(unit)),
-            "env_file": env_file_defaults(unit) if p is None else []}
+            "env_file": env_file_defaults(unit, opcoes) if p is None else []}
 
 
 # -- the unit as text: see it, rewrite it, or install the person's own -------------------------------
@@ -3507,8 +3518,15 @@ class Handler(BaseHTTPRequestHandler):
             unit = q.get("unit", "")
             if not unit_exists(unit):
                 return self._json(400, {"error": loc("unknown unit")})
+            ops = (manifest.load(app_dir(unit_pasta(unit))).get("options") or {}) if unit_pasta(unit) else {}
+            opcoes = {}
+            for par in urllib.parse.parse_qs(url.query).get("option", []):
+                k, _, v = par.partition("=")
+                if k not in ops or v not in ops[k]["values"]:
+                    return self._json(400, {"error": loc("unknown action")})
+                opcoes[k] = v
             try:
-                return self._json(200, custom_state(unit, pre=q.get("pre") == "1"))
+                return self._json(200, custom_state(unit, pre=q.get("pre") == "1", opcoes=opcoes or None))
             except LookupError as e:
                 return self._json(404, {"error": str(e)})
         if url.path == "/api/drift":

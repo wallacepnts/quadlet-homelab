@@ -213,6 +213,27 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     }
   }
 
+  if (MODO === "instancia-fechar") {
+    // reads only: open the new-instance sheet and close it; the draft must be gone from the cache
+    await esperar(2500);
+    await ev("(() => { const a = S.apps.find((x) => x.id === 'any-sync-bundle'); S.current = a.id; showInstanceSheet(a); })()"); await esperar(4000);
+    console.log("aberto:", await ev("document.getElementById('custom').open"));
+    await ev("document.getElementById('custom').close()"); await esperar(2500);
+  }
+
+  if (MODO === "instancia-env") {
+    // reads only: the new-instance sheet of any-sync-bundle (a draft in the user's cache, dropped on close), the mode chosen, the .env it would write
+    await esperar(2500);
+    await ev("(() => { const a = S.apps.find((x) => x.id === 'any-sync-bundle'); S.current = a.id; showInstanceSheet(a); })()"); await esperar(5000);
+    console.log("select:", await ev("[...document.querySelectorAll('#custom select')].map((s) => s.getAttribute('aria-label')).join(' | ')"));
+    await ev("(() => { const s = [...document.querySelectorAll('#custom select')].find((x) => /rodar|run/i.test(x.getAttribute('aria-label'))); s.value = 'external'; s.dispatchEvent(new Event('change', { bubbles: true })); })()"); await esperar(5000);
+    console.log("containers:", await ev("[...document.querySelectorAll('#c-tabs button')].map((b) => b.textContent).join(' | ')"));
+    await ev("[...document.querySelectorAll('#custom .cust-secs button')].find((b) => b.textContent === 'Dados').click()"); await esperar(500);
+    console.log("env:", await ev("[...document.querySelectorAll('#custom .env-name')].map((i) => i.value).join(' | ')"));
+    await foto("99-instancia-env");
+    await ev("document.getElementById('custom').close()"); await esperar(800);
+  }
+
   if (MODO === "secoes") {
     // reads only: the sections of the custom install sheet of an app that is not installed (never saves)
     await esperar(2500);

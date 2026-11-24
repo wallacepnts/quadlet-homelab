@@ -103,7 +103,9 @@ const rotas = {
   "/api/job/j1": { rc: 0, next: 0, output: "" },
   "/api/env/save": { job: "j1" },
 };
+const gets = [];
 global.fetch = async (url, opts = {}) => {
+  if (opts.method !== "POST") gets.push(url);
   let rota = url.split("?")[0];
   if (rota.startsWith("/api/history/") && !(rota in rotas)) rota = "/api/history/a2";
   if (opts.method === "POST") posts.push({ rota, corpo: (() => { try { return JSON.parse(opts.body); } catch (e) { return opts.body; } })(), url });
@@ -433,6 +435,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
         const chips2 = botoes($("c-tabs")).map((b) => b.textContent);
         const tag1 = [...folhaC.walk()].find((e) => e.tag === "input" && e.attrs && e.attrs["aria-label"] === "Versão (tag)");
         confere(chips2.join("|") === "App|Banco de dados · postgres" && tag1.value === "9.9", `escolher o modo traz o container do banco e mantém o que foi escrito (${chips2.join("|")}, ${tag1 && tag1.value})`);
+        confere(gets.slice(-8).some((u) => /\/api\/custom\?unit=gitea&pre=1.*option=database%3Dpostgres/.test(u)), "o .env da tela é o do modo escolhido (o pedido leva a opção)");
         const sel2 = [...folhaC.walk()].find((e) => e.tag === "select" && e.attrs && e.attrs["aria-label"] === "Qual banco?");
         confere(sel2 && sel2.value === "postgres", "o seletor fica no modo escolhido");
         // the variant of an image ("-minimal") belongs to the mode: the list leaves it out, and a tag written gets it back
