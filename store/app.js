@@ -3695,7 +3695,7 @@ async function renderSettings() {
     $("s-out").textContent = texto;
     await load();
   };
-  fill($("s-body"),
+  const todas = [
     h("section", {}, h("h3", {}, t("accessRule")),
       rede ? h("h4", { class: "step" }, t("accessStep1")) : null,
       rede ? rede.el : null,
@@ -3710,7 +3710,21 @@ async function renderSettings() {
     await alertsSection(),
     podmanSection(),
     await powerSection(),
-    h("section", {}, h("p", { class: "muted" }, c.tailnet ? t("tailnetOn") : t("tailnetOff"))));
+    h("p", { class: "muted" }, c.tailnet ? t("tailnetOn") : t("tailnetOff"))];
+  // Layout: an index on the left (one entry per card, sticky) and one card per section on the right. The loose tailnet line moves into the first card.
+  const nota = todas.pop();
+  const cartoes = todas.filter(Boolean);
+  cartoes[0].append(nota);
+  const colunas = h("div", { class: "set-cards" });
+  const indice = h("nav", { class: "set-index", "aria-label": t("settings") || "Configurações" });
+  cartoes.forEach((e, i) => {
+    e.classList.add("set-card"); e.id = `set-${i}`;
+    colunas.append(e);
+    const titulo = e.querySelector("h3");
+    if (titulo) indice.append(h("a", { href: `#set-${i}`, onclick: (ev) => { ev.preventDefault(); e.scrollIntoView({ behavior: "smooth", block: "start" }); } }, titulo.textContent));
+  });
+  $("s-body").classList.add("set-layout");
+  fill($("s-body"), indice, colunas);
 }
 
 // Restart or shut down the machine: each button asks once more, and a restart waits for the panel to answer again.
@@ -4914,7 +4928,13 @@ async function networkSection(aoMudar) {
     estado(ts.installed && ts.active && ts.backend === "Running", `${t("netTs")}: ${!ts.installed ? t("netNotInstalled") : !ts.active ? t("netNotRunning") : [ts.backend, ts.ip, ts.domain].filter(Boolean).join(" · ")}`),
     estado(hs.active, `${t("netHs")}: ${hs.active ? t("netRunning") : hs.installed ? t("netInstalledOnly") : t("netNotInstalled")}`),
     estado(tsd.active, `${t("netTsd")}: ${tsd.active ? t("netRunning") : tsd.installed ? t("netInstalledOnly") : t("netNotInstalled")}${tsd.authkey || !tsd.installed ? "" : ` · ${t("netNoKey")}`}`));
+  // On Tailscale the name is the one the account's tailnet already has (read from the host's client): nothing to type, so the field is locked.
+  // Headscale is the opposite: the name is the person's choice.
+  const detectado = ((ts.domain || "").replace(/\.ts\.net$/, ""));
   const desenha = () => {
+    const travado = modo === "tailscale" && !!detectado;
+    nome.readOnly = travado; nome.classList.toggle("locked", travado);
+    if (travado) nome.value = detectado;
     // The one-time sudo (`tailscale set --operator`) is only for the panel to sign the host in or change its network. A host already up on
     // the network it is chosen for needs nothing: reading its state works for any user.
     const jaNoar = modo === n.mode && ts.installed && ts.active && ts.backend === "Running";
@@ -4956,11 +4976,20 @@ async function networkSection(aoMudar) {
 // data attributes on <html> and CSS variables, so the stylesheet does all the drawing.
 const ACCENT_SWATCH = { blue: "#2b59ff", orange: "#c2410c", green: "#15803d", teal: "#0f766e", purple: "#7e22ce", pink: "#be185d", red: "#b91c1c", slate: "#334155" };
 
+const ACCENT_SWATCH_DARK = { blue: "#7b9bff", orange: "#fb923c", green: "#4ade80", teal: "#2dd4bf", purple: "#c084fc", pink: "#f472b6", red: "#f87171", slate: "#cbd5e1" };
+// The swatches show the colour the accent really takes in the theme in use (lighter on the dark ones).
+function repaintSwatches() {
+  const tema = document.documentElement.getAttribute("data-theme");
+  const escuro = tema === "dark" || tema === "petroleo" || (tema === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  for (const b of document.querySelectorAll(".swatch[data-k]")) b.style.background = (escuro ? ACCENT_SWATCH_DARK : ACCENT_SWATCH)[b.getAttribute("data-k")];
+}
+
 function applyUi(u) {
   S.ui = u;
   const raiz = document.documentElement;
   raiz.setAttribute("data-theme", u.theme);
   raiz.setAttribute("data-accent", u.accent);
+  if (document.querySelectorAll) repaintSwatches();
   raiz.setAttribute("data-card", u.card);
   raiz.setAttribute("data-density", u.density);
   raiz.setAttribute("data-isize", u.icon_size || "medium");
@@ -4999,9 +5028,10 @@ async function appearanceSection() {
   const cores = Object.keys(ACCENT_SWATCH).map((k) => {
     const b = h("button", { type: "button", class: "swatch", title: t("apAccents")[k], "aria-label": t("apAccents")[k], "aria-pressed": String(u.accent === k),
       onclick: async () => { for (const x of cores) x.setAttribute("aria-pressed", String(x === b)); await saveUi({ accent: k }, aviso); } });
-    b.style.background = ACCENT_SWATCH[k];
+    b.setAttribute("data-k", k); b.style.background = ACCENT_SWATCH[k];
     return b;
   });
+  setTimeout(repaintSwatches, 0);
   const arquivo = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp", "aria-label": t("apBgPick") });
   arquivo.addEventListener("change", async () => {
     const f = arquivo.files && arquivo.files[0];
