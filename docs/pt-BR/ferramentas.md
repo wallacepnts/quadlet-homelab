@@ -408,6 +408,13 @@ validada de novo quando a instalação começa (uma ruim recusa a instalação a
 coisa) e gravada no drop-in logo depois de a unit existir, com a mesma volta atrás se o serviço não
 subir. Só uma instalação leva uma, e só para units daquele app; nada é escrito no host até lá.
 
+As **Suas linhas** (Avançado, na mesma ficha) são um segundo drop-in, `<unit>.container.d/60-custom.conf`, escrito à mão: linhas Quadlet da
+própria pessoa que valem por cima das do modo (`20-options.conf`) e das do formulário (`50-store.conf`), e que uma atualização nunca toca.
+Elas são revisadas antes de salvar (só `[Unit]`, `[Container]`, `[Service]` e `[Install]`; `Image=`, `AutoUpdate=` e `ContainerName=` são
+recusados; o gerador do Quadlet do host confere o resultado; uma linha de risco pede um sim), salvas junto com a instalação quando a ficha é
+aberta antes dela, e na hora num app instalado (um reinício que não sobe volta para as linhas anteriores). Texto vazio remove o arquivo.
+Fica só no host: nada muda no repositório.
+
 A **Personalizar** muda um serviço instalado sem tocar na unit do repositório:
 portas, volumes, variáveis extras, dispositivos, capabilities extras e a
 política de reinício, no desenho do formulário que o CasaOS tem para um app. A

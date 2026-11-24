@@ -89,6 +89,9 @@ PT = {
     "not running": "não está rodando",
     "this image is in use or an installed unit asks for it: not removed": "esta imagem está em uso ou uma unit instalada a pede: não foi removida",
     "your own .container saved": "o seu .container foi guardado",
+    "your own lines saved": "as suas linhas foram guardadas",
+    "your own lines removed": "as suas linhas foram removidas",
+    "The service did not come up with these lines. Going back to the previous ones:": "O serviço não subiu com estas linhas. Voltando às anteriores:",
     "back to the repository's .container": "de volta ao .container do repositório",
     "The service did not come up with this .container. Going back to the previous one:": "O serviço não subiu com este .container. Voltando ao anterior:",
     "confirm the warnings to go on": "confirme os avisos para continuar",
@@ -1517,7 +1520,8 @@ def custom_state(unit, pre=False, opcoes=None):
             "image_base": image_of(unit_texto), "image_override": image_of(texto),
             "network_base": network_of(unit_texto), "network_override": network_of(texto, True), "networks": network_choices(unit_texto, unit_pasta(unit)),
             "env_file": env_file_defaults(unit, opcoes) if p is None else [],
-            "mode_dropin": mode_dropin(unit, opcoes)}
+            "mode_dropin": mode_dropin(unit, opcoes),
+            "custom_dropin": (custom_dropin_path(unit).read_text() if custom_dropin_path(unit) and custom_dropin_path(unit).is_file() else "")}
 
 
 # -- the unit as text: see it, rewrite it, or install the person's own -------------------------------
@@ -1592,6 +1596,100 @@ def quadlet_check_text(unit, texto):
     problemas = [re.sub(r"^quadlet-generator\[\d+\]:\s*", "", l).replace(str(copia), "")
                  for l in r.stderr.splitlines() if f'"{unit}.container"' in l and "converting" in l]
     return (not problemas), problemas
+
+
+CUSTOM_DROPIN = "60-custom.conf"      # the person's own lines for a unit: after 10-image, 20-options and 50-store, so they win
+DROPIN_SECOES = ("Unit", "Container", "Service", "Install")
+DROPIN_REFUSADO = (("Container", "Image", "a versão é do repositório (regra 9): escolha outra no modo ou atualize pelo qh"),
+                   ("Container", "AutoUpdate", "nada atualiza sozinho (regra 9)"),
+                   ("Container", "ContainerName", "o nome do container é o da unit (regra 24)"))
+
+
+def custom_dropin_path(unit):
+    """`<unit>.container.d/60-custom.conf` beside the installed unit, or None when the unit is not installed."""
+    p = installed_unit(unit)
+    return (p.parent / (p.name + ".d") / CUSTOM_DROPIN) if p else None
+
+
+def quadlet_check_dropin(unit, texto):
+    """(ok or None, problems): the host's generator on a scratch copy of the app's units with `texto` as this unit's drop-in."""
+    binario = O.quadlet_binary()
+    if not binario or not unit_pasta(unit):
+        return None, []
+    with tempfile.TemporaryDirectory() as tmp:
+        copia = Path(tmp) / "units"
+        copia.mkdir()
+        for f in [*app_glob("*/*.container"), *app_glob("*/*.network")]:
+            shutil.copy2(f, copia / f.name)
+        pasta = copia / f"{unit}.container.d"
+        pasta.mkdir()
+        (pasta / CUSTOM_DROPIN).write_text(texto)
+        r = subprocess.run([binario, "-dryrun", "-user"], capture_output=True, text=True,
+                           env={**os.environ, "QUADLET_UNIT_DIRS": str(copia)}, timeout=60)
+    problemas = [re.sub(r"^quadlet-generator\[\d+\]:\s*", "", l).replace(str(copia), "")
+                 for l in r.stderr.splitlines() if f'"{unit}.container"' in l and "converting" in l]
+    return (not problemas), problemas
+
+
+def dropin_review(unit, texto):
+    """{errors, warnings, empty}: what blocks saving `texto` as the person's own drop-in for `unit`, and what only deserves a second look.
+    An empty text is valid: it removes the drop-in."""
+    if not isinstance(texto, str):
+        return {"errors": ["o texto é inválido"], "warnings": [], "empty": False}
+    if not texto.strip():
+        return {"errors": [], "warnings": [], "empty": True}
+    erros = []
+    if len(texto.encode()) > UNIT_MAX or "\0" in texto:
+        erros.append(f"o arquivo passa de {UNIT_MAX // 1024} KB ou tem bytes nulos")
+    if not erros:
+        atual = None
+        for n, linha in enumerate(texto.splitlines(), 1):
+            l = linha.strip()
+            if not l or l.startswith(("#", ";")):
+                continue
+            if l.startswith("[") and l.endswith("]"):
+                atual = l[1:-1]
+                if atual not in DROPIN_SECOES:
+                    erros.append(f"linha {n}: seção [{atual}] — só {', '.join(DROPIN_SECOES)}")
+            elif "=" not in l or atual is None:
+                erros.append(f"linha {n}: uma linha é Chave=valor, dentro de uma [Seção]")
+        secoes = O.parse_sections(texto)
+        for sec, chave, porque in DROPIN_REFUSADO:
+            if any(k == chave for k, _ in secoes.get(sec, [])):
+                erros.append(f"{chave}=: {porque}")
+    if not erros:
+        ok, problemas = quadlet_check_dropin(unit, texto)
+        erros += [f"quadlet: {x}" for x in problemas]
+    return {"errors": erros, "warnings": sorted(unit_risks(texto)) if not erros else [], "empty": False}
+
+
+def apply_custom_dropin(unit, texto):
+    """Writes (an empty `texto` removes) the person's own drop-in, reloads, restarts, and goes back if the service does not come up.
+    Runs inside a job."""
+    arq = custom_dropin_path(unit)
+    anterior = arq.read_text() if arq.is_file() else None
+
+    def guardar(t):
+        if t is None or not t.strip():
+            arq.unlink(missing_ok=True)
+        else:
+            arq.parent.mkdir(parents=True, exist_ok=True)
+            arq.write_text(t if t.endswith("\n") else t + "\n")
+
+    guardar(texto)
+    print(f"  {loc('your own lines saved')}: {arq}" if texto and texto.strip() else f"  {loc('your own lines removed')}")
+    if PREFIX:
+        print(f"  ({loc('sandbox, not executed')}: systemctl --user daemon-reload; try-restart {unit})")
+        return True
+    if systemctl("daemon-reload", tempo=60) and systemctl("try-restart", unit):
+        print("  " + loc("restarted — it came up"))
+        return True
+    print("\n" + loc("The service did not come up with these lines. Going back to the previous ones:"))
+    guardar(anterior)
+    systemctl("daemon-reload", tempo=60)
+    ok = systemctl("try-restart", unit)
+    print("  " + (loc("back as it was, and running") if ok else loc("back as it was, but it still does not start")))
+    return False
 
 
 def unit_review(unit, texto):
@@ -3803,6 +3901,27 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(409, {"error": loc("another job is running")})
             return self._json(202, {"job": job.id})
 
+        if url.path in ("/api/custom/dropin-check", "/api/custom/dropin-save"):
+            unit = d.get("unit", "")
+            if not unit_exists(unit):
+                return self._json(400, {"error": loc("unknown unit")})
+            rev = dropin_review(unit, d.get("text"))
+            if url.path.endswith("-check"):
+                return self._json(200, rev)
+            if installed_unit(unit) is None:
+                return self._json(404, {"error": loc("not installed")})
+            if rev["errors"]:
+                return self._json(400, {"error": "; ".join(rev["errors"]), **rev})
+            if rev["warnings"] and d.get("ack") is not True:
+                return self._json(400, {"error": loc("confirm the warnings to go on"), "need_ack": True, **rev})
+            texto = None if rev["empty"] else d["text"]
+            app = unit_pasta(unit)
+            job = start_job(app, "custom-dropin", [], lang, lambda: apply_custom_dropin(unit, texto),
+                            origem=self.client_address[0], unit=unit)
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
+
         if url.path in ("/api/custom/unit-check", "/api/custom/unit-save", "/api/custom/unit-reset"):
             unit = d.get("unit", "")
             if not unit_exists(unit):
@@ -4171,6 +4290,31 @@ class Handler(BaseHTTPRequestHandler):
                             arq.write_text(texto)
                             print(f"  {loc('your own .container saved')}: {nome}")
                         return previo() if previo else True
+            dropins_proprios = d.get("custom_dropins") or {}
+            if dropins_proprios:
+                # The person's own lines for a unit (the sheet's "Your own lines"), chosen before the install: reviewed now and
+                # written as `<unit>.container.d/60-custom.conf` once the install has put the unit there.
+                if action != "install" or not isinstance(dropins_proprios, dict):
+                    return self._json(400, {"error": loc("unknown action")})
+                dropins = {}
+                for nome, texto in dropins_proprios.items():
+                    if not unit_exists(nome) or unit_pasta(nome) != (f"{app}-{nova}" if nova else app):
+                        return self._json(400, {"error": loc("unknown unit")})
+                    rev = dropin_review(nome, texto)
+                    if rev["errors"]:
+                        return self._json(400, {"error": f"{nome}: " + "; ".join(rev["errors"]), **rev})
+                    if rev["warnings"] and d.get("ack_dropin") is not True:
+                        return self._json(400, {"error": loc("confirm the warnings to go on"), "need_ack": True, **rev})
+                    if not rev["empty"]:
+                        dropins[nome] = texto
+                if dropins:
+                    antes_dropin = depois
+
+                    def depois(antes_dropin=antes_dropin, dropins=dropins):
+                        feito = antes_dropin() if antes_dropin else True
+                        for nome, texto in dropins.items():
+                            feito = apply_custom_dropin(nome, texto) and feito
+                        return feito
             quando = d.get("trial")
             if quando:
                 # Install to try it: qh removes it by itself, by a timer. Only the service asked
@@ -5132,6 +5276,19 @@ def selftest():
             assert st == 202 and espera_job(c)["rc"] == 0 and not unit_custom_file("homebox").is_file(), "reset goes back to the repository's"
             assert pedir("/api/custom/unit-save", json.dumps({"unit": "memos", "text": "x"}).encode(), api)[0] in (400, 404)
             assert pedir("/api/custom/unit-save", json.dumps({"unit": "homebox", "text": risco}).encode(), ok)[0] == 403, "needs the CSRF header"
+            # the person's own lines (60-custom.conf): reviewed, written beside the generated drop-ins, removed by an empty text
+            def lin(texto, rota, **extra):
+                st, _, c = pedir(f"/api/custom/dropin-{rota}", json.dumps({"unit": "homebox", "text": texto, **extra}).encode(), api)
+                return st, c
+            assert json.loads(lin("[Container]\nEnvironment=A=b\n", "check")[1])["errors"] == []
+            assert json.loads(lin("[Container]\nImage=x\n", "check")[1])["errors"], "a version is the repository's"
+            assert json.loads(lin("[Foo]\nA=b\n", "check")[1])["errors"] and json.loads(lin("oops", "check")[1])["errors"]
+            assert lin("[Container]\nImage=x\n", "save")[0] == 400
+            assert lin("[Container]\nPodmanArgs=--x\n", "save")[0] == 400, "a risky line needs a yes"
+            st, c = lin("[Container]\nEnvironment=A=b\n", "save")
+            assert st == 202 and espera_job(c)["rc"] == 0 and custom_dropin_path("homebox").read_text() == "[Container]\nEnvironment=A=b\n"
+            assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["custom_dropin"].startswith("[Container]"), "the sheet gets it back"
+            assert espera_job(lin("", "save")[1])["rc"] == 0 and not custom_dropin_path("homebox").exists(), "an empty text removes it"
             # files, changing them: create, upload (whole or cut), rename, copy, move and delete; nothing leaves the volume
             Q = urllib.parse.quote
             def op(**d):
@@ -5562,7 +5719,7 @@ esac
 
             # history: every job is on disk, newest first, with who asked and how it ended
             lista = [e for e in json.loads(pedir("/api/history?app=homebox", headers=ok)[2])["entries"]
-                     if e["action"] not in ("shell", "custom-unit", "force-stop", "force-restart")]     # a console and a rewritten .container are recorded too
+                     if e["action"] not in ("shell", "custom-unit", "custom-dropin", "force-stop", "force-restart")]     # a console and a rewritten .container are recorded too
             acoes = [e["action"] for e in lista]
             assert acoes[:2] == ["revert", "customize"], "the customization and its revert are in the history"
             assert "env" in acoes and "install" in acoes and "backup" in acoes, acoes

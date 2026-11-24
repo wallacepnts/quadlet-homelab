@@ -439,6 +439,13 @@ the install starts (a bad one refuses the install before anything runs) and writ
 right after the unit exists, with the same rollback if the service does not come up. Only an install
 takes one, and only for units of that app; nothing is written to the host until then.
 
+**Your own lines** (Advanced, in the same sheet) are a second drop-in, `<unit>.container.d/60-custom.conf`, written by hand: Quadlet lines
+of the person's own that win over the mode's (`20-options.conf`) and the form's (`50-store.conf`), and that an update never touches. They
+are reviewed before saving (only `[Unit]`, `[Container]`, `[Service]` and `[Install]`; `Image=`, `AutoUpdate=` and `ContainerName=` are refused;
+the host's Quadlet generator checks the result; a risky line needs a yes), saved with the install when the sheet is opened before it, and at
+once on an installed app (a restart that does not come up goes back to the previous lines). An empty text removes the file. It lives on the
+host only: nothing in the repository changes.
+
 **Customize** changes an installed service without touching the repository's
 unit: ports, volumes, extra variables, devices, extra capabilities and the
 restart policy, laid out like the form CasaOS has for an app. The change is a

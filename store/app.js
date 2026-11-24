@@ -122,7 +122,7 @@ const T = {
     instanceOf: (b) => `instância de ${b}`,
     readyToInstall: (n) => `Pronto para instalar ${n}. Leva cerca de um minuto.`,
     planTitle: "O que vai acontecer",
-    backupsSeeAll: (n) => `Ver todos (${n})`, backupsNav: "Backups", backupsApp: "App", backupsAll: "Todos os apps", backupsNoApp: "O app deste backup não está no catálogo.", envWhat: "Para que serve", downloadsTitle: "Arquivos para baixar", tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBg2: "Segunda cor", lkGradient: "+ Degradê", lkNoGradient: "Sem degradê", lkIconBgNone: "Restaurar a cor original", lkWebUi: "Web UI", openVia: "Abrir pela",lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetDefault: "Rede local (padrão do Podman)", lkNetworkNewPre: "Uma rede nova só pode ser criada depois de instalar: instale e personalize o app, ou escolha uma das redes da lista.", lkNetworkNew: (n) => `Rede nova: "${n}" será criada, e o app entra nela.`, lkNetworkHint: "tsdproxy-net é a rede da tailnet; a rede local do Podman só alcança as portas publicadas. Sair da rede do tsdproxy faz o endereço da tailnet deixar de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
+    backupsSeeAll: (n) => `Ver todos (${n})`, backupsNav: "Backups", backupsApp: "App", backupsAll: "Todos os apps", backupsNoApp: "O app deste backup não está no catálogo.", dpTitle: "Suas linhas (drop-in próprio)", dpHint: "Linhas Quadlet suas, gravadas em 60-custom.conf ao lado das geradas: valem por cima do modo e do formulário, e uma atualização não as apaga. Nada muda na loja. Vazio remove.", dpUndo: "Desfazer", dpEmpty: "Vazio: o drop-in próprio será removido.", envWhat: "Para que serve", downloadsTitle: "Arquivos para baixar", tabLook: "Aparência", lkTitle: "Título", lkIconUrl: "URL do ícone", lkIconBgHex: "Cor em hexadecimal", lkIconHint: "O ícone vem do endereço acima (https://…) ou de um arquivo deste servidor (caminho dentro da sua pasta). Para voltar ao original, escreva de novo o endereço que aparecia aqui.", lkIconBg: "Cor de fundo", lkIconBg2: "Segunda cor", lkGradient: "+ Degradê", lkNoGradient: "Sem degradê", lkIconBgNone: "Restaurar a cor original", lkWebUi: "Web UI", openVia: "Abrir pela",lkOpenTailnet: "Tailnet", lkOpenLocal: "Rede local", lkScheme: "Protocolo", lkHost: "Endereço", lkPort: "Porta", lkPath: "Caminho", lkDefault: "padrão", lkWebHint: "É para onde o botão Abrir leva. O que ficar vazio segue o endereço padrão do app.", lkNetwork: "Rede", lkNetDefault: "Rede local (padrão do Podman)", lkNetworkNewPre: "Uma rede nova só pode ser criada depois de instalar: instale e personalize o app, ou escolha uma das redes da lista.", lkNetworkNew: (n) => `Rede nova: "${n}" será criada, e o app entra nela.`, lkNetworkHint: "tsdproxy-net é a rede da tailnet; a rede local do Podman só alcança as portas publicadas. Sair da rede do tsdproxy faz o endereço da tailnet deixar de funcionar.", tagHint: "Já vem com a última versão. Abra a lista para uma das 15 mais recentes ou escreva a sua.", dockerImage: "Imagem do contêiner", dockerTag: "Versão (tag)", containerName: "Nome do contêiner", noLimit: "sem limite", latestPinned: "a última versão",
     emptyRows: "Clique em “+” para adicionar um.", hHost: "Host", hContainer: "Contêiner", hProto: "Protocolo", hIp: "IP (opcional)", hKey: "Chave", hValue: "Valor", hLabel: "Rótulo",
     qlPlaceholder: "Buscar apps… (Enter abre, Esc fecha)", qlOpen: "Abrir", qlStore: "Ver na loja", qlManage: "Gerenciar", qlWeb: (q) => `Buscar “${q}” na web`, qlNone: "Nenhum app com esse nome.",
     appearance: "Aparência", apTheme: "Tema", apThemes: { system: "Como o sistema", light: "Claro", dark: "Escuro", petroleo: "Petróleo" }, apAccent: "Cor de destaque",
@@ -260,7 +260,7 @@ const T = {
     requiresNote: (deps) => `Este app precisa de ${deps}, que ainda não está instalado. ` +
       `A instalação instala antes, na ordem certa.`,
     access: "Acesso", followRule: (m) => `Seguir a regra (${m})`,
-    jobVerbs: { install: "Instalando", update: "Atualizando", upgrade: "Atualizando", remove: "Removendo", backup: "Fazendo backup de", restore: "Restaurando", access: "Aplicando o acesso de", start: "Iniciando", stop: "Parando", restart: "Reiniciando", "force-stop": "Parando à força", "force-restart": "Reiniciando à força", "update-all": "Atualizando tudo", settings: "Aplicando a regra de acesso", tz: "Aplicando o fuso horário", network: "Aplicando a rede", migrate: "Migrando", "trial-keep": "Mantendo", customize: "Aplicando a personalização de", "custom-unit": "Salvando o .container de" },
+    jobVerbs: { install: "Instalando", update: "Atualizando", upgrade: "Atualizando", remove: "Removendo", backup: "Fazendo backup de", restore: "Restaurando", access: "Aplicando o acesso de", start: "Iniciando", stop: "Parando", restart: "Reiniciando", "force-stop": "Parando à força", "force-restart": "Reiniciando à força", "update-all": "Atualizando tudo", settings: "Aplicando a regra de acesso", tz: "Aplicando o fuso horário", network: "Aplicando a rede", migrate: "Migrando", "trial-keep": "Mantendo", customize: "Aplicando a personalização de", "custom-unit": "Salvando o .container de", "custom-dropin": "Salvando as linhas próprias de" },
     modes: { local: "Rede local", tailnet: "Tailnet", both: "Rede local e tailnet" },
     configure: "Configurar", envSave: "Salvar e reiniciar", envHint: "Marque para ativar uma opção; desmarcar a comenta.",
     envNote: "Salvar reinicia o serviço (se estiver rodando). O arquivo anterior fica em .bak.",
@@ -271,7 +271,7 @@ const T = {
     took: "Duração", from: "de", output: "Saída",
     act: { pause: "Pausar", resume: "Retomar", install: "Instalar", update: "Atualizar", upgrade: "Atualizar versão", remove: "Remover", backup: "Backup",
            restore: "Restaurar", access: "Acesso", env: "Configuração", start: "Iniciar", stop: "Parar", restart: "Reiniciar",
-           customize: "Personalizar", revert: "Reverter", prune: "Limpar", "custom-unit": ".container próprio", migrate: "Migração", "force-stop": "Parada à força", "force-restart": "Reinício à força", "image-rm": "Imagem apagada", tz: "Fuso horário" },
+           customize: "Personalizar", revert: "Reverter", prune: "Limpar", "custom-unit": ".container próprio", "custom-dropin": "linhas próprias", migrate: "Migração", "force-stop": "Parada à força", "force-restart": "Reinício à força", "image-rm": "Imagem apagada", tz: "Fuso horário" },
     link: { project: "Site", repo: "Projeto", docs: "Documentação", issues: "Problemas", releases: "Releases", image: "Imagem", recipe: "Receita neste repositório" },
     shots: "Capturas de tela",
     lang: "English",
@@ -395,7 +395,7 @@ const T = {
     instanceOf: (b) => `instance of ${b}`,
     readyToInstall: (n) => `Ready to install ${n}. It takes about a minute.`,
     planTitle: "What will happen",
-    backupsSeeAll: (n) => `See all (${n})`, backupsNav: "Backups", backupsApp: "App", backupsAll: "All apps", backupsNoApp: "This backup's app is not in the catalog.", envWhat: "What it is for", downloadsTitle: "Files to download", tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBg2: "Second colour", lkGradient: "+ Gradient", lkNoGradient: "No gradient", lkIconBgNone: "Restore the original colour", lkWebUi: "Web UI", openVia: "Open via",lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetDefault: "Local network (Podman default)", lkNetworkNewPre: "A new network can only be created after installing: install the app and customize it, or pick one from the list.", lkNetworkNew: (n) => `New network: "${n}" will be created, and the app joins it.`, lkNetworkHint: "tsdproxy-net is the tailnet network; Podman's own network reaches only the published ports. Leaving the tsdproxy network ends the tailnet address.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
+    backupsSeeAll: (n) => `See all (${n})`, backupsNav: "Backups", backupsApp: "App", backupsAll: "All apps", backupsNoApp: "This backup's app is not in the catalog.", dpTitle: "Your own lines (own drop-in)", dpHint: "Quadlet lines of your own, written to 60-custom.conf beside the generated ones: they win over the mode and the form, and an update does not erase them. Nothing changes in the store. Empty removes it.", dpUndo: "Undo", dpEmpty: "Empty: the own drop-in will be removed.", envWhat: "What it is for", downloadsTitle: "Files to download", tabLook: "Appearance", lkTitle: "Title", lkIconUrl: "Icon URL", lkIconBgHex: "Colour in hexadecimal", lkIconHint: "The icon comes from the address above (https://…) or from a file on this server (a path inside your home folder). To go back to the original, write again the address that was here.", lkIconBg: "Background colour", lkIconBg2: "Second colour", lkGradient: "+ Gradient", lkNoGradient: "No gradient", lkIconBgNone: "Restore the original colour", lkWebUi: "Web UI", openVia: "Open via",lkOpenTailnet: "Tailnet", lkOpenLocal: "Local network", lkScheme: "Protocol", lkHost: "Address", lkPort: "Port", lkPath: "Path", lkDefault: "default", lkWebHint: "Where the Open button goes. Anything left empty follows the default address of the app.", lkNetwork: "Network", lkNetDefault: "Local network (Podman default)", lkNetworkNewPre: "A new network can only be created after installing: install the app and customize it, or pick one from the list.", lkNetworkNew: (n) => `New network: "${n}" will be created, and the app joins it.`, lkNetworkHint: "tsdproxy-net is the tailnet network; Podman's own network reaches only the published ports. Leaving the tsdproxy network ends the tailnet address.", tagHint: "It opens with the latest version. Open the list for one of the 15 newest, or write your own.", dockerImage: "Container image", dockerTag: "Version (tag)", containerName: "Container name", noLimit: "no limit", latestPinned: "the latest version",
     emptyRows: "Click “+” to add one.", hHost: "Host", hContainer: "Container", hProto: "Protocol", hIp: "IP (optional)", hKey: "Key", hValue: "Value", hLabel: "Label",
     qlPlaceholder: "Search apps… (Enter opens, Esc closes)", qlOpen: "Open", qlStore: "See in the store", qlManage: "Manage", qlWeb: (q) => `Search the web for “${q}”`, qlNone: "No app by that name.",
     appearance: "Appearance", apTheme: "Theme", apThemes: { system: "Like the system", light: "Light", dark: "Dark", petroleo: "Petrol" }, apAccent: "Accent colour",
@@ -533,7 +533,7 @@ const T = {
     requiresNote: (deps) => `This app needs ${deps}, which is not installed yet. ` +
       `The install puts it in first, in the right order.`,
     access: "Access", followRule: (m) => `Follow the rule (${m})`,
-    jobVerbs: { install: "Installing", update: "Updating", upgrade: "Updating", remove: "Removing", backup: "Backing up", restore: "Restoring", access: "Applying the access of", start: "Starting", stop: "Stopping", restart: "Restarting", "force-stop": "Force-stopping", "force-restart": "Force-restarting", "update-all": "Updating everything", settings: "Applying the access rule", tz: "Applying the time zone", network: "Applying the network", migrate: "Migrating", "trial-keep": "Keeping", customize: "Applying the customization of", "custom-unit": "Saving the .container of" },
+    jobVerbs: { install: "Installing", update: "Updating", upgrade: "Updating", remove: "Removing", backup: "Backing up", restore: "Restoring", access: "Applying the access of", start: "Starting", stop: "Stopping", restart: "Restarting", "force-stop": "Force-stopping", "force-restart": "Force-restarting", "update-all": "Updating everything", settings: "Applying the access rule", tz: "Applying the time zone", network: "Applying the network", migrate: "Migrating", "trial-keep": "Keeping", customize: "Applying the customization of", "custom-unit": "Saving the .container of", "custom-dropin": "Saving the own lines of" },
     modes: { local: "Local network", tailnet: "Tailnet", both: "Local network and tailnet" },
     configure: "Configure", envSave: "Save and restart", envHint: "Tick to turn an option on; unticking comments it out.",
     envNote: "Saving restarts the service (if it is running). The previous file stays as .bak.",
@@ -544,7 +544,7 @@ const T = {
     took: "Took", from: "from", output: "Output",
     act: { pause: "Pause", resume: "Resume", install: "Install", update: "Update", upgrade: "Update version", remove: "Remove", backup: "Backup",
            restore: "Restore", access: "Access", env: "Settings", start: "Start", stop: "Stop", restart: "Restart",
-           customize: "Customize", revert: "Revert", prune: "Clean up", "custom-unit": "own .container", migrate: "Migration", "force-stop": "Force stop", "force-restart": "Force restart", "image-rm": "Image deleted", tz: "Time zone" },
+           customize: "Customize", revert: "Revert", prune: "Clean up", "custom-unit": "own .container", "custom-dropin": "own lines", migrate: "Migration", "force-stop": "Force stop", "force-restart": "Force restart", "image-rm": "Image deleted", tz: "Time zone" },
     link: { project: "Website", repo: "Project", docs: "Documentation", issues: "Issues", releases: "Releases", image: "Image", recipe: "Recipe in this repository" },
     shots: "Screenshots",
     lang: "Português",
@@ -555,7 +555,7 @@ const S = {
   lang: localStorage.getItem("qh-lang") || (navigator.language.startsWith("pt") ? "pt" : "en"),
   backupFirst: localStorage.getItem("qh-backup-first") === "1",   // the box next to Update, remembered
   rule: "tailnet",          // the host's access rule (qh --set-access)
-  apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preUnit: {}, preUnitAck: {}, portaOk: {}, mh: {},
+  apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preUnit: {}, preUnitAck: {}, preDrop: {}, preDropAck: {}, portaOk: {}, mh: {},
   order: ["name", "state", "recent", "cpu", "mem", "update"].includes(localStorage.getItem("qh-order")) ? localStorage.getItem("qh-order") : "name",
   recent: (() => { try { const r = JSON.parse(localStorage.getItem("qh-recent") || "[]"); return Array.isArray(r) ? r.slice(0, 8) : []; } catch (e) { return []; } })(),
   storeOrder: ["name", "installed", "notinstalled", "category", "added", "update"].includes(localStorage.getItem("qh-store-order")) ? localStorage.getItem("qh-store-order") : "name",
@@ -2499,6 +2499,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
   // The unit as text: what it is, and the person's own version of it. Saved as a whole file the install and every
   // update then use, instead of the repository's; the form above does not apply to a unit rewritten this way.
   const rawSec = rawUnit(a, unit, d, pre);
+  const dropSec = dropinUnit(a, unit, d, pre);
   // The image and its tag, both editable: what runs now (the drop-in's, else the version the host pinned, else the
   // repository's), and the tag a list of the registry's versions offers, or anything the person writes.
   // An install mode can run the main unit's image under a variant of the same tag ("-minimal"): the mode puts the suffix on by itself, so the
@@ -2627,6 +2628,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
         usoAgora, slMem, slCpu)],
     avancado: [d.mode_dropin ? h("details", { class: "cust-group tech mode-adds", open: true }, h("summary", {}, t("modeAdds")), h("p", { class: "cust-note" }, t("modeAddsHint")),
         h("pre", { class: "mode-text" }, d.mode_dropin.trim())) : null,
+      dropSec.el,
       h("div", { class: "cust-group" }, h("h4", {}, t("cRestart")), reinicio),
       h("details", { class: "cust-group tech adv", open: caps.some((c) => c.box.checked) },
         h("summary", {}, t("cCaps")), h("p", { class: "cust-note" }, t("capsHint")),
@@ -2732,7 +2734,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
   recalc();
   const restaurarTudo = () => { for (const k of ordem) for (const c of campos[k] || []) if (c.mudou()) c.restaurar(); recalc(); };
   const mudancas = () => ordem.flatMap((k) => mudados(k).map((c) => ({ sec: k, r: c.r })));
-  return { unit, el, d, config, previa, saida, guardada: !!guardada, raw: rawSec, mudancas, restaurarTudo, faltam, irPara, recalc, importar, temErro: () => ordem.some((k) => erros[k].length) || faltam().length > 0, set aoMudar(f) { api2.aoMudar = f; } };
+  return { unit, el, d, config, previa, saida, guardada: !!guardada, raw: rawSec, drop: dropSec, mudancas, restaurarTudo, faltam, irPara, recalc, importar, temErro: () => ordem.some((k) => erros[k].length) || faltam().length > 0, set aoMudar(f) { api2.aoMudar = f; } };
 }
 
 // The `.container` as text, in the Customize screen: read it, change it, check it, keep it as the person's own.
@@ -2778,6 +2780,40 @@ function rawUnit(a, unit, d, pre) {
     d.installed_text ? h("details", {}, h("summary", {}, t("rawRunning")),
       h("pre", {}, d.installed_text + (d.text ? `\n# ---- ${d.file} ----\n${d.text}` : ""))) : null);
   return { el, value: atual, difere, editado, revisar, ack: () => ack.checked, open: () => { el.open = true; } };
+}
+
+// The person's own lines for a unit, as a Quadlet drop-in (`60-custom.conf`) beside the generated ones: they win over the mode's and the form's, and
+// survive an update. Nothing in the repository changes. Saved with the install (before it) or at once (after it).
+function dropinUnit(a, unit, d, pre) {
+  const salvo = pre && (S.preDrop[a.id] || {})[unit];
+  const guardado = d.custom_dropin || "";
+  const inicial = salvo !== undefined && salvo !== false ? salvo : guardado;
+  const area = h("textarea", { class: "raw drop", rows: 8, spellcheck: false, "aria-label": t("dpTitle"), id: `drop-${unit}`, placeholder: "[Container]\nEnvironment=KEY=value\n" });
+  area.value = inicial;
+  const saida = h("div", { class: "cust-out" });
+  const ack = h("input", { type: "checkbox", id: `dropack-${unit}` });
+  const ackLinha = h("label", { class: "check", hidden: true }, ack, ` ${t("rawAck")}`);
+  const difere = () => area.value.trim() !== guardado.trim();
+  async function revisar() {
+    let r;
+    try { r = await api("/api/custom/dropin-check", { unit, text: area.value }); }
+    catch (e) { fill(saida, h("p", { class: "note" }, String(e.message))); return { errors: [String(e.message)], warnings: [] }; }
+    fill(saida,
+      r.errors.length ? h("ul", { class: "cust-errors" }, ...r.errors.map((x) => h("li", {}, x))) : null,
+      r.warnings.length ? h("ul", { class: "cust-warn" }, ...r.warnings.map((x) => h("li", {}, x))) : null,
+      !r.errors.length && !r.warnings.length ? h("p", { class: "cust-note" }, r.empty ? t("dpEmpty") : t("rawOk")) : null);
+    ackLinha.hidden = !r.warnings.length;
+    return r;
+  }
+  const el = h("details", { class: "cust-group tech drop-sec", open: !!guardado || (salvo !== undefined && salvo !== false) },
+    h("summary", {}, t("dpTitle")),
+    h("p", { class: "cust-note" }, t("dpHint")),
+    area,
+    h("div", { class: "row" },
+      h("button", { type: "button", class: "ghost", onclick: revisar }, t("rawCheck")),
+      h("button", { type: "button", class: "ghost", onclick: () => { area.value = guardado; saida.textContent = ""; } }, t("dpUndo"))),
+    saida, ackLinha);
+  return { el, value: () => area.value, difere, revisar, ack: () => ack.checked, open: () => { el.open = true; } };
 }
 
 // A unit the repository changed after the install counts as an update; this says what changed, before it is applied.
@@ -3079,18 +3115,27 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
       proprias[f.unit] = f.raw.value();
     }
     if (precisaAck) return;
+    const proprios = {};
+    for (const f of formas) {
+      if (!f.drop.difere()) continue;
+      const rv = await f.drop.revisar();
+      if (rv.errors.length) { mostrar(f); f.drop.open(); return; }
+      if (rv.warnings.length && !f.drop.ack()) { mostrar(f); f.drop.open(); return; }
+      proprios[f.unit] = f.drop.value();
+    }
+    if (Object.keys(proprios).length) { S.preDrop[a.id] = proprios; S.preDropAck[a.id] = true; } else { delete S.preDrop[a.id]; delete S.preDropAck[a.id]; }
     S.preCustom[a.id] = {};
     for (const f of mudadas) if (!(f.unit in proprias)) S.preCustom[a.id][f.unit] = f.config();
     if (!Object.keys(S.preCustom[a.id]).length) delete S.preCustom[a.id];
     if (Object.keys(proprias).length) { S.preUnit[a.id] = proprias; S.preUnitAck[a.id] = true; } else { delete S.preUnit[a.id]; delete S.preUnitAck[a.id]; }
     if (inst) {
-      const custom = S.preCustom[a.id] || null, unidades = S.preUnit[a.id] || null, ack = !!S.preUnitAck[a.id];
+      const custom = S.preCustom[a.id] || null, unidades = S.preUnit[a.id] || null, ack = !!S.preUnitAck[a.id], linhas = S.preDrop[a.id] || null;
       inst.manter = true;
       $("custom").close();
       await installFlow(inst.base, () => api("/api/run", { app: inst.base.id, action: "install", instance: inst.nome,
         ...(Object.keys(escolhas).length ? { options: { ...escolhas } } : {}),
-        ...(custom ? { custom } : {}), ...(unidades ? { custom_units: unidades, ack } : {}) }), {});
-      delete S.preCustom[a.id]; delete S.preUnit[a.id]; delete S.preUnitAck[a.id];
+        ...(custom ? { custom } : {}), ...(unidades ? { custom_units: unidades, ack } : {}), ...(linhas ? { custom_dropins: linhas, ack_dropin: true } : {}) }), {});
+      delete S.preCustom[a.id]; delete S.preUnit[a.id]; delete S.preUnitAck[a.id]; delete S.preDrop[a.id]; delete S.preDropAck[a.id];
       return;
     }
     const valores = { secrets: {}, vars: {}, options: { ...escolhas } };
@@ -3109,15 +3154,21 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
       const rv = await f.raw.revisar();
       if (rv.errors.length || (rv.warnings.length && !f.raw.ack())) { mostrar(f); f.raw.open(); return; }
     }
+    const linhasEditadas = formas.filter((f) => f.drop.difere());
+    for (const f of linhasEditadas) {
+      const rv = await f.drop.revisar();
+      if (rv.errors.length || (rv.warnings.length && !f.drop.ack())) { mostrar(f); f.drop.open(); return; }
+    }
     let olhou = false;
     try { olhou = await aparencia.salvar(); } catch (e) { mostrar(formas.find((f) => f.unit === (principal && principal.unit)) || formas[0]); return; }
     const mudadas = editadas.length ? [] : await conferir();
     if (!mudadas) return;
-    if (!mudadas.length && !editadas.length) { if (olhou) { $("custom").close(); await load(); } return; }
+    if (!mudadas.length && !editadas.length && !linhasEditadas.length) { if (olhou) { $("custom").close(); await load(); } return; }
     $("custom").close();
     for (const f of editadas)
       await follow(() => api("/api/custom/unit-save", { unit: f.unit, text: f.raw.value(), ack: f.raw.ack() }));
     for (const f of mudadas) await follow(() => api("/api/custom/apply", { unit: f.unit, config: f.config() }));
+    for (const f of linhasEditadas) await follow(() => api("/api/custom/dropin-save", { unit: f.unit, text: f.drop.value(), ack: f.drop.ack() }));
   };
   const reverter = async () => {
     $("custom").close();
@@ -3127,6 +3178,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
     delete S.preCustom[a.id];
     delete S.preUnit[a.id];
     delete S.preUnitAck[a.id];
+    delete S.preDrop[a.id]; delete S.preDropAck[a.id];
     $("custom").close();
     showCustom(a, ativa.unit, true);
   };
@@ -3136,7 +3188,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
     h("button", { type: "button", class: "link foot-link", title: t("expHint"), onclick: exportar }, t("expBtn")),
     h("button", { type: "button", class: "link foot-link", title: t("impHint"), onclick: () => arquivo.click && arquivo.click() }, t("impBtn")),
     arquivo,
-    pre && (S.preCustom[a.id] || S.preUnit[a.id]) ? h("button", { type: "button", class: "danger", onclick: descartar }, t("preDiscard")) : null,
+    pre && (S.preCustom[a.id] || S.preUnit[a.id] || S.preDrop[a.id]) ? h("button", { type: "button", class: "danger", onclick: descartar }, t("preDiscard")) : null,
     !pre && formas.some((f) => f.d.override) ? h("button", { type: "button", class: "danger", onclick: reverter }, t("revertBtn")) : null,
     !pre && formas.some((f) => f.d.custom_unit) ? h("button", { type: "button", class: "danger", title: t("rawUnitReset"), onclick: async () => {
       const f = formas.find((x) => x.d.custom_unit && x.unit === ativa.unit) || formas.find((x) => x.d.custom_unit);
@@ -3448,14 +3500,17 @@ async function run(action, file = "") {
   $("p-form").hidden = true;
   const custom = action === "install" && S.preCustom[a.id] ? S.preCustom[a.id] : null;
   const unidades = action === "install" && S.preUnit[a.id] ? S.preUnit[a.id] : null;
+  const linhas = action === "install" && S.preDrop[a.id] ? S.preDrop[a.id] : null;
   const purge = action === "remove" && !!($("p-form").querySelector("[data-purge]") || {}).checked;
   const iniciar = () => api("/api/run", { app: a.id, action, secrets, vars, file, confirm,
                                        ...(trial ? { trial, trial_purge } : {}), ...(custom ? { custom } : {}),
                                        ...(unidades ? { custom_units: unidades, ack: !!S.preUnitAck[a.id] } : {}),
+                                       ...(linhas ? { custom_dropins: linhas, ack_dropin: true } : {}),
                                        ...(purge ? { purge: true } : {}), ...(Object.keys(options).length ? { options } : {}) });
   await (action === "install" ? installFlow(a, iniciar) : follow(iniciar));
   if (custom) delete S.preCustom[a.id];
   if (unidades) { delete S.preUnit[a.id]; delete S.preUnitAck[a.id]; }
+  if (linhas) { delete S.preDrop[a.id]; delete S.preDropAck[a.id]; }
   if (action === "backup" || action === "restore") showBackups(a);
 }
 
@@ -3967,7 +4022,7 @@ async function showInstanceSheet(a) {
     try { r = await api("/api/instance/draft", { app: a.id, name: suf, lang: S.lang }); } catch (e) { return String(e.message); }
     const velho = est.id;
     est.id = r.id; est.nome = suf;
-    if (velho) { await descartar(velho); delete S.preCustom[velho]; delete S.preUnit[velho]; delete S.preUnitAck[velho]; }
+    if (velho) { await descartar(velho); delete S.preCustom[velho]; delete S.preUnit[velho]; delete S.preUnitAck[velho]; delete S.preDrop[velho]; delete S.preDropAck[velho]; }
     await showCustom(r.app, null, true, est);        // the draft's entry comes with the answer: the catalog never lists it
     return null;
   };

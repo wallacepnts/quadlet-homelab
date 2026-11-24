@@ -591,7 +591,7 @@ body.has-bg .card, body.has-bg #nav, body.has-bg .stat, body.has-bg nav#groups b
 @media (max-width: 720px) { #f-layout { grid-template-columns: 1fr; } #f-side { display: flex; overflow-x: auto; border: 0; padding: 0 0 var(--s-1); } #f-side button { width: auto; white-space: nowrap; } #f-side h4 { display: none; } }
 
 /* ---- The .container as text ---------------------------------------------------------------------- */
-textarea.raw { width: 100%; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: var(--fs-xs); line-height: 1.45; tab-size: 4; white-space: pre; overflow: auto;
+textarea.raw, textarea.drop { width: 100%; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: var(--fs-xs); line-height: 1.45; tab-size: 4; white-space: pre; overflow: auto;
                background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--s-3); resize: vertical; }
 .raw-sec .row { margin: .5rem 0; } .raw-sec details pre { max-height: 18rem; }
 
