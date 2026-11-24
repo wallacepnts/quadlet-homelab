@@ -317,6 +317,21 @@ VALUE_KEY = re.compile(r"[a-z0-9][a-z0-9._-]{0,30}")
 ICON_TONES = ("light", "color", "dark", "full")
 
 
+def text(x, lang="en"):
+    """A text the manifest gives as a string or as `{"en": "...", "pt": "..."}`: the one in `lang`, else English."""
+    if isinstance(x, dict):
+        return x.get(lang) or x.get("en") or ""
+    return x if isinstance(x, str) else ""
+
+
+def _text_ok(x):
+    """A non-empty string, or `{"en": "...", "pt": "..."}` with English (the other language optional)."""
+    if isinstance(x, dict):
+        return (set(x) <= {"en", "pt"} and isinstance(x.get("en"), str) and x["en"].strip() != ""
+                and (x.get("pt") is None or isinstance(x["pt"], str)))
+    return isinstance(x, str) and x.strip() != ""
+
+
 def option_problems(data, folder=None):
     """What is wrong with `options`, as a list.
 
@@ -342,8 +357,8 @@ def option_problems(data, folder=None):
             continue
         for k in set(o) - {"question", "default", "values"}:
             erros.append(f"{onde}: unknown key {k!r}")
-        if not isinstance(o.get("question"), str) or not o["question"].strip():
-            erros.append(f'{onde}: "question" is required')
+        if not _text_ok(o.get("question")):
+            erros.append(f'{onde}: "question" is required (a text, or {{"en": "...", "pt": "..."}})')
         vals = o.get("values")
         if not isinstance(vals, dict) or len(vals) < 2:
             erros.append(f'{onde}: "values" needs at least two values (one is no choice)')
@@ -359,8 +374,8 @@ def option_problems(data, folder=None):
                 continue
             for k in set(v) - {"label", "units", "env", "secrets", "image_suffix"}:
                 erros.append(f"{ov}: unknown key {k!r}")
-            if not isinstance(v.get("label"), str) or not v["label"].strip():
-                erros.append(f'{ov}: "label" is required')
+            if not _text_ok(v.get("label")):
+                erros.append(f'{ov}: "label" is required (a text, or {{"en": "...", "pt": "..."}})')
             for k in ("units", "secrets"):
                 if k in v and not (isinstance(v[k], list) and all(isinstance(x, str) and x for x in v[k])):
                     erros.append(f'{ov}: "{k}" is a list of names')

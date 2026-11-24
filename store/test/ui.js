@@ -435,6 +435,21 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
         confere(chips2.join("|") === "App|Banco de dados · postgres" && tag1.value === "9.9", `escolher o modo traz o container do banco e mantém o que foi escrito (${chips2.join("|")}, ${tag1 && tag1.value})`);
         const sel2 = [...folhaC.walk()].find((e) => e.tag === "select" && e.attrs && e.attrs["aria-label"] === "Qual banco?");
         confere(sel2 && sel2.value === "postgres", "o seletor fica no modo escolhido");
+        // the variant of an image ("-minimal") belongs to the mode: the list leaves it out, and a tag written gets it back
+        { const comSfx = (chosen) => [{ key: "database", question: { en: "Which?", pt: "Qual banco?" }, default: "sqlite", chosen, values: [{ value: "sqlite", label: { en: "SQLite", pt: "SQLite" }, image_suffix: "" }, { value: "postgres", label: { en: "PostgreSQL", pt: "PostgreSQL (próprio)" }, image_suffix: "-minimal" }] }];
+          g.options = comSfx("postgres"); g.units = [{ ...un0[0], unit: "gitea", image: "ghcr.io/o/r:1.0", installed_image: null }]; g.main_unit = "gitea";
+          const tagsA = rotas["/api/tags"]; rotas["/api/tags"] = { tags: ["2.0-minimal", "2.0", "1.9-minimal", "1.9"] };
+          await api.showCustom(g, null, true); await esperar(150);
+          const opcaoTexto = [...folhaC.walk()].find((e) => e.tag === "option" && /próprio/.test(e.textContent));
+          confere(!!opcaoTexto && !!/Como instalar/.test(folhaC.textContent), "o texto da opção vem na língua do painel (pt)");
+          const tagM = [...folhaC.walk()].find((e) => e.tag === "input" && e.attrs && e.attrs["aria-label"] === "Versão (tag)");
+          const formuM = [...folhaC.walk()].find((e) => e.tag === "form");
+          const lista = [...folhaC.walk()].filter((e) => e.attrs && e.attrs.role === "option").map((e) => e.textContent);
+          confere(!lista.some((x) => /minimal/.test(x)), `a lista não mistura a variante (${lista.join(",")})`);
+          tagM.value = "1.9"; formuM.listeners.input(); const antesV = posts.length; await prever(folhaC);
+          const imgV = posts.slice(antesV).find((x) => x.rota === "/api/custom/preview").corpo.config.image;      // the first one: the click's own (a stale sheet's timer may post after)
+          confere(imgV === "ghcr.io/o/r:1.9-minimal", `uma versão escolhida volta com a variante do modo (${imgV})`);
+          rotas["/api/tags"] = tagsA; }
         delete rotas["/api/catalog-option"]; delete api.S.opcoes.gitea;
         g.options = op0; g.units = un0; g.main_unit = main0; g.options_locked = ol0; }
       g.asks = { secrets: [], vars: [] }; if ($("custom").open) $("custom").close(); }

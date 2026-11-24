@@ -19,12 +19,20 @@
   "secrets": { "any-sync-bundle-minio-key": "rand-alnum 32" },
   "options": {
     "mode": {
-      "question": "How should it run?",
+      "question": { "en": "How should it run?", "pt": "Como deve rodar?" },
       "default": "aio",
       "values": {
-        "aio": { "label": "All-in-one: MongoDB and Redis inside the bundle (the default)" },
+        "aio": {
+          "label": {
+            "en": "All-in-one: MongoDB and Redis inside the bundle (the default)",
+            "pt": "Tudo em um: MongoDB e Redis dentro do bundle (o padrão)"
+          }
+        },
         "external": {
-          "label": "MongoDB and Redis in their own containers (for a large library)",
+          "label": {
+            "en": "MongoDB and Redis in their own containers (for a large library)",
+            "pt": "MongoDB e Redis em containers próprios (para uma biblioteca grande)"
+          },
           "units": ["any-sync-bundle-mongo", "any-sync-bundle-redis"],
           "image_suffix": "-minimal",
           "env": {
@@ -33,7 +41,10 @@
           }
         },
         "s3": {
-          "label": "Files in S3 storage (MinIO, in its own container)",
+          "label": {
+            "en": "Files in S3 storage (MinIO, in its own container)",
+            "pt": "Arquivos em armazenamento S3 (MinIO, em container próprio)"
+          },
           "units": ["any-sync-bundle-minio"],
           "env": {
             "ANY_SYNC_BUNDLE_INIT_S3_BUCKET": "anytype-data",

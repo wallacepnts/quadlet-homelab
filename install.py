@@ -2023,6 +2023,7 @@ def snapshot_paths(s):
         caminhos.append(dest / u.name)
         if u.suffix == ".container":
             caminhos.append(imagepin.dropin_path(dest / u.name))
+            caminhos.append(options_dropin(dest / u.name))          # what the install options add: rewritten by an update, so it rolls back too
     return caminhos + list(s.strays())
 
 
@@ -2162,6 +2163,9 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
                       lambda u=u, target=target, modo=modo:
                           write_unit(u, target, modo, href_local)))
     steps.extend(gravar)
+    # What the chosen install options add to the main unit (the image variant, env, the units it needs) follows the repository's unit:
+    # a new tag has to reach the drop-in too, or the unit goes on running the old image under it.
+    steps.extend(option_steps(s, dest, warnings))
     steps.extend(pulls)
     warnings.extend(pin_warnings(pins))
     steps.append(("systemctl --user daemon-reload",
@@ -3298,6 +3302,10 @@ def pull_steps(s, pins=None):
             image = (pins or {}).get(u.stem, {}).get("image") or v
             if imagepin.tag_of(image) == "" and "@" not in image and u.stem in imagepin.templates(s.ini):
                 continue                       # bare and unpinned: nothing to pull (a sandbox)
+            sufixo = manifest.option_image_suffix(s.manifest, s.options) if s.manifest.get("options") else ""
+            principal = s.main_unit()
+            if sufixo and principal is not None and u == principal and ":" in image.rsplit("/", 1)[-1] and "@" not in image:
+                image += sufixo                # the install mode runs the main unit's image as its variant (options_dropin_text): that is the one to pull
             if image in vistos:
                 continue
             vistos.add(image)
@@ -4972,7 +4980,7 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         "architectures": vitrine.get("architectures"),
         # An install choice the developer offers (app.json options): asked on the first install, read-only after.
         "options": [{"key": k, "question": o["question"], "default": o["default"], "chosen": s.options[k],
-                     "values": [{"value": n, "label": v["label"]} for n, v in o["values"].items()]}
+                     "values": [{"value": n, "label": v["label"], "image_suffix": v.get("image_suffix", "")} for n, v in o["values"].items()]}
                     for k, o in (s.manifest.get("options") or {}).items()],
         "instance_of": (s.manifest.get("instance") or {}).get("of"),
         "icon_cfg": s.manifest.get("icon") or None,
@@ -5248,10 +5256,11 @@ def parse_options(app, dados, perguntar, home=None):
     for k, o in ops.items():
         if k in escolhidas or k in ja or not perguntar:
             continue
-        print(f"\n{o['question']}")
+        lingua = "pt" if qhui.PTBR else "en"
+        print(f"\n{manifest.text(o['question'], lingua)}")
         nomes = list(o["values"])
         for n, nome in enumerate(nomes, 1):
-            print(f"  {n}) {o['values'][nome]['label']}" + ("  [default]" if nome == o["default"] else ""))
+            print(f"  {n}) {manifest.text(o['values'][nome]['label'], lingua)}" + ("  [default]" if nome == o["default"] else ""))
         resp = input("> ").strip()
         escolhidas[k] = nomes[int(resp) - 1] if resp.isdigit() and 1 <= int(resp) <= len(nomes) else o["default"]
     return escolhidas or None

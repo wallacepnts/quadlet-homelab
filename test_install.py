@@ -546,6 +546,14 @@ def scenario_local(home):
     dropin = next(path(home, "systemd").rglob("any-sync-bundle.container.d/20-options.conf")).read_text()
     check("-minimal" in dropin and "Requires=any-sync-bundle-mongo.service any-sync-bundle-redis.service" in dropin and "ANY_SYNC_BUNDLE_INIT_MONGO_URI=" in dropin,
           "options: the external mode puts the -minimal image, its env and the two units it needs on the main unit")
+    unidade = next(path(home, "systemd").rglob("any-sync-bundle.container"))
+    arq = next(path(home, "systemd").rglob("any-sync-bundle.container.d/20-options.conf"))
+    unidade.write_text(unidade.read_text().replace("1.7.0-2026-10-12", "1.6.0-2026-08-18")); arq.write_text(arq.read_text().replace("-minimal", "-OLD"))
+    run("any-sync-bundle", "--update", "--apply", "--prefix", home)
+    check("1.7.0-2026-10-12-minimal" in arq.read_text() and "-OLD" not in arq.read_text(),
+          "options: an update rewrites the drop-in with the repository's tag and the variant (the image does not stay behind)")
+    check("podman pull ghcr.io/grishy/any-sync-bundle:1.7.0-2026-10-12-minimal" in run("any-sync-bundle", "--option", "mode=external", "--prefix", f"{home}/novo").stdout,
+          "options: the plan pulls the image of the chosen mode (the -minimal variant), not the plain one")
     check(cat["added"] is None or (isinstance(cat["added"], int) and cat["added"] > 1_600_000_000),
           f"--catalog says when the app first appeared in the history (an epoch), or nothing outside a clone ({cat['added']})")
 

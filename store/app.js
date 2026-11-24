@@ -165,6 +165,7 @@ const T = {
     warnMajor: (r, a, b) => `Mudar a versão de ${a} para ${b} num ${r.toLowerCase()} pode tornar os dados ilegíveis: faça um backup antes.`,
     warnDbPort: (r) => `Publicar a porta de um ${r.toLowerCase()} deixa qualquer um na rede tentar conectar; o app já fala com ele por dentro.`,
     restoreEvery: "Restaurar todos", restoreThis: "Restaurar este container", requiredOf: (n) => `Pedido por ${n}`,
+    suffixNote: (x) => `Neste modo a imagem é a variante "${x}" da versão escolhida: o painel acrescenta isso sozinho, então escolha a versão sem ${x}.`,
     installMode: "Como instalar", installModeHint: "A escolha vale na primeira instalação e depois fica fixa. Mudar muda os containers desta tela; o que você já preencheu nos que ficam é mantido.",
     secObrig: "Obrigatório", secGeral: "Geral", secAcesso: "Acesso", secDados: "Dados", secRecursos: "Recursos", secAvancado: "Avançado",
     changesCount: (n) => (n === 1 ? "1 alteração" : `${n} alterações`), changedHere: "Alterado aqui:", restoreField: "Voltar ao que era", restoreAll: "Restaurar tudo", fillRequired: "Preencha o que é obrigatório.",
@@ -436,6 +437,7 @@ const T = {
     warnMajor: (r, a, b) => `Changing the version from ${a} to ${b} on a ${r.toLowerCase()} can leave its data unreadable: back it up first.`,
     warnDbPort: (r) => `Publishing a ${r.toLowerCase()}'s port lets anyone on the network try to connect; the app already reaches it inside.`,
     restoreEvery: "Restore all", restoreThis: "Restore this container", requiredOf: (n) => `Asked by ${n}`,
+    suffixNote: (x) => `In this mode the image is the "${x}" variant of the version chosen: the panel adds it by itself, so pick the version without ${x}.`,
     installMode: "How to install", installModeHint: "The choice holds for the first install and stays fixed after. Changing it changes the containers on this sheet; what you filled in on the ones that stay is kept.",
     secObrig: "Required", secGeral: "General", secAcesso: "Access", secDados: "Data", secRecursos: "Resources", secAvancado: "Advanced",
     changesCount: (n) => (n === 1 ? "1 change" : `${n} changes`), changedHere: "Changed here:", restoreField: "Put it back", restoreAll: "Restore all", fillRequired: "Fill in what is required.",
@@ -2034,7 +2036,7 @@ function renderPanel() {
   const ops = gerenciando(a) ? (a.options || []) : [];
   $("p-options").hidden = !ops.length;
   fill($("p-options"), ...(ops.length ? [h("strong", {}, t("optionsTitle"))] : []),
-    ...ops.map((o) => h("div", {}, `${o.question} ${(o.values.find((v) => v.value === o.chosen) || {}).label || o.chosen}`)),
+    ...ops.map((o) => h("div", {}, `${askText(o.question)} ${askText((o.values.find((v) => v.value === o.chosen) || {}).label) || o.chosen}`)),
     ...(ops.length && a.options_locked ? [h("div", { class: "muted" }, t("optionLocked"))] : []));
   $("p-perms").hidden = !perms.length;
   fill($("p-perms"), ...(perms.length ? [h("strong", {}, t("permsTitle"))] : []),
@@ -2468,8 +2470,15 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
   const rawSec = rawUnit(a, unit, d, pre);
   // The image and its tag, both editable: what runs now (the drop-in's, else the version the host pinned, else the
   // repository's), and the tag a list of the registry's versions offers, or anything the person writes.
+  // An install mode can run the main unit's image under a variant of the same tag ("-minimal"): the mode puts the suffix on by itself, so the
+  // version here is the plain one, the list leaves the variants out, and a tag written here gets the suffix back.
+  const sufixos = [...new Set((a.options || []).flatMap((o) => o.values.map((v) => v.image_suffix).filter(Boolean)))];
+  const ehPrincipal = !a.main_unit || unit === a.main_unit;
+  const escolhidas = Object.fromEntries((a.options || []).map((o) => [o.key, (S.opcoes[a.id] || {})[o.key] || o.chosen]));
+  const sufixoAtivo = ehPrincipal ? ((a.options || []).flatMap((o) => o.values.filter((v) => v.value === escolhidas[o.key]).map((v) => v.image_suffix)).find(Boolean) || "") : "";
   const efetiva = (d.image_override || u.installed_image || u.image || "").replace(/@sha256:.*/, "");
-  const [repoIni, tagIni] = /^(.*?)(?::([^/:]+))?$/.exec(efetiva).slice(1).map((x) => x || "");
+  const [repoIni, tagIni0] = /^(.*?)(?::([^/:]+))?$/.exec(efetiva).slice(1).map((x) => x || "");
+  const tagIni = sufixoAtivo && tagIni0.endsWith(sufixoAtivo) ? tagIni0.slice(0, -sufixoAtivo.length) : tagIni0;
   const lerLeitura = (rotulo, valor) => h("label", { class: "field ro" }, rotulo, h("input", { type: "text", value: valor, readonly: true }));
   const campoImagem = h("input", { type: "text", value: repoIni, spellcheck: "false", autocomplete: "off", "aria-label": t("dockerImage") });
   const campoTag = h("input", { type: "text", value: tagIni, spellcheck: "false", autocomplete: "off", role: "combobox", "aria-expanded": "false",
@@ -2488,7 +2497,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
   campoTag.addEventListener("input", () => { automatica = false; });
   const carregaTags = async () => {
     let versoes = [];
-    try { versoes = (await api(`/api/tags?image=${encodeURIComponent(campoImagem.value.trim())}`)).tags || []; }
+    try { versoes = ((await api(`/api/tags?image=${encodeURIComponent(campoImagem.value.trim())}`)).tags || []).filter((v) => !(ehPrincipal && sufixos.some((sf) => v.endsWith(sf)))); }
     catch (e) { /* no list: the tag can still be typed */ }
     quantas = versoes.length;
     fill(lista, ...versoes.map((v) => h("li", { role: "option" }, h("button", { type: "button",
@@ -2528,7 +2537,8 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
   rede.addEventListener("input", avisoRede);
   const redeConfig = () => { const v = valorRede(); return v !== redeIni || d.network_override ? v : ""; };
   const imagemConfig = () => {
-    const ref = campoImagem.value.trim() + (campoTag.value.trim() ? `:${campoTag.value.trim()}` : "");
+    const tag = campoTag.value.trim();
+    const ref = campoImagem.value.trim() + (tag ? `:${tag}${sufixoAtivo && !tag.endsWith(sufixoAtivo) ? sufixoAtivo : ""}` : "");
     const mudou = campoImagem.value.trim() !== repoIni || campoTag.value.trim() !== tagBase;
     return mudou || d.image_override ? ref : "";          // untouched: the unit, and its pinned version, are left alone
   };
@@ -2576,7 +2586,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
   const paineis = {
     geral: [modo, d.base_changed ? h("p", { class: "note" }, t("baseChanged")) : null, d.override ? h("p", { class: "cust-note" }, `${t("filePath")}: ${d.file}`) : null,
       h("div", { class: "cust-two" }, h("label", { class: "field" }, t("dockerImage"), campoImagem), h("label", { class: "field" }, t("dockerTag"), h("div", { class: "combo" }, campoTag, seta, lista))),
-      h("p", { class: "cust-note" }, t("tagHint")), avisoMaior, nomeContainer, topo ? topo.look : null],
+      h("p", { class: "cust-note" }, t("tagHint")), sufixoAtivo ? h("p", { class: "cust-note" }, t("suffixNote")(sufixoAtivo)) : null, avisoMaior, nomeContainer, topo ? topo.look : null],
     acesso: [topo ? topo.web : null, h("label", { class: "field" }, t("lkNetwork"), h("div", { class: "combo" }, rede, setaRede, listaRede)), notaRede, avisoPorta, G.ports.el,
       h("div", { class: "cust-presets" }, h("button", { type: "button", class: "ghost", title: t("onlyHereHint"), onclick: () => G.ports.set(G.ports.read().map((p) => (p.opaque || p.raw ? p : { ...p, bind: "127.0.0.1" }))) }, t("onlyHere")),
         h("span", { class: "cust-note" }, t("onlyHereHint")))],
@@ -2915,7 +2925,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   const escolhas = Object.fromEntries((a.options || []).map((o) => [o.key, (S.opcoes[a.id] || {})[o.key] || o.chosen]));
   const modo = pre && (a.options || []).length && !a.options_locked ? h("div", { class: "cust-group install-mode" }, h("h4", {}, t("installMode")),
     ...a.options.map((o) => {
-      const sel = h("select", { "aria-label": o.question }, ...o.values.map((v) => h("option", { value: v.value, selected: v.value === escolhas[o.key] }, v.label)));
+      const sel = h("select", { "aria-label": askText(o.question) }, ...o.values.map((v) => h("option", { value: v.value, selected: v.value === escolhas[o.key] }, askText(v.label))));
       sel.value = escolhas[o.key];
       sel.addEventListener("change", async () => {
         const novas = { ...escolhas, [o.key]: sel.value };
@@ -2926,7 +2936,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
           await showCustom(r.app, null, true, inst, guardado);
         } catch (e) { toast(String(e.message)); sel.value = escolhas[o.key]; }
       });
-      return h("label", { class: "field" }, o.question, sel);
+      return h("label", { class: "field" }, askText(o.question), sel);
     }), h("p", { class: "cust-note" }, t("installModeHint"))) : null;
   const chaveDe = (f) => (principal && f.unit === principal.unit ? "main" : f.unit.startsWith(`${a.id}-`) ? f.unit.slice(a.id.length + 1) : f.unit);
   const formas = [];
@@ -3297,10 +3307,10 @@ function buildForm(a, action, file = "") {
   if (action === "install") {
     // What the developer offers at the first install (a database, say): chosen here, read-only afterwards.
     for (const o of a.options || []) {
-      const sel = h("select", { "data-option": o.key, "aria-label": o.question },
-        ...o.values.map((v) => h("option", { value: v.value, selected: v.value === o.chosen }, v.label)));
+      const sel = h("select", { "data-option": o.key, "aria-label": askText(o.question) },
+        ...o.values.map((v) => h("option", { value: v.value, selected: v.value === o.chosen }, askText(v.label))));
       sel.value = o.chosen;
-      campos.push(h("label", {}, `${o.question} `, sel));
+      campos.push(h("label", {}, `${askText(o.question)} `, sel));
     }
   }
   if (action === "install") {
