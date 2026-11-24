@@ -1,11 +1,12 @@
 [Unit]
-Description=Any-Sync-Bundle server — AIO mode (Mongo + Redis embedded)
+Description=Any-Sync-Bundle server
 
 [Container]
 Image=ghcr.io/grishy/any-sync-bundle:1.7.0-2026-10-12
 ContainerName=any-sync-bundle
 
 Network=tsdproxy-net.network
+Network=any-sync-bundle-net.network
 PublishPort=33010:33010
 PublishPort=33020:33020/udp
 

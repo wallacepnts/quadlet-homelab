@@ -20,6 +20,9 @@ and is maintained by hand.
 | `adguardhome` | yes | 1 (`net_bind_service`) |
 | `anki` | yes | **none** + `User=65532` |
 | `any-sync-bundle` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `any-sync-bundle-minio` | no | podman default |
+| `any-sync-bundle-mongo` | no | podman default |
+| `any-sync-bundle-redis` | no | podman default |
 | `audiobookshelf` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `authentik` | yes | **none** + `User=1000` |
 | `authentik-postgres` | yes | **none** + `User=70` |
@@ -248,6 +251,15 @@ exits cleanly, with code 0.
 `TimeoutStopSec` is long on purpose: upstream's compose gives it `stop_grace_period: 2m`, and the reason shows up as the
 store grows. The embedded MongoDB flushes and checkpoints on shutdown, and systemd's default is 90 s and then `SIGKILL`,
 which would kill Mongo mid-write, on the very stop the backup asked for.
+
+The `external` and `s3` modes (app.json `options.mode`) were written from upstream's `compose.external.yml` and `compose.s3.yml`
+(same images, commands and variables; Mongo's replica set is started by the health check, as upstream does) and checked by
+`check.py` and the Quadlet generator, **not run on a host**. Their units carry no hardening beyond `PidsLimit` and
+`NoNewPrivileges`: nothing was measured (rule 20), so the table says `podman default`. Two things differ from upstream and should be
+confirmed on the first run: MinIO's bucket `anytype-data` is made by `mkdir` in the container's start command (a directory at the
+drive's root is a bucket) instead of upstream's one-shot `minio-init`, and the S3 key is a generated secret, not `minioadmin`. The
+`-minimal` image of `external` mode runs the same health probe as the all-in-one image (`bash -c </dev/tcp/…`), which assumes bash
+is there.
 
 ### authentik
 

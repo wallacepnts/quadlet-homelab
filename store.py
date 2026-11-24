@@ -3329,8 +3329,15 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 cmds = [qh(app, *extra, *(["--purge"] if action == "remove" and q.get("purge") == "1" else []))]
             if action == "install":
-                # The dry-run of each service the install takes along, in order.
-                cmds = [qh(x) for x in chain(app)]
+                # The dry-run of each service the install takes along, in order; the app's own with the install choices asked about, if any.
+                ops = manifest.load(app_dir(app)).get("options") or {}
+                escolhas = []
+                for par in urllib.parse.parse_qs(url.query).get("option", []):
+                    k, _, v = par.partition("=")
+                    if k not in ops or v not in ops[k]["values"]:
+                        return self._json(400, {"error": loc("unknown action")})
+                    escolhas.append(f"--option={k}={v}")
+                cmds = [qh(x, *(escolhas if x == app else [])) for x in chain(app)]
             saida, rc = "", 0
             for i, c in enumerate(cmds):
                 r = subprocess.run(c, capture_output=True, text=True, stdin=subprocess.DEVNULL,
@@ -3476,6 +3483,25 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, list_dirs(q.get("path", "")))
             except ValueError as e:
                 return self._json(400, {"error": str(e)})
+        if url.path == "/api/catalog-option":
+            # The catalog entry of an app as it would be with other install choices (what units each one switches on): read-only,
+            # so the custom install sheet can redraw its containers before anything is installed.
+            app = q.get("app", "")
+            if not service_dir(app):
+                return self._json(400, {"error": loc("unknown service")})
+            ops = manifest.load(app_dir(app)).get("options") or {}
+            escolhas = {}
+            for par in urllib.parse.parse_qs(url.query).get("option", []):
+                k, _, v = par.partition("=")
+                if k not in ops or v not in ops[k]["values"]:
+                    return self._json(400, {"error": loc("unknown action")})
+                escolhas[k] = v
+            r = subprocess.run(qh("--catalog", app, *(f"--option={k}={v}" for k, v in escolhas.items())), capture_output=True, text=True,
+                               env=qh_env("pt" if q.get("lang") == "pt" else "en"), cwd=ROOT, timeout=60)
+            try:
+                return self._json(200, {"app": apply_look(json.loads(r.stdout))["apps"][0]})
+            except (ValueError, IndexError):
+                return self._json(500, {"error": loc("could not read the draft")})
         if url.path == "/api/custom":
             unit = q.get("unit", "")
             if not unit_exists(unit):
@@ -4498,6 +4524,11 @@ def selftest():
             unidade = Path(tmp, ".config/containers/systemd/homebox.container")
             est = json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])
             assert est["override"] is False and est["roots"] and est["restart"] == "always", est
+            # the install choices of an app, read-only: the units each value switches on (nothing is installed)
+            st_o, _, corpo_o = pedir("/api/catalog-option?app=paperless-ngx&option=database%3Dpostgres", headers=ok)
+            assert st_o == 200 and "paperless-ngx-postgres" in [u["unit"] for u in json.loads(corpo_o)["app"]["units"]], (st_o, corpo_o[:200])
+            assert pedir("/api/catalog-option?app=paperless-ngx&option=database%3Dnada", headers=ok)[0] == 400, "a value the app does not offer"
+            assert pedir("/api/catalog-option?app=nao-existe", headers=ok)[0] == 400, "an unknown app"
             assert "SYS_ADMIN" not in est["caps_ok"] and set(est["limits"]) == {"memory", "cpu"}
             for ruim in ("../x", "nao-existe"):
                 assert pedir(f"/api/custom?unit={ruim}", headers=ok)[0] == 400, ruim

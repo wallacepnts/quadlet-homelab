@@ -1,0 +1,5 @@
+[Unit]
+Description=Any-Sync-Bundle network
+
+[Network]
+NetworkName=any-sync-bundle-net

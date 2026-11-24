@@ -16,5 +16,40 @@
   "architectures": ["amd64", "arm64"],
   "category": "Productivity",
   "no_gui": true,
-  "backup": { "mode": "stop" }
+  "secrets": { "any-sync-bundle-minio-key": "rand-alnum 32" },
+  "options": {
+    "mode": {
+      "question": "How should it run?",
+      "default": "aio",
+      "values": {
+        "aio": { "label": "All-in-one: MongoDB and Redis inside the bundle (the default)" },
+        "external": {
+          "label": "MongoDB and Redis in their own containers (for a large library)",
+          "units": ["any-sync-bundle-mongo", "any-sync-bundle-redis"],
+          "image_suffix": "-minimal",
+          "env": {
+            "ANY_SYNC_BUNDLE_INIT_MONGO_URI": "mongodb://mongo:27017/?replicaSet=rs0",
+            "ANY_SYNC_BUNDLE_INIT_REDIS_URI": "redis://redis:6379/"
+          }
+        },
+        "s3": {
+          "label": "Files in S3 storage (MinIO, in its own container)",
+          "units": ["any-sync-bundle-minio"],
+          "env": {
+            "ANY_SYNC_BUNDLE_INIT_S3_BUCKET": "anytype-data",
+            "ANY_SYNC_BUNDLE_INIT_S3_ENDPOINT": "http://minio:9000",
+            "ANY_SYNC_BUNDLE_INIT_S3_FORCE_PATH_STYLE": "true",
+            "AWS_ACCESS_KEY_ID": "anysync"
+          },
+          "secrets": ["any-sync-bundle-minio-key:AWS_SECRET_ACCESS_KEY"]
+        }
+      }
+    }
+  },
+  "backup": { "mode": "stop" },
+  "units": {
+    "any-sync-bundle-mongo": { "upstream": "compose:grishy/any-sync-bundle:compose.external.yml" },
+    "any-sync-bundle-redis": { "upstream": "compose:grishy/any-sync-bundle:compose.external.yml" },
+    "any-sync-bundle-minio": { "upstream": "compose:grishy/any-sync-bundle:compose.s3.yml" }
+  }
 }

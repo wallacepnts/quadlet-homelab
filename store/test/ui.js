@@ -419,6 +419,24 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
         porTexto(folhaC, "Restaurar este container")[0].listeners.click(); await esperar(30);
         confere(!botoes($("c-tabs"))[1].classList.contains("changed") && !alertas().some((x) => x.hidden === false && /ilegíveis/.test(x.textContent)), "Restaurar este container desfaz só o dele e some o aviso");
         g.units = un0; g.main_unit = main0; }
+      // Phase 29: the install mode in the sheet (app.json options): choosing redraws the containers and keeps what was filled in
+      { const op0 = g.options, un0 = g.units, main0 = g.main_unit, ol0 = g.options_locked;
+        const opcao = (chosen) => [{ key: "database", question: "Qual banco?", default: "sqlite", chosen, values: [{ value: "sqlite", label: "SQLite" }, { value: "postgres", label: "PostgreSQL" }] }];
+        g.units = [{ ...un0[0], unit: "gitea", image: "ghcr.io/o/r:1.0" }]; g.main_unit = "gitea"; g.options = opcao("sqlite"); g.options_locked = false;
+        const comPg = { ...g, options: opcao("postgres"), units: [...g.units, { unit: "gitea-postgres", installed: false, image: "docker.io/postgres:16", installed_image: null, templated: false }] };
+        rotas["/api/catalog-option"] = { app: comPg };
+        await api.showCustom(g, null, true); await esperar(150);
+        const seletor = [...folhaC.walk()].find((e) => e.tag === "select" && e.attrs && e.attrs["aria-label"] === "Qual banco?");
+        confere(!!seletor && /Como instalar/.test(folhaC.textContent) && $("c-tabs").hidden === true, "a opção de instalação do app aparece no Geral");
+        const tag0 = [...folhaC.walk()].find((e) => e.tag === "input" && e.attrs && e.attrs["aria-label"] === "Versão (tag)"); tag0.value = "9.9";
+        const antesO = posts.length; seletor.value = "postgres"; await seletor.listeners.change(); await esperar(200);
+        const chips2 = botoes($("c-tabs")).map((b) => b.textContent);
+        const tag1 = [...folhaC.walk()].find((e) => e.tag === "input" && e.attrs && e.attrs["aria-label"] === "Versão (tag)");
+        confere(chips2.join("|") === "App|Banco de dados · postgres" && tag1.value === "9.9", `escolher o modo traz o container do banco e mantém o que foi escrito (${chips2.join("|")}, ${tag1 && tag1.value})`);
+        const sel2 = [...folhaC.walk()].find((e) => e.tag === "select" && e.attrs && e.attrs["aria-label"] === "Qual banco?");
+        confere(sel2 && sel2.value === "postgres", "o seletor fica no modo escolhido");
+        delete rotas["/api/catalog-option"]; delete api.S.opcoes.gitea;
+        g.options = op0; g.units = un0; g.main_unit = main0; g.options_locked = ol0; }
       g.asks = { secrets: [], vars: [] }; if ($("custom").open) $("custom").close(); }
     $("custom").open = false; rotas["/api/tags"] = { tags: ["1.2.0", "1.1.0"] };
     Object.assign(u0, { image: antes.image, installed_image: antes.inst, templated: antes.templ }); g.installed = antes.installed; }

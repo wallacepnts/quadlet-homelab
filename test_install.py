@@ -537,6 +537,15 @@ def scenario_local(home):
     web = cat["web"][0]
     check(web["local"] and web["local"].startswith("http://") and web["tailnet"] is None,
           f"--catalog still gives the LAN address, and no tailnet one without a tailnet ({web['local']})")
+    pl_pg = json.loads(run("--catalog", "paperless-ngx", "--option", "database=postgres", "--prefix", home).stdout)["apps"][0]
+    pl_sq = json.loads(run("--catalog", "paperless-ngx", "--prefix", home).stdout)["apps"][0]
+    check("paperless-ngx-postgres" in [u["unit"] for u in pl_pg["units"]] and pl_pg["options"][0]["chosen"] == "postgres"
+          and "paperless-ngx-postgres" not in [u["unit"] for u in pl_sq["units"]],
+          "--catalog APP --option K=V: the units of that choice, without installing anything (the default leaves the optional one out)")
+    run("any-sync-bundle", "--option", "mode=external", "--apply", "--prefix", home)
+    dropin = next(path(home, "systemd").rglob("any-sync-bundle.container.d/20-options.conf")).read_text()
+    check("-minimal" in dropin and "Requires=any-sync-bundle-mongo.service any-sync-bundle-redis.service" in dropin and "ANY_SYNC_BUNDLE_INIT_MONGO_URI=" in dropin,
+          "options: the external mode puts the -minimal image, its env and the two units it needs on the main unit")
     check(cat["added"] is None or (isinstance(cat["added"], int) and cat["added"] > 1_600_000_000),
           f"--catalog says when the app first appeared in the history (an epoch), or nothing outside a clone ({cat['added']})")
 

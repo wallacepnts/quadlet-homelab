@@ -1,0 +1,33 @@
+[Unit]
+Description=Any-Sync-Bundle MinIO (S3 mode)
+
+[Container]
+Image=docker.io/pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
+ContainerName=any-sync-bundle-minio
+Exec=-c "mkdir -p /data/anytype-data && exec minio server /data --console-address :9001 --address :9000"
+Entrypoint=/bin/sh
+
+Network=any-sync-bundle-net.network
+NetworkAlias=minio
+
+Environment=MINIO_ROOT_USER=anysync
+Secret=any-sync-bundle-minio-key,type=env,target=MINIO_ROOT_PASSWORD
+
+Volume=%h/.config/containers/volumes/any-sync-bundle/minio:/data:Z
+
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -f http://127.0.0.1:9000/minio/health/live || exit 1
+HealthInterval=5s
+HealthTimeout=10s
+HealthRetries=12
+HealthStartPeriod=10s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

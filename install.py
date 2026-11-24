@@ -1364,14 +1364,22 @@ def options_dropin_text(s):
     nomes = [u.stem for u in s.units if u.suffix == ".container"]
     extras = [u for u in nomes if u in manifest.option_units(m)]
     env, segredos = manifest.option_env(m, s.options), manifest.option_secret_env(m, s.options)
-    if not (extras or env or segredos):
+    sufixo = manifest.option_image_suffix(m, s.options)
+    imagem = None
+    if sufixo:
+        # The same release under another variant of its tag: read from the main unit as the repository has it now.
+        main = s.main_unit()
+        base = next((v for k, v in directives_of(main) if k == "Image"), "") if main is not None and main.is_file() else ""
+        if base and ":" in base.rsplit("/", 1)[-1] and "@" not in base:
+            imagem = base + sufixo
+    if not (extras or env or segredos or imagem):
         return None
     texto = ""
     if extras:
         deps = " ".join(f"{u}.service" for u in extras)
         texto += f"[Unit]\nAfter={deps}\nRequires={deps}\n\n"
-    if env or segredos:
-        texto += "[Container]\n" + "".join(f"Environment={k}={v}\n" for k, v in env.items())
+    if env or segredos or imagem:
+        texto += "[Container]\n" + (f"Image={imagem}\n" if imagem else "") + "".join(f"Environment={k}={v}\n" for k, v in env.items())
         texto += "".join(f"Secret={n},type=env,target={var}\n" for n, var in segredos)
     return texto
 
@@ -4907,9 +4915,9 @@ def parse_failures(texto):
     return saida
 
 
-def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None):
+def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=None):
     """One service as the store sees it: the window, what the install asks, the host."""
-    s = Service(d, home)
+    s = Service(d, home, None, opcoes)          # `opcoes`: what the store is asking about ("what if the install mode were this?"), else the saved or default choice
     vitrine = en.get(d, {})
     # What the install cannot invent: `manual` secrets and the ${VAR} of a
     # Volume= nobody set. Everything else is generated, so a form asks only this.
@@ -5046,7 +5054,7 @@ def run_migration(old_app, apply, prefix=None):
     return 0
 
 
-def show_catalog(apps=None, home=None):
+def show_catalog(apps=None, home=None, opcoes=None):
     """Every service as JSON on stdout: what a front end needs and nothing it must parse.
 
     Read-only, like --status: the store shows this and then calls the same
@@ -5080,7 +5088,7 @@ def show_catalog(apps=None, home=None):
         "legacy": migrate.legacy(home or Path.home()),
         "podman_recommended": RECOMMENDED_PODMAN,
         "podman_outdated": bool(podman_outdated()),
-        "apps": [catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas) for d in pastas],
+        "apps": [catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas, opcoes if len(pastas) == 1 else None) for d in pastas],
     }
     print(json.dumps(saida, ensure_ascii=False, indent=2))
     return 0
@@ -5898,7 +5906,8 @@ def main():
         return run_migration(a.migrate, a.apply, a.prefix)
 
     if a.catalog:
-        return show_catalog(a.app or None, a.prefix)
+        escolhas = {k: v for k, _, v in (x.partition("=") for x in (a.option or []))} or None       # --catalog APP --option K=V: the units of that choice
+        return show_catalog(a.app or None, a.prefix, escolhas)
 
     if a.trials:
         return show_trials(a.prefix)

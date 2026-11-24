@@ -20,6 +20,9 @@ motivo — e se mantém na mão.
 | `adguardhome` | yes | 1 (`net_bind_service`) |
 | `anki` | yes | **none** + `User=65532` |
 | `any-sync-bundle` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `any-sync-bundle-minio` | no | podman default |
+| `any-sync-bundle-mongo` | no | podman default |
+| `any-sync-bundle-redis` | no | podman default |
 | `audiobookshelf` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `authentik` | yes | **none** + `User=1000` |
 | `authentik-postgres` | yes | **none** + `User=70` |

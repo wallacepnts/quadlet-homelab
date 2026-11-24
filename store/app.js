@@ -165,6 +165,7 @@ const T = {
     warnMajor: (r, a, b) => `Mudar a versão de ${a} para ${b} num ${r.toLowerCase()} pode tornar os dados ilegíveis: faça um backup antes.`,
     warnDbPort: (r) => `Publicar a porta de um ${r.toLowerCase()} deixa qualquer um na rede tentar conectar; o app já fala com ele por dentro.`,
     restoreEvery: "Restaurar todos", restoreThis: "Restaurar este container", requiredOf: (n) => `Pedido por ${n}`,
+    installMode: "Como instalar", installModeHint: "A escolha vale na primeira instalação e depois fica fixa. Mudar muda os containers desta tela; o que você já preencheu nos que ficam é mantido.",
     secObrig: "Obrigatório", secGeral: "Geral", secAcesso: "Acesso", secDados: "Dados", secRecursos: "Recursos", secAvancado: "Avançado",
     changesCount: (n) => (n === 1 ? "1 alteração" : `${n} alterações`), changedHere: "Alterado aqui:", restoreField: "Voltar ao que era", restoreAll: "Restaurar tudo", fillRequired: "Preencha o que é obrigatório.",
     bellLabel: "Notificações", bellEmpty: "Tudo em dia.",
@@ -435,6 +436,7 @@ const T = {
     warnMajor: (r, a, b) => `Changing the version from ${a} to ${b} on a ${r.toLowerCase()} can leave its data unreadable: back it up first.`,
     warnDbPort: (r) => `Publishing a ${r.toLowerCase()}'s port lets anyone on the network try to connect; the app already reaches it inside.`,
     restoreEvery: "Restore all", restoreThis: "Restore this container", requiredOf: (n) => `Asked by ${n}`,
+    installMode: "How to install", installModeHint: "The choice holds for the first install and stays fixed after. Changing it changes the containers on this sheet; what you filled in on the ones that stay is kept.",
     secObrig: "Required", secGeral: "General", secAcesso: "Access", secDados: "Data", secRecursos: "Resources", secAvancado: "Advanced",
     changesCount: (n) => (n === 1 ? "1 change" : `${n} changes`), changedHere: "Changed here:", restoreField: "Put it back", restoreAll: "Restore all", fillRequired: "Fill in what is required.",
     bellLabel: "Notifications", bellEmpty: "All up to date.",
@@ -555,6 +557,7 @@ const S = {
   storeOrder: ["name", "installed", "notinstalled", "category", "added", "update"].includes(localStorage.getItem("qh-store-order")) ? localStorage.getItem("qh-store-order") : "name",
   storeFilter: "all",       // the store: all, installed, notinstalled
   storeCols: [1, 2, 3].includes(Number(localStorage.getItem("qh-store-cols"))) ? Number(localStorage.getItem("qh-store-cols")) : 2,
+  opcoes: {},               // the install choices made in the custom sheet, per app ({app: {option: value}})
   cat: null,                // the category chosen in the title of My apps (null = all)    // how My apps is sorted
   view: null,               // "apps" (what is installed) or "store" (the catalog); kept in the URL hash
   stats: {},                // unit -> {cpu, mem}, from /api/stats
@@ -2123,6 +2126,7 @@ function busy(on) {
 // What the custom-install sheet asked (a secret, a variable) goes into the install form, so it is not asked twice.
 function preencherForm(v) {
   if (!v) return;
+  for (const i of $("p-form").querySelectorAll("[data-option]")) if (v.options && v.options[i.dataset.option]) { i.value = v.options[i.dataset.option]; i.dataset.feito = "1"; }
   for (const i of $("p-form").querySelectorAll("[data-secret]")) if (v.secrets && v.secrets[i.dataset.secret]) i.value = v.secrets[i.dataset.secret];
   for (const i of $("p-form").querySelectorAll("[data-var]")) if (v.vars && v.vars[i.dataset.var]) i.value = v.vars[i.dataset.var];
 }
@@ -2134,7 +2138,7 @@ async function instalar(id, valores = null) {
   preencherForm(valores);
   // With the answers already given, only what is still empty (and required), or a choice to make, keeps the panel in front.
   const falta = valores
-    ? !!$("p-form").querySelector("[data-option]") || [...$("p-form").querySelectorAll("[data-secret],[data-var]")].some((i) => i.required && !i.value)
+    ? [...$("p-form").querySelectorAll("[data-option]")].some((i) => !i.dataset.feito) || [...$("p-form").querySelectorAll("[data-secret],[data-var]")].some((i) => i.required && !i.value)
     : ["secret", "var", "option"].some((k) => $("p-form").querySelector(`[data-${k}]`));
   if (!a.deprecated && !a.podman_too_old && !$("p-form").hidden && !falta) { await run("install"); return; }
   if (!$("panel").open) $("panel").showModal();
@@ -2145,8 +2149,9 @@ async function plan(action, file = "") {
   busy(true);
   if (!["restore", "backup"].includes(action)) $("p-section").hidden = true;
   try {
+    const escolhas = action === "install" ? Object.entries(S.opcoes[a.id] || {}).map(([k, v]) => `&option=${encodeURIComponent(`${k}=${v}`)}`).join("") : "";
     const p = await api(`/api/plan?app=${encodeURIComponent(a.id)}&action=${action}` +
-                        `&file=${encodeURIComponent(file)}&lang=${S.lang}`);
+                        `&file=${encodeURIComponent(file)}&lang=${S.lang}${escolhas}`);
     $("p-log-title").textContent = t("planTitle");
     out(`# ${t("plan")}\n\n${p.output}`);
     if (p.nothing) {
@@ -2402,7 +2407,7 @@ const maiorDe = (tag) => { const m = /(\d+)/.exec(String(tag || "")); return m ?
 
 // The form of ONE unit (a container). `pre`: before an install — it works on the unit as it will be written
 // and the choice is kept in S.preCustom; the install applies it once the unit exists.
-async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null) {
+async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null, modo = null) {
   const unit = u.unit;
   let d = await api(`/api/custom?unit=${encodeURIComponent(unit)}${pre ? "&pre=1" : ""}`);
   const guardada = pre && (S.preCustom[a.id] || {})[unit];
@@ -2569,7 +2574,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null)
     nomeContainer = h("div", {}, h("label", { class: "field" }, t("containerName"), entrada), nota);
   }
   const paineis = {
-    geral: [d.base_changed ? h("p", { class: "note" }, t("baseChanged")) : null, d.override ? h("p", { class: "cust-note" }, `${t("filePath")}: ${d.file}`) : null,
+    geral: [modo, d.base_changed ? h("p", { class: "note" }, t("baseChanged")) : null, d.override ? h("p", { class: "cust-note" }, `${t("filePath")}: ${d.file}`) : null,
       h("div", { class: "cust-two" }, h("label", { class: "field" }, t("dockerImage"), campoImagem), h("label", { class: "field" }, t("dockerTag"), h("div", { class: "combo" }, campoTag, seta, lista))),
       h("p", { class: "cust-note" }, t("tagHint")), avisoMaior, nomeContainer, topo ? topo.look : null],
     acesso: [topo ? topo.web : null, h("label", { class: "field" }, t("lkNetwork"), h("div", { class: "combo" }, rede, setaRede, listaRede)), notaRede, avisoPorta, G.ports.el,
@@ -2895,7 +2900,7 @@ function formAparencia(a) {
   return { el, look, web, campos, salvar, exportar, importar };
 }
 
-async function showCustom(a, unit, pre = false, inst = null) {
+async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   const todas = pre ? a.units : a.units.filter((u) => u.installed);
   const principal = a.units.find((u) => u.unit === a.main_unit) || mainUnit(a);
   // The app itself first, then its helpers (database, cache, workers) in their own tabs.
@@ -2906,16 +2911,38 @@ async function showCustom(a, unit, pre = false, inst = null) {
   // and Install waits until it is filled in. Not for an instance (it has none of its own).
   const donos = pre && !inst ? needs(a) : [];
   const obrig = pre && !inst ? [...donos.flatMap((x) => { const c = asksFields(x); return c.length ? [h("h4", {}, t("requiredOf")(x.name)), ...c] : []; }), ...asksFields(a)] : [];
+  // The install mode the app offers (app.json "options"): at the top of General, and choosing another redraws the containers it switches on.
+  const escolhas = Object.fromEntries((a.options || []).map((o) => [o.key, (S.opcoes[a.id] || {})[o.key] || o.chosen]));
+  const modo = pre && !inst && (a.options || []).length && !a.options_locked ? h("div", { class: "cust-group install-mode" }, h("h4", {}, t("installMode")),
+    ...a.options.map((o) => {
+      const sel = h("select", { "aria-label": o.question }, ...o.values.map((v) => h("option", { value: v.value, selected: v.value === escolhas[o.key] }, v.label)));
+      sel.value = escolhas[o.key];
+      sel.addEventListener("change", async () => {
+        const novas = { ...escolhas, [o.key]: sel.value };
+        const guardado = { look: aparencia.exportar(), units: Object.fromEntries(formas.map((f) => [chaveDe(f), f.config()])) };
+        try {
+          const r = await api(`/api/catalog-option?app=${encodeURIComponent(a.id)}&lang=${S.lang}&${Object.entries(novas).map(([k, v]) => `option=${encodeURIComponent(`${k}=${v}`)}`).join("&")}`);
+          S.opcoes[a.id] = novas;
+          await showCustom(r.app, null, true, inst, guardado);
+        } catch (e) { toast(String(e.message)); sel.value = escolhas[o.key]; }
+      });
+      return h("label", { class: "field" }, o.question, sel);
+    }), h("p", { class: "cust-note" }, t("installModeHint"))) : null;
+  const chaveDe = (f) => (principal && f.unit === principal.unit ? "main" : f.unit.startsWith(`${a.id}-`) ? f.unit.slice(a.id.length + 1) : f.unit);
   const formas = [];
-  try { for (const u of unidades) formas.push(await formDaUnidade(a, u, pre, u === principal ? aparencia : null, u === principal ? obrig : null, u === principal ? inst : null)); }
+  try { for (const u of unidades) formas.push(await formDaUnidade(a, u, pre, u === principal ? aparencia : null, u === principal ? obrig : null, u === principal ? inst : null, u === principal ? modo : null)); }
   catch (e) { return section(h("p", { class: "note" }, String(e.message))); }
+  if (estado) {
+    aparencia.importar(estado.look);
+    for (const f of formas) { const c = estado.units[chaveDe(f)]; if (c) f.importar(c); }
+  }
   let ativa = formas.find((f) => f.unit === unit) || formas[0];
   const corpo = $("c-body"), abas = $("c-tabs");
   $("c-title").textContent = pre ? `${t("install")} ${a.name}` : `${t("customize")} · ${a.name}`;
 
   // Export and import: the choices of the sheet as a file (never the secrets typed under Required), and back.
   const baseId = inst ? inst.base.id : a.id;
-  const chave = (f) => (principal && f.unit === principal.unit ? "main" : f.unit.startsWith(`${a.id}-`) ? f.unit.slice(a.id.length + 1) : f.unit);
+  const chave = chaveDe;
   const exportar = () => {
     const dados = { qh_custom: 1, app: baseId, name: a.name_default || a.name, look: aparencia.exportar(), units: Object.fromEntries(formas.map((f) => [chave(f), f.config()])) };
     baixar(`${baseId}-${t("expFile")}.json`, JSON.stringify(dados, null, 2));
@@ -3021,7 +3048,8 @@ async function showCustom(a, unit, pre = false, inst = null) {
       delete S.preCustom[a.id]; delete S.preUnit[a.id]; delete S.preUnitAck[a.id];
       return;
     }
-    const valores = { secrets: {}, vars: {} };
+    const valores = { secrets: {}, vars: {}, options: { ...escolhas } };
+    if (Object.keys(escolhas).length) S.opcoes[a.id] = { ...escolhas };
     for (const x of obrig) {
       if (x.dataset && x.dataset.secret && x.value) valores.secrets[x.dataset.secret] = x.value;
       else if (x.dataset && x.dataset.var && x.value) valores.vars[x.dataset.var] = x.value;

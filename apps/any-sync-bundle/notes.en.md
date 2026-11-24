@@ -5,3 +5,5 @@ cat ~/.config/containers/volumes/any-sync-bundle/data/client-config.yml
 ```
 
 Back up `bundle-config.yml`, next to it: it carries the private keys, and losing it means losing the network.
+
+**Modes.** In a custom install, "How to install" chooses how it runs, on the first install only: **all-in-one** (the default: MongoDB and Redis inside the bundle), **MongoDB and Redis in their own containers** (the `-minimal` image of the same release, for a large library), or **files in S3 storage** (a MinIO container; its key is generated). The two extra modes follow upstream's `compose.external.yml` and `compose.s3.yml`, and have not been run on a host yet: try them with a small library first.

@@ -322,8 +322,9 @@ def option_problems(data, folder=None):
 
     `options.<key>` is a choice the developer offers at the first install (a database, say):
     `{"question": "...", "default": "<value>", "values": {"<value>": {"label": "...", "units": [...],
-    "env": {"VAR": "x"}, "secrets": ["name", "other:VAR"]}}}`. A value switches on the optional units it names, adds
-    the variables to the `.env` and brings the secrets it needs. With `folder`, a named unit has to be a
+    "env": {"VAR": "x"}, "secrets": ["name", "other:VAR"], "image_suffix": "-minimal"}}}`. A value switches on the optional
+    units it names, adds the variables to the `.env`, brings the secrets it needs and, with `image_suffix`, runs the main unit's
+    image under the same tag with that suffix (a lighter variant of the same release). With `folder`, a named unit has to be a
     `.container` there; a named secret has to be one `secrets` makes."""
     ops = data.get("options")
     if ops is None:
@@ -356,13 +357,15 @@ def option_problems(data, folder=None):
             if not isinstance(v, dict):
                 erros.append(f"{ov} must be an object")
                 continue
-            for k in set(v) - {"label", "units", "env", "secrets"}:
+            for k in set(v) - {"label", "units", "env", "secrets", "image_suffix"}:
                 erros.append(f"{ov}: unknown key {k!r}")
             if not isinstance(v.get("label"), str) or not v["label"].strip():
                 erros.append(f'{ov}: "label" is required')
             for k in ("units", "secrets"):
                 if k in v and not (isinstance(v[k], list) and all(isinstance(x, str) and x for x in v[k])):
                     erros.append(f'{ov}: "{k}" is a list of names')
+            if "image_suffix" in v and not (isinstance(v["image_suffix"], str) and re.fullmatch(r"[A-Za-z0-9._-]{1,30}", v["image_suffix"])):
+                erros.append(f'{ov}: "image_suffix" is a short text of letters, digits, . _ - (like "-minimal")')
             if "env" in v and not (isinstance(v["env"], dict) and all(isinstance(a, str) and isinstance(b, str)
                                                                       and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", a)
                                                                       for a, b in v["env"].items())):
@@ -402,6 +405,12 @@ def option_env(data, chosen=None):
     """The variables the chosen values add to the `.env`."""
     return {k: v for chave, nome in chosen_options(data, chosen).items()
             for k, v in data["options"][chave]["values"][nome].get("env", {}).items()}
+
+
+def option_image_suffix(data, chosen=None):
+    """The suffix the chosen values put on the main unit's image tag ("" when none does)."""
+    return next((v for chave, nome in chosen_options(data, chosen).items()
+                 for v in [data["options"][chave]["values"][nome].get("image_suffix", "")] if v), "")
 
 
 def option_secrets(data, chosen=None):
@@ -681,6 +690,10 @@ def selftest():
           "postgres": {"label": "P", "secrets": ["s1:DB_PASS"]}}}}}
     assert problems(dm, ("Tools",)) == [] and option_secret_env(dm, {"database": "postgres"}) == [("s1", "DB_PASS")]
     assert option_secrets(dm, {"database": "postgres"}) == ["s1"] and option_secret_env(dm) == []
+    # image_suffix: the lighter variant of the same tag, a short text
+    dsfx = {**d, "options": {"mode": {"question": "Mode?", "default": "aio", "values": {"aio": {"label": "AIO"}, "ext": {"label": "External", "image_suffix": "-minimal"}}}}}
+    assert problems(dsfx, ("Tools",)) == [] and option_image_suffix(dsfx) == "" and option_image_suffix(dsfx, {"mode": "ext"}) == "-minimal"
+    assert problems({**d, "options": {"mode": {**dsfx["options"]["mode"], "values": {"aio": {"label": "A"}, "ext": {"label": "E", "image_suffix": "bad suffix"}}}}}, ("Tools",)), "a suffix with a space"
     bad = lambda o: problems({**d, "options": o}, ("Tools",))
     assert bad({"Database": opt["database"]}) and bad({"database": {**opt["database"], "default": "mysql"}})
     assert bad({"database": {**opt["database"], "values": {"a": {"label": "A"}}}}), "one value is no choice"

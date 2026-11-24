@@ -1,0 +1,29 @@
+[Unit]
+Description=Any-Sync-Bundle Redis Stack (external mode)
+
+[Container]
+Image=docker.io/redis/redis-stack-server:7.4.0-v7
+ContainerName=any-sync-bundle-redis
+Exec=redis-server --port 6379 --dir /data/ --appendonly yes --maxmemory 256mb --maxmemory-policy noeviction --protected-mode no --loadmodule /opt/redis-stack/lib/redisbloom.so
+
+Network=any-sync-bundle-net.network
+NetworkAlias=redis
+
+Volume=%h/.config/containers/volumes/any-sync-bundle/redis:/data:Z
+
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL redis-cli -h 127.0.0.1 -p 6379 ping | grep -q PONG || exit 1
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=5s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target
