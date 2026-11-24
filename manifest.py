@@ -337,9 +337,9 @@ def option_problems(data, folder=None):
 
     `options.<key>` is a choice the developer offers at the first install (a database, say):
     `{"question": "...", "default": "<value>", "values": {"<value>": {"label": "...", "units": [...],
-    "env": {"VAR": "x"}, "secrets": ["name", "other:VAR"], "image_suffix": "-minimal",
+    "secrets": ["name", "other:VAR"], "image_suffix": "-minimal",
     "lines": {"Container": ["Notify=false"], "Service": ["ExecStartPost=..."]}}}}`. A value switches on the optional
-    units it names, adds the variables to the `.env`, brings the secrets it needs, with `image_suffix` runs the main unit's
+    units it names, turns on the variables of its `options/<key>-<value>.env.example` in the `.env`, brings the secrets it needs, with `image_suffix` runs the main unit's
     image under the same tag with that suffix (a lighter variant of the same release) and, with `lines`, adds those lines to the
     main unit's drop-in (a variant whose image has no shell cannot run the unit's health probe, say) With `folder`, a named unit has to be a
     `.container` there; a named secret has to be one `secrets` makes."""
@@ -374,7 +374,7 @@ def option_problems(data, folder=None):
             if not isinstance(v, dict):
                 erros.append(f"{ov} must be an object")
                 continue
-            for k in set(v) - {"label", "units", "env", "secrets", "image_suffix", "lines"}:
+            for k in set(v) - {"label", "units", "secrets", "image_suffix", "lines"}:
                 erros.append(f"{ov}: unknown key {k!r}")
             if not _text_ok(v.get("label")):
                 erros.append(f'{ov}: "label" is required (a text, or {{"en": "...", "pt": "..."}})')
@@ -386,10 +386,6 @@ def option_problems(data, folder=None):
                 erros.append(f'{ov}: "lines" is {{"Container": ["Key=value"], "Service": ["Key=value"]}}')
             if "image_suffix" in v and not (isinstance(v["image_suffix"], str) and re.fullmatch(r"[A-Za-z0-9._-]{1,30}", v["image_suffix"])):
                 erros.append(f'{ov}: "image_suffix" is a short text of letters, digits, . _ - (like "-minimal")')
-            if "env" in v and not (isinstance(v["env"], dict) and all(isinstance(a, str) and isinstance(b, str)
-                                                                      and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", a)
-                                                                      for a, b in v["env"].items())):
-                erros.append(f'{ov}: "env" is {{"VARIABLE": "value"}}')
             if folder is not None:
                 for u in v.get("units", []) if isinstance(v.get("units"), list) else []:
                     if not (Path(folder) / f"{u}.container").is_file():
@@ -421,10 +417,31 @@ def active_units(data, all_units, chosen=None):
     return [u for u in all_units if u not in option_units(data) or u in ligadas]
 
 
-def option_env(data, chosen=None):
-    """The variables the chosen values add to the `.env`."""
+def read_env_file(path):
+    """{KEY: value} from a file of `KEY=value` lines (comments and blanks skipped); {} when there is none."""
+    try:
+        linhas = Path(path).read_text().splitlines()
+    except OSError:
+        return {}
+    saida = {}
+    for l in linhas:
+        m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", l)
+        if m:
+            saida[m.group(1)] = m.group(2)
+    return saida
+
+
+def option_env_file(folder, chave, nome):
+    """Where a value keeps the variables it turns on: `options/<key>-<value>.env.example`, in the app's folder (never in the manifest)."""
+    return Path(folder) / "options" / f"{chave}-{nome}.env.example"
+
+
+def option_env(data, chosen=None, folder=None):
+    """The variables the chosen values turn on in the `.env`, read from their `options/<key>-<value>.env.example` files."""
+    if folder is None:
+        return {}
     return {k: v for chave, nome in chosen_options(data, chosen).items()
-            for k, v in data["options"][chave]["values"][nome].get("env", {}).items()}
+            for k, v in read_env_file(option_env_file(folder, chave, nome)).items()}
 
 
 def option_image_suffix(data, chosen=None):
@@ -708,12 +725,17 @@ def selftest():
     assert problems({**d, "category": "Nope"}, ("Tools",)) and problems({**d, "notes": "x"}, ("Tools",))
     opt = {"database": {"question": "Database?", "default": "sqlite", "values": {
         "sqlite": {"label": "SQLite"},
-        "postgres": {"label": "PostgreSQL", "units": ["x-pg"], "env": {"DB": "pg"}, "secrets": ["s1"]}}}}
+        "postgres": {"label": "PostgreSQL", "units": ["x-pg"], "secrets": ["s1"]}}}}
     dd = {**d, "options": opt}
     assert problems(dd, ("Tools",)) == [] and option_units(dd) == {"x-pg"}
     assert chosen_options(dd) == {"database": "sqlite"} and chosen_options(dd, {"database": "nope"}) == {"database": "sqlite"}
     assert active_units(dd, ["x", "x-pg"]) == ["x"] and active_units(dd, ["x", "x-pg"], {"database": "postgres"}) == ["x", "x-pg"]
-    assert option_env(dd) == {} and option_env(dd, {"database": "postgres"}) == {"DB": "pg"}
+    import tempfile
+    with tempfile.TemporaryDirectory() as t_env:       # the variables of a value are in options/<key>-<value>.env, not in the manifest
+        (Path(t_env) / "options").mkdir()
+        (Path(t_env) / "options" / "database-postgres.env.example").write_text("# comment\nDB=pg\nHOST=db\n")
+        assert option_env(dd, None, t_env) == {} and option_env(dd, {"database": "postgres"}, t_env) == {"DB": "pg", "HOST": "db"}
+    assert problems({**d, "options": {"database": {**opt["database"], "values": {"sqlite": {"label": "S"}, "postgres": {"label": "P", "env": {"DB": "pg"}}}}}}, ("Tools",)), "env in the manifest is refused"
     assert option_secrets(dd, {"database": "postgres"}) == ["s1"] and option_secrets(dd) == []
     dm = {**d, "options": {"database": {**opt["database"], "values": {**opt["database"]["values"],
           "postgres": {"label": "P", "secrets": ["s1:DB_PASS"]}}}}}

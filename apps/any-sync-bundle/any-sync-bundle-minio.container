@@ -10,7 +10,7 @@ Entrypoint=/bin/sh
 Network=any-sync-bundle-net.network
 NetworkAlias=minio
 
-Environment=MINIO_ROOT_USER=anysync
+EnvironmentFile=%h/.config/containers/env/any-sync-bundle-minio.env
 Secret=any-sync-bundle-minio-key,type=env,target=MINIO_ROOT_PASSWORD
 
 Volume=%h/.config/containers/volumes/any-sync-bundle/minio:/data:Z

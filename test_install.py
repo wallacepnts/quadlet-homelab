@@ -858,8 +858,11 @@ def scenario_options(tmp):
     d = path(pgh, "systemd", app)
     drop = (d / f"{app}.container.d" / "20-options.conf").read_text()
     check((d / f"{pg}.container").is_file(), "options: a chosen value installs its unit")
-    check("Requires=paperless-ngx-postgres.service" in drop and "Environment=PAPERLESS_DBENGINE=postgresql" in drop
-          and "Secret=paperless-ngx-db-password,type=env,target=PAPERLESS_DBPASS" in drop, "options: the drop-in carries Requires, env and the secret")
+    check("Requires=paperless-ngx-postgres.service" in drop and "Environment=" not in drop
+          and "Secret=paperless-ngx-db-password,type=env,target=PAPERLESS_DBPASS" in drop, "options: the drop-in carries Requires and the secret, no variable")
+    envp = (path(pgh, "env") / "paperless-ngx.env").read_text()
+    check("PAPERLESS_DBENGINE=postgresql" in envp and "PAPERLESS_DBHOST=db" in envp and "PAPERLESS_DBENGINE=sqlite" not in envp,
+          "options: the chosen value's variables (options/database-postgres.env.example) are in the .env, over the example's default")
     check(path(pgh, "volumes", app, "postgres").is_dir(), "options: the chosen unit's volume is made")
     run(app, "--update", "--apply", "--prefix", pgh)
     check((d / f"{app}.container.d" / "20-options.conf").is_file() and (d / f"{pg}.container").is_file(), "options: an update keeps the units and the drop-in")

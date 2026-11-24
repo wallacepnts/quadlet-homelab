@@ -25,12 +25,6 @@
         "postgres": {
           "label": "PostgreSQL (for a large library or many users)",
           "units": ["paperless-ngx-postgres"],
-          "env": {
-            "PAPERLESS_DBENGINE": "postgresql",
-            "PAPERLESS_DBHOST": "db",
-            "PAPERLESS_DBNAME": "paperless",
-            "PAPERLESS_DBUSER": "paperless"
-          },
           "secrets": ["paperless-ngx-db-password:PAPERLESS_DBPASS"]
         }
       }

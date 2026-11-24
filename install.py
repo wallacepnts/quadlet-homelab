@@ -1353,30 +1353,34 @@ def deprecation(ini):
 
 
 def option_env_split(s):
-    """(vars for the `.env`, vars for the drop-in, the `.env` path, its example) of the chosen options' `env`.
+    """(the chosen options' variables, {}, the `.env` path, its example): what the chosen values turn on in the `.env`.
 
-    A variable the app's `.env.example` names (commented or not) is a setting the person can see and edit in the `.env`, so the mode
-    turns it on there; one it does not name goes in the main unit's drop-in as an `Environment=`."""
-    todas = manifest.option_env(s.manifest, s.options) if s.manifest.get("options") else {}
+    The variables of a value are in the app's folder, `options/<key>-<value>.env.example` (never in app.json or a `.container`), and go to the
+    `.env` of the main unit, where the person sees and edits them. The empty second item is what the drop-in used to carry."""
+    todas = manifest.option_env(s.manifest, s.options, s.dir) if s.manifest.get("options") else {}
     main = s.main_unit()
     env = s.env_file_for(main.stem) if main is not None and main.is_file() else None
     exemplo = next((ex for ex, alvo in s.examples() if alvo is not None and env and str(alvo) == str(env)), None)
-    nomeadas = set(re.findall(r"^#?\s*([A-Za-z_][A-Za-z0-9_]*)=", exemplo.read_text(), re.M)) if exemplo else set()
-    return ({k: v for k, v in todas.items() if k in nomeadas}, {k: v for k, v in todas.items() if k not in nomeadas}, env, exemplo)
+    return todas, {}, env, exemplo
 
 
 def option_env_steps(s):
-    """The step that turns the chosen options' variables on in the `.env` (after the `.env` exists). An active value is the person's: kept."""
-    no_env, _, env, _ = option_env_split(s)
+    """The step that turns the chosen options' variables on in the `.env` (after the `.env` exists).
+
+    A variable is written when the line is missing, commented out, or still the value the `.env.example` ships; one the person changed is kept."""
+    no_env, _, env, exemplo = option_env_split(s)
     if not no_env or not env:
         return []
-    def garantir(env=Path(env), vars=dict(no_env)):
+    padrao = {e["key"]: e["value"] for e in parse_env(exemplo.read_text()) if e["active"]} if exemplo else {}
+
+    def garantir(env=Path(env), vars=dict(no_env), padrao=padrao):
         if not env.exists():
             return
         for k, v in vars.items():
-            if not re.search(rf"^{re.escape(k)}=", env.read_text(), re.M):
+            atual = re.search(rf"^{re.escape(k)}=(.*)$", env.read_text(), re.M)
+            if atual is None or (k in padrao and atual.group(1) == padrao[k]):
                 set_env_value(env, k, v)
-    return [(f"turn on {', '.join(no_env)} in {Path(env).name}  (the install mode's variables; an active value is kept)", garantir)]
+    return [(f"turn on {', '.join(no_env)} in {Path(env).name}  (the install mode's variables; a value you changed is kept)", garantir)]
 
 
 def options_dropin_text(s):
@@ -1390,7 +1394,7 @@ def options_dropin_text(s):
         return None
     nomes = [u.stem for u in s.units if u.suffix == ".container"]
     extras = [u for u in nomes if u in manifest.option_units(m)]
-    env, segredos = option_env_split(s)[1], manifest.option_secret_env(m, s.options)
+    env, segredos = {}, manifest.option_secret_env(m, s.options)
     sufixo = manifest.option_image_suffix(m, s.options)
     linhas = manifest.option_lines(m, s.options)
     imagem = None
