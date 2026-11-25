@@ -14,5 +14,6 @@
   "category": "Personal",
   "secrets": { "invio-admin-pass": "rand-base64 18", "invio-jwt-secret": "rand-hex 32" },
   "login": { "user": "admin", "password": "invio-admin-pass" },
+  "icon": { "bg": "#d6b4fc" },
   "units": { "invio": { "image": "v{version}" } }
 }
