@@ -1240,3 +1240,4 @@ button.env-q { border-radius: 4px; }
 .edit-unit > details > summary { display: none; } .edit-unit > details[hidden] { display: none; }
 .edit-unit > .seg { margin: var(--s-2) 0 var(--s-3); }
 .edit-unit > .seg button[aria-selected=true] { background: var(--card); box-shadow: var(--shadow); font-weight: 650; }
+.card.tile .plate[data-tone=full] { --ps: 100%; }

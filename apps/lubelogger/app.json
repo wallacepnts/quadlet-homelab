@@ -15,5 +15,6 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Personal",
+  "icon": { "bg": "#404040" },
   "units": { "lubelogger": { "upstream": "hargata/lubelog", "image": "v{version}" } }
 }
