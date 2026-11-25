@@ -17,5 +17,6 @@
   "config": {
     "instagram_monitor.conf": "%h/.config/containers/volumes/instagram-monitor/data/instagram_monitor.conf"
   },
+  "icon": { "bg": "#c837ab", "bg2": "#fd8a3a" },
   "units": { "instagram-monitor": { "upstream": "misiektoja/instagram_monitor", "image": "v{version}" } }
 }
