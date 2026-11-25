@@ -207,7 +207,7 @@ JOBS, JOB_LOCK = {}, threading.Lock()
 # changed is that service's installed side, never anyone's upstream.
 UPDATES, UPDATES_LOCK, UPDATES_TTL = {"at": None, "rows": None}, threading.Lock(), 24 * 3600
 # The jobs that change what is installed, and with it the comparison.
-MUDA_VERSAO = {"install", "update", "upgrade", "remove"}
+MUDA_VERSAO = {"install", "update", "upgrade", "update-all", "remove"}
 
 
 # -- the host, through qh --------------------------------------------------------
