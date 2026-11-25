@@ -1200,12 +1200,14 @@ function semFundoTile(img, tile) {
 }
 // On a tile icon, a chosen background replaces the tile's own; without one the original comes back.
 function trocaFundoTile(p, img) {
-  if (!p._tile) return;
-  if (!img.naturalWidth) { img.addEventListener("load", () => trocaFundoTile(p, img), { once: true }); return; }
+  // Until the tile is taken off the picture, the picture stays invisible: its own (black, rounded) tile must not show for a moment on the plate.
+  if (!p._tile) { img.style.opacity = ""; return; }
+  if (!img.naturalWidth) { img.style.opacity = "0"; img.addEventListener("load", () => trocaFundoTile(p, img), { once: true }); return; }
   if (img._cut === undefined) img._cut = semFundoTile(img, p._tile);
-  if (!img._cut) { p.setAttribute("data-tone", "full"); return; }          // it could not be read: the whole tile, as it is
+  if (!img._cut) { p.setAttribute("data-tone", "full"); img.style.opacity = ""; return; }          // it could not be read: the whole tile, as it is
   if (!img._orig) img._orig = img.src;
-  if (img.src !== img._cut) img.src = img._cut;
+  if (img.src !== img._cut) { img.style.opacity = "0"; img.addEventListener("load", () => { img.style.opacity = ""; }, { once: true }); img.src = img._cut; }
+  else img.style.opacity = "";
 }
 
 // The background behind an icon: one colour, or a gradient from the first to the second.
@@ -1228,13 +1230,14 @@ function decoratePlate(p, a, img) {
   const conhecida = ICON_INFO[a.icon];
   if (conhecida) return aplica(conhecida);
   aplica({ h: hueDe(a.id), fit: 1, tone: "light" });
+  if (cfg.bg) img.style.opacity = "0";                // a chosen plate and a picture not read yet: it may carry a tile of its own, so it waits for the reading
   if (img._lendo) return;                            // one read per image: a second one would read the picture already cut and keep the wrong tone
   img._lendo = true;
   const ler = () => {
     img._lendo = false;
     if (img._orig) return;                           // already cut (the tile taken off): it is another picture now
     const info = analyseImage(img);
-    if (!info) return;
+    if (!info) { img.style.opacity = ""; return; }
     ICON_INFO[a.icon] = info;
     try { localStorage.setItem("qh-icons6", JSON.stringify(ICON_INFO)); } catch (e) { /* the cache is a courtesy */ }
     img._aplica(info);
