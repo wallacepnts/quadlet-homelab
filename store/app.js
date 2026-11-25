@@ -1231,13 +1231,43 @@ function touchRecent(id) {
 
 // -- the card over a cover: what the app is doing now, and the three things done most --------------------
 // It opens when the pointer rests on a cover (a touch screen has the long-press menu instead), stays while the pointer is on it, and goes away on scroll.
-let cartaoFim = null, cartaoIni = null;
-function ocultarCartao() { clearTimeout(cartaoFim); clearTimeout(cartaoIni); const el = $("cap-tip"); if (el) el.hidden = true; }
-function agendarOcultar() { clearTimeout(cartaoIni); clearTimeout(cartaoFim); cartaoFim = setTimeout(() => { const el = $("cap-tip"); if (el) el.hidden = true; }, 250); }
+let cartaoFim = null, cartaoIni = null, cartaoAlvo = null;
+function ocultarCartao() {
+  clearTimeout(cartaoFim); clearTimeout(cartaoIni);
+  const el = $("cap-tip"); if (el) el.hidden = true;
+  if (cartaoAlvo && cartaoAlvo.classList) cartaoAlvo.classList.remove("tip-on");        // the cover keeps its hover look while the card is open
+}
+// Goes away at once when the pointer leaves both the cover and the card; moving from one to the other (the card reaches over the gap) keeps it.
+function agendarOcultar(ev) {
+  const para = ev && ev.relatedTarget, el = $("cap-tip");
+  const dentro = (n, no) => !!(n && no && no.contains && no.contains(n));
+  if (para && el && !el.hidden && (dentro(para, el) || dentro(para, cartaoAlvo))) { clearTimeout(cartaoFim); return; }
+  clearTimeout(cartaoIni);                                  // not open yet: it never will be
+  clearTimeout(cartaoFim);
+  cartaoFim = setTimeout(ocultarCartao, 400);               // a moment to come back before it goes
+}
+// Beside the cover, the top of the card level with the top of the cover as it looks in hover (bigger by a few pixels): measured in that final state.
+function posicionarCartao(el, alvo, wPadrao, hPadrao) {
+  const placa = (alvo.querySelector && alvo.querySelector(".plate")) || alvo;
+  if (alvo.classList) {
+    const t0 = placa.style.transition;
+    placa.style.transition = "none";
+    alvo.classList.add("tip-on");
+    var r = placa.getBoundingClientRect ? placa.getBoundingClientRect() : { left: 0, right: 0, top: 0 };
+    void placa.offsetWidth;
+    placa.style.transition = t0;
+  } else r = { left: 0, right: 0, top: 0 };
+  const w = el.offsetWidth || wPadrao, vw = globalThis.innerWidth || 1200, vh = globalThis.innerHeight || 800;
+  el.style.left = `${r.right + 8 + w > vw ? Math.max(8, r.left - w - 8) : r.right + 8}px`;
+  el.style.top = `${Math.max(8, Math.min(r.top, vh - (el.offsetHeight || hPadrao) - 8))}px`;
+}
 function mostrarCartao(alvo, a) {
   clearTimeout(cartaoFim); clearTimeout(cartaoIni);
+  if (cartaoAlvo && cartaoAlvo !== alvo && cartaoAlvo.classList) cartaoAlvo.classList.remove("tip-on");
+  cartaoAlvo = alvo;
   cartaoIni = setTimeout(() => {
     if ($("ctx").classList.contains("open") || document.querySelector("dialog[open]")) return;
+    if (alvo.isConnected === false) return;                       // the grid was redrawn meanwhile: this cover is gone
     $("cap-tip").className = "";
     const el = $("cap-tip"), principal = mainUnit(a), [cor, estado] = runDot(a, true), rodando = runState(a) !== "stopped";
     const novo = behind(a)[0], url = openUrl(a), res = resText(a);
@@ -1249,12 +1279,9 @@ function mostrarCartao(alvo, a) {
         h("button", { type: "button", class: "go", onclick: () => { ocultarCartao(); if (url) { touchRecent(a.id); window.open(url, "_blank", "noopener"); } else openPanel(a.id); } }, url ? t("open") : t("manage")),
         h("button", { type: "button", onclick: () => { ocultarCartao(); control(a, rodando ? "stop" : "play"); } }, rodando ? t("stopApp") : t("ctxStart")),
         h("button", { type: "button", title: t("customize"), "aria-label": t("customize"), onclick: () => { ocultarCartao(); openPanel(a.id); showCustom(current()); } }, icone("gear"))));
-    el.onmouseenter = () => { clearTimeout(cartaoFim); }; el.onmouseleave = () => agendarOcultar();
+    el.onmouseenter = () => { clearTimeout(cartaoFim); }; el.onmouseleave = (ev) => agendarOcultar(ev);
     el.hidden = false;
-    const r = alvo.getBoundingClientRect ? alvo.getBoundingClientRect() : { left: 0, right: 0, top: 0 };
-    const w = el.offsetWidth || 262, vw = globalThis.innerWidth || 1200, vh = globalThis.innerHeight || 800;
-    el.style.left = `${r.right + 8 + w > vw ? Math.max(8, r.left - w - 8) : r.right + 8}px`;
-    el.style.top = `${Math.max(8, Math.min(r.top, vh - (el.offsetHeight || 220) - 8))}px`;
+    posicionarCartao(el, alvo, 262, 220);
   }, 1000);
 }
 globalThis.addEventListener && addEventListener("scroll", ocultarCartao, true);
@@ -1309,7 +1336,7 @@ function tile(a) {
   const abre = () => touchRecent(a.id);
   const carta = h("div", { class: "card tile", "data-run": runState(a),      // a stopped or paused app greys out (CSS)
     oncontextmenu: (ev) => { ev.preventDefault(); ev.stopPropagation(); ocultarCartao(); ctxMenu(ev.clientX, ev.clientY, a); },
-    onmouseenter: (ev) => mostrarCartao(ev.currentTarget || ev.target, a), onmouseleave: () => agendarOcultar(),
+    onmouseenter: (ev) => mostrarCartao(ev.currentTarget || ev.target, a), onmouseleave: (ev) => agendarOcultar(ev),
     ontouchstart: (ev) => { const p = ev.touches && ev.touches[0]; if (p) tempo = setTimeout(() => ctxMenu(p.clientX, p.clientY, a), 550); },
     ontouchend: () => clearTimeout(tempo), ontouchmove: () => clearTimeout(tempo) },
     url
@@ -1366,7 +1393,7 @@ function etiquetasLoja(a) {
 function storeCard(a) {
   const motivo = a.installed || a.deprecated ? null : indisponivel(a);
   return h("div", { class: `card store${motivo ? " off" : ""}`,
-    onmouseenter: (ev) => mostrarCartaoLoja(ev.currentTarget || ev.target, a), onmouseleave: () => agendarOcultar() },
+    onmouseenter: (ev) => mostrarCartaoLoja(ev.currentTarget || ev.target, a), onmouseleave: (ev) => agendarOcultar(ev) },
     h("button", { type: "button", class: "store-open", "aria-label": a.name, onclick: () => { ocultarCartao(); openPanel(a.id, true, "store"); } }),
     iconPlate(a, "lg"),
     h("div", { class: "tx" }, h("h3", {}, a.name, a.deprecated ? h("span", { class: "badge warn" }, a.installed ? `${t("deprecatedBadge")} · ${t("installedBadge")}` : t("deprecatedBadge")) : null),
@@ -1379,20 +1406,20 @@ function storeCard(a) {
 // The card over a store row, after a second: the first screenshot, the whole description and who makes it.
 function mostrarCartaoLoja(alvo, a) {
   clearTimeout(cartaoFim); clearTimeout(cartaoIni);
+  if (cartaoAlvo && cartaoAlvo !== alvo && cartaoAlvo.classList) cartaoAlvo.classList.remove("tip-on");
+  cartaoAlvo = alvo;
   cartaoIni = setTimeout(() => {
     if ($("ctx").classList.contains("open") || document.querySelector("dialog[open]")) return;
+    if (alvo.isConnected === false) return;                       // the grid was redrawn meanwhile: this cover is gone
     const el = $("cap-tip"), foto = (a.screenshots || [])[0];
     const linha = (k, v) => v ? [h("dt", {}, k), h("dd", {}, v)] : [];
     el.className = "wide";
     fill(el, foto ? h("img", { class: "shot", src: foto, alt: "", loading: "lazy" }) : null, h("h4", {}, a.name),
       h("p", { class: "cap-desc" }, plain(a.description[S.lang] || a.description.en)),
       h("dl", {}, ...linha(t("capCategory"), groupOf(a)), ...linha(t("factAuthor"), a.author), ...linha(t("factLicense"), a.license), ...linha(t("factArch"), (a.architectures || []).join(", "))));
-    el.onmouseenter = () => { clearTimeout(cartaoFim); }; el.onmouseleave = () => agendarOcultar();
+    el.onmouseenter = () => { clearTimeout(cartaoFim); }; el.onmouseleave = (ev) => agendarOcultar(ev);
     el.hidden = false;
-    const r = alvo.getBoundingClientRect ? alvo.getBoundingClientRect() : { left: 0, right: 0, top: 0 };
-    const w = el.offsetWidth || 320, vw = globalThis.innerWidth || 1200, vh = globalThis.innerHeight || 800;
-    el.style.left = `${r.right + 8 + w > vw ? Math.max(8, r.left - w - 8) : r.right + 8}px`;
-    el.style.top = `${Math.max(8, Math.min(r.top, vh - (el.offsetHeight || 260) - 8))}px`;
+    posicionarCartao(el, alvo, 320, 260);
   }, 1000);
 }
 

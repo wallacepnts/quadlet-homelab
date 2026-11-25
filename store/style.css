@@ -1242,3 +1242,10 @@ button.env-q { border-radius: 4px; }
 .edit-unit > .seg button[aria-selected=true] { background: var(--card); box-shadow: var(--shadow); font-weight: 650; }
 .card.tile .plate[data-tone=full] { --ps: 100%; }
 #cap-tip .cap-state { white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; } #cap-tip dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#cap-tip::before { content: ""; position: absolute; inset: 0 -14px; }      /* the card reaches over the gap to its cover, so crossing it does not leave it */
+
+/* The cover keeps its hover look while its card is open (the card is beside it, so the pointer is off the cover) */
+@media (hover: hover) { .card.tile.tip-on { background: transparent; border-color: transparent; z-index: var(--z-above); }
+  .card.tile.tip-on .plate { transform: scale(1.08); box-shadow: 0 14px 30px rgb(0 0 0 / .55); }
+  .card.tile.tip-on .plate::before { opacity: 1; transform: none; }
+  .card.tile.tip-on:not([data-run=running]) .plate { filter: grayscale(.3) brightness(.9); opacity: 1; } }
