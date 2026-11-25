@@ -2870,7 +2870,8 @@ function formAparencia(a) {
   const nomeOriginal = a.name_default || a.name;
   const titulo = h("input", { type: "text", value: lk.title || nomeOriginal, placeholder: nomeOriginal, maxlength: "60", "aria-label": t("lkTitle") });
   // The icon in use: where it came from when the person set it, else the manifest's own (a path on this panel).
-  const iconeIni = lk.icon_src || (a.icon_default || a.icon || "");
+  const semV = (u) => String(u || "").replace(/\?v=\d+$/, "");        // the `?v=` is the file's date, there for the browser's cache: not for the person to read
+  const iconeIni = semV(lk.icon_src || (a.icon_default || a.icon || ""));
   const campoIcone = h("input", { type: "text", value: iconeIni, spellcheck: "false", autocomplete: "off", "aria-label": t("lkIconUrl") });
   const img = h("img", { src: a.icon || "", alt: "", referrerpolicy: "no-referrer" });
   const placa = h("span", { class: "plate lg" }, img);
@@ -2974,7 +2975,7 @@ function formAparencia(a) {
       mudou = true;
       aviso.textContent = t("working");
       try {
-        if (!ic || ic === (a.icon_default || "")) await api("/api/look/icon", { app: a.id, remove: true });
+        if (!ic || ic === semV(a.icon_default)) await api("/api/look/icon", { app: a.id, remove: true });
         else await api("/api/look/icon", { app: a.id, url: ic });
         aviso.textContent = "";
       } catch (e) { aviso.textContent = String(e.message); throw e; }
