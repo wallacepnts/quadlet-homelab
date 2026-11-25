@@ -1090,7 +1090,7 @@ async function pollMonitor() {
 // already serves (same origin, so the canvas may read it) — its hue, whether it is a full square, mostly white,
 // vivid or grey, and how much room it takes, so every logo weighs the same. app.json `icon` overrides any of it.
 let ICON_INFO = {};
-try { ICON_INFO = JSON.parse(localStorage.getItem("qh-icons5")) || {}; } catch (e) { ICON_INFO = {}; }
+try { ICON_INFO = JSON.parse(localStorage.getItem("qh-icons6")) || {}; } catch (e) { ICON_INFO = {}; }
 const hueDe = (txt) => { let n = 0; for (const c of String(txt)) n = (n * 31 + c.charCodeAt(0)) % 360; return n; };
 const preso = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -1203,21 +1203,34 @@ function decoratePlate(p, a, img) {
     if (cfg.bg && tone !== "full") { p.setAttribute("data-custom", "1"); p.style.setProperty("--bgc", fundoIcone(cfg.bg, cfg.bg2)); } else p.removeAttribute("data-custom");
   };
   p.style.setProperty("--h", String(hueDe(a.id)));
+  img._aplica = aplica;                              // the plate that holds this image now: a kept image moves from plate to plate
   const conhecida = ICON_INFO[a.icon];
   if (conhecida) return aplica(conhecida);
   aplica({ h: hueDe(a.id), fit: 1, tone: "light" });
+  if (img._lendo) return;                            // one read per image: a second one would read the picture already cut and keep the wrong tone
+  img._lendo = true;
   const ler = () => {
+    img._lendo = false;
+    if (img._orig) return;                           // already cut (the tile taken off): it is another picture now
     const info = analyseImage(img);
     if (!info) return;
     ICON_INFO[a.icon] = info;
-    try { localStorage.setItem("qh-icons5", JSON.stringify(ICON_INFO)); } catch (e) { /* the cache is a courtesy */ }
-    aplica(info);
+    try { localStorage.setItem("qh-icons6", JSON.stringify(ICON_INFO)); } catch (e) { /* the cache is a courtesy */ }
+    img._aplica(info);
   };
   if (img.complete && img.naturalWidth) ler(); else img.addEventListener("load", ler, { once: true });
 }
 
-function iconPlate(a, tam = "") {
-  const img = h("img", { src: a.icon, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+// The grid is redrawn a few times right after the page loads (the catalog, then the updates, then the stats). A new <img> each time shows an
+// empty plate for a moment, and every cover seems to reload: the images of My apps are kept per app and moved into the new plate instead.
+const IMG_GRADE = new Map();
+function iconPlate(a, tam = "", lugar = "") {
+  const grade = tam === "", chave = `${a.id}|${lugar}|${a.icon}`;      // only My apps: an image moved between pages must not be a lazy one (it never loads again)
+  let img = grade ? IMG_GRADE.get(chave) : null;
+  if (!img) {
+    img = h("img", { src: a.icon, alt: "", loading: grade ? "eager" : "lazy", referrerpolicy: "no-referrer" });
+    if (grade) IMG_GRADE.set(chave, img);
+  }
   const p = h("span", { class: `plate ${tam}`.trim() }, img);
   decoratePlate(p, a, img);
   return p;
@@ -1264,6 +1277,7 @@ function posicionarCartao(el, alvo, wPadrao, hPadrao) {
 }
 function mostrarCartao(alvo, a) {
   clearTimeout(cartaoFim); clearTimeout(cartaoIni);
+  if (cartaoAlvo === alvo && $("cap-tip") && !$("cap-tip").hidden) return;           // already open for this cover: nothing to redraw
   if (cartaoAlvo && cartaoAlvo !== alvo && cartaoAlvo.classList) cartaoAlvo.classList.remove("tip-on");
   cartaoAlvo = alvo;
   cartaoIni = setTimeout(() => {
@@ -1321,13 +1335,13 @@ document.addEventListener("click", hideCtx);
 document.addEventListener("scroll", hideCtx, true);
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") hideCtx(); });
 
-function tile(a) {
+function tile(a, lugar = "grade") {                 // `lugar`: where it is drawn (the grid, the recents row): an image can be in one place only
   const st = health(a), url = openUrl(a);
   const silencioso = !st || [t("running"), t("pausedBadge"), t("stoppedBadge"), t("changed")].includes(st[1]) || st[1].startsWith(t("newVersion"));
   let tempo;
   const [corLed, textoLed] = runDot(a);
   const corpo = [
-    iconPlate(a),
+    iconPlate(a, "", lugar),
     h("h3", {}, a.name),
     !silencioso && h("span", { class: `badge ${st[0]}`, title: st[2] || null }, st[1]),
     svcLine(a),
@@ -1407,6 +1421,7 @@ function storeCard(a) {
 // The card over a store row, after a second: the first screenshot, the whole description and who makes it.
 function mostrarCartaoLoja(alvo, a) {
   clearTimeout(cartaoFim); clearTimeout(cartaoIni);
+  if (cartaoAlvo === alvo && $("cap-tip") && !$("cap-tip").hidden) return;           // already open for this cover: nothing to redraw
   if (cartaoAlvo && cartaoAlvo !== alvo && cartaoAlvo.classList) cartaoAlvo.classList.remove("tip-on");
   cartaoAlvo = alvo;
   cartaoIni = setTimeout(() => {
@@ -1617,7 +1632,7 @@ function renderHome() {
   const mine = installed();
   const recentes = (S.recent || []).map((id) => mine.find((a) => a.id === id)).filter(Boolean).slice(0, 8);
   const cats = [...new Set(mine.map(groupOf))].sort((x, y) => x.localeCompare(y, S.lang));
-  const fila = h("div", { class: "row-scroll" }, ...recentes.map(tile));
+  const fila = h("div", { class: "row-scroll" }, ...recentes.map((a) => tile(a, "recentes")));
   const rolar = (d) => () => fila.scrollBy({ left: d * fila.clientWidth * .9, behavior: "smooth" });
   fill(el,
     recentes.length ? h("div", {}, h("div", { class: "sect" }, t("recent"), h("span", { class: "rule" }),
@@ -1677,7 +1692,7 @@ function renderGrid() {
   if (q) shown.sort((x, y) => nomeBate(x, q) - nomeBate(y, q));       // stable: the chosen order stays inside each group
   $("grid").className = meus ? "apps" : "";
   if (meus) $("grid").removeAttribute("data-cols"); else $("grid").setAttribute("data-cols", String(S.storeCols));
-  fill($("grid"), ...shown.map(meus ? tile : storeCard));
+  fill($("grid"), ...shown.map(meus ? (a) => tile(a, "grade") : storeCard));
   renderHome();
   renderHead();
   $("empty").hidden = shown.length > 0;
