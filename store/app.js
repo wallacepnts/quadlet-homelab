@@ -2877,7 +2877,8 @@ function formAparencia(a) {
   decoratePlate(placa, a, img);
   // The colour: the swatch and the hex beside it say the same thing, and either one sets it.
   // The colour: a swatch and its hexadecimal, and optionally a second pair, which makes a gradient. Either of a pair sets it.
-  let cor0 = lk.icon_bg || "", cor = cor0, cor20 = lk.icon_bg2 || "", cor2 = cor20;
+  const padraoApp = a.icon_cfg || {};          // the colours the app's manifest asks for: where the sheet starts, until the person picks others
+  let cor0 = lk.icon_bg || padraoApp.bg || "", cor = cor0, cor20 = lk.icon_bg ? lk.icon_bg2 || "" : (padraoApp.bg2 || ""), cor2 = cor20;
   const par = (valor, rotulo, aoMudar) => {
     const seletor = h("input", { type: "color", value: valor || "#ffffff", "aria-label": rotulo });
     const hex = h("input", { type: "text", value: valor, placeholder: "#rrggbb", maxlength: "7", spellcheck: "false", autocomplete: "off", class: "hex", "aria-label": `${rotulo} (hex)` });

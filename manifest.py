@@ -578,7 +578,7 @@ def schema(grupos):
         "vars": mapa(texto), "ask": mapa(campo), "login": {"type": "object"}, "downloads": {"type": "array", "items": {"type": "object"}}, "choices": {"type": "object"},
         "options": {"type": "object"}, "widgets": {"type": "array", "items": {"type": "object", "required": ["type"]}},
         "icon": {"type": "object", "additionalProperties": False, "properties": {
-            "bg": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, "fit": {"type": "number"}, "tone": {"enum": list(ICON_TONES)}}},
+            "bg": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, "bg2": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, "fit": {"type": "number"}, "tone": {"enum": list(ICON_TONES)}}},
         "backup": {"type": "object"}, "units": mapa({"type": "object"}), "instance": {"type": "object"},
     }
     assert set(props) == set(KEY_ORDER), set(props) ^ set(KEY_ORDER)
@@ -653,11 +653,13 @@ def problems(data, grupos, folder=None):
         erros.append('"widgets" is a list of {"type": "...", "unit": "..."} (unit only in a folder of several)')
     ic = data.get("icon")
     if ic is not None:
-        if not isinstance(ic, dict) or not ic or set(ic) - {"bg", "fit", "tone"}:
-            erros.append('"icon" is {"bg": "#rrggbb", "fit": 1.2, "tone": "light|color|dark|full"}, each optional')
+        if not isinstance(ic, dict) or not ic or set(ic) - {"bg", "bg2", "fit", "tone"}:
+            erros.append('"icon" is {"bg": "#rrggbb", "bg2": "#rrggbb", "fit": 1.2, "tone": "light|color|dark|full"}, each optional')
         else:
             if "bg" in ic and not (isinstance(ic["bg"], str) and re.fullmatch(r"#[0-9a-fA-F]{6}", ic["bg"])):
                 erros.append('"icon.bg" is a #rrggbb colour')
+            if "bg2" in ic and not ("bg" in ic and isinstance(ic["bg2"], str) and re.fullmatch(r"#[0-9a-fA-F]{6}", ic["bg2"])):
+                erros.append('"icon.bg2" is a #rrggbb colour, the end of a gradient that starts at "icon.bg"')
             if "fit" in ic and not (isinstance(ic["fit"], (int, float)) and not isinstance(ic["fit"], bool) and 0.8 <= ic["fit"] <= 1.4):
                 erros.append('"icon.fit" is a number from 0.8 to 1.4')
             if "tone" in ic and ic["tone"] not in ICON_TONES:
