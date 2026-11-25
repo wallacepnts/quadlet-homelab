@@ -1258,7 +1258,8 @@ function posicionarCartao(el, alvo, wPadrao, hPadrao) {
     placa.style.transition = t0;
   } else r = { left: 0, right: 0, top: 0 };
   const w = el.offsetWidth || wPadrao, vw = globalThis.innerWidth || 1200, vh = globalThis.innerHeight || 800;
-  el.style.left = `${r.right + 8 + w > vw ? Math.max(8, r.left - w - 8) : r.right + 8}px`;
+  const folga = 2;                       // almost touching: a wider gap shows a sliver of the next cover between the two
+  el.style.left = `${r.right + folga + w > vw ? Math.max(8, r.left - w - folga) : r.right + folga}px`;
   el.style.top = `${Math.max(8, Math.min(r.top, vh - (el.offsetHeight || hPadrao) - 8))}px`;
 }
 function mostrarCartao(alvo, a) {
