@@ -1221,16 +1221,8 @@ function decoratePlate(p, a, img) {
   if (img.complete && img.naturalWidth) ler(); else img.addEventListener("load", ler, { once: true });
 }
 
-// The grid is redrawn a few times right after the page loads (the catalog, then the updates, then the stats). A new <img> each time shows an
-// empty plate for a moment, and every cover seems to reload: the images of My apps are kept per app and moved into the new plate instead.
-const IMG_GRADE = new Map();
-function iconPlate(a, tam = "", lugar = "") {
-  const grade = tam === "", chave = `${a.id}|${lugar}|${a.icon}`;      // only My apps: an image moved between pages must not be a lazy one (it never loads again)
-  let img = grade ? IMG_GRADE.get(chave) : null;
-  if (!img) {
-    img = h("img", { src: a.icon, alt: "", loading: grade ? "eager" : "lazy", referrerpolicy: "no-referrer" });
-    if (grade) IMG_GRADE.set(chave, img);
-  }
+function iconPlate(a, tam = "") {
+  const img = h("img", { src: a.icon, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
   const p = h("span", { class: `plate ${tam}`.trim() }, img);
   decoratePlate(p, a, img);
   return p;
@@ -1244,6 +1236,7 @@ function touchRecent(id) {
 
 // -- the card over a cover: what the app is doing now, and the three things done most --------------------
 // It opens when the pointer rests on a cover (a touch screen has the long-press menu instead), stays while the pointer is on it, and goes away on scroll.
+const CARTAO_ABRE = 500, CARTAO_SOME = 300;          // ms: the pointer rests this long on a cover before its card opens, and is away this long before it goes
 let cartaoFim = null, cartaoIni = null, cartaoAlvo = null;
 function ocultarCartao() {
   clearTimeout(cartaoFim); clearTimeout(cartaoIni);
@@ -1257,7 +1250,7 @@ function agendarOcultar(ev) {
   if (para && el && !el.hidden && (dentro(para, el) || dentro(para, cartaoAlvo))) { clearTimeout(cartaoFim); return; }
   clearTimeout(cartaoIni);                                  // not open yet: it never will be
   clearTimeout(cartaoFim);
-  cartaoFim = setTimeout(ocultarCartao, 400);               // a moment to come back before it goes
+  cartaoFim = setTimeout(ocultarCartao, CARTAO_SOME);               // a moment to come back before it goes
 }
 // Beside the cover, the top of the card level with the top of the cover as it looks in hover (bigger by a few pixels): measured in that final state.
 function posicionarCartao(el, alvo, wPadrao, hPadrao) {
@@ -1297,7 +1290,7 @@ function mostrarCartao(alvo, a) {
     el.onmouseenter = () => { clearTimeout(cartaoFim); }; el.onmouseleave = (ev) => agendarOcultar(ev);
     el.hidden = false;
     posicionarCartao(el, alvo, 262, 220);
-  }, 1000);
+  }, CARTAO_ABRE);
 }
 globalThis.addEventListener && addEventListener("scroll", ocultarCartao, true);
 
@@ -1335,13 +1328,35 @@ document.addEventListener("click", hideCtx);
 document.addEventListener("scroll", hideCtx, true);
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") hideCtx(); });
 
-function tile(a, lugar = "grade") {                 // `lugar`: where it is drawn (the grid, the recents row): an image can be in one place only
+// What a cover looks like, apart from its plate (which is drawn from the image): to tell a cover that changed from one that did not.
+function assinatura(no) {
+  const c = no.cloneNode(true), pl = c.querySelector(".plate"), a = no._app || {};
+  if (pl) pl.remove();
+  c.classList.remove("tip-on");
+  return `${c.outerHTML}|${a.icon}|${JSON.stringify(a.icon_cfg || null)}`;
+}
+// Puts `novos` (covers, each with its `_app`) in `pai`, leaving in place the ones that did not change: no new node, so no image to load again,
+// no hover to restart under the pointer. Only what differs is replaced, moved or removed.
+function reconciliar(pai, novos) {
+  if (!pai.children || typeof pai.children[Symbol.iterator] !== "function" || !pai.insertBefore) { fill(pai, ...novos); return; }      // no real DOM (the tests)
+  const velhos = new Map();
+  for (const c of pai.children) if (c._app) velhos.set(c._app.id, c);
+  const finais = novos.map((n) => {
+    n._sig = assinatura(n);
+    const o = velhos.get(n._app.id);
+    if (o && o._sig === n._sig) { o._app = n._app; return o; }
+    return n;
+  });
+  finais.forEach((no, i) => { const atual = pai.children[i]; if (atual !== no) pai.insertBefore(no, atual || null); });
+  while (pai.children.length > finais.length) pai.lastElementChild.remove();
+}
+function tile(a) {
   const st = health(a), url = openUrl(a);
   const silencioso = !st || [t("running"), t("pausedBadge"), t("stoppedBadge"), t("changed")].includes(st[1]) || st[1].startsWith(t("newVersion"));
   let tempo;
   const [corLed, textoLed] = runDot(a);
   const corpo = [
-    iconPlate(a, "", lugar),
+    iconPlate(a),
     h("h3", {}, a.name),
     !silencioso && h("span", { class: `badge ${st[0]}`, title: st[2] || null }, st[1]),
     svcLine(a),
@@ -1350,13 +1365,14 @@ function tile(a, lugar = "grade") {                 // `lugar`: where it is draw
   ];
   const abre = () => touchRecent(a.id);
   const carta = h("div", { class: "card tile", "data-run": runState(a),      // a stopped or paused app greys out (CSS)
-    oncontextmenu: (ev) => { ev.preventDefault(); ev.stopPropagation(); ocultarCartao(); ctxMenu(ev.clientX, ev.clientY, a); },
-    onmouseenter: (ev) => mostrarCartao(ev.currentTarget || ev.target, a), onmouseleave: (ev) => agendarOcultar(ev),
-    ontouchstart: (ev) => { const p = ev.touches && ev.touches[0]; if (p) tempo = setTimeout(() => ctxMenu(p.clientX, p.clientY, a), 550); },
+    oncontextmenu: (ev) => { ev.preventDefault(); ev.stopPropagation(); ocultarCartao(); ctxMenu(ev.clientX, ev.clientY, carta._app); },
+    onmouseenter: (ev) => mostrarCartao(ev.currentTarget || ev.target, carta._app), onmouseleave: (ev) => agendarOcultar(ev),
+    ontouchstart: (ev) => { const p = ev.touches && ev.touches[0]; if (p) tempo = setTimeout(() => ctxMenu(p.clientX, p.clientY, carta._app), 550); },
     ontouchend: () => clearTimeout(tempo), ontouchmove: () => clearTimeout(tempo) },
     url
       ? h("a", { class: "tile-open", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${t("open")} ${a.name}`, onclick: abre }, ...corpo)
       : h("button", { class: "tile-open", type: "button", onclick: () => { abre(); openPanel(a.id); } }, ...corpo));
+  carta._app = a;                     // the app it shows now: a cover that is kept across a redraw gets the new object (reconciliar)
   return carta;
 }
 
@@ -1436,7 +1452,7 @@ function mostrarCartaoLoja(alvo, a) {
     el.onmouseenter = () => { clearTimeout(cartaoFim); }; el.onmouseleave = (ev) => agendarOcultar(ev);
     el.hidden = false;
     posicionarCartao(el, alvo, 320, 260);
-  }, 1000);
+  }, CARTAO_ABRE);
 }
 
 // -- home: greeting, the server at a glance, what you used last --------------------------------------
@@ -1632,7 +1648,9 @@ function renderHome() {
   const mine = installed();
   const recentes = (S.recent || []).map((id) => mine.find((a) => a.id === id)).filter(Boolean).slice(0, 8);
   const cats = [...new Set(mine.map(groupOf))].sort((x, y) => x.localeCompare(y, S.lang));
-  const fila = h("div", { class: "row-scroll" }, ...recentes.map((a) => tile(a, "recentes")));
+  let fila = el.querySelector && el.querySelector(".row-scroll[data-recentes]");       // the same row as before, so its covers (and the scroll) stay
+  if (fila) reconciliar(fila, recentes.map(tile));
+  else { fila = h("div", { class: "row-scroll", "data-recentes": "1" }); reconciliar(fila, recentes.map(tile)); }
   const rolar = (d) => () => fila.scrollBy({ left: d * fila.clientWidth * .9, behavior: "smooth" });
   fill(el,
     recentes.length ? h("div", {}, h("div", { class: "sect" }, t("recent"), h("span", { class: "rule" }),
@@ -1692,7 +1710,8 @@ function renderGrid() {
   if (q) shown.sort((x, y) => nomeBate(x, q) - nomeBate(y, q));       // stable: the chosen order stays inside each group
   $("grid").className = meus ? "apps" : "";
   if (meus) $("grid").removeAttribute("data-cols"); else $("grid").setAttribute("data-cols", String(S.storeCols));
-  fill($("grid"), ...shown.map(meus ? (a) => tile(a, "grade") : storeCard));
+  if (meus) reconciliar($("grid"), shown.map(tile));       // a cover that did not change stays where it is: the hover on it is not restarted
+  else fill($("grid"), ...shown.map(storeCard));
   renderHome();
   renderHead();
   $("empty").hidden = shown.length > 0;
