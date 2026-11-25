@@ -17,6 +17,7 @@
     "backup-hook/zerobyte-backup-hook.py": "%h/.local/bin/zerobyte-backup-hook.py",
     "backup-hook/zerobyte-backup-hook.service": "%h/.config/systemd/user/zerobyte-backup-hook.service"
   },
+  "icon": { "bg": "#ffede8", "bg2": "#ffd2c7" },
   "backup": { "exclude": ["repositories"] },
   "units": { "zerobyte": { "image": "v{version}" } }
 }

@@ -25,5 +25,6 @@
       "required": true
     }
   },
-  "widgets": [{ "type": "sonarr" }]
+  "widgets": [{ "type": "sonarr" }],
+  "icon": { "bg": "#2b4457", "bg2": "#16222c" }
 }

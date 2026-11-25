@@ -15,5 +15,6 @@
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
   "category": "Home",
+  "icon": { "bg": "#e4f7fd", "bg2": "#c6ecfa" },
   "units": { "home-assistant": { "upstream": "home-assistant/core" } }
 }

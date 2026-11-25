@@ -17,5 +17,6 @@
   "category": "Network & Security",
   "no_gui": true,
   "config": { "config/config.yaml": "%h/.config/containers/volumes/headscale/config/config.yaml" },
+  "icon": { "bg": "#2b2f3a" },
   "units": { "headscale": { "upstream": "juanfont/headscale", "image": "v{version}" } }
 }

@@ -16,5 +16,6 @@
   "architectures": ["amd64", "arm64", "arm", "386"],
   "category": "Files",
   "secrets": { "rclone-password": "rand-alnum 24" },
-  "login": { "user": "admin", "password": "rclone-password" }
+  "login": { "user": "admin", "password": "rclone-password" },
+  "icon": { "bg": "#e7f2fb", "bg2": "#cee4f5" }
 }

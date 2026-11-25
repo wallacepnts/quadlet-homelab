@@ -31,6 +31,7 @@
     }
   },
   "widgets": [{ "type": "paperless" }],
+  "icon": { "bg": "#eaf4e7", "bg2": "#d2e7cc" },
   "units": {
     "paperless-ngx-broker": {
       "upstream": "compose:paperless-ngx/paperless-ngx:docker/compose/docker-compose.sqlite-tika.yml"

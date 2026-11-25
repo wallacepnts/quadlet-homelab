@@ -16,5 +16,6 @@
   "architectures": ["amd64", "arm64", "arm", "riscv64", "ppc64le", "s390x"],
   "category": "Monitoring",
   "config": { "config/prometheus.yml": "%h/.config/containers/volumes/prometheus/config/prometheus.yml" },
+  "icon": { "bg": "#fff1eb", "bg2": "#ffd9c9" },
   "units": { "prometheus": { "upstream": "prometheus/prometheus", "image": "v{version}" } }
 }

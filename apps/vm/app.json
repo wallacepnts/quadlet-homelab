@@ -19,6 +19,7 @@
     "vm-windows-arm-password": "rand-alnum 20",
     "vm-chromeos-password": "rand-alnum 20"
   },
+  "icon": { "bg": "#fff1e1", "bg2": "#ffdab4" },
   "units": {
     "vm-windows": {
       "login": { "user": "Docker", "password": "vm-windows-password" },

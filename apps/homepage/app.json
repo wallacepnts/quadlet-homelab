@@ -20,5 +20,6 @@
     "config/services.yaml": "%h/.config/containers/volumes/homepage/config/services.yaml",
     "config/bookmarks.yaml": "%h/.config/containers/volumes/homepage/config/bookmarks.yaml"
   },
+  "icon": { "bg": "#e7f2fb", "bg2": "#cfe5f6" },
   "units": { "homepage": { "image": "v{version}" } }
 }

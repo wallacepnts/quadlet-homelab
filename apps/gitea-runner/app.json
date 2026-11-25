@@ -29,5 +29,6 @@
       "required": true
     }
   },
+  "icon": { "bg": "#ebf5de", "bg2": "#d4eab9" },
   "units": { "gitea-runner": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+$" } }
 }

@@ -19,5 +19,6 @@
   "architectures": ["amd64", "arm64", "arm", "386", "ppc64le", "s390x"],
   "category": "Files",
   "config": { "copyparty.conf.example": "%h/.config/containers/volumes/copyparty/cfg/copyparty.conf" },
+  "icon": { "bg": "#f8f4e6", "bg2": "#ece3c4" },
   "units": { "copyparty": { "upstream": "9001/copyparty" } }
 }

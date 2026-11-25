@@ -25,5 +25,6 @@
       "required": true
     }
   },
-  "widgets": [{ "type": "radarr" }]
+  "widgets": [{ "type": "radarr" }],
+  "icon": { "bg": "#fbf7e4", "bg2": "#f3e9b8" }
 }

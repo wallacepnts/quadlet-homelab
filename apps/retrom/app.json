@@ -12,6 +12,7 @@
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Media",
+  "icon": { "bg": "#0e0d1c" },
   "backup": { "mode": "stop" },
   "units": { "retrom": { "upstream": "JMBeresford/retrom" } }
 }

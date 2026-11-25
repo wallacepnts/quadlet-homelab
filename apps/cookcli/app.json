@@ -21,5 +21,6 @@
     "bolo-de-cenoura.cook.example": "%h/.config/containers/volumes/cookcli/recipes/bolo-de-cenoura.cook",
     "calda-de-chocolate.cook.example": "%h/.config/containers/volumes/cookcli/recipes/molhos/calda-de-chocolate.cook",
     "semana.menu.example": "%h/.config/containers/volumes/cookcli/recipes/semana.menu"
-  }
+  },
+  "icon": { "bg": "#fff2e9", "bg2": "#ffddc7" }
 }

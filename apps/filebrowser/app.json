@@ -15,5 +15,6 @@
   "secrets": { "filebrowser-admin-password": "rand-alnum 20", "filebrowser-jwt-secret": "rand-hex 32" },
   "config": { "config.yaml.example": "%h/.config/containers/volumes/filebrowser/data/config.yaml" },
   "login": { "user": "admin", "password": "filebrowser-admin-password" },
+  "icon": { "bg": "#e8f3fe", "bg2": "#d0e6fb" },
   "units": { "filebrowser": { "image": "{version}-stable" } }
 }

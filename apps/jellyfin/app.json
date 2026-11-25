@@ -28,6 +28,7 @@
     }
   },
   "widgets": [{ "type": "jellyfin" }],
+  "icon": { "bg": "#1d1f33", "bg2": "#0e0f1a" },
   "backup": { "exclude": ["cache"] },
   "units": { "jellyfin": { "image": "{version:2}" } }
 }

@@ -17,5 +17,6 @@
   "category": "Productivity",
   "secrets": { "anki-user": "shell printf 'anki:%s' \"$(openssl rand -hex 16)\"" },
   "login": { "credentials": "anki-user" },
+  "icon": { "bg": "#eaf2fb", "bg2": "#d0e3f6" },
   "units": { "anki": { "upstream": "registry:^[0-9]+\\.[0-9]+-distroless$" } }
 }

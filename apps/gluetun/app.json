@@ -16,5 +16,6 @@
   "architectures": ["amd64", "arm64", "arm", "386", "ppc64le"],
   "category": "Network & Security",
   "config": { ".env.example": "%h/.config/containers/env/gluetun.env" },
+  "icon": { "bg": "#e5f6f5", "bg2": "#caece9" },
   "units": { "gluetun": { "upstream": "passteque/gluetun", "image": "v{version}" } }
 }

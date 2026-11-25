@@ -12,5 +12,6 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Productivity",
+  "icon": { "bg": "#f6f7f9", "bg2": "#e1e5ec" },
   "units": { "ghost": { "upstream": "TryGhost/Ghost", "image": "{version}-alpine" } }
 }

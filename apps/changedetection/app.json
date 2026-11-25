@@ -11,5 +11,6 @@
   "docs": "https://changedetection.io/",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Automation"
+  "category": "Automation",
+  "icon": { "bg": "#eaeefb", "bg2": "#d3dcf6" }
 }

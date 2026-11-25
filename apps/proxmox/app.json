@@ -16,5 +16,6 @@
   "category": "Virtual Machines",
   "secrets": { "proxmox-root-password": "rand-alnum 20" },
   "login": { "user": "root", "password": "proxmox-root-password" },
+  "icon": { "bg": "#fff4e7", "bg2": "#ffddb6" },
   "units": { "proxmox": { "upstream": "dockur/proxmox" } }
 }

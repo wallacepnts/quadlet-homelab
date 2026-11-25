@@ -16,6 +16,7 @@
   "architectures": ["amd64", "arm64", "riscv64", "ppc64le", "s390x"],
   "category": "Monitoring",
   "secrets": { "zabbix-postgres-password": "rand-hex 24" },
+  "icon": { "bg": "#cb2415" },
   "units": {
     "zabbix": { "upstream": "zabbix/zabbix-docker", "image": "alpine-{version}" },
     "zabbix-server": { "upstream": "zabbix/zabbix-docker", "image": "alpine-{version}" },

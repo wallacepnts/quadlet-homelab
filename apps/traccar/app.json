@@ -14,5 +14,6 @@
   "docs": "https://www.traccar.org",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Home"
+  "category": "Home",
+  "icon": { "bg": "#eef0f3", "bg2": "#d7dce1" }
 }

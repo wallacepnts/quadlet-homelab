@@ -15,5 +15,6 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Automation",
-  "secrets": { "openwa-master-key": "rand-urlsafe 48", "openwa-key-pepper": "rand-hex 32" }
+  "secrets": { "openwa-master-key": "rand-urlsafe 48", "openwa-key-pepper": "rand-hex 32" },
+  "icon": { "bg": "#e7faef", "bg2": "#c9f2da" }
 }

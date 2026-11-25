@@ -22,6 +22,7 @@
     "postiz-jwt-secret": "rand-hex 32"
   },
   "config": { "nginx.conf": "%h/.config/containers/volumes/postiz/config/nginx.conf" },
+  "icon": { "bg": "#5328b8", "bg2": "#2e1670" },
   "units": {
     "postiz": { "image": "v{version}" },
     "postiz-postgres": { "upstream": "compose:gitroomhq/postiz-app:docker-compose.yaml" },

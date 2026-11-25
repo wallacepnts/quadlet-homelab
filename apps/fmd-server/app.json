@@ -16,5 +16,6 @@
   "category": "Home",
   "secrets": { "fmd-server-registration-token": "rand-urlsafe 32" },
   "login": { "password": "fmd-server-registration-token" },
+  "icon": { "bg": "#e9f6e9", "bg2": "#d1ecd1" },
   "units": { "fmd-server": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+-alpine$" } }
 }

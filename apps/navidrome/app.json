@@ -27,5 +27,6 @@
       },
       "required": true
     }
-  }
+  },
+  "icon": { "bg": "#e6f0fd", "bg2": "#cadefb" }
 }

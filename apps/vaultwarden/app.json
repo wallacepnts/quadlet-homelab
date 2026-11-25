@@ -35,5 +35,6 @@
       "required": true
     }
   },
+  "icon": { "bg": "#f3f5f7", "bg2": "#dde1e7" },
   "units": { "vaultwarden": { "upstream": "dani-garcia/vaultwarden", "image": "{version}-alpine" } }
 }

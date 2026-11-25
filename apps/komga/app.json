@@ -20,5 +20,6 @@
       "hint": { "en": "Where your comics and books live.", "pt": "Onde ficam seus quadrinhos e livros." },
       "required": true
     }
-  }
+  },
+  "icon": { "bg": "#e6edf8", "bg2": "#cfdef1" }
 }

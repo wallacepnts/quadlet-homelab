@@ -14,5 +14,6 @@
   "docs": "https://faved.to/",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal"
+  "category": "Personal",
+  "icon": { "bg": "#e7f0ff", "bg2": "#cfe0ff" }
 }

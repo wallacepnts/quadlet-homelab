@@ -15,5 +15,6 @@
   "license": "ISC",
   "architectures": ["amd64", "arm64"],
   "category": "Media",
+  "icon": { "bg": "#f1eafe", "bg2": "#ddcefb" },
   "units": { "karaoke-eternal": { "upstream": "bhj/KaraokeEternal" } }
 }

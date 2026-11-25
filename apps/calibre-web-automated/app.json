@@ -15,5 +15,6 @@
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Media",
+  "icon": { "bg": "#e8f6f2", "bg2": "#cdece4" },
   "units": { "calibre-web-automated": { "image": "v{version}" } }
 }

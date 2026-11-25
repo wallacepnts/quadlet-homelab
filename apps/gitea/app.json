@@ -16,5 +16,6 @@
   "architectures": ["amd64", "arm64", "riscv64"],
   "category": "Tools",
   "secrets": { "gitea-secret-key": "rand-base64 32", "gitea-internal-token": "rand-base64 48" },
+  "icon": { "bg": "#ebf5de", "bg2": "#d4eab9" },
   "units": { "gitea": { "upstream": "go-gitea/gitea" } }
 }

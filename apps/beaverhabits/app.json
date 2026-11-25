@@ -11,5 +11,6 @@
   "docs": "https://github.com/daya0576/beaverhabits/wiki",
   "license": "BSD-3-Clause",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Personal"
+  "category": "Personal",
+  "icon": { "bg": "#f8f8f6", "bg2": "#e4e4df" }
 }

@@ -16,5 +16,6 @@
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Monitoring",
   "secrets": { "grafana-admin-password": "rand-alnum 20" },
-  "login": { "user": "admin", "password": "grafana-admin-password" }
+  "login": { "user": "admin", "password": "grafana-admin-password" },
+  "icon": { "bg": "#fff1e4", "bg2": "#ffdab3" }
 }

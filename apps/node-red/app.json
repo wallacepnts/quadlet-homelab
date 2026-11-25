@@ -12,5 +12,6 @@
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
   "category": "Automation",
+  "icon": { "bg": "#8f0000" },
   "units": { "node-red": { "upstream": "node-red/node-red", "image": "{version}-minimal" } }
 }

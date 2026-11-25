@@ -16,5 +16,6 @@
   "architectures": ["amd64", "arm64", "arm", "386", "ppc64le"],
   "category": "Network & Security",
   "widgets": [{ "type": "adguard" }],
+  "icon": { "bg": "#eff8f1", "bg2": "#d8eede" },
   "units": { "adguardhome": { "upstream": "AdguardTeam/AdGuardHome", "image": "v{version}" } }
 }

@@ -69,6 +69,7 @@
       }
     }
   },
+  "icon": { "bg": "#111214" },
   "backup": { "mode": "stop" },
   "units": {
     "any-sync-bundle-mongo": { "upstream": "compose:grishy/any-sync-bundle:compose.external.yml" },

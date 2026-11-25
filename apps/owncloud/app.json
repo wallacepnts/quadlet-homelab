@@ -14,5 +14,6 @@
   "category": "Files",
   "secrets": { "owncloud-admin-password": "rand-base64 18" },
   "login": { "user": "admin", "password": "owncloud-admin-password" },
+  "icon": { "bg": "#eaeff8", "bg2": "#d4ddef" },
   "units": { "owncloud": { "upstream": "owncloud/ocis" } }
 }

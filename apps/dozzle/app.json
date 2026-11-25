@@ -15,5 +15,6 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Monitoring",
+  "icon": { "bg": "#fff7de", "bg2": "#ffeaaa" },
   "units": { "dozzle": { "image": "v{version}" } }
 }

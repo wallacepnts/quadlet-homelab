@@ -16,6 +16,7 @@
   "architectures": ["amd64", "arm64"],
   "category": "Productivity",
   "secrets": { "excalidash-jwt-secret": "rand-hex 32", "excalidash-csrf-secret": "rand-hex 32" },
+  "icon": { "bg": "#edecfb", "bg2": "#dad8f6" },
   "units": {
     "excalidash": { "upstream": "ZimengXiong/ExcaliDash" },
     "excalidash-backend": { "upstream": "ZimengXiong/ExcaliDash" }

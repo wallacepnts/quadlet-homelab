@@ -19,5 +19,6 @@
     "configuration.yaml": "%h/.config/containers/volumes/zigbee2mqtt/data/configuration.yaml",
     "mosquitto.conf": "%h/.config/containers/volumes/zigbee2mqtt/mosquitto/config/mosquitto.conf"
   },
+  "icon": { "bg": "#fdbe36" },
   "units": { "zigbee2mqtt-mosquitto": { "upstream": "registry" } }
 }
