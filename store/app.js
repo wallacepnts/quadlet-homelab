@@ -906,8 +906,17 @@ function renderGroups() {
     chip(null, t("allApps"), loja.length), ...groups.map((g) => chip(g, g, loja.filter((a) => groupOf(a) === g).length)));
 }
 
-const matches = (a, q) =>
-  !q || `${a.name} ${a.id} ${a.description.en} ${a.description.pt}`.toLowerCase().includes(q);
+// Search: lower case, no accents, hyphens as spaces ("midia" finds Mídia, "home assistant" finds home-assistant); every word has to be somewhere in
+// the name, id, description (both languages), category or developer.
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[-_.]+/g, " ");
+const palheiro = (a) => (a._busca ||= norm(`${a.name} ${a.id} ${a.description.en} ${a.description.pt} ${(a.group && (a.group.en + " " + a.group.pt)) || ""} ${a.author || ""}`));
+const matches = (a, q) => {
+  if (!q) return true;
+  const alvo = palheiro(a);
+  return norm(q).split(/\s+/).filter(Boolean).every((p) => alvo.includes(p));
+};
+// What the name says about the search: starts with it (0), has it (1), only the rest does (2): the apps named for it come first.
+const nomeBate = (a, q) => { const n = norm(a.name), p = norm(q).trim(); return !p ? 0 : n.startsWith(p) ? 0 : n.includes(p) ? 1 : 2; };
 
 // The page of an installed app, when there is exactly one to open: the tile goes
 // straight to it. A stack with a dozen web UIs has no single answer, and the tile
@@ -1637,6 +1646,7 @@ function renderGrid() {
     }[S.order] || (() => 0);
     shown.sort((x, y) => chave(x) - chave(y) || x.name.localeCompare(y.name, S.lang));
   }
+  if (q) shown.sort((x, y) => nomeBate(x, q) - nomeBate(y, q));       // stable: the chosen order stays inside each group
   $("grid").className = meus ? "apps" : "";
   if (meus) $("grid").removeAttribute("data-cols"); else $("grid").setAttribute("data-cols", String(S.storeCols));
   fill($("grid"), ...shown.map(meus ? tile : storeCard));
