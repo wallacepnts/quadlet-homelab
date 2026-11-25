@@ -725,8 +725,10 @@ class Service:
         self.units = sorted(self.dir.glob("*.container")) + sorted(self.dir.glob("*.network"))
         # The install options (app.json "options"): what was chosen at the install, or what is passed now,
         # or the defaults. A unit only some value names is part of the service only when a chosen value says so.
-        self.options = manifest.chosen_options(self.manifest, options if options is not None
-                                               else saved_options(self.home, name))
+        escolhidas = options if options is not None else saved_options(self.home, name)
+        if options is None and not escolhidas and self.manifest.get("options"):
+            escolhidas = self._opcoes_ja_instaladas()
+        self.options = manifest.chosen_options(self.manifest, escolhidas)
         if self.manifest.get("options"):
             ligadas = set(manifest.active_units(self.manifest, [u.stem for u in self.units if u.suffix == ".container"],
                                                 self.options))
@@ -926,6 +928,23 @@ class Service:
         return sorted(p for p in base.rglob("*")
                       if p.name in nomes and p.is_file() and p.parent != self.unit_dest)
 
+    def _opcoes_ja_instaladas(self):
+        """The option values that describe what is already on the host, for an app installed before it had options (toolbx had its four
+        shells, and then a choice of system): the value whose units are exactly the optional ones installed. {} when nothing is installed."""
+        base = self.home / ".config/containers/systemd"
+        aqui = {u.stem for u in self.dir.glob("*.container") if next(iter(base.rglob(u.name)), None) is not None} if base.is_dir() else set()
+        opcionais = manifest.option_units(self.manifest)
+        instaladas = aqui & opcionais
+        if not instaladas:
+            return {}
+        achado = {}
+        for chave, o in self.manifest["options"].items():
+            for nome, v in o["values"].items():
+                if set(v.get("units", [])) == instaladas:
+                    achado[chave] = nome
+                    break
+        return achado
+
     def main_unit(self):
         """The .container that represents the app — the one you `start`.
 
@@ -942,6 +961,10 @@ class Service:
         exact = self.dir / f"{self.dir.name}.container"
         if exact in conts:
             return exact
+        # a stack of equals (toolbx) where the install option left a single one: that one is the app
+        ativas = [u for u in self.units if u.suffix == ".container"] if hasattr(self, "folder_units") else []
+        if len(ativas) == 1:
+            return ativas[0]
         return conts[0] if len(conts) == 1 else None
 
     def volume_roots(self):
@@ -1393,7 +1416,9 @@ def options_dropin_text(s):
     if not m.get("options"):
         return None
     nomes = [u.stem for u in s.units if u.suffix == ".container"]
-    extras = [u for u in nomes if u in manifest.option_units(m)]
+    principal = s.main_unit()
+    # a unit only depends on the others when it is the app (the main one), and never on itself
+    extras = [u for u in nomes if principal is not None and u in manifest.option_units(m) and u != principal.stem]
     env, segredos = {}, manifest.option_secret_env(m, s.options)
     sufixo = manifest.option_image_suffix(m, s.options)
     conf = manifest.option_unit_conf(m, s.options, s.dir)

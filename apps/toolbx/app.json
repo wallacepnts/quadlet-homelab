@@ -15,6 +15,25 @@
   "license": "Apache-2.0",
   "architectures": ["amd64"],
   "no_gui": true,
+  "options": {
+    "system": {
+      "question": { "en": "Which system?", "pt": "Qual sistema?" },
+      "default": "fedora",
+      "values": {
+        "fedora": { "label": { "en": "Fedora", "pt": "Fedora" }, "units": ["toolbx-fedora"] },
+        "ubuntu": { "label": { "en": "Ubuntu", "pt": "Ubuntu" }, "units": ["toolbx-ubuntu"] },
+        "arch": { "label": { "en": "Arch Linux", "pt": "Arch Linux" }, "units": ["toolbx-arch"] },
+        "rhel": {
+          "label": { "en": "RHEL (Red Hat UBI)", "pt": "RHEL (Red Hat UBI)" },
+          "units": ["toolbx-rhel"]
+        },
+        "all": {
+          "label": { "en": "All four", "pt": "Os quatro" },
+          "units": ["toolbx-fedora", "toolbx-ubuntu", "toolbx-arch", "toolbx-rhel"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#613583" },
   "units": {
     "toolbx-arch": { "upstream": "-" },

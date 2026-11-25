@@ -569,6 +569,11 @@ def scenario_local(home):
                           "print(I.catalog_entry('any-sync-bundle', Path('/nonexistent'), '', {}, {}, {}, {})['downloads'])"],
                          capture_output=True, text=True, cwd=Path(__file__).parent).stdout
     check("any-sync-bundle/data/client-config.yml" in cat_dl, "the app's page offers the file it generates for the client (app.json downloads, under the app's volume folder)")
+    tb1 = run("toolbx", "--option", "system=arch", "--prefix", f"{home}/tb1").stdout
+    check("toolbx-arch.container" in tb1 and "toolbx-fedora.container" not in tb1 and "20-options.conf" not in tb1 and "restart toolbx-arch" in tb1,
+          "toolbx with one system installs just that shell, with no drop-in naming itself, and starts it")
+    tb4 = run("toolbx", "--option", "system=all", "--prefix", f"{home}/tb4").stdout
+    check(all(f"toolbx-{x}.container" in tb4 for x in ("arch", "fedora", "rhel", "ubuntu")), "toolbx with the four systems installs all the shells")
     ext_plano = run("any-sync-bundle", "--option", "mode=external", "--prefix", f"{home}/nolog").stdout
     aio_plano = run("any-sync-bundle", "--option", "mode=aio", "--prefix", f"{home}/aiolog").stdout
     check("restart any-sync-bundle  (follows the log" in aio_plano.replace("systemctl --user ", "") and "restart any-sync-bundle  (follows the log" not in ext_plano.replace("systemctl --user ", ""),

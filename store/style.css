@@ -15,7 +15,7 @@
   /* Scale (22.2): type, 4 pt spacing, radii, elevation, layers, motion. New CSS names a token; a value outside the scale needs a reason. */
   --fs-xs: .8rem; --fs-sm: .875rem; --fs-base: 1rem; --fs-lg: 1.15rem; --fs-xl: 1.5rem; --fs-2xl: 2.3rem;           /* 12, 13, 15, 17, 22, 35 px */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
-  --r-sm: 0; --r-md: 0; --r-lg: 0; --r-pill: 0; --r-ico: 0;      /* the straight style: one place to give a corner back */
+  --r-sm: 0; --r-md: 0; --r-lg: 0; --r-pill: 0; --r-ico: 8px;      /* the straight style: one place to give a corner back */
   --sh-1: 0 2px 8px rgb(0 0 0 / .28); --sh-2: 0 12px 32px rgb(0 0 0 / .25); --sh-3: 0 24px 80px rgb(0 0 0 / .35);
   --z-base: 1; --z-raised: 3; --z-above: 5; --z-sticky: 8; --z-dropdown: 20; --z-overlay: 40; --z-toast: 100;
   --dur-1: 120ms; --dur-2: 200ms; --dur-3: 400ms; --ease: cubic-bezier(.25, 1, .5, 1);
