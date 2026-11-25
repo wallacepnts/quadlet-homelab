@@ -1241,3 +1241,4 @@ button.env-q { border-radius: 4px; }
 .edit-unit > .seg { margin: var(--s-2) 0 var(--s-3); }
 .edit-unit > .seg button[aria-selected=true] { background: var(--card); box-shadow: var(--shadow); font-weight: 650; }
 .card.tile .plate[data-tone=full] { --ps: 100%; }
+#cap-tip .cap-state { white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; } #cap-tip dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

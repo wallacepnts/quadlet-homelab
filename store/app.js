@@ -1065,14 +1065,14 @@ async function control(a, verb) {
 
 // Running, paused and stopped are told by one coloured dot, nothing written; a newer version by a small
 // arrow on the icon. Only what needs a decision (a failure, discontinued, a trial) keeps its words.
-function runDot(a) {
+function runDot(a, curto = false) {          // `curto`: the card on hover has one line to say it ("rodando · 63 ms")
   const st = health(a);
   if (st && st[0] === "bad") return ["bad", st[1]];
   const r = runState(a);
   // The site monitor: a running container whose app does not answer is a red dot, not a green one.
   const m = (S.mon || {})[a.id];
   if (r === "running" && m && !m.ok) return ["bad", m.status ? t("monStatus")(m.status) : t("monDown")];
-  if (r === "running") return ["ok", m && m.ok ? `${t("running")} · ${t("monMs")(m.ms)}` : t("running")];
+  if (r === "running") return ["ok", m && m.ok ? `${t("running")} · ${curto ? `${m.ms} ms` : t("monMs")(m.ms)}` : t("running")];
   return r === "paused" ? ["warn", t("pausedBadge")] : ["off", t("stoppedBadge")];
 }
 
@@ -1239,11 +1239,11 @@ function mostrarCartao(alvo, a) {
   cartaoIni = setTimeout(() => {
     if ($("ctx").classList.contains("open") || document.querySelector("dialog[open]")) return;
     $("cap-tip").className = "";
-    const el = $("cap-tip"), principal = mainUnit(a), [cor, estado] = runDot(a), rodando = runState(a) !== "stopped";
+    const el = $("cap-tip"), principal = mainUnit(a), [cor, estado] = runDot(a, true), rodando = runState(a) !== "stopped";
     const novo = behind(a)[0], url = openUrl(a), res = resText(a);
     const linha = (k, v) => v ? [h("dt", {}, k), h("dd", {}, v)] : [];
     fill(el, h("h4", {}, a.name),
-      h("dl", {}, ...linha(t("capState"), h("span", {}, h("i", { class: `led ${cor}`, "aria-hidden": "true" }), ` ${estado}`)), ...linha(t("capUsing"), res),
+      h("dl", {}, ...linha(t("capState"), h("span", { class: "cap-state", title: runDot(a)[1] }, h("i", { class: `led ${cor}`, "aria-hidden": "true" }), ` ${estado}`)), ...linha(t("capUsing"), res),
         ...linha(t("capVersion"), principal ? `${tagOf(principal.installed_image)}${novo ? ` → ${S.upd[novo.unit].there}` : ""}` : ""), ...linha(t("capCategory"), groupOf(a))),
       h("div", { class: "cap-btns" },
         h("button", { type: "button", class: "go", onclick: () => { ocultarCartao(); if (url) { touchRecent(a.id); window.open(url, "_blank", "noopener"); } else openPanel(a.id); } }, url ? t("open") : t("manage")),
