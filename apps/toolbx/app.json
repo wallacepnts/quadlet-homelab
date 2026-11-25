@@ -15,6 +15,7 @@
   "license": "Apache-2.0",
   "architectures": ["amd64"],
   "no_gui": true,
+  "icon": { "bg": "#613583" },
   "units": {
     "toolbx-arch": { "upstream": "-" },
     "toolbx-rhel": { "upstream": "registry" },
