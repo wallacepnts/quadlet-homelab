@@ -1081,7 +1081,7 @@ async function pollMonitor() {
 // already serves (same origin, so the canvas may read it) — its hue, whether it is a full square, mostly white,
 // vivid or grey, and how much room it takes, so every logo weighs the same. app.json `icon` overrides any of it.
 let ICON_INFO = {};
-try { ICON_INFO = JSON.parse(localStorage.getItem("qh-icons4")) || {}; } catch (e) { ICON_INFO = {}; }
+try { ICON_INFO = JSON.parse(localStorage.getItem("qh-icons5")) || {}; } catch (e) { ICON_INFO = {}; }
 const hueDe = (txt) => { let n = 0; for (const c of String(txt)) n = (n * 31 + c.charCodeAt(0)) % 360; return n; };
 const preso = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -1201,7 +1201,7 @@ function decoratePlate(p, a, img) {
     const info = analyseImage(img);
     if (!info) return;
     ICON_INFO[a.icon] = info;
-    try { localStorage.setItem("qh-icons4", JSON.stringify(ICON_INFO)); } catch (e) { /* the cache is a courtesy */ }
+    try { localStorage.setItem("qh-icons5", JSON.stringify(ICON_INFO)); } catch (e) { /* the cache is a courtesy */ }
     aplica(info);
   };
   if (img.complete && img.naturalWidth) ler(); else img.addEventListener("load", ler, { once: true });

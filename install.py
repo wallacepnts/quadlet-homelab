@@ -4971,7 +4971,8 @@ def app_cards(pastas):
         if not m:
             continue
         logo = manifest.icon_file(app_dir(d))
-        en[d] = {"icon": f"/assets/{d}/{logo}" if logo else None, "name": m.get("title", d),
+        # `?v=` is the file's date: the browser keeps assets for a day, and a logo that changed must show up when it does
+        en[d] = {"icon": f"/assets/{d}/{logo}?v={int((app_dir(d) / logo).stat().st_mtime)}" if logo else None, "name": m.get("title", d),
                  "description": (m.get("short_desc") or {}).get("en", ""),
                  "long": (m.get("description") or {}).get("en", ""), "author": m.get("author"),
                  "website": m.get("website"), "source": m.get("source"), "docs": m.get("docs"),
