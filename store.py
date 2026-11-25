@@ -33,6 +33,7 @@ import configparser
 import contextlib
 import hashlib
 import hmac
+import html
 import importlib.util
 import json
 import os
@@ -3444,7 +3445,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def _static(self, nome):
         f = STATIC / nome
-        self._send(200, f.read_bytes(), TIPOS[f.suffix])
+        corpo = f.read_bytes()
+        if nome == "index.html":
+            # The saved look goes into the page itself (the CSP allows no inline script): the first paint already has the person's
+            # accent and theme, instead of the stylesheet's defaults until the panel asks /api/ui.
+            u = ui_settings()
+            attrs = " ".join(f'data-{a}="{html.escape(str(u.get(k) or d), quote=True)}"' for a, k, d in
+                             (("theme", "theme", "system"), ("accent", "accent", "blue"), ("card", "card", "shadow"), ("density", "density", "comfortable"),
+                              ("isize", "icon_size", "medium"), ("depth", "depth", "flat")))
+            corpo = corpo.replace(b"<html ", f"<html {attrs} ".encode(), 1)
+        self._send(200, corpo, TIPOS[f.suffix])
 
     # GET ---------------------------------------------------------------------
 
@@ -5093,6 +5103,8 @@ def selftest():
             assert pedir("/api/ui", json.dumps({"nope": 1}).encode(), api)[0] == 400
             st, _, c = pedir("/api/ui", json.dumps({"theme": "dark", "accent": "teal", "density": "compact", "lang": "pt"}).encode(), api)
             assert st == 200 and json.loads(c)["accent"] == "teal" and json.loads(pedir("/api/ui", headers=ok)[2])["density"] == "compact"
+            pag = pedir("/", headers=ok)[2].decode()
+            assert 'data-accent="teal"' in pag and 'data-theme="dark"' in pag and 'data-density="compact"' in pag, "the saved look is in the first paint"
             png = b"\x89PNG\r\n\x1a\n" + b"\0" * 64
             assert pedir("/api/ui/background", b"<svg onload=alert(1)>", api)[0] == 400, "only PNG, JPEG or WebP, by their bytes"
             st, _, c = pedir("/api/ui/background", png, api)
