@@ -12,5 +12,6 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Productivity",
+  "icon": { "bg": "#b9c9ba" },
   "units": { "memos": { "upstream": "usememos/memos" } }
 }
