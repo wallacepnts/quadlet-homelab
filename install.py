@@ -1149,6 +1149,11 @@ class Service:
                 out.append((unit, key.upper(), lines[0], opts))
         return out
 
+    def _env_de_unit_desligada(self, alvo):
+        """True for `<unit>.env` of a unit this install leaves out (an option did not choose it): its example is not a loose file."""
+        ligadas = {u.stem for u in self.units if u.suffix == ".container"}
+        return any(alvo == f"{u.stem}.env" and u.stem not in ligadas for u in self.dir.glob("*.container"))
+
     def examples(self):
         """[(example_file, destination)] — matched by name, falling back to the ini."""
         pairs, ini_dests = [], dict(self.ini.items("config")) if self.ini.has_section("config") else {}
@@ -1168,7 +1173,7 @@ class Service:
                     or next((e for e in envs if Path(e).name == target), None)
             if found:
                 pairs.append((ex, found))
-            elif not self.only:
+            elif not self.only and not self._env_de_unit_desligada(target):
                 pairs.append((ex, None))
             # With `only`, an unmatched .example belongs to one of the units we
             # filtered out (a unit's own env when another unit of the folder is installed).
@@ -3719,8 +3724,8 @@ def selftest():
     # picking one unit narrows the volumes to that unit's, and drops the other
     # units' .example files instead of calling them undeclared
     with tempfile.TemporaryDirectory() as d:
-        full = Service("vm", prefix=d)
-        one = Service("vm", prefix=d, only="vm-windows")
+        full = Service("vm", prefix=d, options={"system": "all"})
+        one = Service("vm", prefix=d, only="vm-windows", options={"system": "all"})
         assert len(one.units) < len(full.units), (len(one.units), len(full.units))
         assert one.main_unit().stem == "vm-windows", one.main_unit()
         assert one.unit_dest == full.unit_dest, "a picked unit stays in the stack's folder"
@@ -4187,7 +4192,7 @@ def selftest():
 
     # what the already-installed guard gates on, in both layouts
     with tempfile.TemporaryDirectory() as d:
-        flat, stack = Service("filebrowser", d), Service("vm", d)
+        flat, stack = Service("filebrowser", d), Service("vm", d, None, {"system": "all"})
         assert flat.installed() == [] and stack.installed() == []
         flat.unit_dest.mkdir(parents=True, exist_ok=True)
         (flat.unit_dest / "filebrowser.container").touch()

@@ -569,6 +569,10 @@ def scenario_local(home):
                           "print(I.catalog_entry('any-sync-bundle', Path('/nonexistent'), '', {}, {}, {}, {})['downloads'])"],
                          capture_output=True, text=True, cwd=Path(__file__).parent).stdout
     check("any-sync-bundle/data/client-config.yml" in cat_dl, "the app's page offers the file it generates for the client (app.json downloads, under the app's volume folder)")
+    vm1 = run("vm", "--option", "system=macos", "--prefix", f"{home}/vm1").stdout
+    check("vm-macos.container" in vm1 and "vm-windows.container" not in vm1 and "vm-windows.env" not in vm1 and "vm-windows-password" not in vm1
+          and "restart vm-macos" in vm1 and "destino óbvio" not in vm1 and "no obvious destination" not in vm1,
+          "vm with one system installs just that VM (its env, its secrets), starts it, and the other VMs' env examples are not loose files")
     tb1 = run("toolbx", "--option", "system=arch", "--prefix", f"{home}/tb1").stdout
     check("toolbx-arch.container" in tb1 and "toolbx-fedora.container" not in tb1 and "20-options.conf" not in tb1 and "restart toolbx-arch" in tb1,
           "toolbx with one system installs just that shell, with no drop-in naming itself, and starts it")

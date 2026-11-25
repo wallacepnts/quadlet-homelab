@@ -19,6 +19,43 @@
     "vm-windows-arm-password": "rand-alnum 20",
     "vm-chromeos-password": "rand-alnum 20"
   },
+  "options": {
+    "system": {
+      "question": { "en": "Which system?", "pt": "Qual sistema?" },
+      "default": "windows",
+      "values": {
+        "windows": {
+          "label": {
+            "en": "Windows (11, 10, Server and older)",
+            "pt": "Windows (11, 10, Server e mais antigos)"
+          },
+          "units": ["vm-windows"],
+          "secrets": ["vm-windows-password"]
+        },
+        "windows-arm": {
+          "label": { "en": "Windows on ARM64", "pt": "Windows em ARM64" },
+          "units": ["vm-windows-arm"],
+          "secrets": ["vm-windows-arm-password"]
+        },
+        "macos": { "label": { "en": "macOS", "pt": "macOS" }, "units": ["vm-macos"] },
+        "linux": {
+          "label": { "en": "Linux or any ISO (QEMU)", "pt": "Linux ou qualquer ISO (QEMU)" },
+          "units": ["vm-qemu"]
+        },
+        "chromeos": {
+          "label": { "en": "ChromeOS", "pt": "ChromeOS" },
+          "units": ["vm-chromeos"],
+          "secrets": ["vm-chromeos-password"]
+        },
+        "zima": { "label": { "en": "ZimaOS", "pt": "ZimaOS" }, "units": ["vm-zima"] },
+        "all": {
+          "label": { "en": "All six", "pt": "Os seis" },
+          "units": ["vm-windows", "vm-windows-arm", "vm-macos", "vm-qemu", "vm-chromeos", "vm-zima"],
+          "secrets": ["vm-windows-password", "vm-windows-arm-password", "vm-chromeos-password"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#fff1e1", "bg2": "#ffdab4" },
   "units": {
     "vm-windows": {
