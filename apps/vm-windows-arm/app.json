@@ -1,0 +1,48 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Windows ARM",
+  "short_desc": { "en": "Windows for ARM in a container.", "pt": "Windows para ARM num container." },
+  "description": {
+    "en": "Windows 11 and 10 for ARM64 as a VM in a container, seen in the browser or over RDP — for an ARM host with KVM",
+    "pt": "Windows 11 e 10 para ARM64 como VM num container, vistas pelo navegador ou por RDP — para um host ARM com KVM"
+  },
+  "author": "dockur",
+  "source": "https://github.com/dockur/windows-arm",
+  "docs": "https://github.com/dockur/windows-arm#readme",
+  "license": "MIT",
+  "architectures": ["arm64"],
+  "category": "Virtual Machines",
+  "secrets": { "vm-windows-arm-password": "rand-alnum 20" },
+  "login": { "user": "Docker", "password": "vm-windows-arm-password" },
+  "choices": {
+    "VERSION": {
+      "question": "Which ARM64 Windows to install (downloaded on first boot)",
+      "options": [
+        { "value": "11", "label": "Windows 11 Pro — 7.5 GB" },
+        { "value": "11l", "label": "Windows 11 LTSC — 4.7 GB, no Store, long-term servicing" },
+        { "value": "11e", "label": "Windows 11 Enterprise — 4.3 GB" },
+        { "value": "10", "label": "Windows 10 Pro — 3.5 GB" },
+        { "value": "10l", "label": "Windows 10 LTSC — 4.1 GB" },
+        { "value": "10e", "label": "Windows 10 Enterprise — 3.4 GB" },
+        { "value": "tiny11", "label": "Tiny11 — 5.1 GB, trimmed community build" },
+        { "value": "core11", "label": "Tiny11 Core — 3.0 GB, the smallest here" }
+      ]
+    },
+    "LANGUAGE": {
+      "question": "Installation language — any of the 33 upstream names is accepted, not just these",
+      "options": [
+        "English",
+        { "value": "Portuguese", "label": "for pt-BR also set REGION and KEYBOARD in the .env" },
+        "Spanish",
+        "French",
+        "German",
+        "Italian",
+        "Japanese",
+        "Chinese",
+        "Russian"
+      ]
+    }
+  },
+  "icon": { "bg": "#1c3550", "bg2": "#0e1c2c" },
+  "units": { "vm-windows-arm": { "upstream": "dockur/windows-arm", "image": "{version:2}" } }
+}

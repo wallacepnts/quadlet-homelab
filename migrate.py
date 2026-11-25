@@ -27,7 +27,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-# old app -> {"units": {old unit: new app}, "volumes": old volumes folder, "envs": {old env file: [new apps that read it]}}
+# old app -> {"units": {old unit: new app}, "volumes": old volumes folder, "envs": {old env file: [new apps that read it]},
+#              "strip": what the new app's name has in front of its old data subfolder (default none),
+#              "marker": text only an OLD unit carries (when the new unit has the same name: the `vm` stack became one app per VM)}
 MIGRATIONS = {
     "media-stack": {
         "units": {f"media-stack-{n}": n for n in ("bazarr", "deluge", "dispatcharr", "downtify", "gluetun", "jellyfin", "lidarr",
@@ -35,6 +37,14 @@ MIGRATIONS = {
         "volumes": "media-stack",
         "envs": {"media-stack.env": ["bazarr", "deluge", "lidarr", "navidrome", "prowlarr", "radarr", "sabnzbd", "seerr", "sonarr"],
                  "media-stack-gluetun.env": ["gluetun"]},
+    },
+    # `vm` was one folder of VMs (data in volumes/vm/<system>); each VM is an app of its own now, under the same unit name.
+    "vm": {
+        "units": {f"vm-{n}": f"vm-{n}" for n in ("windows", "windows-arm", "macos", "qemu", "chromeos", "zima", "dsm")},
+        "volumes": "vm",
+        "strip": "vm-",
+        "marker": "volumes/vm/",
+        "envs": {},
     },
 }
 
@@ -48,6 +58,11 @@ def find_unit(home, unit):
     return next(iter(systemd_dir(home).rglob(f"{unit}.container")), None)
 
 
+def is_old(home, m, p):
+    """True when the installed unit `p` is the old one (a migration whose new unit keeps the name tells by a text only the old one has)."""
+    return not m.get("marker") or m["marker"] in Path(p).read_text()
+
+
 def legacy(home):
     """[{"from", "units": [{"old", "new", "path", "active", "masked"}]}] for the old installs found on this host."""
     achados = []
@@ -55,7 +70,7 @@ def legacy(home):
         unidades = []
         for unit, novo in sorted(m["units"].items()):
             p = find_unit(home, unit)
-            if p is not None:
+            if p is not None and is_old(home, m, p):
                 unidades.append({"old": unit, "new": novo, "path": str(p)})
         if unidades:
             achados.append({"from": velho, "units": unidades})
@@ -66,7 +81,8 @@ def legacy_for(home, app):
     """The old unit that stands where the app `app` would be installed, or None: installing both would collide."""
     for m in MIGRATIONS.values():
         for unit, novo in m["units"].items():
-            if novo == app and find_unit(home, unit) is not None:
+            p = find_unit(home, unit) if novo == app else None
+            if p is not None and is_old(home, m, p):
                 return unit
     return None
 
@@ -75,7 +91,8 @@ def rewrite(texto, old_app, old_unit, new_app):
     """The old installed unit text as the new unit would read: the data folder and the settings file renamed. Only for
     recovering the access rule it was installed with (the new unit itself is written from the repository)."""
     m = MIGRATIONS[old_app]
-    t = texto.replace(f"volumes/{m['volumes']}/{new_app}/", f"volumes/{new_app}/")
+    sub = new_app.removeprefix(m.get("strip", ""))
+    t = texto.replace(f"volumes/{m['volumes']}/{sub}/", f"volumes/{new_app}/")
     t = t.replace(f"env/{old_unit}.env", f"env/{new_app}.env")
     for envfile in m["envs"]:
         if new_app in m["envs"][envfile]:
@@ -117,7 +134,7 @@ def plan(home, old_app, *, I, active=None, masked=None, run=None):
 
             if esta_ativo:
                 passos.append((f"systemctl --user stop {velho}", lambda v=velho: run(["systemctl", "--user", "stop", f"{v}.service"])))
-            dado_velho, dado_novo = vol_velho / novo, home / ".config/containers/volumes" / novo
+            dado_velho, dado_novo = vol_velho / novo.removeprefix(m.get("strip", "")), home / ".config/containers/volumes" / novo
             if dado_velho.exists():
                 if dado_novo.exists() and any(dado_novo.iterdir()):
                     passos.append((f"!  {dado_novo} already has data: {dado_velho} is left where it is", lambda: None))
@@ -132,9 +149,10 @@ def plan(home, old_app, *, I, active=None, masked=None, run=None):
             passos.append((f"write {alvo}  (from the repository, --access {modo}), and {velho} goes",
                            lambda f=fonte, d=alvo, vp=caminho, mo=modo, hr=href: (d.parent.mkdir(parents=True, exist_ok=True), I.write_unit(f, d, mo, hr))))
             drop_velho, drop_novo = caminho.parent / f"{velho}.container.d", alvo.parent / f"{novo}.container.d"
-            if drop_velho.is_dir():
+            if drop_velho.is_dir() and drop_velho != drop_novo:
                 passos.append((f"mv {drop_velho} -> {drop_novo}", lambda a=drop_velho, b=drop_novo: (b.parent.mkdir(parents=True, exist_ok=True), shutil.move(a, b))))
-            passos.append((f"rm {caminho}", lambda p=caminho: p.unlink(missing_ok=True)))
+            if caminho != alvo:            # the same name in the same place (a lone VM): the file just written is the one that stays
+                passos.append((f"rm {caminho}", lambda p=caminho: p.unlink(missing_ok=True)))
             if esta_mascarado:
                 mascarar.append((velho, novo))
             if esta_ativo:
@@ -214,6 +232,28 @@ def selftest():
             raise AssertionError("an unknown old app")
         except KeyError:
             pass
+    # the `vm` stack, one app per VM under the same unit names: a lone VM installed flat is told from the new layout by the old data path
+    with tempfile.TemporaryDirectory() as tmp:
+        home = Path(tmp)
+        sd = home / ".config/containers/systemd"
+        (sd / "vm").mkdir(parents=True)
+        antigo = "[Container]\nImage=x\nVolume=%h/.config/containers/volumes/vm/{n}/storage:/storage:Z\n"
+        (sd / "vm" / "vm-macos.container").write_text(antigo.format(n="macos"))
+        (sd / "vm-qemu.container").write_text(antigo.format(n="qemu"))                       # a lone VM sits flat
+        (sd / "vm-zima.container").write_text("[Container]\nImage=x\nVolume=%h/.config/containers/volumes/vm-zima/storage:/storage:Z\n")   # already the new layout
+        for n in ("macos", "qemu"):
+            (home / ".config/containers/volumes/vm" / n / "storage").mkdir(parents=True)
+            (home / ".config/containers/volumes/vm" / n / "storage/disk").write_text(n)
+        achado = legacy(home)
+        assert [u["old"] for u in achado[0]["units"]] == ["vm-macos", "vm-qemu"], achado
+        assert legacy_for(home, "vm-qemu") == "vm-qemu" and legacy_for(home, "vm-zima") is None, "a unit already in the new layout is not old"
+        for _, f in plan(home, "vm", I=I, active=lambda u: u == "vm-qemu"):
+            f()
+        s = lambda *p: home.joinpath(".config/containers", *p)
+        assert s("volumes/vm-macos/storage/disk").read_text() == "macos" and s("volumes/vm-qemu/storage/disk").read_text() == "qemu", "data renamed"
+        assert not s("volumes/vm").exists() and not s("systemd/vm").exists(), "the old folders are gone"
+        assert s("systemd/vm-macos.container").is_file() and s("systemd/vm-qemu.container").is_file(), "a lone VM's file survives its own move"
+        assert "volumes/vm-qemu/storage" in s("systemd/vm-qemu.container").read_text() and legacy(home) == []
     print("migrate selftest: ok")
 
 

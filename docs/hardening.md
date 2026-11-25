@@ -229,7 +229,7 @@ works, and only the message proves why it cannot go further.
 | `excalidash-backend` | `ReadOnly=true` | `EROFS: read-only file system, utime '/root/.cache/prisma/...'` |
 | `excalidash` | `ReadOnly=true` | the entrypoint generates `/etc/nginx/nginx.conf` from the template on every start |
 | `neko` | `ReadOnly=true` | comes up but does not serve: supervisord writes its socket in `/var/run` |
-| a folder of several units (`vm`, `toolbx`) | one backup job per unit | the hook stops the units by prefix in a single call; stopping many takes longer than the default 60s, hence `WEBHOOK_TIMEOUT=180` (the old media-stack, twelve units, was the case that showed it; its apps are independent now) |
+| a folder of several units (`toolbx`, `proxmox`) | one backup job per unit | the hook stops the units by prefix in a single call; stopping many takes longer than the default 60s, hence `WEBHOOK_TIMEOUT=180` (the old media-stack, twelve units, was the case that showed it; its apps are independent now) |
 | `vm-windows` | `DISK_TYPE=sata` on Windows XP | ignored — `writeState "type" "blk"` is hardcoded for `winxpx*`, and there is no virtio driver for XP |
 | `casa` | `User=1000` | `Script must be executed with root privileges.` (exit 12) — the entrypoint refuses to run unprivileged, then drops to uid 1000 itself with `gosu` |
 | `casa` | `ReadOnly=true` | `groupadd: cannot lock /etc/group` — the entrypoint creates the group and the user on every start, and also chowns `/var/lib/casaos`, where the UI lives, so a tmpfs over it would hide the UI |

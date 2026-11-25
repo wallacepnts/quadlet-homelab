@@ -288,9 +288,9 @@ def scenario_answers(tmp):
           "and a stopped one is down")
 
     # addresses() narrows to the picked unit, like every other accessor.
-    s = I.Service("vm", None, "vm-qemu")
-    check(len(I.addresses(s, "exemplo")) == 1,
-          "a picked unit gets its own address, not the folder's six")
+    s = I.Service("proxmox", None, "proxmox-backup", {"product": "all"})
+    check(len(I.addresses(s, "exemplo")) == 1 and len(I.addresses(I.Service("proxmox", None, None, {"product": "all"}), "exemplo")) == 3,
+          "a picked unit gets its own address, not the folder's three")
 
     # ${VAR} volumes reach the branch written for them.
     tipos = dict((f, t) for f, t in
@@ -310,12 +310,12 @@ def scenario_answers(tmp):
 
     # --status resolves a unit basename, and says so on a typo.
     home = str(Path(tmp, "st"))
-    run("vm-windows", "--apply", "--prefix", home)
+    run("toolbx-ubuntu", "--apply", "--prefix", home)
     # exit 1 because nothing is running in a sandbox, which is what --status is
     # for; the question here is only whether the basename resolved at all.
-    r = run("--status", "vm-windows", "--prefix", home, expected=1)
-    check("vm-windows" in r.stdout, "--status accepts a unit basename")
-    r = run("--status", "vm-widnows", "--prefix", home, expected=1)
+    r = run("--status", "toolbx-ubuntu", "--prefix", home, expected=1)
+    check("toolbx-ubuntu" in r.stdout, "--status accepts a unit basename")
+    r = run("--status", "toolbx-ubuntuu", "--prefix", home, expected=1)
     check("not found" in r.stdout, "and a typo is reported, not answered")
 
 
@@ -569,15 +569,11 @@ def scenario_local(home):
                           "print(I.catalog_entry('any-sync-bundle', Path('/nonexistent'), '', {}, {}, {}, {})['downloads'])"],
                          capture_output=True, text=True, cwd=Path(__file__).parent).stdout
     check("any-sync-bundle/data/client-config.yml" in cat_dl, "the app's page offers the file it generates for the client (app.json downloads, under the app's volume folder)")
-    vm1 = run("vm", "--option", "system=macos", "--prefix", f"{home}/vm1").stdout
-    check("vm-macos.container" in vm1 and "vm-windows.container" not in vm1 and "vm-windows.env" not in vm1 and "vm-windows-password" not in vm1
-          and "restart vm-macos" in vm1 and "destino óbvio" not in vm1 and "no obvious destination" not in vm1,
-          "vm with one system installs just that VM (its env, its secrets), starts it, and the other VMs' env examples are not loose files")
-    px1 = run("proxmox", "--option", "product=backup", "--prefix", f"{home}/px1").stdout
-    check("proxmox-backup.container" in px1 and "proxmox.container" not in px1 and "proxmox-backup-password" in px1 and "proxmox-root-password" not in px1
-          and "restart proxmox-backup" in px1, "proxmox with the Backup Server product installs just that container, its secret, and starts it")
-    dsm1 = run("vm", "--option", "system=dsm", "--prefix", f"{home}/dsm1").stdout
-    check("vm-dsm.container" in dsm1 and "vm-dsm.env" in dsm1 and "restart vm-dsm" in dsm1, "vm with Synology DSM installs the DSM VM")
+    vm1 = run("vm-macos", "--prefix", f"{home}/vm1").stdout
+    check("vm-macos.container" in vm1 and "vm-windows.container" not in vm1 and "restart vm-macos" in vm1 and "volumes/vm-macos/storage" in vm1,
+          "each VM is an app of its own: vm-macos installs just that VM, its folder of data, and starts it")
+    dsm1 = run("vm-dsm", "--prefix", f"{home}/dsm1").stdout
+    check("vm-dsm.container" in dsm1 and "vm-dsm.env" in dsm1 and "restart vm-dsm" in dsm1, "vm-dsm installs the DSM VM")
     tor1 = run("tor", "--prefix", f"{home}/tor1").stdout
     check("tor.container" in tor1 and "restart tor" in tor1 and "/volumes/tor/data" in tor1, "tor installs its container and the folder of its state")
     tb1 = run("toolbx", "--option", "system=arch", "--prefix", f"{home}/tb1").stdout
@@ -621,7 +617,7 @@ def scenario_catalog(home):
     check(not sem, "every app has an icon and both descriptions from the READMEs"
           + (f" (missing: {', '.join(sem)})" if sem else ""))
     grupos = {x["group"]["en"] for x in apps.values() if x["group"]}
-    check(apps["vm"]["group"] == {"en": "Virtual Machines", "pt": "Máquinas Virtuais"}
+    check(apps["vm-windows"]["group"] == {"en": "Virtual Machines", "pt": "Máquinas Virtuais"}
           and all(g and '"' not in g for g in grupos),
           "--catalog takes the category from app.json category, in both languages")
     check(apps[APP]["installed"] and all(u["installed"] for u in apps[APP]["units"]),

@@ -1,17 +1,16 @@
 [Unit]
-Description=ZimaOS in a VM (NAS and home-server OS)
+Description=QEMU (any OS in a VM, viewed in the browser)
 
 [Container]
-Image=docker.io/dockurr/zima
-ContainerName=vm-zima
+Image=docker.io/qemux/qemu
+ContainerName=vm-qemu
 
 Network=tsdproxy-net.network
-PublishPort=8011:80
-PublishPort=8012:8006
+PublishPort=8007:8006
 
-EnvironmentFile=%h/.config/containers/env/vm-zima.env
+EnvironmentFile=%h/.config/containers/env/vm-qemu.env
 
-Volume=%h/.config/containers/volumes/vm/zima/storage:/storage:Z
+Volume=%h/.config/containers/volumes/vm-qemu/storage:/storage:Z
 
 AddDevice=/dev/kvm
 AddDevice=/dev/net/tun
@@ -28,9 +27,8 @@ Notify=healthy
 
 Label=tsdproxy.enable=true
 Label=tsdproxy.autodetect=true
-Label=tsdproxy.name=zima
-Label=tsdproxy.port.web=443/https:80/http
-Label=tsdproxy.dash.icon=sh/zimaos
+Label=tsdproxy.name=qemu
+Label=tsdproxy.port.web=443/https:8006/http
 
 [Service]
 Restart=always

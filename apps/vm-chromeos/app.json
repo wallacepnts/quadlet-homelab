@@ -1,0 +1,30 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ChromeOS Flex",
+  "short_desc": { "en": "ChromeOS Flex in a container.", "pt": "ChromeOS Flex num container." },
+  "description": {
+    "en": "ChromeOS Flex as a VM in a container, seen in the browser or over VNC — needs KVM on the host",
+    "pt": "ChromeOS Flex como VM num container, visto pelo navegador ou por VNC — exige KVM no host"
+  },
+  "author": "dockur",
+  "source": "https://github.com/dockur/chromeos",
+  "docs": "https://github.com/dockur/chromeos#readme",
+  "license": "MIT",
+  "architectures": ["amd64"],
+  "category": "Virtual Machines",
+  "secrets": { "vm-chromeos-password": "rand-alnum 20" },
+  "login": { "user": "admin", "password": "vm-chromeos-password" },
+  "choices": {
+    "VERSION": {
+      "question": "Which ChromeOS Flex channel to track",
+      "options": [
+        { "value": "stable", "label": "Stable — updates about every 4 weeks" },
+        { "value": "ltc", "label": "Long-Term Channel — about every 6 months" },
+        { "value": "ltr", "label": "Long-Term Release — about every 18 months" },
+        { "value": "beta", "label": "Beta — about weekly" }
+      ]
+    }
+  },
+  "icon": { "bg": "#f3f6fb", "bg2": "#dde5f2" },
+  "units": { "vm-chromeos": { "upstream": "dockur/chromeos", "image": "{version:2}" } }
+}

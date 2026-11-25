@@ -1,0 +1,17 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Synology DSM",
+  "short_desc": { "en": "Synology DSM in a container.", "pt": "Synology DSM num container." },
+  "description": {
+    "en": "Synology DiskStation Manager, the NAS operating system, as a VM in a container — needs KVM on the host",
+    "pt": "Synology DiskStation Manager, o sistema operacional de NAS, como VM num container — exige KVM no host"
+  },
+  "author": "vdsm",
+  "source": "https://github.com/vdsm/virtual-dsm",
+  "docs": "https://github.com/vdsm/virtual-dsm#readme",
+  "license": "MIT",
+  "architectures": ["amd64"],
+  "category": "Virtual Machines",
+  "icon": { "bg": "#ffffff", "tone": "light" },
+  "units": { "vm-dsm": { "upstream": "vdsm/virtual-dsm" } }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "macOS",
+  "short_desc": {
+    "en": "macOS in a container, seen in the browser.",
+    "pt": "macOS num container, visto pelo navegador."
+  },
+  "description": {
+    "en": "macOS as a VM in a container, seen in the browser or over VNC — needs KVM on the host",
+    "pt": "macOS como VM num container, visto pelo navegador ou por VNC — exige KVM no host"
+  },
+  "author": "dockur",
+  "source": "https://github.com/dockur/macos",
+  "docs": "https://github.com/dockur/macos#readme",
+  "license": "MIT",
+  "architectures": ["amd64"],
+  "category": "Virtual Machines",
+  "choices": {
+    "VERSION": {
+      "question": "Which macOS to install (downloaded on first boot)",
+      "options": [
+        { "value": "15", "label": "macOS 15 Sequoia — upstream's default" },
+        { "value": "14", "label": "macOS 14 Sonoma" },
+        { "value": "13", "label": "macOS 13 Ventura" },
+        { "value": "12", "label": "macOS 12 Monterey" },
+        { "value": "11", "label": "macOS 11 Big Sur" },
+        { "value": "26", "label": "macOS 26 Tahoe — upstream advises against it, runs very slowly" }
+      ]
+    }
+  },
+  "icon": { "bg": "#f1f2f4", "bg2": "#d9dde2" },
+  "units": { "vm-macos": { "upstream": "dockur/macos", "image": "{version:2}" } }
+}

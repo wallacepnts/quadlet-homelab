@@ -1,0 +1,50 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "QEMU",
+  "short_desc": {
+    "en": "Linux or any ISO in a container, seen in the browser.",
+    "pt": "Linux ou qualquer ISO num container, visto pelo navegador."
+  },
+  "description": {
+    "en": "One of 23 Linux distributions, or any ISO of your own, as a QEMU VM in a container, seen in the browser — needs KVM on the host",
+    "pt": "Uma de 23 distribuições Linux, ou uma ISO sua, como VM QEMU num container, vista pelo navegador — exige KVM no host"
+  },
+  "author": "qemus",
+  "source": "https://github.com/qemus/qemu",
+  "docs": "https://github.com/qemus/qemu#readme",
+  "license": "MIT",
+  "architectures": ["amd64"],
+  "category": "Virtual Machines",
+  "choices": {
+    "BOOT": {
+      "question": "Which OS to install (downloaded on first boot)",
+      "options": [
+        { "value": "alpine", "label": "Alpine Linux — 60 MB, the quickest way to prove KVM works" },
+        { "value": "suse", "label": "openSUSE — 1.0 GB" },
+        { "value": "arch", "label": "Arch Linux — 1.2 GB" },
+        { "value": "zima", "label": "ZimaOS — 1.4 GB" },
+        { "value": "tails", "label": "Tails — 1.5 GB" },
+        { "value": "rocky", "label": "Rocky Linux — 2.1 GB" },
+        { "value": "alma", "label": "Alma Linux — 2.2 GB" },
+        { "value": "mx", "label": "MX Linux — 2.2 GB" },
+        { "value": "fedora", "label": "Fedora — 2.3 GB" },
+        { "value": "nixos", "label": "NixOS — 2.4 GB" },
+        { "value": "cachy", "label": "CachyOS — 2.6 GB" },
+        { "value": "mint", "label": "Linux Mint — 2.8 GB, upstream's own default" },
+        { "value": "ubuntus", "label": "Ubuntu Server — 3.0 GB" },
+        { "value": "debian", "label": "Debian — 3.3 GB" },
+        { "value": "gentoo", "label": "Gentoo — 3.6 GB" },
+        { "value": "slack", "label": "Slackware — 3.7 GB" },
+        { "value": "kali", "label": "Kali Linux — 3.8 GB" },
+        { "value": "zorin", "label": "Zorin OS — 3.8 GB" },
+        { "value": "xubuntu", "label": "Xubuntu — 4.0 GB" },
+        { "value": "manjaro", "label": "Manjaro — 4.1 GB" },
+        { "value": "kubuntu", "label": "Kubuntu — 4.4 GB" },
+        { "value": "ubuntu", "label": "Ubuntu Desktop — 6.0 GB" },
+        { "value": "centos", "label": "CentOS — 7.0 GB" }
+      ]
+    }
+  },
+  "icon": { "bg": "#fff2e6", "bg2": "#ffdab3" },
+  "units": { "vm-qemu": { "upstream": "qemus/qemu", "image": "{version:2}" } }
+}

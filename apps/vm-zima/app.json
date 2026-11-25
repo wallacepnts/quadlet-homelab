@@ -1,0 +1,20 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ZimaOS",
+  "short_desc": {
+    "en": "ZimaOS, a home server system, in a container.",
+    "pt": "ZimaOS, um sistema de servidor doméstico, num container."
+  },
+  "description": {
+    "en": "ZimaOS, a NAS and home-server operating system, as a VM in a container — needs KVM on the host",
+    "pt": "ZimaOS, um sistema operacional de NAS e servidor doméstico, como VM num container — exige KVM no host"
+  },
+  "author": "dockur",
+  "source": "https://github.com/dockur/zima",
+  "docs": "https://github.com/dockur/zima#readme",
+  "license": "MIT",
+  "architectures": ["amd64"],
+  "category": "Virtual Machines",
+  "icon": { "bg": "#2b3340", "bg2": "#161b23" },
+  "units": { "vm-zima": { "upstream": "dockur/zima" } }
+}

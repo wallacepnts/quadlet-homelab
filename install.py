@@ -1454,6 +1454,8 @@ def option_steps(s, dest, warnings):
     if not s.manifest.get("options"):
         return []
     saida = []
+    if s.only:
+        return saida                  # one unit named on the command line is the choice itself: no option is recorded for it
     escolha = ", ".join(f"{k}={v}" for k, v in s.options.items())
     saida.append((f"record the install options ({escolha})",
                   lambda: save_options(s.home, s.name, dict(s.options))))
@@ -3714,6 +3716,39 @@ def selftest():
         assert f.stat().st_mode & 0o777 == 0o600, oct(f.stat().st_mode)
     SANDBOX = False
 
+    # A stack of several VMs with a login and a question per unit: the shape these tests need from a multi-unit folder with its own
+    # settings, built here so they do not depend on which apps the repository happens to ship. The real apps stay visible beside it.
+    global APPS
+    _apps_reais = APPS
+    _fx = ROOT / ".qh-selftest-fixture"          # inside the repository: paths are shown relative to it
+    shutil.rmtree(_fx, ignore_errors=True)
+    _fx.mkdir()
+    import atexit
+    atexit.register(shutil.rmtree, _fx, True)
+    for _p in _apps_reais.iterdir():
+        if _p.is_dir() and not _p.name.startswith("vm-"):          # the fixture's `vm-*` units stand for the real apps of that name
+            (_fx / _p.name).symlink_to(_p)
+    _vm = _fx / "vm"
+    _vm.mkdir()
+    for _u, _vols in (("windows", ("storage", "oem", "shared")), ("macos", ("storage",)), ("qemu", ("storage",)), ("chromeos", ("storage",))):
+        (_vm / f"vm-{_u}.container").write_text(
+            f"[Unit]\nDescription=x\n\n[Container]\nImage=docker.io/x/{_u}\nContainerName=vm-{_u}\nEnvironmentFile=%h/.config/containers/env/vm-{_u}.env\n"
+            + (f"Secret=vm-{_u}-password,type=env,target=PASSWORD\n" if _u in ("windows", "chromeos") else "")
+            + "".join(f"Volume=%h/.config/containers/volumes/vm/{_u}/{v}:/{v}:Z\n" for v in _vols) + "\n[Install]\nWantedBy=default.target\n")
+        (_vm / f"vm-{_u}.env.example").write_text("RAM_SIZE=4G\n")
+    _opts = lambda *o: [{"value": x, "label": f"label {x}"} for x in o]
+    (_vm / "app.json").write_text(json.dumps({
+        "title": "VM", "short_desc": {"en": "x", "pt": "x"}, "description": {"en": "x", "pt": "x"}, "category": "Virtual Machines",
+        "secrets": {"vm-windows-password": "rand-alnum 20", "vm-chromeos-password": "rand-alnum 20"},
+        "units": {
+            "vm-windows": {"login": {"user": "Docker", "password": "vm-windows-password"},
+                           "choices": {"VERSION": {"question": "q", "options": [{"value": "11", "label": "Windows 11"}, {"value": "xp", "label": "Windows XP Professional — 0.6 GB"}]},
+                                       "LANGUAGE": {"question": "q", "options": ["English", "Portuguese"]}}},
+            "vm-chromeos": {"login": {"user": "admin", "password": "vm-chromeos-password"}},
+            "vm-macos": {"choices": {"VERSION": {"question": "q", "options": ["15", "14"]}}},
+            "vm-qemu": {"choices": {"BOOT": {"question": "q", "options": ["alpine", "ubuntu"]}}}}}))
+    APPS = _fx
+
     # find_app: a folder, a unit basename, and something that is neither
     assert find_app("toolbx") == ("toolbx", None)
     assert find_app("toolbx-ubuntu") == ("toolbx", "toolbx-ubuntu")
@@ -3724,8 +3759,8 @@ def selftest():
     # picking one unit narrows the volumes to that unit's, and drops the other
     # units' .example files instead of calling them undeclared
     with tempfile.TemporaryDirectory() as d:
-        full = Service("vm", prefix=d, options={"system": "all"})
-        one = Service("vm", prefix=d, only="vm-windows", options={"system": "all"})
+        full = Service("vm", prefix=d)
+        one = Service("vm", prefix=d, only="vm-windows")
         assert len(one.units) < len(full.units), (len(one.units), len(full.units))
         assert one.main_unit().stem == "vm-windows", one.main_unit()
         assert one.unit_dest == full.unit_dest, "a picked unit stays in the stack's folder"
@@ -4192,7 +4227,7 @@ def selftest():
 
     # what the already-installed guard gates on, in both layouts
     with tempfile.TemporaryDirectory() as d:
-        flat, stack = Service("filebrowser", d), Service("vm", d, None, {"system": "all"})
+        flat, stack = Service("filebrowser", d), Service("vm", d)
         assert flat.installed() == [] and stack.installed() == []
         flat.unit_dest.mkdir(parents=True, exist_ok=True)
         (flat.unit_dest / "filebrowser.container").touch()

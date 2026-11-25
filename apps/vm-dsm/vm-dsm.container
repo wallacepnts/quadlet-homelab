@@ -1,16 +1,17 @@
 [Unit]
-Description=QEMU (any OS in a VM, viewed in the browser)
+Description=Synology DSM in a VM (NAS operating system)
 
 [Container]
-Image=docker.io/qemux/qemu
-ContainerName=vm-qemu
+Image=ghcr.io/vdsm/virtual-dsm
+ContainerName=vm-dsm
 
 Network=tsdproxy-net.network
-PublishPort=8007:8006
+PublishPort=8130:5000
+PublishPort=8131:8006
 
-EnvironmentFile=%h/.config/containers/env/vm-qemu.env
+EnvironmentFile=%h/.config/containers/env/vm-dsm.env
 
-Volume=%h/.config/containers/volumes/vm/qemu/storage:/storage:Z
+Volume=%h/.config/containers/volumes/vm-dsm/storage:/storage:Z
 
 AddDevice=/dev/kvm
 AddDevice=/dev/net/tun
@@ -27,8 +28,9 @@ Notify=healthy
 
 Label=tsdproxy.enable=true
 Label=tsdproxy.autodetect=true
-Label=tsdproxy.name=qemu
-Label=tsdproxy.port.web=443/https:8006/http
+Label=tsdproxy.name=dsm
+Label=tsdproxy.port.web=443/https:5000/http
+Label=tsdproxy.dash.icon=sh/synology-dsm
 
 [Service]
 Restart=always

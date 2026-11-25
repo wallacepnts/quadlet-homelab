@@ -16,6 +16,7 @@ Volume=%h/.config/containers/volumes/proxmox/backup/data:/var/lib/proxmox-backup
 
 Tmpfs=/run
 PidsLimit=1024
+NoNewPrivileges=true
 
 HealthCmd=CMD-SHELL curl -fsSk -o /dev/null https://127.0.0.1:8007/ || exit 1
 HealthInterval=60s

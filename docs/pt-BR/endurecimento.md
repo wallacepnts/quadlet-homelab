@@ -227,7 +227,7 @@ mensagem prova por que ele não vai além.
 | `excalidash-backend` | `ReadOnly=true` | `EROFS: read-only file system, utime '/root/.cache/prisma/...'` |
 | `excalidash` | `ReadOnly=true` | o entrypoint gera o `/etc/nginx/nginx.conf` a partir do template a cada start |
 | `neko` | `ReadOnly=true` | sobe mas não serve: o supervisord escreve o socket em `/var/run` |
-| uma pasta de várias units (`vm`, `toolbx`) | um job de backup por unit | o gancho para as units pelo prefixo, numa chamada só; parar muitas leva mais que os 60s padrão, daí o `WEBHOOK_TIMEOUT=180` |
+| uma pasta de várias units (`toolbx`, `proxmox`) | um job de backup por unit | o gancho para as units pelo prefixo, numa chamada só; parar muitas leva mais que os 60s padrão, daí o `WEBHOOK_TIMEOUT=180` |
 | `vm-windows` | `DISK_TYPE=sata` no Windows XP | ignorado — `writeState "type" "blk"` é fixo para `winxpx*`, e não existe driver virtio para XP |
 | `casa` | `User=1000` | `Script must be executed with root privileges.` (saída 12) — o entrypoint se recusa a rodar sem privilégio e baixa para o uid 1000 sozinho, com `gosu` |
 | `casa` | `ReadOnly=true` | `groupadd: cannot lock /etc/group` — o entrypoint cria o grupo e o usuário a cada start e ainda faz chown em `/var/lib/casaos`, onde mora a UI, então um tmpfs por cima esconderia a UI |
