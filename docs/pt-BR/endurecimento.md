@@ -485,6 +485,9 @@ um remote pela API, que gravou o `rclone.conf` com 600 e dono o usuário do host
 Não testado: um remote de nuvem de verdade, nem uma sessão no navegador pelo
 tsdproxy.
 
+Medido de novo na `1.76.0`, que trocou o `--rc-web-gui` pelo comando `rclone gui` (GUI na 5572, API na 5573): o mesmo endurecimento vale; a
+GUI responde 200, a API 401 sem o login e 200 com ele, e o novo health check (`wget` na porta da GUI) fica saudável.
+
 ### vikunja
 
 O ladder inteiro: `ReadOnly=true`, todas as capacidades descartadas,

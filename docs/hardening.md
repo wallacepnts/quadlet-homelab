@@ -485,6 +485,9 @@ GUI served from the cache after a restart, the health check, and creating a
 remote through the API, which wrote `rclone.conf` as 600 and owned by the host
 user. Not tested: a real cloud remote, or a browser session through tsdproxy.
 
+Re-measured on `1.76.0`, which dropped `--rc-web-gui` for the `rclone gui` command (GUI on 5572, API on 5573): the same hardening holds; the
+GUI answers 200, the API 401 without the login and 200 with it, and the new health check (`wget` on the GUI port) turns healthy.
+
 ### vikunja
 
 The whole ladder: `ReadOnly=true`, every capability dropped, `User=1000` — the

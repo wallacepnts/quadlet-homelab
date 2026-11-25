@@ -4,10 +4,11 @@ Description=rclone (web GUI and remote control for cloud storage)
 [Container]
 Image=docker.io/rclone/rclone
 ContainerName=rclone
-Exec=rcd --rc-web-gui --rc-web-gui-no-open-browser --rc-addr=:5572 --rc-web-fetch-url=https://api.github.com/repos/rclone/rclone-webui-react/releases/tags/v2.0.5
+Exec=gui --addr=:5572 --api-addr=:5573 --no-open-browser
 
 Network=tsdproxy-net.network
 PublishPort=5572:5572
+PublishPort=5573:5573
 
 Environment=XDG_CONFIG_HOME=/config
 Environment=XDG_CACHE_HOME=/cache
@@ -24,7 +25,7 @@ UserNS=keep-id
 PidsLimit=256
 NoNewPrivileges=true
 
-HealthCmd=CMD-SHELL rclone rc --url http://127.0.0.1:5572/ core/version > /dev/null || exit 1
+HealthCmd=CMD-SHELL wget -q --spider http://127.0.0.1:5572/ || exit 1
 HealthInterval=30s
 HealthTimeout=10s
 HealthRetries=3
@@ -35,6 +36,7 @@ Label=tsdproxy.enable=true
 Label=tsdproxy.autodetect=true
 Label=tsdproxy.name=rclone
 Label=tsdproxy.port.web=443/https:5572/http
+Label=tsdproxy.port.api=5573/https:5573/http
 Label=tsdproxy.dash.icon=si/rclone
 
 [Service]
