@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Tor",
+  "short_desc": {
+    "en": "A proxy that sends your traffic through Tor.",
+    "pt": "Um proxy que passa o seu tráfego pela rede Tor."
+  },
+  "description": {
+    "en": "Tor in a container as a SOCKS5 proxy (9050) and an HTTP proxy (8134): point a browser, a downloader or another container at it to reach the internet through Tor — it listens on this machine only",
+    "pt": "O Tor num container como proxy SOCKS5 (9050) e proxy HTTP (8134): aponte um navegador, um baixador ou outro container para ele para sair pela rede Tor — ele só escuta nesta máquina"
+  },
+  "author": "dockur",
+  "website": "https://www.torproject.org/",
+  "source": "https://github.com/dockur/tor",
+  "docs": "https://support.torproject.org/",
+  "license": "BSD-3-Clause",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "no_gui": true,
+  "icon": { "bg": "#f1eaf6", "bg2": "#dccbe9" },
+  "units": { "tor": { "upstream": "dockur/tor", "image": "{version:4}" } }
+}

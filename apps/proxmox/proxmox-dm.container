@@ -1,0 +1,39 @@
+[Unit]
+Description=Proxmox Datacenter Manager (one console for many Proxmox hosts, in a container)
+
+[Container]
+Image=docker.io/dockurr/proxmox-dm
+ContainerName=proxmox-dm
+HostName=pdm
+
+Network=tsdproxy-net.network
+PublishPort=8133:8443
+
+Secret=proxmox-dm-password,type=env,target=PASSWORD
+
+Volume=%h/.config/containers/volumes/proxmox/dm/config:/etc/proxmox-datacenter-manager:Z
+Volume=%h/.config/containers/volumes/proxmox/dm/data:/var/lib/proxmox-datacenter-manager:Z
+
+# check: ignore hardening — the image refuses to start without --privileged,
+# and no-new-privileges contradicts what --privileged exists to grant.
+PodmanArgs=--privileged
+
+HealthCmd=CMD-SHELL curl -fsSk -o /dev/null https://127.0.0.1:8443/ || exit 1
+HealthInterval=60s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=120s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=proxmox-dm
+Label=tsdproxy.port.web=443/https:8443/https
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+TimeoutStopSec=120
+
+[Install]
+WantedBy=default.target

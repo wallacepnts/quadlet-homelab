@@ -573,6 +573,13 @@ def scenario_local(home):
     check("vm-macos.container" in vm1 and "vm-windows.container" not in vm1 and "vm-windows.env" not in vm1 and "vm-windows-password" not in vm1
           and "restart vm-macos" in vm1 and "destino óbvio" not in vm1 and "no obvious destination" not in vm1,
           "vm with one system installs just that VM (its env, its secrets), starts it, and the other VMs' env examples are not loose files")
+    px1 = run("proxmox", "--option", "product=backup", "--prefix", f"{home}/px1").stdout
+    check("proxmox-backup.container" in px1 and "proxmox.container" not in px1 and "proxmox-backup-password" in px1 and "proxmox-root-password" not in px1
+          and "restart proxmox-backup" in px1, "proxmox with the Backup Server product installs just that container, its secret, and starts it")
+    dsm1 = run("vm", "--option", "system=dsm", "--prefix", f"{home}/dsm1").stdout
+    check("vm-dsm.container" in dsm1 and "vm-dsm.env" in dsm1 and "restart vm-dsm" in dsm1, "vm with Synology DSM installs the DSM VM")
+    tor1 = run("tor", "--prefix", f"{home}/tor1").stdout
+    check("tor.container" in tor1 and "restart tor" in tor1 and "/volumes/tor/data" in tor1, "tor installs its container and the folder of its state")
     tb1 = run("toolbx", "--option", "system=arch", "--prefix", f"{home}/tb1").stdout
     check("toolbx-arch.container" in tb1 and "toolbx-fedora.container" not in tb1 and "20-options.conf" not in tb1 and "restart toolbx-arch" in tb1,
           "toolbx with one system installs just that shell, with no drop-in naming itself, and starts it")

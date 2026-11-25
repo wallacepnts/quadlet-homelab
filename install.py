@@ -869,10 +869,12 @@ class Service:
             credentials = vaultzap-basic-auth
         """
         secao = "login"
-        if self.only:
+        # The unit the install is about: the one picked, or the one an install option left as the app
+        alvo = self.only or (self.main_unit().stem if self.manifest.get("options") and self.main_unit() is not None else None)
+        if alvo:
             # A stack can have one login per unit — vm-windows and vm-chromeos
             # have different users and different passwords.
-            porunit = f"login.{Path(self.only).stem}"
+            porunit = f"login.{Path(alvo).stem}"
             if self.ini.has_section(porunit):
                 secao = porunit
         if not self.ini.has_section(secao):
@@ -957,14 +959,12 @@ class Service:
         """
         if self.only:
             return self.dir / f"{self.only}.container"
-        conts = sorted(self.dir.glob("*.container"))
+        # What this install has: the units an option left on, when the app has options (the folder holds all of them)
+        ativas = sorted(u for u in self.units if u.suffix == ".container") if hasattr(self, "folder_units") and self.manifest.get("options") else None
+        conts = ativas if ativas is not None else sorted(self.dir.glob("*.container"))
         exact = self.dir / f"{self.dir.name}.container"
         if exact in conts:
             return exact
-        # a stack of equals (toolbx) where the install option left a single one: that one is the app
-        ativas = [u for u in self.units if u.suffix == ".container"] if hasattr(self, "folder_units") else []
-        if len(ativas) == 1:
-            return ativas[0]
         return conts[0] if len(conts) == 1 else None
 
     def volume_roots(self):

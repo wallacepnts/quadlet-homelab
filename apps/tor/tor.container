@@ -1,0 +1,37 @@
+[Unit]
+Description=Tor (anonymising SOCKS and HTTP proxy)
+
+[Container]
+Image=docker.io/dockurr/tor
+ContainerName=tor
+
+Network=tsdproxy-net.network
+PublishPort=127.0.0.1:9050:9050
+PublishPort=127.0.0.1:8134:8118
+
+Volume=%h/.config/containers/volumes/tor/data:/var/lib/tor:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=SETGID
+AddCapability=SETUID
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL nc -z 127.0.0.1 9050 || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

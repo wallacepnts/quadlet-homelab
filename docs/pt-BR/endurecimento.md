@@ -115,12 +115,15 @@ motivo — e se mantém na mão.
 | `postiz-temporal-postgres` | yes | **none** + `User=999` |
 | `prometheus` | yes | **none** + `User=65534` |
 | `proxmox` | no | podman default |
+| `proxmox-backup` | no | podman default |
+| `proxmox-dm` | no | podman default |
 | `radicale` | yes | 4 (`chown`, `kill`, `setgid`, `setuid`) |
 | `rclone` | yes | **none** + `UserNS=keep-id` |
 | `retrom` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `searxng` | yes | **none** + `User=977` |
 | `stirling-pdf` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `syncthing` | yes | **none** + `User=1000` |
+| `tor` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `toolbx-arch` | no | podman default + `UserNS=keep-id` |
 | `toolbx-fedora` | no | podman default + `UserNS=keep-id` |
 | `toolbx-rhel` | no | podman default + `UserNS=keep-id` |
@@ -137,6 +140,7 @@ motivo — e se mantém na mão.
 | `vm-windows` | no | podman default + 1 add |
 | `vm-windows-arm` | no | podman default + 1 add |
 | `vm-zima` | no | podman default + 1 add |
+| `vm-dsm` | no | podman default + 1 add |
 | `wger` | yes | **none** |
 | `wud` | yes | **none** |
 | `zabbix` | no | **none** + `User=1997` |
@@ -196,6 +200,7 @@ mensagem prova por que ele não vai além.
 | `filebrowser` | `ReadOnly=true` com o `cacheDir` padrão | `cacheDir failed to create cache directory: mkdir tmp: read-only file system` — resolvido apontando o `cacheDir` pro volume |
 | `authentik-worker` | `DropCapability=ALL` sem nada adicionado | `chown: /data`, depois `chmod: /data`, depois `setpriv: setresuid failed` — o entrypoint ajusta os volumes como root e desce para o usuário do authentik, então precisa de cinco. O papel de **servidor** da mesma imagem não precisa de nenhuma, porque o `User=1000` faz o entrypoint pular esse trecho; o worker é `User=0` porque o socket do podman que ele monta pertence ao usuário do host, que mapeia para 0 |
 | `vaultzap` | `Secret=` com `type=mount` | `make mountpoint: read-only file system` — usar `type=env`. Não é regra geral: no mesmo Podman 6.0.2, o `owntracks-mosquitto` monta um secret `type=mount` sob `ReadOnly=true`, com e sem `UserNS=keep-id` |
+| `tor` | `DropCapability=ALL` só com `chown`, `setuid` e `setgid` | `install: can't change permissions of /var/lib/tor: Operation not permitted` — também são necessárias `dac_override` e `fowner` |
 | `proxmox` | sem `--privileged` | `ERROR: Please start the container with the --privileged flag!` |
 | `toolbx` | instalar pacote com `UserNS=keep-id` | negado; usar `podman exec --user root` |
 | `pkvault` | `DropCapability=ALL` sozinho | o container fica `Up` com o app morto: o supervisord segue rodando enquanto o nginx sai com `mkdir() "/var/lib/nginx/tmp/client_body" failed (13: Permission denied)` — o nginx roda como root sobre uma pasta do usuário `nginx`. Sem `CHOWN`: `chown("/var/lib/nginx/tmp/client_body", 100) failed`; sem `DAC_OVERRIDE`: o mesmo `mkdir` |

@@ -6,16 +6,69 @@
     "pt": "Experimente o sistema de virtualização Proxmox."
   },
   "description": {
-    "en": "The Proxmox hypervisor in a container, for trying it without dedicating a machine — runs privileged",
-    "pt": "O hypervisor Proxmox num container, pra experimentar sem dedicar uma máquina — roda privileged"
+    "en": "Proxmox VE, Backup Server and Datacenter Manager in containers, for trying them without dedicating a machine — VE and Datacenter Manager run privileged",
+    "pt": "Proxmox VE, Backup Server e Datacenter Manager em containers, pra experimentar sem dedicar uma máquina — o VE e o Datacenter Manager rodam privileged"
   },
   "author": "dockur",
   "source": "https://github.com/dockur/proxmox",
   "docs": "https://pve.proxmox.com/pve-docs/",
   "architectures": ["amd64", "arm64"],
   "category": "Virtual Machines",
-  "secrets": { "proxmox-root-password": "rand-alnum 20" },
-  "login": { "user": "root", "password": "proxmox-root-password" },
+  "secrets": {
+    "proxmox-root-password": "rand-alnum 20",
+    "proxmox-backup-password": "rand-alnum 20",
+    "proxmox-dm-password": "rand-alnum 20"
+  },
+  "options": {
+    "product": {
+      "question": { "en": "Which Proxmox product?", "pt": "Qual produto Proxmox?" },
+      "default": "ve",
+      "values": {
+        "ve": {
+          "label": {
+            "en": "Virtual Environment (VE) — the hypervisor",
+            "pt": "Virtual Environment (VE) — o hypervisor"
+          },
+          "units": ["proxmox"],
+          "secrets": ["proxmox-root-password"]
+        },
+        "backup": {
+          "label": {
+            "en": "Backup Server — deduplicated backups",
+            "pt": "Backup Server — backups com deduplicação"
+          },
+          "units": ["proxmox-backup"],
+          "secrets": ["proxmox-backup-password"]
+        },
+        "dm": {
+          "label": {
+            "en": "Datacenter Manager — one console for many hosts",
+            "pt": "Datacenter Manager — um painel para vários hosts"
+          },
+          "units": ["proxmox-dm"],
+          "secrets": ["proxmox-dm-password"]
+        },
+        "all": {
+          "label": { "en": "All three", "pt": "Os três" },
+          "units": ["proxmox", "proxmox-backup", "proxmox-dm"],
+          "secrets": ["proxmox-root-password", "proxmox-backup-password", "proxmox-dm-password"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#fff4e7", "bg2": "#ffddb6" },
-  "units": { "proxmox": { "upstream": "dockur/proxmox" } }
+  "units": {
+    "proxmox": {
+      "upstream": "dockur/proxmox",
+      "login": { "user": "root", "password": "proxmox-root-password" }
+    },
+    "proxmox-backup": {
+      "upstream": "dockur/proxmox-backup",
+      "login": { "user": "root", "password": "proxmox-backup-password" }
+    },
+    "proxmox-dm": {
+      "upstream": "dockur/proxmox-dm",
+      "login": { "user": "root", "password": "proxmox-dm-password" }
+    }
+  }
 }
