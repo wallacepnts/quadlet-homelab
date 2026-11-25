@@ -1094,7 +1094,27 @@ try { ICON_INFO = JSON.parse(localStorage.getItem("qh-icons6")) || {}; } catch (
 const hueDe = (txt) => { let n = 0; for (const c of String(txt)) n = (n * 31 + c.charCodeAt(0)) % 360; return n; };
 const preso = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
+// Some browsers (Firefox with anti-fingerprinting, Brave) scramble what a canvas gives back: the analysis would read noise, and the tile
+// cut would leave a made-up picture on the plate (a grid of dots, a letter). A known colour is drawn and read twice: if it does not come
+// back exactly, the canvas is not trusted and the icons are shown as they are.
+let CANVAS_FIEL = null;
+function canvasFiel() {
+  if (CANVAS_FIEL !== null) return CANVAS_FIEL;
+  try {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 16;
+    const cx = cv.getContext("2d", { willReadFrequently: true });
+    cx.fillStyle = "rgb(37, 99, 235)"; cx.fillRect(0, 0, 16, 16);
+    cx.fillStyle = "rgb(250, 190, 20)"; cx.fillRect(0, 0, 8, 8);
+    const le = () => cx.getImageData(0, 0, 16, 16).data;
+    const a = le(), b = le();
+    const ok = (d, i, r, g, bl) => d[i] === r && d[i + 1] === g && d[i + 2] === bl && d[i + 3] === 255;
+    CANVAS_FIEL = ok(a, 0, 250, 190, 20) && ok(a, (15 * 16 + 15) * 4, 37, 99, 235) && a.every((v, i) => v === b[i]);
+  } catch (e) { CANVAS_FIEL = false; }
+  return CANVAS_FIEL;
+}
 function analyseImage(img) {
+  if (!canvasFiel()) return { h: hueDe(img.src || ""), fit: 1, tone: "light" };
   const N = 96, cv = document.createElement("canvas");
   cv.width = cv.height = N;
   const cx = cv.getContext("2d", { willReadFrequently: true });
@@ -1158,6 +1178,7 @@ function analyseImage(img) {
 // A tile icon (its own coloured square) with the colour taken out, so the colour chosen for the cover replaces the whole background:
 // what is near the tile colour turns transparent, and the soft edge of what stays is un-mixed from it.
 function semFundoTile(img, tile) {
+  if (!canvasFiel()) return null;
   const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(tile || "");
   if (!m || !img.naturalWidth) return null;
   const bg = [+m[1], +m[2], +m[3]], N = Math.min(256, img.naturalWidth), cv = document.createElement("canvas");
