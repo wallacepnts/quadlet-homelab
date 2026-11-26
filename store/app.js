@@ -130,7 +130,7 @@ const T = {
     apCard: "Cartões", apCards: { shadow: "Com sombra", hairline: "Com borda fina" }, apDensity: "Densidade", apDensities: { comfortable: "Confortável", compact: "Compacta" },
     apBg: "Imagem de fundo", apBgPick: "Escolher imagem…", apBgRemove: "Tirar o fundo", apBgBlur: "Desfoque", apBgDim: "Véu sobre a imagem",
     apBgHint: "PNG, JPEG ou WebP, até 8 MB. Fica no servidor, para todos os navegadores.", apSaved: "Aparência salva.",
-    monDown: "não responde", monStatus: (c) => `responde com erro ${c}`, monMs: (ms) => `responde em ${ms} ms`,
+    monDown: "não responde", monLocalOnly: "responde só pela rede local (a tailnet não)", monStatus: (c) => `responde com erro ${c}`, monMs: (ms) => `responde em ${ms} ms`,
     svcField: { photos: "fotos", videos: "vídeos", storage: "armazenamento", queries: "consultas", blocked: "bloqueadas", blocked_pct: "bloqueado",
       latency: "latência", documents: "documentos", inbox: "na caixa de entrada", up: "no ar", down: "fora do ar", wanted: "faltando", queued: "na fila",
       series: "séries", movies: "filmes", streams: "tocando agora", songs: "músicas" },
@@ -403,7 +403,7 @@ const T = {
     apCard: "Cards", apCards: { shadow: "With a shadow", hairline: "With a thin border" }, apDensity: "Density", apDensities: { comfortable: "Comfortable", compact: "Compact" },
     apBg: "Background image", apBgPick: "Choose an image…", apBgRemove: "Remove the background", apBgBlur: "Blur", apBgDim: "Veil over the image",
     apBgHint: "PNG, JPEG or WebP, up to 8 MB. Kept on the server, for every browser.", apSaved: "Appearance saved.",
-    monDown: "not answering", monStatus: (c) => `answers with error ${c}`, monMs: (ms) => `answers in ${ms} ms`,
+    monDown: "not answering", monLocalOnly: "answers on the local network only (not the tailnet)", monStatus: (c) => `answers with error ${c}`, monMs: (ms) => `answers in ${ms} ms`,
     svcField: { photos: "photos", videos: "videos", storage: "storage", queries: "queries", blocked: "blocked", blocked_pct: "blocked",
       latency: "latency", documents: "documents", inbox: "in the inbox", up: "up", down: "down", wanted: "wanted", queued: "queued",
       series: "series", movies: "movies", streams: "playing now", songs: "songs" },
@@ -1072,6 +1072,7 @@ function runDot(a, curto = false) {          // `curto`: the card on hover has o
   // The site monitor: a running container whose app does not answer is a red dot, not a green one.
   const m = (S.mon || {})[a.id];
   if (r === "running" && m && !m.ok) return ["bad", m.status ? t("monStatus")(m.status) : t("monDown")];
+  if (r === "running" && m && m.ok && m.tailnet_down) return ["warn", `${t("running")} · ${t("monLocalOnly")}`];
   if (r === "running") return ["ok", m && m.ok ? `${t("running")} · ${curto ? `${m.ms} ms` : t("monMs")(m.ms)}` : t("running")];
   return r === "paused" ? ["warn", t("pausedBadge")] : ["off", t("stoppedBadge")];
 }

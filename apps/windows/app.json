@@ -49,7 +49,7 @@
       ]
     },
     "LANGUAGE": {
-      "question": "Installation language — also sets the region and the keyboard of that language",
+      "question": "Installation language — also sets the region and the keyboard of that language. Older systems (Windows 2000 and before, and some others) exist only in English: the project then downloads the English one",
       "options": [
         "English",
         { "value": "Portuguese", "label": "Portuguese (Brazil)" },

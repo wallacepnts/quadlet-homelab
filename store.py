@@ -889,12 +889,20 @@ def monitor(force=False, sondar=probe):
         alvos = {}
         for a in catalog("en")["apps"]:
             instaladas = {u["unit"] for u in a["units"] if u["installed"] and not u.get("stopped")}
-            urls = [w.get("tailnet") or w.get("local") for w in a.get("web", []) if w["unit"] in instaladas]
-            urls = [u for u in urls if u]
-            if len(urls) == 1:
-                alvos[a["id"]] = urls[0]
+            webs = [w for w in a.get("web", []) if w["unit"] in instaladas]
+            if len(webs) == 1 and (webs[0].get("tailnet") or webs[0].get("local")):
+                # the tailnet address first (what the person opens); the local one when that does not answer, to tell the app down from the tailnet down
+                alvos[a["id"]] = [u for u in (webs[0].get("tailnet"), webs[0].get("local")) if u]
+
+        def sondagem(urls):
+            r = sondar(urls[0])
+            if not r.get("ok") and len(urls) > 1:
+                r2 = sondar(urls[1])
+                if r2.get("ok"):
+                    return {**r2, "tailnet_down": True}
+            return r
         with ThreadPoolExecutor(8) as ex:
-            res = dict(zip(alvos, ex.map(sondar, alvos.values())))
+            res = dict(zip(alvos, ex.map(sondagem, alvos.values())))
         MON.update(at=time.time(), data=res)
         return res
 
@@ -5131,6 +5139,16 @@ def selftest():
             assert probe("http://127.0.0.1:1/")["ok"] is False and probe("http://127.0.0.1:1/")["status"] is None, "nothing listening is down"
             site.shutdown()
             assert json.loads(pedir("/api/monitor", headers=ok)[2]) == {"apps": {}}, "a sandbox monitors nothing"
+            fake = {"https://x.example": {"ok": False, "status": None, "ms": None}, "http://10.0.0.1:1": {"ok": True, "status": 200, "ms": 4}}
+            falso_cat2 = {"apps": [{"id": "z", "units": [{"unit": "z", "installed": True}], "web": [{"unit": "z", "tailnet": "https://x.example", "local": "http://10.0.0.1:1"}]}]}
+            _cat0 = globals()["catalog"]
+            globals()["catalog"] = lambda lang="en": falso_cat2
+            try:
+                r_mon = monitor(force=True, sondar=lambda u: fake[u])
+            finally:
+                globals()["catalog"] = _cat0
+            assert r_mon["z"]["ok"] is True and r_mon["z"]["tailnet_down"] is True, "the app that answers locally while the tailnet does not is not reported as down"
+            MON["at"] = 0
 
             # appearance: validated, kept on the server; the background is sniffed by its bytes, served only after login
             u0 = json.loads(pedir("/api/ui", headers=ok)[2])
