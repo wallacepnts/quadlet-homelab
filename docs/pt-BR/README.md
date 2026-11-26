@@ -183,7 +183,7 @@ aqui.
 | <img src="../../apps/audiobookshelf/icon.svg" width="48" height="48" alt=""> | [Audiobookshelf](../../apps/audiobookshelf) | Um servidor para seus audiolivros e podcasts. |
 | <img src="../../apps/authentik/icon.svg" width="48" height="48" alt=""> | [Authentik](../../apps/authentik) | Um servidor de login e de login único. |
 | <img src="../../apps/bazarr/icon.svg" width="48" height="48" alt=""> | [Bazarr](../../apps/bazarr) | Legendas para seus filmes e séries. |
-| <img src="../../apps/beaverhabits/icon.png" width="48" height="48" alt=""> | [Beaver Habits](../../apps/beaverhabits) | Um acompanhador de hábitos simples. |
+| <img src="../../apps/beaverhabits/icon.svg" width="48" height="48" alt=""> | [Beaver Habits](../../apps/beaverhabits) | Um acompanhador de hábitos simples. |
 | <img src="../../apps/beszel/icon.svg" width="48" height="48" alt=""> | [Beszel](../../apps/beszel) | Mostra o quanto o seu servidor está ocupado. |
 | <img src="../../apps/calibre-web-automated/icon.svg" width="48" height="48" alt=""> | [Calibre-Web-Automated](../../apps/calibre-web-automated) | Leia e gerencie sua biblioteca de ebooks no navegador. |
 | <img src="../../apps/casa/icon.svg" width="48" height="48" alt=""> | [CasaOS](../../apps/casa) | Um painel para o servidor doméstico. |
