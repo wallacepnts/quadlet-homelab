@@ -3098,6 +3098,8 @@ function formAparencia(a) {
 }
 
 async function showCustom(a, unit, pre = false, inst = null, estado = null) {
+  // A new instance's container name is the main unit's: what the install mode picks (Toolbx: toolbx-<system>-<name>) changes its prefix.
+  if (inst && inst.nome && a.main_unit && a.main_unit.endsWith(`-${inst.nome}`)) inst.prefixo = a.main_unit.slice(0, a.main_unit.length - inst.nome.length);
   const todas = pre ? a.units : a.units.filter((u) => u.installed);
   const principal = a.units.find((u) => u.unit === a.main_unit) || mainUnit(a);
   // The app itself first, then its helpers (database, cache, workers) in their own tabs.
@@ -4209,8 +4211,16 @@ async function showInstanceSheet(a) {
     try { r = await api("/api/instance/draft", { app: a.id, name: suf, lang: S.lang }); } catch (e) { return String(e.message); }
     const velho = est.id;
     est.id = r.id; est.nome = suf;
-    if (velho) { await descartar(velho); delete S.preCustom[velho]; delete S.preUnit[velho]; delete S.preUnitAck[velho]; delete S.preDrop[velho]; delete S.preDropAck[velho]; }
-    await showCustom(r.app, null, true, est);        // the draft's entry comes with the answer: the catalog never lists it
+    // The install mode already picked (the Toolbx system) goes with the new name, not back to the default
+    const modo = velho && S.opcoes[velho] ? S.opcoes[velho] : null;
+    let entrada = r.app;
+    if (modo) {
+      S.opcoes[r.id] = { ...modo };
+      try { entrada = (await api(`/api/catalog-option?app=${encodeURIComponent(r.id)}&lang=${S.lang}&${Object.entries(modo).map(([k, v]) => `option=${encodeURIComponent(`${k}=${v}`)}`).join("&")}`)).app; }
+      catch (e) { entrada = r.app; }
+    }
+    if (velho) { await descartar(velho); delete S.opcoes[velho]; delete S.preCustom[velho]; delete S.preUnit[velho]; delete S.preUnitAck[velho]; delete S.preDrop[velho]; delete S.preDropAck[velho]; }
+    await showCustom(entrada, null, true, est);        // the draft's entry comes with the answer: the catalog never lists it
     return null;
   };
   // The server says no to a name that is taken (an instance recorded but not installed, say): go one number up.
