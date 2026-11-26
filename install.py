@@ -1590,13 +1590,16 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
             if valor is not None:
                 steps.append((f"set {key}={valor} in {Path(env).name}",
                               lambda env=env, key=key, valor=valor: set_env_value(env, key, valor)))
+                for k2, v2 in manifest.read_env_file(manifest.choice_env_file(s.dir, key, valor)).items():
+                    steps.append((f"set {k2}={v2} in {Path(env).name}  (goes with {key}={valor})",
+                                  lambda env=env, k2=k2, v2=v2: set_env_value(env, k2, v2)))
                 items[:] = [i for i in items if i[0] != key]
         if not items:
             continue
         keys = ", ".join(k for k, _, _ in items)
         if interactive:
             steps.append((f"choose {keys} in {Path(env).name}  (asks)",
-                          lambda env=env, items=items: ask_choices(env, items)))
+                          lambda env=env, items=items: ask_choices(env, items, s.dir)))
         else:
             warnings.append(f"{keys}: kept at the default — no terminal to ask on. "
                             f"Edit {env} before the first start.")
@@ -3022,7 +3025,7 @@ def unset_env_value(path, key):
     p.write_text(ativo.sub(lambda m: "# " + m.group(0), texto, count=1))
 
 
-def ask_choices(path, choices):
+def ask_choices(path, choices, folder=None):
     """Asks for each [choices] key and writes the answers into the .env."""
     for key, question, options in choices:
         default = options[0][0]
@@ -3049,6 +3052,10 @@ def ask_choices(path, choices):
             say(f"  not one of the listed values — using `{raw}` as given")
         set_env_value(path, key, picked)
         say(f"  {key}={picked}")
+        if folder is not None:
+            for k2, v2 in manifest.read_env_file(manifest.choice_env_file(folder, key, picked)).items():
+                set_env_value(path, k2, v2)
+                say(f"  {k2}={v2}  (goes with {key}={picked})")
 
 
 def secret_ok(s, name, value):

@@ -485,6 +485,12 @@ def read_env_file(path):
     return saida
 
 
+def choice_env_file(folder, chave, valor):
+    """Where an answer keeps the other variables it sets: `choices/<KEY>-<value>.env.example`, in the app's folder (never in the manifest) —
+    the language of a Windows also sets its region and keyboard."""
+    return Path(folder) / "choices" / f"{chave}-{valor}.env.example"
+
+
 def option_env_file(folder, chave, nome):
     """Where a value keeps the variables it turns on: `options/<key>-<value>.env.example`, in the app's folder (never in the manifest)."""
     return Path(folder) / "options" / f"{chave}-{nome}.env.example"

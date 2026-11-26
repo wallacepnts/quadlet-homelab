@@ -3530,7 +3530,7 @@ function buildForm(a, action, file = "") {
     // list is the default. The question and the labels come from the project's own list, in English.
     for (const c of a.choices || []) {
       const sel = h("select", { "data-choice": c.key, "data-choice-unit": c.unit || "", "aria-label": c.question },
-        ...c.options.map((o) => h("option", { value: o.value }, o.label ? `${o.value} — ${o.label}` : o.value)));
+        ...c.options.map((o) => h("option", { value: o.value }, o.label || o.value)));
       sel.value = c.options[0].value;
       campos.push(h("label", {}, `${c.question} `, sel));
       // An app whose answers are systems of their own is installed as the one chosen: its name, title and logo

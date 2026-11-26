@@ -577,6 +577,8 @@ def scenario_local(home):
     env_vmw = next(Path(f"{home}/vmw/.config/containers/env").glob("windows-server-2003.env")).read_text()
     check(re.search(r"^VERSION=2003$", env_vmw, re.M) and re.search(r"^LANGUAGE=Portuguese$", env_vmw, re.M),
           "an answer given with --choice (the install form's) is written in the .env before the first start, with no terminal")
+    check(re.search(r"^REGION=pt-BR$", env_vmw, re.M) and re.search(r"^KEYBOARD=pt-BR$", env_vmw, re.M),
+          "the language answered also sets its region and keyboard (choices/LANGUAGE-Portuguese.env.example)")
     run("windows-server-2003", "--remove", "--purge", "--apply", "--prefix", f"{home}/vmw", stdin="windows-server-2003\n")
     dsm1 = run("dsm", "--prefix", f"{home}/dsm1").stdout
     check("dsm.container" in dsm1 and "dsm.env" in dsm1 and "restart dsm" in dsm1, "dsm installs the DSM VM")

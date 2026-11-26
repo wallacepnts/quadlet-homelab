@@ -185,10 +185,35 @@ def options_problemas(folder, manifesto=None):
     return erros
 
 
+def choices_problemas(folder, manifesto=None):
+    """What is wrong with `choices/` in one app folder: `<KEY>-<value>.env.example`, the other variables an answer sets (the language of a
+    Windows sets its region and keyboard). Named after a real question and one of its options, `KEY=value` lines."""
+    pasta = Path(folder) / "choices"
+    if not pasta.is_dir():
+        return []
+    m = manifesto if manifesto is not None else manifest.load(Path(folder))
+    perguntas = dict(m.get("choices") or {})
+    for u in (m.get("units") or {}).values():
+        perguntas.update((u or {}).get("choices") or {})
+    validos = {f"{k}-{o if isinstance(o, str) else o.get('value')}" for k, q in perguntas.items() for o in q.get("options", [])}
+    erros = []
+    for f in sorted(pasta.iterdir()):
+        if f.is_dir() or not f.name.endswith(".env.example"):
+            erros.append(f"choices/{f.name}: only <KEY>-<value>.env.example belongs here")
+            continue
+        if f.name[: -len(".env.example")] not in validos:
+            erros.append(f"choices/{f.name}: no answer is named {f.name[: -len('.env.example')]!r} (app.json choices)")
+        for n, linha in enumerate(f.read_text().splitlines(), 1):
+            l = linha.strip()
+            if l and not l.startswith("#") and not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", l):
+                erros.append(f"choices/{f.name}:{n}: a line is KEY=value (or a # comment)")
+    return erros
+
+
 def check_options(folders):
-    """`options/` of every app against its manifest (see options_problemas)."""
+    """`options/` and `choices/` of every app against its manifest (see options_problemas, choices_problemas)."""
     for folder in folders:
-        for msg in options_problemas(folder):
+        for msg in options_problemas(folder) + choices_problemas(folder):
             error("options", f"apps/{folder.name}/{msg}")
 
 
@@ -1124,6 +1149,16 @@ def selftest():
         assert any("mode-typo" in x and "no option value" in x for x in ps) and any("mode-ext.txt" in x for x in ps)
         assert any("mode-a.env.example:1" in x for x in ps) and any("mode-a.container.conf:1" in x for x in ps) and any("[Install]" in x for x in ps), ps
 
+    # choices/: the other variables an answer sets
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as _t:
+        _c = Path(_t) / "choices"; _c.mkdir()
+        _m = {"choices": {"LANGUAGE": {"question": "q", "options": ["English", "Portuguese"]}}}
+        (_c / "LANGUAGE-Portuguese.env.example").write_text("REGION=pt-BR\n")
+        assert choices_problemas(_t, _m) == [], choices_problemas(_t, _m)
+        (_c / "LANGUAGE-Klingon.env.example").write_text("REGION=x\n")
+        (_c / "LANGUAGE-English.env.example").write_text("not a line\n")
+        assert len(choices_problemas(_t, _m)) == 2
     # .env.example help in both languages
     assert env_help_problemas("# en: Zone.\n# pt: Fuso.\nTZ=UTC\n") == [] and env_help_problemas("TZ=UTC\n") == []
     assert env_help_problemas("# Zone.\nTZ=UTC\n") and env_help_problemas("# en: Zone.\nTZ=UTC\n") and env_help_problemas("# pt: Fuso.\nTZ=UTC\n")
