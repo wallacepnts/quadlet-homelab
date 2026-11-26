@@ -13,7 +13,7 @@
   "architectures": ["amd64", "arm64"],
   "category": "Productivity",
   "secrets": { "karakeep-meili-key": "rand-alnum 48", "karakeep-nextauth-secret": "rand-base64 36" },
-  "icon": { "bg": "#2a2a2e", "bg2": "#17171a" },
+  "icon": { "tone": "full" },
   "units": {
     "karakeep-chrome": { "upstream": "registry" },
     "karakeep-meilisearch": { "upstream": "compose:karakeep-app/karakeep:docker/docker-compose.yml" }

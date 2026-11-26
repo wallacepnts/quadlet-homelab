@@ -5076,7 +5076,9 @@ def app_cards(pastas):
             continue
         logo = manifest.icon_file(app_dir(d))
         # `?v=` is the file's date: the browser keeps assets for a day, and a logo that changed must show up when it does
+        escuro = manifest.icon_dark_file(app_dir(d))
         en[d] = {"icon": f"/assets/{d}/{logo}?v={int((app_dir(d) / logo).stat().st_mtime)}" if logo else None, "name": m.get("title", d),
+                 "icon_dark": f"/assets/{d}/{escuro}?v={int((app_dir(d) / escuro).stat().st_mtime)}" if escuro else None,
                  "description": (m.get("short_desc") or {}).get("en", ""),
                  "long": (m.get("description") or {}).get("en", ""), "author": m.get("author"),
                  "website": m.get("website"), "source": m.get("source"), "docs": m.get("docs"),
@@ -5169,6 +5171,7 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         "name": vitrine.get("name", d),
         "group": {"en": grupo, "pt": GRUPOS.get(grupo, grupo)} if grupo else None,
         "icon": vitrine.get("icon"),
+        "icon_dark": vitrine.get("icon_dark"),
         "description": {"en": vitrine.get("description", ""),
                         "pt": pt.get(d, {}).get("description", "")},
         "about": {"en": vitrine.get("long", ""), "pt": pt.get(d, {}).get("long", "")},

@@ -30,6 +30,7 @@ apps/memos/
 ├── app.json
 ├── notes.en.md              # só para app que precisa: o que fazer primeiro, e o notes.pt.md ao lado
 ├── icon.svg                 # o logo: icon.svg, .png, .webp ou .jpg, até 512 KB
+├── icon-dark.svg            # opcional: o logo mostrado no tema escuro (mesmos formatos); o icon.svg continua o do tema claro
 └── screenshots/             # opcional: 1.png, 2.png ... até seis, até 1 MB cada
 ```
 

@@ -169,7 +169,7 @@ ARQUIVOS = {"/": "index.html", "/login": "login.html",
             "/app.js": "app.js", "/style.css": "style.css", "/fonts/jakarta.woff2": "fonts/jakarta.woff2"}
 IMAGENS = {".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg",
            ".jpeg": "image/jpeg", ".gif": "image/gif"}
-ASSET = re.compile(r"^/assets/([a-z0-9][a-z0-9._-]*)/(icon\.(?:svg|png|webp|jpg)|screenshots/[A-Za-z0-9._-]+)$")
+ASSET = re.compile(r"^/assets/([a-z0-9][a-z0-9._-]*)/(icon(?:-dark)?\.(?:svg|png|webp|jpg)|screenshots/[A-Za-z0-9._-]+)$")
 TIPOS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".woff2": "font/woff2"}
 # Nothing inline, nothing from elsewhere: the logos and screenshots are served by this very server

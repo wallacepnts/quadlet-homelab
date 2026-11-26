@@ -27,6 +27,7 @@ apps/<app>/
 ├── <unit>.env.example      # uma unit com arquivo de variáveis próprio (EnvironmentFile=…/<unit>.env), declarado em "config" no app.json se a unit é opcional
 ├── app.json                # tudo o que o app diz de si mesmo: veja manifesto.md
 ├── icon.svg                # o logo (ou .png, .webp, .jpg)
+├── icon-dark.svg           # só se o logo muda no tema escuro (mesmos formatos)
 ├── options/                # só para app com opções de instalação (app.json "options"): o que cada valor leva
 │   ├── <chave>-<valor>.env.example      # linhas CHAVE=valor que o valor liga no .env da unit principal
 │   └── <chave>-<valor>.container.conf   # linhas do Quadlet que o valor acrescenta ao drop-in da unit principal ([Container] / [Service])

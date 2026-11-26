@@ -171,7 +171,7 @@ def apply_variant(base, dest, variant):
     """What makes an instance the system it is named for: its logo, and the value of the question in the examples of its `.env`."""
     ic = variant.get("icon")
     if ic and (Path(base) / ic).is_file():
-        for velho in Path(dest).glob("icon.*"):
+        for velho in [*Path(dest).glob("icon.*"), *Path(dest).glob("icon-dark.*")]:     # the system's own logo, for both themes
             velho.unlink()
         shutil.copy2(Path(base) / ic, Path(dest) / ("icon" + Path(ic).suffix))
     chave, valor = variant.get("choice"), variant.get("value")

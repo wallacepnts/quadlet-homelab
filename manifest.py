@@ -251,6 +251,14 @@ def icon_file(folder):
     return None
 
 
+def icon_dark_file(folder):
+    """The name of the logo for the dark theme (`icon-dark.svg`, `icon-dark.png`...) or None: shown instead of `icon.*` when the panel is dark."""
+    for suf in ICON_SUFFIXES:
+        if (Path(folder) / f"icon-dark{suf}").is_file():
+            return f"icon-dark{suf}"
+    return None
+
+
 def screenshot_files(folder):
     """The names of the files in `screenshots/`, in order (1.png, 2.png, ...), images only."""
     d = Path(folder) / "screenshots"

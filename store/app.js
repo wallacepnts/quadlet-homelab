@@ -1261,7 +1261,20 @@ function iconPlate(a, tam = "") {
   const img = h("img", { src: a.icon, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
   const p = h("span", { class: `plate ${tam}`.trim() }, img);
   decoratePlate(p, a, img);
+  logoEscuro(p, a, img);
   return p;
+}
+
+// An app with a logo of its own for the dark theme (`icon-dark.*`): both are in the plate, and the CSS shows the one for the theme in use,
+// so a change of theme needs no redraw. The plate's colour and tone are read from the main logo. Safe to call again on the same plate.
+function logoEscuro(p, a, img) {
+  for (const velho of p.querySelectorAll("img.dk")) velho.remove();
+  img.classList.remove("lt");
+  p.removeAttribute("data-dual");
+  if (!a.icon_dark) return;
+  img.classList.add("lt");
+  p.append(h("img", { class: "dk", src: a.icon_dark, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }));
+  p.setAttribute("data-dual", "1");
 }
 
 // -- recently used ----------------------------------------------------------------------------
@@ -1369,7 +1382,7 @@ function assinatura(no) {
   const c = no.cloneNode(true), pl = c.querySelector(".plate"), a = no._app || {};
   if (pl) pl.remove();
   c.classList.remove("tip-on");
-  return `${c.outerHTML}|${a.icon}|${JSON.stringify(a.icon_cfg || null)}`;
+  return `${c.outerHTML}|${a.icon}|${a.icon_dark || ""}|${JSON.stringify(a.icon_cfg || null)}`;
 }
 // Puts `novos` (covers, each with its `_app`) in `pai`, leaving in place the ones that did not change: no new node, so no image to load again,
 // no hover to restart under the pointer. Only what differs is replaced, moved or removed.
@@ -2076,6 +2089,7 @@ function renderPanel() {
   const a = current();
   $("p-icon").src = a.icon || "";
   decoratePlate($("p-plate"), a, $("p-icon"));
+  logoEscuro($("p-plate"), a, $("p-icon"));
   $("p-name").textContent = a.name;
   $("p-meta").textContent = [gerenciando(a) ? runDot(a)[1] : "", (a.group && a.group[S.lang]) || "", gerenciando(a) ? a.author : ""].filter(Boolean).join(" · ");   // the store card has the developer
   // Two screens for one app. The store's (not installed) is about the app itself and about installing it: the long

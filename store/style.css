@@ -188,6 +188,14 @@ main.apps { grid-template-columns: repeat(auto-fill, minmax(var(--tile-w), 1fr))
 .plate[data-tone=color] { --pbg: linear-gradient(160deg, hsl(var(--h, 220) 80% 90%), hsl(calc(var(--h, 220) + 14) 78% 80%)); --pbd: inset 0 0 0 1px rgb(0 0 0 / .06); }
 .plate[data-tone=dark] { --pbg: linear-gradient(150deg, hsl(var(--h, 220) 38% 27%), hsl(var(--h, 220) 42% 14%)); --pbd: inset 0 0 0 1px rgb(255 255 255 / .07); }
 .plate[data-tone=full] { --k: 0; --pmax: 100%; --ps: 100%; --pbd: none; --pbg: none; } .plate[data-tone=full] img { object-fit: cover; }
+/* A logo of its own for the dark theme (`icon-dark.*`): the light one shows by default, the dark one when the theme is dark (fixed, or the system's). */
+.plate[data-dual] img.dk { display: none; }
+:root[data-theme=dark] .plate[data-dual] img.lt, :root[data-theme=petroleo] .plate[data-dual] img.lt { display: none; }
+:root[data-theme=dark] .plate[data-dual] img.dk, :root[data-theme=petroleo] .plate[data-dual] img.dk { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]):not([data-theme=dark]):not([data-theme=petroleo]) .plate[data-dual] img.lt { display: none; }
+  :root:not([data-theme=light]):not([data-theme=dark]):not([data-theme=petroleo]) .plate[data-dual] img.dk { display: block; }
+}
 .plate[data-custom] { --pbg: var(--bgc) !important; }
 .plate[data-custom][data-tone=full] { --pbg: none !important; }
 :root[data-theme=dark] .plate:not([data-tone]), :root[data-theme=dark] .plate[data-tone=light], :root[data-theme=petroleo] .plate:not([data-tone]), :root[data-theme=petroleo] .plate[data-tone=light] { --pbg: linear-gradient(160deg, #f4f6fa, #d6dbe5); --psh: 0 2px 8px rgb(0 0 0 / .3); }

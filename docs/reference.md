@@ -27,6 +27,7 @@ apps/<app>/
 ├── <unit>.env.example      # a unit with an env file of its own (EnvironmentFile=…/<unit>.env), declared in app.json "config" if the unit is optional
 ├── app.json                # everything the app says about itself: see manifest.md
 ├── icon.svg                # the logo (or .png, .webp, .jpg)
+├── icon-dark.svg           # only if the logo differs in the dark theme (same formats)
 ├── options/                # only for an app with install options (app.json "options"): what each value carries
 │   ├── <key>-<value>.env.example        # KEY=value lines the value turns on in the main unit's .env
 │   └── <key>-<value>.container.conf     # Quadlet lines the value adds to the main unit's drop-in ([Container] / [Service])
