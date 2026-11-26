@@ -29,10 +29,11 @@
       ]
     },
     "LANGUAGE": {
-      "question": "Installation language — any of the 33 upstream names is accepted, not just these",
+      "question": "Installation language — also sets the region and the keyboard of that language",
       "options": [
         "English",
-        { "value": "Portuguese", "label": "for pt-BR also set REGION and KEYBOARD in the .env" },
+        { "value": "Portuguese", "label": "Portuguese (Brazil)" },
+        { "value": "pt-PT", "label": "Portuguese (Portugal)" },
         "Spanish",
         "French",
         "German",
