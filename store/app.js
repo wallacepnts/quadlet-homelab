@@ -3111,14 +3111,14 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   // The install mode the app offers (app.json "options"): at the top of General, and choosing another redraws the containers it switches on.
   const escolhas = Object.fromEntries((a.options || []).map((o) => [o.key, (S.opcoes[a.id] || {})[o.key] || o.chosen]));
   const perguntas = pre && !inst ? (a.choices || []).map((c) => {
-    const chave = `${c.unit || ""}|${c.key}`, sel = h("select", { "aria-label": c.question }, ...c.options.map((o) => h("option", { value: o.value }, o.label || o.value)));
+    const chave = `${c.unit || ""}|${c.key}`, sel = h("select", { "aria-label": choiceText(c.question) }, ...c.options.map((o) => h("option", { value: o.value }, o.label || o.value)));
     sel.value = (S.respostas[a.id] || {})[chave] || c.options[0].value;
     sel.addEventListener("change", () => { (S.respostas[a.id] = S.respostas[a.id] || {})[chave] = sel.value; mostra(); });
     const v = a.variants && a.variants.choice === c.key;
     const nota = h("p", { class: "cust-note" });
     const mostra = () => { const x = v && a.variants.values[sel.value]; nota.textContent = x ? t("variantNote")(x.title, `${a.id}-${x.name}`) : ""; };
     mostra();
-    return [h("label", { class: "field" }, c.question, sel), ...(a.own_iso && v ? [campoIso(a, sel)] : []), nota];
+    return [h("label", { class: "field" }, choiceText(c.question), sel), ...(a.own_iso && v ? [campoIso(a, sel)] : []), nota];
   }).flat() : [];
   const modo = pre && ((a.options || []).length && !a.options_locked || perguntas.length) ? h("div", { class: "cust-group install-mode" }, h("h4", {}, t("installMode")),
     ...perguntas,
@@ -3572,10 +3572,10 @@ function buildForm(a, action, file = "") {
     // What the app asks once, at the first install, and keeps in its .env (the Windows edition, the Linux to download): the first one on the
     // list is the default. The question and the labels come from the project's own list, in English.
     for (const c of a.choices || []) {
-      const sel = h("select", { "data-choice": c.key, "data-choice-unit": c.unit || "", "aria-label": c.question },
+      const sel = h("select", { "data-choice": c.key, "data-choice-unit": c.unit || "", "aria-label": choiceText(c.question) },
         ...c.options.map((o) => h("option", { value: o.value }, o.label || o.value)));
       sel.value = (S.respostas[a.id] || {})[`${c.unit || ""}|${c.key}`] || c.options[0].value;
-      campos.push(h("label", {}, `${c.question} `, sel));
+      campos.push(h("label", {}, `${choiceText(c.question)} `, sel));
       if (a.own_iso && a.variants && a.variants.choice === c.key) campos.push(campoIso(a, sel));
       // An app whose answers are systems of their own is installed as the one chosen: its name, title and logo
       if (a.variants && a.variants.choice === c.key) {
@@ -3706,6 +3706,18 @@ function needs(a, vistos = new Set()) {
 
 // What the terminal would have asked for one service: `manual` secrets and unset [vars]. The manifest's `ask`
 // says how: a label, a hint, the kind of input and its limits (the browser checks them; the server checks again).
+// The questions of an app's install `choices` come from the manifest in English only; the panel says them in Portuguese when it is the language.
+const CHOICE_PT = {
+  "Which Windows to install (downloaded on first boot)": "Qual Windows instalar (baixado no primeiro início)",
+  "Which ARM64 Windows to install (downloaded on first boot)": "Qual Windows ARM64 instalar (baixado no primeiro início)",
+  "Which macOS to install (downloaded on first boot)": "Qual macOS instalar (baixado no primeiro início)",
+  "Which OS to install (downloaded on first boot)": "Qual sistema instalar (baixado no primeiro início)",
+  "Which ChromeOS Flex channel to track": "Qual canal do ChromeOS Flex acompanhar",
+  "Installation language — also sets the region and the keyboard of that language": "Idioma da instalação — define também a região e o teclado desse idioma",
+  "Installation language — also sets the region and the keyboard of that language. Older systems (Windows 2000 and before, and some others) exist only in English: the project then downloads the English one":
+    "Idioma da instalação — define também a região e o teclado desse idioma. Os sistemas mais antigos (Windows 2000 e anteriores, e alguns outros) existem só em inglês: o projeto então baixa o inglês",
+};
+const choiceText = (q) => (S.lang === "pt" && CHOICE_PT[q]) || q;
 const askText = (v) => (v && typeof v === "object" ? (v[S.lang] || v.en || "") : v || "");
 function askInput(id, nome, f, base) {
   const tipo = { password: "password", email: "email", number: "number", url: "url" }[f.type] || (base || "text");
