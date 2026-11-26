@@ -1476,8 +1476,21 @@ def option_steps(s, dest, warnings):
     return saida
 
 
+def parse_choices(itens):
+    """{(unit or None, KEY): value} from `--choice [UNIT:]KEY=VALUE` arguments. A value is one line of printable text."""
+    saida = {}
+    for item in itens or []:
+        chave, sep, valor = item.partition("=")
+        unit, _, nome = chave.rpartition(":")
+        if not sep or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", nome) or not valor.strip() or len(valor) > 300 \
+                or any(c in valor for c in "\r\n\0"):
+            raise SystemExit(f"--choice {item!r}: it is [UNIT:]KEY=VALUE, with a one-line value")
+        saida[(unit or None, nome.upper())] = valor.strip()
+    return saida
+
+
 def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
-                 href_local=False, ask_secrets=False):
+                 href_local=False, ask_secrets=False, choices=None):
     steps = []      # (description, callable, or None when it is only a warning)
     warnings = []
     razao = deprecation(s.ini)
@@ -1560,7 +1573,18 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
         if env not in written:
             continue      # that .env was kept, or belongs to a unit not installed now
         by_env.setdefault(env, []).append((key, question, opts))
+    escolhidas = choices or {}
     for env, items in by_env.items():
+        # What the caller already chose (the store's install form, `--choice`) is written at once; the rest is asked or left at the default
+        itens_unit = {k: u for u, k, _, _ in s.choices() if s.env_file_for(u) == env or (u is None and env in written)}
+        for key, _, _ in list(items):
+            valor = escolhidas.get((itens_unit.get(key), key)) or escolhidas.get((None, key))
+            if valor is not None:
+                steps.append((f"set {key}={valor} in {Path(env).name}",
+                              lambda env=env, key=key, valor=valor: set_env_value(env, key, valor)))
+                items[:] = [i for i in items if i[0] != key]
+        if not items:
+            continue
         keys = ", ".join(k for k, _, _ in items)
         if interactive:
             steps.append((f"choose {keys} in {Path(env).name}  (asks)",
@@ -5143,6 +5167,9 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         "instance_of": (s.manifest.get("instance") or {}).get("of"),
         "icon_cfg": s.manifest.get("icon") or None,
         "options_locked": bool(instaladas) and bool(saved_options(s.home, d)),
+        # What the install asks once and keeps in the app's .env (app.json choices): the panel shows each as a list at the first install
+        "choices": [{"unit": u or "", "key": k, "question": q, "options": [{"value": v, "label": l} for v, l in opts]}
+                    for u, k, q, opts in s.choices()],
         # Files the app generates for its clients, offered as a download on its page (app.json downloads): "<volume folder>/<path>"
         "downloads": [{"file": f"{(Path(s.volume_roots()[0]).name if instaladas and s.volume_roots() else d)}/{b['file']}", "label": {"en": manifest.text(b["label"], "en"), "pt": manifest.text(b["label"], "pt")},
                        "hint": {"en": manifest.text(b.get("hint", ""), "en"), "pt": manifest.text(b.get("hint", ""), "pt")}}
@@ -5551,7 +5578,8 @@ def run_one(a, ap, app, access, href_local, feitos=None, verbos=None):
                                        interactive=interactive,
                                        access=modo_efetivo,
                                        href_local=href_local,
-                                       ask_secrets=a.ask_secrets)
+                                       ask_secrets=a.ask_secrets,
+                                       choices=parse_choices(a.choice))
         if a.trial and steps:
             steps += trial_steps(s, a.trial, a.trial_purge)
 
@@ -6022,6 +6050,8 @@ def main():
                     help=loc("install the app once more, as <app>-NAME: its own units, volumes, secrets and port"))
     ap.add_argument("--option", action="append", default=[], metavar="KEY=VALUE",
                     help=loc("an install option of the app (app.json options), e.g. database=postgres; asked for in a terminal when left out"))
+    ap.add_argument("--choice", action="append", default=[], metavar="[UNIT:]KEY=VALUE",
+                    help=loc("an answer to a question of the install (app.json choices), e.g. VERSION=11; asked for in a terminal when left out"))
     ap.add_argument("--ask-secrets", action="store_true",
                     help=loc("type each secret instead of generating it "
                              "(Enter takes the generated one)"))

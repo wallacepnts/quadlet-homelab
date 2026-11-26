@@ -24,8 +24,8 @@
         { "value": "10", "label": "Windows 10 Pro — 3.5 GB" },
         { "value": "10l", "label": "Windows 10 LTSC — 4.1 GB" },
         { "value": "10e", "label": "Windows 10 Enterprise — 3.4 GB" },
-        { "value": "tiny11", "label": "Tiny11 — 5.1 GB, trimmed community build" },
-        { "value": "core11", "label": "Tiny11 Core — 3.0 GB, the smallest here" }
+        { "value": "core11", "label": "Tiny11 Core — 3.0 GB, the smallest here" },
+        { "value": "tiny11", "label": "Tiny11 — 5.1 GB, trimmed community build" }
       ]
     },
     "LANGUAGE": {

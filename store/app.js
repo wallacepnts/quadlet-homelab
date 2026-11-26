@@ -2259,8 +2259,8 @@ async function instalar(id, valores = null) {
   preencherForm(valores);
   // With the answers already given, only what is still empty (and required), or a choice to make, keeps the panel in front.
   const falta = valores
-    ? [...$("p-form").querySelectorAll("[data-option]")].some((i) => !i.dataset.feito) || [...$("p-form").querySelectorAll("[data-secret],[data-var]")].some((i) => i.required && !i.value)
-    : ["secret", "var", "option"].some((k) => $("p-form").querySelector(`[data-${k}]`));
+    ? [...$("p-form").querySelectorAll("[data-option],[data-choice]")].some((i) => !i.dataset.feito) || [...$("p-form").querySelectorAll("[data-secret],[data-var]")].some((i) => i.required && !i.value)
+    : ["secret", "var", "option", "choice"].some((k) => $("p-form").querySelector(`[data-${k}]`));
   if (!a.deprecated && !a.podman_too_old && !$("p-form").hidden && !falta) { await run("install"); return; }
   if (!$("panel").open) $("panel").showModal();
 }
@@ -3526,6 +3526,16 @@ function buildForm(a, action, file = "") {
     }
   }
   if (action === "install") {
+    // What the app asks once, at the first install, and keeps in its .env (the Windows edition, the Linux to download): the first one on the
+    // list is the default. The question and the labels come from the project's own list, in English.
+    for (const c of a.choices || []) {
+      const sel = h("select", { "data-choice": c.key, "data-choice-unit": c.unit || "", "aria-label": c.question },
+        ...c.options.map((o) => h("option", { value: o.value }, o.label ? `${o.value} — ${o.label}` : o.value)));
+      sel.value = c.options[0].value;
+      campos.push(h("label", {}, `${c.question} `, sel));
+    }
+  }
+  if (action === "install") {
     // Trying an app for a while is for people who know they want it: tucked away, not in the way of the install.
     campos.push(h("details", { class: "tech adv" }, h("summary", {}, t("advanced")),
       h("label", { for: "trial" }, t("trialLabel")),
@@ -3608,6 +3618,7 @@ async function run(action, file = "") {
   for (const i of $("p-form").querySelectorAll("[data-var]")) if (i.value) vars[i.dataset.var] = i.value;
   const options = {};
   if (action === "install") for (const i of $("p-form").querySelectorAll("[data-option]")) options[i.dataset.option] = i.value;
+  const respostas = action === "install" ? [...$("p-form").querySelectorAll("[data-choice]")].map((i) => ({ unit: i.dataset.choiceUnit || "", key: i.dataset.choice, value: i.value })) : [];
   const trial = action === "install" ? ($("trial") || {}).value || "" : "";
   const trial_purge = !!trial && !!($("trial-purge") || {}).checked;
   $("p-form").hidden = true;
@@ -3619,7 +3630,7 @@ async function run(action, file = "") {
                                        ...(trial ? { trial, trial_purge } : {}), ...(custom ? { custom } : {}),
                                        ...(unidades ? { custom_units: unidades, ack: !!S.preUnitAck[a.id] } : {}),
                                        ...(linhas ? { custom_dropins: linhas, ack_dropin: true } : {}),
-                                       ...(purge ? { purge: true } : {}), ...(Object.keys(options).length ? { options } : {}) });
+                                       ...(purge ? { purge: true } : {}), ...(Object.keys(options).length ? { options } : {}), ...(respostas.length ? { choices: respostas } : {}) });
   await (action === "install" ? installFlow(a, iniciar) : follow(iniciar));
   if (custom) delete S.preCustom[a.id];
   if (unidades) { delete S.preUnit[a.id]; delete S.preUnitAck[a.id]; }

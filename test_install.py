@@ -572,6 +572,10 @@ def scenario_local(home):
     vm1 = run("vm-macos", "--prefix", f"{home}/vm1").stdout
     check("vm-macos.container" in vm1 and "vm-windows.container" not in vm1 and "restart vm-macos" in vm1 and "volumes/vm-macos/storage" in vm1,
           "each VM is an app of its own: vm-macos installs just that VM, its folder of data, and starts it")
+    run("vm-windows", "--choice", "VERSION=2003", "--choice", "LANGUAGE=Portuguese", "--apply", "--prefix", f"{home}/vmw")
+    env_vmw = next(Path(f"{home}/vmw/.config/containers/env").glob("vm-windows.env")).read_text()
+    check(re.search(r"^VERSION=2003$", env_vmw, re.M) and re.search(r"^LANGUAGE=Portuguese$", env_vmw, re.M),
+          "an answer given with --choice (the install form's) is written in the .env before the first start, with no terminal")
     dsm1 = run("vm-dsm", "--prefix", f"{home}/dsm1").stdout
     check("vm-dsm.container" in dsm1 and "vm-dsm.env" in dsm1 and "restart vm-dsm" in dsm1, "vm-dsm installs the DSM VM")
     tor1 = run("tor", "--prefix", f"{home}/tor1").stdout

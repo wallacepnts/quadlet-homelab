@@ -628,6 +628,22 @@ def all_backups():
     return sorted(saida, key=lambda x: (x["date"], x["file"]), reverse=True)
 
 
+def choice_args(app, pedidas):
+    """The `--choice` arguments for the answers the install form gave, or None when one is not a question of the app or not on its list.
+    `pedidas` is [{"unit": "vm-windows" or "", "key": "VERSION", "value": "11"}]."""
+    s = I.Service(app, PREFIX)
+    validas = {(u, k): {v for v, _ in opts} for u, k, _, opts in s.choices()}
+    saida = []
+    for x in pedidas if isinstance(pedidas, list) else None or []:
+        if not isinstance(x, dict) or not all(isinstance(x.get(c, ""), str) for c in ("unit", "key", "value")):
+            return None
+        unit, key, valor = x.get("unit") or None, x.get("key", ""), x.get("value", "")
+        if valor not in validas.get((unit, key), ()):
+            return None
+        saida.append(f"--choice={unit + ':' if unit else ''}{key}={valor}")
+    return saida
+
+
 def bump_cmd(app, aplicar):
     """qh-updates --bump for this one service: the repository's Image= and Pinned lines."""
     return [sys.executable, str(ROOT / "updates.py"), app, "--bump"] + (["--apply"] if aplicar else [])
@@ -3513,7 +3529,15 @@ class Handler(BaseHTTPRequestHandler):
                     if k not in ops or v not in ops[k]["values"]:
                         return self._json(400, {"error": loc("unknown action")})
                     escolhas.append(f"--option={k}={v}")
-                cmds = [qh(x, *(escolhas if x == app else [])) for x in chain(app)]
+                pedidas = []
+                for par in urllib.parse.parse_qs(url.query).get("choice", []):
+                    chave, _, valor = par.partition("=")
+                    unit, _, nome = chave.rpartition(":")
+                    pedidas.append({"unit": unit, "key": nome, "value": valor})
+                extras_choice = choice_args(app, pedidas)
+                if extras_choice is None:
+                    return self._json(400, {"error": loc("unknown action")})
+                cmds = [qh(x, *(escolhas + extras_choice if x == app else [])) for x in chain(app)]
             saida, rc = "", 0
             for i, c in enumerate(cmds):
                 r = subprocess.run(c, capture_output=True, text=True, stdin=subprocess.DEVNULL,
@@ -4224,6 +4248,12 @@ class Handler(BaseHTTPRequestHandler):
                         or any(k not in ops or v not in ops[k]["values"] for k, v in escolhas.items())):
                     return self._json(400, {"error": loc("unknown action")})
                 extra = [*extra, *(f"--option={k}={v}" for k, v in escolhas.items())]
+            respostas = d.get("choices") or []
+            if respostas:
+                extras_choice = choice_args(app, respostas) if action == "install" else None
+                if extras_choice is None:
+                    return self._json(400, {"error": loc("unknown action")})
+                extra = [*extra, *extras_choice]
             cmd = qh(app, *extra, "--apply")
             custom = d.get("custom") or {}
             depois = None
@@ -5166,6 +5196,9 @@ def selftest():
             ntfy.shutdown()
             pedir("/api/alerts", json.dumps({"enabled": False}).encode(), api)
             assert pedir("/api/update-all", b"{}", api)[0] == 400, "nothing to update in the sandbox"
+            assert choice_args("vm-windows", [{"unit": "", "key": "VERSION", "value": "2003"}]) == ["--choice=VERSION=2003"]
+            assert choice_args("vm-windows", [{"unit": "", "key": "VERSION", "value": "nope"}]) is None, "only a value on the app's own list"
+            assert choice_args("vm-windows", [{"unit": "", "key": "RAM_SIZE", "value": "64G"}]) is None, "and only a question the app asks"
             antes_apps, apps_with_update_orig = None, apps_with_update
             try:
                 globals()["apps_with_update"] = lambda lang="en": [("homebox", "update")]
