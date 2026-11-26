@@ -946,8 +946,9 @@ def scenario_instances(tmp):
 
     # variants: an answer that is a system of its own installs as that system (name, folders, container, title and logo)
     home_v = str(Path(tmp) / "var")
+    antes_v = {p.name for p in (ROOT / "apps").iterdir() if p.name.startswith("windows-")}      # the host may have instances of its own
     dry = run("windows", "--choice", "VERSION=xp", "--prefix", home_v).stdout
-    check("windows-xp" in dry and not (ROOT / "apps" / "windows-xp").exists(), "variants: a dry run names the system and leaves no folder in apps/")
+    check("windows-xp" in dry and "windows-xp" not in antes_v and not (ROOT / "apps" / "windows-xp").exists(), "variants: a dry run names the system and leaves no folder in apps/")
     run("windows", "--choice", "VERSION=xp", "--apply", "--prefix", home_v)
     u_v = path(home_v, "systemd", "windows-xp.container")
     texto_v = u_v.read_text() if u_v.is_file() else ""
@@ -955,6 +956,7 @@ def scenario_instances(tmp):
     check("ContainerName=windows-xp" in texto_v and "volumes/windows-xp/" in texto_v and "tsdproxy.name=windows-xp" in texto_v,
           "variants: Windows XP is the container windows-xp, with its own data folder and tsdproxy name")
     check(env_v.is_file() and re.search(r"^VERSION=xp$", env_v.read_text(), re.M), "variants: its .env has the system chosen")
+    check(re.search(r"^DISK_CACHE=writeback$", env_v.read_text(), re.M), "the old Windows boot on btrfs: DISK_CACHE=writeback is in the .env (direct I/O refuses their disk image there)")
     manifesto_v = json.loads((ROOT / "apps" / "windows-xp" / "app.json").read_text())
     check(manifesto_v["title"] == "Windows XP" and (ROOT / "apps/windows-xp/icon.svg").read_bytes() == (ROOT / "apps/windows/icons/xp.svg").read_bytes()
           and "VERSION" not in manifesto_v.get("choices", {}) and "variants" not in manifesto_v, "variants: its title and logo are the system's, and it is not a template")
@@ -964,7 +966,7 @@ def scenario_instances(tmp):
     check(path(home_v, "systemd", "windows-7.container").is_file(), "variants: another system beside it")
     for x in ("xp", "7"):
         run(f"windows-{x}", "--remove", "--purge", "--apply", "--prefix", home_v, stdin=f"windows-{x}\n")
-    check(not any(p.name.startswith("windows-") and p.name != "windows-arm" for p in (ROOT / "apps").iterdir()), "variants: no generated folder is left in apps/")
+    check({p.name for p in (ROOT / "apps").iterdir() if p.name.startswith("windows-")} == antes_v, "variants: no generated folder is left in apps/")
 
 
 def scenario_rollback(tmp):
