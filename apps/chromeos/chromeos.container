@@ -22,7 +22,7 @@ AddDevice=/dev/dri
 AddCapability=NET_ADMIN
 PidsLimit=512
 
-HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8006/ || exit 1
+HealthCmd=CMD-SHELL curl -sS -o /dev/null http://127.0.0.1:8006/ || exit 1
 HealthInterval=60s
 HealthTimeout=10s
 HealthRetries=3
