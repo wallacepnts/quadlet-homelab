@@ -16,6 +16,7 @@ Volume=%h/.config/containers/volumes/macos/storage:/storage:Z
 
 AddDevice=/dev/kvm
 AddDevice=/dev/net/tun
+AddDevice=-/dev/dri
 
 AddCapability=NET_ADMIN
 PidsLimit=512

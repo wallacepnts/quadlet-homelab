@@ -45,7 +45,8 @@
         { "value": "core11", "label": "Tiny11 Core — 3.0 GB, the smallest Windows 11 here" },
         { "value": "tiny11", "label": "Tiny11 — 5.3 GB, trimmed community build" },
         { "value": "tiny10", "label": "Tiny10 — 3.6 GB" },
-        { "value": "reactos", "label": "ReactOS — 0.1 GB, not Windows, no licence needed" }
+        { "value": "reactos", "label": "ReactOS — 0.1 GB, not Windows, no licence needed" },
+        { "value": "custom", "label": "My own ISO — you copy it to storage/custom.iso (see the notes)" }
       ]
     },
     "LANGUAGE": {
@@ -229,6 +230,13 @@
         "icon": "icons/reactos.svg",
         "bg": "#eef0f3",
         "bg2": "#d6dbe0"
+      },
+      "custom": {
+        "name": "custom",
+        "title": "Windows (own ISO)",
+        "icon": "icon.svg",
+        "bg": "#e6f2fc",
+        "bg2": "#c9e2f6"
       }
     }
   },
