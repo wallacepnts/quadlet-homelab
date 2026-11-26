@@ -224,7 +224,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/koffan/icon.webp" width="48" height="48" alt=""> | [Koffan](./apps/koffan) | A shared shopping list. |
 | <img src="./apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](./apps/komga) | Read your comics and manga. |
 | <img src="./apps/lidarr/icon.svg" width="48" height="48" alt=""> | [Lidarr](./apps/lidarr) | Music collection manager. |
-| <img src="./apps/lubelogger/icon.png" width="48" height="48" alt=""> | [LubeLogger](./apps/lubelogger) | Track maintenance for your vehicles. |
+| <img src="./apps/lubelogger/icon.svg" width="48" height="48" alt=""> | [LubeLogger](./apps/lubelogger) | Track maintenance for your vehicles. |
 | <img src="./apps/macos/icon.svg" width="48" height="48" alt=""> | [macOS](./apps/macos) | macOS in a container, seen in the browser. |
 | <img src="./apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](./apps/mailpit) | Catches the emails your apps send so you can read them. |
 | <img src="./apps/mdrop/icon.svg" width="48" height="48" alt=""> | [mdrop](./apps/mdrop) | Turn documents into Markdown. |
