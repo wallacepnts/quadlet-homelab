@@ -11,6 +11,7 @@ which touches files only. That is the same reason this fits in a bare CI runner.
 """
 
 import importlib.util
+import json
 import shutil
 import os
 import re
@@ -569,13 +570,14 @@ def scenario_local(home):
                           "print(I.catalog_entry('any-sync-bundle', Path('/nonexistent'), '', {}, {}, {}, {})['downloads'])"],
                          capture_output=True, text=True, cwd=Path(__file__).parent).stdout
     check("any-sync-bundle/data/client-config.yml" in cat_dl, "the app's page offers the file it generates for the client (app.json downloads, under the app's volume folder)")
-    vm1 = run("macos", "--prefix", f"{home}/vm1").stdout
-    check("macos.container" in vm1 and "windows.container" not in vm1 and "restart macos" in vm1 and "volumes/macos/storage" in vm1,
-          "each VM is an app of its own: macos installs just that VM, its folder of data, and starts it")
+    vm1 = run("macos", "--choice", "VERSION=14", "--prefix", f"{home}/vm1").stdout
+    check("macos-sonoma.container" in vm1 and "windows" not in vm1 and "restart macos-sonoma" in vm1 and "volumes/macos-sonoma/storage" in vm1,
+          "each system is an app of its own: macOS Sonoma installs as macos-sonoma, its folder of data, and starts it")
     run("windows", "--choice", "VERSION=2003", "--choice", "LANGUAGE=Portuguese", "--apply", "--prefix", f"{home}/vmw")
-    env_vmw = next(Path(f"{home}/vmw/.config/containers/env").glob("windows.env")).read_text()
+    env_vmw = next(Path(f"{home}/vmw/.config/containers/env").glob("windows-server-2003.env")).read_text()
     check(re.search(r"^VERSION=2003$", env_vmw, re.M) and re.search(r"^LANGUAGE=Portuguese$", env_vmw, re.M),
           "an answer given with --choice (the install form's) is written in the .env before the first start, with no terminal")
+    run("windows-server-2003", "--remove", "--purge", "--apply", "--prefix", f"{home}/vmw", stdin="windows-server-2003\n")
     dsm1 = run("dsm", "--prefix", f"{home}/dsm1").stdout
     check("dsm.container" in dsm1 and "dsm.env" in dsm1 and "restart dsm" in dsm1, "dsm installs the DSM VM")
     tor1 = run("tor", "--prefix", f"{home}/tor1").stdout
@@ -939,6 +941,28 @@ def scenario_instances(tmp):
     check(not (ROOT / "apps" / f"{APP}-casa").exists(), "instances: and the generated folder")
     run(f"{APP}-sala", "--remove", "--purge", "--apply", "--prefix", home, stdin=f"{APP}-sala\n")
     check(not any(p.name.startswith(f"{APP}-") for p in (ROOT / "apps").iterdir()), "instances: no generated folder is left in apps/")
+
+    # variants: an answer that is a system of its own installs as that system (name, folders, container, title and logo)
+    home_v = str(Path(tmp) / "var")
+    dry = run("windows", "--choice", "VERSION=xp", "--prefix", home_v).stdout
+    check("windows-xp" in dry and not (ROOT / "apps" / "windows-xp").exists(), "variants: a dry run names the system and leaves no folder in apps/")
+    run("windows", "--choice", "VERSION=xp", "--apply", "--prefix", home_v)
+    u_v = path(home_v, "systemd", "windows-xp.container")
+    texto_v = u_v.read_text() if u_v.is_file() else ""
+    env_v = path(home_v, "env", "windows-xp.env")
+    check("ContainerName=windows-xp" in texto_v and "volumes/windows-xp/" in texto_v and "tsdproxy.name=windows-xp" in texto_v,
+          "variants: Windows XP is the container windows-xp, with its own data folder and tsdproxy name")
+    check(env_v.is_file() and re.search(r"^VERSION=xp$", env_v.read_text(), re.M), "variants: its .env has the system chosen")
+    manifesto_v = json.loads((ROOT / "apps" / "windows-xp" / "app.json").read_text())
+    check(manifesto_v["title"] == "Windows XP" and (ROOT / "apps/windows-xp/icon.svg").read_bytes() == (ROOT / "apps/windows/icons/xp.svg").read_bytes()
+          and "VERSION" not in manifesto_v.get("choices", {}) and "variants" not in manifesto_v, "variants: its title and logo are the system's, and it is not a template")
+    r = run("windows", "--choice", "VERSION=xp", "--apply", "--prefix", home_v, expected=1)
+    check("already exists" in r.stdout + r.stderr, "variants: the same system twice is refused")
+    run("windows", "--choice", "VERSION=7u", "--apply", "--prefix", home_v)
+    check(path(home_v, "systemd", "windows-7.container").is_file(), "variants: another system beside it")
+    for x in ("xp", "7"):
+        run(f"windows-{x}", "--remove", "--purge", "--apply", "--prefix", home_v, stdin=f"windows-{x}\n")
+    check(not any(p.name.startswith("windows-") and p.name != "windows-arm" for p in (ROOT / "apps").iterdir()), "variants: no generated folder is left in apps/")
 
 
 def scenario_rollback(tmp):

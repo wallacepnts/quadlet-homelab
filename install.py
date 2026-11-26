@@ -1476,6 +1476,14 @@ def option_steps(s, dest, warnings):
     return saida
 
 
+def rel_root(p):
+    """`p` relative to the repository when it is inside it (a draft instance lives in the cache, outside)."""
+    try:
+        return Path(p).relative_to(ROOT)
+    except ValueError:
+        return Path(p)
+
+
 def parse_choices(itens):
     """{(unit or None, KEY): value} from `--choice [UNIT:]KEY=VALUE` arguments. A value is one line of printable text."""
     saida = {}
@@ -1551,7 +1559,7 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
             # passwords, tokens and the already-closed signup.
             warnings.append(f"{target} already exists — kept (use --reinstall to overwrite)")
             continue
-        steps.append((f"cp {ex.relative_to(ROOT)} -> {target}"
+        steps.append((f"cp {rel_root(ex)} -> {target}"
                       + ("  (substituting ${TAILNET})" if tailnet else ""),
                       lambda ex=ex, target=target: write_example(ex, Path(target), tailnet, s.home, app_addrs(s, access, tailnet))))
         written.append(target)
@@ -2210,7 +2218,7 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
         if target is None or target not in s.config_dests() or Path(target).exists():
             continue
         uid = donos.get(str(target))
-        steps.append((f"cp {ex.relative_to(ROOT)} -> {target}  (new in this version)"
+        steps.append((f"cp {rel_root(ex)} -> {target}  (new in this version)"
                       + (f", chown {uid}:{uid}" if uid else ""),
                       lambda ex=ex, target=Path(target), uid=uid: novo_config(ex, target, uid)))
 
@@ -5170,6 +5178,10 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         # What the install asks once and keeps in the app's .env (app.json choices): the panel shows each as a list at the first install
         "choices": [{"unit": u or "", "key": k, "question": q, "options": [{"value": v, "label": l} for v, l in opts]}
                     for u, k, q, opts in s.choices()],
+        # What each value of a question becomes when the app installs as the system it names: {choice, values: {value: {name, title}}}
+        "variants": ({"choice": s.manifest["variants"]["choice"],
+                      "values": {v: {"name": i["name"], "title": i["title"]} for v, i in s.manifest["variants"]["values"].items()}}
+                     if isinstance(s.manifest.get("variants"), dict) else None),
         # Files the app generates for its clients, offered as a download on its page (app.json downloads): "<volume folder>/<path>"
         "downloads": [{"file": f"{(Path(s.volume_roots()[0]).name if instaladas and s.volume_roots() else d)}/{b['file']}", "label": {"en": manifest.text(b["label"], "en"), "pt": manifest.text(b["label"], "pt")},
                        "hint": {"en": manifest.text(b.get("hint", ""), "en"), "pt": manifest.text(b.get("hint", ""), "pt")}}
@@ -6093,12 +6105,22 @@ def main():
         return run_network(a.network, {"server_url": a.login_server, "tailnet": a.tailnet}, a.apply, a.prefix)
     # A sandbox run has its own record: it must not delete the folders of the real one.
     sync_instances(casa_inst, prune=not a.prefix)
+    # An app whose `variants` make each value of a question a system of its own (Windows XP, Ubuntu…) installs as that system:
+    # the instance is named for it, with its own container, folders, title and logo.
+    variante = None
+    if (not a.instance and len(a.app) == 1 and not a.all and not (a.update or a.backup or a.restore or a.remove or a.status or a.migrate or a.catalog
+                                                                    or a.reinstall or a.network is not None or a.set_access or a.set_tz or a.tz or a.apply_tz)):
+        _pasta, _so = find_app(a.app[0])
+        if _pasta and not _so and (APPS / _pasta).is_dir() and not instances.is_instance(APPS / _pasta):
+            variante = manifest.variant_of(manifest.load(APPS / _pasta), {k: v for (_u, k), v in parse_choices(a.choice).items()})
+            if variante:
+                a.instance = variante["name"]
     if a.instance:
         if len(a.app) != 1 or a.all:
             ap.error(loc("--instance takes exactly one app"))
         if a.update or a.backup or a.restore or a.remove:
             ap.error(loc("--instance creates an instance; to act on one, name it: <app>-NAME"))
-        a.app = [create_instance(find_app(a.app[0])[0], a.instance, casa_inst, a.apply)]
+        a.app = [create_instance(find_app(a.app[0])[0], a.instance, casa_inst, a.apply, draft=bool(variante) and not a.apply)]
 
     if a.status:
         return show_status(a.app or None, a.prefix)

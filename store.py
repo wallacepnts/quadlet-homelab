@@ -90,6 +90,7 @@ PT = {
     "not running": "não está rodando",
     "this image is in use or an installed unit asks for it: not removed": "esta imagem está em uso ou uma unit instalada a pede: não foi removida",
     "your own .container saved": "o seu .container foi guardado",
+    "this system is already installed as": "este sistema já está instalado como",
     "your own lines saved": "as suas linhas foram guardadas",
     "your own lines removed": "as suas linhas foram removidas",
     "The service did not come up with these lines. Going back to the previous ones:": "O serviço não subiu com estas linhas. Voltando às anteriores:",
@@ -4235,6 +4236,14 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(400, {"error": loc("a restore overwrites the data: "
                                                          "type the service name to confirm")})
             nova = d.get("instance")
+            # An app whose `variants` make each answer a system of its own installs as that system: named, titled and with the logo of it
+            if action == "install" and not nova and (I.APPS / app).is_dir() and not I.instances.is_instance(I.APPS / app):
+                resp = {x.get("key"): x.get("value") for x in (d.get("choices") or []) if isinstance(x, dict)}
+                variante = manifest.variant_of(manifest.load(I.APPS / app), resp)
+                if variante:
+                    nova = variante["name"]
+                    if I.instances.name_problem(app, nova, I.taken_names(Path(PREFIX) if PREFIX else Path.home())):
+                        return self._json(400, {"error": loc("this system is already installed as") + f" {app}-{nova}"})
             if nova:
                 base = I.APPS / app
                 if (action != "install" or not isinstance(nova, str) or not base.is_dir() or I.instances.is_instance(base)

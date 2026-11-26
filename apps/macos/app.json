@@ -28,6 +28,17 @@
       ]
     }
   },
+  "variants": {
+    "choice": "VERSION",
+    "values": {
+      "15": { "name": "sequoia", "title": "macOS Sequoia", "bg": "#e6faf2", "bg2": "#c4f3e1" },
+      "14": { "name": "sonoma", "title": "macOS Sonoma", "bg": "#ede6fa", "bg2": "#d4c4f3" },
+      "13": { "name": "ventura", "title": "macOS Ventura", "bg": "#faefe6", "bg2": "#f3d9c4" },
+      "12": { "name": "monterey", "title": "macOS Monterey", "bg": "#f6e6fa", "bg2": "#ebc4f3" },
+      "11": { "name": "big-sur", "title": "macOS Big Sur", "bg": "#e6eefa", "bg2": "#c4d8f3" },
+      "26": { "name": "tahoe", "title": "macOS Tahoe", "bg": "#e6f6fa", "bg2": "#c4e9f3" }
+    }
+  },
   "icon": { "bg": "#f1f2f4", "bg2": "#d9dde2" },
   "units": { "macos": { "upstream": "dockur/macos", "image": "{version:2}" } }
 }

@@ -100,7 +100,7 @@ def dump(data):
 
 KEY_ORDER = ["$schema", "title", "short_desc", "description", "author", "website", "source", "docs", "demo", "video", "license", "architectures", "category",
              "min_podman", "requires_https", "no_gui", "deprecated", "secrets", "validate", "config", "vars", "ask",
-             "login", "downloads", "choices", "options", "widgets", "icon", "backup", "units", "instance"]
+             "login", "downloads", "choices", "options", "variants", "widgets", "icon", "backup", "units", "instance"]
 
 
 def ordered(data):
@@ -330,6 +330,62 @@ def _text_ok(x):
         return (set(x) <= {"en", "pt"} and isinstance(x.get("en"), str) and x["en"].strip() != ""
                 and (x.get("pt") is None or isinstance(x["pt"], str)))
     return isinstance(x, str) and x.strip() != ""
+
+
+VARIANT_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+
+
+def variant_of(data, picked=None):
+    """The variant an install of this app becomes, or None: `variants` says that each value of one of the install `choices` is a system of its
+    own (a Windows edition, a Linux), installed under its own name, title and logo. `picked` is {KEY: value}; what is not chosen is the
+    first option of the question. Returns {"value", "name", "title", ...} of that variant."""
+    v = data.get("variants")
+    if not isinstance(v, dict) or not v.get("values"):
+        return None
+    chave = v.get("choice", "")
+    opcoes = [o if isinstance(o, str) else o.get("value") for o in ((data.get("choices") or {}).get(chave) or {}).get("options", [])]
+    valor = (picked or {}).get(chave) or (opcoes[0] if opcoes else None)
+    item = v["values"].get(valor)
+    return {"value": valor, **item} if item else None
+
+
+def variant_problems(data, folder=None):
+    """What is wrong with the `variants` of a manifest, as a list of messages."""
+    v = data.get("variants")
+    if v is None:
+        return []
+    erros = []
+    if not isinstance(v, dict) or set(v) - {"choice", "values"} or not isinstance(v.get("choice"), str) or not isinstance(v.get("values"), dict) or not v["values"]:
+        return ['"variants" is {"choice": "KEY", "values": {"<value>": {"name", "title", "icon", "bg"}}}']
+    opcoes = {o if isinstance(o, str) else o.get("value") for o in ((data.get("choices") or {}).get(v["choice"]) or {}).get("options", [])}
+    if not opcoes:
+        erros.append(f'"variants" choice {v["choice"]!r} is not a question of "choices"')
+    nomes = {}
+    for valor, item in v["values"].items():
+        if opcoes and valor not in opcoes:
+            erros.append(f'"variants" value {valor!r} is not an option of {v["choice"]}')
+        if not isinstance(item, dict) or set(item) - {"name", "title", "icon", "bg", "bg2"}:
+            erros.append(f'"variants" {valor!r} takes only name, title, icon, bg, bg2')
+            continue
+        nome = item.get("name")
+        if not isinstance(nome, str) or not VARIANT_NAME.fullmatch(nome):
+            erros.append(f'"variants" {valor!r}: "name" is lower case letters, digits and hyphens')
+        elif nome in nomes:
+            erros.append(f'"variants" {valor!r} and {nomes[nome]!r} have the same name {nome!r}')
+        else:
+            nomes[nome] = valor
+        if not isinstance(item.get("title"), str) or not item["title"].strip():
+            erros.append(f'"variants" {valor!r}: "title" is the name shown')
+        for k in ("bg", "bg2"):
+            if k in item and not (isinstance(item[k], str) and re.fullmatch(r"#[0-9a-fA-F]{6}", item[k])):
+                erros.append(f'"variants" {valor!r}: "{k}" is a #rrggbb colour')
+        ic = item.get("icon")
+        if ic is not None:
+            if not isinstance(ic, str) or ic.startswith("/") or ".." in ic.split("/") or not ic.endswith(ICON_SUFFIXES):
+                erros.append(f'"variants" {valor!r}: "icon" is a file in the app folder (svg, png, webp or jpg), no ".."')
+            elif folder is not None and not (Path(folder) / ic).is_file():
+                erros.append(f'"variants" {valor!r}: the icon {ic} is not in the app folder')
+    return erros
 
 
 def option_problems(data, folder=None):
@@ -576,7 +632,7 @@ def schema(grupos):
         "requires_https": {"type": "boolean"}, "no_gui": {"const": True}, "deprecated": par,
         "secrets": mapa(texto), "validate": mapa(texto), "config": mapa(texto),
         "vars": mapa(texto), "ask": mapa(campo), "login": {"type": "object"}, "downloads": {"type": "array", "items": {"type": "object"}}, "choices": {"type": "object"},
-        "options": {"type": "object"}, "widgets": {"type": "array", "items": {"type": "object", "required": ["type"]}},
+        "options": {"type": "object"}, "variants": {"type": "object"}, "widgets": {"type": "array", "items": {"type": "object", "required": ["type"]}},
         "icon": {"type": "object", "additionalProperties": False, "properties": {
             "bg": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, "bg2": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, "fit": {"type": "number"}, "tone": {"enum": list(ICON_TONES)}}},
         "backup": {"type": "object"}, "units": mapa({"type": "object"}), "instance": {"type": "object"},
@@ -640,6 +696,7 @@ def problems(data, grupos, folder=None):
                     erros.append(f'"downloads" {i}: "file" is a path inside the app\'s volumes folder, no leading "/" and no ".."')
                 elif not _text_ok(b.get("label")) or ("hint" in b and not _text_ok(b["hint"])):
                     erros.append(f'"downloads" {i}: "label" (and "hint") are text, or {{en, pt}}')
+    erros += variant_problems(data, folder)
     if "no_gui" in data and data["no_gui"] is not True:
         erros.append('"no_gui" is true (leave it out for an app with a web interface)')
     if "ask" in data:

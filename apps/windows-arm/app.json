@@ -43,6 +43,67 @@
       ]
     }
   },
+  "variants": {
+    "choice": "VERSION",
+    "values": {
+      "11": {
+        "name": "11",
+        "title": "Windows 11 ARM",
+        "icon": "icons/win11.svg",
+        "bg": "#e6f2fc",
+        "bg2": "#c9e2f6"
+      },
+      "11l": {
+        "name": "11-ltsc",
+        "title": "Windows 11 LTSC ARM",
+        "icon": "icons/win11.svg",
+        "bg": "#dcebf7",
+        "bg2": "#b6d3eb"
+      },
+      "11e": {
+        "name": "11-enterprise",
+        "title": "Windows 11 Enterprise ARM",
+        "icon": "icons/win11.svg",
+        "bg": "#e1e8f2",
+        "bg2": "#c4d0e3"
+      },
+      "10": {
+        "name": "10",
+        "title": "Windows 10 ARM",
+        "icon": "icons/win10.svg",
+        "bg": "#e3f1fb",
+        "bg2": "#c4e0f5"
+      },
+      "10l": {
+        "name": "10-ltsc",
+        "title": "Windows 10 LTSC ARM",
+        "icon": "icons/win10.svg",
+        "bg": "#dcebf7",
+        "bg2": "#b6d3eb"
+      },
+      "10e": {
+        "name": "10-enterprise",
+        "title": "Windows 10 Enterprise ARM",
+        "icon": "icons/win10.svg",
+        "bg": "#e1e8f2",
+        "bg2": "#c4d0e3"
+      },
+      "core11": {
+        "name": "tiny11-core",
+        "title": "Tiny11 Core ARM",
+        "icon": "icons/win11.svg",
+        "bg": "#e8f4fb",
+        "bg2": "#cfe6f4"
+      },
+      "tiny11": {
+        "name": "tiny11",
+        "title": "Tiny11 ARM",
+        "icon": "icons/win11.svg",
+        "bg": "#e8f4fb",
+        "bg2": "#cfe6f4"
+      }
+    }
+  },
   "icon": { "bg": "#1c3550", "bg2": "#0e1c2c" },
   "units": { "windows-arm": { "upstream": "dockur/windows-arm", "image": "{version:2}" } }
 }

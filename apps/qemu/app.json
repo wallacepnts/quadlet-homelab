@@ -45,6 +45,172 @@
       ]
     }
   },
+  "variants": {
+    "choice": "BOOT",
+    "values": {
+      "alpine": {
+        "name": "alpine",
+        "title": "Alpine Linux",
+        "icon": "icons/alpine-linux.svg",
+        "bg": "#e6f3fa",
+        "bg2": "#c4e3f3"
+      },
+      "suse": {
+        "name": "opensuse",
+        "title": "openSUSE",
+        "icon": "icons/opensuse.svg",
+        "bg": "#f0fae6",
+        "bg2": "#dcf3c4"
+      },
+      "arch": {
+        "name": "arch",
+        "title": "Arch Linux",
+        "icon": "icons/arch-linux.svg",
+        "bg": "#e6f3fa",
+        "bg2": "#c4e3f3"
+      },
+      "zima": {
+        "name": "zimaos",
+        "title": "ZimaOS",
+        "icon": "icons/zimaos.svg",
+        "bg": "#2b3340",
+        "bg2": "#161b23"
+      },
+      "tails": {
+        "name": "tails",
+        "title": "Tails",
+        "icon": "icons/tails.svg",
+        "bg": "#efe6fa",
+        "bg2": "#dac4f3"
+      },
+      "rocky": {
+        "name": "rocky",
+        "title": "Rocky Linux",
+        "icon": "icons/rocky-linux.svg",
+        "bg": "#e6faf3",
+        "bg2": "#c4f3e3"
+      },
+      "alma": {
+        "name": "alma",
+        "title": "AlmaLinux",
+        "icon": "icons/alma-linux.svg",
+        "bg": "#e6f1fa",
+        "bg2": "#c4dff3"
+      },
+      "mx": {
+        "name": "mx",
+        "title": "MX Linux",
+        "icon": "icons/mxlinux.svg",
+        "bg": "#f1f1f1",
+        "bg2": "#d9d9d9"
+      },
+      "fedora": {
+        "name": "fedora",
+        "title": "Fedora",
+        "icon": "icons/fedora.svg",
+        "bg": "#e6f2fa",
+        "bg2": "#c4e0f3"
+      },
+      "nixos": {
+        "name": "nixos",
+        "title": "NixOS",
+        "icon": "icons/nixos.svg",
+        "bg": "#e6f1fa",
+        "bg2": "#c4dff3"
+      },
+      "cachy": {
+        "name": "cachyos",
+        "title": "CachyOS",
+        "icon": "icons/cachyos-linux.svg",
+        "bg": "#e6faf6",
+        "bg2": "#c4f3ea"
+      },
+      "mint": {
+        "name": "mint",
+        "title": "Linux Mint",
+        "icon": "icons/linux-mint.svg",
+        "bg": "#f0fae6",
+        "bg2": "#dbf3c4"
+      },
+      "ubuntus": {
+        "name": "ubuntu-server",
+        "title": "Ubuntu Server",
+        "icon": "icons/ubuntu-linux.svg",
+        "bg": "#faebe6",
+        "bg2": "#f3d0c4"
+      },
+      "debian": {
+        "name": "debian",
+        "title": "Debian",
+        "icon": "icons/debian-linux.svg",
+        "bg": "#fae6e9",
+        "bg2": "#f3c4cb"
+      },
+      "gentoo": {
+        "name": "gentoo",
+        "title": "Gentoo",
+        "icon": "icons/gentoo-linux.svg",
+        "bg": "#ebe6fa",
+        "bg2": "#cfc4f3"
+      },
+      "slack": {
+        "name": "slackware",
+        "title": "Slackware",
+        "icon": "icons/slackware.svg",
+        "bg": "#e8ebf3",
+        "bg2": "#cdd3e5"
+      },
+      "kali": {
+        "name": "kali",
+        "title": "Kali Linux",
+        "icon": "icons/kali-linux.svg",
+        "bg": "#e6f2fa",
+        "bg2": "#c4e1f3"
+      },
+      "zorin": {
+        "name": "zorin",
+        "title": "Zorin OS",
+        "icon": "icons/zorin-linux.svg",
+        "bg": "#e6f3fa",
+        "bg2": "#c4e3f3"
+      },
+      "xubuntu": {
+        "name": "xubuntu",
+        "title": "Xubuntu",
+        "icon": "icons/xubuntu-linux.svg",
+        "bg": "#e6effa",
+        "bg2": "#c4daf3"
+      },
+      "manjaro": {
+        "name": "manjaro",
+        "title": "Manjaro",
+        "icon": "icons/manjaro-linux.svg",
+        "bg": "#e6faeb",
+        "bg2": "#c4f3d1"
+      },
+      "kubuntu": {
+        "name": "kubuntu",
+        "title": "Kubuntu",
+        "icon": "icons/kubuntu-linux.svg",
+        "bg": "#e6f2fa",
+        "bg2": "#c4e1f3"
+      },
+      "ubuntu": {
+        "name": "ubuntu",
+        "title": "Ubuntu Desktop",
+        "icon": "icons/ubuntu-linux.svg",
+        "bg": "#faebe6",
+        "bg2": "#f3d0c4"
+      },
+      "centos": {
+        "name": "centos",
+        "title": "CentOS",
+        "icon": "icons/centos.svg",
+        "bg": "#fae6f5",
+        "bg2": "#f3c4e8"
+      }
+    }
+  },
   "icon": { "bg": "#fff2e6", "bg2": "#ffdab3" },
   "units": { "qemu": { "upstream": "qemus/qemu", "image": "{version:2}" } }
 }

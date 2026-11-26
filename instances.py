@@ -156,7 +156,34 @@ def refusal(folder):
     return None
 
 
-def build(base, dest, inst, all_taken, ports=None, free=port_free, fingerprint=""):
+def variant_for(m, inst):
+    """The variant of the app's manifest that `inst` is (an instance named for the system it runs: `windows-xp`), or None."""
+    v = m.get("variants")
+    if not isinstance(v, dict):
+        return None
+    for valor, item in (v.get("values") or {}).items():
+        if isinstance(item, dict) and item.get("name") == inst:
+            return {"value": valor, "choice": v.get("choice"), **item}
+    return None
+
+
+def apply_variant(base, dest, variant):
+    """What makes an instance the system it is named for: its logo, and the value of the question in the examples of its `.env`."""
+    ic = variant.get("icon")
+    if ic and (Path(base) / ic).is_file():
+        for velho in Path(dest).glob("icon.*"):
+            velho.unlink()
+        shutil.copy2(Path(base) / ic, Path(dest) / ("icon" + Path(ic).suffix))
+    chave, valor = variant.get("choice"), variant.get("value")
+    if chave and valor:
+        for f in Path(dest).glob("*.env.example"):
+            t = f.read_text()
+            novo = re.sub(rf"(?m)^#?\s*{re.escape(chave)}=.*$", lambda m: f"{chave}={valor}", t)
+            if novo != t:
+                f.write_text(novo)
+
+
+def build(base, dest, inst, all_taken, ports=None, free=port_free, fingerprint="", variant=None):
     """Writes the instance folder `dest` from `base`. Returns {unit: {original port: new port}}."""
     base, dest, suffix = Path(base), Path(dest), f"-{inst}"
     if dest.exists():
@@ -192,11 +219,14 @@ def build(base, dest, inst, all_taken, ports=None, free=port_free, fingerprint="
     # the rest of the folder: the logo and the files `config` copies, renamed when named after the app
     for f in base.rglob("*"):
         rel = f.relative_to(base)
-        if f.is_dir() or rel.parts[0] == "screenshots" or rel.name in SKIP_FILES or f.suffix in (".container", ".network"):
+        if f.is_dir() or rel.parts[0] == "screenshots" or rel.name in SKIP_FILES or f.suffix in (".container", ".network") \
+                or (variant is not None and rel.parts[0] == "icons"):
             continue
         alvo = dest / rel.parent / rename(rel.name, ids, suffix)
         alvo.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, alvo)
+    if variant is not None:
+        apply_variant(base, dest, variant)
     (dest / MARKER).write_text(f"{base.name}\n{fingerprint}\n")
     (dest / ".gitignore").write_text("*\n")
     return ports, ids
@@ -224,14 +254,15 @@ def current(dest, fp):
 def make(base, dest, inst, all_taken, manifest_mod, ports=None, free=port_free):
     """Builds the folder and its app.json; returns the ports used ({unit: {original: new}})."""
     base = Path(base)
-    ports, ids = build(base, dest, inst, all_taken, ports, free)
     m = manifest_mod.load(base)
-    (Path(dest) / manifest_mod.FILE).write_text(manifest_mod.dump(derive_manifest(m, base.name, inst, ids)))
+    variante = variant_for(m, inst)
+    ports, ids = build(base, dest, inst, all_taken, ports, free, variant=variante)
+    (Path(dest) / manifest_mod.FILE).write_text(manifest_mod.dump(derive_manifest(m, base.name, inst, ids, variante)))
     (Path(dest) / MARKER).write_text(f"{base.name}\n{fingerprint(base, inst, ports)}\n")
     return ports
 
 
-def derive_manifest(m, base_name, inst, ids):
+def derive_manifest(m, base_name, inst, ids, variant=None):
     """app.json of the instance: the same recipe with the owned names suffixed, and what it is an instance of."""
     suffix = f"-{inst}"
 
@@ -241,7 +272,24 @@ def derive_manifest(m, base_name, inst, ids):
     def keys(d):
         return {r(k): v for k, v in d.items()} if isinstance(d, dict) else d
     novo = {k: v for k, v in m.items() if k != "screenshots"}
-    novo["title"] = f"{m.get('title', base_name)} ({inst})"
+    novo["title"] = variant["title"] if variant else f"{m.get('title', base_name)} ({inst})"
+    if variant:
+        # the instance is the system it is named for: the question is answered, and it is not a template any more
+        novo.pop("variants", None)
+        if variant.get("choice"):
+            if isinstance(novo.get("choices"), dict):
+                novo["choices"].pop(variant["choice"], None)
+                if not novo["choices"]:
+                    novo.pop("choices")
+            for c in (novo.get("units") or {}).values():
+                if isinstance(c, dict) and isinstance(c.get("choices"), dict):
+                    c["choices"].pop(variant["choice"], None)
+                    if not c["choices"]:
+                        c.pop("choices")
+        if variant.get("bg"):
+            novo["icon"] = {**(novo.get("icon") or {}), "bg": variant["bg"], **({"bg2": variant["bg2"]} if variant.get("bg2") else {})}
+            if not variant.get("bg2"):
+                novo["icon"].pop("bg2", None)
     for k in ("secrets", "validate", "units"):
         if k in novo:
             novo[k] = keys(novo[k])

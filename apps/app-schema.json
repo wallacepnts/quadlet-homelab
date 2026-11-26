@@ -305,6 +305,9 @@
     "options": {
       "type": "object"
     },
+    "variants": {
+      "type": "object"
+    },
     "widgets": {
       "type": "array",
       "items": {

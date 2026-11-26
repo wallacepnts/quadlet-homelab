@@ -63,6 +63,174 @@
       ]
     }
   },
+  "variants": {
+    "choice": "VERSION",
+    "values": {
+      "11": {
+        "name": "11",
+        "title": "Windows 11",
+        "icon": "icons/win11.svg",
+        "bg": "#e6f2fc",
+        "bg2": "#c9e2f6"
+      },
+      "11l": {
+        "name": "11-ltsc",
+        "title": "Windows 11 LTSC",
+        "icon": "icons/win11.svg",
+        "bg": "#dcebf7",
+        "bg2": "#b6d3eb"
+      },
+      "11e": {
+        "name": "11-enterprise",
+        "title": "Windows 11 Enterprise",
+        "icon": "icons/win11.svg",
+        "bg": "#e1e8f2",
+        "bg2": "#c4d0e3"
+      },
+      "10": {
+        "name": "10",
+        "title": "Windows 10",
+        "icon": "icons/win10.svg",
+        "bg": "#e3f1fb",
+        "bg2": "#c4e0f5"
+      },
+      "10l": {
+        "name": "10-ltsc",
+        "title": "Windows 10 LTSC",
+        "icon": "icons/win10.svg",
+        "bg": "#dcebf7",
+        "bg2": "#b6d3eb"
+      },
+      "10e": {
+        "name": "10-enterprise",
+        "title": "Windows 10 Enterprise",
+        "icon": "icons/win10.svg",
+        "bg": "#e1e8f2",
+        "bg2": "#c4d0e3"
+      },
+      "8e": {
+        "name": "8-1",
+        "title": "Windows 8.1",
+        "icon": "icons/win8.svg",
+        "bg": "#e0f6fd",
+        "bg2": "#bfeaf9"
+      },
+      "7u": { "name": "7", "title": "Windows 7", "icon": "icons/win7.svg", "bg": "#eef4fa", "bg2": "#d9e5f2" },
+      "vu": {
+        "name": "vista",
+        "title": "Windows Vista",
+        "icon": "icons/vista.svg",
+        "bg": "#e9eef4",
+        "bg2": "#cfd9e6"
+      },
+      "xp": { "name": "xp", "title": "Windows XP", "icon": "icons/xp.svg", "bg": "#e9f1fb", "bg2": "#c9dcf2" },
+      "2k": {
+        "name": "2000",
+        "title": "Windows 2000",
+        "icon": "icons/win98.svg",
+        "bg": "#e7ecef",
+        "bg2": "#cbd3d9"
+      },
+      "me": {
+        "name": "me",
+        "title": "Windows ME",
+        "icon": "icons/win98.svg",
+        "bg": "#eef0f6",
+        "bg2": "#d6dae8"
+      },
+      "98": {
+        "name": "98",
+        "title": "Windows 98",
+        "icon": "icons/win98.svg",
+        "bg": "#e8f2f2",
+        "bg2": "#c8e0e0"
+      },
+      "95": {
+        "name": "95",
+        "title": "Windows 95",
+        "icon": "icons/win95.svg",
+        "bg": "#e6f2f2",
+        "bg2": "#c5dfdf"
+      },
+      "2025": {
+        "name": "server-2025",
+        "title": "Windows Server 2025",
+        "icon": "icons/win10.svg",
+        "bg": "#1e3a5f",
+        "bg2": "#0e2036"
+      },
+      "2022": {
+        "name": "server-2022",
+        "title": "Windows Server 2022",
+        "icon": "icons/win10.svg",
+        "bg": "#1e3a5f",
+        "bg2": "#0e2036"
+      },
+      "2019": {
+        "name": "server-2019",
+        "title": "Windows Server 2019",
+        "icon": "icons/win10.svg",
+        "bg": "#1e3a5f",
+        "bg2": "#0e2036"
+      },
+      "2016": {
+        "name": "server-2016",
+        "title": "Windows Server 2016",
+        "icon": "icons/win10.svg",
+        "bg": "#1e3a5f",
+        "bg2": "#0e2036"
+      },
+      "2012": {
+        "name": "server-2012",
+        "title": "Windows Server 2012",
+        "icon": "icons/win8.svg",
+        "bg": "#16384f",
+        "bg2": "#0b1d2c"
+      },
+      "2008": {
+        "name": "server-2008",
+        "title": "Windows Server 2008",
+        "icon": "icons/win7.svg",
+        "bg": "#e9eef4",
+        "bg2": "#cfd9e6"
+      },
+      "2003": {
+        "name": "server-2003",
+        "title": "Windows Server 2003",
+        "icon": "icons/xp.svg",
+        "bg": "#e6edf6",
+        "bg2": "#c8d6ea"
+      },
+      "core11": {
+        "name": "tiny11-core",
+        "title": "Tiny11 Core",
+        "icon": "icons/win11.svg",
+        "bg": "#e8f4fb",
+        "bg2": "#cfe6f4"
+      },
+      "tiny11": {
+        "name": "tiny11",
+        "title": "Tiny11",
+        "icon": "icons/win11.svg",
+        "bg": "#e8f4fb",
+        "bg2": "#cfe6f4"
+      },
+      "tiny10": {
+        "name": "tiny10",
+        "title": "Tiny10",
+        "icon": "icons/win10.svg",
+        "bg": "#e6f3fa",
+        "bg2": "#cde5f2"
+      },
+      "reactos": {
+        "name": "reactos",
+        "title": "ReactOS",
+        "icon": "icons/reactos.svg",
+        "bg": "#eef0f3",
+        "bg2": "#d6dbe0"
+      }
+    }
+  },
   "icon": { "bg": "#e6f2fc", "bg2": "#c9e2f6" },
   "units": { "windows": { "upstream": "dockur/windows", "image": "{version:2}" } }
 }

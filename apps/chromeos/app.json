@@ -25,6 +25,15 @@
       ]
     }
   },
+  "variants": {
+    "choice": "VERSION",
+    "values": {
+      "stable": { "name": "stable", "title": "ChromeOS Flex Stable" },
+      "beta": { "name": "beta", "title": "ChromeOS Flex Beta" },
+      "ltc": { "name": "ltc", "title": "ChromeOS Flex LTC" },
+      "ltr": { "name": "ltr", "title": "ChromeOS Flex LTR" }
+    }
+  },
   "icon": { "bg": "#f3f6fb", "bg2": "#dde5f2" },
   "units": { "chromeos": { "upstream": "dockur/chromeos", "image": "{version:2}" } }
 }
