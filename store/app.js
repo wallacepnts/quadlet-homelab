@@ -1094,7 +1094,7 @@ async function pollMonitor() {
 // already serves (same origin, so the canvas may read it) — its hue, whether it is a full square, mostly white,
 // vivid or grey, and how much room it takes, so every logo weighs the same. app.json `icon` overrides any of it.
 let ICON_INFO = {};
-try { ICON_INFO = JSON.parse(localStorage.getItem("qh-icons6")) || {}; } catch (e) { ICON_INFO = {}; }
+try { ICON_INFO = JSON.parse(localStorage.getItem("qh-icons7")) || {}; } catch (e) { ICON_INFO = {}; }
 const hueDe = (txt) => { let n = 0; for (const c of String(txt)) n = (n * 31 + c.charCodeAt(0)) % 360; return n; };
 const preso = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -1192,6 +1192,12 @@ function semFundoTile(img, tile) {
   let im;
   try { im = cx.getImageData(0, 0, N, N); } catch (e) { return null; }
   const d = im.data;
+  // The colour to take off is the picture's own at its edges, not what a cache says it was: a stale reading must not take the drawing off instead.
+  const borda = [[N >> 1, 3], [N >> 1, N - 4], [3, N >> 1], [N - 4, N >> 1]].map(([x, y]) => (y * N + x) * 4);
+  if (borda.every((i) => d[i + 3] > 230)) {
+    const real = [0, 1, 2].map((k) => Math.round(borda.reduce((acc, i) => acc + d[i + k], 0) / 4));
+    if (Math.hypot(real[0] - bg[0], real[1] - bg[1], real[2] - bg[2]) > 24) { bg[0] = real[0]; bg[1] = real[1]; bg[2] = real[2]; }
+  }
   for (let i = 0; i < d.length; i += 4) {
     if (!d[i + 3]) continue;
     const dist = Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]);
@@ -1204,6 +1210,8 @@ function semFundoTile(img, tile) {
 }
 // On a tile icon, a chosen background replaces the tile's own; without one the original comes back.
 function trocaFundoTile(p, img) {
+  // Whatever happens below, the picture is never left invisible: a load that never comes (a lazy image in a dialog, a cache that moved on) must not hide the logo.
+  clearTimeout(img._seguro); img._seguro = setTimeout(() => { if (img.style.opacity === "0") img.style.opacity = ""; }, 2500);
   // Until the tile is taken off the picture, the picture stays invisible: its own (black, rounded) tile must not show for a moment on the plate.
   if (!p._tile) { img.style.opacity = ""; return; }
   if (!img.naturalWidth) { img.style.opacity = "0"; img.addEventListener("load", () => trocaFundoTile(p, img), { once: true }); return; }
@@ -1234,7 +1242,7 @@ function decoratePlate(p, a, img) {
   const conhecida = ICON_INFO[a.icon];
   if (conhecida) return aplica(conhecida);
   aplica({ h: hueDe(a.id), fit: 1, tone: "light" });
-  if (cfg.bg) img.style.opacity = "0";                // a chosen plate and a picture not read yet: it may carry a tile of its own, so it waits for the reading
+  if (cfg.bg) { img.style.opacity = "0"; clearTimeout(img._seguro); img._seguro = setTimeout(() => { if (img.style.opacity === "0") img.style.opacity = ""; }, 2500); }   // a chosen plate and a picture not read yet: it may carry a tile of its own, so it waits for the reading (never for long)
   if (img._lendo) return;                            // one read per image: a second one would read the picture already cut and keep the wrong tone
   img._lendo = true;
   const ler = () => {
@@ -1243,7 +1251,7 @@ function decoratePlate(p, a, img) {
     const info = analyseImage(img);
     if (!info) { img.style.opacity = ""; return; }
     ICON_INFO[a.icon] = info;
-    try { localStorage.setItem("qh-icons6", JSON.stringify(ICON_INFO)); } catch (e) { /* the cache is a courtesy */ }
+    try { localStorage.setItem("qh-icons7", JSON.stringify(ICON_INFO)); } catch (e) { /* the cache is a courtesy */ }
     img._aplica(info);
   };
   if (img.complete && img.naturalWidth) ler(); else img.addEventListener("load", ler, { once: true });

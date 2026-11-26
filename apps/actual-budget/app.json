@@ -16,6 +16,6 @@
   "architectures": ["amd64", "arm64"],
   "category": "Personal",
   "requires_https": true,
-  "icon": { "bg": "#7c55d4" },
+  "icon": { "bg": "#805ad5" },
   "units": { "actual": { "upstream": "actualbudget/actual" } }
 }
