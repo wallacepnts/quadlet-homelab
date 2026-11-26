@@ -569,15 +569,15 @@ def scenario_local(home):
                           "print(I.catalog_entry('any-sync-bundle', Path('/nonexistent'), '', {}, {}, {}, {})['downloads'])"],
                          capture_output=True, text=True, cwd=Path(__file__).parent).stdout
     check("any-sync-bundle/data/client-config.yml" in cat_dl, "the app's page offers the file it generates for the client (app.json downloads, under the app's volume folder)")
-    vm1 = run("vm-macos", "--prefix", f"{home}/vm1").stdout
-    check("vm-macos.container" in vm1 and "vm-windows.container" not in vm1 and "restart vm-macos" in vm1 and "volumes/vm-macos/storage" in vm1,
-          "each VM is an app of its own: vm-macos installs just that VM, its folder of data, and starts it")
-    run("vm-windows", "--choice", "VERSION=2003", "--choice", "LANGUAGE=Portuguese", "--apply", "--prefix", f"{home}/vmw")
-    env_vmw = next(Path(f"{home}/vmw/.config/containers/env").glob("vm-windows.env")).read_text()
+    vm1 = run("macos", "--prefix", f"{home}/vm1").stdout
+    check("macos.container" in vm1 and "windows.container" not in vm1 and "restart macos" in vm1 and "volumes/macos/storage" in vm1,
+          "each VM is an app of its own: macos installs just that VM, its folder of data, and starts it")
+    run("windows", "--choice", "VERSION=2003", "--choice", "LANGUAGE=Portuguese", "--apply", "--prefix", f"{home}/vmw")
+    env_vmw = next(Path(f"{home}/vmw/.config/containers/env").glob("windows.env")).read_text()
     check(re.search(r"^VERSION=2003$", env_vmw, re.M) and re.search(r"^LANGUAGE=Portuguese$", env_vmw, re.M),
           "an answer given with --choice (the install form's) is written in the .env before the first start, with no terminal")
-    dsm1 = run("vm-dsm", "--prefix", f"{home}/dsm1").stdout
-    check("vm-dsm.container" in dsm1 and "vm-dsm.env" in dsm1 and "restart vm-dsm" in dsm1, "vm-dsm installs the DSM VM")
+    dsm1 = run("dsm", "--prefix", f"{home}/dsm1").stdout
+    check("dsm.container" in dsm1 and "dsm.env" in dsm1 and "restart dsm" in dsm1, "dsm installs the DSM VM")
     tor1 = run("tor", "--prefix", f"{home}/tor1").stdout
     check("tor.container" in tor1 and "restart tor" in tor1 and "/volumes/tor/data" in tor1, "tor installs its container and the folder of its state")
     tb1 = run("toolbx", "--option", "system=arch", "--prefix", f"{home}/tb1").stdout
@@ -621,7 +621,7 @@ def scenario_catalog(home):
     check(not sem, "every app has an icon and both descriptions from the READMEs"
           + (f" (missing: {', '.join(sem)})" if sem else ""))
     grupos = {x["group"]["en"] for x in apps.values() if x["group"]}
-    check(apps["vm-windows"]["group"] == {"en": "Virtual Machines", "pt": "Máquinas Virtuais"}
+    check(apps["windows"]["group"] == {"en": "Virtual Machines", "pt": "Máquinas Virtuais"}
           and all(g and '"' not in g for g in grupos),
           "--catalog takes the category from app.json category, in both languages")
     check(apps[APP]["installed"] and all(u["installed"] for u in apps[APP]["units"]),

@@ -1,22 +1,21 @@
 [Unit]
-Description=Windows on ARM in a container (QEMU/KVM)
+Description=Windows in a container (QEMU/KVM)
 
 [Container]
-# check: ignore ports — the same 8006/3389 as vm-windows on purpose. The two
-# are mutually exclusive: this one installs ARM64 Windows, that one x64, and
-# a host is one architecture or the other. They never run together.
-Image=docker.io/dockurr/windows-arm
-ContainerName=vm-windows-arm
+Image=docker.io/dockurr/windows
+ContainerName=windows
 
 Network=tsdproxy-net.network
 PublishPort=8006:8006
 PublishPort=3389:3389/tcp
 PublishPort=3389:3389/udp
 
-EnvironmentFile=%h/.config/containers/env/vm-windows-arm.env
-Secret=vm-windows-arm-password,type=env,target=PASSWORD
+EnvironmentFile=%h/.config/containers/env/windows.env
+Secret=windows-password,type=env,target=PASSWORD
 
-Volume=%h/.config/containers/volumes/vm-windows-arm/storage:/storage:Z
+Volume=%h/.config/containers/volumes/windows/storage:/storage:Z
+Volume=%h/.config/containers/volumes/windows/oem:/oem:Z
+Volume=%h/.config/containers/volumes/windows/shared:/shared:Z
 
 AddDevice=/dev/kvm
 AddDevice=/dev/net/tun
@@ -33,7 +32,7 @@ Notify=healthy
 
 Label=tsdproxy.enable=true
 Label=tsdproxy.autodetect=true
-Label=tsdproxy.name=windows-arm
+Label=tsdproxy.name=windows
 Label=tsdproxy.port.web=443/https:8006/http
 Label=tsdproxy.dash.icon=mdi/microsoft-windows
 

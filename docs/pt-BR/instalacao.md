@@ -27,7 +27,7 @@ qh --all --update --apply
 Uma unit só de uma stack — nomear a unit em vez da pasta:
 
 ```bash
-qh vm-qemu --apply
+qh toolbx-ubuntu --apply
 qh immich-postgres --update --apply
 ```
 
@@ -218,13 +218,13 @@ password = filebrowser-admin-password
 Stack cujas units têm logins diferentes nomeia um por unit:
 
 ```ini
-[login.vm-windows]
+[login.windows]
 user = Docker
-password = vm-windows-password
+password = windows-password
 
-[login.vm-chromeos]
+[login.chromeos]
 user = admin
-password = vm-chromeos-password
+password = chromeos-password
 ```
 
 Quando um secret guarda os dois lados, na forma `usuario:senha` que o app lê,

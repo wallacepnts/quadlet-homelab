@@ -3,15 +3,15 @@ Description=ZimaOS in a VM (NAS and home-server OS)
 
 [Container]
 Image=docker.io/dockurr/zima
-ContainerName=vm-zima
+ContainerName=zima
 
 Network=tsdproxy-net.network
 PublishPort=8011:80
 PublishPort=8012:8006
 
-EnvironmentFile=%h/.config/containers/env/vm-zima.env
+EnvironmentFile=%h/.config/containers/env/zima.env
 
-Volume=%h/.config/containers/volumes/vm-zima/storage:/storage:Z
+Volume=%h/.config/containers/volumes/zima/storage:/storage:Z
 
 AddDevice=/dev/kvm
 AddDevice=/dev/net/tun

@@ -29,5 +29,5 @@
     }
   },
   "icon": { "bg": "#f1f2f4", "bg2": "#d9dde2" },
-  "units": { "vm-macos": { "upstream": "dockur/macos", "image": "{version:2}" } }
+  "units": { "macos": { "upstream": "dockur/macos", "image": "{version:2}" } }
 }

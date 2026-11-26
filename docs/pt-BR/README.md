@@ -137,7 +137,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 - `/dev/kvm` para os seis serviços de VM, e `/dev/net/tun` para esses mais o
   gluetun. Os dois são `0666` numa instalação usual, então o rootless os
   alcança sem mudar grupo nenhum.
-- `/dev/dri`, só para o `vm-chromeos`, que repassa a GPU do host. Esse é
+- `/dev/dri`, só para o `chromeos`, que repassa a GPU do host. Esse é
   `0660 root:render`, e funciona sem você entrar nesse grupo apenas porque o
   logind põe uma ACL nele para a **sessão ativa**. Um host headless rodando
   com `enable-linger` e sem seat pode não ter essa ACL, e o sintoma é um
@@ -188,7 +188,7 @@ aqui.
 | <img src="../../apps/calibre-web-automated/icon.svg" width="48" height="48" alt=""> | [Calibre-Web-Automated](../../apps/calibre-web-automated) | Leia e gerencie sua biblioteca de ebooks no navegador. |
 | <img src="../../apps/casa/icon.svg" width="48" height="48" alt=""> | [CasaOS](../../apps/casa) | Um painel para o servidor doméstico. |
 | <img src="../../apps/changedetection/icon.svg" width="48" height="48" alt=""> | [changedetection.io](../../apps/changedetection) | Avisa quando uma página da web muda. |
-| <img src="../../apps/vm-chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](../../apps/vm-chromeos) | ChromeOS Flex num container. |
+| <img src="../../apps/chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](../../apps/chromeos) | ChromeOS Flex num container. |
 | <img src="../../apps/collabora/icon.svg" width="48" height="48" alt=""> | [Collabora](../../apps/collabora) | Edite documentos no navegador. |
 | <img src="../../apps/cookcli/icon.svg" width="48" height="48" alt=""> | [CookCLI](../../apps/cookcli) | Guarde suas receitas como arquivos de texto simples. |
 | <img src="../../apps/copyparty/icon.svg" width="48" height="48" alt=""> | [CopyParty](../../apps/copyparty) | Um servidor de arquivos que aceita envios de qualquer aparelho. |
@@ -226,7 +226,7 @@ aqui.
 | <img src="../../apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](../../apps/komga) | Leia seus quadrinhos e mangás. |
 | <img src="../../apps/lidarr/icon.svg" width="48" height="48" alt=""> | [Lidarr](../../apps/lidarr) | Gerenciador de coleção de música. |
 | <img src="../../apps/lubelogger/icon.png" width="48" height="48" alt=""> | [LubeLogger](../../apps/lubelogger) | Acompanhe a manutenção dos seus veículos. |
-| <img src="../../apps/vm-macos/icon.svg" width="48" height="48" alt=""> | [macOS](../../apps/vm-macos) | macOS num container, visto pelo navegador. |
+| <img src="../../apps/macos/icon.svg" width="48" height="48" alt=""> | [macOS](../../apps/macos) | macOS num container, visto pelo navegador. |
 | <img src="../../apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](../../apps/mailpit) | Captura os e-mails que seus apps enviam para você lê-los. |
 | <img src="../../apps/mdrop/icon.svg" width="48" height="48" alt=""> | [mdrop](../../apps/mdrop) | Transforme documentos em Markdown. |
 | <img src="../../apps/memos/icon.svg" width="48" height="48" alt=""> | [Memos](../../apps/memos) | Um lugar simples para notas rápidas. |
@@ -251,7 +251,7 @@ aqui.
 | <img src="../../apps/prometheus/icon.svg" width="48" height="48" alt=""> | [Prometheus](../../apps/prometheus) | Coleta números sobre como os seus serviços funcionam. |
 | <img src="../../apps/prowlarr/icon.svg" width="48" height="48" alt=""> | [Prowlarr](../../apps/prowlarr) | Gerenciador de indexadores para Sonarr, Radarr e Lidarr. |
 | <img src="../../apps/proxmox/icon.svg" width="48" height="48" alt=""> | [Proxmox VE](../../apps/proxmox) | Experimente o sistema de virtualização Proxmox. |
-| <img src="../../apps/vm-qemu/icon.svg" width="48" height="48" alt=""> | [QEMU](../../apps/vm-qemu) | Linux ou qualquer ISO num container, visto pelo navegador. |
+| <img src="../../apps/qemu/icon.svg" width="48" height="48" alt=""> | [QEMU](../../apps/qemu) | Linux ou qualquer ISO num container, visto pelo navegador. |
 | <img src="../../apps/radarr/icon.svg" width="48" height="48" alt=""> | [Radarr](../../apps/radarr) | Gerenciador de coleção de filmes. |
 | <img src="../../apps/radicale/icon.svg" width="48" height="48" alt=""> | [Radicale](../../apps/radicale) | Um servidor de calendários e contatos. |
 | <img src="../../apps/rclone/icon.svg" width="48" height="48" alt=""> | [rclone](../../apps/rclone) | Mova arquivos entre as suas contas na nuvem. |
@@ -262,7 +262,7 @@ aqui.
 | <img src="../../apps/sonarr/icon.svg" width="48" height="48" alt=""> | [Sonarr](../../apps/sonarr) | Gerenciador de coleção de séries. |
 | <img src="../../apps/stirling-pdf/icon.svg" width="48" height="48" alt=""> | [Stirling-PDF](../../apps/stirling-pdf) | Edite e converta arquivos PDF. |
 | <img src="../../apps/syncthing/icon.svg" width="48" height="48" alt=""> | [Syncthing](../../apps/syncthing) | Sincronize arquivos entre os seus dispositivos. |
-| <img src="../../apps/vm-dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](../../apps/vm-dsm) | Synology DSM num container. |
+| <img src="../../apps/dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](../../apps/dsm) | Synology DSM num container. |
 | <img src="../../apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](../../apps/toolbx) | Shells Linux descartáveis para experimentar coisas. |
 | <img src="../../apps/tor/icon.svg" width="48" height="48" alt=""> | [Tor](../../apps/tor) | Um proxy que passa o seu tráfego pela rede Tor. |
 | <img src="../../apps/traccar/icon.svg" width="48" height="48" alt=""> | [Traccar](../../apps/traccar) | Rastreie veículos e dispositivos por GPS. |
@@ -272,13 +272,13 @@ aqui.
 | <img src="../../apps/vaultzap/icon.svg" width="48" height="48" alt=""> | [VaultZap](../../apps/vaultzap) | Navegue pelas suas conversas exportadas do WhatsApp. |
 | <img src="../../apps/vikunja/icon.svg" width="48" height="48" alt=""> | [Vikunja](../../apps/vikunja) | Uma lista de afazeres para tarefas e projetos. |
 | <img src="../../apps/wger/icon.svg" width="48" height="48" alt=""> | [wger](../../apps/wger) | Planeje e acompanhe os seus treinos. |
-| <img src="../../apps/vm-windows/icon.svg" width="48" height="48" alt=""> | [Windows](../../apps/vm-windows) | Windows num container, visto pelo navegador. |
-| <img src="../../apps/vm-windows-arm/icon.svg" width="48" height="48" alt=""> | [Windows ARM](../../apps/vm-windows-arm) | Windows para ARM num container. |
+| <img src="../../apps/windows/icon.svg" width="48" height="48" alt=""> | [Windows](../../apps/windows) | Windows num container, visto pelo navegador. |
+| <img src="../../apps/windows-arm/icon.svg" width="48" height="48" alt=""> | [Windows ARM](../../apps/windows-arm) | Windows para ARM num container. |
 | <img src="../../apps/wud/icon.png" width="48" height="48" alt=""> | [WUD (What's Up Docker)](../../apps/wud) | Avisa quando os seus containers têm atualizações. |
 | <img src="../../apps/zabbix/icon.svg" width="48" height="48" alt=""> | [Zabbix](../../apps/zabbix) | Monitora os seus servidores e a sua rede. |
 | <img src="../../apps/zerobyte/icon.png" width="48" height="48" alt=""> | [Zerobyte](../../apps/zerobyte) | Faz backup dos dados dos seus apps. |
 | <img src="../../apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](../../apps/zigbee2mqtt) | Use dispositivos Zigbee sem o hub do fabricante. |
-| <img src="../../apps/vm-zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](../../apps/vm-zima) | ZimaOS, um sistema de servidor doméstico, num container. |
+| <img src="../../apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](../../apps/zima) | ZimaOS, um sistema de servidor doméstico, num container. |
 
 <!-- services:end -->
 
@@ -329,13 +329,13 @@ não publicam, e levam o serviço junto:
 
 | Imagem | Serviço |
 | --- | --- |
-| `dockurr/macos` | `vm-macos` |
-| `dockurr/chromeos` | `vm-chromeos` |
+| `dockurr/macos` | `macos` |
+| `dockurr/chromeos` | `chromeos` |
 | `quay.io/toolbx/arch-toolbox` | `toolbx-arch` |
 
 Nos serviços de VM quem decide é o convidado, não a imagem: o KVM só acelera
-convidado da mesma arquitetura. O `vm-windows`
-é pra x86_64 e o `vm-windows-arm` pra ARM64.
+convidado da mesma arquitetura. O `windows`
+é pra x86_64 e o `windows-arm` pra ARM64.
 
 ## Documentação
 

@@ -28,6 +28,7 @@ import tempfile
 from pathlib import Path
 
 # old app -> {"units": {old unit: new app}, "volumes": old volumes folder, "envs": {old env file: [new apps that read it]},
+#              "secrets": {old podman secret: new name} (copied under the new name, the old one stays),
 #              "strip": what the new app's name has in front of its old data subfolder (default none),
 #              "marker": text only an OLD unit carries (when the new unit has the same name: the `vm` stack became one app per VM)}
 MIGRATIONS = {
@@ -38,13 +39,12 @@ MIGRATIONS = {
         "envs": {"media-stack.env": ["bazarr", "deluge", "lidarr", "navidrome", "prowlarr", "radarr", "sabnzbd", "seerr", "sonarr"],
                  "media-stack-gluetun.env": ["gluetun"]},
     },
-    # `vm` was one folder of VMs (data in volumes/vm/<system>); each VM is an app of its own now, under the same unit name.
+    # `vm` was one folder of VMs (units `vm-<system>`, data in volumes/vm/<system>); each VM is an app of its own now, named for the system.
     "vm": {
-        "units": {f"vm-{n}": f"vm-{n}" for n in ("windows", "windows-arm", "macos", "qemu", "chromeos", "zima", "dsm")},
+        "units": {f"vm-{n}": n for n in ("windows", "windows-arm", "macos", "qemu", "chromeos", "zima", "dsm")},
         "volumes": "vm",
-        "strip": "vm-",
-        "marker": "volumes/vm/",
-        "envs": {},
+        "envs": {f"vm-{n}.env": [n] for n in ("windows", "windows-arm", "macos", "qemu", "chromeos", "zima", "dsm")},
+        "secrets": {f"vm-{n}-password": f"{n}-password" for n in ("windows", "windows-arm", "chromeos")},
     },
 }
 
@@ -100,11 +100,22 @@ def rewrite(texto, old_app, old_unit, new_app):
     return t
 
 
+def copiar_segredo(velho, novo):
+    """Creates the podman secret `novo` with the value of `velho` (nothing when `novo` exists or `velho` does not)."""
+    import subprocess
+    if subprocess.run(["podman", "secret", "inspect", novo], capture_output=True).returncode == 0:
+        return
+    r = subprocess.run(["podman", "secret", "inspect", "--showsecret", "--format", "{{.SecretData}}", velho], capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip():
+        subprocess.run(["podman", "secret", "create", novo, "-"], input=r.stdout.strip(), text=True, capture_output=True)
+
+
 def plan(home, old_app, *, I, active=None, masked=None, run=None):
     """[(description, callable)] to move `old_app`'s units; `I` is install.py (it knows how to write a unit).
 
     `active(unit)` and `masked(unit)` say what the host's systemd thinks (a sandbox has no systemd: nothing is running).
     `run(cmd)` acts on the host (the engine's own, which in a sandbox only says what it would do)."""
+    executa = run is not None            # a sandbox has no podman: the secret is only named in the plan
     active = active or (lambda u: False)
     masked = masked or (lambda u: False)
     run = run or (lambda cmd: None)
@@ -146,6 +157,10 @@ def plan(home, old_app, *, I, active=None, masked=None, run=None):
                     mover = envfile != "media-stack.env"        # the shared one is copied: the others still read it
                     passos.append((f"{'mv' if mover else 'cp'} {env_dir / envfile} -> {env_dir / (novo + '.env')}",
                                    lambda a=env_dir / envfile, b=env_dir / f"{novo}.env", mv=mover: (shutil.move(a, b) if mv else shutil.copy2(a, b))))
+            for velho_seg, novo_seg in m.get("secrets", {}).items():
+                if velho_seg.removeprefix(f"{velho}-") == novo_seg.removeprefix(f"{novo}-") and velho_seg.startswith(velho):
+                    passos.append((f"podman secret: {velho_seg} -> {novo_seg}  (the same value; the old one stays)",
+                                   lambda a=velho_seg, b=novo_seg: copiar_segredo(a, b) if executa else None))
             passos.append((f"write {alvo}  (from the repository, --access {modo}), and {velho} goes",
                            lambda f=fonte, d=alvo, vp=caminho, mo=modo, hr=href: (d.parent.mkdir(parents=True, exist_ok=True), I.write_unit(f, d, mo, hr))))
             drop_velho, drop_novo = caminho.parent / f"{velho}.container.d", alvo.parent / f"{novo}.container.d"
@@ -232,28 +247,36 @@ def selftest():
             raise AssertionError("an unknown old app")
         except KeyError:
             pass
-    # the `vm` stack, one app per VM under the same unit names: a lone VM installed flat is told from the new layout by the old data path
+    # the `vm` stack, one app per VM named for the system: the unit loses its `vm-`, the data and the settings follow
     with tempfile.TemporaryDirectory() as tmp:
         home = Path(tmp)
         sd = home / ".config/containers/systemd"
         (sd / "vm").mkdir(parents=True)
-        antigo = "[Container]\nImage=x\nVolume=%h/.config/containers/volumes/vm/{n}/storage:/storage:Z\n"
+        antigo = "[Container]\nImage=x\nEnvironmentFile=%h/.config/containers/env/vm-{n}.env\nVolume=%h/.config/containers/volumes/vm/{n}/storage:/storage:Z\n"
         (sd / "vm" / "vm-macos.container").write_text(antigo.format(n="macos"))
         (sd / "vm-qemu.container").write_text(antigo.format(n="qemu"))                       # a lone VM sits flat
-        (sd / "vm-zima.container").write_text("[Container]\nImage=x\nVolume=%h/.config/containers/volumes/vm-zima/storage:/storage:Z\n")   # already the new layout
+        (sd / "zima.container").write_text("[Container]\nImage=x\n")                          # already the new layout
         for n in ("macos", "qemu"):
             (home / ".config/containers/volumes/vm" / n / "storage").mkdir(parents=True)
             (home / ".config/containers/volumes/vm" / n / "storage/disk").write_text(n)
+        (home / ".config/containers/env").mkdir(parents=True)
+        (home / ".config/containers/env/vm-qemu.env").write_text("RAM_SIZE=8G\n")
         achado = legacy(home)
-        assert [u["old"] for u in achado[0]["units"]] == ["vm-macos", "vm-qemu"], achado
-        assert legacy_for(home, "vm-qemu") == "vm-qemu" and legacy_for(home, "vm-zima") is None, "a unit already in the new layout is not old"
-        for _, f in plan(home, "vm", I=I, active=lambda u: u == "vm-qemu"):
+        assert [(u["old"], u["new"]) for u in achado[0]["units"]] == [("vm-macos", "macos"), ("vm-qemu", "qemu")], achado
+        assert legacy_for(home, "qemu") == "vm-qemu" and legacy_for(home, "zima") is None, "a unit already in the new layout is not old"
+        passos = plan(home, "vm", I=I, active=lambda u: u == "vm-qemu")
+        assert any("podman secret" in d for d, _ in passos) is False, "no secret to carry for these two"
+        for _, f in passos:
             f()
         s = lambda *p: home.joinpath(".config/containers", *p)
-        assert s("volumes/vm-macos/storage/disk").read_text() == "macos" and s("volumes/vm-qemu/storage/disk").read_text() == "qemu", "data renamed"
+        assert s("volumes/macos/storage/disk").read_text() == "macos" and s("volumes/qemu/storage/disk").read_text() == "qemu", "data renamed"
+        assert s("env/qemu.env").read_text() == "RAM_SIZE=8G\n" and not s("env/vm-qemu.env").exists(), "the settings follow the name"
         assert not s("volumes/vm").exists() and not s("systemd/vm").exists(), "the old folders are gone"
-        assert s("systemd/vm-macos.container").is_file() and s("systemd/vm-qemu.container").is_file(), "a lone VM's file survives its own move"
-        assert "volumes/vm-qemu/storage" in s("systemd/vm-qemu.container").read_text() and legacy(home) == []
+        assert s("systemd/macos.container").is_file() and s("systemd/qemu.container").is_file() and not s("systemd/vm-qemu.container").exists()
+        assert "volumes/qemu/storage" in s("systemd/qemu.container").read_text() and legacy(home) == []
+        # a Windows keeps its password: the secret is named in the plan, to be copied under the new name
+        (sd / "vm-windows.container").write_text("[Container]\nImage=x\n")
+        assert any("vm-windows-password -> windows-password" in d for d, _ in plan(home, "vm", I=I)), "the secret of a Windows is carried"
     print("migrate selftest: ok")
 
 

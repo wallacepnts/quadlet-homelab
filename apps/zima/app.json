@@ -16,5 +16,5 @@
   "architectures": ["amd64"],
   "category": "Virtual Machines",
   "icon": { "bg": "#2b3340", "bg2": "#161b23" },
-  "units": { "vm-zima": { "upstream": "dockur/zima" } }
+  "units": { "zima": { "upstream": "dockur/zima" } }
 }

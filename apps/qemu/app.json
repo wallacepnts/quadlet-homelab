@@ -46,5 +46,5 @@
     }
   },
   "icon": { "bg": "#fff2e6", "bg2": "#ffdab3" },
-  "units": { "vm-qemu": { "upstream": "qemus/qemu", "image": "{version:2}" } }
+  "units": { "qemu": { "upstream": "qemus/qemu", "image": "{version:2}" } }
 }

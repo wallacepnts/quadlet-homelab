@@ -630,7 +630,7 @@ def all_backups():
 
 def choice_args(app, pedidas):
     """The `--choice` arguments for the answers the install form gave, or None when one is not a question of the app or not on its list.
-    `pedidas` is [{"unit": "vm-windows" or "", "key": "VERSION", "value": "11"}]."""
+    `pedidas` is [{"unit": "windows" or "", "key": "VERSION", "value": "11"}]."""
     s = I.Service(app, PREFIX)
     validas = {(u, k): {v for v, _ in opts} for u, k, _, opts in s.choices()}
     saida = []
@@ -5196,9 +5196,9 @@ def selftest():
             ntfy.shutdown()
             pedir("/api/alerts", json.dumps({"enabled": False}).encode(), api)
             assert pedir("/api/update-all", b"{}", api)[0] == 400, "nothing to update in the sandbox"
-            assert choice_args("vm-windows", [{"unit": "", "key": "VERSION", "value": "2003"}]) == ["--choice=VERSION=2003"]
-            assert choice_args("vm-windows", [{"unit": "", "key": "VERSION", "value": "nope"}]) is None, "only a value on the app's own list"
-            assert choice_args("vm-windows", [{"unit": "", "key": "RAM_SIZE", "value": "64G"}]) is None, "and only a question the app asks"
+            assert choice_args("windows", [{"unit": "", "key": "VERSION", "value": "2003"}]) == ["--choice=VERSION=2003"]
+            assert choice_args("windows", [{"unit": "", "key": "VERSION", "value": "nope"}]) is None, "only a value on the app's own list"
+            assert choice_args("windows", [{"unit": "", "key": "RAM_SIZE", "value": "64G"}]) is None, "and only a question the app asks"
             antes_apps, apps_with_update_orig = None, apps_with_update
             try:
                 globals()["apps_with_update"] = lambda lang="en": [("homebox", "update")]

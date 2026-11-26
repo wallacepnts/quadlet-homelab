@@ -785,10 +785,10 @@ def check_manifest(folders):
             warn("manifest", f"apps/{folder.name}: app.json has a recipe for {extra}, "
                              f"which no unit uses")
         # `[choices.<unit>]` and `[login.<unit>]` target one unit of a folder.
-        # The suffix was validated by nobody: renaming [choices.vm-windows] to
+        # The suffix was validated by nobody: renaming [choices.windows] to
         # [choices.vm-windowss] left check.py at zero errors while `qh
-        # vm-windows` stopped asking VERSION and LANGUAGE — so the VM silently
-        # downloaded the default edition — and `qh vm-chromeos` stopped printing
+        # windows` stopped asking VERSION and LANGUAGE — so the VM silently
+        # downloaded the default edition — and `qh chromeos` stopped printing
         # the password you need to log in. install.py skips a section whose
         # suffix matches no unit, without a word. Same failure the [validate]
         # check below was written to catch.
@@ -1273,7 +1273,7 @@ def selftest():
     assert "PidsLimit" in pa("--pids-limit=50")[0]
     assert "ShmSize" in pa("--shm-size=512m")[0]
     assert "DropCapability" in pa("--cap-drop=NET_RAW")[0]
-    assert pa("--device-cgroup-rule=c 226:* rwm"), "the defect vm-chromeos shipped with"
+    assert pa("--device-cgroup-rule=c 226:* rwm"), "the defect chromeos shipped with"
 
     # o guarda de tailnet: pega nome real, aceita os placeholders
     lab = TAILNET_NAME.findall

@@ -872,7 +872,7 @@ class Service:
         # The unit the install is about: the one picked, or the one an install option left as the app
         alvo = self.only or (self.main_unit().stem if self.manifest.get("options") and self.main_unit() is not None else None)
         if alvo:
-            # A stack can have one login per unit — vm-windows and vm-chromeos
+            # A stack can have one login per unit — windows and chromeos
             # have different users and different passwords.
             porunit = f"login.{Path(alvo).stem}"
             if self.ini.has_section(porunit):
@@ -3504,7 +3504,7 @@ def addresses(service, tailnet):
     ip = local_ip()
     out = []
     # service.units, not a fresh glob: every other accessor narrows to the
-    # picked unit and this one did not, so `qh vm-qemu --apply`
+    # picked unit and this one did not, so `qh qemu --apply`
     # printed twelve URLs and the auto-verify curled the eleven tailnet names
     # that were never registered — eleven red crosses and exit 1 on an install
     # that worked.
@@ -3750,7 +3750,7 @@ def selftest():
     import atexit
     atexit.register(shutil.rmtree, _fx, True)
     for _p in _apps_reais.iterdir():
-        if _p.is_dir() and not _p.name.startswith("vm-"):          # the fixture's `vm-*` units stand for the real apps of that name
+        if _p.is_dir():
             (_fx / _p.name).symlink_to(_p)
     _vm = _fx / "vm"
     _vm.mkdir()
@@ -4980,7 +4980,7 @@ def show_status(apps=None, home=None):
         cont = container_name(u)
         return estado_do_container(saude.get(cont, "—"))
 
-    # Through find_app, like every other path: `--status vm-windows` compared a
+    # Through find_app, like every other path: `--status windows` compared a
     # unit basename against folder names and answered "nothing installed yet" —
     # the same output a typo gets, so the two were indistinguishable.
     if apps:
@@ -5995,7 +5995,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("app", nargs="*", metavar="APP",
                     help=loc("one or more services, or a single unit of one "
-                             "(`vm-qemu`, `toolbx-ubuntu`)"))
+                             "(`toolbx-arch`, `toolbx-ubuntu`)"))
     ap.add_argument("--apply", action="store_true", help=loc("execute (without it, only show)"))
     ap.add_argument("--prefix", help=loc("use another home (to test without touching the real one)"))
     ap.add_argument("--selftest", action="store_true", help=loc("test the script's parser"))

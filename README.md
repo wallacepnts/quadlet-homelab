@@ -137,7 +137,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 - `/dev/kvm` for the six VM services, and `/dev/net/tun` for those plus
   gluetun. Both are `0666` on a usual install, so rootless reaches them with no
   group change.
-- `/dev/dri`, only for `vm-chromeos`, which passes the host GPU through. This
+- `/dev/dri`, only for `chromeos`, which passes the host GPU through. This
   one is `0660 root:render`, and it works without joining that group only
   because logind puts an ACL on it for the **active session**. A headless host
   running on `enable-linger` with no seat may not have that ACL, and the
@@ -187,7 +187,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/calibre-web-automated/icon.svg" width="48" height="48" alt=""> | [Calibre-Web-Automated](./apps/calibre-web-automated) | Read and manage your ebook library in the browser. |
 | <img src="./apps/casa/icon.svg" width="48" height="48" alt=""> | [CasaOS](./apps/casa) | A home server dashboard. |
 | <img src="./apps/changedetection/icon.svg" width="48" height="48" alt=""> | [changedetection.io](./apps/changedetection) | Tells you when a web page changes. |
-| <img src="./apps/vm-chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](./apps/vm-chromeos) | ChromeOS Flex in a container. |
+| <img src="./apps/chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](./apps/chromeos) | ChromeOS Flex in a container. |
 | <img src="./apps/collabora/icon.svg" width="48" height="48" alt=""> | [Collabora](./apps/collabora) | Edit documents in your browser. |
 | <img src="./apps/cookcli/icon.svg" width="48" height="48" alt=""> | [CookCLI](./apps/cookcli) | Keep your recipes as plain text files. |
 | <img src="./apps/copyparty/icon.svg" width="48" height="48" alt=""> | [CopyParty](./apps/copyparty) | A file server you can upload to from any device. |
@@ -225,7 +225,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](./apps/komga) | Read your comics and manga. |
 | <img src="./apps/lidarr/icon.svg" width="48" height="48" alt=""> | [Lidarr](./apps/lidarr) | Music collection manager. |
 | <img src="./apps/lubelogger/icon.png" width="48" height="48" alt=""> | [LubeLogger](./apps/lubelogger) | Track maintenance for your vehicles. |
-| <img src="./apps/vm-macos/icon.svg" width="48" height="48" alt=""> | [macOS](./apps/vm-macos) | macOS in a container, seen in the browser. |
+| <img src="./apps/macos/icon.svg" width="48" height="48" alt=""> | [macOS](./apps/macos) | macOS in a container, seen in the browser. |
 | <img src="./apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](./apps/mailpit) | Catches the emails your apps send so you can read them. |
 | <img src="./apps/mdrop/icon.svg" width="48" height="48" alt=""> | [mdrop](./apps/mdrop) | Turn documents into Markdown. |
 | <img src="./apps/memos/icon.svg" width="48" height="48" alt=""> | [Memos](./apps/memos) | A simple place for quick notes. |
@@ -250,7 +250,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/prometheus/icon.svg" width="48" height="48" alt=""> | [Prometheus](./apps/prometheus) | Collects numbers about how your services run. |
 | <img src="./apps/prowlarr/icon.svg" width="48" height="48" alt=""> | [Prowlarr](./apps/prowlarr) | Indexer manager for Sonarr, Radarr and Lidarr. |
 | <img src="./apps/proxmox/icon.svg" width="48" height="48" alt=""> | [Proxmox VE](./apps/proxmox) | Try the Proxmox virtualization system. |
-| <img src="./apps/vm-qemu/icon.svg" width="48" height="48" alt=""> | [QEMU](./apps/vm-qemu) | Linux or any ISO in a container, seen in the browser. |
+| <img src="./apps/qemu/icon.svg" width="48" height="48" alt=""> | [QEMU](./apps/qemu) | Linux or any ISO in a container, seen in the browser. |
 | <img src="./apps/radarr/icon.svg" width="48" height="48" alt=""> | [Radarr](./apps/radarr) | Movie collection manager. |
 | <img src="./apps/radicale/icon.svg" width="48" height="48" alt=""> | [Radicale](./apps/radicale) | A calendar and contacts server. |
 | <img src="./apps/rclone/icon.svg" width="48" height="48" alt=""> | [rclone](./apps/rclone) | Move files between your cloud accounts. |
@@ -261,7 +261,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/sonarr/icon.svg" width="48" height="48" alt=""> | [Sonarr](./apps/sonarr) | TV series collection manager. |
 | <img src="./apps/stirling-pdf/icon.svg" width="48" height="48" alt=""> | [Stirling-PDF](./apps/stirling-pdf) | Edit and convert PDF files. |
 | <img src="./apps/syncthing/icon.svg" width="48" height="48" alt=""> | [Syncthing](./apps/syncthing) | Sync files between your devices. |
-| <img src="./apps/vm-dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](./apps/vm-dsm) | Synology DSM in a container. |
+| <img src="./apps/dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](./apps/dsm) | Synology DSM in a container. |
 | <img src="./apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](./apps/toolbx) | Throwaway Linux shells for trying things. |
 | <img src="./apps/tor/icon.svg" width="48" height="48" alt=""> | [Tor](./apps/tor) | A proxy that sends your traffic through Tor. |
 | <img src="./apps/traccar/icon.svg" width="48" height="48" alt=""> | [Traccar](./apps/traccar) | Track vehicles and devices by GPS. |
@@ -271,13 +271,13 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/vaultzap/icon.svg" width="48" height="48" alt=""> | [VaultZap](./apps/vaultzap) | Browse your exported WhatsApp chats. |
 | <img src="./apps/vikunja/icon.svg" width="48" height="48" alt=""> | [Vikunja](./apps/vikunja) | A to-do list for tasks and projects. |
 | <img src="./apps/wger/icon.svg" width="48" height="48" alt=""> | [wger](./apps/wger) | Plan and track your workouts. |
-| <img src="./apps/vm-windows/icon.svg" width="48" height="48" alt=""> | [Windows](./apps/vm-windows) | Windows in a container, seen in the browser. |
-| <img src="./apps/vm-windows-arm/icon.svg" width="48" height="48" alt=""> | [Windows ARM](./apps/vm-windows-arm) | Windows for ARM in a container. |
+| <img src="./apps/windows/icon.svg" width="48" height="48" alt=""> | [Windows](./apps/windows) | Windows in a container, seen in the browser. |
+| <img src="./apps/windows-arm/icon.svg" width="48" height="48" alt=""> | [Windows ARM](./apps/windows-arm) | Windows for ARM in a container. |
 | <img src="./apps/wud/icon.png" width="48" height="48" alt=""> | [WUD (What's Up Docker)](./apps/wud) | Tells you when your containers have updates. |
 | <img src="./apps/zabbix/icon.svg" width="48" height="48" alt=""> | [Zabbix](./apps/zabbix) | Monitors your servers and network. |
 | <img src="./apps/zerobyte/icon.png" width="48" height="48" alt=""> | [Zerobyte](./apps/zerobyte) | Backs up your apps' data. |
 | <img src="./apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](./apps/zigbee2mqtt) | Use Zigbee devices without the maker's hub. |
-| <img src="./apps/vm-zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](./apps/vm-zima) | ZimaOS, a home server system, in a container. |
+| <img src="./apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](./apps/zima) | ZimaOS, a home server system, in a container. |
 
 <!-- services:end -->
 
@@ -328,13 +328,13 @@ Three do not, and take their service with them:
 
 | Image | Service |
 | --- | --- |
-| `dockurr/macos` | `vm-macos` |
-| `dockurr/chromeos` | `vm-chromeos` |
+| `dockurr/macos` | `macos` |
+| `dockurr/chromeos` | `chromeos` |
 | `quay.io/toolbx/arch-toolbox` | `toolbx-arch` |
 
 For the VM services what decides is the guest, not the image: KVM only
-accelerates a guest of the same architecture. `vm-windows`
-is for x86_64 and `vm-windows-arm` for ARM64.
+accelerates a guest of the same architecture. `windows`
+is for x86_64 and `windows-arm` for ARM64.
 
 ## Documentation
 

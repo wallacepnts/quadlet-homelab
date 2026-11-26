@@ -27,7 +27,7 @@ qh --all --update --apply
 One unit out of a stack — name the unit instead of the folder:
 
 ```bash
-qh vm-qemu --apply
+qh toolbx-ubuntu --apply
 qh immich-postgres --update --apply
 ```
 
@@ -217,13 +217,13 @@ password = filebrowser-admin-password
 A stack whose units have different logins names one per unit:
 
 ```ini
-[login.vm-windows]
+[login.windows]
 user = Docker
-password = vm-windows-password
+password = windows-password
 
-[login.vm-chromeos]
+[login.chromeos]
 user = admin
-password = vm-chromeos-password
+password = chromeos-password
 ```
 
 When one secret holds both halves, in the `user:password` form the app reads,

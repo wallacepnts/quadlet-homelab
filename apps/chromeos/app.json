@@ -12,8 +12,8 @@
   "license": "MIT",
   "architectures": ["amd64"],
   "category": "Virtual Machines",
-  "secrets": { "vm-chromeos-password": "rand-alnum 20" },
-  "login": { "user": "admin", "password": "vm-chromeos-password" },
+  "secrets": { "chromeos-password": "rand-alnum 20" },
+  "login": { "user": "admin", "password": "chromeos-password" },
   "choices": {
     "VERSION": {
       "question": "Which ChromeOS Flex channel to track",
@@ -26,5 +26,5 @@
     }
   },
   "icon": { "bg": "#f3f6fb", "bg2": "#dde5f2" },
-  "units": { "vm-chromeos": { "upstream": "dockur/chromeos", "image": "{version:2}" } }
+  "units": { "chromeos": { "upstream": "dockur/chromeos", "image": "{version:2}" } }
 }

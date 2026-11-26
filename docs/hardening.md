@@ -136,13 +136,13 @@ and is maintained by hand.
 | `vaultwarden` | yes | 1 (`net_bind_service`) |
 | `vaultzap` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
 | `vikunja` | yes | **none** + `User=1000` |
-| `vm-chromeos` | no | podman default + 1 add |
-| `vm-macos` | no | podman default + 1 add |
-| `vm-qemu` | no | podman default + 1 add |
-| `vm-windows` | no | podman default + 1 add |
-| `vm-windows-arm` | no | podman default + 1 add |
-| `vm-zima` | no | podman default + 1 add |
-| `vm-dsm` | no | podman default + 1 add |
+| `chromeos` | no | podman default + 1 add |
+| `macos` | no | podman default + 1 add |
+| `qemu` | no | podman default + 1 add |
+| `windows` | no | podman default + 1 add |
+| `windows-arm` | no | podman default + 1 add |
+| `zima` | no | podman default + 1 add |
+| `dsm` | no | podman default + 1 add |
 | `wger` | yes | **none** |
 | `wud` | yes | **none** |
 | `zabbix` | no | **none** + `User=1997` |
@@ -230,7 +230,7 @@ works, and only the message proves why it cannot go further.
 | `excalidash` | `ReadOnly=true` | the entrypoint generates `/etc/nginx/nginx.conf` from the template on every start |
 | `neko` | `ReadOnly=true` | comes up but does not serve: supervisord writes its socket in `/var/run` |
 | a folder of several units (`toolbx`, `proxmox`) | one backup job per unit | the hook stops the units by prefix in a single call; stopping many takes longer than the default 60s, hence `WEBHOOK_TIMEOUT=180` (the old media-stack, twelve units, was the case that showed it; its apps are independent now) |
-| `vm-windows` | `DISK_TYPE=sata` on Windows XP | ignored — `writeState "type" "blk"` is hardcoded for `winxpx*`, and there is no virtio driver for XP |
+| `windows` | `DISK_TYPE=sata` on Windows XP | ignored — `writeState "type" "blk"` is hardcoded for `winxpx*`, and there is no virtio driver for XP |
 | `casa` | `User=1000` | `Script must be executed with root privileges.` (exit 12) — the entrypoint refuses to run unprivileged, then drops to uid 1000 itself with `gosu` |
 | `casa` | `ReadOnly=true` | `groupadd: cannot lock /etc/group` — the entrypoint creates the group and the user on every start, and also chowns `/var/lib/casaos`, where the UI lives, so a tmpfs over it would hide the UI |
 | `casa` | `DropCapability=ALL` alone | exits 10 at `groupadd: failure while writing changes to /etc/gshadow`. All six are needed, each with its own error: `chown` (`groupadd`), `dac_override` and `fowner` (`install -d -o` on `/DATA/AppData`, exit 1), `setuid` and `setgid` (`gosu`: `failed switching to "1000:1000"`), and `kill` — without it the stop takes 11 s and ends in `SIGKILL` (exit 137), because the entrypoint's shutdown `pkill`s the uid-1000 processes |

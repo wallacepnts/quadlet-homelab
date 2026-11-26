@@ -3,15 +3,15 @@ Description=Synology DSM in a VM (NAS operating system)
 
 [Container]
 Image=ghcr.io/vdsm/virtual-dsm
-ContainerName=vm-dsm
+ContainerName=dsm
 
 Network=tsdproxy-net.network
 PublishPort=8130:5000
 PublishPort=8131:8006
 
-EnvironmentFile=%h/.config/containers/env/vm-dsm.env
+EnvironmentFile=%h/.config/containers/env/dsm.env
 
-Volume=%h/.config/containers/volumes/vm-dsm/storage:/storage:Z
+Volume=%h/.config/containers/volumes/dsm/storage:/storage:Z
 
 AddDevice=/dev/kvm
 AddDevice=/dev/net/tun

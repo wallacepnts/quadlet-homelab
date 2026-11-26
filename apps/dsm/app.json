@@ -13,5 +13,5 @@
   "architectures": ["amd64"],
   "category": "Virtual Machines",
   "icon": { "bg": "#ffffff", "tone": "light" },
-  "units": { "vm-dsm": { "upstream": "vdsm/virtual-dsm" } }
+  "units": { "dsm": { "upstream": "vdsm/virtual-dsm" } }
 }

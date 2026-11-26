@@ -134,13 +134,13 @@ motivo — e se mantém na mão.
 | `vaultwarden` | yes | 1 (`net_bind_service`) |
 | `vaultzap` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
 | `vikunja` | yes | **none** + `User=1000` |
-| `vm-chromeos` | no | podman default + 1 add |
-| `vm-macos` | no | podman default + 1 add |
-| `vm-qemu` | no | podman default + 1 add |
-| `vm-windows` | no | podman default + 1 add |
-| `vm-windows-arm` | no | podman default + 1 add |
-| `vm-zima` | no | podman default + 1 add |
-| `vm-dsm` | no | podman default + 1 add |
+| `chromeos` | no | podman default + 1 add |
+| `macos` | no | podman default + 1 add |
+| `qemu` | no | podman default + 1 add |
+| `windows` | no | podman default + 1 add |
+| `windows-arm` | no | podman default + 1 add |
+| `zima` | no | podman default + 1 add |
+| `dsm` | no | podman default + 1 add |
 | `wger` | yes | **none** |
 | `wud` | yes | **none** |
 | `zabbix` | no | **none** + `User=1997` |
@@ -228,7 +228,7 @@ mensagem prova por que ele não vai além.
 | `excalidash` | `ReadOnly=true` | o entrypoint gera o `/etc/nginx/nginx.conf` a partir do template a cada start |
 | `neko` | `ReadOnly=true` | sobe mas não serve: o supervisord escreve o socket em `/var/run` |
 | uma pasta de várias units (`toolbx`, `proxmox`) | um job de backup por unit | o gancho para as units pelo prefixo, numa chamada só; parar muitas leva mais que os 60s padrão, daí o `WEBHOOK_TIMEOUT=180` |
-| `vm-windows` | `DISK_TYPE=sata` no Windows XP | ignorado — `writeState "type" "blk"` é fixo para `winxpx*`, e não existe driver virtio para XP |
+| `windows` | `DISK_TYPE=sata` no Windows XP | ignorado — `writeState "type" "blk"` é fixo para `winxpx*`, e não existe driver virtio para XP |
 | `casa` | `User=1000` | `Script must be executed with root privileges.` (saída 12) — o entrypoint se recusa a rodar sem privilégio e baixa para o uid 1000 sozinho, com `gosu` |
 | `casa` | `ReadOnly=true` | `groupadd: cannot lock /etc/group` — o entrypoint cria o grupo e o usuário a cada start e ainda faz chown em `/var/lib/casaos`, onde mora a UI, então um tmpfs por cima esconderia a UI |
 | `casa` | `DropCapability=ALL` sozinho | sai com 10 em `groupadd: failure while writing changes to /etc/gshadow`. As seis são necessárias, cada uma com seu erro: `chown` (`groupadd`), `dac_override` e `fowner` (`install -d -o` em `/DATA/AppData`, saída 1), `setuid` e `setgid` (`gosu`: `failed switching to "1000:1000"`) e `kill` — sem ela a parada leva 11 s e termina em `SIGKILL` (saída 137), porque o shutdown do entrypoint dá `pkill` nos processos do uid 1000 |

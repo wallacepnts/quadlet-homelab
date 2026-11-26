@@ -1,23 +1,19 @@
 [Unit]
-Description=ChromeOS Flex in a VM
+Description=QEMU (any OS in a VM, viewed in the browser)
 
 [Container]
-Image=docker.io/dockurr/chromeos
-ContainerName=vm-chromeos
+Image=docker.io/qemux/qemu
+ContainerName=qemu
 
 Network=tsdproxy-net.network
-PublishPort=8013:8006
-PublishPort=5901:5900/tcp
-PublishPort=5901:5900/udp
+PublishPort=8007:8006
 
-EnvironmentFile=%h/.config/containers/env/vm-chromeos.env
-Secret=vm-chromeos-password,type=env,target=PASSWORD
+EnvironmentFile=%h/.config/containers/env/qemu.env
 
-Volume=%h/.config/containers/volumes/vm-chromeos/storage:/storage:Z
+Volume=%h/.config/containers/volumes/qemu/storage:/storage:Z
 
 AddDevice=/dev/kvm
 AddDevice=/dev/net/tun
-AddDevice=/dev/dri
 
 AddCapability=NET_ADMIN
 PidsLimit=512
@@ -31,9 +27,8 @@ Notify=healthy
 
 Label=tsdproxy.enable=true
 Label=tsdproxy.autodetect=true
-Label=tsdproxy.name=chromeos
+Label=tsdproxy.name=qemu
 Label=tsdproxy.port.web=443/https:8006/http
-Label=tsdproxy.dash.icon=si/googlechrome
 
 [Service]
 Restart=always

@@ -1,21 +1,23 @@
 [Unit]
-Description=macOS in a container (QEMU/KVM)
+Description=ChromeOS Flex in a VM
 
 [Container]
-Image=docker.io/dockurr/macos
-ContainerName=vm-macos
+Image=docker.io/dockurr/chromeos
+ContainerName=chromeos
 
 Network=tsdproxy-net.network
-PublishPort=8008:8006
-PublishPort=5900:5900/tcp
-PublishPort=5900:5900/udp
+PublishPort=8013:8006
+PublishPort=5901:5900/tcp
+PublishPort=5901:5900/udp
 
-EnvironmentFile=%h/.config/containers/env/vm-macos.env
+EnvironmentFile=%h/.config/containers/env/chromeos.env
+Secret=chromeos-password,type=env,target=PASSWORD
 
-Volume=%h/.config/containers/volumes/vm-macos/storage:/storage:Z
+Volume=%h/.config/containers/volumes/chromeos/storage:/storage:Z
 
 AddDevice=/dev/kvm
 AddDevice=/dev/net/tun
+AddDevice=/dev/dri
 
 AddCapability=NET_ADMIN
 PidsLimit=512
@@ -24,14 +26,14 @@ HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8006/ || exit 1
 HealthInterval=60s
 HealthTimeout=10s
 HealthRetries=3
-HealthStartPeriod=300s
+HealthStartPeriod=180s
 Notify=healthy
 
 Label=tsdproxy.enable=true
 Label=tsdproxy.autodetect=true
-Label=tsdproxy.name=macos
+Label=tsdproxy.name=chromeos
 Label=tsdproxy.port.web=443/https:8006/http
-Label=tsdproxy.dash.icon=sh/apple
+Label=tsdproxy.dash.icon=si/googlechrome
 
 [Service]
 Restart=always
