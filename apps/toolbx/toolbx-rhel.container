@@ -6,6 +6,7 @@ Image=registry.access.redhat.com/ubi10/toolbox:10.3
 ContainerName=toolbx-rhel
 Exec=sleep infinity
 WorkingDir=/work
+RunInit=true
 
 Environment=HOME=/work
 

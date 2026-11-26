@@ -6,6 +6,7 @@ Image=quay.io/toolbx/arch-toolbox@sha256:b71b4446ac8aa3a334f34a2d24ae1a681f3559e
 ContainerName=toolbx-arch
 Exec=sleep infinity
 WorkingDir=/work
+RunInit=true
 
 Environment=HOME=/work
 

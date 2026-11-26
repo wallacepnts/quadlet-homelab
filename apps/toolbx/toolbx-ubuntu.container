@@ -6,6 +6,7 @@ Image=quay.io/toolbx/ubuntu-toolbox:26.04
 ContainerName=toolbx-ubuntu
 Exec=sleep infinity
 WorkingDir=/work
+RunInit=true
 
 Environment=HOME=/work
 
