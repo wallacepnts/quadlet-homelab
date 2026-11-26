@@ -12,6 +12,6 @@
   "license": "MIT",
   "architectures": ["amd64"],
   "category": "Virtual Machines",
-  "icon": { "bg": "#ffffff", "tone": "light" },
+  "icon": { "bg": "#44a9fe" },
   "units": { "dsm": { "upstream": "vdsm/virtual-dsm" } }
 }
