@@ -459,10 +459,17 @@ def fetch_icon(url):
     return (dados, None) if len(dados) <= ICON_MAX else (None, "the icon is over 1 MB")
 
 
+# An app that takes the person's own ISO: the choice value that means it, the variant it installs as (so the instance's volume), and the file
+# the project looks for in its `storage` folder. The panel sends the file straight to where the install will look for it.
+ISO_APPS = {"windows": ("custom", "windows-custom", "custom.iso")}
+
+
 def apply_look(cat):
     """The catalog with each app's own name, icon, icon colour and web address laid over what the manifest says."""
     looks = look_load()
     for a in cat.get("apps", []):
+        if a.get("id") in ISO_APPS:
+            a["own_iso"] = ISO_APPS[a["id"]][0]
         lk = looks.get(a.get("id"))
         arq = look_icon(a.get("id", ""))
         a["name_default"], a["icon_default"] = a.get("name"), a.get("icon")
@@ -3450,6 +3457,33 @@ class Handler(BaseHTTPRequestHandler):
         parte.rename(destino)
         return self._json(201, {"file": nome})
 
+    def _iso_upload(self, q):
+        """The person's own ISO, streamed into the storage folder of the instance it will install as, as the file the project looks for.
+        Written to a hidden .part and renamed only when whole, so a cut upload is never taken for the ISO."""
+        app = q.get("app", [""])[0]
+        if app not in ISO_APPS:
+            return self._json(400, {"error": loc("unknown service")})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n <= 0:
+            return self._json(400, {"error": loc("the upload was cut short")})
+        _, instancia, nome = ISO_APPS[app]
+        pasta = Path(PREFIX or Path.home()) / ".config/containers/volumes" / instancia / "storage"
+        pasta.mkdir(parents=True, exist_ok=True)
+        destino, parte = pasta / nome, pasta / f".{nome}.part"
+        restante = n
+        with parte.open("wb") as fh:
+            while restante:
+                bloco = self.rfile.read(min(1 << 20, restante))
+                if not bloco:
+                    break
+                fh.write(bloco)
+                restante -= len(bloco)
+        if restante:
+            parte.unlink()
+            return self._json(400, {"error": loc("the upload was cut short")})
+        parte.rename(destino)
+        return self._json(201, {"file": nome, "size": n})
+
     def _asset(self, app, nome):
         """The logo or a screenshot of an app, from its own folder: nothing outside it, nothing but images.
 
@@ -3859,6 +3893,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(e.code, {"error": str(e)})
             except (OSError, subprocess.TimeoutExpired, ValueError) as e:
                 return self._json(502, {"error": str(e)})
+        if url.path == "/api/iso/upload":
+            return self._iso_upload(parse_qs(url.query))
         if url.path == "/api/backup/upload":
             app = parse_qs(url.query).get("app", [""])[0]
             if not service_dir(app):
@@ -4697,6 +4733,10 @@ def selftest():
             assert {x["file"] for x in todos} >= {x["file"] for x in json.loads(pedir("/api/backups?app=homebox", headers=ok)[2])["backups"]} \
                 and all(x["app"] for x in todos), "the global list has every app's backups, each with its app"
             assert not list(backup_dir().glob(".*.part")), "no partial file left behind"
+            assert pedir("/api/iso/upload?app=homebox", b"x", up)[0] == 400, "only an app that takes an own ISO"
+            st, _, corpo = pedir("/api/iso/upload?app=windows", b"ISO-BYTES", up)
+            iso = Path(PREFIX) / ".config/containers/volumes/windows-custom/storage/custom.iso"
+            assert st == 201 and iso.read_bytes() == b"ISO-BYTES" and not list(iso.parent.glob(".*.part")), (st, corpo)
 
             # backup before updating: opt-in, only for an update, and the archive is made before the update runs
             assert pedir("/api/run", json.dumps({"app": "homebox", "action": "install", "backup_first": True}).encode(), api)[0] == 400

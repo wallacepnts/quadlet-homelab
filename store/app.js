@@ -167,6 +167,7 @@ const T = {
     restoreEvery: "Restaurar todos", restoreThis: "Restaurar este container", requiredOf: (n) => `Pedido por ${n}`,
     modeAdds: "O que o modo de instalação acrescenta a esta unit", modeAddsHint: "Vem do modo escolhido em Geral, não deste formulário: a imagem, os containers de que depende e o que a imagem dele exige. Para mudar, escolha outro modo.",
     suffixNote: (x) => `Neste modo a imagem é a variante "${x}" da versão escolhida: o painel acrescenta isso sozinho, então escolha a versão sem ${x}.`,
+    isoPick: "Escolha a ISO no seu computador", isoSending: (p) => `Enviando… ${p}%`, isoSent: (n, tam) => `Enviada: ${n} (${tam}). A instalação vai usá-la.`, isoFail: "O envio falhou",
     installMode: "Como instalar", installModeHint: "A escolha vale na primeira instalação e depois fica fixa. Mudar muda os containers desta tela; o que você já preencheu nos que ficam é mantido.",
     secObrig: "Obrigatório", secGeral: "Geral", secAcesso: "Acesso", secDados: "Dados", secRecursos: "Recursos", secAvancado: "Avançado",
     changesCount: (n) => (n === 1 ? "1 alteração" : `${n} alterações`), changedHere: "Alterado aqui:", restoreField: "Voltar ao que era", restoreAll: "Restaurar tudo", fillRequired: "Preencha o que é obrigatório.",
@@ -440,6 +441,7 @@ const T = {
     restoreEvery: "Restore all", restoreThis: "Restore this container", requiredOf: (n) => `Asked by ${n}`,
     modeAdds: "What the install mode adds to this unit", modeAddsHint: "It comes from the mode chosen in General, not from this form: the image, the containers it needs and what its image requires. To change it, choose another mode.",
     suffixNote: (x) => `In this mode the image is the "${x}" variant of the version chosen: the panel adds it by itself, so pick the version without ${x}.`,
+    isoPick: "Choose the ISO on your computer", isoSending: (p) => `Sending… ${p}%`, isoSent: (n, tam) => `Sent: ${n} (${tam}). The install will use it.`, isoFail: "The upload failed",
     installMode: "How to install", installModeHint: "The choice holds for the first install and stays fixed after. Changing it changes the containers on this sheet; what you filled in on the ones that stay is kept.",
     secObrig: "Required", secGeral: "General", secAcesso: "Access", secDados: "Data", secRecursos: "Resources", secAvancado: "Advanced",
     changesCount: (n) => (n === 1 ? "1 change" : `${n} changes`), changedHere: "Changed here:", restoreField: "Put it back", restoreAll: "Restore all", fillRequired: "Fill in what is required.",
@@ -3116,7 +3118,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
     const nota = h("p", { class: "cust-note" });
     const mostra = () => { const x = v && a.variants.values[sel.value]; nota.textContent = x ? t("variantNote")(x.title, `${a.id}-${x.name}`) : ""; };
     mostra();
-    return [h("label", { class: "field" }, c.question, sel), nota];
+    return [h("label", { class: "field" }, c.question, sel), ...(a.own_iso && v ? [campoIso(a, sel)] : []), nota];
   }).flat() : [];
   const modo = pre && ((a.options || []).length && !a.options_locked || perguntas.length) ? h("div", { class: "cust-group install-mode" }, h("h4", {}, t("installMode")),
     ...perguntas,
@@ -3470,6 +3472,34 @@ async function pollStats() {
 const tamanho = (n) => n > 1 << 30 ? `${(n / (1 << 30)).toFixed(1)} GB`
   : n > 1 << 20 ? `${(n / (1 << 20)).toFixed(1)} MB` : `${Math.ceil(n / 1024)} KB`;
 
+// The person's own ISO, chosen in the browser: sent as it is picked to where the install will look for it (the instance's storage folder).
+// Shown only while the question's "my own ISO" value is the one selected; `sel` is that question's select.
+function campoIso(a, sel) {
+  const arquivo = h("input", { type: "file", accept: ".iso,.img", "aria-label": t("isoPick") });
+  const estado = h("p", { class: "cust-note" });
+  const caixa = h("div", { class: "iso-pick" }, h("label", { class: "field" }, t("isoPick"), arquivo), estado);
+  const mostra = () => { caixa.hidden = sel.value !== a.own_iso; };
+  sel.addEventListener("change", mostra); mostra();
+  arquivo.addEventListener("change", () => {
+    const f = arquivo.files[0];
+    if (!f) return;
+    const x = new XMLHttpRequest();
+    x.open("POST", `/api/iso/upload?app=${encodeURIComponent(a.id)}`);
+    x.setRequestHeader("X-QH-Store", "1");
+    x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.upload.onprogress = (e) => { if (e.lengthComputable) estado.textContent = t("isoSending")(Math.round(100 * e.loaded / e.total)); };
+    x.onload = () => {
+      let d = {};
+      try { d = JSON.parse(x.responseText); } catch (e) { /* not JSON */ }
+      estado.textContent = x.status === 201 ? t("isoSent")(f.name, tamanho(f.size)) : `${t("isoFail")}: ${d.error || x.status}`;
+    };
+    x.onerror = () => { estado.textContent = t("isoFail"); };
+    estado.textContent = t("isoSending")(0);
+    x.send(f);
+  });
+  return caixa;
+}
+
 async function showBackups(a) {
   try {
     const b = await api(`/api/backups?app=${encodeURIComponent(a.id)}`);
@@ -3546,6 +3576,7 @@ function buildForm(a, action, file = "") {
         ...c.options.map((o) => h("option", { value: o.value }, o.label || o.value)));
       sel.value = (S.respostas[a.id] || {})[`${c.unit || ""}|${c.key}`] || c.options[0].value;
       campos.push(h("label", {}, `${c.question} `, sel));
+      if (a.own_iso && a.variants && a.variants.choice === c.key) campos.push(campoIso(a, sel));
       // An app whose answers are systems of their own is installed as the one chosen: its name, title and logo
       if (a.variants && a.variants.choice === c.key) {
         const nota = h("p", { class: "cust-note", id: "variant-note" });
