@@ -561,6 +561,7 @@ const S = {
   storeOrder: ["name", "installed", "notinstalled", "category", "added", "update"].includes(localStorage.getItem("qh-store-order")) ? localStorage.getItem("qh-store-order") : "name",
   storeFilter: "all",       // the store: all, installed, notinstalled
   storeCols: [1, 2, 3].includes(Number(localStorage.getItem("qh-store-cols"))) ? Number(localStorage.getItem("qh-store-cols")) : 2,
+  respostas: {},            // the install questions answered in the custom sheet, per app ({app: {"unit|key": value}})
   opcoes: {},               // the install choices made in the custom sheet, per app ({app: {option: value}})
   cat: null,                // the category chosen in the title of My apps (null = all)    // how My apps is sorted
   view: null,               // "apps" (what is installed) or "store" (the catalog); kept in the URL hash
@@ -3107,8 +3108,19 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   const obrig = pre && !inst ? [...donos.flatMap((x) => { const c = asksFields(x); return c.length ? [h("h4", {}, t("requiredOf")(x.name)), ...c] : []; }), ...asksFields(a)] : [];
   // The install mode the app offers (app.json "options"): at the top of General, and choosing another redraws the containers it switches on.
   const escolhas = Object.fromEntries((a.options || []).map((o) => [o.key, (S.opcoes[a.id] || {})[o.key] || o.chosen]));
-  const modo = pre && (a.options || []).length && !a.options_locked ? h("div", { class: "cust-group install-mode" }, h("h4", {}, t("installMode")),
-    ...a.options.map((o) => {
+  const perguntas = pre && !inst ? (a.choices || []).map((c) => {
+    const chave = `${c.unit || ""}|${c.key}`, sel = h("select", { "aria-label": c.question }, ...c.options.map((o) => h("option", { value: o.value }, o.label || o.value)));
+    sel.value = (S.respostas[a.id] || {})[chave] || c.options[0].value;
+    sel.addEventListener("change", () => { (S.respostas[a.id] = S.respostas[a.id] || {})[chave] = sel.value; mostra(); });
+    const v = a.variants && a.variants.choice === c.key;
+    const nota = h("p", { class: "cust-note" });
+    const mostra = () => { const x = v && a.variants.values[sel.value]; nota.textContent = x ? t("variantNote")(x.title, `${a.id}-${x.name}`) : ""; };
+    mostra();
+    return [h("label", { class: "field" }, c.question, sel), nota];
+  }).flat() : [];
+  const modo = pre && ((a.options || []).length && !a.options_locked || perguntas.length) ? h("div", { class: "cust-group install-mode" }, h("h4", {}, t("installMode")),
+    ...perguntas,
+    ...(a.options_locked ? [] : a.options || []).map((o) => {
       const sel = h("select", { "aria-label": askText(o.question) }, ...o.values.map((v) => h("option", { value: v.value, selected: v.value === escolhas[o.key] }, askText(v.label))));
       sel.value = escolhas[o.key];
       sel.addEventListener("change", async () => {
@@ -3121,7 +3133,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
         } catch (e) { toast(String(e.message)); sel.value = escolhas[o.key]; }
       });
       return h("label", { class: "field" }, askText(o.question), sel);
-    }), h("p", { class: "cust-note" }, t("installModeHint"))) : null;
+    }), ...((a.options || []).length && !a.options_locked ? [h("p", { class: "cust-note" }, t("installModeHint"))] : [])) : null;
   const chaveDe = (f) => (principal && f.unit === principal.unit ? "main" : f.unit.startsWith(`${a.id}-`) ? f.unit.slice(a.id.length + 1) : f.unit);
   const formas = [];
   try { for (const u of unidades) formas.push(await formDaUnidade(a, u, pre, u === principal ? aparencia : null, u === principal ? obrig : null, u === principal ? inst : null, u === principal ? modo : null)); }
@@ -3532,7 +3544,7 @@ function buildForm(a, action, file = "") {
     for (const c of a.choices || []) {
       const sel = h("select", { "data-choice": c.key, "data-choice-unit": c.unit || "", "aria-label": c.question },
         ...c.options.map((o) => h("option", { value: o.value }, o.label || o.value)));
-      sel.value = c.options[0].value;
+      sel.value = (S.respostas[a.id] || {})[`${c.unit || ""}|${c.key}`] || c.options[0].value;
       campos.push(h("label", {}, `${c.question} `, sel));
       // An app whose answers are systems of their own is installed as the one chosen: its name, title and logo
       if (a.variants && a.variants.choice === c.key) {
