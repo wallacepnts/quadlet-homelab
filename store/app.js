@@ -2654,7 +2654,7 @@ const PARADAS_CPU = [["0.25", "¼"], ["0.5", "½"], ["1", "1"], ["2", "2"], ["4"
 
 // What a helper container of an app is, by its name and its image: a database, a cache, a queue, a search index. Those keep data (or sit
 // beside the app's), so the sheet is more careful with them.
-const PAPEIS = [[/postgres|mariadb|mysql|mongo|cockroach|clickhouse/i, "db"], [/redis|valkey|memcached|dragonfly/i, "cache"],
+const PAPEIS = [[/postgres|postgis|pgvector|timescale|mariadb|mysql|mongo|cockroach|clickhouse|(?:^|[-_\s])(?:db|database)(?:[-_\s:]|$)/i, "db"], [/redis|valkey|memcached|dragonfly/i, "cache"],
   [/rabbit|nats|kafka|mosquitto/i, "queue"], [/meili|elastic|typesense|opensearch|solr/i, "search"]];
 const papelDe = (unit, imagem = "") => { const txt = `${unit} ${imagem}`; const m = PAPEIS.find(([r]) => r.test(txt)); return m ? m[1] : null; };
 // The main number of a version tag ("16-alpine" → 16, "v17.2" → 17), or null.
@@ -3343,8 +3343,11 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   // The containers: one chip each, "App" or the role and the name ("Database · postgres"), a dot when something in it changed (or is wrong).
   const nomeCurto = (x) => (x.unit.startsWith(`${a.id}-`) ? x.unit.slice(a.id.length + 1) : x.unit);
   const rotuloUnid = (x) => (x.unit === (principal && principal.unit) ? t("roleApp") : (() => { const p = papelDe(x.unit, (x.d && (x.d.image_override || "")) || ""); return p ? t(`role_${p}`) : t("roleHelper"); })());
+  // A database is just "Database" when the app has only one; with several, each keeps its short name after the role.
+  const papelUnid = (x) => (x.unit === (principal && principal.unit) ? null : papelDe(x.unit, (x.d && (x.d.image_override || "")) || ""));
+  const bancos = formas.filter((x) => papelUnid(x) === "db").length;
   const chipsUnid = formas.map((x) => h("button", { type: "button", role: "tab", onclick: () => mostrar(x) },
-    x.unit === (principal && principal.unit) ? t("roleApp") : `${rotuloUnid(x)} · ${nomeCurto(x)}`));
+    x.unit === (principal && principal.unit) ? t("roleApp") : papelUnid(x) === "db" && bancos === 1 ? t("role_db") : `${rotuloUnid(x)} · ${nomeCurto(x)}`));
   const pintaChips = () => formas.forEach((x, i) => {
     chipsUnid[i].setAttribute("aria-selected", String(x === ativa));
     chipsUnid[i].classList.toggle("changed", x.mudancas().length > 0);

@@ -439,7 +439,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
         const antesO = posts.length; seletor.value = "postgres"; await seletor.listeners.change(); await esperar(200);
         const chips2 = botoes($("c-tabs")).map((b) => b.textContent);
         const tag1 = [...folhaC.walk()].find((e) => e.tag === "input" && e.attrs && e.attrs["aria-label"] === "Versão (tag)");
-        confere(chips2.join("|") === "App|Banco de dados · postgres" && tag1.value === "9.9", `escolher o modo traz o container do banco e mantém o que foi escrito (${chips2.join("|")}, ${tag1 && tag1.value})`);
+        confere(chips2.join("|") === "App|Banco de dados" && tag1.value === "9.9", `escolher o modo traz o container do banco e mantém o que foi escrito (${chips2.join("|")}, ${tag1 && tag1.value})`);
         confere(gets.slice(-8).some((u) => /\/api\/custom\?unit=gitea&pre=1.*option=database%3Dpostgres/.test(u)), "o .env da tela é o do modo escolhido (o pedido leva a opção)");
         const sel2 = [...folhaC.walk()].find((e) => e.tag === "select" && e.attrs && e.attrs["aria-label"] === "Qual banco?");
         confere(sel2 && sel2.value === "postgres", "o seletor fica no modo escolhido");
