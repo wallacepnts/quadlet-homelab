@@ -2656,6 +2656,12 @@ const PARADAS_CPU = [["0.25", "¼"], ["0.5", "½"], ["1", "1"], ["2", "2"], ["4"
 // beside the app's), so the sheet is more careful with them.
 const PAPEIS = [[/postgres|postgis|pgvector|timescale|mariadb|mysql|mongo|cockroach|clickhouse|(?:^|[-_\s])(?:db|database)(?:[-_\s:]|$)/i, "db"], [/redis|valkey|memcached|dragonfly/i, "cache"],
   [/rabbit|nats|kafka|mosquitto/i, "queue"], [/meili|elastic|typesense|opensearch|solr/i, "search"]];
+// The program behind a database, cache, queue or search container, by its image and its name: what the tab of that container says.
+const MOTORES = [[/timescale/i, "TimescaleDB"], [/postgis/i, "PostGIS"], [/postgres|pgvector/i, "PostgreSQL"], [/mariadb/i, "MariaDB"], [/mysql/i, "MySQL"],
+  [/mongo/i, "MongoDB"], [/cockroach/i, "CockroachDB"], [/clickhouse/i, "ClickHouse"], [/valkey/i, "Valkey"], [/redis/i, "Redis"], [/memcached/i, "Memcached"],
+  [/dragonfly/i, "Dragonfly"], [/rabbit/i, "RabbitMQ"], [/nats/i, "NATS"], [/kafka/i, "Kafka"], [/mosquitto/i, "Mosquitto"], [/meili/i, "Meilisearch"],
+  [/opensearch/i, "OpenSearch"], [/elastic/i, "Elasticsearch"], [/typesense/i, "Typesense"], [/solr/i, "Solr"]];
+const motorDe = (...textos) => { const txt = textos.join(" "); const m = MOTORES.find(([r]) => r.test(txt)); return m ? m[1] : null; };
 const papelDe = (unit, imagem = "") => { const txt = `${unit} ${imagem}`; const m = PAPEIS.find(([r]) => r.test(txt)); return m ? m[1] : null; };
 // The main number of a version tag ("16-alpine" → 16, "v17.2" → 17), or null.
 const maiorDe = (tag) => { const m = /(\d+)/.exec(String(tag || "")); return m ? Number(m[1]) : null; };
@@ -3343,11 +3349,20 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   // The containers: one chip each, "App" or the role and the name ("Database · postgres"), a dot when something in it changed (or is wrong).
   const nomeCurto = (x) => (x.unit.startsWith(`${a.id}-`) ? x.unit.slice(a.id.length + 1) : x.unit);
   const rotuloUnid = (x) => (x.unit === (principal && principal.unit) ? t("roleApp") : (() => { const p = papelDe(x.unit, (x.d && (x.d.image_override || "")) || ""); return p ? t(`role_${p}`) : t("roleHelper"); })());
-  // A database is just "Database" when the app has only one; with several, each keeps its short name after the role.
-  const papelUnid = (x) => (x.unit === (principal && principal.unit) ? null : papelDe(x.unit, (x.d && (x.d.image_override || "")) || ""));
+  // A helper container is named by the program it runs ("PostgreSQL", "Redis"), short and telling; the role is in the tooltip. A program not on the
+  // list falls back to the role ("Database" when it is the only one) or the role and the short name; two of the same program keep the short name.
+  const ehApp = (x) => x.unit === (principal && principal.unit);
+  const imagemDe = (x) => (x.d && x.d.image_override) || (a.units.find((u) => u.unit === x.unit) || {}).image || "";
+  const papelUnid = (x) => (ehApp(x) ? null : papelDe(x.unit, imagemDe(x)));
+  const motores = formas.map((x) => (ehApp(x) ? null : motorDe(imagemDe(x).replace(/@sha256:.*/, "").replace(/:[^/]*$/, ""), x.unit)));
   const bancos = formas.filter((x) => papelUnid(x) === "db").length;
-  const chipsUnid = formas.map((x) => h("button", { type: "button", role: "tab", onclick: () => mostrar(x) },
-    x.unit === (principal && principal.unit) ? t("roleApp") : papelUnid(x) === "db" && bancos === 1 ? t("role_db") : `${rotuloUnid(x)} · ${nomeCurto(x)}`));
+  const nomeDeUnid = (x, i) => {
+    if (ehApp(x)) return t("roleApp");
+    if (motores[i]) return motores.filter((m) => m === motores[i]).length > 1 ? `${motores[i]} · ${nomeCurto(x)}` : motores[i];
+    return papelUnid(x) === "db" && bancos === 1 ? t("role_db") : `${rotuloUnid(x)} · ${nomeCurto(x)}`;
+  };
+  const chipsUnid = formas.map((x, i) => h("button", { type: "button", role: "tab", onclick: () => mostrar(x),
+    title: ehApp(x) ? "" : `${papelUnid(x) ? t(`role_${papelUnid(x)}`) : t("roleHelper")} · ${nomeCurto(x)}${imagemDe(x) ? ` · ${imagemDe(x).replace(/@sha256:.*/, "")}` : ""}` }, nomeDeUnid(x, i)));
   const pintaChips = () => formas.forEach((x, i) => {
     chipsUnid[i].setAttribute("aria-selected", String(x === ativa));
     chipsUnid[i].classList.toggle("changed", x.mudancas().length > 0);
