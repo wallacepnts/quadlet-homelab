@@ -16,6 +16,7 @@ and is maintained by hand.
 
 | Container | `ReadOnly` | Capabilities |
 | --- | --- | --- |
+| `activepieces` | no | 1 (`net_bind_service`) |
 | `actual` | yes | **none** + `User=1000` |
 | `adguardhome` | yes | 1 (`net_bind_service`) |
 | `anki` | yes | **none** + `User=65532` |
@@ -240,6 +241,22 @@ works, and only the message proves why it cannot go further.
 ## Per-app notes
 
 The prose that used to live in each app's README: what an image refused, with the error.
+
+### activepieces
+
+Measured on `0.94.0` in the single-container mode (`AP_DB_TYPE=PGLITE`, `AP_REDIS_TYPE=MEMORY`): `DropCapability=ALL` plus
+`NET_BIND_SERVICE` and `NoNewPrivileges`, with `PidsLimit=512` (38 processes at rest). Without `NET_BIND_SERVICE` the server
+dies on start with `listen EACCES` (it listens on port 80 inside). Up and healthy in 15 s; a stop with no flow running takes 2 s.
+
+Refused: `ReadOnly=true` (with `/tmp` as tmpfs) — the embedded Redis writes its binaries at start (`ENOENT … mkdir
+'/usr/src/app/redis-binaries'`) and the piece cache lives under `/usr/src/app` too, so it would take several writable paths.
+No `User=`: the image runs as root and keeps its data in `/root/.activepieces`.
+
+The two secrets are required: without `AP_ENCRYPTION_KEY` and `AP_JWT_SECRET` the container exits at start. The flows run with
+`AP_EXECUTION_MODE=UNSANDBOXED` (as in the official compose): the sandbox needs privileges that `DropCapability=ALL` takes away.
+It idles at about 2.2 GB of RAM. The embedded database is the project's "hobbyist" mode: it cannot scale out and moving to
+PostgreSQL later starts over — this repository takes it because the app leaves the choice (single container, one volume for
+the backup), per the SQLite-first rule. Not tested: a real flow with a webhook through the tailnet.
 
 ### anki
 

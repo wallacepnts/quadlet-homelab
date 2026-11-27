@@ -16,6 +16,7 @@ motivo — e se mantém na mão.
 
 | Container | `ReadOnly` | Capabilities |
 | --- | --- | --- |
+| `activepieces` | no | 1 (`net_bind_service`) |
 | `actual` | yes | **none** + `User=1000` |
 | `adguardhome` | yes | 1 (`net_bind_service`) |
 | `anki` | yes | **none** + `User=65532` |
@@ -238,6 +239,23 @@ mensagem prova por que ele não vai além.
 ## Notas por app
 
 A prosa que ficava no README de cada app: o que uma imagem recusou, com o erro.
+
+### activepieces
+
+Medido na `0.94.0` no modo de container único (`AP_DB_TYPE=PGLITE`, `AP_REDIS_TYPE=MEMORY`): `DropCapability=ALL` mais
+`NET_BIND_SERVICE` e `NoNewPrivileges`, com `PidsLimit=512` (38 processos em repouso). Sem `NET_BIND_SERVICE` o servidor
+morre ao iniciar com `listen EACCES` (ele escuta na porta 80 por dentro). Sobe e fica saudável em 15 s; uma parada sem fluxo
+rodando leva 2 s.
+
+Recusado: `ReadOnly=true` (com `/tmp` em tmpfs) — o Redis embutido grava os binários dele ao iniciar (`ENOENT … mkdir
+'/usr/src/app/redis-binaries'`) e o cache das peças também fica em `/usr/src/app`, então exigiria vários caminhos graváveis.
+Sem `User=`: a imagem roda como root e guarda os dados em `/root/.activepieces`.
+
+Os dois secrets são obrigatórios: sem `AP_ENCRYPTION_KEY` e `AP_JWT_SECRET` o container sai ao iniciar. Os fluxos rodam com
+`AP_EXECUTION_MODE=UNSANDBOXED` (como no compose oficial): o sandbox precisa de privilégios que o `DropCapability=ALL` tira.
+Em repouso ele usa uns 2,2 GB de RAM. O banco embutido é o modo "hobbyist" do projeto: não escala para vários nós e passar
+para o PostgreSQL depois recomeça do zero — este repositório o adota porque o app deixa a escolha (um container só, um volume
+para o backup), pela regra de SQLite primeiro. Não testado: um fluxo de verdade com webhook pela tailnet.
 
 ### anki
 

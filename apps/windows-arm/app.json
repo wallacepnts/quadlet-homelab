@@ -3,14 +3,14 @@
   "title": "Windows ARM",
   "short_desc": { "en": "Windows for ARM in a container.", "pt": "Windows para ARM num container." },
   "description": {
-    "en": "Windows 11 and 10 for ARM64 as a VM in a container, seen in the browser or over RDP — for an ARM host with KVM",
-    "pt": "Windows 11 e 10 para ARM64 como VM num container, vistas pelo navegador ou por RDP — para um host ARM com KVM"
+    "en": "Windows 11 and 10 for ARM64 as a VM in a container, seen in the browser or over RDP — fast on an ARM host with KVM, emulated (slow) on x86",
+    "pt": "Windows 11 e 10 para ARM64 como VM num container, vistas pelo navegador ou por RDP — rápido num host ARM com KVM, emulado (lento) em x86"
   },
   "author": "dockur",
   "source": "https://github.com/dockur/windows-arm",
   "docs": "https://github.com/dockur/windows-arm#readme",
   "license": "MIT",
-  "architectures": ["arm64"],
+  "architectures": ["amd64", "arm64"],
   "category": "Virtual Machines",
   "secrets": { "windows-arm-password": "rand-alnum 20" },
   "login": { "user": "Docker", "password": "windows-arm-password" },

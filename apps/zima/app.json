@@ -15,6 +15,6 @@
   "license": "MIT",
   "architectures": ["amd64"],
   "category": "Virtual Machines",
-  "icon": { "bg": "#2b3340", "bg2": "#161b23" },
+  "icon": { "bg": "#ffffff" },
   "units": { "zima": { "upstream": "dockur/zima" } }
 }

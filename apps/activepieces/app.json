@@ -1,0 +1,20 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Activepieces",
+  "short_desc": { "en": "Automate tasks between your apps.", "pt": "Automatize tarefas entre os seus apps." },
+  "description": {
+    "en": "No-code workflow automation: connect your apps with triggers and steps, with a visual editor and hundreds of ready-made pieces",
+    "pt": "Automação de fluxos sem código: conecte seus apps com gatilhos e etapas, num editor visual e com centenas de peças prontas"
+  },
+  "author": "activepieces",
+  "website": "https://www.activepieces.com/",
+  "source": "https://github.com/activepieces/activepieces",
+  "docs": "https://www.activepieces.com/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Automation",
+  "secrets": { "activepieces-encryption-key": "rand-hex 16", "activepieces-jwt-secret": "rand-hex 32" },
+  "icon": { "bg": "#f3edfd", "bg2": "#e0d2f9" },
+  "backup": { "mode": "stop" },
+  "units": { "activepieces": {} }
+}
