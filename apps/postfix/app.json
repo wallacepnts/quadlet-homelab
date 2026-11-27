@@ -15,6 +15,6 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm", "386", "ppc64le", "s390x"],
   "no_gui": true,
-  "icon": { "bg": "#f4f0e1", "bg2": "#e4dcbc" },
+  "icon": { "bg": "#f4f0e1", "bg2": "#e4dcbc", "fit": 1.1 },
   "units": { "postfix": { "upstream": "bokysan/docker-postfix", "image": "v{version}" } }
 }

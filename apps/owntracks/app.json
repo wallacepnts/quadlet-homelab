@@ -31,5 +31,6 @@
     }
   },
   "login": { "user": "owntracks", "password": "owntracks-mqtt-password" },
+  "icon": { "bg": "#3f72b5" },
   "units": { "owntracks-mosquitto": { "upstream": "registry" } }
 }
