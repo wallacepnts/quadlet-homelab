@@ -167,6 +167,7 @@ const T = {
     restoreEvery: "Restaurar todos", restoreThis: "Restaurar este container", requiredOf: (n) => `Pedido por ${n}`,
     modeAdds: "O que o modo de instalação acrescenta a esta unit", modeAddsHint: "Vem do modo escolhido em Geral, não deste formulário: a imagem, os containers de que depende e o que a imagem dele exige. Para mudar, escolha outro modo.",
     suffixNote: (x) => `Neste modo a imagem é a variante "${x}" da versão escolhida: o painel acrescenta isso sozinho, então escolha a versão sem ${x}.`,
+    whatsNew: "Novidades", relOn: (tag, data) => `Versão ${tag}${data ? ` · ${data}` : ""}`, relMore: "Ver mais", relLess: "Ver menos", relGithub: "Notas completas no GitHub",
     lkLogoTheme: "Versão do logo", lkLogoAuto: "Automática (segue o tema do painel)", lkLogoLight: "Para fundo claro", lkLogoDark: "Para fundo escuro",
     isoPick: "Escolha a ISO no seu computador", isoSending: (p) => `Enviando… ${p}%`, isoSent: (n, tam) => `Enviada: ${n} (${tam}). A instalação vai usá-la.`, isoFail: "O envio falhou",
     installMode: "Como instalar", installModeHint: "A escolha vale na primeira instalação e depois fica fixa. Mudar muda os containers desta tela; o que você já preencheu nos que ficam é mantido.",
@@ -442,6 +443,7 @@ const T = {
     restoreEvery: "Restore all", restoreThis: "Restore this container", requiredOf: (n) => `Asked by ${n}`,
     modeAdds: "What the install mode adds to this unit", modeAddsHint: "It comes from the mode chosen in General, not from this form: the image, the containers it needs and what its image requires. To change it, choose another mode.",
     suffixNote: (x) => `In this mode the image is the "${x}" variant of the version chosen: the panel adds it by itself, so pick the version without ${x}.`,
+    whatsNew: "What's new", relOn: (tag, data) => `Version ${tag}${data ? ` · ${data}` : ""}`, relMore: "Show more", relLess: "Show less", relGithub: "Full notes on GitHub",
     lkLogoTheme: "Logo version", lkLogoAuto: "Automatic (follows the panel theme)", lkLogoLight: "For a light background", lkLogoDark: "For a dark background",
     isoPick: "Choose the ISO on your computer", isoSending: (p) => `Sending… ${p}%`, isoSent: (n, tam) => `Sent: ${n} (${tam}). The install will use it.`, isoFail: "The upload failed",
     installMode: "How to install", installModeHint: "The choice holds for the first install and stays fixed after. Changing it changes the containers on this sheet; what you filled in on the ones that stay is kept.",
@@ -2106,6 +2108,30 @@ function novaInstancia(a, abrir) {
   return splitButton(abre, [...vias, [t("newCustomInstall"), nova]], t("newCustomInstall").replace("…", ""));
 }
 
+// What's new: the latest release of the project as GitHub publishes it, on the store screen (the manager's screen has the update notes). Asked
+// once the screen is up, so a slow GitHub never holds the panel; the answer is dropped when the person has moved to another app.
+const NOVIDADES = {};
+async function novidades(a) {
+  const caixa = $("p-new");
+  caixa.hidden = true;
+  if (gerenciando(a)) return;
+  const mostra = (r) => {
+    if (!r || !r.tag || current().id !== a.id) return;
+    const corpo = h("div", { class: "md" }, r.body ? md(r.body) : "—");
+    const mais = h("button", { type: "button", class: "link" }, t("relMore"));
+    mais.onclick = () => { const aberto = caixa.classList.toggle("open"); mais.textContent = aberto ? t("relLess") : t("relMore"); };
+    fill(caixa, h("h4", {}, t("whatsNew")), h("p", { class: "rel-meta" }, `${t("relOn")(r.tag, r.date)}${r.name && r.name !== r.tag ? ` — ${r.name}` : ""}`), corpo,
+      h("div", { class: "rel-links" }, mais, r.url && h("a", { href: r.url, target: "_blank", rel: "noopener noreferrer" }, `${t("relGithub")} ↗`)));
+    caixa.classList.remove("open");
+    caixa.hidden = false;
+    corpo.classList.toggle("cut", corpo.scrollHeight > corpo.clientHeight + 4);
+    mais.hidden = !corpo.classList.contains("cut");
+  };
+  if (a.id in NOVIDADES) return mostra(NOVIDADES[a.id]);
+  try { const r = (await api(`/api/whatsnew?app=${encodeURIComponent(a.id)}`)).release; NOVIDADES[a.id] = r; mostra(r); }
+  catch (e) { /* no notes to show: the section stays out */ }
+}
+
 function renderPanel() {
   const a = current();
   $("p-icon").src = a.icon || "";
@@ -2142,6 +2168,7 @@ function renderPanel() {
   fill($("p-shots"), faixa, esq, dir);
   setTimeout(setas, 60); setTimeout(setas, 600);       // after the images give the strip its width
   $("p-shots").hidden = gerenciando(a) || !(a.screenshots || []).length;
+  novidades(a);
 
   const instaladas = new Set(a.units.filter((u) => u.installed).map((u) => u.unit));
   // With a single address the primary "Open" button already goes there; the list is for stacks with several.

@@ -582,6 +582,31 @@ def notes(unit):
     return {"repo": repo, "url": url, "releases": U.releases_between(guardado[1], aqui, teto)[:20]}
 
 
+def whats_new(app):
+    """The latest published release of the project behind `app`: {tag, name, date, body, url}, or {} when there is none to show.
+
+    The repository is the one the manifest names as `source` (so it works before the install, and for an app with no unit in the registry);
+    what GitHub says is shared with the release notes of an update (`NOTES`, an hour). A project that is not on GitHub, a prerelease and
+    a failed request all answer {}: the panel then shows nothing."""
+    m = manifest.load(app_dir(app)) if service_dir(app) else {}
+    achou = re.match(r"^https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$", str((m or {}).get("source") or ""))
+    if not achou:
+        return {}
+    repo = achou.group(1)
+    guardado = NOTES.get(repo)
+    if not guardado or time.time() - guardado[0] > NOTES_TTL:
+        lidas = U.fetch_releases(repo, 15)
+        if lidas is None:
+            return {}
+        NOTES[repo] = guardado = (time.time(), lidas)
+    r = next((x for x in guardado[1] if isinstance(x, dict) and not x.get("draft") and not x.get("prerelease")), None)
+    if not r:
+        return {}
+    corpo = str(r.get("body") or "").strip()
+    return {"tag": r.get("tag_name") or "", "name": r.get("name") or "", "date": str(r.get("published_at") or "")[:10],
+            "body": corpo[:6000], "url": r.get("html_url") or f"https://github.com/{repo}/releases"}
+
+
 def login(app):
     """The credential `[login]` names, as `qh` prints it after an install."""
     s = I.Service(app, PREFIX)
@@ -3798,6 +3823,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, e) if e else self._json(404, {"error": "history"})
         if url.path == "/api/stats":
             return self._json(200, {"stats": stats()})
+        if url.path == "/api/whatsnew":
+            app = q.get("app", "")
+            if not service_dir(app):
+                return self._json(400, {"error": loc("unknown service")})
+            return self._json(200, {"release": whats_new(app) or None})
         if url.path == "/api/notes":
             unit = q.get("unit", "")
             if not unit_exists(unit):
@@ -5874,6 +5904,7 @@ esac
             assert st == 401, "and behind the login"
 
             # release notes: a unit that is not installed answers without the network
+            assert pedir("/api/whatsnew?app=nao-existe", headers=ok)[0] == 400, "the latest release is asked of an app of the catalog"
             st, _, corpo = pedir("/api/notes?unit=memos", headers=ok)
             assert st == 200 and json.loads(corpo)["releases"] == [], corpo
         finally:
