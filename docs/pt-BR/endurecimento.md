@@ -46,7 +46,7 @@ motivo — e se mantém na mão.
 | `collabora` | no | 1 (`sys_chroot`) |
 | `cookcli` | yes | **none** + `UserNS=keep-id` |
 | `copyparty` | yes | **none** + `User=1000` |
-| `cups` | no | 5 (`chown`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
+| `cups` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `docuseal` | yes | **none** + `User=1000` |
 | `donetick` | yes | **none** + `User=1000` |
 | `dozzle` | yes | **none** + `User=1000` |
@@ -413,7 +413,8 @@ OpenPrinting/cups não publica imagem; as imagens com pacotes do Debian foram re
 As tags seguem as do projeto (`v2.4.20`), então o feed de releases do OpenPrinting/cups é o que as atualizações leem. O escalonador roda como root
 e vira `lp` para os filtros. Capabilities, achadas uma a uma tirando cada uma de um conjunto que funciona: `NET_BIND_SERVICE` (631 por dentro; sem ela
 nada responde), `CHOWN` e `FOWNER` (as pastas de fila, certificado e cache), `SETUID` e `SETGID` (sem elas `/printers/` responde 500: os backends
-não conseguem virar `lp`); o `DAC_OVERRIDE` não foi preciso. Recusados: `ReadOnly=true` (não tentado: o script de início cria o administrador no
+não conseguem virar `lp`) e `DAC_OVERRIDE` (o escalonador devolve a pasta de certificados a `lp` modo 511 a cada início e aí não consegue gravar o certificado do
+root: as páginas web respondem 401 em "Adicionar impressora", que pede a senha de novo). Recusados: `ReadOnly=true` (não tentado: o script de início cria o administrador no
 `/etc/passwd`) e um `User=` que não seja root.
 
 A imagem espera um volume do Docker, preenchido a partir dela na primeira vez; um bind mount começa vazio e esconde as pastas que a imagem guarda

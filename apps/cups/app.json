@@ -11,7 +11,7 @@
   },
   "author": "OpenPrinting",
   "website": "https://openprinting.github.io/cups/",
-  "source": "https://github.com/OpenPrinting/cups",
+  "source": "https://github.com/jacobalberty/cups-docker",
   "docs": "https://openprinting.github.io/cups/",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],

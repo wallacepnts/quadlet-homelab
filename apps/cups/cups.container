@@ -18,6 +18,7 @@ Volume=%h/.config/containers/volumes/cups/setup.sh:/qh-setup.sh:ro,Z
 
 DropCapability=ALL
 AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
 AddCapability=FOWNER
 AddCapability=NET_BIND_SERVICE
 AddCapability=SETGID

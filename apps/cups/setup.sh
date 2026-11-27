@@ -5,7 +5,7 @@ set -e
 mkdir -p /config/log /config/state/cache/cups/rss /config/state/run/cups/certs /config/state/spool/cups/tmp
 chgrp lp /config/log /config/state/cache/cups /config/state/cache/cups/rss /config/state/spool/cups /config/state/spool/cups/tmp
 chmod 770 /config/state/cache/cups; chmod 775 /config/state/cache/cups/rss; chmod 710 /config/state/spool/cups; chmod 1770 /config/state/spool/cups/tmp
-chown lp:lpadmin /config/state/run/cups/certs; chmod 511 /config/state/run/cups/certs
+chown root:lpadmin /config/state/run/cups/certs; chmod 711 /config/state/run/cups/certs
 conf=/config/etc/cupsd.conf
 # Listen on every address (the image listens on localhost only) and accept requests addressed to any name
 sed -i 's/^Listen localhost:631$/Listen 0.0.0.0:631/' "$conf"

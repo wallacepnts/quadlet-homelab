@@ -46,7 +46,7 @@ and is maintained by hand.
 | `collabora` | no | 1 (`sys_chroot`) |
 | `cookcli` | yes | **none** + `UserNS=keep-id` |
 | `copyparty` | yes | **none** + `User=1000` |
-| `cups` | no | 5 (`chown`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
+| `cups` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `docuseal` | yes | **none** + `User=1000` |
 | `donetick` | yes | **none** + `User=1000` |
 | `dozzle` | yes | **none** + `User=1000` |
@@ -416,7 +416,8 @@ publishes no image; the Debian-package images were rejected for being a version 
 (`v2.4.20`), so the release feed of OpenPrinting/cups is what the updates read. The scheduler runs as root and drops to `lp` for the filters.
 Capabilities, found one at a time by taking each out of a working set: `NET_BIND_SERVICE` (631 inside; without it nothing answers),
 `CHOWN` and `FOWNER` (the spool, certificate and cache folders), `SETUID` and `SETGID` (without them `/printers/` answers 500: the
-backends cannot become `lp`); `DAC_OVERRIDE` was not needed. Refused: `ReadOnly=true` (not tried: the start script creates the administrator in
+backends cannot become `lp`) and `DAC_OVERRIDE` (the scheduler puts its certificate folder back to `lp` mode 511 at every start and then cannot write the root
+certificate: the web pages answer 401 on "Add Printer", which asks for the password again). Refused: `ReadOnly=true` (not tried: the start script creates the administrator in
 `/etc/passwd`) and a non-root `User=`.
 
 The image expects a Docker volume, which is filled from the image the first time; a bind mount starts empty and hides the folders the image keeps
