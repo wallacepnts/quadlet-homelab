@@ -661,10 +661,6 @@ dialog.install { width: min(640px, 94vw); }
 #panel.store { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; }
 #panel.store > .dlg-body { height: 100%; max-height: none; border: 0; border-radius: 0; padding: 1.6rem max(1.6rem, calc((100vw - 88rem) / 2)); }
 #panel.store #p-close { top: .9rem; right: .9rem; }
-/* A page beside the side menu (opened with show(), not showModal()): it covers the area to the right of the menu and needs no close button. */
-#panel.store.page { position: fixed; inset: 0 0 0 var(--navw, 15rem); width: auto; height: auto; max-width: none; max-height: none; margin: 0; z-index: var(--z-overlay); }
-#panel.store.page > .dlg-body { background: var(--bg); }
-#panel.store.page #p-close { display: none; }
 #panel.store .dlg-body { display: grid; row-gap: 0; grid-template-rows: repeat(13, auto) 1fr; grid-template-columns: minmax(0, 1fr) 18rem; column-gap: var(--s-5); align-content: start; }
 #panel.store .dlg-body > * { grid-column: 1; }
 #panel.store .dlg-body > #p-actions { grid-column: 2; grid-row: 1 / span 14; align-self: start; position: sticky; top: 0; flex-direction: column; align-items: stretch;

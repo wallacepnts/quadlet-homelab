@@ -851,7 +851,6 @@ function renderTabs() {
 }
 
 function setView(view) {
-  if ($("panel").open && $("panel").classList.contains("page")) $("panel").close();      // the app page gives way to whatever the menu asked for
   S.view = view;
   S.group = null;
   S.filter = null;
@@ -1912,29 +1911,11 @@ function openPanel(id, mostrar = true, modo = "manage") {
   $("p-tech").open = false;
   $("p-clean").hidden = true;
   $("p-section").hidden = true;
-  if (mostrar) abrirPainel();
+  if (mostrar) $("panel").showModal();
 }
 
 const current = () => S.apps.find((a) => a.id === S.current);
 
-// The store screen of an app is a page of its own beside the side menu (the menu stays usable, and there is no window to close): the dialog is
-// opened without the modal layer and laid over the area to the right of the menu. The manager's screen, and a small screen (the menu is a bar
-// at the bottom there), keep the modal window.
-const paginaLoja = () => S.panelMode === "store" && globalThis.matchMedia && globalThis.matchMedia("(min-width: 721px)").matches;
-function abrirPainel() {
-  const p = $("panel");
-  const pagina = paginaLoja();
-  p.classList.toggle("page", pagina);
-  if (p.open) return;
-  if (pagina) { p.style.setProperty("--navw", `${$("nav").offsetWidth}px`); p.show(); } else p.showModal();
-}
-if (globalThis.ResizeObserver) new ResizeObserver(() => $("panel").style.setProperty("--navw", `${$("nav").offsetWidth}px`)).observe($("nav"));
-document.addEventListener("keydown", (ev) => {
-  if (ev.key !== "Escape" || !$("panel").open || !$("panel").classList.contains("page")) return;
-  let modal = false;
-  try { modal = !!document.querySelector("dialog:modal"); } catch (e) { /* no :modal: the page closes */ }
-  if (!modal) $("panel").close();
-});
 
 // Disk and architecture are not in the catalog: they cost a walk of the volumes
 // and a registry lookup, so they are asked for when someone opens the panel.
@@ -2368,7 +2349,7 @@ async function instalar(id, valores = null) {
     ? [...$("p-form").querySelectorAll("[data-option],[data-choice]")].some((i) => !i.dataset.feito) || [...$("p-form").querySelectorAll("[data-secret],[data-var]")].some((i) => i.required && !i.value)
     : ["secret", "var", "option", "choice"].some((k) => $("p-form").querySelector(`[data-${k}]`));
   if (!a.deprecated && !a.podman_too_old && !$("p-form").hidden && !falta) { await run("install"); return; }
-  abrirPainel();
+  if (!$("panel").open) $("panel").showModal();
 }
 
 async function plan(action, file = "") {
@@ -3805,7 +3786,7 @@ async function conflitosDePorta(a) {
 }
 
 async function avisoPorta(a, conflitos) {
-  abrirPainel();
+  if (!$("panel").open) $("panel").showModal();
   const dono = (c) => (c.taken_by ? S.apps.find((x) => x.id === c.taken_by) || { name: c.taken_by } : null);
   const linhas = conflitos.map((c) => h("li", {}, t("portTaken")(c.host, c.proto, c.unit, dono(c) ? dono(c).name : null), " ", t("portSuggest")(c.suggest)));
   // Moving to the free port is a customization of the install (the ports of the unit, with that one changed), kept until it is made.
