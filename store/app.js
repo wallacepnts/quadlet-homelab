@@ -167,6 +167,7 @@ const T = {
     restoreEvery: "Restaurar todos", restoreThis: "Restaurar este container", requiredOf: (n) => `Pedido por ${n}`,
     modeAdds: "O que o modo de instalação acrescenta a esta unit", modeAddsHint: "Vem do modo escolhido em Geral, não deste formulário: a imagem, os containers de que depende e o que a imagem dele exige. Para mudar, escolha outro modo.",
     suffixNote: (x) => `Neste modo a imagem é a variante "${x}" da versão escolhida: o painel acrescenta isso sozinho, então escolha a versão sem ${x}.`,
+    lkLogoTheme: "Versão do logo", lkLogoAuto: "Automática (segue o tema do painel)", lkLogoLight: "Para fundo claro", lkLogoDark: "Para fundo escuro",
     isoPick: "Escolha a ISO no seu computador", isoSending: (p) => `Enviando… ${p}%`, isoSent: (n, tam) => `Enviada: ${n} (${tam}). A instalação vai usá-la.`, isoFail: "O envio falhou",
     installMode: "Como instalar", installModeHint: "A escolha vale na primeira instalação e depois fica fixa. Mudar muda os containers desta tela; o que você já preencheu nos que ficam é mantido.",
     secObrig: "Obrigatório", secGeral: "Geral", secAcesso: "Acesso", secDados: "Dados", secRecursos: "Recursos", secAvancado: "Avançado",
@@ -441,6 +442,7 @@ const T = {
     restoreEvery: "Restore all", restoreThis: "Restore this container", requiredOf: (n) => `Asked by ${n}`,
     modeAdds: "What the install mode adds to this unit", modeAddsHint: "It comes from the mode chosen in General, not from this form: the image, the containers it needs and what its image requires. To change it, choose another mode.",
     suffixNote: (x) => `In this mode the image is the "${x}" variant of the version chosen: the panel adds it by itself, so pick the version without ${x}.`,
+    lkLogoTheme: "Logo version", lkLogoAuto: "Automatic (follows the panel theme)", lkLogoLight: "For a light background", lkLogoDark: "For a dark background",
     isoPick: "Choose the ISO on your computer", isoSending: (p) => `Sending… ${p}%`, isoSent: (n, tam) => `Sent: ${n} (${tam}). The install will use it.`, isoFail: "The upload failed",
     installMode: "How to install", installModeHint: "The choice holds for the first install and stays fixed after. Changing it changes the containers on this sheet; what you filled in on the ones that stay is kept.",
     secObrig: "Required", secGeral: "General", secAcesso: "Access", secDados: "Data", secRecursos: "Resources", secAvancado: "Advanced",
@@ -1270,11 +1272,28 @@ function iconPlate(a, tam = "") {
 function logoEscuro(p, a, img) {
   for (const velho of p.querySelectorAll("img.dk")) velho.remove();
   img.classList.remove("lt");
-  p.removeAttribute("data-dual");
+  p.removeAttribute("data-dual"); p.removeAttribute("data-logo");
   if (!a.icon_dark) return;
   img.classList.add("lt");
   p.append(h("img", { class: "dk", src: a.icon_dark, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }));
   p.setAttribute("data-dual", "1");
+  // The version: what the person fixed, else the one that reads on the plate's colour (a dark plate takes the light drawing), else the theme's (CSS).
+  const escolha = (a.look || {}).icon_theme, porFundo = logoPorFundo(a.icon_cfg || {});
+  const v = escolha === "light" || escolha === "dark" ? escolha : porFundo;
+  if (v) p.setAttribute("data-logo", v); else p.removeAttribute("data-logo");
+}
+
+// Which version of a two-logo icon reads on a plate colour: the dark-theme one (light drawing) on a dark plate, the other on a light one. "" when no colour is set.
+function logoPorFundo(cfg) {
+  const lum = (hex) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    if (!m) return null;
+    const n = parseInt(m[1], 16), f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f((n >> 16) & 255) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255);
+  };
+  const l1 = lum(cfg.bg), l2 = lum(cfg.bg2);
+  if (l1 === null) return "";
+  return (l2 === null ? l1 : (l1 + l2) / 2) < 0.2 ? "dark" : "light";
 }
 
 // -- recently used ----------------------------------------------------------------------------
@@ -2988,6 +3007,13 @@ function formAparencia(a) {
   const img = h("img", { src: a.icon || "", alt: "", referrerpolicy: "no-referrer" });
   const placa = h("span", { class: "plate lg" }, img);
   decoratePlate(placa, a, img);
+  // The logo for the theme: only an app with an `icon-dark.*` has the choice. The preview shows it at once.
+  let tema = (lk.icon_theme === "light" || lk.icon_theme === "dark") ? lk.icon_theme : "";
+  const tema0 = tema;
+  const aplicaTema = () => logoEscuro(placa, { ...a, icon_cfg: { ...(a.icon_cfg || {}), bg: cor, bg2: cor2 }, look: { ...lk, icon_theme: tema } }, img);
+  const campoTema = a.icon_dark ? h("select", { "aria-label": t("lkLogoTheme") },
+    h("option", { value: "" }, t("lkLogoAuto")), h("option", { value: "light" }, t("lkLogoLight")), h("option", { value: "dark" }, t("lkLogoDark"))) : null;
+  if (campoTema) { campoTema.value = tema; campoTema.addEventListener("change", () => { tema = campoTema.value; aplicaTema(); }); }
   // The colour: the swatch and the hex beside it say the same thing, and either one sets it.
   // The colour: a swatch and its hexadecimal, and optionally a second pair, which makes a gradient. Either of a pair sets it.
   const padraoApp = a.icon_cfg || {};          // the colours the app's manifest asks for: where the sheet starts, until the person picks others
@@ -3004,7 +3030,9 @@ function formAparencia(a) {
   };
   const pinta = () => {
     if (cor) { placa.setAttribute("data-custom", "1"); placa.style.setProperty("--bgc", fundoIcone(cor, cor2)); } else placa.removeAttribute("data-custom");
+    aplicaTema();                                  // the logo version follows the colour chosen
   };
+  aplicaTema();
   // With no colour chosen, the swatch and the hint show the icon's own default (a tile icon's colour), not a blank.
   const rgbHex = (txt) => { const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(txt || ""); return m ? `#${[1, 2, 3].map((i) => (+m[i]).toString(16).padStart(2, "0")).join("")}` : ""; };
   const c1 = par(cor, t("lkIconBg"), (v) => { cor = v; if (!cor) cor2 = ""; mostra(); pinta(); mostraPadrao(); });
@@ -3064,6 +3092,7 @@ function formAparencia(a) {
     h("div", { class: "look-icon" }, placa,
       h("div", { class: "look-icon-fields" },
         campo(t("lkIconUrl"), campoIcone),
+        ...(campoTema ? [campo(t("lkLogoTheme"), campoTema)] : []),
         h("div", { class: "look-color" }, h("span", { class: "look-color-label" }, t("lkIconBg")), campoCor, campoHex, grupo2, degrade, semCor))),
     h("p", { class: "cust-note" }, t("lkIconHint")),
     aviso);
@@ -3075,8 +3104,8 @@ function formAparencia(a) {
   const webui = () => ({ ...Object.fromEntries(["tailnet", "local"].filter((id) => w0[id] && !linhas.some((l) => l.id === id)).map((id) => [id, w0[id]])),
     ...Object.fromEntries(linhas.map((l) => [l.id, l.ler()])) });
   const tituloProprio = () => (titulo.value.trim() === nomeOriginal ? "" : titulo.value.trim());
-  const atual = () => ({ title: tituloProprio(), icon_bg: cor, icon_bg2: cor2, webui: webui() });
-  const inicial = JSON.stringify({ title: lk.title || "", icon_bg: cor0, icon_bg2: cor20, webui: { ...Object.fromEntries(["tailnet", "local"].filter((id) => w0[id] && !linhas.some((l) => l.id === id)).map((id) => [id, w0[id]])),
+  const atual = () => ({ title: tituloProprio(), icon_bg: cor, icon_bg2: cor2, icon_theme: tema, webui: webui() });
+  const inicial = JSON.stringify({ title: lk.title || "", icon_bg: cor0, icon_bg2: cor20, icon_theme: tema0, webui: { ...Object.fromEntries(["tailnet", "local"].filter((id) => w0[id] && !linhas.some((l) => l.id === id)).map((id) => [id, w0[id]])),
     ...Object.fromEntries(linhas.map((l) => [l.id, l.inicial])) } });
   // True when something was saved (so the screen knows to reload). An icon field left as it was is no change; the manifest's own
   // address written back puts the original icon again; anything else is fetched (https://…) or read (a path), and an error stops the save.
@@ -3101,6 +3130,7 @@ function formAparencia(a) {
     look: [
       { r: t("lkTitle"), alvo: titulo, mudou: () => titulo.value.trim() !== (lk.title || nomeOriginal).trim(), restaurar: () => { titulo.value = lk.title || nomeOriginal; } },
       { r: t("lkIconUrl"), alvo: campoIcone, mudou: () => campoIcone.value.trim() !== iconeIni.trim(), restaurar: () => { campoIcone.value = iconeIni; } },
+      ...(campoTema ? [{ r: t("lkLogoTheme"), alvo: campoTema, mudou: () => tema !== tema0, restaurar: () => { tema = tema0; campoTema.value = tema0; aplicaTema(); } }] : []),
       { r: t("lkIconBg"), alvo: campoHex, mudou: () => cor !== cor0 || cor2 !== cor20,
         restaurar: () => { cor = cor0; cor2 = cor20; c1.hex.value = cor0; c2.hex.value = cor20; if (cor0) c1.seletor.value = cor0; mostra(); pinta(); mostraPadrao(); } }],
     web: [{ r: t("lkWebUi"), alvo: web, mudou: () => JSON.stringify(webui()) !== iniWeb, restaurar: () => linhas.forEach((l) => l.reset()) }],
@@ -3114,6 +3144,7 @@ function formAparencia(a) {
     cor = /^#[0-9a-fA-F]{6}$/.test(l.icon_bg || "") ? l.icon_bg.toLowerCase() : ""; cor2 = cor && /^#[0-9a-fA-F]{6}$/.test(l.icon_bg2 || "") ? l.icon_bg2.toLowerCase() : "";
     c1.hex.value = cor; c2.hex.value = cor2; if (cor) c1.seletor.value = cor; if (cor2) c2.seletor.value = cor2;
     mostra(); pinta(); mostraPadrao();
+    if (campoTema) { tema = l.icon_theme === "light" || l.icon_theme === "dark" ? l.icon_theme : ""; campoTema.value = tema; aplicaTema(); }
     if (l.webui && typeof l.webui === "object") for (const r of linhas) if (l.webui[r.id] && typeof l.webui[r.id] === "object") r.aplicar(l.webui[r.id]);
   };
   return { el, look, web, campos, salvar, exportar, importar };

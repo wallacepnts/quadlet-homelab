@@ -358,6 +358,12 @@ def look_clean(d):
             erros.append("icon_bg2: the second colour of a gradient needs the first one")
         else:
             ok["icon_bg2"] = str(cor2).lower()
+    tema = d.get("icon_theme")
+    if tema:
+        if tema not in ("light", "dark"):
+            erros.append("icon_theme: light or dark (empty follows the panel's theme)")
+        else:
+            ok["icon_theme"] = tema
     w = d.get("webui")
     if w:
         if not isinstance(w, dict) or not set(w) <= {"tailnet", "local"}:
@@ -380,7 +386,7 @@ def look_save(app, d):
     if erros:
         return erros
     todos = look_load()
-    atual = {k: v for k, v in todos.get(app, {}).items() if k not in ("title", "icon_bg", "icon_bg2", "webui")}       # the icon's own keys stay
+    atual = {k: v for k, v in todos.get(app, {}).items() if k not in ("title", "icon_bg", "icon_bg2", "icon_theme", "webui")}       # the icon's own keys stay
     atual.update(ok)
     if atual:
         todos[app] = atual
@@ -3925,7 +3931,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not erro:
                     look_set_src(app, origem)
                 return self._json(400, {"error": erro}) if erro else self._json(200, {"look": look_load().get(app, {}), "icon": True})
-            erros = look_save(app, {k: d[k] for k in ("title", "icon_bg", "icon_bg2", "webui") if k in d})
+            erros = look_save(app, {k: d[k] for k in ("title", "icon_bg", "icon_bg2", "icon_theme", "webui") if k in d})
             return self._json(400, {"error": "; ".join(erros)}) if erros else self._json(200, {"look": look_load().get(app, {})})
         if url.path in ("/api/instance/draft", "/api/instance/discard"):
             # The folder of an instance that does not exist yet, so the sheet can customize it before the install: kept in the
@@ -5933,6 +5939,8 @@ esac
     # how an app looks: validated, merged into the catalog, the icon kept by its bytes
     assert look_clean({"title": "  Meu app ", "icon_bg": "#ABCDEF", "webui": {"tailnet": {"scheme": "https", "host": "x.y", "port": "8080", "path": "/a"}, "local": {"port": "1234"}}}) == (
         {"title": "Meu app", "icon_bg": "#abcdef", "webui": {"tailnet": {"scheme": "https", "host": "x.y", "port": 8080, "path": "/a"}, "local": {"port": 1234}}}, [])
+    assert look_clean({"icon_theme": "dark"}) == ({"icon_theme": "dark"}, []) and look_clean({"icon_theme": "neon"})[1], "the logo version is light or dark"
+    assert look_clean({"icon_theme": ""}) == ({}, []), "empty follows the panel's theme"
     assert look_clean({"icon_bg": "#112233", "icon_bg2": "#AABBCC"}) == ({"icon_bg": "#112233", "icon_bg2": "#aabbcc"}, [])
     assert look_clean({"icon_bg2": "#aabbcc"})[1] and look_clean({"icon_bg": "#112233", "icon_bg2": "azul"})[1], "a gradient needs both colours, both valid"
     for ruim in ({"title": "x" * 61}, {"icon_bg": "red"}, {"webui": {"local": {"port": "99999"}}}, {"webui": {"tailnet": {"scheme": "ftp"}}}, {"webui": {"local": {"path": "a b"}}},

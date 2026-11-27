@@ -196,6 +196,8 @@ main.apps { grid-template-columns: repeat(auto-fill, minmax(var(--tile-w), 1fr))
   :root:not([data-theme=light]):not([data-theme=dark]):not([data-theme=petroleo]) .plate[data-dual] img.lt { display: none; }
   :root:not([data-theme=light]):not([data-theme=dark]):not([data-theme=petroleo]) .plate[data-dual] img.dk { display: block; }
 }
+.plate[data-logo=dark] img.lt, .plate[data-logo=light] img.dk { display: none !important; }
+.plate[data-logo=dark] img.dk, .plate[data-logo=light] img.lt { display: block !important; }
 .plate[data-custom] { --pbg: var(--bgc) !important; }
 .plate[data-custom][data-tone=full] { --pbg: none !important; }
 :root[data-theme=dark] .plate:not([data-tone]), :root[data-theme=dark] .plate[data-tone=light], :root[data-theme=petroleo] .plate:not([data-tone]), :root[data-theme=petroleo] .plate[data-tone=light] { --pbg: linear-gradient(160deg, #f4f6fa, #d6dbe5); --psh: 0 2px 8px rgb(0 0 0 / .3); }
