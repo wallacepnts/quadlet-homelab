@@ -97,6 +97,23 @@ def readme(owner, repo):
     return None
 
 
+def png_size(dados):
+    """(width, height) of a PNG from its header, or None for anything else."""
+    if dados[:8] == b"\x89PNG\r\n\x1a\n" and dados[12:16] == b"IHDR":
+        return int.from_bytes(dados[16:20], "big"), int.from_bytes(dados[20:24], "big")
+    return None
+
+
+def looks_like_logo(url, dados, repo):
+    """True for the project's own mark, which the name does not give away: a file named after the repository (`adventurelog.png`)
+    or a small, nearly square picture. A screenshot is wide."""
+    stem = re.sub(r"[^a-z0-9]", "", urllib.parse.urlparse(url).path.rsplit("/", 1)[-1].rsplit(".", 1)[0].lower())
+    if stem and stem == re.sub(r"[^a-z0-9]", "", repo.lower()):
+        return True
+    dim = png_size(dados)
+    return bool(dim and dim[0] <= 700 and 0.8 <= dim[0] / max(dim[1], 1) <= 1.25)
+
+
 def candidates(owner, repo, text, maximo=manifest.SHOT_COUNT):
     """[(url, bytes, extension)] verified, at most `maximo`."""
     saida = []
@@ -105,7 +122,7 @@ def candidates(owner, repo, text, maximo=manifest.SHOT_COUNT):
         if not url or SKIP_NAME.search(urllib.parse.urlparse(url).path):
             continue
         st, tipo, dados = fetch(url, manifest.SHOT_MAX)
-        if st != 200 or tipo not in TYPES or not (MIN_BYTES <= len(dados) <= manifest.SHOT_MAX):
+        if st != 200 or tipo not in TYPES or not (MIN_BYTES <= len(dados) <= manifest.SHOT_MAX) or looks_like_logo(url, dados, repo):
             continue
         saida.append((url, dados, TYPES[tipo]))
         if len(saida) == maximo:
@@ -151,6 +168,11 @@ def selftest():
     assert resolve("http://github.com/user-attachments/assets/abc", "o", "r") is None
     assert resolve("https://img.shields.io/badge/x.svg", "o", "r") is None
     assert SKIP_NAME.search("project-logo.png") and not SKIP_NAME.search("dashboard.png")
+    assert looks_like_logo("https://raw.githubusercontent.com/o/AdventureLog/HEAD/brand/adventurelog.png", b"", "AdventureLog"), "a file named after the repository is its logo"
+    assert not looks_like_logo("https://x/y/dashboard-light.webp", b"RIFF", "AdventureLog")
+    quadrado = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + (512).to_bytes(4, "big") + (512).to_bytes(4, "big")
+    largo = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + (1440).to_bytes(4, "big") + (900).to_bytes(4, "big")
+    assert looks_like_logo("https://x/y/map.png", quadrado, "r") and not looks_like_logo("https://x/y/map.png", largo, "r"), "small and square is a mark, wide is a screenshot"
     print("screenshots selftest: ok")
 
 
