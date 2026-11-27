@@ -167,6 +167,9 @@ const T = {
     restoreEvery: "Restaurar todos", restoreThis: "Restaurar este container", requiredOf: (n) => `Pedido por ${n}`,
     modeAdds: "O que o modo de instalação acrescenta a esta unit", modeAddsHint: "Vem do modo escolhido em Geral, não deste formulário: a imagem, os containers de que depende e o que a imagem dele exige. Para mudar, escolha outro modo.",
     suffixNote: (x) => `Neste modo a imagem é a variante "${x}" da versão escolhida: o painel acrescenta isso sozinho, então escolha a versão sem ${x}.`,
+    tabNews: "Novidades", newsAll: "Todos", newsMine: "Instalados", newsRefresh: "Atualizar",
+    newsChecked: (quando) => `Verificado ${quando}`, newsBusy: (n, total) => `Buscando as novidades… ${n}/${total}`, newsEmpty: "Nenhuma novidade ainda. Volte em instantes.",
+    newsNever: "ainda não", newsToday: "hoje", newsDays: (n) => `há ${n} d`, newsHours: (n) => `há ${n} h`, newsMinutes: (n) => `há ${n} min`, newsHasUpdate: "Atualização disponível", newsOpenApp: "Abrir o app",
     whatsNew: "Novidades", relOn: (tag, data) => `Versão ${tag}${data ? ` · ${data}` : ""}`, relMore: "Ver mais", relLess: "Ver menos", relGithub: "Notas completas no GitHub",
     lkLogoTheme: "Versão do logo", lkLogoAuto: "Automática (segue o tema do painel)", lkLogoLight: "Para fundo claro", lkLogoDark: "Para fundo escuro",
     isoPick: "Escolha a ISO no seu computador", isoSending: (p) => `Enviando… ${p}%`, isoSent: (n, tam) => `Enviada: ${n} (${tam}). A instalação vai usá-la.`, isoFail: "O envio falhou",
@@ -443,6 +446,9 @@ const T = {
     restoreEvery: "Restore all", restoreThis: "Restore this container", requiredOf: (n) => `Asked by ${n}`,
     modeAdds: "What the install mode adds to this unit", modeAddsHint: "It comes from the mode chosen in General, not from this form: the image, the containers it needs and what its image requires. To change it, choose another mode.",
     suffixNote: (x) => `In this mode the image is the "${x}" variant of the version chosen: the panel adds it by itself, so pick the version without ${x}.`,
+    tabNews: "What's new", newsAll: "All", newsMine: "Installed", newsRefresh: "Refresh",
+    newsChecked: (quando) => `Checked ${quando}`, newsBusy: (n, total) => `Looking up the news… ${n}/${total}`, newsEmpty: "Nothing new yet. Check back in a moment.",
+    newsNever: "not yet", newsToday: "today", newsDays: (n) => `${n} d ago`, newsHours: (n) => `${n} h ago`, newsMinutes: (n) => `${n} min ago`, newsHasUpdate: "Update available", newsOpenApp: "Open the app",
     whatsNew: "What's new", relOn: (tag, data) => `Version ${tag}${data ? ` · ${data}` : ""}`, relMore: "Show more", relLess: "Show less", relGithub: "Full notes on GitHub",
     lkLogoTheme: "Logo version", lkLogoAuto: "Automatic (follows the panel theme)", lkLogoLight: "For a light background", lkLogoDark: "For a dark background",
     isoPick: "Choose the ISO on your computer", isoSending: (p) => `Sending… ${p}%`, isoSent: (n, tam) => `Sent: ${n} (${tam}). The install will use it.`, isoFail: "The upload failed",
@@ -808,8 +814,8 @@ function renderChrome() {
 
 // The page title and the tabs: cheap, so the grid may call it at every refresh.
 function renderHead() {
-  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : S.view === "storage" ? t("tabStorage") : S.view === "files" ? t("files") : S.view === "backups" ? t("backupsNav") : S.view === "settings" ? t("settings") : t("pageApps");
-  $("search-box").hidden = ["metrics", "logs", "storage", "files", "backups", "settings"].includes(S.view);
+  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "news" ? t("tabNews") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : S.view === "storage" ? t("tabStorage") : S.view === "files" ? t("files") : S.view === "backups" ? t("backupsNav") : S.view === "settings" ? t("settings") : t("pageApps");
+  $("search-box").hidden = ["metrics", "logs", "storage", "files", "backups", "settings", "news"].includes(S.view);
   renderTabs();
   renderBell();
 }
@@ -827,6 +833,9 @@ function renderTabs() {
   };
   aba("tab-apps", "tabApps", "apps", installed().length);
   aba("tab-store", "tabStore", "store", daLoja().length);
+  fill($("tab-news"), h("span", { class: "nl" }, t("tabNews")));
+  $("tab-news").title = t("tabNews");
+  $("tab-news").setAttribute("aria-selected", String(S.view === "news"));
   fill($("tab-metrics"), h("span", { class: "nl" }, t("tabMetrics")));
   $("tab-metrics").title = t("tabMetrics");
   $("tab-metrics").setAttribute("aria-selected", String(S.view === "metrics"));
@@ -852,6 +861,7 @@ function setView(view) {
   if (view !== "logs") closeLogs();
   if (view === "storage") { if (!S.st.images) S.st.loaded = false; S.st.painted = false; renderStorage(); loadStorage(); }
   if (view === "metrics") { pollPerf(); pollWidgets(); }
+  if (view === "news") loadNews();
 }
 
 // What needs a look among the installed: something newer to take (a release upstream, or the
@@ -1755,6 +1765,8 @@ function renderGrid() {
   $("files-page").hidden = S.view !== "files";
   $("settings-page").hidden = S.view !== "settings";
   $("backups-page").hidden = S.view !== "backups";
+  $("news-page").hidden = S.view !== "news";
+  if (S.view === "news") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderNews(); renderHead(); return; }
   if (S.view === "files" || S.view === "settings" || S.view === "backups") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderHead(); return; }
   if (S.view === "storage") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; if (!S.st.painted) renderStorage(); renderHead(); return; }
   if (S.view === "logs") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderLogsPage(); renderHead(); return; }
@@ -1803,7 +1815,7 @@ function aplicarCatalogo(cat) {
   S.legacy = cat.legacy || [];
   if (!S.view) {
     const hash = (location.hash || "").slice(1);
-    S.view = ["apps", "store", "metrics", "logs", "storage"].includes(hash) ? hash : (installed().length ? "apps" : "store");
+    S.view = ["apps", "store", "news", "metrics", "logs", "storage"].includes(hash) ? hash : (installed().length ? "apps" : "store");
     setTimeout(pollWidgets, 0);          // the cards of the Metrics page that come from the server, now that there is a view to draw them in
   }
 }
@@ -2383,6 +2395,53 @@ async function showNotes(a) {
     } catch (e) { blocos.push(h("p", { class: "note" }, String(e.message))); }
   }
   section(...blocos);
+}
+
+// -- What's new, for the whole store: the newest release of each app that has a GitHub repository (the server reads their feeds in the background) -----------
+S.news = { items: [], updating: false, checked: 0, done: 0, total: 0, only: "all", aberto: {} };
+let newsTimer = null;
+async function loadNews(forcar = false) {
+  clearTimeout(newsTimer);
+  try {
+    const r = await api(`/api/news${forcar ? "?refresh=1" : ""}`);
+    Object.assign(S.news, { items: r.items, updating: r.updating, checked: r.checked, done: r.done, total: r.total });
+  } catch (e) { /* the page keeps what it had */ }
+  if (S.view === "news") renderNews();
+  if (S.news.updating && S.view === "news") newsTimer = setTimeout(() => loadNews(), 3000);
+}
+function haTempo(ts) {
+  const seg = Math.max(0, Date.now() / 1000 - ts);
+  if (!ts) return t("newsNever");
+  return seg < 3600 ? t("newsMinutes")(Math.max(1, Math.round(seg / 60))) : seg < 86400 ? t("newsHours")(Math.round(seg / 3600)) : t("newsDays")(Math.round(seg / 86400));
+}
+function newsItem(i, a) {
+  const aberto = !!S.news.aberto[i.app];
+  const corpo = h("div", { class: "md" }, i.body ? md(i.body) : "—");
+  const cartao = h("article", { class: `newsitem${aberto ? " open" : ""}` });
+  const mais = h("button", { type: "button", class: "link" }, t(aberto ? "relLess" : "relMore"));
+  mais.onclick = () => { const x = cartao.classList.toggle("open"); S.news.aberto[i.app] = x; mais.textContent = t(x ? "relLess" : "relMore"); };
+  const dias = Math.floor((Date.now() - new Date(`${i.date}T12:00:00`).getTime()) / 86400000);
+  const quando = `${dataCurta(i.date)} · ${dias <= 0 ? t("newsToday") : t("newsDays")(dias)}`;
+  fill(cartao, iconPlate(a, "sm"),
+    h("div", {}, h("div", { class: "nh" },
+        h("h3", {}, h("a", { class: "name", onclick: () => openPanel(a.id) }, a.name)),
+        h("span", { class: "ver" }, i.tag), h("span", { class: "when" }, quando),
+        h("span", { class: "tags" }, a.installed ? h("span", { class: "tag" }, t("installedBadge")) : null, a.installed && hasUpdate(a) ? h("span", { class: "tag up" }, t("newsHasUpdate")) : null)),
+      corpo,
+      h("div", { class: "nlinks" }, mais, h("a", { href: i.url, target: "_blank", rel: "noopener noreferrer" }, `${t("relGithub")} ↗`), h("a", { onclick: () => openPanel(a.id) }, t("newsOpenApp")))));
+  // the fade and the "show more" only where the notes are longer than the box
+  requestAnimationFrame(() => { const cortado = corpo.scrollHeight > corpo.clientHeight + 4 || cartao.classList.contains("open"); corpo.classList.toggle("cut", cortado && !cartao.classList.contains("open")); mais.hidden = !(corpo.scrollHeight > 150 || cartao.classList.contains("open")); });
+  return cartao;
+}
+function renderNews() {
+  const pg = $("news-page");
+  const porId = new Map(S.apps.map((a) => [a.id, a]));
+  const itens = S.news.items.filter((i) => porId.has(i.app)).filter((i) => S.news.only === "all" || porId.get(i.app).installed);
+  const seg = (v, rot) => h("button", { type: "button", "aria-pressed": String(S.news.only === v), onclick: () => { S.news.only = v; renderNews(); } }, rot);
+  const status = S.news.updating ? t("newsBusy")(S.news.done, S.news.total) : t("newsChecked")(haTempo(S.news.checked));
+  fill(pg, h("div", { class: "newsbar" }, h("div", { class: "seg" }, seg("all", t("newsAll")), seg("installed", t("newsMine"))), h("span", { class: "sp" }),
+      h("span", { class: "muted" }, status), h("button", { type: "button", class: "ghost", onclick: () => loadNews(true), disabled: S.news.updating }, t("newsRefresh"))),
+    ...(itens.length ? itens.map((i) => newsItem(i, porId.get(i.app))) : [h("p", { class: "muted" }, S.news.updating ? t("newsBusy")(S.news.done, S.news.total) : t("newsEmpty"))]));
 }
 
 // -- history: what was done, when, and how it ended, kept on disk -----------------
@@ -5157,6 +5216,7 @@ $("search").addEventListener("input", (e) => { S.search = e.target.value; render
 $("tab-apps").addEventListener("click", () => setView("apps"));
 $("tab-store").addEventListener("click", () => setView("store"));
 $("tab-metrics").addEventListener("click", () => setView("metrics"));
+$("tab-news").addEventListener("click", () => setView("news"));
 $("tab-logs").addEventListener("click", () => setView("logs"));
 $("tab-storage").addEventListener("click", () => setView("storage"));
 $("lang").addEventListener("click", () => {

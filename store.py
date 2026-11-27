@@ -607,6 +607,128 @@ def whats_new(app):
             "body": corpo[:6000], "url": r.get("html_url") or f"https://github.com/{repo}/releases"}
 
 
+# -- what's new, for the whole store ---------------------------------------------------------------------------------
+# The newest release of each app that has a GitHub repository, read from the repository's own Atom feed (`releases.atom`): a page of the
+# website, so it does not spend the API quota the release notes of an update do. Filled in the background (a hundred feeds take a while),
+# kept on disk for NEWS_TTL, and shown as it was while the next round runs.
+NEWS = {"items": [], "when": 0, "busy": False, "done": 0, "total": 0}
+NEWS_TTL, NEWS_LOCK = 6 * 3600, threading.Lock()
+NEWS_PRE = re.compile(r"(?i)(?<![a-z])(?:alpha|beta|rc|pre|preview|nightly|snapshot|canary|dev)(?![a-z])")
+
+
+def news_file():
+    return Path(PREFIX or Path.home()) / ".cache/quadlet-homelab/store-news.json"
+
+
+def html_to_md(corpo, limite=2500):
+    """The HTML of a release in an Atom feed as the plain Markdown the panel draws: headings, lists, bold and code kept, the rest dropped."""
+    t = re.sub(r"(?is)<(script|style|svg|picture|img)\b.*?(?:</\1>|/?>)", "", corpo or "")
+    t = re.sub(r"(?i)<h[1-6][^>]*>", "\n## ", t)
+    t = re.sub(r"(?i)</h[1-6]>", "\n", t)
+    t = re.sub(r"(?i)<li[^>]*>", "\n- ", t)
+    t = re.sub(r"(?i)</?(?:p|div|ul|ol|br|tr|blockquote|pre|hr)[^>]*>", "\n", t)
+    t = re.sub(r"(?i)</?(?:strong|b)>", "**", t)
+    t = re.sub(r"(?i)</?code>", "`", t)
+    t = re.sub(r"<[^>]+>", "", t)
+    t = html.unescape(t)
+    t = re.sub(r"[ \t]+\n", "\n", t)
+    t = re.sub(r"\n{3,}", "\n\n", t).strip()
+    return t[:limite].rsplit("\n", 1)[0] + "\n…" if len(t) > limite else t
+
+
+def news_feed(repo):
+    """The newest stable release of `repo` from its Atom feed: {tag, name, date, body, url}, or None."""
+    import xml.etree.ElementTree as ET
+    req = urllib.request.Request(f"https://github.com/{repo}/releases.atom", headers={"User-Agent": "qh-store"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as f:
+            dados = f.read(3_000_000)
+        raiz = ET.fromstring(dados)
+    except (OSError, ET.ParseError, ValueError):
+        return None
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    for e in raiz.findall("a:entry", ns):
+        link = (e.find("a:link", ns).get("href") if e.find("a:link", ns) is not None else "") or ""
+        tag = link.rsplit("/", 1)[-1]
+        if not tag or not re.search(r"\d", tag) or NEWS_PRE.search(tag):
+            continue                 # a moving tag ("stable", "latest") is no release, and neither is a prerelease
+        nome = (e.find("a:title", ns).text or "").strip() if e.find("a:title", ns) is not None else ""
+        corpo = e.find("a:content", ns)
+        return {"tag": urllib.parse.unquote(tag), "name": nome, "date": (e.find("a:updated", ns).text or "")[:10] if e.find("a:updated", ns) is not None else "",
+                "body": html_to_md(corpo.text if corpo is not None else ""), "url": link}
+    return None
+
+
+def news_repos():
+    """{app: owner/repo} for the apps of the catalog that name a GitHub repository (an instance is its base app's business)."""
+    saida = {}
+    for a in catalog("en").get("apps", []):
+        if a.get("instance_of"):
+            continue
+        m = re.match(r"^https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$", str(a.get("source") or ""))
+        if m:
+            saida[a["id"]] = m.group(1)
+    return saida
+
+
+def news_round():
+    """One round over every repository: the answers replace the list, a failed one keeps what was known of that app."""
+    anteriores = {i["app"]: i for i in NEWS["items"]}
+    repos = news_repos()
+    with NEWS_LOCK:
+        NEWS.update(busy=True, done=0, total=len(repos))
+    novos = {}
+
+    def um(par):
+        app, repo = par
+        r = news_feed(repo)
+        with NEWS_LOCK:
+            NEWS["done"] += 1
+        return app, (r and {**r, "app": app, "repo": repo})
+
+    try:
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            for app, r in ex.map(um, repos.items()):
+                if r:
+                    novos[app] = r
+                elif app in anteriores:
+                    novos[app] = anteriores[app]
+        itens = sorted(novos.values(), key=lambda i: (i["date"], i["app"]), reverse=True)
+        with NEWS_LOCK:
+            NEWS.update(items=itens, when=time.time())
+        try:
+            arq = news_file()
+            arq.parent.mkdir(parents=True, exist_ok=True)
+            arq.write_text(json.dumps({"when": NEWS["when"], "items": itens}))
+        except OSError:
+            pass
+    finally:
+        with NEWS_LOCK:
+            NEWS["busy"] = False
+
+
+def news(forcar=False):
+    """What the news page shows: {items, updating, checked, done, total}. Starts a round in the background when the list is older than NEWS_TTL."""
+    with NEWS_LOCK:
+        vazio = not NEWS["items"] and not NEWS["when"]
+    if vazio:
+        try:
+            d = json.loads(news_file().read_text())
+            with NEWS_LOCK:
+                NEWS.update(items=d.get("items") or [], when=float(d.get("when") or 0))
+        except (OSError, ValueError):
+            pass
+    with NEWS_LOCK:
+        velho = forcar or time.time() - NEWS["when"] > NEWS_TTL
+        iniciar = velho and not NEWS["busy"] and not PREFIX
+        if iniciar:
+            NEWS["busy"] = True
+        estado = {"items": list(NEWS["items"]), "updating": NEWS["busy"], "checked": int(NEWS["when"]), "done": NEWS["done"], "total": NEWS["total"]}
+    if iniciar:
+        threading.Thread(target=news_round, daemon=True).start()
+    return estado
+
+
 def login(app):
     """The credential `[login]` names, as `qh` prints it after an install."""
     s = I.Service(app, PREFIX)
@@ -3823,6 +3945,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, e) if e else self._json(404, {"error": "history"})
         if url.path == "/api/stats":
             return self._json(200, {"stats": stats()})
+        if url.path == "/api/news":
+            return self._json(200, news(forcar=q.get("refresh") == "1"))
         if url.path == "/api/whatsnew":
             app = q.get("app", "")
             if not service_dir(app):
@@ -5904,6 +6028,9 @@ esac
             assert st == 401, "and behind the login"
 
             # release notes: a unit that is not installed answers without the network
+            assert json.loads(pedir("/api/news", headers=ok)[2])["items"] == [], "a sandbox reads no feeds"
+            assert all(bool(NEWS_PRE.search(x)) == r for x, r in (("5.2.0RC3", True), ("v1.2.0-rc1", True), ("2026.11-beta.2", True), ("v3.4.2", False), ("release-1.0", False), ("stable", False)))
+            assert html_to_md("<h2>A</h2><ul><li><b>x</b> <code>y</code></li></ul><p>z</p>") == "## A\n\n- **x** `y`\n\nz", "a release's HTML becomes the Markdown the panel draws"
             assert pedir("/api/whatsnew?app=nao-existe", headers=ok)[0] == 400, "the latest release is asked of an app of the catalog"
             st, _, corpo = pedir("/api/notes?unit=memos", headers=ok)
             assert st == 200 and json.loads(corpo)["releases"] == [], corpo
