@@ -2303,7 +2303,7 @@ function renderPanel() {
   // A not-installed app has no history and no second copy to make: those are in the tabs of an installed one.
   renderPanelTabs(a);
   fill($("p-actions"), ...acoes, gerenciando(a) && a.web.length ? accessPicker(a) : null,
-    ...(gerenciando(a) ? [] : [(S.factsEl = h("div", { class: "facts" }))]));
+    ...(gerenciando(a) ? [] : [(S.factsEl = h("div", { class: "facts" })), $("p-new")]));       // the news of the release sit under the facts, in the side card
   if (gerenciando(a)) S.factsEl = null;
   renderFacts();
 }

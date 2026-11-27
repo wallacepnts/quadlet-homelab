@@ -658,8 +658,8 @@ dialog.install { width: min(640px, 94vw); }
 .install .panel-head { justify-content: space-between; }
 
 /* The store screen of an app (not installed): the content on the left, a card on the right that holds Install. */
-#panel.store { width: min(62rem, 96vw); }
-#panel.store .dlg-body { display: grid; row-gap: 0; grid-template-rows: repeat(13, auto) 1fr; grid-template-columns: minmax(0, 1fr) 16.5rem; column-gap: var(--s-5); align-content: start; }
+#panel.store { width: min(68rem, 96vw); }
+#panel.store .dlg-body { display: grid; row-gap: 0; grid-template-rows: repeat(13, auto) 1fr; grid-template-columns: minmax(0, 1fr) 18rem; column-gap: var(--s-5); align-content: start; }
 #panel.store .dlg-body > * { grid-column: 1; }
 #panel.store .dlg-body > #p-actions { grid-column: 2; grid-row: 1 / span 14; align-self: start; position: sticky; top: 0; flex-direction: column; align-items: stretch;
   gap: var(--s-2); margin: 0; padding: var(--s-4); background: var(--card-2); border-radius: var(--r-lg); }
@@ -1290,3 +1290,11 @@ button.env-q { border-radius: 4px; }
 .newsitem:not(.open) .md.cut::after { content: ""; position: absolute; inset: auto 0 0 0; height: 2.6em; background: linear-gradient(transparent, var(--card)); pointer-events: none; }
 .newsitem .nlinks { display: flex; gap: .9rem; margin-top: .4rem; font-size: var(--fs-sm); }
 .newsitem button.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; }
+
+/* On the store screen the news of the release sit in the side card, under the facts: narrow, so a short excerpt and a scroll when opened. */
+#p-actions .newrel { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: .9rem 0 0; margin: .9rem 0 0; text-align: left; }
+#p-actions .newrel h4 { font-size: var(--fs-md, 1rem); }
+#p-actions .newrel .md { max-height: 9em; font-size: var(--fs-sm); }
+#p-actions .newrel.open .md { max-height: 14em; overflow: auto; }
+#p-actions .newrel:not(.open) .md.cut::after { background: linear-gradient(transparent, var(--card-2)); }
+#p-actions .newrel .rel-links { flex-wrap: wrap; gap: .4rem .9rem; }
