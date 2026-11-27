@@ -1,0 +1,31 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "AdventureLog",
+  "short_desc": {
+    "en": "A travel log for your trips and places.",
+    "pt": "Um diário de viagens para os seus roteiros e lugares."
+  },
+  "description": {
+    "en": "Keep a map and a diary of the places you have been and plan the next trips, with collections, visits, photos and sharing",
+    "pt": "Guarde um mapa e um diário dos lugares onde você esteve e planeje as próximas viagens, com coleções, visitas, fotos e compartilhamento"
+  },
+  "author": "seanmorley15",
+  "website": "https://adventurelog.app/",
+  "source": "https://github.com/seanmorley15/AdventureLog",
+  "docs": "https://adventurelog.app/docs/install/getting_started.html",
+  "license": "GPL-3.0",
+  "architectures": ["amd64"],
+  "category": "Personal",
+  "secrets": {
+    "adventurelog-postgres-password": "rand-hex 32",
+    "adventurelog-admin-password": "rand-alnum 24"
+  },
+  "config": { "adventurelog-db.env.example": "%h/.config/containers/env/adventurelog-db.env" },
+  "login": { "user": "admin", "password": "adventurelog-admin-password" },
+  "icon": { "bg": "#e8f5ff", "bg2": "#cfe9fb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "adventurelog": { "upstream": "seanmorley15/AdventureLog", "image": "v{version}" },
+    "adventurelog-db": { "upstream": "compose:seanmorley15/AdventureLog:docker-compose.yml" }
+  }
+}

@@ -22,6 +22,8 @@ motivo — e se mantém na mão.
 | `activepieces-worker` | no | 1 (`net_bind_service`) |
 | `actual` | yes | **none** + `User=1000` |
 | `adguardhome` | yes | 1 (`net_bind_service`) |
+| `adventurelog` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
+| `adventurelog-db` | yes | **none** + `User=999` |
 | `anki` | yes | **none** + `User=65532` |
 | `any-sync-bundle` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `any-sync-bundle-minio` | yes | **none** + `User=1000` |
@@ -268,6 +270,23 @@ teto de 3,2 GB ela foi morta na primeira execução, então dê mais. O modo `fu
 2,7 GB (o servidor de API guarda o catálogo de peças na memória), o worker 1 GB (67 processos), o PostgreSQL 0,25 GB, o Redis 20 MB. O banco embutido é o modo "hobbyist" do projeto: não escala para vários nós e passar
 para o PostgreSQL depois recomeça do zero — este repositório o adota porque o app deixa a escolha (um container só, um volume
 para o backup), pela regra de SQLite primeiro. Não testado: um fluxo de verdade com webhook pela tailnet.
+
+### adventurelog
+
+Medido na `v0.14.0`, a imagem tudo-em-um (um container roda Node, Django/gunicorn, nginx, memcached e um worker de tarefas sob o supervisord)
+ao lado de `postgis/postgis:16-3.5`. O banco aceitou tudo: raiz somente leitura com `/tmp` e `/var/run/postgresql` em tmpfs, nenhuma capability,
+`User=999`. O app precisa de cinco capabilities, achadas uma por erro: `NET_BIND_SERVICE` (o nginx na 80), depois `SETUID` e `SETGID` (o memcached
+e o nginx viram `nobody`: `failed to drop supplementary groups`), `CHOWN` (`chown("/var/lib/nginx/body")`) e `DAC_OVERRIDE` (o nginx abrindo o
+`access.log`: `Permission denied`); o `FOWNER` não foi preciso. Recusado: `ReadOnly=true` (não tentado: o supervisord, o nginx e o gunicorn gravam em
+vários caminhos) e um `User=` que não seja root (a imagem começa como root e troca de usuário sozinha).
+
+O PostgreSQL com PostGIS não é escolha: as configurações do backend fixam `django.contrib.gis.db.backends.postgis`, e não há caminho com SQLite ou
+SpatiaLite. Por isso este app tem dois containers. A imagem do banco é só amd64, então o app é listado só para amd64, embora a imagem do app
+também seja publicada para arm64.
+
+O primeiro início leva uns 90 s (migrações); um seguinte, 15–20 s, daí `HealthStartPeriod=120s`. Saudável, o app usa uns 420 MB e o banco uns 165 MB.
+O login confere a origem da página com o `SITE_URL`: aberto por outro endereço (o IP local e a porta) responde 403, então o endereço da unit é o da
+tailnet. Testado pelo navegador: o login com a conta de administrador gerada chega ao painel. Não testado: armazenamento S3, as integrações, uma viagem de verdade.
 
 ### anki
 

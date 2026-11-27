@@ -1,0 +1,5 @@
+[Unit]
+Description=AdventureLog network
+
+[Network]
+NetworkName=adventurelog-net

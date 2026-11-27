@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-104 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+105 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (135 of the 139 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (137 of the 141 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -178,6 +178,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/activepieces/icon.svg" width="48" height="48" alt=""> | [Activepieces](./apps/activepieces) | Automate tasks between your apps. |
 | <img src="./apps/actual-budget/icon.svg" width="48" height="48" alt=""> | [Actual Budget](./apps/actual-budget) | A simple tool to plan and track your money. |
 | <img src="./apps/adguardhome/icon.svg" width="48" height="48" alt=""> | [AdGuard Home](./apps/adguardhome) | Blocks ads and trackers on your whole network. |
+| <img src="./apps/adventurelog/icon.svg" width="48" height="48" alt=""> | [AdventureLog](./apps/adventurelog) | A travel log for your trips and places. |
 | <img src="./apps/anki/icon.svg" width="48" height="48" alt=""> | [Anki](./apps/anki) | A sync server for your Anki flashcards. |
 | <img src="./apps/any-sync-bundle/icon.svg" width="48" height="48" alt=""> | [any-sync-bundle](./apps/any-sync-bundle) | A sync server for the Anytype app. |
 | <img src="./apps/audiobookshelf/icon.svg" width="48" height="48" alt=""> | [Audiobookshelf](./apps/audiobookshelf) | A server for your audiobooks and podcasts. |

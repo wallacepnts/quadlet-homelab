@@ -1,0 +1,36 @@
+[Unit]
+Description=AdventureLog PostgreSQL (PostGIS)
+
+[Container]
+Image=docker.io/postgis/postgis:16-3.5
+ContainerName=adventurelog-db
+
+Network=adventurelog-net.network
+NetworkAlias=db
+
+EnvironmentFile=%h/.config/containers/env/adventurelog-db.env
+Secret=adventurelog-postgres-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/adventurelog/postgres:/var/lib/postgresql/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -U adventure -d database
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=10s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

@@ -22,6 +22,8 @@ and is maintained by hand.
 | `activepieces-worker` | no | 1 (`net_bind_service`) |
 | `actual` | yes | **none** + `User=1000` |
 | `adguardhome` | yes | 1 (`net_bind_service`) |
+| `adventurelog` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
+| `adventurelog-db` | yes | **none** + `User=999` |
 | `anki` | yes | **none** + `User=65532` |
 | `any-sync-bundle` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `any-sync-bundle-minio` | yes | **none** + `User=1000` |
@@ -269,6 +271,24 @@ killed on the first run, so give it more. The `full` mode takes about 3.5 GB idl
 keeps its piece catalogue in memory), the worker 1 GB (67 processes), PostgreSQL 0.25 GB, Redis 20 MB. The embedded database is the project's "hobbyist" mode: it cannot scale out and moving to
 PostgreSQL later starts over — this repository takes it because the app leaves the choice (single container, one volume for
 the backup), per the SQLite-first rule. Not tested: a real flow with a webhook through the tailnet.
+
+### adventurelog
+
+Measured on `v0.14.0`, the all-in-one image (one container runs Node, Django/gunicorn, nginx, memcached and a job worker under supervisord)
+beside `postgis/postgis:16-3.5`. The database took everything: read-only root with `/tmp` and `/var/run/postgresql` as tmpfs, no capabilities,
+`User=999`. The app needs five capabilities, found one error at a time: `NET_BIND_SERVICE` (nginx on 80), then `SETUID` and `SETGID` (memcached
+and nginx drop to `nobody`: `failed to drop supplementary groups`), `CHOWN` (`chown("/var/lib/nginx/body")`) and `DAC_OVERRIDE` (nginx opening
+`access.log`: `Permission denied`); `FOWNER` was not needed. Refused: `ReadOnly=true` (not tried: supervisord, nginx and gunicorn write to
+several paths) and a non-root `User=` (the image starts as root and drops users itself).
+
+PostgreSQL with PostGIS is not a choice: the backend's settings fix `django.contrib.gis.db.backends.postgis`, and there is no SQLite or
+SpatiaLite path. That is why this app has two containers. The database image is amd64 only, so the app is listed for amd64 only, although the
+app image is also published for arm64.
+
+First start takes about 90 s (migrations); a later one 15–20 s, so `HealthStartPeriod=120s`. Healthy takes ~420 MB for the app and ~165 MB
+for the database. The sign-in checks the page's origin against `SITE_URL`: opened through another address (the local IP and port) it answers
+403, so the unit's address is the tailnet one. Tested through the browser: the sign-in with the generated admin account lands on the
+dashboard. Not tested: S3 storage, the integrations, a real trip.
 
 ### anki
 
