@@ -46,6 +46,7 @@ motivo — e se mantém na mão.
 | `collabora` | no | 1 (`sys_chroot`) |
 | `cookcli` | yes | **none** + `UserNS=keep-id` |
 | `copyparty` | yes | **none** + `User=1000` |
+| `cups` | no | 5 (`chown`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `docuseal` | yes | **none** + `User=1000` |
 | `donetick` | yes | **none** + `User=1000` |
 | `dozzle` | yes | **none** + `User=1000` |
@@ -404,6 +405,28 @@ bash e lê a linha de status de `GET /`: `exec 3<>/dev/tcp/127.0.0.1/9080 && { e
 <&3 | grep -q ' 200 '`, em forma exec (sem barras invertidas, então nada para o systemd ou o Quadlet desfazer). Não mande
 cabeçalho `Host:`: o servidor responde `403` a um `Host` que não espera e `200` a nenhum. Medido com o endurecimento da unit
 (`ReadOnly`, `DropCapability=ALL`, `keep-id`): saudável, e o mesmo comando falha contra uma porta fechada.
+
+### cups
+
+Medido na `jacobalberty/cups:v2.4.20`, uma imagem da comunidade que compila o CUPS e o cups-filters **a partir do código do próprio projeto** (o
+OpenPrinting/cups não publica imagem; as imagens com pacotes do Debian foram recusadas por estarem uma versão ou mais atrás, `anujdatar` e `ydkn`).
+As tags seguem as do projeto (`v2.4.20`), então o feed de releases do OpenPrinting/cups é o que as atualizações leem. O escalonador roda como root
+e vira `lp` para os filtros. Capabilities, achadas uma a uma tirando cada uma de um conjunto que funciona: `NET_BIND_SERVICE` (631 por dentro; sem ela
+nada responde), `CHOWN` e `FOWNER` (as pastas de fila, certificado e cache), `SETUID` e `SETGID` (sem elas `/printers/` responde 500: os backends
+não conseguem virar `lp`); o `DAC_OVERRIDE` não foi preciso. Recusados: `ReadOnly=true` (não tentado: o script de início cria o administrador no
+`/etc/passwd`) e um `User=` que não seja root.
+
+A imagem espera um volume do Docker, preenchido a partir dela na primeira vez; um bind mount começa vazio e esconde as pastas que a imagem guarda
+em `/config` (`state/run/cups/certs` e a fila: `Unable to create certificate file … No such file or directory`). O `setup.sh` as cria a cada
+início com os modos que a imagem dá, e faz o que o `cupsd.conf` de fábrica não faz: `Listen 0.0.0.0:631`, `ServerAlias *`, `Allow all` onde o arquivo
+tem `Order allow,deny` (senão ninguém fora da máquina é permitido), `DefaultEncryption Never` (o TLS é do proxy reverso: deixado ao CUPS, as páginas de
+administração respondem `426 Upgrade Required` a um pedido simples) e o administrador, um usuário do sistema em `lpadmin` com o secret de senha.
+A imagem inicia o escalonador por um script de entrada que não repassa sinais: rodar o `cupsd` com `exec` faz a parada levar 0,3 s em vez de esperar os
+10 s até o SIGKILL.
+
+Testado: a interface web e `/printers/` respondem, o administrador recebe o pedido de senha (401) e a certa é aceita, uma fila raw foi criada e um
+trabalho foi enfileirado nela, e a impressora sobreviveu a um reinício. Não testado: uma impressora de verdade, pacotes de drivers, USB, descoberta
+por mDNS/AirPrint (uma rede bridge não leva multicast e a imagem não tem Avahi), TLS direto na porta.
 
 ### docuseal
 

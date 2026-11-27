@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "CUPS",
+  "short_desc": {
+    "en": "A print server for the printers of your network.",
+    "pt": "Um servidor de impressão para as impressoras da sua rede."
+  },
+  "description": {
+    "en": "The standard print server of Linux and macOS: share printers over the network, keep a queue of jobs and print from any device that speaks IPP, AirPrint included",
+    "pt": "O servidor de impressão padrão do Linux e do macOS: compartilhe impressoras pela rede, mantenha a fila de trabalhos e imprima de qualquer aparelho que fale IPP, inclusive AirPrint"
+  },
+  "author": "OpenPrinting",
+  "website": "https://openprinting.github.io/cups/",
+  "source": "https://github.com/OpenPrinting/cups",
+  "docs": "https://openprinting.github.io/cups/",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "secrets": { "cups-admin-password": "rand-alnum 24" },
+  "config": { "setup.sh": "%h/.config/containers/volumes/cups/setup.sh" },
+  "login": { "user": "admin", "password": "cups-admin-password" },
+  "icon": { "bg": "#f3f5f8", "bg2": "#e0e5ec" },
+  "backup": { "mode": "stop" },
+  "units": { "cups": { "upstream": "OpenPrinting/cups", "image": "v{version}" } }
+}

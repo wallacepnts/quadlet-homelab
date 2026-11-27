@@ -46,6 +46,7 @@ and is maintained by hand.
 | `collabora` | no | 1 (`sys_chroot`) |
 | `cookcli` | yes | **none** + `UserNS=keep-id` |
 | `copyparty` | yes | **none** + `User=1000` |
+| `cups` | no | 5 (`chown`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `docuseal` | yes | **none** + `User=1000` |
 | `donetick` | yes | **none** + `User=1000` |
 | `dozzle` | yes | **none** + `User=1000` |
@@ -407,6 +408,28 @@ The image is Debian slim with `bash` and `perl` but no `curl`, `wget` or `nc`, s
 head -n1 <&3 | grep -q ' 200 '`, in exec form (no backslashes, so nothing for systemd or Quadlet to unquote). Send no `Host:`
 header: the server answers `403` to a `Host` it does not expect and `200` to none. Measured with the unit's hardening
 (`ReadOnly`, `DropCapability=ALL`, `keep-id`): healthy, and the same command fails against a closed port.
+
+### cups
+
+Measured on `jacobalberty/cups:v2.4.20`, a community image that builds CUPS and cups-filters **from the project's own source** (OpenPrinting/cups
+publishes no image; the Debian-package images were rejected for being a version or more behind, `anujdatar` and `ydkn`). Tags follow upstream's
+(`v2.4.20`), so the release feed of OpenPrinting/cups is what the updates read. The scheduler runs as root and drops to `lp` for the filters.
+Capabilities, found one at a time by taking each out of a working set: `NET_BIND_SERVICE` (631 inside; without it nothing answers),
+`CHOWN` and `FOWNER` (the spool, certificate and cache folders), `SETUID` and `SETGID` (without them `/printers/` answers 500: the
+backends cannot become `lp`); `DAC_OVERRIDE` was not needed. Refused: `ReadOnly=true` (not tried: the start script creates the administrator in
+`/etc/passwd`) and a non-root `User=`.
+
+The image expects a Docker volume, which is filled from the image the first time; a bind mount starts empty and hides the folders the image keeps
+under `/config` (`state/run/cups/certs` and the spool: `Unable to create certificate file … No such file or directory`). `setup.sh` makes them at every
+start with the modes the image gives them, and does what the stock `cupsd.conf` does not: `Listen 0.0.0.0:631`, `ServerAlias *`, `Allow all` where the
+file has `Order allow,deny` (otherwise nobody off the machine is allowed), `DefaultEncryption Never` (TLS belongs to the reverse proxy: left to CUPS,
+the admin pages answer `426 Upgrade Required` to a plain request) and the administrator, a system user in `lpadmin` with the secret as password.
+The image starts the scheduler through its entrypoint script, which does not forward signals: running `cupsd` with `exec` makes a stop take
+0.3 s instead of waiting the 10 s to SIGKILL.
+
+Tested: the web interface and `/printers/` answer, the administrator is asked for a password (401) and the right one is accepted, a raw queue
+was added and a job spooled to it, and the printer survived a restart. Not tested: a real printer, driver packages, USB, mDNS/AirPrint discovery
+(a bridge network carries no multicast and the image has no Avahi), TLS directly on the port.
 
 ### docuseal
 

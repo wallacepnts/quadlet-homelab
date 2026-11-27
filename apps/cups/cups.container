@@ -1,0 +1,46 @@
+[Unit]
+Description=CUPS (print server)
+
+[Container]
+Image=docker.io/jacobalberty/cups
+ContainerName=cups
+Exec=-c "/usr/local/docker/bin/docker-entrypoint.sh true && bash /qh-setup.sh && exec /usr/sbin/cupsd -f"
+Entrypoint=/bin/bash
+
+Network=tsdproxy-net.network
+PublishPort=6631:631
+
+EnvironmentFile=%h/.config/containers/env/cups.env
+Secret=cups-admin-password,type=env,target=CUPS_ADMIN_PASSWORD
+
+Volume=%h/.config/containers/volumes/cups/config:/config:Z
+Volume=%h/.config/containers/volumes/cups/setup.sh:/qh-setup.sh:ro,Z
+
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=FOWNER
+AddCapability=NET_BIND_SERVICE
+AddCapability=SETGID
+AddCapability=SETUID
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL lpstat -r | grep -q "scheduler is running" || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=20s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=cups
+Label=tsdproxy.port.web=443/https:631/http
+Label=tsdproxy.dash.icon=mdi/printer
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target
