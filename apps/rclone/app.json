@@ -17,5 +17,5 @@
   "category": "Files",
   "secrets": { "rclone-password": "rand-alnum 24" },
   "login": { "user": "admin", "password": "rclone-password" },
-  "icon": { "bg": "#e7f2fb", "bg2": "#cee4f5" }
+  "icon": { "bg": "#0e2233", "bg2": "#08141f" }
 }

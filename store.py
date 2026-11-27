@@ -4414,6 +4414,21 @@ class Handler(BaseHTTPRequestHandler):
                         for nome, texto in dropins.items():
                             feito = apply_custom_dropin(nome, texto) and feito
                         return feito
+            # The look chosen in the install sheet of an app whose system is picked in the form (Windows: windows-11, windows-xp…): the instance
+            # does not exist yet, so it is written once the install is done, under the name it ends up with.
+            look_pedido = d.get("look")
+            if look_pedido is not None:
+                if action != "install" or not nova or not isinstance(look_pedido, dict):
+                    return self._json(400, {"error": loc("unknown action")})
+                look_ok, look_erros = look_clean(look_pedido)
+                if look_erros:
+                    return self._json(400, {"error": "; ".join(look_erros)})
+                if look_ok:
+                    antes_look = depois
+
+                    def depois(antes_look=antes_look, look_ok=look_ok, alvo=f"{app}-{nova}"):
+                        feito = antes_look() if antes_look else True
+                        return (not look_save(alvo, look_ok)) and feito
             quando = d.get("trial")
             if quando:
                 # Install to try it: qh removes it by itself, by a timer. Only the service asked

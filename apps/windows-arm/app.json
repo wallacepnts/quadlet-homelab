@@ -105,6 +105,6 @@
       }
     }
   },
-  "icon": { "bg": "#1c3550", "bg2": "#0e1c2c" },
+  "icon": { "bg": "#1c3550", "bg2": "#0e1c2c", "tone": "dark" },
   "units": { "windows-arm": { "upstream": "dockur/windows-arm", "image": "{version:2}" } }
 }

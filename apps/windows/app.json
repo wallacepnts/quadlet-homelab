@@ -240,6 +240,6 @@
       }
     }
   },
-  "icon": { "bg": "#e6f2fc", "bg2": "#c9e2f6" },
+  "icon": { "bg": "#e6f2fc", "bg2": "#c9e2f6", "tone": "color" },
   "units": { "windows": { "upstream": "dockur/windows", "image": "{version:2}" } }
 }

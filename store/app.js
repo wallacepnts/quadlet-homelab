@@ -559,7 +559,7 @@ const S = {
   lang: localStorage.getItem("qh-lang") || (navigator.language.startsWith("pt") ? "pt" : "en"),
   backupFirst: localStorage.getItem("qh-backup-first") === "1",   // the box next to Update, remembered
   rule: "tailnet",          // the host's access rule (qh --set-access)
-  apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preUnit: {}, preUnitAck: {}, preDrop: {}, preDropAck: {}, portaOk: {}, mh: {},
+  apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preLook: {}, preUnit: {}, preUnitAck: {}, preDrop: {}, preDropAck: {}, portaOk: {}, mh: {},
   order: ["name", "state", "recent", "cpu", "mem", "update"].includes(localStorage.getItem("qh-order")) ? localStorage.getItem("qh-order") : "name",
   recent: (() => { try { const r = JSON.parse(localStorage.getItem("qh-recent") || "[]"); return Array.isArray(r) ? r.slice(0, 8) : []; } catch (e) { return []; } })(),
   storeOrder: ["name", "installed", "notinstalled", "category", "added", "update"].includes(localStorage.getItem("qh-store-order")) ? localStorage.getItem("qh-store-order") : "name",
@@ -1230,9 +1230,11 @@ const fundoIcone = (c1, c2) => (c2 ? `linear-gradient(160deg, ${c1}, ${c2})` : c
 function decoratePlate(p, a, img) {
   const cfg = a.icon_cfg || {};
   const aplica = (info) => {
+    img._info = info;                                // the last reading, so a colour chosen later (the sheet) can redraw the plate
     p.style.setProperty("--h", String(info.h));
     p.style.setProperty("--fit", String(cfg.fit || info.fit));
-    const tone = cfg.tone || info.tone;
+    // A logo that fills its whole plate (the four squares of Windows) has no plate colour to change: once a colour is chosen it sits on a plate.
+    const tone0 = cfg.tone || info.tone, tone = tone0 === "full" && p._cor ? "light" : tone0;
     if (tone && tone !== "light") p.setAttribute("data-tone", tone); else p.removeAttribute("data-tone");
     if (tone === "tile" && info.tile) p.style.setProperty("--tilec", info.tile);
     p._tile = tone === "tile" ? info.tile : null;
@@ -3029,6 +3031,8 @@ function formAparencia(a) {
     return { seletor, hex };
   };
   const pinta = () => {
+    placa._cor = !!cor;
+    if (img._info) img._aplica(img._info);         // the tone may change with the colour (a full-bleed logo takes a plate)
     if (cor) { placa.setAttribute("data-custom", "1"); placa.style.setProperty("--bgc", fundoIcone(cor, cor2)); } else placa.removeAttribute("data-custom");
     aplicaTema();                                  // the logo version follows the colour chosen
   };
@@ -3279,7 +3283,14 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
     return formas.filter((f) => f.r.changed);
   };
   const confirmarInstalacao = async () => {      // not `instalar`: that name is the global one this ends in (instalar(id, values))
-    try { await aparencia.salvar(); } catch (e) { mostrar(formas.find((f) => f.unit === (principal && principal.unit)) || formas[0]); return; }
+    if (a.variants && !inst) {
+      // The system is chosen in the form (windows-11, windows-xp…), so the app the look belongs to does not exist yet: it goes with the install.
+      const { icon, ...visual } = aparencia.exportar();
+      const mudou = Object.entries(visual).some(([k, v]) => k !== "webui" && v) || Object.values(visual.webui || {}).some((w) => Object.values(w).some(Boolean));
+      if (mudou) S.preLook[a.id] = visual; else delete S.preLook[a.id];
+    } else {
+      try { await aparencia.salvar(); } catch (e) { mostrar(formas.find((f) => f.unit === (principal && principal.unit)) || formas[0]); return; }
+    }
     const mudadas = await conferir();
     if (!mudadas) return;
     if (mudadas.length && formas.some((f) => f.raw.difere() && mudadas.includes(f))) {   // both at once: the code wins
@@ -3731,16 +3742,19 @@ async function run(action, file = "") {
   const custom = action === "install" && S.preCustom[a.id] ? S.preCustom[a.id] : null;
   const unidades = action === "install" && S.preUnit[a.id] ? S.preUnit[a.id] : null;
   const linhas = action === "install" && S.preDrop[a.id] ? S.preDrop[a.id] : null;
+  const visual = action === "install" && a.variants && S.preLook[a.id] ? S.preLook[a.id] : null;
   const purge = action === "remove" && !!($("p-form").querySelector("[data-purge]") || {}).checked;
   const iniciar = () => api("/api/run", { app: a.id, action, secrets, vars, file, confirm,
                                        ...(trial ? { trial, trial_purge } : {}), ...(custom ? { custom } : {}),
                                        ...(unidades ? { custom_units: unidades, ack: !!S.preUnitAck[a.id] } : {}),
                                        ...(linhas ? { custom_dropins: linhas, ack_dropin: true } : {}),
+                                       ...(visual ? { look: visual } : {}),
                                        ...(purge ? { purge: true } : {}), ...(Object.keys(options).length ? { options } : {}), ...(respostas.length ? { choices: respostas } : {}) });
   await (action === "install" ? installFlow(a, iniciar) : follow(iniciar));
   if (custom) delete S.preCustom[a.id];
   if (unidades) { delete S.preUnit[a.id]; delete S.preUnitAck[a.id]; }
   if (linhas) { delete S.preDrop[a.id]; delete S.preDropAck[a.id]; }
+  if (visual) delete S.preLook[a.id];
   if (action === "backup" || action === "restore") showBackups(a);
 }
 
