@@ -224,6 +224,10 @@ def build(base, dest, inst, all_taken, ports=None, free=port_free, fingerprint="
             continue
         alvo = dest / rel.parent / rename(rel.name, ids, suffix)
         alvo.parent.mkdir(parents=True, exist_ok=True)
+        if rel.parts[0] == "options" and f.name.endswith(".container.conf"):
+            # What an install option adds to the main unit names the app's own folders and units, like the units do: the instance's, not the base's
+            alvo.write_text(rename(f.read_text(), ids, suffix))
+            continue
         shutil.copy2(f, alvo)
     if variant is not None:
         apply_variant(base, dest, variant)
@@ -340,7 +344,10 @@ def selftest():
         (base / "memos-net.network").write_text("[Network]\nNetworkName=memos-net\n")
         (base / "memos.env.example").write_text("A=1\n")
         (base / "icon.svg").write_text("<svg/>")
+        (base / "options").mkdir()
+        (base / "options" / "mode-full.container.conf").write_text("[Container]\nVolume=%h/.config/containers/volumes/memos/cache:/cache:z\n")
         ports, ids2 = build(base, dest, "casa", {5230}, free=lambda p: True)
+        assert "volumes/memos-casa/cache:/cache:z" in (dest / "options" / "mode-full.container.conf").read_text(), "an option's drop-in names the instance's folders"
         assert ports == {"memos": {"5230": "5231"}}, ports
         assert (dest / "memos-casa.container").is_file() and (dest / "memos-net-casa.network").is_file()
         assert "PublishPort=5231:5230" in (dest / "memos-casa.container").read_text()

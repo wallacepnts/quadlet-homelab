@@ -18,14 +18,15 @@ Volume=%h/.config/containers/volumes/activepieces/cache:/usr/src/app/cache:z
 StopTimeout=705
 
 DropCapability=ALL
+AddCapability=NET_BIND_SERVICE
 PidsLimit=512
 NoNewPrivileges=true
 
 HealthCmd=CMD-SHELL pgrep -f "packages/server/[w]orker" > /dev/null || exit 1
-HealthInterval=30s
+HealthInterval=10s
 HealthTimeout=10s
 HealthRetries=3
-HealthStartPeriod=60s
+HealthStartPeriod=30s
 Notify=healthy
 
 [Service]

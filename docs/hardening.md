@@ -19,7 +19,7 @@ and is maintained by hand.
 | `activepieces` | no | 1 (`net_bind_service`) |
 | `activepieces-postgres` | yes | **none** + `User=999` |
 | `activepieces-redis` | yes | **none** + `User=999` |
-| `activepieces-worker` | no | **none** |
+| `activepieces-worker` | no | 1 (`net_bind_service`) |
 | `actual` | yes | **none** + `User=1000` |
 | `adguardhome` | yes | 1 (`net_bind_service`) |
 | `anki` | yes | **none** + `User=65532` |
@@ -259,11 +259,14 @@ The two secrets are required: without `AP_ENCRYPTION_KEY` and `AP_JWT_SECRET` th
 `AP_EXECUTION_MODE=UNSANDBOXED` (as in the official compose): the sandbox needs privileges that `DropCapability=ALL` takes away.
 The `full` install mode (app + worker + PostgreSQL + Redis, from the official compose; run by hand in a scratch network): PostgreSQL (`pgvector:0.8.0-pg14`)
 and Redis (`7.0.7`) accepted everything — read-only root with `/tmp` and `/var/run/postgresql` as tmpfs, no capabilities, `User=999`; the
-`vector` extension is created. The worker runs with `DropCapability=ALL` and no `NET_BIND_SERVICE` (it listens on nothing); the app with
-`AP_CONTAINER_TYPE=APP` needs `NET_BIND_SERVICE`, as before. The worker retries its socket until the app is up and then logs `Connected to API
-server`, so the app does not wait for it to be healthy; its health check is `pgrep -f "packages/server/[w]orker"` (the brackets keep the
+`vector` extension is created. The worker needs `NET_BIND_SERVICE` too, like the app: once it has reached the app it opens port 80 itself, and without the capability it
+dies with `Uncaught exception in worker: listen EACCES … 0.0.0.0:80` — which a test without an app to connect to never shows (a first note
+here said the worker needed none, and was wrong). It retries its socket until the app is up and then logs `Connected to API server`; its health check is `pgrep -f "packages/server/[w]orker"` (the brackets keep the
 probe's own shell from matching). One worker, not the compose's five replicas.
-It idles at about 2.2 GB of RAM. The embedded database is the project's "hobbyist" mode: it cannot scale out and moving to
+Memory, measured on a host (cgroup of each unit, 4 cores): the embedded install takes about 1.5 GB two minutes after the start and 2.3–2.4 GB
+after thirteen runs of a webhook + code flow (peak 2.45 GB; one Deno process per run stays, 93 processes in all); capped at 3.2 GB it was
+killed on the first run, so give it more. The `full` mode takes about 3.5 GB idle and 4.0 GB after the same runs: the app 2.7 GB (the API server
+keeps its piece catalogue in memory), the worker 1 GB (67 processes), PostgreSQL 0.25 GB, Redis 20 MB. The embedded database is the project's "hobbyist" mode: it cannot scale out and moving to
 PostgreSQL later starts over — this repository takes it because the app leaves the choice (single container, one volume for
 the backup), per the SQLite-first rule. Not tested: a real flow with a webhook through the tailnet.
 

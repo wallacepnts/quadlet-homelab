@@ -19,7 +19,7 @@ motivo — e se mantém na mão.
 | `activepieces` | no | 1 (`net_bind_service`) |
 | `activepieces-postgres` | yes | **none** + `User=999` |
 | `activepieces-redis` | yes | **none** + `User=999` |
-| `activepieces-worker` | no | **none** |
+| `activepieces-worker` | no | 1 (`net_bind_service`) |
 | `actual` | yes | **none** + `User=1000` |
 | `adguardhome` | yes | 1 (`net_bind_service`) |
 | `anki` | yes | **none** + `User=65532` |
@@ -258,11 +258,14 @@ Os dois secrets são obrigatórios: sem `AP_ENCRYPTION_KEY` e `AP_JWT_SECRET` o 
 `AP_EXECUTION_MODE=UNSANDBOXED` (como no compose oficial): o sandbox precisa de privilégios que o `DropCapability=ALL` tira.
 O modo de instalação `full` (app + worker + PostgreSQL + Redis, do compose oficial; rodado à mão numa rede de teste): o PostgreSQL (`pgvector:0.8.0-pg14`)
 e o Redis (`7.0.7`) aceitaram tudo — raiz somente leitura com `/tmp` e `/var/run/postgresql` em tmpfs, nenhuma capability, `User=999`; a
-extensão `vector` é criada. O worker roda com `DropCapability=ALL` e sem `NET_BIND_SERVICE` (ele não escuta em nada); o app com
-`AP_CONTAINER_TYPE=APP` precisa de `NET_BIND_SERVICE`, como antes. O worker tenta o socket de novo até o app subir e então registra `Connected to API
-server`, então o app não espera ele ficar saudável; o health dele é `pgrep -f "packages/server/[w]orker"` (os colchetes impedem que o shell da
+extensão `vector` é criada. O worker também precisa de `NET_BIND_SERVICE`, como o app: depois de alcançar o app ele mesmo abre a porta 80, e sem a capability morre
+com `Uncaught exception in worker: listen EACCES … 0.0.0.0:80` — o que um teste sem app para conectar nunca mostra (uma primeira nota
+aqui dizia que o worker não precisava de nenhuma, e estava errada). Ele tenta o socket de novo até o app subir e então registra `Connected to API server`; o health dele é `pgrep -f "packages/server/[w]orker"` (os colchetes impedem que o shell da
 própria sonda case). Um worker, não as cinco réplicas do compose.
-Em repouso ele usa uns 2,2 GB de RAM. O banco embutido é o modo "hobbyist" do projeto: não escala para vários nós e passar
+Memória, medida num host (cgroup de cada unit, 4 núcleos): a instalação embutida usa uns 1,5 GB dois minutos depois de subir e 2,3–2,4 GB
+depois de treze execuções de um fluxo com webhook + código (pico de 2,45 GB; um processo Deno por execução fica, 93 processos no total); com
+teto de 3,2 GB ela foi morta na primeira execução, então dê mais. O modo `full` usa uns 3,5 GB em repouso e 4,0 GB depois das mesmas execuções: o app
+2,7 GB (o servidor de API guarda o catálogo de peças na memória), o worker 1 GB (67 processos), o PostgreSQL 0,25 GB, o Redis 20 MB. O banco embutido é o modo "hobbyist" do projeto: não escala para vários nós e passar
 para o PostgreSQL depois recomeça do zero — este repositório o adota porque o app deixa a escolha (um container só, um volume
 para o backup), pela regra de SQLite primeiro. Não testado: um fluxo de verdade com webhook pela tailnet.
 
