@@ -6,6 +6,7 @@ Image=ghcr.io/activepieces/activepieces
 ContainerName=activepieces
 
 Network=tsdproxy-net.network
+Network=activepieces-net.network
 PublishPort=8135:80
 
 EnvironmentFile=%h/.config/containers/env/activepieces.env

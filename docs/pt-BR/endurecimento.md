@@ -17,6 +17,9 @@ motivo — e se mantém na mão.
 | Container | `ReadOnly` | Capabilities |
 | --- | --- | --- |
 | `activepieces` | no | 1 (`net_bind_service`) |
+| `activepieces-postgres` | yes | **none** + `User=999` |
+| `activepieces-redis` | yes | **none** + `User=999` |
+| `activepieces-worker` | no | **none** |
 | `actual` | yes | **none** + `User=1000` |
 | `adguardhome` | yes | 1 (`net_bind_service`) |
 | `anki` | yes | **none** + `User=65532` |
@@ -253,6 +256,12 @@ Sem `User=`: a imagem roda como root e guarda os dados em `/root/.activepieces`.
 
 Os dois secrets são obrigatórios: sem `AP_ENCRYPTION_KEY` e `AP_JWT_SECRET` o container sai ao iniciar. Os fluxos rodam com
 `AP_EXECUTION_MODE=UNSANDBOXED` (como no compose oficial): o sandbox precisa de privilégios que o `DropCapability=ALL` tira.
+O modo de instalação `full` (app + worker + PostgreSQL + Redis, do compose oficial; rodado à mão numa rede de teste): o PostgreSQL (`pgvector:0.8.0-pg14`)
+e o Redis (`7.0.7`) aceitaram tudo — raiz somente leitura com `/tmp` e `/var/run/postgresql` em tmpfs, nenhuma capability, `User=999`; a
+extensão `vector` é criada. O worker roda com `DropCapability=ALL` e sem `NET_BIND_SERVICE` (ele não escuta em nada); o app com
+`AP_CONTAINER_TYPE=APP` precisa de `NET_BIND_SERVICE`, como antes. O worker tenta o socket de novo até o app subir e então registra `Connected to API
+server`, então o app não espera ele ficar saudável; o health dele é `pgrep -f "packages/server/[w]orker"` (os colchetes impedem que o shell da
+própria sonda case). Um worker, não as cinco réplicas do compose.
 Em repouso ele usa uns 2,2 GB de RAM. O banco embutido é o modo "hobbyist" do projeto: não escala para vários nós e passar
 para o PostgreSQL depois recomeça do zero — este repositório o adota porque o app deixa a escolha (um container só, um volume
 para o backup), pela regra de SQLite primeiro. Não testado: um fluxo de verdade com webhook pela tailnet.

@@ -13,8 +13,43 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Automation",
-  "secrets": { "activepieces-encryption-key": "rand-hex 16", "activepieces-jwt-secret": "rand-hex 32" },
+  "secrets": {
+    "activepieces-encryption-key": "rand-hex 16",
+    "activepieces-jwt-secret": "rand-hex 32",
+    "activepieces-postgres-password": "rand-hex 32"
+  },
+  "config": {
+    "activepieces-worker.env.example": "%h/.config/containers/env/activepieces-worker.env",
+    "activepieces-postgres.env.example": "%h/.config/containers/env/activepieces-postgres.env"
+  },
+  "options": {
+    "mode": {
+      "question": { "en": "How should it run?", "pt": "Como deve rodar?" },
+      "default": "embedded",
+      "values": {
+        "embedded": {
+          "label": {
+            "en": "One container with the embedded database (the default)",
+            "pt": "Um container só, com o banco embutido (o padrão)"
+          }
+        },
+        "full": {
+          "label": {
+            "en": "PostgreSQL and Redis in their own containers, with a separate worker, as the official compose (to grow)",
+            "pt": "PostgreSQL e Redis em containers próprios, com um worker separado, como o compose oficial (para crescer)"
+          },
+          "units": ["activepieces-worker", "activepieces-postgres", "activepieces-redis"],
+          "secrets": ["activepieces-postgres-password:AP_POSTGRES_PASSWORD"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#f3edfd", "bg2": "#e0d2f9" },
   "backup": { "mode": "stop" },
-  "units": { "activepieces": {} }
+  "units": {
+    "activepieces": {},
+    "activepieces-worker": {},
+    "activepieces-postgres": { "upstream": "compose:activepieces/activepieces:docker-compose.yml" },
+    "activepieces-redis": { "upstream": "compose:activepieces/activepieces:docker-compose.yml" }
+  }
 }

@@ -1,0 +1,32 @@
+[Unit]
+Description=Activepieces Redis (job queue)
+
+[Container]
+Image=docker.io/library/redis:7.0.7
+ContainerName=activepieces-redis
+
+Network=activepieces-net.network
+NetworkAlias=redis
+
+Volume=%h/.config/containers/volumes/activepieces/redis:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL redis-cli -h 127.0.0.1 -p 6379 ping | grep -q PONG || exit 1
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=5s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,37 @@
+[Unit]
+Description=Activepieces worker (runs the flows)
+
+[Container]
+Image=ghcr.io/activepieces/activepieces
+ContainerName=activepieces-worker
+
+Network=activepieces-net.network
+
+EnvironmentFile=%h/.config/containers/env/activepieces.env
+EnvironmentFile=%h/.config/containers/env/activepieces-worker.env
+Secret=activepieces-encryption-key,type=env,target=AP_ENCRYPTION_KEY
+Secret=activepieces-jwt-secret,type=env,target=AP_JWT_SECRET
+Secret=activepieces-postgres-password,type=env,target=AP_POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/activepieces/cache:/usr/src/app/cache:z
+
+StopTimeout=705
+
+DropCapability=ALL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pgrep -f "packages/server/[w]orker" > /dev/null || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+TimeoutStopSec=720
+
+[Install]
+WantedBy=default.target
