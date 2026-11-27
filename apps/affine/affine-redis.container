@@ -1,0 +1,32 @@
+[Unit]
+Description=AFFiNE Redis (cache and queue)
+
+[Container]
+Image=docker.io/library/redis:7.4-alpine
+ContainerName=affine-redis
+
+Network=affine-net.network
+NetworkAlias=redis
+
+Volume=%h/.config/containers/volumes/affine/redis:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL redis-cli -h 127.0.0.1 -p 6379 ping | grep -q PONG || exit 1
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=5s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

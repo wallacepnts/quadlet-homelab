@@ -1,0 +1,5 @@
+[Unit]
+Description=AFFiNE network
+
+[Network]
+NetworkName=affine-net

@@ -24,6 +24,9 @@ and is maintained by hand.
 | `adguardhome` | yes | 1 (`net_bind_service`) |
 | `adventurelog` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
 | `adventurelog-db` | yes | **none** + `User=999` |
+| `affine` | yes | **none** |
+| `affine-postgres` | yes | **none** + `User=999` |
+| `affine-redis` | yes | **none** + `User=999` |
 | `anki` | yes | **none** + `User=65532` |
 | `any-sync-bundle` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `any-sync-bundle-minio` | yes | **none** + `User=1000` |
@@ -289,6 +292,23 @@ First start takes about 90 s (migrations); a later one 15–20 s, so `HealthStar
 for the database. The sign-in checks the page's origin against `SITE_URL`: opened through another address (the local IP and port) it answers
 403, so the unit's address is the tailnet one. Tested through the browser: the sign-in with the generated admin account lands on the
 dashboard. Not tested: S3 storage, the integrations, a real trip.
+
+### affine
+
+Measured on `0.27.4` with `pgvector/pgvector:0.8.0-pg16` and `redis:7.4-alpine`, run by hand in a scratch network with the flags of the units.
+PostgreSQL and Redis took everything: read-only root (`/tmp` and `/var/run/postgresql` as tmpfs), no capabilities, `User=999` (the volumes
+are chowned to 999). The app takes `DropCapability=ALL` with nothing added (it listens on 3010, not on a privileged port) and
+`ReadOnly=true` with two tmpfs: without `/app/src` it dies on start with `EROFS: read-only file system, mkdir '/app/src'`, and `/tmp` is
+needed too. No `User=`: the image runs as root and keeps its data in `/root/.affine`.
+
+PostgreSQL and Redis are not a choice: the server stores its data in PostgreSQL (Prisma, with the pgvector extension) and uses Redis for cache and
+queues; the project offers no embedded or SQLite mode. The official compose also has a one-shot `affine_migration` container; here the same
+script (`self-host-predeploy.js`) runs before the server in the app's own start command, which is what the compose does at every `up` anyway.
+The database password is a generated secret put into the connection address at start, instead of the compose's `POSTGRES_HOST_AUTH_METHOD=trust`.
+
+Up in 10–14 s, `/info` answers `AFFiNE 0.27.4 Server`; the health check is a `fetch` from Node, since the image has no curl or wget. At rest the app takes
+about 300 MB, PostgreSQL 70 MB and Redis 10 MB. Tested: the first admin account created through `/api/setup/create-admin-user` and signed in through
+`/api/auth/sign-in`, and the sign-in page of the web app loaded in a browser. Not tested: a workspace with docs and uploads, the desktop client, email, AI or the indexer.
 
 ### anki
 

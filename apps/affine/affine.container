@@ -1,0 +1,47 @@
+[Unit]
+Description=AFFiNE (docs, whiteboards and databases)
+After=affine-postgres.service affine-redis.service
+Requires=affine-postgres.service affine-redis.service
+
+[Container]
+Image=ghcr.io/toeverything/affine
+ContainerName=affine
+Exec=-c "export DATABASE_URL=postgresql://affine:$$AFFINE_DB_PASSWORD@postgres:5432/affine; node ./scripts/self-host-predeploy.js && exec node ./dist/main.js"
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+Network=affine-net.network
+PublishPort=8138:3010
+
+EnvironmentFile=%h/.config/containers/env/affine.env
+Secret=affine-postgres-password,type=env,target=AFFINE_DB_PASSWORD
+
+Volume=%h/.config/containers/volumes/affine/storage:/root/.affine/storage:Z
+Volume=%h/.config/containers/volumes/affine/config:/root/.affine/config:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/app/src:size=16M
+DropCapability=ALL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL node -e "fetch('http://127.0.0.1:3010/info').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=affine
+Label=tsdproxy.port.web=443/https:3010/http
+Label=tsdproxy.dash.icon=mdi/notebook-edit-outline
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

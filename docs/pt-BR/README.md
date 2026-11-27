@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-105 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+106 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (137 das 141 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (140 das 144 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -180,6 +180,7 @@ aqui.
 | <img src="../../apps/actual-budget/icon.svg" width="48" height="48" alt=""> | [Actual Budget](../../apps/actual-budget) | Uma ferramenta simples para planejar e acompanhar seu dinheiro. |
 | <img src="../../apps/adguardhome/icon.svg" width="48" height="48" alt=""> | [AdGuard Home](../../apps/adguardhome) | Bloqueia anúncios e rastreadores em toda a sua rede. |
 | <img src="../../apps/adventurelog/icon.svg" width="48" height="48" alt=""> | [AdventureLog](../../apps/adventurelog) | Um diário de viagens para os seus roteiros e lugares. |
+| <img src="../../apps/affine/icon.svg" width="48" height="48" alt=""> | [AFFiNE](../../apps/affine) | Documentos, quadros brancos e bancos de dados num só espaço. |
 | <img src="../../apps/anki/icon.svg" width="48" height="48" alt=""> | [Anki](../../apps/anki) | Um servidor de sincronização para os seus cartões do Anki. |
 | <img src="../../apps/any-sync-bundle/icon.svg" width="48" height="48" alt=""> | [any-sync-bundle](../../apps/any-sync-bundle) | Um servidor de sincronização para o app Anytype. |
 | <img src="../../apps/audiobookshelf/icon.svg" width="48" height="48" alt=""> | [Audiobookshelf](../../apps/audiobookshelf) | Um servidor para seus audiolivros e podcasts. |

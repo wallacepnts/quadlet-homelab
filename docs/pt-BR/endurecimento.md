@@ -24,6 +24,9 @@ motivo — e se mantém na mão.
 | `adguardhome` | yes | 1 (`net_bind_service`) |
 | `adventurelog` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
 | `adventurelog-db` | yes | **none** + `User=999` |
+| `affine` | yes | **none** |
+| `affine-postgres` | yes | **none** + `User=999` |
+| `affine-redis` | yes | **none** + `User=999` |
 | `anki` | yes | **none** + `User=65532` |
 | `any-sync-bundle` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `any-sync-bundle-minio` | yes | **none** + `User=1000` |
@@ -287,6 +290,23 @@ também seja publicada para arm64.
 O primeiro início leva uns 90 s (migrações); um seguinte, 15–20 s, daí `HealthStartPeriod=120s`. Saudável, o app usa uns 420 MB e o banco uns 165 MB.
 O login confere a origem da página com o `SITE_URL`: aberto por outro endereço (o IP local e a porta) responde 403, então o endereço da unit é o da
 tailnet. Testado pelo navegador: o login com a conta de administrador gerada chega ao painel. Não testado: armazenamento S3, as integrações, uma viagem de verdade.
+
+### affine
+
+Medido na `0.27.4` com `pgvector/pgvector:0.8.0-pg16` e `redis:7.4-alpine`, rodados à mão numa rede de teste com as flags das units.
+O PostgreSQL e o Redis aceitaram tudo: raiz somente leitura (`/tmp` e `/var/run/postgresql` em tmpfs), nenhuma capability, `User=999` (os volumes
+recebem o dono 999). O app aceita `DropCapability=ALL` sem acrescentar nada (ele escuta na 3010, não numa porta privilegiada) e
+`ReadOnly=true` com dois tmpfs: sem `/app/src` ele morre ao iniciar com `EROFS: read-only file system, mkdir '/app/src'`, e o `/tmp` também é
+preciso. Sem `User=`: a imagem roda como root e guarda os dados em `/root/.affine`.
+
+O PostgreSQL e o Redis não são escolha: o servidor guarda os dados no PostgreSQL (Prisma, com a extensão pgvector) e usa o Redis para cache e
+filas; o projeto não oferece modo embutido nem SQLite. O compose oficial também tem um container de uso único, `affine_migration`; aqui o mesmo
+script (`self-host-predeploy.js`) roda antes do servidor no próprio comando de início do app, que é o que o compose faz a cada `up` de qualquer jeito.
+A senha do banco é um secret gerado, posto no endereço de conexão ao iniciar, no lugar do `POSTGRES_HOST_AUTH_METHOD=trust` do compose.
+
+Sobe em 10–14 s, o `/info` responde `AFFiNE 0.27.4 Server`; o health é um `fetch` do Node, já que a imagem não tem curl nem wget. Em repouso o app usa
+uns 300 MB, o PostgreSQL 70 MB e o Redis 10 MB. Testado: a primeira conta de administrador criada por `/api/setup/create-admin-user` e o login por
+`/api/auth/sign-in`, e a página de login do app web carregada num navegador. Não testado: um espaço de trabalho com documentos e anexos, o cliente de desktop, e-mail, IA ou o indexador.
 
 ### anki
 
