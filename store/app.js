@@ -3359,10 +3359,15 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   const papelUnid = (x) => (ehApp(x) ? null : papelDe(x.unit, imagemDe(x)));
   const motores = formas.map((x) => (ehApp(x) ? null : motorDe(imagemDe(x).replace(/@sha256:.*/, "").replace(/:[^/]*$/, ""), x.unit)));
   const bancos = formas.filter((x) => papelUnid(x) === "db").length;
+  // The name the app gives the container itself (app.json units.<unit>.title), in the language of the panel.
+  const tituloDe = (x) => { const tt = (a.units.find((u) => u.unit === x.unit) || {}).title; return tt ? (typeof tt === "string" ? tt : tt[S.lang] || tt.en || "") : ""; };
+  // With no program and no title, the container is named by what its unit says, in words ("doory-api-2h" of the instance "2h" → "Api"), not by "Auxiliar".
+  const nomeLegivel = (x) => { let n = nomeCurto(x); const sufixo = a.instance_of ? a.id.slice(a.instance_of.length) : ""; if (sufixo && n.endsWith(sufixo)) n = n.slice(0, -sufixo.length); n = n.replace(new RegExp(`^${(a.instance_of || a.id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-`), ""); return n.replace(/[-_]+/g, " ").replace(/^\p{L}/u, (c) => c.toUpperCase()); };
   const nomeDeUnid = (x, i) => {
     if (ehApp(x)) return t("roleApp");
+    if (tituloDe(x)) return tituloDe(x);
     if (motores[i]) return motores.filter((m) => m === motores[i]).length > 1 ? `${motores[i]} · ${nomeCurto(x)}` : motores[i];
-    return papelUnid(x) === "db" && bancos === 1 ? t("role_db") : `${rotuloUnid(x)} · ${nomeCurto(x)}`;
+    return papelUnid(x) === "db" && bancos === 1 ? t("role_db") : nomeLegivel(x);
   };
   const chipsUnid = formas.map((x, i) => h("button", { type: "button", role: "tab", onclick: () => mostrar(x),
     title: ehApp(x) ? "" : `${papelUnid(x) ? t(`role_${papelUnid(x)}`) : t("roleHelper")} · ${nomeCurto(x)}${imagemDe(x) ? ` · ${imagemDe(x).replace(/@sha256:.*/, "")}` : ""}` }, nomeDeUnid(x, i)));

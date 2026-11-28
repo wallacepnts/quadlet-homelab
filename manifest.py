@@ -698,6 +698,9 @@ def problems(data, grupos, folder=None):
             erros.append(f'"{k}" must be an object')
     if "units" in data and not isinstance(data["units"], dict):
         erros.append('"units" must be an object')
+    for unidade, c in (data.get("units") or {}).items() if isinstance(data.get("units"), dict) else []:
+        if isinstance(c, dict) and "title" in c and not _text_ok(c["title"]):
+            erros.append(f'"units" {unidade}: "title" is a text, or {{en, pt}} (the name the store gives this container)')
     if "downloads" in data:
         baixas = data["downloads"]
         if not isinstance(baixas, list) or not baixas:

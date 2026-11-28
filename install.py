@@ -5211,6 +5211,8 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         p = instaladas.get(u.name)
         units.append({
             "unit": u.stem,
+            # The name the store gives this container (app.json units.<unit>.title), when the app says one: a text or {en, pt}.
+            "title": ((s.manifest.get("units") or {}).get(u.stem) or {}).get("title"),
             "image": imagem,
             # What runs, which is not what the repository pins until --update.
             "installed_image": imagepin.effective_image(p) if p else None,
