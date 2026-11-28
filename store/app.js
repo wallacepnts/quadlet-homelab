@@ -1251,7 +1251,10 @@ function decoratePlate(p, a, img) {
     if (tone === "tile" && info.tile) p.style.setProperty("--tilec", info.tile);
     p._tile = tone === "tile" ? info.tile : null;
     trocaFundoTile(p, img);
-    if (cfg.bg && tone !== "full") { p.setAttribute("data-custom", "1"); p.style.setProperty("--bgc", fundoIcone(cfg.bg, cfg.bg2)); } else p.removeAttribute("data-custom");
+    // A full-bleed picture with see-through parts (the mascot cut out of its background) shows the colour the manifest gives behind it: that is `data-fullbg`, not a plate chosen over a logo.
+    p.removeAttribute("data-fullbg");
+    if (cfg.bg && tone !== "full") { p.setAttribute("data-custom", "1"); p.style.setProperty("--bgc", fundoIcone(cfg.bg, cfg.bg2)); }
+    else { p.removeAttribute("data-custom"); if (cfg.bg && tone === "full") { p.setAttribute("data-fullbg", "1"); p.style.setProperty("--bgc", fundoIcone(cfg.bg, cfg.bg2)); } }
   };
   p.style.setProperty("--h", String(hueDe(a.id)));
   img._aplica = aplica;                              // the plate that holds this image now: a kept image moves from plate to plate
