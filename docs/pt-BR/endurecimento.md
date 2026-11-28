@@ -94,6 +94,7 @@ motivo — e se mantém na mão.
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `savapage` | no | 8 (`audit_write`, `chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `seerr` | yes | **none** + `UserNS=keep-id` |
 | `sonarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `memos` | yes | **none** + `User=1000` |
@@ -599,6 +600,22 @@ tsdproxy.
 
 Medido de novo na `1.76.0`, que trocou o `--rc-web-gui` pelo comando `rclone gui` (GUI na 5572, API na 5573): o mesmo endurecimento vale; a
 GUI responde 200, a API 401 sem o login e 200 com ele, e o novo health check (`wget` na porta da GUI) fica saudável.
+
+### savapage
+
+Medido na `1.7.0-final`, construída aqui a partir do instalador do próprio projeto (`savapage.build` + a `Containerfile` da pasta: Debian bookworm com CUPS, Java e as
+ferramentas de impressão; o projeto não publica imagem de container, e as duas da comunidade são uma candidata a release 1.6.0). O container roda o `supervisord`, que
+inicia o `cupsd` como root, o notificador do CUPS como root e o servidor Java como `savapage`. As capabilities saíram de tirar uma de cada vez de um conjunto que funciona:
+`CHOWN`, `FOWNER`, `KILL`, `NET_BIND_SERVICE` (o CUPS na 631), `AUDIT_WRITE`, `SETUID` e `SETGID` não saem (cada uma tirada termina no supervisor ou no app web sem subir);
+`SYS_CHROOT` não foi preciso. A `DAC_OVERRIDE` fica só para o script de início, que preenche as pastas vazias montadas do host a partir da cópia guardada na imagem e as entrega
+ao `savapage`; o servidor em si rodou sem ela. Recusados: `ReadOnly=true` (não tentado: o servidor, o CUPS e o supervisor gravam em vários lugares) e um `User=` que não seja root
+(o supervisor e o CUPS rodam como root e trocam de usuário sozinhos).
+
+O `app-server start` faz fork e sai com 0, o que o `supervisord` toma por queda (o programa vai a FATAL enquanto o processo Java segue vivo): o programa é um laço que espera o
+processo Java. O `roottasks` do notificador instala o notificador do CUPS e sai, então roda uma vez (`autorestart = false`). A senha do administrador não é um secret do app,
+e sim a linha `admin.password=` de `data/admin.properties`, que o script de início grava a partir do secret gerado; a SavaPage a transforma em hash ao iniciar. Testado pelo navegador: o login em `/admin`
+com essa senha chega ao painel, que avisa que a moeda, o e-mail e a organização ainda precisam ser definidos. Saudável ocupa ~420 MB e 89 processos (threads da JVM incluídas). O primeiro início
+constrói a imagem (uns 6 minutos, 1,5 GB). Não testado: uma impressora, uma impressão, a opção PostgreSQL (ainda não há: usa o Derby embutido).
 
 ### vikunja
 

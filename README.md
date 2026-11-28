@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-109 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+110 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (148 of the 152 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (149 of the 153 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -262,6 +262,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/rclone/icon.svg" width="48" height="48" alt=""> | [rclone](./apps/rclone) | Move files between your cloud accounts. |
 | <img src="./apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](./apps/retrom) | A library for your retro games. |
 | <img src="./apps/sabnzbd/icon.svg" width="48" height="48" alt=""> | [SABnzbd](./apps/sabnzbd) | A Usenet downloader. |
+| <img src="./apps/savapage/icon.png" width="48" height="48" alt=""> | [SavaPage](./apps/savapage) | A print portal: web print queue, quotas and accounting. |
 | <img src="./apps/searxng/icon.png" width="48" height="48" alt=""> | [SearXNG](./apps/searxng) | Search the web without being tracked. |
 | <img src="./apps/seerr/icon.svg" width="48" height="48" alt=""> | [Seerr](./apps/seerr) | Request movies and series for your media server. |
 | <img src="./apps/sonarr/icon.svg" width="48" height="48" alt=""> | [Sonarr](./apps/sonarr) | TV series collection manager. |

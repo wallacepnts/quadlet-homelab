@@ -384,8 +384,8 @@ def check_container(path, folder):
                         f"its own, pin the image and remove it")
     if "floating" not in exemptions(text):
         for key, value in ds:
-            if key != "Image":
-                continue
+            if key != "Image" or value.endswith((".build", ".image")):
+                continue            # an image the folder builds itself (a `.build` file): its version is the file's own, not a registry tag
             if bare_image(value):
                 if path.stem not in image_templates(folder):
                     error("rule 9", f"{ref} has an image with no tag and no `[image]` template for "

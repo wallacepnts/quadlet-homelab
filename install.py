@@ -722,7 +722,7 @@ class Service:
         self.manifest = manifest.load(self.dir)
         self.ini = manifest.view(self.dir)
 
-        self.units = sorted(self.dir.glob("*.container")) + sorted(self.dir.glob("*.network"))
+        self.units = sorted(self.dir.glob("*.container")) + sorted(self.dir.glob("*.network")) + sorted(self.dir.glob("*.build"))
         # The install options (app.json "options"): what was chosen at the install, or what is passed now,
         # or the defaults. A unit only some value names is part of the service only when a chosen value says so.
         escolhidas = options if options is not None else saved_options(self.home, name)
@@ -742,8 +742,8 @@ class Service:
             if not chosen.is_file():
                 raise SystemExit(f"apps/{name}/{only}.container does not exist")
             # The `.network` files stay: `Network=` names the file, and Quadlet
-            # cannot generate the unit without it. They are cheap and inert.
-            self.units = [chosen] + sorted(self.dir.glob("*.network"))
+            # cannot generate the unit without it. They are cheap and inert. A `.build` stays for the same reason (`Image=x.build`).
+            self.units = [chosen] + sorted(self.dir.glob("*.network")) + sorted(self.dir.glob("*.build"))
         # A unit rewritten whole by the person (the store's "your own .container") stands in for the repository's:
         # same file name, other place. Everything below and everything that reads `s.units` sees it, and the
         # repository's file is still what `source` falls back on.
@@ -1658,6 +1658,9 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
         if unit_masked(s.home, unit):
             steps.append(skipped_restart(unit))
         else:
+            for b in build_services(main):
+                steps.append((f"systemctl --user restart {b}  (builds the image: it can take minutes)",
+                              lambda b=b: run(["systemctl", "--user", "restart", b])))
             steps.append((f"systemctl --user restart {unit}{mark}",
                           lambda unit=unit, cname=cname: restart_unit(unit, cname)))
     else:
@@ -1665,6 +1668,15 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
         warnings.append(f"stack with no main unit — start the one you want: "
                         f"systemctl --user start <one of: {names}>")
     return steps, warnings
+
+
+def build_services(unit_path):
+    """The services that build the image of a unit (`Image=x.build` -> `x-build`), which have to be restarted for a changed
+    Containerfile or version to make a new image: restarting the container alone keeps the image already built."""
+    try:
+        return [v[:-len(".build")] + "-build" for k, v in directives_of(unit_path) if k == "Image" and v.endswith(".build")]
+    except OSError:
+        return []
 
 
 def run_lenient(cmd):
@@ -2323,6 +2335,9 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
         if unit_masked(s.home, unit):
             steps.append(skipped_restart(unit))
             continue
+        for b in build_services(path) if path else []:
+            steps.append((f"systemctl --user restart {b}  (builds the image: it can take minutes)",
+                          lambda b=b: run(["systemctl", "--user", "restart", b])))
         steps.append((f"systemctl --user restart {unit}{mark}",
                       lambda unit=unit, cname=cname: reinicia(unit, cname)))
     if espera > 0 and any(not unit_masked(s.home, u) for u in targets):
@@ -2696,7 +2711,7 @@ def plan_remove(s, purge):
             # the siblings still carry `Network=`, and Quadlet generates
             # nothing for a unit whose network file is gone — they keep running
             # and never come back, with `systemctl start` naming no file.
-            if s.only and u.suffix == ".network":
+            if s.only and u.suffix in (".network", ".build"):
                 continue
             target = dest / u.name
             if target.exists():

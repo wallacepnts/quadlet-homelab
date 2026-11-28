@@ -1,0 +1,11 @@
+[Unit]
+Description=SavaPage image (built from the installer of the project)
+
+[Build]
+ImageTag=localhost/savapage:1.7.0-final
+File=%h/.config/containers/volumes/savapage/build/Containerfile
+SetWorkingDirectory=%h/.config/containers/volumes/savapage/build
+BuildArg=SAVAPAGE_VERSION=1.7.0-final
+
+[Service]
+TimeoutStartSec=1200

@@ -1,0 +1,29 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "SavaPage",
+  "short_desc": {
+    "en": "A print portal: web print queue, quotas and accounting.",
+    "pt": "Um portal de impressão: fila web, cotas e contabilidade."
+  },
+  "description": {
+    "en": "An open print management server: users send documents by IPP, AirPrint, e-mail or upload to a private web queue, preview and edit them in the browser and print them on any printer of the CUPS it brings. Quotas, pay-per-print, delegated printing and an audit trail. It is built here from the project's own installer, since it publishes no container image",
+    "pt": "Um servidor aberto de gerenciamento de impressão: os usuários mandam documentos por IPP, AirPrint, e-mail ou envio de arquivo para uma fila web privada, veem e editam no navegador e imprimem em qualquer impressora do CUPS que ele traz. Cotas, impressão paga, impressão delegada e trilha de auditoria. É construído aqui a partir do instalador do próprio projeto, que não publica imagem de container"
+  },
+  "author": "Rijk Ravestein",
+  "website": "https://www.savapage.org/",
+  "source": "https://code.savapage.org/savapage/",
+  "docs": "https://wiki.savapage.org/howto/docker",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64"],
+  "category": "Tools",
+  "secrets": { "savapage-admin-password": "rand-alnum 24" },
+  "config": {
+    "Containerfile": "%h/.config/containers/volumes/savapage/build/Containerfile",
+    "supervisord.conf": "%h/.config/containers/volumes/savapage/build/supervisord.conf",
+    "savapage-start.sh": "%h/.config/containers/volumes/savapage/build/savapage-start.sh"
+  },
+  "login": { "user": "admin", "password": "savapage-admin-password" },
+  "icon": { "bg": "#f1f4ee", "bg2": "#dde5d3" },
+  "backup": { "mode": "stop" },
+  "units": { "savapage": { "upstream": "-" } }
+}

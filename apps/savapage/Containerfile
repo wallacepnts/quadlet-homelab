@@ -1,0 +1,30 @@
+FROM docker.io/library/debian:bookworm
+
+ARG SAVAPAGE_VERSION
+
+RUN apt-get update && apt-get install --no-install-recommends --no-install-suggests -y binutils cpio \
+    ca-certificates cups cups-bsd debianutils default-jdk-headless gzip imagemagick librsvg2-bin perl poppler-utils \
+    qpdf supervisor wkhtmltopdf libheif-examples findutils curl hplip procps \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY savapage-start.sh /usr/local/bin/savapage-start.sh
+
+RUN useradd -rmd /opt/savapage -s /bin/bash -G lpadmin savapage && chown savapage:savapage /opt/savapage
+
+ENV SAVAPAGE_NS=SP_
+ENV SP_CONTAINER=DOCKER
+
+USER savapage
+RUN curl -fsSL -o /opt/savapage/savapage-setup.bin "https://www.savapage.org/download/installer/savapage-setup-${SAVAPAGE_VERSION}-linux-x64.bin" \
+    && bash /opt/savapage/savapage-setup.bin -n \
+    && rm /opt/savapage/savapage-setup.bin
+USER root
+RUN /opt/savapage/server/bin/linux-x64/roottasks pam \
+    && mkdir -p /usr/local/share/savapage-dist \
+    && for d in data custom ext logs; do cp -a /opt/savapage/server/$d /usr/local/share/savapage-dist/$d; done \
+    && cp -a /etc/cups /usr/local/share/savapage-dist/cups
+
+EXPOSE 631 8631 8632
+
+CMD ["/bin/sh", "/usr/local/bin/savapage-start.sh"]

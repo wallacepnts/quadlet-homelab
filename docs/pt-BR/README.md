@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-109 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+110 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (148 das 152 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (149 das 153 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -263,6 +263,7 @@ aqui.
 | <img src="../../apps/rclone/icon.svg" width="48" height="48" alt=""> | [rclone](../../apps/rclone) | Mova arquivos entre as suas contas na nuvem. |
 | <img src="../../apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](../../apps/retrom) | Uma biblioteca para os seus jogos retrô. |
 | <img src="../../apps/sabnzbd/icon.svg" width="48" height="48" alt=""> | [SABnzbd](../../apps/sabnzbd) | Um baixador de Usenet. |
+| <img src="../../apps/savapage/icon.png" width="48" height="48" alt=""> | [SavaPage](../../apps/savapage) | Um portal de impressão: fila web, cotas e contabilidade. |
 | <img src="../../apps/searxng/icon.png" width="48" height="48" alt=""> | [SearXNG](../../apps/searxng) | Pesquise na web sem ser rastreado. |
 | <img src="../../apps/seerr/icon.svg" width="48" height="48" alt=""> | [Seerr](../../apps/seerr) | Peça filmes e séries para o seu servidor de mídia. |
 | <img src="../../apps/sonarr/icon.svg" width="48" height="48" alt=""> | [Sonarr](../../apps/sonarr) | Gerenciador de coleção de séries. |
