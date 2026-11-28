@@ -953,8 +953,8 @@ msg-jobticket-settled-ok Ticket de trabalho {0} quitado com sucesso.
 msg-auth-mode-not-available A autenticação "{0}" não está disponível.
 msg-login-not-possible O login não é possível no momento. Tente novamente mais tarde.
 msg-user-home-dir-create-error Não foi possível criar a pasta de SafePages.
-msg-login-install-mode O aplicativo está sendo instalado. Aguarde alguns minutos e tente novamente.
-msg-login-app-config O aplicativo está sendo configurado. Aguarde alguns minutos e tente novamente.
+msg-login-install-mode A configuração inicial ainda não foi concluída. O administrador precisa entrar em /admin e definir a moeda, o e-mail e a organização; até lá, só a página de administração aceita login.
+msg-login-app-config O aplicativo ainda está sendo configurado. Aguarde alguns minutos e tente novamente; se continuar, o administrador deve concluir a configuração inicial em /admin.
 msg-login-totp-required O TOTP é obrigatório.
 msg-login-failed Falha na autenticação.
 msg-login-missing-privilege Privilégios insuficientes.

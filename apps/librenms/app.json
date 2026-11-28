@@ -1,0 +1,69 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "LibreNMS",
+  "short_desc": {
+    "en": "Network monitoring by SNMP: devices, graphs and alerts.",
+    "pt": "Monitoramento de rede por SNMP: aparelhos, gráficos e alertas."
+  },
+  "description": {
+    "en": "An auto-discovering network monitoring system: it finds the switches, routers, servers and printers of the network by SNMP, draws their graphs and sends alerts. The official image, with MariaDB, Redis and a separate dispatcher that does the polling; receivers for syslog and SNMP traps are optional",
+    "pt": "Um sistema de monitoramento de rede que descobre sozinho: acha por SNMP os switches, roteadores, servidores e impressoras da rede, desenha os gráficos e envia alertas. A imagem oficial, com MariaDB, Redis e um dispatcher separado que faz as consultas; os receptores de syslog e de traps SNMP são opcionais"
+  },
+  "author": "LibreNMS",
+  "website": "https://www.librenms.org/",
+  "source": "https://github.com/librenms/docker",
+  "docs": "https://docs.librenms.org/",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "secrets": { "librenms-db-password": "rand-hex 32" },
+  "config": {
+    "librenms-dispatcher.env.example": "%h/.config/containers/env/librenms-dispatcher.env",
+    "librenms-db.env.example": "%h/.config/containers/env/librenms-db.env",
+    "librenms-snmptrapd.env.example": "%h/.config/containers/env/librenms-snmptrapd.env",
+    "librenms-syslogng.env.example": "%h/.config/containers/env/librenms-syslogng.env"
+  },
+  "options": {
+    "syslog": {
+      "question": { "en": "Receive syslog from the devices?", "pt": "Receber o syslog dos aparelhos?" },
+      "default": "off",
+      "values": {
+        "off": { "label": { "en": "No (the default)", "pt": "Não (o padrão)" } },
+        "on": {
+          "label": {
+            "en": "Yes — a syslog receiver on port 5514",
+            "pt": "Sim — um receptor de syslog na porta 5514"
+          },
+          "units": ["librenms-syslogng"]
+        }
+      }
+    },
+    "traps": {
+      "question": {
+        "en": "Receive SNMP traps from the devices?",
+        "pt": "Receber os traps SNMP dos aparelhos?"
+      },
+      "default": "off",
+      "values": {
+        "off": { "label": { "en": "No (the default)", "pt": "Não (o padrão)" } },
+        "on": {
+          "label": {
+            "en": "Yes — a trap receiver on port 5162",
+            "pt": "Sim — um receptor de traps na porta 5162"
+          },
+          "units": ["librenms-snmptrapd"]
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#e8f1fa", "bg2": "#cfe0f1" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "librenms": { "upstream": "librenms/librenms", "image": "{version}" },
+    "librenms-dispatcher": { "upstream": "librenms/librenms", "image": "{version}" },
+    "librenms-snmptrapd": { "upstream": "librenms/librenms", "image": "{version}" },
+    "librenms-syslogng": { "upstream": "librenms/librenms", "image": "{version}" },
+    "librenms-db": { "upstream": "-" },
+    "librenms-redis": { "upstream": "-" }
+  }
+}

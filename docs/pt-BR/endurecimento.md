@@ -80,6 +80,12 @@ motivo — e se mantém na mão.
 | `kiwix` | yes | **none** + `User=1001` |
 | `koffan` | yes | **none** + `User=1000` |
 | `komga` | yes | **none** + `User=1000` |
+| `librenms` | no | 7 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
+| `librenms-db` | yes | **none** + `User=999` |
+| `librenms-dispatcher` | no | 6 (`chown`, `dac_override`, `fowner`, `net_raw`, `setgid`, `setuid`) |
+| `librenms-redis` | yes | **none** + `User=999` |
+| `librenms-snmptrapd` | no | 7 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
+| `librenms-syslogng` | no | 7 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
 | `lubelogger` | no | **none** |
 | `mailpit` | yes | **none** + `User=1000` |
 | `mdrop` | yes | **none** |
@@ -515,6 +521,24 @@ log e `/actuator/health` respondendo 200 —, não só com o container rodando.
 
 O `HealthStartPeriod=90s` não é folga: a JVM leva uns onze segundos para subir
 aqui antes da primeira varredura, e biblioteca fria demora mais.
+
+### librenms
+
+Medido na `26.11.0` (a imagem oficial `librenms/librenms`, que roda o app web, o cron e o SNMP sob o s6-overlay) com `mariadb:12.3.4` e `redis:7.2-alpine`.
+O banco e o Redis aceitaram tudo: raiz somente leitura (`/tmp`, e `/run/mysqld` no MariaDB, como tmpfs), nenhuma capability, `User=999`. O app precisa de sete
+capabilities, achadas tirando cada uma de um conjunto que funciona: `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETUID` e `SETGID` (o início acerta os donos de `/data` e troca para o
+usuário `librenms`: sem qualquer uma delas o container não sobe) e `NET_BIND_SERVICE` (o `snmpd` escuta na 161: sem ela o serviço `snmpd` sai com 1 em loop);
+a `NET_RAW` fica para o ping ICMP das consultas, que o compose do projeto também lista, e **não** foi testada contra um aparelho. A `KILL` não foi preciso (o compose do projeto
+lista também a `NET_ADMIN`, e ela também não foi preciso). Recusados: `ReadOnly=true` (não tentado: a imagem grava em vários lugares) e um `User=` que não seja root (o s6-overlay
+começa como root e troca de usuário sozinho).
+
+O dispatcher é a mesma imagem iniciada com `SIDECAR_DISPATCHER=1`, e precisa do mesmo conjunto sem a `NET_BIND_SERVICE`: sem a `FOWNER` ou sem a `SETUID`/`SETGID` o
+serviço em Python (`librenms-service.py`) nunca inicia, enquanto o container ainda fica `healthy` — o teste de saúde procura esse processo, e não o serviço do s6, que
+seria sempre encontrado. Os dois receptores opcionais (`snmptrapd` e `syslogng`) são a mesma imagem com o conjunto do dispatcher mais a `NET_BIND_SERVICE` (162 e 514 por dentro) e
+não foram reduzidos. O host os publica na 5162 e na 5514, pois o Podman sem root não publica abaixo da 1024.
+
+Em repouso, o app ocupa ~155 MB (150 processos), o dispatcher ~71 MB (72), o MariaDB ~207 MB e o Redis ~9 MB. O primeiro início roda as migrações (uns dois minutos), daí o
+`HealthStartPeriod=120s`. Testado: o instalador web responde na porta local (302 para o instalador). Não testado: o instalador até o fim, um aparelho, uma consulta, um alerta, os receptores.
 
 ### paperless-ngx
 

@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-110 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+111 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (149 das 153 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (155 das 159 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -229,6 +229,7 @@ aqui.
 | <img src="../../apps/kiwix/icon.svg" width="48" height="48" alt=""> | [Kiwix](../../apps/kiwix) | Leia a Wikipédia e outras bibliotecas sem internet. |
 | <img src="../../apps/koffan/icon.webp" width="48" height="48" alt=""> | [Koffan](../../apps/koffan) | Uma lista de compras compartilhada. |
 | <img src="../../apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](../../apps/komga) | Leia seus quadrinhos e mangás. |
+| <img src="../../apps/librenms/icon.svg" width="48" height="48" alt=""> | [LibreNMS](../../apps/librenms) | Monitoramento de rede por SNMP: aparelhos, gráficos e alertas. |
 | <img src="../../apps/lidarr/icon.svg" width="48" height="48" alt=""> | [Lidarr](../../apps/lidarr) | Gerenciador de coleção de música. |
 | <img src="../../apps/lubelogger/icon.svg" width="48" height="48" alt=""> | [LubeLogger](../../apps/lubelogger) | Acompanhe a manutenção dos seus veículos. |
 | <img src="../../apps/macos/icon.svg" width="48" height="48" alt=""> | [macOS](../../apps/macos) | macOS num container, visto pelo navegador. |

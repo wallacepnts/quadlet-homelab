@@ -1,0 +1,37 @@
+[Unit]
+Description=LibreNMS MariaDB
+
+[Container]
+Image=docker.io/library/mariadb:12.3.4
+ContainerName=librenms-db
+Exec=mariadbd --innodb-file-per-table=1 --lower-case-table-names=0 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+Network=librenms-net.network
+NetworkAlias=mariadb
+
+EnvironmentFile=%h/.config/containers/env/librenms-db.env
+Secret=librenms-db-password,type=env,target=MYSQL_PASSWORD
+
+Volume=%h/.config/containers/volumes/librenms/db:/var/lib/mysql:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/run/mysqld:size=16M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL healthcheck.sh --connect --innodb_initialized
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,5 @@
+[Unit]
+Description=LibreNMS network
+
+[Network]
+NetworkName=librenms-net

@@ -1,0 +1,49 @@
+[Unit]
+Description=LibreNMS (network monitoring by SNMP)
+After=librenms-db.service librenms-redis.service
+Requires=librenms-db.service librenms-redis.service
+Wants=librenms-dispatcher.service
+
+[Container]
+Image=docker.io/librenms/librenms
+ContainerName=librenms
+
+Network=tsdproxy-net.network
+Network=librenms-net.network
+PublishPort=8144:8000
+
+EnvironmentFile=%h/.config/containers/env/librenms.env
+Secret=librenms-db-password,type=env,target=DB_PASSWORD
+
+Volume=%h/.config/containers/volumes/librenms/data:/data:z
+
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=NET_BIND_SERVICE
+AddCapability=NET_RAW
+AddCapability=SETGID
+AddCapability=SETUID
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8000/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=120s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=librenms
+Label=tsdproxy.port.web=443/https:8000/http
+Label=tsdproxy.dash.icon=mdi/lan
+
+[Service]
+Restart=always
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target
