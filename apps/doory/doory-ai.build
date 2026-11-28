@@ -1,0 +1,11 @@
+[Unit]
+Description=Doory AI server image (built from the project's own sources of the same release)
+
+[Build]
+ImageTag=localhost/doory-ai:0.3.1
+File=%h/.config/containers/volumes/doory/build/Containerfile.ai
+SetWorkingDirectory=%h/.config/containers/volumes/doory/build
+BuildArg=DOORY_VERSION=0.3.1
+
+[Service]
+TimeoutStartSec=1800

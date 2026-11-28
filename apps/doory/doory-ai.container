@@ -1,0 +1,33 @@
+[Unit]
+Description=Doory AI server (background removal on the server)
+
+[Container]
+Image=doory-ai.build
+ContainerName=doory-ai
+
+Network=doory-net.network
+NetworkAlias=doory-ai
+
+EnvironmentFile=%h/.config/containers/env/doory-ai.env
+Secret=doory-ai-key,type=env,target=API_KEY
+
+ReadOnly=true
+Tmpfs=/tmp:mode=1777,size=256M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PORT'] + '/health')"
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+MemoryMax=3G
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

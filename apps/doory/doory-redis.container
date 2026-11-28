@@ -1,0 +1,32 @@
+[Unit]
+Description=Doory Redis (shares the live rooms and the edits between the processes; nothing is stored)
+
+[Container]
+Image=docker.io/library/redis:7.2-alpine
+ContainerName=doory-redis
+Exec=redis-server --save "" --appendonly no
+
+Network=doory-net.network
+NetworkAlias=doory-redis
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+Tmpfs=/data:size=16M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL redis-cli -h 127.0.0.1 -p 6379 ping | grep -q PONG || exit 1
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=5s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

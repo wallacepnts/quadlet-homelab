@@ -4,7 +4,7 @@ Description=Doory API (designs, accounts, uploads and exports)
 [Container]
 Image=ghcr.io/shaongitbd/doory-backend
 ContainerName=doory-api
-Exec=-c "if [ \"$$DOORY_DATABASE\" = postgres ]; then export DATABASE_URL=\"postgres://doory:$$DOORY_POSTGRES_PASSWORD@doory-postgres:5432/doory\"; fi; exec /app/docker-entrypoint.sh \"$$@\"" sh gunicorn doory.wsgi:application --bind 0.0.0.0:8000 --worker-class gthread --threads 4 --timeout 120 --graceful-timeout 30 --worker-tmp-dir /dev/shm --access-logfile -
+Exec=-c "if [ \"$$DOORY_DATABASE\" = postgres ]; then export DATABASE_URL=\"postgres://doory:$$DOORY_POSTGRES_PASSWORD@doory-postgres:5432/doory\"; fi; if [ -n \"$$DOORY_AI_KEY\" ]; then export AI_PROVIDER_1_AUTH_VALUE=\"Bearer $$DOORY_AI_KEY\"; fi; exec /app/docker-entrypoint.sh \"$$@\"" sh gunicorn doory.wsgi:application --bind 0.0.0.0:8000 --worker-class gthread --threads 4 --timeout 120 --graceful-timeout 30 --worker-tmp-dir /dev/shm --access-logfile -
 Entrypoint=/bin/sh
 RunInit=true
 
@@ -15,11 +15,12 @@ EnvironmentFile=%h/.config/containers/env/doory-api.env
 EnvironmentFile=%h/.config/containers/env/doory.env
 Secret=doory-secret-key,type=env,target=DJANGO_SECRET_KEY
 Secret=doory-postgres-password,type=env,target=DOORY_POSTGRES_PASSWORD
+Secret=doory-ai-key,type=env,target=DOORY_AI_KEY
 Secret=doory-admin-password,type=env,target=DJANGO_SUPERUSER_PASSWORD
 
 Volume=%h/.config/containers/volumes/doory/db:/db:z
 Volume=%h/.config/containers/volumes/doory/media:/app/media:z
-Volume=%h/.config/containers/volumes/doory/exports:/app/exports:Z
+Volume=%h/.config/containers/volumes/doory/exports:/app/exports:z
 
 ShmSize=512m
 

@@ -1,0 +1,31 @@
+# The reference AI server of Doory (background removal), built from the project's own sources of the same release: the steps are those of
+# deploy/ai-server/Dockerfile of the project, with the two files fetched by version instead of copied from a clone.
+FROM docker.io/library/python:3.12-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
+
+ARG DOORY_VERSION
+ARG MODELS="isnet-general-use,u2netp"
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    U2NET_HOME=/models \
+    NUMBA_CACHE_DIR=/tmp/numba \
+    OMP_NUM_THREADS=4 \
+    PORT=7000 \
+    AVAILABLE_MODELS=${MODELS}
+
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/* \
+    && groupadd -g 10001 app && useradd -u 10001 -g app -M -s /usr/sbin/nologin app
+
+WORKDIR /app
+ADD --chmod=0644 https://raw.githubusercontent.com/shaongitbd/doory/v${DOORY_VERSION}/deploy/ai-server/requirements.txt requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+RUN mkdir -p /models && python -c "import os; from rembg import new_session; [new_session(m.strip()) for m in os.environ['AVAILABLE_MODELS'].split(',') if m.strip()]" \
+    && chmod -R a+rX /models
+
+ADD --chmod=0644 https://raw.githubusercontent.com/shaongitbd/doory/v${DOORY_VERSION}/deploy/ai-server/app.py app.py
+
+USER app
+EXPOSE 7000
+
+CMD ["sh", "-c", "exec uvicorn app:app --host 0.0.0.0 --port \"$PORT\" --workers 1 --no-server-header --timeout-graceful-shutdown 20"]

@@ -6,7 +6,7 @@ Requires=doory-api.service
 [Container]
 Image=ghcr.io/shaongitbd/doory-backend
 ContainerName=doory-realtime
-Exec=-c "if [ \"$$DOORY_DATABASE\" = postgres ]; then export DATABASE_URL=\"postgres://doory:$$DOORY_POSTGRES_PASSWORD@doory-postgres:5432/doory\"; fi; exec /app/docker-entrypoint.sh \"$$@\"" sh uvicorn doory.asgi:application --host 0.0.0.0 --port 8001 --workers 1 --ws auto --ws-max-size 2097152 --lifespan off --no-server-header --timeout-graceful-shutdown 20
+Exec=-c "if [ \"$$DOORY_DATABASE\" = postgres ]; then export DATABASE_URL=\"postgres://doory:$$DOORY_POSTGRES_PASSWORD@doory-postgres:5432/doory\"; fi; if [ -n \"$$DOORY_AI_KEY\" ]; then export AI_PROVIDER_1_AUTH_VALUE=\"Bearer $$DOORY_AI_KEY\"; fi; exec /app/docker-entrypoint.sh \"$$@\"" sh uvicorn doory.asgi:application --host 0.0.0.0 --port 8001 --workers 1 --ws auto --ws-max-size 2097152 --lifespan off --no-server-header --timeout-graceful-shutdown 20
 Entrypoint=/bin/sh
 RunInit=true
 
@@ -18,6 +18,7 @@ EnvironmentFile=%h/.config/containers/env/doory.env
 EnvironmentFile=%h/.config/containers/env/doory-realtime.env
 Secret=doory-secret-key,type=env,target=DJANGO_SECRET_KEY
 Secret=doory-postgres-password,type=env,target=DOORY_POSTGRES_PASSWORD
+Secret=doory-ai-key,type=env,target=DOORY_AI_KEY
 
 Volume=%h/.config/containers/volumes/doory/db:/db:z
 Volume=%h/.config/containers/volumes/doory/media:/app/media:z

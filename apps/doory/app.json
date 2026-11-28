@@ -20,14 +20,18 @@
   "secrets": {
     "doory-secret-key": "rand-base64 48",
     "doory-admin-password": "rand-alnum 24",
-    "doory-postgres-password": "rand-hex 32"
+    "doory-postgres-password": "rand-hex 32",
+    "doory-ai-key": "rand-urlsafe 32"
   },
   "config": {
     "doory-api.env.example": "%h/.config/containers/env/doory-api.env",
     "doory-realtime.env.example": "%h/.config/containers/env/doory-realtime.env",
     "doory.env.example": "%h/.config/containers/env/doory.env",
-    "doory-postgres.env.example": "%h/.config/containers/env/doory-postgres.env"
+    "doory-postgres.env.example": "%h/.config/containers/env/doory-postgres.env",
+    "doory-mcp.env.example": "%h/.config/containers/env/doory-mcp.env",
+    "doory-ai.env.example": "%h/.config/containers/env/doory-ai.env"
   },
+  "managed": { "Containerfile.ai": "%h/.config/containers/volumes/doory/build/Containerfile.ai" },
   "login": { "user": "admin@doory.local", "password": "doory-admin-password" },
   "options": {
     "database": {
@@ -122,6 +126,59 @@
           }
         }
       }
+    },
+    "redis": {
+      "question": { "en": "Add Redis?", "pt": "Acrescentar o Redis?" },
+      "default": "off",
+      "values": {
+        "off": { "label": { "en": "No (the default)", "pt": "Não (o padrão)" } },
+        "on": {
+          "label": {
+            "en": "Yes — shares live rooms and edits between the processes (nothing is stored in it)",
+            "pt": "Sim — divide as salas ao vivo e as edições entre os processos (nada fica guardado nele)"
+          },
+          "units": ["doory-redis"]
+        }
+      }
+    },
+    "mcp": {
+      "question": {
+        "en": "Add the MCP server for AI assistants?",
+        "pt": "Acrescentar o servidor MCP para assistentes de IA?"
+      },
+      "default": "off",
+      "values": {
+        "off": { "label": { "en": "No (the default)", "pt": "Não (o padrão)" } },
+        "on": {
+          "label": {
+            "en": "Yes — an assistant (Claude, Cursor…) works on a person's designs with a token they create",
+            "pt": "Sim — um assistente (Claude, Cursor…) trabalha nos designs de uma pessoa com um token que ela cria"
+          },
+          "units": ["doory-mcp"]
+        }
+      }
+    },
+    "ai": {
+      "question": {
+        "en": "Add the AI server for background removal?",
+        "pt": "Acrescentar o servidor de IA para remoção de fundo?"
+      },
+      "default": "off",
+      "values": {
+        "off": {
+          "label": {
+            "en": "No — the removal runs in the browser (the default)",
+            "pt": "Não — a remoção roda no navegador (o padrão)"
+          }
+        },
+        "on": {
+          "label": {
+            "en": "Yes — a server with finer cuts (hair, thin edges); built here from the project's sources, about 1 GB and several minutes",
+            "pt": "Sim — um servidor com recortes mais finos (cabelo, bordas finas); construído aqui a partir do código do projeto, uns 1 GB e vários minutos"
+          },
+          "units": ["doory-ai"]
+        }
+      }
     }
   },
   "icon": { "bg": "#c9bcf9", "tone": "full" },
@@ -130,6 +187,9 @@
     "doory": { "upstream": "shaongitbd/doory", "image": "{version}" },
     "doory-api": { "upstream": "shaongitbd/doory", "image": "{version}" },
     "doory-realtime": { "upstream": "shaongitbd/doory", "image": "{version}" },
-    "doory-postgres": { "upstream": "-" }
+    "doory-postgres": { "upstream": "-" },
+    "doory-mcp": { "upstream": "shaongitbd/doory", "image": "{version}" },
+    "doory-redis": { "upstream": "-" },
+    "doory-ai": { "upstream": "-" }
   }
 }
