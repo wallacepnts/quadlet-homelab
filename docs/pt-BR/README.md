@@ -248,7 +248,7 @@ aqui.
 | <img src="../../apps/ntfy/icon.svg" width="48" height="48" alt=""> | [ntfy](../../apps/ntfy) | Envie notificações para o seu celular. |
 | <img src="../../apps/omni-tools/icon.png" width="48" height="48" alt=""> | [Omni Tools](../../apps/omni-tools) | Ferramentas úteis que rodam no seu navegador. |
 | <img src="../../apps/openwebui/icon.svg" width="48" height="48" alt=""> | [Open WebUI](../../apps/openwebui) | Uma interface de chat para modelos de IA. |
-| <img src="../../apps/opengym/icon.png" width="48" height="48" alt=""> | [openGym](../../apps/opengym) | Um registro de treinos e de peso: rotinas e exercícios. |
+| <img src="../../apps/opengym/icon.svg" width="48" height="48" alt=""> | [openGym](../../apps/opengym) | Um registro de treinos e de peso: rotinas e exercícios. |
 | <img src="../../apps/openwa/icon.svg" width="48" height="48" alt=""> | [OpenWA](../../apps/openwa) | Envie mensagens de WhatsApp a partir dos seus outros apps. |
 | <img src="../../apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](../../apps/owncloud) | A sua própria nuvem de arquivos. |
 | <img src="../../apps/owntracks/icon.svg" width="48" height="48" alt=""> | [OwnTracks](../../apps/owntracks) | Registre a sua localização pelo celular. |
