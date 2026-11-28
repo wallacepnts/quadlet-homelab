@@ -27,6 +27,7 @@ and is maintained by hand.
 | `affine` | yes | **none** |
 | `affine-postgres` | yes | **none** + `User=999` |
 | `affine-redis` | yes | **none** + `User=999` |
+| `agent-zero` | no | 3 (`net_bind_service`, `setgid`, `setuid`) |
 | `anki` | yes | **none** + `User=65532` |
 | `any-sync-bundle` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `any-sync-bundle-minio` | yes | **none** + `User=1000` |
@@ -310,6 +311,19 @@ The database password is a generated secret put into the connection address at s
 Up in 10–14 s, `/info` answers `AFFiNE 0.27.4 Server`; the health check is a `fetch` from Node, since the image has no curl or wget. At rest the app takes
 about 300 MB, PostgreSQL 70 MB and Redis 10 MB. Tested: the first admin account created through `/api/setup/create-admin-user` and signed in through
 `/api/auth/sign-in`, and the sign-in page of the web app loaded in a browser. Not tested: a workspace with docs and uploads, the desktop client, email, AI or the indexer.
+
+### agent-zero
+
+Measured on `v2.16` (about 8.8 GB on disk: a Kali-based image that runs supervisord with the web app, SearXNG and an SSH server). The three
+capabilities were found by taking each one out of a working set: `NET_BIND_SERVICE` (the web app listens on 80 inside), and `SETUID` and `SETGID`
+(SearXNG starts as its own user: with `NET_BIND_SERVICE` alone it exits 127 in a loop). `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `KILL`, `SYS_CHROOT`
+and `AUDIT_WRITE` were not needed: the page, the sign-in and SearXNG answer with all of them dropped. Refused: `ReadOnly=true` (the start script
+copies the application into `/a0` and writes to `/root`: `cp: cannot create regular file '/root/.bashrc': Read-only file system`) and a non-root
+`User=` (supervisord and the SSH server run as root, and the image starts as root).
+
+Idle it holds 36 processes (peak 42) and about 1.2 GB, so `PidsLimit=1024` leaves room for what the agent starts (a browser, code of its own);
+that was not measured under load. A start takes a couple of minutes, hence `HealthStartPeriod=180s`. Tested: the sign-in with `AUTH_LOGIN` and
+`AUTH_PASSWORD` lands on the home page. Not tested: a model, a task, the SSH server or the browser tools.
 
 ### anki
 

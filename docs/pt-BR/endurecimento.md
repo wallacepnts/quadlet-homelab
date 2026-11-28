@@ -27,6 +27,7 @@ motivo — e se mantém na mão.
 | `affine` | yes | **none** |
 | `affine-postgres` | yes | **none** + `User=999` |
 | `affine-redis` | yes | **none** + `User=999` |
+| `agent-zero` | no | 3 (`net_bind_service`, `setgid`, `setuid`) |
 | `anki` | yes | **none** + `User=65532` |
 | `any-sync-bundle` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `any-sync-bundle-minio` | yes | **none** + `User=1000` |
@@ -308,6 +309,19 @@ A senha do banco é um secret gerado, posto no endereço de conexão ao iniciar,
 Sobe em 10–14 s, o `/info` responde `AFFiNE 0.27.4 Server`; o health é um `fetch` do Node, já que a imagem não tem curl nem wget. Em repouso o app usa
 uns 300 MB, o PostgreSQL 70 MB e o Redis 10 MB. Testado: a primeira conta de administrador criada por `/api/setup/create-admin-user` e o login por
 `/api/auth/sign-in`, e a página de login do app web carregada num navegador. Não testado: um espaço de trabalho com documentos e anexos, o cliente de desktop, e-mail, IA ou o indexador.
+
+### agent-zero
+
+Medido na `v2.16` (cerca de 8,8 GB em disco: uma imagem baseada no Kali que roda o supervisord com o app web, o SearXNG e um servidor SSH). As três
+capabilities saíram de tirar uma de cada vez de um conjunto que funciona: `NET_BIND_SERVICE` (o app web escuta na 80 por dentro), e `SETUID` e `SETGID`
+(o SearXNG inicia como usuário próprio: só com `NET_BIND_SERVICE` ele sai com 127 em loop). `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `KILL`, `SYS_CHROOT`
+e `AUDIT_WRITE` não foram precisas: a página, o login e o SearXNG respondem com todas tiradas. Recusados: `ReadOnly=true` (o script de início
+copia a aplicação para `/a0` e grava em `/root`: `cp: cannot create regular file '/root/.bashrc': Read-only file system`) e um `User=` que não seja
+root (o supervisord e o servidor SSH rodam como root, e a imagem começa como root).
+
+Em repouso ele mantém 36 processos (pico de 42) e cerca de 1,2 GB, então `PidsLimit=1024` deixa folga para o que o agente abre (um navegador,
+código próprio); isso não foi medido sob carga. Um início leva alguns minutos, daí `HealthStartPeriod=180s`. Testado: o login com `AUTH_LOGIN` e
+`AUTH_PASSWORD` chega à página inicial. Não testado: um modelo, uma tarefa, o servidor SSH nem as ferramentas de navegador.
 
 ### anki
 

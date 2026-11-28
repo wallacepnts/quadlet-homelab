@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Agent Zero",
+  "short_desc": {
+    "en": "An AI agent that works in a Linux of its own.",
+    "pt": "Um agente de IA que trabalha num Linux próprio."
+  },
+  "description": {
+    "en": "A general AI agent that writes and runs code, browses the web and keeps memory, inside its own Linux container — you give it a task in a chat, it plans, uses tools and sub-agents, and reports back. Needs a model: an account, an API key or a local model server",
+    "pt": "Um agente de IA geral que escreve e roda código, navega na web e guarda memória, dentro de um container Linux próprio — você dá a tarefa num chat, e ele planeja, usa ferramentas e subagentes e responde. Precisa de um modelo: uma conta, uma chave de API ou um servidor de modelo local"
+  },
+  "author": "Agent Zero",
+  "website": "https://www.agent-zero.ai/",
+  "source": "https://github.com/agent0ai/agent-zero",
+  "docs": "https://www.agent-zero.ai/p/docs/",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "AI",
+  "secrets": { "agent-zero-password": "rand-alnum 24" },
+  "login": { "user": "admin", "password": "agent-zero-password" },
+  "icon": { "bg": "#26262b", "bg2": "#111114" },
+  "backup": { "mode": "stop" },
+  "units": { "agent-zero": { "upstream": "agent0ai/agent-zero", "image": "v{version}" } }
+}
