@@ -110,6 +110,12 @@ and is maintained by hand.
 | `n8n` | no | **none** + `UserNS=keep-id` |
 | `neko` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `netbootxyz` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
+| `nextcloud` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
+| `nextcloud-cron` | no | 2 (`setgid`, `setuid`) |
+| `nextcloud-mariadb` | yes | **none** + `User=999` |
+| `nextcloud-postgres` | yes | **none** + `User=70` |
+| `nextcloud-redis` | yes | **none** + `User=999` |
+| `nextcloud-web` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `nginx` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `node-red` | no | **none** + `UserNS=keep-id` |
 | `ntfy` | yes | **none** + `User=1000` |
@@ -542,6 +548,23 @@ not pruned. The host publishes them on 5162 and 5514, since a rootless Podman ca
 
 Idle, the app takes ~155 MB (150 processes), the dispatcher ~71 MB (72), MariaDB ~207 MB and Redis ~9 MB. First start runs the migrations (a couple of minutes), hence
 `HealthStartPeriod=120s`. Tested: the web installer answers on the local port (302 to the installer). Not tested: the installer to the end, a device, a poll, an alert, the receivers.
+
+### nextcloud
+
+Measured on `35.0.3` (the official `nextcloud` image) with `postgres:17.11-alpine`, `mariadb:11.8.9`, `redis:7.4-alpine` and `nginx:1.30.8-alpine-slim`. The databases and Redis took
+everything: read-only root (`/tmp`, `/var/run/postgresql`, `/run/mysqld` as tmpfs), no capabilities, `User=70` (Alpine's PostgreSQL), `User=999` (MariaDB, Redis). Both databases were
+tried with the real app: the installer ran and `status.php` answered `installed: true`. The app needs six capabilities, each one taken out of a working set and refused:
+`CHOWN`, `DAC_OVERRIDE`, `FOWNER` and `SETUID`/`SETGID` (the start copies the application into `/var/www/html` and hands it to `www-data`: without any of them `rsync` ends with 23 and the
+container restarts in a loop) and `NET_BIND_SERVICE` (Apache listens on 80). In the PHP-FPM mode the app listens on 9000 and needs only the first five (that was tested), but its unit
+keeps the six, since a drop-in cannot take a capability away.
+
+The cron unit runs `busybox crond`, which drops to `www-data` for every job: with no capabilities each run logged `crond: can't set groups: Operation not permitted` and `lastcron` stood still
+while the container looked `healthy` (its probe only looks for the process); with `SETUID` and `SETGID` the jobs run and `lastcron` moves every five minutes. The nginx of the FPM mode needs
+`CHOWN` (its temp folders), `SETUID`/`SETGID` (the worker user) and `NET_BIND_SERVICE` (80): each of the four taken out ended in an `[emerg]`. Tested end to end: nginx in front of the FPM app answers
+`status.php` with `installed: true`. Refused: `ReadOnly=true` on the app (not tried: it writes the whole of `/var/www/html`) and a non-root `User=`.
+
+The default database is SQLite (the repository's rule); the setup is only done by the image when `SQLITE_DATABASE` (or the variables of another database) is set, otherwise it opens the web installer.
+The trusted domains and the proxy come from `NEXTCLOUD_TRUSTED_DOMAINS` and `TRUSTED_PROXIES`; `OVERWRITEPROTOCOL` is left out, so the local `http` address keeps working.
 
 ### paperless-ngx
 

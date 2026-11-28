@@ -13,6 +13,8 @@ Network=nextcloud-net.network
 Volume=%h/.config/containers/volumes/nextcloud/html:/var/www/html:z
 
 DropCapability=ALL
+AddCapability=SETGID
+AddCapability=SETUID
 PidsLimit=256
 NoNewPrivileges=true
 
