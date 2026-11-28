@@ -1,0 +1,31 @@
+[Unit]
+Description=Nuvio image proxy
+
+[Container]
+Image=docker.io/darthsim/imgproxy:v3.30.1
+ContainerName=nuvio-imgproxy
+
+Network=nuvio-net.network
+NetworkAlias=imgproxy
+
+EnvironmentFile=%h/.config/containers/env/nuvio-imgproxy.env
+
+Volume=%h/.config/containers/volumes/nuvio/storage:/var/lib/storage:ro,z
+
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD imgproxy health
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=45
+
+[Install]
+WantedBy=default.target

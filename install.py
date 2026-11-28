@@ -809,6 +809,7 @@ class Service:
             base = Path(path).name
             is_file = ((self.dir / f"{base}.example").exists()
                        or path in self.config_dests()
+                       or path in {str(d) for _, d in self.managed_files()}
                        # Already a file on disk, or declared as one by whichever
                        # app owns it: a unit may mount a file out of another
                        # service's volume, and that service's app.json is the

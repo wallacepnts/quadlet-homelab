@@ -105,6 +105,16 @@ and is maintained by hand.
 | `jellyfin` | no | podman default + `UserNS=keep-id` |
 | `lidarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `navidrome` | yes | **none** + `User=1000` |
+| `nuvio` | yes | 1 (`net_bind_service`) |
+| `nuvio-auth` | no | **none** |
+| `nuvio-dashboard` | no | **none** |
+| `nuvio-db` | no | podman default |
+| `nuvio-functions` | no | **none** |
+| `nuvio-imgproxy` | no | **none** |
+| `nuvio-kong` | no | podman default |
+| `nuvio-rest` | no | **none** |
+| `nuvio-setup` | yes | **none** |
+| `nuvio-storage` | no | **none** |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -613,6 +623,18 @@ three `healthy`. Not tested: signing in, creating a design, an export (PDF, imag
 
 The Tika unit's image (Ubuntu minimal with Java) has `bash` and no `curl` or `wget`: the probe is the same `/dev/tcp` one as
 cookcli's, on port 9998 and `GET /version`, which answers `200` (measured, with `ReadOnly` and every capability dropped).
+
+### nuvio
+
+The Nuvio backend is the project's Supabase stack, ten units. What each took, measured with the app running (sign-up through the gateway, an avatar read back from storage, the migrations and the avatar upload of `nuvio-setup`):
+
+- `DropCapability=ALL` with nothing added: auth, REST, storage, imgproxy, edge functions, the dashboard and the setup unit.
+- `nuvio` (Caddy) needs `NET_BIND_SERVICE`: the binary carries that file capability, and with every capability dropped `exec /usr/bin/caddy` fails with `operation not permitted`, even though it listens on 8080. It is also `ReadOnly=true` with `/data` and `/config` on tmpfs.
+- `nuvio-kong` and `nuvio-db` keep the default capabilities and run as the image's own user: Kong's entrypoint writes its declarative config under `/usr/local/kong`, and the Supabase Postgres entrypoint initialises and `chown`s the data folder as root before dropping to `postgres`. Neither was taken further.
+- The database's `/etc/postgresql-custom` is a **named** volume, not a bind: the image keeps its Postgres config there, and a bind mount hides it (`configuration file "/etc/postgresql/postgresql.conf" contains errors`); a named volume is filled from the image on first use.
+- The PostgreSQL password reaches auth, REST and storage as `PGPASSWORD` from the podman secret, so no connection string carries it (PostgREST's image has no shell to build one in).
+- The two API keys are not random: they are JWTs signed with the JWT secret, so the `nuvio-anon-key` and `nuvio-service-role-key` recipes read `nuvio-jwt-secret` back with `podman secret inspect --showsecret` and sign with `openssl`. That needs the JWT secret created first, which the manifest order guarantees.
+- Not run: Studio, Realtime and the connection pooler of the project's compose (Studio is an admin UI reached by SSH tunnel; Realtime is behind a profile and the project's guides do not require it).
 
 ### pkvault
 

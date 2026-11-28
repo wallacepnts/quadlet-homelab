@@ -1,0 +1,36 @@
+[Unit]
+Description=Nuvio API gateway (Kong)
+
+[Container]
+Image=docker.io/kong/kong:3.9.1
+ContainerName=nuvio-kong
+Exec=/home/kong/kong-entrypoint.sh
+Entrypoint=/bin/sh
+
+Network=nuvio-net.network
+NetworkAlias=kong
+
+EnvironmentFile=%h/.config/containers/env/nuvio-kong.env
+Secret=nuvio-anon-key,type=env,target=SUPABASE_ANON_KEY
+Secret=nuvio-service-role-key,type=env,target=SUPABASE_SERVICE_KEY
+Secret=nuvio-dashboard-password,type=env,target=DASHBOARD_PASSWORD
+
+Volume=%h/.config/containers/volumes/nuvio/api/kong.yml:/home/kong/temp.yml:ro,Z
+Volume=%h/.config/containers/volumes/nuvio/api/kong-entrypoint.sh:/home/kong/kong-entrypoint.sh:ro,Z
+
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD kong health
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=45
+
+[Install]
+WantedBy=default.target

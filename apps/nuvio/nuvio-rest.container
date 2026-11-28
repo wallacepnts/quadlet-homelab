@@ -1,0 +1,34 @@
+[Unit]
+Description=Nuvio REST API (PostgREST)
+After=nuvio-db.service
+Requires=nuvio-db.service
+
+[Container]
+Image=docker.io/postgrest/postgrest:v14.12
+ContainerName=nuvio-rest
+
+Network=nuvio-net.network
+NetworkAlias=rest
+
+EnvironmentFile=%h/.config/containers/env/nuvio-rest.env
+Secret=nuvio-postgres-password,type=env,target=PGPASSWORD
+Secret=nuvio-jwt-secret,type=env,target=PGRST_JWT_SECRET
+Secret=nuvio-jwt-secret,type=env,target=PGRST_APP_SETTINGS_JWT_SECRET
+
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD postgrest --ready
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=45
+
+[Install]
+WantedBy=default.target

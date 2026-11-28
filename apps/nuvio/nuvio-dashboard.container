@@ -1,0 +1,32 @@
+[Unit]
+Description=Nuvio account dashboard
+After=nuvio-kong.service
+Requires=nuvio-kong.service
+
+[Container]
+Image=ghcr.io/nuviomedia/nuvio-account-dashboard@sha256:6b6976985906df71bb8603422e7e199d309d60f8114481e959838ce00cb29013
+ContainerName=nuvio-dashboard
+
+Network=nuvio-net.network
+NetworkAlias=account-dashboard
+
+EnvironmentFile=%h/.config/containers/env/nuvio-dashboard.env
+Secret=nuvio-anon-key,type=env,target=NUVIO_SUPABASE_ANON_KEY
+
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD node -e fetch('http://127.0.0.1:8080/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=45
+
+[Install]
+WantedBy=default.target

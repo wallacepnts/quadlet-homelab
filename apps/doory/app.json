@@ -81,6 +81,7 @@
         "pt": "Instalar as fontes e os modelos iniciais?"
       },
       "default": "off",
+      "group": { "en": "Content to install", "pt": "Conteúdo a instalar" },
       "values": {
         "off": {
           "label": {
@@ -102,6 +103,7 @@
         "pt": "Instalar os ícones, emojis e ilustrações?"
       },
       "default": "off",
+      "group": { "en": "Content to install", "pt": "Conteúdo a instalar" },
       "values": {
         "off": {
           "label": {
@@ -123,6 +125,7 @@
         "pt": "Instalar as músicas e os efeitos sonoros?"
       },
       "default": "off",
+      "group": { "en": "Content to install", "pt": "Conteúdo a instalar" },
       "values": {
         "off": { "label": { "en": "No (the default)", "pt": "Não (o padrão)" } },
         "on": {
@@ -139,6 +142,7 @@
         "pt": "Instalar o modelo de remoção de fundo?"
       },
       "default": "off",
+      "group": { "en": "Content to install", "pt": "Conteúdo a instalar" },
       "values": {
         "off": { "label": { "en": "No (the default)", "pt": "Não (o padrão)" } },
         "on": {

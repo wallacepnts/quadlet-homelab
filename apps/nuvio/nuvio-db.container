@@ -1,0 +1,44 @@
+[Unit]
+Description=Nuvio PostgreSQL (the Supabase image)
+
+[Container]
+Image=docker.io/supabase/postgres:17.6.1.084
+ContainerName=nuvio-db
+Exec=postgres -c config_file=/etc/postgresql/postgresql.conf -c log_min_messages=fatal
+
+Network=nuvio-net.network
+NetworkAlias=db
+
+EnvironmentFile=%h/.config/containers/env/nuvio-db.env
+Secret=nuvio-postgres-password,type=env,target=POSTGRES_PASSWORD
+Secret=nuvio-postgres-password,type=env,target=PGPASSWORD
+Secret=nuvio-jwt-secret,type=env,target=JWT_SECRET
+
+Volume=%h/.config/containers/volumes/nuvio/db/data:/var/lib/postgresql/data:Z
+Volume=nuvio-db-config:/etc/postgresql-custom
+Volume=%h/.config/containers/volumes/nuvio/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro,Z
+Volume=%h/.config/containers/volumes/nuvio/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro,Z
+Volume=%h/.config/containers/volumes/nuvio/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro,Z
+Volume=%h/.config/containers/volumes/nuvio/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro,Z
+Volume=%h/.config/containers/volumes/nuvio/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro,Z
+Volume=%h/.config/containers/volumes/nuvio/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:ro,Z
+Volume=%h/.config/containers/volumes/nuvio/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:ro,Z
+Volume=%h/.config/containers/volumes/nuvio/migrations/00000000000000_baseline.sql:/docker-entrypoint-initdb.d/migrations/99999999990000-nuvio-baseline.sql:ro,z
+Volume=%h/.config/containers/volumes/nuvio/migrations/00000000000001_auth_trigger.sql:/docker-entrypoint-initdb.d/migrations/99999999990001-nuvio-auth-trigger.sql:ro,z
+
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -U postgres -h 127.0.0.1 && psql -U supabase_admin -d postgres -Atqc 'select 1 from nuvio_migrations.schema_migrations limit 1' | grep -qx 1
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=10
+HealthStartPeriod=120s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=150
+
+[Install]
+WantedBy=default.target

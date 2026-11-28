@@ -1,0 +1,38 @@
+[Unit]
+Description=Nuvio edge functions
+After=nuvio-kong.service
+Requires=nuvio-kong.service
+
+[Container]
+Image=docker.io/supabase/edge-runtime:v1.74.0
+ContainerName=nuvio-functions
+Exec=start --main-service /home/deno/functions/main
+
+Network=nuvio-net.network
+NetworkAlias=functions
+
+EnvironmentFile=%h/.config/containers/env/nuvio-functions.env
+Secret=nuvio-jwt-secret,type=env,target=JWT_SECRET
+Secret=nuvio-anon-key,type=env,target=SUPABASE_ANON_KEY
+Secret=nuvio-service-role-key,type=env,target=SUPABASE_SERVICE_ROLE_KEY
+
+Volume=%h/.config/containers/volumes/nuvio/functions:/home/deno/functions:ro,Z
+Volume=%h/.config/containers/volumes/nuvio/deno-cache:/root/.cache/deno:Z
+
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL timeout 1 bash -c '</dev/tcp/127.0.0.1/9000'
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=45
+
+[Install]
+WantedBy=default.target

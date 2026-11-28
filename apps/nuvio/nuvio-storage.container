@@ -1,0 +1,39 @@
+[Unit]
+Description=Nuvio file storage
+After=nuvio-db.service nuvio-rest.service nuvio-imgproxy.service
+Requires=nuvio-db.service nuvio-rest.service nuvio-imgproxy.service
+
+[Container]
+Image=docker.io/supabase/storage-api:v1.60.4
+ContainerName=nuvio-storage
+
+Network=nuvio-net.network
+NetworkAlias=storage
+
+EnvironmentFile=%h/.config/containers/env/nuvio-storage.env
+Secret=nuvio-postgres-password,type=env,target=PGPASSWORD
+Secret=nuvio-jwt-secret,type=env,target=AUTH_JWT_SECRET
+Secret=nuvio-anon-key,type=env,target=ANON_KEY
+Secret=nuvio-service-role-key,type=env,target=SERVICE_KEY
+Secret=nuvio-s3-access-key-id,type=env,target=S3_PROTOCOL_ACCESS_KEY_ID
+Secret=nuvio-s3-access-key-secret,type=env,target=S3_PROTOCOL_ACCESS_KEY_SECRET
+
+Volume=%h/.config/containers/volumes/nuvio/storage:/var/lib/storage:z
+
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget --no-verbose --tries=1 --spider http://127.0.0.1:5000/status || exit 1
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=45
+
+[Install]
+WantedBy=default.target

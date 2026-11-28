@@ -1,0 +1,41 @@
+[Unit]
+Description=Nuvio setup (database updates and the avatar catalog)
+After=nuvio-storage.service nuvio-kong.service
+Requires=nuvio-storage.service nuvio-kong.service
+
+[Container]
+Image=docker.io/supabase/postgres:17.6.1.084
+ContainerName=nuvio-setup
+Exec=/setup.sh
+Entrypoint=/bin/sh
+
+Network=nuvio-net.network
+NetworkAlias=setup
+
+EnvironmentFile=%h/.config/containers/env/nuvio-setup.env
+Secret=nuvio-postgres-password,type=env,target=POSTGRES_PASSWORD
+Secret=nuvio-service-role-key,type=env,target=SERVICE_ROLE_KEY
+
+Volume=%h/.config/containers/volumes/nuvio/migrations:/migrations:ro,z
+Volume=%h/.config/containers/volumes/nuvio/avatars:/avatars:ro,Z
+Volume=%h/.config/containers/volumes/nuvio/nuvio-setup.sh:/setup.sh:ro,Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=1M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL test -f /tmp/ready
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=240s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=270
+
+[Install]
+WantedBy=default.target
