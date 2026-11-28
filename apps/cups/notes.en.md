@@ -4,6 +4,6 @@
 
 **Printing from your devices.** Point them at `ipp://<host>:6631/printers/<name>` (or the https address of the tailnet for the devices that are on it). The port is 6631 and not 631 because a rootless Podman cannot publish ports below 1024.
 
-**Drivers.** The image carries CUPS and cups-filters built from source, and no printer drivers: printers that speak IPP Everywhere / AirPrint work as they are. For one that needs a driver (HPLIP, foomatic…), build an image of your own `FROM` this one.
+**Drivers.** The image carries CUPS and cups-filters built from source, and no printer drivers: printers that speak IPP Everywhere / AirPrint work as they are. For one that needs a driver (HPLIP, `epson-inkjet-printer-escpr`…), put its `.deb` (or `.ppd`) in `~/.config/containers/volumes/cups/drivers/` and restart `cups`: the `.deb` files are installed at every start and the `.ppd` files join the list of drivers. The package must match the container's architecture. A queue with its driver on the server is shared as IPP, so Windows, Linux and Mac print to it without a driver of their own.
 
 **Which image.** OpenPrinting publishes no image of CUPS. This is a community build (`jacobalberty/cups`) of the project's own source, with tags that follow CUPS's (`v2.4.20`).

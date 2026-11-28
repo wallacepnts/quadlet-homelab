@@ -18,3 +18,9 @@ grep -q '^ *Allow all' "$conf" || sed -i 's/^\( *\)Order allow,deny$/\1Order all
 user=${CUPS_ADMIN_USER:-admin}
 if ! getent passwd "$user" >/dev/null; then useradd -M -s /usr/sbin/nologin -G lpadmin "$user"; fi
 echo "$user:$CUPS_ADMIN_PASSWORD" | chpasswd
+# Drivers of your own, from the folder `drivers` of the app: .deb packages are installed, .ppd files go to the list of drivers. A failure here does not stop the server
+if [ -d /qh-drivers ]; then
+  for deb in /qh-drivers/*.deb; do [ -e "$deb" ] && { dpkg -i "$deb" || echo "driver $deb was not installed"; }; done
+  for ppd in /qh-drivers/*.ppd; do [ -e "$ppd" ] && { mkdir -p /usr/share/cups/model/custom && cp "$ppd" /usr/share/cups/model/custom/; }; done
+fi
+true

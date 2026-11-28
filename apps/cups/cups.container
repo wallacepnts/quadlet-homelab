@@ -15,6 +15,7 @@ Secret=cups-admin-password,type=env,target=CUPS_ADMIN_PASSWORD
 
 Volume=%h/.config/containers/volumes/cups/config:/config:Z
 Volume=%h/.config/containers/volumes/cups/setup.sh:/qh-setup.sh:ro,Z
+Volume=%h/.config/containers/volumes/cups/drivers:/qh-drivers:ro,Z
 
 DropCapability=ALL
 AddCapability=CHOWN
