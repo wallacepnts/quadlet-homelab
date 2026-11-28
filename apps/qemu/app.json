@@ -41,7 +41,8 @@
         { "value": "manjaro", "label": "Manjaro — 4.1 GB" },
         { "value": "kubuntu", "label": "Kubuntu — 4.4 GB" },
         { "value": "ubuntu", "label": "Ubuntu Desktop — 6.0 GB" },
-        { "value": "centos", "label": "CentOS — 7.0 GB" }
+        { "value": "centos", "label": "CentOS — 7.0 GB" },
+        { "value": "custom", "label": "My own ISO — you choose the file here" }
       ]
     }
   },
@@ -208,6 +209,13 @@
         "icon": "icons/centos.svg",
         "bg": "#fae6f5",
         "bg2": "#f3c4e8"
+      },
+      "custom": {
+        "name": "custom",
+        "title": "Linux (own ISO)",
+        "icon": "icon.svg",
+        "bg": "#e6f3fa",
+        "bg2": "#c4e3f3"
       }
     }
   },

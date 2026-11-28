@@ -467,7 +467,7 @@ def fetch_icon(url):
 
 # An app that takes the person's own ISO: the choice value that means it, the variant it installs as (so the instance's volume), and the file
 # the project looks for in its `storage` folder. The panel sends the file straight to where the install will look for it.
-ISO_APPS = {"windows": ("custom", "windows-custom", "custom.iso")}
+ISO_APPS = {"windows": ("custom", "windows-custom", "custom.iso"), "qemu": ("custom", "qemu-custom", "custom.iso")}
 
 
 def apply_look(cat):
