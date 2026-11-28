@@ -1047,7 +1047,7 @@ main.apps, #home .grid { grid-template-columns: repeat(auto-fill, minmax(var(--c
 #home .sect .order select { width: auto; min-height: 24px; padding: 0 var(--s-2); font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; }
 #home .sect .arrow { min-height: 24px; min-width: 24px; width: 28px; padding: 0; background: transparent; color: var(--muted); border: 0; box-shadow: none; }
 #home .sect .arrow:hover { color: var(--fg); }
-.row-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: var(--cap-w); gap: var(--s-3); overflow-x: auto; overflow-y: visible; padding: var(--s-2) 0 var(--s-3); scrollbar-width: none; scroll-snap-type: x proximity; }
+.row-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: var(--cap-w); gap: var(--s-3); overflow-x: auto; overflow-y: visible; padding: var(--s-2) 1rem var(--s-3); margin-inline: -1rem; scroll-padding-inline: 1rem; scrollbar-width: none; scroll-snap-type: x proximity; }
 .row-scroll::-webkit-scrollbar { display: none; } .row-scroll > * { scroll-snap-align: start; }
 
 #home .sect select.title-select { width: auto; background: transparent; border: 0; color: var(--fg); font-size: var(--fs-lg); font-weight: 500; padding: 0 var(--s-1); min-height: 28px; }
