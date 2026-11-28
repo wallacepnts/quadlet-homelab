@@ -49,6 +49,9 @@ and is maintained by hand.
 | `copyparty` | yes | **none** + `User=1000` |
 | `cups` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `docuseal` | yes | **none** + `User=1000` |
+| `doory` | yes | **none** |
+| `doory-api` | yes | **none** + `User=10001` |
+| `doory-realtime` | yes | **none** + `User=10001` |
 | `donetick` | yes | **none** + `User=1000` |
 | `dozzle` | yes | **none** + `User=1000` |
 | `excalidash` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -580,6 +583,23 @@ The web renders its nginx config at start and asks a DNS server for the address 
 tailnet address, and the app is marked `requires_https`. The first profile created becomes the administrator (`FIRST_USER_ADMIN=1`).
 
 Healthy takes a few seconds and ~60 MB for the two. Tested through the tailnet address: the sign-in page renders. Not tested: creating a profile with a passkey, a workout, the import, the optional MCP container (not offered).
+
+### doory
+
+Measured on `0.3.1`: two images, `doory-backend` (Django on Python 3.14: the API under gunicorn, and the same image under uvicorn for the real-time server) and `doory-frontend` (nginx
+with the built web app, user 101, port 8080). All three took the whole ladder: read-only root, every capability dropped, a non-root user (`User=10001` for the backend, the image's own 101 for the web).
+Each needed its own tmpfs, found by running read-only: the API writes the static files at start (`/app/staticfiles`, 16 MB: without it `OSError: [Errno 30] Read-only file system: '/app/staticfiles/admin'`)
+and a control socket (`/app/.gunicorn`: without it gunicorn logs `Control server error` and goes on); the web renders its nginx config at start (`20-envsubst-on-templates.sh: /etc/nginx/conf.d is not writable`, so
+`/etc/nginx/conf.d` and `/var/cache/nginx` are tmpfs). Podman makes a tmpfs `0755`, which the non-root user cannot write: all of them carry `mode=1777`.
+
+SQLite, which the project does not document for production (its Docker and manual installs both use PostgreSQL; SQLite is the default of `DATABASE_URL` for development), was tried first: the migrations apply, the API
+and the real-time server answer, so it is the database (a single file in `/db`, shared by the two Python containers; the cache is a table of it). Its weak point is concurrent writes from the two processes under
+many editors at once, which was not tested. The database folder must **not** be mounted over `/app/data`: that folder holds the presets and the starter templates that ship in the image (`FileNotFoundError: size_presets.json`).
+
+The nginx finds the API and the real-time server by their network aliases (`doory-api`, `doory-realtime`) with the DNS of the container, so the network needs no fixed subnet; `doory-mcp` has no container (the optional MCP server
+is not offered), and nginx logs `doory-mcp could not be resolved` only if someone calls `/mcp`. The first process in the API is `RunInit=true`, which reaps the Chromium of the PDF export; `ShmSize=512m` is for that browser too.
+The site is served over https only (secure cookies, `SITE_URL` is the tailnet address). Idle: ~13 MB the web, ~330 MB the API, ~110 MB the real-time server. Tested: the home page through the tailnet address and the
+three `healthy`. Not tested: signing in, creating a design, an export (PDF, image, video: Chromium and ffmpeg), two people editing at once.
 
 ### paperless-ngx
 

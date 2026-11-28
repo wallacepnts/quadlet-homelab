@@ -1,0 +1,5 @@
+[Unit]
+Description=Doory network
+
+[Network]
+NetworkName=doory-net

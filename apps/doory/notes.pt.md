@@ -1,0 +1,7 @@
+**Crie o administrador primeiro.** Nada cria uma conta para você: rode `podman exec -it doory-api python manage.py createsuperuser` e responda às perguntas. O administrador acessa o site de administração (modelos, usuários, configurações); as outras pessoas podem se cadastrar no próprio site.
+
+**Um site novo começa vazio.** Não há modelos, ícones, ilustrações nem fontes além das do sistema. Acrescente uma vez com `podman exec doory-api python manage.py <comando>`: `seed_gallery` (categorias de modelos, instantâneo), `sync_fonts --popular 100` (fontes), `seed_templates` (dez modelos iniciais, precisa das fontes), `seed_elements` e `sync_element_packs` (formas, ícones, emojis e ilustrações: uns 130 MB, alguns minutos) e `sync_models` (o modelo de remoção de fundo, 4,6 MB). Eles baixam da internet, podem ser repetidos, e uma falha não quebra nada.
+
+**Abra pelo endereço da tailnet** (https). O site é configurado com esse endereço e seus cookies são seguros, então o `http://<IP>:8146` local mostra a página mas não consegue entrar.
+
+**O que não está aqui.** O servidor MCP (para assistentes de IA), o Redis que divide as salas ao vivo entre vários workers em tempo real e o servidor de IA de remoção de fundo são peças opcionais do projeto que este app não oferece. O banco é um arquivo SQLite só, que o projeto não documenta para produção: para muita gente editando ao mesmo tempo, avise e dá para acrescentar uma opção de PostgreSQL.

@@ -1,0 +1,43 @@
+[Unit]
+Description=Doory (design editor, an open source Canva alternative)
+After=doory-api.service doory-realtime.service
+Requires=doory-api.service doory-realtime.service
+
+[Container]
+Image=ghcr.io/shaongitbd/doory-frontend
+ContainerName=doory
+
+Network=tsdproxy-net.network
+Network=doory-net.network
+NetworkAlias=doory-web
+PublishPort=8146:8080
+
+Volume=%h/.config/containers/volumes/doory/media:/srv/media:ro,z
+
+ReadOnly=true
+Tmpfs=/tmp:mode=1777,size=16M
+Tmpfs=/etc/nginx/conf.d:mode=1777,size=1M
+Tmpfs=/var/cache/nginx:mode=1777,size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget --spider -q http://127.0.0.1:8080/ || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=doory
+Label=tsdproxy.port.web=443/https:8080/http
+Label=tsdproxy.dash.icon=mdi/palette
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,32 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Doory",
+  "short_desc": {
+    "en": "An open source design editor, an alternative to Canva.",
+    "pt": "Um editor de design de código aberto, alternativa ao Canva."
+  },
+  "description": {
+    "en": "Design posts, presentations, thumbnails and business cards from templates or a blank page, edit together live, and export PNG, JPG, SVG, PDF, MP4, WebM and GIF — a Canva alternative you host yourself. Three containers: the web app, the API and the real-time server, on SQLite",
+    "pt": "Crie posts, apresentações, miniaturas e cartões de visita a partir de modelos ou de uma página em branco, edite junto em tempo real e exporte PNG, JPG, SVG, PDF, MP4, WebM e GIF — uma alternativa ao Canva que você hospeda. Três containers: o app web, a API e o servidor em tempo real, sobre SQLite"
+  },
+  "author": "Siam",
+  "website": "https://doory.art/",
+  "source": "https://github.com/shaongitbd/doory",
+  "docs": "https://github.com/shaongitbd/doory/tree/main/docs/self-hosting",
+  "license": "AAL",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "requires_https": true,
+  "secrets": { "doory-secret-key": "rand-base64 48" },
+  "config": {
+    "doory-api.env.example": "%h/.config/containers/env/doory-api.env",
+    "doory-realtime.env.example": "%h/.config/containers/env/doory-realtime.env"
+  },
+  "icon": { "bg": "#c9bcf9", "bg2": "#c9bcf9" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "doory": { "upstream": "shaongitbd/doory", "image": "{version}" },
+    "doory-api": { "upstream": "shaongitbd/doory", "image": "{version}" },
+    "doory-realtime": { "upstream": "shaongitbd/doory", "image": "{version}" }
+  }
+}

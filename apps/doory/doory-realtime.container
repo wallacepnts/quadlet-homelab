@@ -1,0 +1,42 @@
+[Unit]
+Description=Doory real-time server (live co-editing over WebSockets)
+After=doory-api.service
+Requires=doory-api.service
+
+[Container]
+Image=ghcr.io/shaongitbd/doory-backend
+ContainerName=doory-realtime
+Exec=uvicorn doory.asgi:application --host 0.0.0.0 --port 8001 --workers 1 --ws auto --ws-max-size 2097152 --lifespan off --no-server-header --timeout-graceful-shutdown 20
+RunInit=true
+
+Network=doory-net.network
+NetworkAlias=doory-realtime
+
+EnvironmentFile=%h/.config/containers/env/doory-api.env
+EnvironmentFile=%h/.config/containers/env/doory-realtime.env
+Secret=doory-secret-key,type=env,target=DJANGO_SECRET_KEY
+
+Volume=%h/.config/containers/volumes/doory/db:/db:z
+Volume=%h/.config/containers/volumes/doory/media:/app/media:z
+
+ReadOnly=true
+Tmpfs=/tmp:mode=1777,size=64M
+DropCapability=ALL
+User=10001
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=python /app/healthcheck.py
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+MemoryMax=2G
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

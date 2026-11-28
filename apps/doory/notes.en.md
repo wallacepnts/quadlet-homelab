@@ -1,0 +1,7 @@
+**Make the administrator first.** Nothing creates an account for you: run `podman exec -it doory-api python manage.py createsuperuser` and answer the questions. The administrator reaches the admin site (templates, users, settings); other people can sign up on the site itself.
+
+**A new site starts empty.** There are no templates, icons, illustrations or fonts besides the system ones. Add them once with `podman exec doory-api python manage.py <command>`: `seed_gallery` (template categories, instant), `sync_fonts --popular 100` (fonts), `seed_templates` (ten starter templates, needs the fonts), `seed_elements` and `sync_element_packs` (shapes, icons, emoji and illustrations: about 130 MB, a few minutes) and `sync_models` (the background-removal model, 4.6 MB). They download from the internet, can be run again, and a failure does not break anything.
+
+**Open it through the tailnet address** (https). The site is configured with that address and its cookies are secure, so the local `http://<IP>:8146` shows the page but cannot sign in.
+
+**What is not here.** The MCP server (for AI assistants), the Redis that shares live rooms between several real-time workers and the background-removal AI server are optional pieces of the project that this app does not offer. The database is a single SQLite file, which the project does not document for production: for many people editing at once, tell me and a PostgreSQL option can be added.

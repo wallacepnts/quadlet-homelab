@@ -49,6 +49,9 @@ motivo — e se mantém na mão.
 | `copyparty` | yes | **none** + `User=1000` |
 | `cups` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `docuseal` | yes | **none** + `User=1000` |
+| `doory` | yes | **none** |
+| `doory-api` | yes | **none** + `User=10001` |
+| `doory-realtime` | yes | **none** + `User=10001` |
 | `donetick` | yes | **none** + `User=1000` |
 | `dozzle` | yes | **none** + `User=1000` |
 | `excalidash` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -577,6 +580,23 @@ A web gera a configuração do nginx ao iniciar e pergunta a um servidor DNS o e
 endereço da tailnet, e o app é marcado `requires_https`. O primeiro perfil criado vira o administrador (`FIRST_USER_ADMIN=1`).
 
 Saudável leva alguns segundos e ~60 MB para os dois. Testado pelo endereço da tailnet: a tela de login aparece. Não testado: criar um perfil com passkey, um treino, a importação, o container MCP opcional (não é oferecido).
+
+### doory
+
+Medido na `0.3.1`: duas imagens, `doory-backend` (Django em Python 3.14: a API sob o gunicorn e a mesma imagem sob o uvicorn para o servidor em tempo real) e `doory-frontend` (nginx
+com o app web compilado, usuário 101, porta 8080). Os três aceitaram a escada toda: raiz somente leitura, todas as capabilities tiradas, usuário que não é root (`User=10001` no backend, o 101 da própria imagem na web).
+Cada um precisou do próprio tmpfs, achado rodando somente leitura: a API grava os arquivos estáticos ao iniciar (`/app/staticfiles`, 16 MB: sem ele `OSError: [Errno 30] Read-only file system: '/app/staticfiles/admin'`)
+e um socket de controle (`/app/.gunicorn`: sem ele o gunicorn registra `Control server error` e segue); a web gera a configuração do nginx ao iniciar (`20-envsubst-on-templates.sh: /etc/nginx/conf.d is not writable`, então
+`/etc/nginx/conf.d` e `/var/cache/nginx` são tmpfs). O Podman cria um tmpfs `0755`, que o usuário comum não consegue gravar: todos levam `mode=1777`.
+
+O SQLite, que o projeto não documenta para produção (as instalações dele com Docker e manual usam PostgreSQL; o SQLite é o padrão do `DATABASE_URL` no desenvolvimento), foi tentado primeiro: as migrações aplicam, a API
+e o servidor em tempo real respondem, então ele é o banco (um arquivo só em `/db`, compartilhado pelos dois containers Python; o cache é uma tabela dele). O ponto fraco são as gravações concorrentes dos dois processos com
+muitos editores ao mesmo tempo, o que não foi testado. A pasta do banco **não** pode ser montada sobre `/app/data`: ali ficam os presets e os modelos iniciais que vêm na imagem (`FileNotFoundError: size_presets.json`).
+
+O nginx acha a API e o servidor em tempo real pelos apelidos de rede (`doory-api`, `doory-realtime`), com o DNS do container, então a rede não precisa de sub-rede fixa; o `doory-mcp` não tem container (o servidor MCP opcional
+não é oferecido), e o nginx só registra `doory-mcp could not be resolved` se alguém chamar `/mcp`. O primeiro processo da API é o `RunInit=true`, que recolhe o Chromium da exportação em PDF; o `ShmSize=512m` também é para esse navegador.
+O site é servido só por https (cookies seguros, `SITE_URL` é o endereço da tailnet). Em repouso: ~13 MB a web, ~330 MB a API, ~110 MB o servidor em tempo real. Testado: a página inicial pelo endereço da tailnet e os
+três `healthy`. Não testado: entrar, criar um design, uma exportação (PDF, imagem, vídeo: Chromium e ffmpeg), duas pessoas editando ao mesmo tempo.
 
 ### paperless-ngx
 
