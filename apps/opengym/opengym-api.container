@@ -1,0 +1,34 @@
+[Unit]
+Description=openGym API (accounts, passkeys and the data of each person)
+
+[Container]
+Image=ghcr.io/duartesantos8/opengym-api
+ContainerName=opengym-api
+
+Network=opengym-net.network
+NetworkAlias=api
+
+EnvironmentFile=%h/.config/containers/env/opengym-api.env
+
+Volume=%h/.config/containers/volumes/opengym/data:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget --spider -q http://127.0.0.1:3000/api/health || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

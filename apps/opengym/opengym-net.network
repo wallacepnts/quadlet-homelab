@@ -1,0 +1,7 @@
+[Unit]
+Description=openGym network
+
+[Network]
+NetworkName=opengym-net
+Subnet=10.77.145.0/24
+Gateway=10.77.145.1

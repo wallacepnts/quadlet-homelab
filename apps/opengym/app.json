@@ -1,0 +1,26 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "openGym",
+  "short_desc": {
+    "en": "A gym and body-weight tracker: routines and workouts.",
+    "pt": "Um registro de treinos e de peso: rotinas e exercícios."
+  },
+  "description": {
+    "en": "Plan routines, log workouts (supersets and cardio too), see which muscles are trained and track the body weight, with passkey sign-in and an import from Strong, Hevy and FitNotes. Open source, no ads, no subscription: the data stays on your server",
+    "pt": "Planeje rotinas, registre treinos (com supersets e cardio), veja quais músculos são treinados e acompanhe o peso corporal, com login por passkey e importação do Strong, do Hevy e do FitNotes. Código aberto, sem anúncios nem assinatura: os dados ficam no seu servidor"
+  },
+  "author": "Duarte Santos",
+  "website": "https://opengym.ch/",
+  "source": "https://github.com/DuarteSantos8/openGym",
+  "docs": "https://github.com/DuarteSantos8/openGym/blob/main/docs/SELF_HOSTING.md",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "requires_https": true,
+  "icon": { "bg": "#0d0f12", "bg2": "#0d0f12" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "opengym": { "upstream": "DuarteSantos8/openGym", "image": "{version}" },
+    "opengym-api": { "upstream": "DuarteSantos8/openGym", "image": "{version}" }
+  }
+}

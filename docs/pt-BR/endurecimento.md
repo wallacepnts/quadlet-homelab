@@ -126,6 +126,8 @@ motivo — e se mantém na mão.
 | `owntracks-frontend` | no | podman default |
 | `owntracks-mosquitto` | yes | **none** + `User=1883` |
 | `owntracks-recorder` | no | podman default |
+| `opengym` | no | 3 (`net_bind_service`, `setgid`, `setuid`) |
+| `opengym-api` | yes | **none** + `User=1000` |
 | `paperless-ngx` | yes | **none** |
 | `paperless-ngx-broker` | yes | **none** + `User=999` |
 | `paperless-ngx-gotenberg` | yes | **none** |
@@ -562,6 +564,19 @@ enquanto o container parecia `healthy` (o teste dele só procura o processo); co
 
 O banco padrão é o SQLite (a regra do repositório); a instalação só é feita pela imagem quando `SQLITE_DATABASE` (ou as variáveis de outro banco) está definida; senão abre o instalador web.
 Os domínios confiáveis e o proxy vêm de `NEXTCLOUD_TRUSTED_DOMAINS` e `TRUSTED_PROXIES`; o `OVERWRITEPROTOCOL` fica de fora, para o endereço `http` local continuar funcionando.
+
+### opengym
+
+Medido na `1.4.5`: duas imagens, a API (`opengym-api`, Node sobre Alpine) e a web (`opengym-web`, nginx com o frontend, que repassa o `/api` para a API). A API aceitou a escada toda:
+raiz somente leitura com `/tmp` como tmpfs, todas as capabilities tiradas, `User=1000` (o usuário `node` da imagem; a pasta de dados é entregue a ele pela instalação). A web precisa da `NET_BIND_SERVICE` (o nginx escuta na 80) e de mais nada:
+`CHOWN`, `SETUID` e `SETGID` foram tiradas uma a uma e a página e o `/api/health` continuaram respondendo (as três listadas são a `NET_BIND_SERVICE`, mais `SETUID` e `SETGID`, para os workers trocarem para o usuário `nginx`; só com a
+`NET_BIND_SERVICE` eles rodam como root sem nenhuma capability). Recusado: `ReadOnly=true` na web (`20-envsubst-on-templates.sh: /etc/nginx/conf.d is not writable`, com `/etc/nginx/conf.d`, `/var/cache/nginx` e `/var/run` como tmpfs).
+
+A web gera a configuração do nginx ao iniciar e pergunta a um servidor DNS o endereço da API a cada requisição. O padrão é o `127.0.0.11` do Docker, que aqui não existe: a rede do app tem uma **sub-rede fixa**
+(`10.77.145.0/24`), então o DNS da rede do Podman é sempre `10.77.145.1`, que é o que o `RESOLVER` carrega. As passkeys ficam presas ao nome exato e só funcionam em https (ou `localhost`): `RP_ID` e `ORIGIN` são o
+endereço da tailnet, e o app é marcado `requires_https`. O primeiro perfil criado vira o administrador (`FIRST_USER_ADMIN=1`).
+
+Saudável leva alguns segundos e ~60 MB para os dois. Testado pelo endereço da tailnet: a tela de login aparece. Não testado: criar um perfil com passkey, um treino, a importação, o container MCP opcional (não é oferecido).
 
 ### paperless-ngx
 
