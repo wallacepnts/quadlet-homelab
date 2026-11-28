@@ -1300,3 +1300,7 @@ button.env-q { border-radius: 4px; }
 #p-actions .newrel.open .md { max-height: 14em; overflow: auto; }
 #p-actions .newrel:not(.open) .md.cut::after { background: linear-gradient(transparent, var(--card-2)); }
 #p-actions .newrel .rel-links { flex-wrap: wrap; gap: .4rem .9rem; }
+.opt-check { display: flex; align-items: flex-start; gap: var(--s-3); margin: var(--s-2) 0; }
+.opt-check input { margin-top: .2rem; flex: none; }
+.opt-check span { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.opt-check small { font-size: var(--fs-sm); }

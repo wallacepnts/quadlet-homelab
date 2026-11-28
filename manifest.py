@@ -423,10 +423,12 @@ def option_problems(data, folder=None):
         if not isinstance(o, dict):
             erros.append(f"{onde} must be an object")
             continue
-        for k in set(o) - {"question", "default", "values"}:
+        for k in set(o) - {"question", "default", "values", "group"}:
             erros.append(f"{onde}: unknown key {k!r}")
         if not _text_ok(o.get("question")):
             erros.append(f'{onde}: "question" is required (a text, or {{"en": "...", "pt": "..."}})')
+        if "group" in o and not _text_ok(o["group"]):
+            erros.append(f'{onde}: "group" is a text, or {{"en": "...", "pt": "..."}}')
         vals = o.get("values")
         if not isinstance(vals, dict) or len(vals) < 2:
             erros.append(f'{onde}: "values" needs at least two values (one is no choice)')

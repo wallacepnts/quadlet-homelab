@@ -3275,25 +3275,40 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
     mostra();
     return [h("label", { class: "field" }, choiceText(c.question), sel), ...(a.own_iso && v ? [campoIso(a, sel)] : []), nota];
   }).flat() : [];
-  const modo = pre && ((a.options || []).length && !a.options_locked || perguntas.length) ? h("div", { class: "cust-group install-mode" }, h("h4", {}, t("installMode")),
-    ...perguntas,
-    ...(a.options_locked ? [] : a.options || []).map((o) => {
-      const sel = h("select", { "aria-label": askText(o.question) }, ...o.values.map((v) => h("option", { value: v.value, selected: v.value === escolhas[o.key] }, askText(v.label))));
-      sel.value = escolhas[o.key];
-      sel.addEventListener("change", async () => {
-        const novas = { ...escolhas, [o.key]: sel.value };
-        const guardado = { look: aparencia.exportar(), units: Object.fromEntries(formas.map((f) => [chaveDe(f), f.config()])) };
-        try {
-          const r = await api(`/api/catalog-option?app=${encodeURIComponent(a.id)}&lang=${S.lang}&${Object.entries(novas).map(([k, v]) => `option=${encodeURIComponent(`${k}=${v}`)}`).join("&")}`);
-          S.opcoes[a.id] = novas;
-          await showCustom(r.app, null, true, inst, guardado);
-        } catch (e) { toast(String(e.message)); sel.value = escolhas[o.key]; }
-      });
-      return h("label", { class: "field" }, askText(o.question), sel);
-    }), ...((a.options || []).length && !a.options_locked ? [h("p", { class: "cust-note" }, t("installModeHint"))] : [])) : null;
+  const opcoesVivas = a.options_locked ? [] : a.options || [];
+  const trocarOpcao = async (o, valor, volta) => {
+    const novas = { ...escolhas, [o.key]: valor };
+    const guardado = { look: aparencia.exportar(), units: Object.fromEntries(formas.map((f) => [chaveDe(f), f.config()])) };
+    try {
+      const r = await api(`/api/catalog-option?app=${encodeURIComponent(a.id)}&lang=${S.lang}&${Object.entries(novas).map(([k, v]) => `option=${encodeURIComponent(`${k}=${v}`)}`).join("&")}`);
+      S.opcoes[a.id] = novas;
+      await showCustom(r.app, null, true, inst, guardado);
+    } catch (e) { toast(String(e.message)); volta(); }
+  };
+  // A grouped yes/no option is a checkbox under the group's title; the rest are lists.
+  const comoCaixa = (o) => o.group && o.values.length === 2;
+  const campoDe = (o) => {
+    if (comoCaixa(o)) {
+      const ligado = o.values.find((v) => v.value !== o.default) || o.values[1];
+      const cx = h("input", { type: "checkbox", checked: escolhas[o.key] === ligado.value });
+      const outro = o.values.find((v) => v !== ligado);
+      cx.addEventListener("change", () => trocarOpcao(o, cx.checked ? ligado.value : outro.value, () => { cx.checked = !cx.checked; }));
+      return h("label", { class: "check opt-check" }, cx, h("span", {}, h("strong", {}, askText(o.question)), h("small", { class: "muted" }, askText(ligado.label))));
+    }
+    const sel = h("select", { "aria-label": askText(o.question) }, ...o.values.map((v) => h("option", { value: v.value, selected: v.value === escolhas[o.key] }, askText(v.label))));
+    sel.value = escolhas[o.key];
+    sel.addEventListener("change", () => trocarOpcao(o, sel.value, () => { sel.value = escolhas[o.key]; }));
+    return h("label", { class: "field" }, askText(o.question), sel);
+  };
+  const soltas = opcoesVivas.filter((o) => !comoCaixa(o)), caixas = opcoesVivas.filter(comoCaixa);
+  const modo = pre && (opcoesVivas.length || (a.options || []).length && !a.options_locked || perguntas.length) ? h("div", { class: "cust-group install-mode" }, h("h4", {}, t("installMode")),
+    ...perguntas, ...soltas.map(campoDe),
+    ...(soltas.length ? [h("p", { class: "cust-note" }, t("installModeHint"))] : [])) : null;
+  const conteudo = pre && caixas.length ? h("div", { class: "cust-group install-content" }, h("h4", {}, askText(caixas[0].group)), ...caixas.map(campoDe)) : null;
+  const modoTudo = modo && conteudo ? h("div", {}, modo, conteudo) : modo || conteudo;
   const chaveDe = (f) => (principal && f.unit === principal.unit ? "main" : f.unit.startsWith(`${a.id}-`) ? f.unit.slice(a.id.length + 1) : f.unit);
   const formas = [];
-  try { for (const u of unidades) formas.push(await formDaUnidade(a, u, pre, u === principal ? aparencia : null, u === principal ? obrig : null, u === principal ? inst : null, u === principal ? modo : null)); }
+  try { for (const u of unidades) formas.push(await formDaUnidade(a, u, pre, u === principal ? aparencia : null, u === principal ? obrig : null, u === principal ? inst : null, u === principal ? modoTudo : null)); }
   catch (e) { return section(h("p", { class: "note" }, String(e.message))); }
   if (estado) {
     aparencia.importar(estado.look);

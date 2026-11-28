@@ -5255,7 +5255,7 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         "docs": vitrine.get("docs"), "demo": vitrine.get("demo"), "video": vitrine.get("video"), "license": vitrine.get("license"),
         "architectures": vitrine.get("architectures"),
         # An install choice the developer offers (app.json options): asked on the first install, read-only after.
-        "options": [{"key": k, "question": o["question"], "default": o["default"], "chosen": s.options[k],
+        "options": [{"key": k, "question": o["question"], "default": o["default"], "chosen": s.options[k], "group": o.get("group"),
                      "values": [{"value": n, "label": v["label"], "image_suffix": v.get("image_suffix", "")} for n, v in o["values"].items()]}
                     for k, o in (s.manifest.get("options") or {}).items()],
         "instance_of": (s.manifest.get("instance") or {}).get("of"),
