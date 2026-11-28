@@ -22,7 +22,7 @@
     "doory-api.env.example": "%h/.config/containers/env/doory-api.env",
     "doory-realtime.env.example": "%h/.config/containers/env/doory-realtime.env"
   },
-  "icon": { "bg": "#c9bcf9", "bg2": "#c9bcf9" },
+  "icon": { "bg": "#c9bcf9", "bg2": "#c9bcf9", "tone": "full" },
   "backup": { "mode": "stop" },
   "units": {
     "doory": { "upstream": "shaongitbd/doory", "image": "{version}" },
