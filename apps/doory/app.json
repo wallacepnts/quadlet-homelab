@@ -17,14 +17,38 @@
   "architectures": ["amd64", "arm64"],
   "category": "Productivity",
   "requires_https": true,
-  "secrets": { "doory-secret-key": "rand-base64 48", "doory-admin-password": "rand-alnum 24" },
+  "secrets": {
+    "doory-secret-key": "rand-base64 48",
+    "doory-admin-password": "rand-alnum 24",
+    "doory-postgres-password": "rand-hex 32"
+  },
   "config": {
     "doory-api.env.example": "%h/.config/containers/env/doory-api.env",
     "doory-realtime.env.example": "%h/.config/containers/env/doory-realtime.env",
-    "doory.env.example": "%h/.config/containers/env/doory.env"
+    "doory.env.example": "%h/.config/containers/env/doory.env",
+    "doory-postgres.env.example": "%h/.config/containers/env/doory-postgres.env"
   },
   "login": { "user": "admin@doory.local", "password": "doory-admin-password" },
   "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite — one file, no container (the default)",
+            "pt": "SQLite — um arquivo só, sem container (o padrão)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL — what the official compose uses, for many people editing at once",
+            "pt": "PostgreSQL — o que o compose oficial usa, para muita gente editando ao mesmo tempo"
+          },
+          "units": ["doory-postgres"]
+        }
+      }
+    },
     "templates": {
       "question": {
         "en": "Install the fonts and the starter templates?",
@@ -105,6 +129,7 @@
   "units": {
     "doory": { "upstream": "shaongitbd/doory", "image": "{version}" },
     "doory-api": { "upstream": "shaongitbd/doory", "image": "{version}" },
-    "doory-realtime": { "upstream": "shaongitbd/doory", "image": "{version}" }
+    "doory-realtime": { "upstream": "shaongitbd/doory", "image": "{version}" },
+    "doory-postgres": { "upstream": "-" }
   }
 }
