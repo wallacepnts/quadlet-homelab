@@ -426,7 +426,8 @@ dialog.sheet[open] { display: flex; flex-direction: column; }
 #c-tabs button { background: transparent; color: var(--accent); border-radius: 0; min-height: 0; padding: var(--s-3) 0 var(--s-2); font-weight: 500;
                  border-bottom: 3px solid transparent; white-space: nowrap; }
 #c-tabs button[aria-selected=true] { font-weight: 700; border-bottom-color: var(--accent); }
-#c-body { flex: 1; overflow-y: auto; padding: 1rem 1.5rem 1.25rem; }
+#c-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 1rem 1.5rem 1.25rem; }
+.install-mode .field { min-width: 0; } .install-mode select { width: 100%; max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .sheet-foot { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-5); border-top: 1px solid var(--line); background: var(--card); flex: none; }
 .sheet-foot .grow { flex: 1; }
 .cust-two { display: grid; grid-template-columns: 3fr 1.4fr; gap: var(--s-4); }

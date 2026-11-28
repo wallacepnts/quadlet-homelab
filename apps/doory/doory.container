@@ -1,7 +1,7 @@
 [Unit]
 Description=Doory (design editor, an open source Canva alternative)
-After=doory-api.service doory-realtime.service
-Requires=doory-api.service doory-realtime.service
+After=doory-api.service
+Requires=doory-api.service
 
 [Container]
 Image=ghcr.io/shaongitbd/doory-frontend
