@@ -3523,8 +3523,16 @@ def addresses(service, tailnet):
     # printed twelve URLs and the auto-verify curled the eleven tailnet names
     # that were never registered — eleven red crosses and exit 1 on an install
     # that worked.
+    principal = service.main_unit() if (getattr(service, "manifest", None) or {}).get("options") else None
     for f in sorted(u for u in service.units if u.suffix == ".container"):
         ds = directives_of(f)
+        if principal is not None and f.name == principal.name:
+            # what the chosen install mode adds to the main unit (options/<key>-<value>.container.conf) counts too: Nextcloud's Apache
+            # mode brings the port and the tsdproxy labels there
+            for linha in manifest.option_unit_conf(service.manifest, service.options, service.dir).splitlines():
+                chave, igual, valor = linha.strip().partition("=")
+                if igual and not linha.lstrip().startswith(("#", "[")):
+                    ds = [*ds, (chave, valor)]
         labels = {}
         for key, value in ds:
             if key == "Label":
