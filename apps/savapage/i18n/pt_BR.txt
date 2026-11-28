@@ -1,0 +1,1464 @@
+## core/circuitbreaker/CircuitStateEnum.xml
+OPEN Desconectado
+HALF_OPEN Meio conectado
+CLOSED Conectado
+DAMAGED Danificado
+## core/community/CommunityDictEnum.xml
+CARD_HOLDER Titular do cartão
+WEB_PRINT Impressão Web
+INTERNET_PRINT Impressão pela Internet
+DELEGATED_PRINT Impressão delegada
+DOC_STORE Arquivo de documentos
+ECO_PRINT Impressão econômica
+PROXY_PRINT Impressão por proxy
+MAIL_PRINT Impressão por e-mail
+PARTICIPANTS Participantes
+USERS Usuários
+## core/config/messages.xml
+financial.voucher.card-header Cartão de impressão pré-pago
+circuit-cups-local-connection-closed Conexão com o CUPS restabelecida.
+circuit-cups-local-connection-opened Conexão com o CUPS interrompida.
+circuit-cups-local-connection-damaged Conexão com o CUPS danificada.
+circuit-cups-local-connection-exception Erro de conexão com o CUPS: {0}
+circuit-cups-remote-connection-exception Erro de conexão com o CUPS remoto: {0}
+circuit-mailprint-connection-closed Conexão do MailPrint restabelecida.
+circuit-mailprint-connection-opened Conexão do MailPrint interrompida.
+circuit-mailprint-connection-damaged Conexão do MailPrint danificada.
+circuit-mailprint-connection-exception Erro do MailPrint: {0}
+circuit-papercut-connection-closed Conexão com o PaperCut restabelecida.
+circuit-papercut-connection-opened Conexão com o PaperCut interrompida.
+circuit-papercut-connection-damaged Conexão com o PaperCut danificada.
+circuit-papercut-connection-exception Erro do PaperCut: {0}
+circuit-smtp-connection-closed Conexão SMTP restabelecida.
+circuit-smtp-connection-opened Conexão SMTP interrompida.
+circuit-smtp-connection-damaged Conexão SMTP danificada.
+circuit-smtp-connection-exception Erro de conexão SMTP: {0}
+circuit-url-connection-closed Conexão com a Internet restabelecida.
+circuit-url-connection-opened Conexão com a Internet interrompida.
+circuit-url-connection-damaged Conexão com a Internet danificada.
+circuit-url-connection-exception Erro de conexão com a Internet: {0}
+## core/dao/enums/ACLOidEnum.xml
+A_ABOUT Sobre
+A_ACCOUNTS Contas
+A_CONFIG_EDITOR Editor de configuração
+A_DASHBOARD Painel
+A_DEVICES Dispositivos
+A_REPORTS Relatórios
+A_DOCUMENTS Documentos
+A_LOG Registro
+A_OPTIONS Opções
+A_PRINTERS Impressoras proxy
+A_TRANSACTIONS Transações
+A_QUEUES Filas
+A_USERS Usuários
+A_USER_GROUPS Grupos
+A_VOUCHERS Vales
+U_USER Dados do usuário
+U_INBOX SafePages
+U_FINANCIAL Financeiro
+U_PERSONAL_PRINT Impressão pessoal
+U_QUEUE_JOURNAL Diário da fila
+U_PRINT_ARCHIVE Arquivo de impressões
+U_PRINT_JOURNAL Diário de impressões
+## core/dao/enums/ACLPermissionEnum.xml
+CREATE Criar
+DELETE Excluir
+DOWNLOAD Baixar
+JOURNAL Diário
+SELECT Selecionar
+SEND Enviar
+SIGN Assinar
+UNDELETE Restaurar
+READER Leitor
+EDITOR Editor
+OPERATOR Operador
+MASTER Mestre
+OWNER Proprietário
+## core/dao/enums/ACLRoleEnum.xml
+JOB_TICKET_CREATOR Criador de ticket de trabalho
+JOB_TICKET_OPERATOR Operador de ticket de trabalho
+MAIL_TICKET_OPERATOR Operador de ticket de e-mail
+WEB_CASHIER Caixa web
+PRINT_CREATOR Criador de trabalho de impressão
+PRINT_DELEGATOR Delegante de trabalho de impressão
+PRINT_DELEGATE Delegado de trabalho de impressão
+PRINT_SITE_OPERATOR Operador do site de impressão
+## core/dao/enums/AccountTrxTypeEnum.xml
+ADJUST Ajuste manual
+DEPOSIT Depósito
+GATEWAY Externo
+INITIAL Alocação inicial
+PDF_OUT Download
+PRINT_IN Uso da fila
+PRINT_OUT Uso da impressora
+PURCHASE Compra
+TRANSFER Transferência
+VOUCHER Resgatar vale
+## core/dao/enums/AppLogLevelEnum.xml
+INFO Info
+## core/dao/enums/ExternalSupplierStatusEnum.xml
+CANCELLED Cancelado
+COMPLETED Concluído
+ERROR Erro
+EXPIRED Expirado
+PENDING Pendente
+PENDING_CANCEL Pendente (cancelado)
+PENDING_COMPLETE Pendente (concluído)
+PENDING_EXT Pendente (externo)
+## core/dao/enums/PrintModeEnum.xml
+AUTH Seguro
+AUTO Automático
+HOLD Retido
+FAST Rápido
+PUSH Direto
+TICKET Ticket
+TICKET_C Ticket/Cópia
+TICKET_E Ticket/Externo
+## core/dao/enums/ProxyPrinterSuppliesEnum.xml
+INK Tinta
+TONER Toner
+## core/dto/CreditLimitDtoEnum.xml
+NONE Nenhum
+DEFAULT Padrão
+INDIVIDUAL Individual
+## core/fonts/InternalFontFamilyEnum.xml
+DEFAULT Padrão
+CJK CJK
+UNIFONT Unifont
+## core/i18n/AdjectiveEnum.xml
+ABSTRACT Abstrato
+ACTIVE Ativo
+ASCENDING Crescente
+DESCENDING Decrescente
+APPROVED Aprovado
+ERASED Apagado
+DOWLOADED Baixado
+PENDING Pendente
+EXPIRED Expirado
+COMPLETED Concluído
+FAILED Falhou
+EXCEEDED Excedido
+PREFERRED Preferido
+PRINTED Impresso
+RECEIVED Recebido
+SENT Enviado
+REJECTED Rejeitado
+REVERSED Estornado
+PAID Pago
+REFUNDED Reembolsado
+VALID Válido
+INVALID Inválido
+INTERNAL Interno
+EXTERNAL Externo
+SCALED Dimensionado
+UNKNOWN Desconhecido
+KNOWN Conhecido
+ALL Todos
+NONE Nenhum
+REOPENED Reaberto
+REPAIRED Reparado
+ROLLED_BACK Revertido
+TRANSPARENT Transparente
+FIXED Fixo
+CHANGEABLE Alterável
+OPEN Aberto
+CLOSED Fechado
+PUBLIC Público
+PRIVATE Privado
+EDITED Editado
+SELECTED Selecionado
+CUT Recortado
+COPIED Copiado
+PASTED Colado
+HELD Retido
+RELEASED Liberado
+ABORTED Abortado
+DEFERRED Adiado
+DELAYED Atrasado
+THROTTLED Limitado
+DENIED Negado
+## core/i18n/AdverbEnum.xml
+ANONYMOUS Anônimo
+AUTOMATICALLY Automaticamente
+CLEANED Limpo
+CLEANABLE Limpável
+DELETED Excluído
+DISABLED Desativado
+ENABLED Ativado
+MANUALLY Manualmente
+OFF Desligado
+ON Ligado
+SINCE Desde
+## core/i18n/JobTicketNounEnum.xml
+DOMAIN_S Domínio
+DOMAIN_P Domínios
+USE_S Aplicação
+USE_P Aplicações
+TAG_S Etiqueta
+TAG_P Etiquetas
+TICKET_S Ticket
+TICKET_P Tickets
+## core/i18n/LabelEnum.xml
+IP_ADDRESS Endereço IP
+OTHER_EMAILS Outros e-mails
+PRIMARY_EMAIL E-mail principal
+TWO_STEP_VERIFICATION Verificação em duas etapas
+## core/i18n/NounEnum.xml
+ACTIVITY_S Atividade
+ACTIVITY_P Atividades
+ADDRESS_S Endereço
+ADDRESS_P Endereços
+ADMINISTRATOR_S Administrador
+ADMINISTRATOR_P Administradores
+ALIAS_S Apelido
+ALIAS_P Apelidos
+ARCHIVE Arquivo
+AUTHENTICATION Autenticação
+AUTHOR Autor
+BACKGROUND Plano de fundo
+BALANCE Saldo
+BORDER Borda
+BRUSH Pincel
+CARD_NUMBER Número do cartão
+CIRCLE_S Círculo
+CIRCLE_P Círculos
+CLIENT_S Cliente
+CLIENT_P Clientes
+COMMENT Comentário
+CONFIRMATION Confirmação
+COST Custo
+CREDIT_LIMIT Limite de crédito
+CURRENCY Moeda
+DATABASE Banco de dados
+DATE_S Data
+DATE_P Datas
+DAY_S Dia
+DAY_P Dias
+DESTINATION Destino
+DEVICE_S Dispositivo
+DEVICE_P Dispositivos
+DRAWING_S Desenho
+DRAWING_P Desenhos
+ENCRYPTION Criptografia
+ENVIRONMENT Ambiente
+ERROR_S Erro
+ERROR_P Erros
+EXPIRATION Validade
+WEEK_S Semana
+WEEK_P Semanas
+MAIL E-mail
+MANUFACTURER_S Fabricante
+MANUFACTURER_P Fabricantes
+MESSAGE_S Mensagem
+MESSAGE_P Mensagens
+MONTH_S Mês
+MONTH_P Meses
+NOTE_S Nota
+NOTE_P Notas
+YEAR_S Ano
+YEAR_P Anos
+DELEGATE_S Delegado
+DELEGATE_P Delegados
+DELEGATOR_S Delegante
+DELEGATOR_P Delegantes
+DEPOSIT_S Depósito
+DEPOSIT_P Depósitos
+DISK_SPACE Espaço em disco
+DOCUMENT_S Documento
+DOCUMENT_P Documentos
+DOWNLOAD_S Download
+DOWNLOAD_P Downloads
+EMAIL E-mail
+FILE_S Arquivo
+FILE_P Arquivos
+FILL Preenchimento
+FONT_S Fonte
+FONT_P Fontes
+FOREGROUND Primeiro plano
+GROUP_S Grupo
+GROUP_P Grupos
+HOUR_S Hora
+HOUR_P Horas
+ID ID
+ID_NUMBER Número de identificação
+INPUT Entrada
+INVOICE Fatura
+INVOICING Faturamento
+ITEM_S Item
+ITEM_P Itens
+JOURNAL Diário
+KEY_S Chave
+KEY_P Chaves
+KEYWORD_S Palavra-chave
+KEYWORD_P Palavras-chave
+LAYOUT Layout
+LETTERHEAD_S Papel timbrado
+LETTERHEAD_P Papéis timbrados
+LEVEL_S Nível
+LEVEL_P Níveis
+LIMITER_S Limitador
+LIMITER_P Limitadores
+LINE_S Linha
+LINE_P Linhas
+LINK_S Link
+LINK_P Links
+LOCATION Local
+MODE_S Modo
+MODE_P Modos
+MODEL_S Modelo
+MODEL_P Modelos
+NAME_S Nome
+NAME_P Nomes
+OFFICE_S Escritório
+OFFICE_P Escritórios
+OPACITY Opacidade
+OPTION_S Opção
+OPTION_P Opções
+ORIGIN Origem
+ORIGINAL Original
+OUTPUT Saída
+PAGE_S Página
+PAGE_P Páginas
+PASSWORD_S Senha
+PASSWORD_P Senhas
+PAYMENT_S Pagamento
+PAYMENT_P Pagamentos
+PERIOD_S Período
+PERIOD_P Períodos
+PERSON_S Pessoa
+PERSON_P Pessoas
+POSITION Posição
+PREFERRED_LIST Lista de preferidos
+PRINTER_S Impressora
+PRINTER_P Impressoras
+PROTOCOL_S Protocolo
+PROTOCOL_P Protocolos
+PURCHASE_S Compra
+PURCHASE_P Compras
+QUEUE_S Fila
+QUEUE_P Filas
+RANGE Intervalo
+RATE Taxa
+REASON_S Motivo
+REASON_P Motivos
+RECEIPT Recibo
+RECTANGLE_S Retângulo
+RECTANGLE_P Retângulos
+REFUND_S Reembolso
+REFUND_P Reembolsos
+REGISTRATION_S Cadastro
+REGISTRATION_P Cadastros
+REMARK_S Observação
+REMARK_P Observações
+RENDERING Renderização
+REPORT Relatório
+REQUEST_S Solicitação
+REQUEST_P Solicitações
+ROLE_S Função
+ROLE_P Funções
+SALE_S Venda
+SALE_P Vendas
+SCOPE Escopo
+SERVER_S Servidor
+SERVER_P Servidores
+SHAPE_S Forma
+SHAPE_P Formas
+SHOP_S Loja
+SHOP_P Lojas
+SIGNATURE Assinatura
+SIZE Tamanho
+SORTING Ordenação
+STATISTICS Estatísticas
+STATUS Situação
+SUBJECT Assunto
+SYNCHRONIZATION Sincronização
+TERMINAL_S Terminal
+TERMINAL_P Terminais
+TEXT_S Texto
+TEXT_P Textos
+TRIANGLE_S Triângulo
+TRIANGLE_P Triângulos
+TIME Hora
+TITLE Título
+TOTAL_S Total
+TOTAL_P Totais
+TRANSACTION_S Transação
+TRANSACTION_P Transações
+TYPE_S Tipo
+TYPE_P Tipos
+VALUE_S Valor
+VALUE_P Valores
+VERIFICATION Verificação
+VISIBILITY Visibilidade
+WARNING_S Aviso
+WARNING_P Avisos
+WIDTH Largura
+USER_S Usuário
+USER_P Usuários
+## core/i18n/PdfPropertiesEnum.xml
+AUTHOR Autor
+CREATED Criado
+CREATOR Criador
+GENERAL Geral
+FONTS Fontes
+FORMAT Formato
+KEYWORDS Palavras-chave
+MODIFIED Modificado
+PRODUCER Produtor
+SUBJECT Assunto
+TITLE Título
+## core/i18n/PhraseEnum.xml
+ACTION_CANNOT_BE_UNDONE Esta ação não pode ser desfeita.
+ACTIVATE_CARD_READER Ativar leitor de cartão
+AMOUNT_EXCEEDS_CREDIT O usuário "{0}" não tem crédito suficiente.
+ANOTHER_BROWSER_SESSION_ACTIVE Outra sessão do navegador já está ativa.
+CERT_EXPIRED_ON O certificado expirou em {0}.
+CERT_EXPIRES_ON O certificado expira em {0}.
+CERT_VALID_UNTIL O certificado é válido até {0}.
+MAIL_SENT O e-mail foi enviado.
+MAIL_CHECK_FOR_FURTHER_INSTRUCTIONS Verifique seu e-mail para mais instruções.
+NOT_FOUND Não encontrado.
+FIND_TICKET_BY_ID Buscar um ticket pelo ID...
+FIND_USER_BY_ID Buscar um usuário pelo ID...
+PASSWORD_MISMATCH As senhas não coincidem.
+PDF_ENCRYPTED_UNSUPPORTED PDF criptografado não é compatível.
+PDF_PRINTING_NOT_ALLOWED PDF criptografado (impressão não permitida).
+PDF_PASSWORD_UNSUPPORTED PDF protegido por senha não é compatível.
+PDF_INVALID PDF inválido.
+PDF_REPAIR_FAILED O PDF é inválido e não pode ser reparado.
+PDF_DYNAMIC_XFA_UNSUPPORTED Formulários PDF-XFA dinâmicos não são compatíveis.
+PDF_FONTS_NONE Nenhuma fonte.
+PDF_FONTS_ALL_EMBEDDED Todas as fontes estão incorporadas.
+PDF_FONTS_ALL_NON_EMBEDDED Nenhuma fonte está incorporada.
+PDF_FONTS_ALL_STANDARD Todas as fontes são padrão.
+PDF_FONTS_SOME_NON_EMBEDDED Algumas fontes não estão incorporadas.
+PDF_FONTS_STANDARD_OR_EMBEDDED Todas as fontes são padrão ou incorporadas.
+PDF_FONTS_SOME_NON_STANDARD_OR_EMBEDDED Algumas fontes não são padrão nem incorporadas.
+PDF_FONTS_SOME_NON_STANDARD_OR_EMBEDDED_SHORT algumas não padrão/incorporadas
+PDF_FONTS_STANDARD_OR_EMBEDDED_SHORT padrão/incorporadas
+PLEASE_WAIT Aguarde
+Q_DELETE_DOCUMENT Deseja excluir este documento?
+Q_REPLACE_SECRET_CODE Deseja substituir o seu código secreto?
+REALTIME_ACTIVITY Atividade em tempo real
+SELECT_AND_SORT Selecionar e ordenar
+SWIPE_CARD Passe o cartão
+SYS_MAINTENANCE O aplicativo está indisponível no momento devido à manutenção. Saia e tente novamente mais tarde.
+SYS_TEMP_UNAVAILABLE O aplicativo está temporariamente indisponível, tente novamente mais tarde.
+USER_DELETE_WARNING Excluir um usuário é uma ação destrutiva que não pode ser desfeita.
+WINDOWS_DRIVER_MSG Use um driver PostScript compatível da lista de impressoras.
+DO_NOT_CHANGE Não alterar
+KEEP_CURRENT_VALUE Manter o valor atual
+LEAVE_UNCHANGED Deixar sem alteração
+LOGIN_TO_CONTINUE Entre para continuar.
+## core/i18n/PrepositionEnum.xml
+PER Por
+FROM_STATE De
+TO_STATE Para
+FROM_TIME De
+TO_TIME Até
+FROM_LOCATION De
+TO_LOCATION Para
+## core/i18n/PrintOutAdjectiveEnum.xml
+COLLATED Agrupado
+UNCOLLATED Não agrupado
+PERSONAL Pessoal
+SHARED Compartilhado
+## core/i18n/PrintOutNounEnum.xml
+JOB_S Trabalho
+JOB_P Trabalhos
+ACCOUNT_S Conta
+ACCOUNT_P Contas
+COPY_S Cópia
+COPY_P Cópias
+PAGE_S Página
+PAGE_P Páginas
+SHEET_S Folha
+SHEET_P Folhas
+BOOKLET Livreto
+JOB_SHEET_S Folha de rosto
+JOB_SHEET_P Folhas de rosto
+COLOR Colorido
+GRAYSCALE Tons de cinza
+DUPLEX Frente e verso
+SIMPLEX Um lado
+PORTRAIT Retrato
+LANDSCAPE Paisagem
+N_UP {0} por folha
+TRAY_S Bandeja
+TRAY_P Bandejas
+FINISHING_S Acabamento
+FINISHING_P Acabamentos
+SETTING_S Configuração
+SETTING_P Configurações
+## core/i18n/PrintOutVerbEnum.xml
+COLLATE Agrupar
+FOLD Dobrar
+PUNCH Perfurar
+STAPLE Grampear
+## core/i18n/SystemModeEnum.xml
+MAINTENANCE Manutenção
+PRODUCTION Produção
+## core/ipp/operation/messages.xml
+pub-user-print-in-denied Impressão do usuário "{0}" na fila "{1}" a partir de {2} negada. Motivo: {3}.
+## core/msg/messages.xml
+msg-print-in-denied Impressão na fila "{0}" negada. Motivo: {1}.
+msg-print-out-stopped O trabalho {0} em "{1}" foi interrompido.
+msg-print-out-canceled O trabalho {0} em "{1}" foi cancelado.
+msg-print-out-aborted O trabalho {0} em "{1}" foi abortado devido a um erro.
+msg-print-out-completed O trabalho {0} em "{1}" foi concluído.
+## core/pdf/PdfColorEnum.xml
+WHITE Branco
+LIGHT_GRAY Cinza claro
+GRAY Cinza
+DARK_GRAY Cinza escuro
+BLACK Preto
+RED Vermelho
+PINK Rosa
+ORANGE Laranja
+YELLOW Amarelo
+GREEN Verde
+MAGENTA Magenta
+CYAN Ciano
+BLUE Azul
+## core/pdf/PdfLineWidthEnum.xml
+INVISIBLE Invisível
+THIN Fina
+MEDIUM Média
+THICK Grossa
+## core/print/imap/messages.xml
+user-msg-subject-denied {0} {1} negado
+user-msg-subject-error {0} {1} erro
+user-msg-subject-rejected {0} {1} rejeitado
+user-msg-subject-file-rejected {0} {1} [{2}] rejeitado
+user-msg-header-not-authorized Não autorizado
+user-msg-body-account-disabled Sua conta está desativada.
+user-msg-body-email-unknown Seu endereço de e-mail é desconhecido.
+user-msg-body-content-notfound Nenhum anexo encontrado. Tente novamente.
+user-msg-file-denied-temp-unavailable A impressão está indisponível no momento.
+user-msg-file-denied-unavailable Este tipo de arquivo não pode ser impresso.
+user-msg-file-denied-max-size O tamanho do arquivo excede o máximo de {0}.
+user-msg-file-denied-max-number O número de arquivos excede o máximo de {0}.
+pub-no-user-found {0} : nenhum usuário encontrado para "{1}".
+pub-account-disabled {0} : usuário "{1}" - "{2}" desativado.
+pub-file-rejected {0} : [{1}] arquivo [{2}] rejeitado. Motivo: {3}
+## core/print/server/messages.xml
+pub-user-print-in-denied Impressão do usuário "{0}" na fila "{1}" a partir de {2} negada: {3}
+print-in-denied-authentication autenticação
+print-in-denied-drm-restricted restrito por DRM
+print-in-denied-unknown motivo desconhecido
+## core/reports/impl/messages.xml
+accounttrxlist-sel-userid Usuário "{0}"
+accounttrxlist-sel-account Conta "{0}"
+accounttrxlist-sel-accounttype Conta {0}
+accounttrxlist-sel-trxtype Transações {0}
+accounttrxlist-sel-comment Comentário "{0}"
+accounttrxlist-sel-date-from De {0}
+accounttrxlist-sel-date-to Até {0}
+userlist-header-balance Saldo {0}
+userlist-sel-username Nome de usuário "{0}"
+userlist-sel-email E-mail "{0}"
+userlist-sel-user-group Grupo: {0}
+userlist-sel-internal-users Usuários internos
+userlist-sel-external-users Usuários externos
+userlist-sel-admins Administradores
+userlist-sel-non-admins Não administradores
+userlist-sel-persons Pessoas
+userlist-sel-abstract-users Usuários abstratos
+userlist-sel-enabled-users Usuários ativados
+userlist-sel-disabled-users Usuários desativados
+userlist-sel-deleted-users Usuários excluídos
+userlist-sel-active-users Usuários ativos
+## core/reports/messages.xml
+voucher-use-before Usar antes de {0}
+## core/snmp/SnmpPrinterErrorStateEnum.xml
+LOW_PAPER Pouco papel
+NO_PAPER Sem papel
+LOW_TONER Pouco toner
+NO_TONER Sem toner
+DOOR_OPEN Tampa aberta
+JAMMED Papel atolado
+OFFLINE Desconectada
+SERVICE_REQUESTED Requer manutenção
+INPUT_TRAY_MISSING Bandeja de entrada ausente
+OUTPUT_TRAY_MISSING Bandeja de saída ausente
+MARKER_SUPPLY_MISSING Suprimento de colorante ausente
+OUTPUT_NEAR_FULL Saída quase cheia
+OUTPUT_FULL Saída cheia
+INPUT_TRAY_EMPTY Bandeja de entrada vazia
+OVERDUE_PREVENT_MAINT Manutenção atrasada
+## core/snmp/SnmpPrtMarkerColorantValueEnum.xml
+OTHER Outro
+UNKNOWN Desconhecido
+WHITE Branco
+RED Vermelho
+GREEN Verde
+BLUE Azul
+CYAN Ciano
+MAGENTA Magenta
+YELLOW Amarelo
+BLACK Preto
+## lib/ipp/IppJobStateEnum.xml
+IPP_JOB_UNKNOWN Desconhecido
+IPP_JOB_PENDING Pendente
+IPP_JOB_HELD Retido
+IPP_JOB_PROCESSING Em processamento
+IPP_JOB_STOPPED Interrompido
+IPP_JOB_CANCELED Cancelado
+IPP_JOB_ABORTED Abortado
+IPP_JOB_COMPLETED Concluído
+## lib/ipp/IppPrinterEventEnum.xml
+IPP_CONFIG_CHANGED Configuração alterada
+IPP_FINISHINGS_CHANGED Acabamentos alterados
+IPP_MEDIA_CHANGED Mídia alterada
+IPP_QUEUE_ORDER_CHANGED Ordem da fila alterada
+IPP_RESTARTED Reiniciada
+IPP_SHUTDOWN Desligada
+IPP_STATE_CHANGED Estado alterado
+IPP_STOPPED Parada
+CUPS_ADDED Adicionada
+CUPS_DELETED Excluída
+CUPS_MODIFIED Modificada
+## lib/ipp/IppPrinterStateEnum.xml
+UNKNOWN Desconhecido
+IDLE Ociosa
+PROCESSING Em processamento
+STOPPED Parada
+## lib/ipp/IppServerEventEnum.xml
+AUDIT Auditoria
+RESTARTED Reiniciado
+STARTED Iniciado
+STOPPED Parado
+## server/api/i18n.xml
+msg-page-loading carregando
+msg-page-load-error Erro ao carregar a página.
+msg-disconnected Não foi possível conectar ao servidor.
+title-error Erro
+title-warning Aviso
+title-info Info
+msg-password-mismatch As senhas não coincidem.
+msg-db-backup-busy Criando backup...
+msg-input-empty O campo não pode ficar vazio.
+msg-input-mismatch A confirmação não coincide.
+msg-welcome-back Bem-vindo de volta!
+msg-clear-pages-range-empty Informe um ou mais intervalos.
+msg-no-printers Nenhuma impressora disponível.
+msg-email-invalid O endereço de e-mail {0} é inválido.
+msg-print-polling-start Aguardando trabalhos de impressão iniciado ...
+msg-print-polling-stop Espera por trabalhos de impressão interrompida.
+msg-pdf-identical-owner-user-pw A senha de usuário e a de proprietário do PDF devem ser diferentes.
+msg-select-single-pdf-filter A seleção de vários filtros de PDF não é compatível: selecione um filtro.
+msg-select-media-source Selecione uma origem de mídia antes de imprimir.
+msg-jobticket-delivery-day-invalid A entrega em {0} não é possível.
+label-personal-account Conta pessoal
+scope-all-documents Todos os documentos
+file-upload-title Enviar arquivo
+file-upload-txt-font-family Fonte para texto simples
+file-upload-dropzone-prompt-dialog Escolha arquivos ou solte-os aqui.
+msg-file-upload-completed Envio concluído.
+msg-file-upload-size-exceeded O arquivo "{0}" de {1} excede o máximo permitido de {2}.
+msg-file-upload-size-zero O arquivo "{0}" está vazio.
+msg-file-upload-type-unsupported O tipo de arquivo "{0}" não é compatível.
+membercard-import-title Importar cartão de membro
+membercard-import-file-label Arquivo do cartão de membro
+pdfpgp-upload-dropzone-prompt-dialog Escolha um arquivo PDF ou solte-o aqui.
+## server/api/messages.xml
+msg-exception Ocorreu um erro. Entre em contato com o administrador do sistema.
+msg-invalid-request A solicitação "{0}" é inválida.
+msg-ecoprint-pending A impressão econômica está sendo preparada. Aguarde um momento e tente novamente.
+msg-select-single-pdf-filter A seleção de vários filtros de PDF não é compatível: selecione um filtro.
+exc-letterhead-not-found Papel timbrado não encontrado. Atualize a lista de papéis timbrados.
+exc-letterhead-not-found-login Papel timbrado não encontrado. Entre novamente.
+msg-need-admin-rights Você precisa de direitos de administrador para esta função.
+msg-user-not-authorized Sua sessão expirou ou não está disponível. Entre novamente.
+msg-mail-sent E-mail enviado para {0}
+msg-mail-max-file-size O PDF tem {0} e não foi enviado porque o anexo máximo é {1}. Baixe o PDF e use seu próprio cliente de e-mail para enviá-lo.
+msg-page-delete-one {0} página excluída.
+msg-page-delete-multiple {0} páginas excluídas.
+msg-config-prop-applied A opção de configuração foi aplicada.
+msg-config-props-applied As opções de configuração foram aplicadas.
+msg-printer-out-of-date As informações da impressora estão desatualizadas. Atualize a lista de impressoras.
+msg-printer-no-media-sources-defined Nenhuma origem de mídia definida para a impressora {0}. Entre em contato com o administrador do aplicativo.
+msg-user-pdf-out-disabled Você não tem permissão para exportar para PDF.
+msg-pdf-export-drm-error SafePages com restrição DRM: a exportação para PDF não é permitida.
+msg-clear-range-syntax-error A sintaxe do intervalo de páginas "{0}" é inválida.
+msg-print-auth-cancel-ok Trabalho de impressão cancelado com sucesso.
+msg-print-auth-cancel-not-found O trabalho de impressão a cancelar não foi encontrado.
+msg-print-fast-renew-ok O tempo de encerramento da impressão rápida foi estendido até {0}
+msg-page-move-one {0} página movida.
+msg-page-move-multiple {0} páginas movidas.
+msg-job-deleted Trabalho excluído com sucesso.
+msg-job-edited Trabalho editado com sucesso.
+msg-letterhead-edited Papel timbrado editado com sucesso.
+msg-tech-error {0}
+msg-user-sync-busy Sincronizando usuários...
+msg-password-reset-ok A senha foi redefinida.
+msg-password-reset-not-allowed Você não tem permissão para redefinir a senha do usuário "{0}".
+msg-password-length-error A senha deve ter pelo menos {0} caracteres.
+msg-pin-reset-ok O PIN foi redefinido.
+msg-user-pin-not-numeric O PIN deve ter apenas dígitos.
+msg-user-pin-length-error-min O PIN deve ter pelo menos {0} dígitos.
+msg-user-pin-length-error-min-max O PIN deve ter entre {0} e {1} dígitos.
+msg-user-pin-length-error O PIN deve ter {0} dígitos.
+msg-device-printer-group-not-found O grupo de impressoras proxy "{0}" não foi encontrado.
+msg-printer-saved-ok Impressora proxy salva com sucesso.
+msg-printer-not-found A impressora proxy "{0}" não foi encontrada.
+msg-printer-renamed-ok A impressora proxy "{0}" foi renomeada para "{1}".
+msg-printer-renamed-delete-ok A impressora proxy "{0}" foi renomeada para "{1}" (a impressora proxy existente foi removida).
+msg-printer-rename-duplicate A impressora proxy "{0}" não pode ser renomeada para "{1}" (já existe uma impressora proxy com esse nome).
+msg-printer-rename-new-name-missing Falta o novo nome da impressora.
+msg-user-not-found Usuário não encontrado.
+msg-pagometer-reset-ok Pagômetros redefinidos com sucesso.
+msg-card-unregistered O cartão não está cadastrado.
+msg-imap-test-passed Teste IMAP aprovado: ({0}) mensagens na Caixa de entrada e ({1}) na Lixeira.
+msg-imap-test-failed Teste IMAP falhou: {0}
+msg-imap-stopped Monitoramento IMAP interrompido com sucesso.
+msg-imap-started Monitoramento IMAP iniciado com sucesso.
+msg-imap-stopped-already O monitoramento IMAP já está interrompido.
+msg-imap-started-already O monitoramento IMAP já está iniciado.
+msg-papercut-test-passed Teste do PaperCut aprovado: {0}.
+msg-papercut-test-failed Teste do PaperCut falhou: {0}
+msg-payment-gateway-online {0} foi colocado Online.
+msg-payment-gateway-offline {0} foi colocado Offline.
+msg-payment-gateway-not-found Gateway de pagamento não encontrado.
+msg-payment-method-not-possible Pagamentos por {0} não são possíveis no momento.
+msg-deposit-funds-ok Valor adicionado à conta do usuário com sucesso.
+msg-deposit-funds-receipt-email-ok Valor adicionado à conta do usuário com sucesso. Recibo enviado para {0}
+msg-deposit-email-subject Recibo {0}
+msg-deposit-email-body O recibo do depósito segue anexo em PDF.
+msg-pos-receipt-sendmail-ok Recibo enviado para {0}
+msg-amount-invalid O valor é inválido.
+msg-amount-must-be positive O valor deve ser maior que zero.
+msg-payment-gateway-comment Crédito de {0} para {1}.
+## server/callback/messages.xml
+paymentgateway-warning Gateway de pagamento [{0}] API {1} erro: {2} (retorno {3}).
+paymentgateway-exception Gateway de pagamento [{0}] API {1} - {2} : {3}
+## server/cometd/messages.xml
+proxyprint-auth-expired A solicitação de impressão expirou. Tente novamente.
+proxyprint-auth-failed Falha na autenticação. Tente novamente.
+account-changed Sua conta foi alterada.
+jobticket-changed Um dos seus tickets de trabalho foi alterado.
+jobticket-denied Um dos seus tickets de trabalho foi negado.
+jobticket-copy-completed Um dos seus tickets de trabalho de cópia foi concluído.
+jobticket-print-completed Um dos seus tickets de trabalho de impressão foi concluído.
+print-in-expired Um ou mais documentos expiraram.
+exception {0}
+user-event O usuário "{0}" recebeu o evento "{1}" em {2} {3}
+user-inbox-inaccessible A caixa de entrada não está disponível. Saia e entre em contato com o administrador do sistema.
+## server/helpers/HtmlButtonEnum.xml
+ABOUT Sobre
+ADD Adicionar
+APPLY Aplicar
+ARCHIVE Arquivar
+BACK Voltar
+BROWSE Procurar
+CANCEL Cancelar
+CANCEL_ALL Cancelar tudo
+CHANGE Alterar
+CHECK Verificar
+CLEAR Limpar
+CLEAR_ALL Limpar tudo
+CLEAR_SELECTION Limpar seleção
+CLOSE Fechar
+COMPLETE Concluir
+CONFIRM Confirmar
+CONTINUE Continuar
+COPY Copiar
+CUT Recortar
+DEFAULT Padrão
+DELETE Excluir
+DISABLE Desativar
+DOWNLOAD Baixar
+EDIT Editar
+ENABLE Ativar
+ERASE Apagar
+EXTEND Estender
+GENERATE Gerar
+HELP Ajuda
+HIDE Ocultar
+INBOX Caixa de entrada
+LOGIN Entrar
+LOGOUT Sair
+MORE Mais
+NEW Novo
+NEXT Próximo
+NO Não
+OK OK
+PASTE Colar
+PREVIEW Pré-visualizar
+PREVIOUS Anterior
+PRINT Imprimir
+RASTERIZE Rasterizar
+REFRESH Atualizar
+REFUND Reembolsar
+REGISTER Cadastrar
+RENAME Renomear
+REPLACE Substituir
+RESET Redefinir
+RESTORE Restaurar
+RETRY Tentar novamente
+REVERSE Estornar
+ROLLBACK Reverter
+ROTATE Girar
+SAVE Salvar
+SEARCH Pesquisar
+SELECT Selecionar
+SELECT_ALL Selecionar tudo
+SEND Enviar
+SETTINGS Configurações
+SETTLE Quitar
+SORT Ordenar
+START Iniciar
+STOP Parar
+SYNCHRONIZE Sincronizar
+TEST Testar
+UNDO Desfazer
+UNSELECT_ALL Desmarcar tudo
+UPLOAD Enviar
+VALIDATE Validar
+VERIFY Verificar
+YES Sim
+ZOOM_IN Ampliar
+ZOOM_OUT Reduzir
+## server/helpers/HtmlDeviceImgEnum.xml
+READER_LOGON Leitor de cartão de rede para login de usuário em um terminal.
+READER_PRINT_AUTH Leitor de cartão de rede para autenticação de impressão por proxy.
+TERMINAL Terminal com configurações personalizadas.
+TERMINAL_READER_LOGON Terminal com configurações personalizadas e leitor de cartão de rede para login de usuário.
+## server/helpers/HtmlPrinterImgEnum.xml
+JOBTICKET Impressora de tickets de trabalho.
+NON_SECURE Impressora sem proteção na qual ninguém pode imprimir.
+NON_SECURE_ALLOWED Impressora sem proteção na qual qualquer pessoa pode imprimir.
+READER Protegida com leitor de cartão de rede.
+TERMINAL Protegida com terminal.
+TERMINAL_AND_READER Protegida com terminal e leitor de cartão de rede.
+## server/helpers/HtmlTooltipEnum.xml
+BACK_TO_MAIN_PAGE Voltar à página principal
+## server/ios/messages.xml
+webclip-motto {0}: entre antes de imprimir.
+## server/messages.xml
+WebApp.starting Iniciando a versão do servidor de aplicação: {0}
+pub-user-login-success {0} Web App {1}: login do usuário "{2}" em {3}
+pub-user-logout {0} Web App: logout do usuário "{1}" em {2}
+## server/webapp/WebAppAdmin.properties.xml
+webapp-title-suffix Administração
+msg-membercard-import-success Cartão de membro instalado com sucesso.
+msg-membercard-import-no-file Nenhum arquivo importado.
+msg-membercard-import-file-invalid O arquivo importado não é um cartão de membro válido.
+## server/webapp/WebAppCountExceededMsg.properties.xml
+message-switch Você está mudando para o Web App {0}.
+remedy-switch Volte ao Web App {0} ou entre.
+message-same O Web App {0} já está ativo?
+remedy-same Se estiver, feche esta aba do navegador e continue no Web App ativo. Se não, pressione Entrar.
+message-login Entre no Web App {0}.
+message-unknown Volte ao Web App {0}.
+## server/webapp/WebAppJobTickets.properties.xml
+webapp-title-suffix Tickets de trabalho
+## server/webapp/WebAppOAuthMsg.properties.xml
+warning-header Falha no login com {0}
+warning-msg Tente novamente com outra conta ou use outro método.
+error-header Erro técnico na autenticação com {0}
+error-msg Use outro método de login.
+## server/webapp/WebAppPos.properties.xml
+webapp-title-suffix Ponto de venda
+## server/webapp/WebAppPrintSite.properties.xml
+webapp-title-suffix Site de impressão
+## server/webapp/WebAppUser.properties.xml
+msg-authtoken-accepted Usuário "{0}" entrou com um token de uso único.
+msg-authtoken-denied Login do usuário "{0}" negado: token de uso único inválido.
+msg-authtoken-user-not-found Falha no login do usuário "{0}": o token de uso único é válido, mas o usuário não foi encontrado.
+money-transfer-title Transferir dinheiro
+bitcoin-transfer-title Bitcoin
+sp-btn-file-upload-submit-tooltip Importar os arquivos selecionados
+sp-btn-file-upload-reset-tooltip Desfazer a seleção
+sp-btn-file-upload-delete-tooltip Excluir os documentos recebidos
+sp-btn-file-upload-print-tooltip Imprimir os documentos recebidos
+sp-btn-file-upload-pdf-tooltip Exportar os documentos recebidos
+## server/webapp/ZeroPagePanel.properties.xml
+zero-page-title {0}
+zero-page-saluation Sua sessão expirou.
+button-continue Continuar
+## server/xmlrpc/messages.xml
+rfid-card-swipe Cartão {0} passado no leitor de rede {1}
+rfid-card-swipe-print-release Cartão {0} passado no leitor de rede {1} (liberação de impressão por proxy)
+rfid-card-swipe-reader-unknown Cartão {0} passado em um leitor de rede desconhecido {1}
+rfid-card-swipe-reader-disabled Cartão {0} passado em um leitor de rede desativado {1}
+rfid-card-swipe-no-user Nenhum usuário encontrado para o cartão {0}
+rfid-card-swipe-no-request Pedido de impressão pendente do usuário "{0}" do cartão {1} não encontrado ou expirado.
+rfid-card-swipe-no-pages O usuário "{0}" não tem páginas para impressão por proxy.
+weblogin-ttp-disabled Login TTP desativado (usuário "{0}" de {1})
+weblogin-ttp-key-missing Chave de login TTP ausente (usuário "{0}" de {1})
+weblogin-ttp-key-mismatch Chave de login TTP incorreta (usuário "{0}" de {1})
+weblogin-ttp-token-created Token TTP criado para o usuário "{0}" de {1}
+cliapp-login-success Login do aplicativo cliente do usuário "{0}" em {1}
+cliapp-login-failure Falha no login do aplicativo cliente do usuário "{0}" em {1}.
+cliapp-logout-success Logout do aplicativo cliente do usuário "{0}" em {1}
+cliapp-login-error Erro do aplicativo cliente para o usuário "{0}" em {1}: {2}
+## server/api/request/messages.xml
+msg-single-parm {0}
+msg-value-cannot-be-empty {0} não pode ficar vazio.
+msg-value-invalid {0} "{1}" é inválido.
+msg-invalid-input {0} é inválido.
+msg-file-not-present O arquivo [{0}] não existe.
+msg-no-email-address-available Nenhum endereço de e-mail disponível.
+msg-saved-ok Salvo com sucesso.
+msg-apply-ok Aplicado com sucesso.
+msg-deleted-ok Excluído com sucesso.
+msg-apply-no-changes Nenhuma alteração a aplicar.
+msg-refresh-ok Atualizado com sucesso.
+msg-action-failed A ação falhou.
+msg-account-not-found Conta "{0}" não encontrada.
+msg-config-prop-not-found Opção "{0}" não encontrada.
+msg-config-prop-applied A opção de configuração foi aplicada.
+msg-config-props-applied As opções de configuração foram aplicadas.
+msg-config-props-error O valor "{0}" não é válido.
+msg-config-props-applied-rescheduled As opções de configuração foram aplicadas e as tarefas reagendadas.
+msg-config-props-applied-mail-print-stopped As opções de configuração foram aplicadas e a impressão por e-mail foi interrompida.
+msg-config-props-applied-papercut-print-monitor-stopped As opções de configuração foram aplicadas e o monitoramento de impressão do PaperCut foi interrompido.
+msg-config-props-applied-papercut-print-monitor-started As opções de configuração foram aplicadas e o monitoramento de impressão do PaperCut foi iniciado.
+msg-printer-not-found A impressora proxy "{0}" não foi encontrada.
+msg-cups-notifier-method-changed A notificação do CUPS foi alterada para o método {0}.
+msg-device-not-found O dispositivo "{0}" não foi encontrado.
+msg-device-delete-reader-in-use O leitor de cartão de rede "{0}" não pode ser excluído, pois é usado pelo terminal "{1}".
+msg-device-deleted-ok Dispositivo excluído com sucesso.
+msg-device-duplicate-name O dispositivo "{0}" já existe.
+msg-device-port-error Informe a porta IP.
+msg-device-card-reader-missing Informe um leitor de cartão de rede.
+msg-device-card-reader-not-found O leitor de cartão de rede "{0}" não foi encontrado.
+msg-device-card-reader-reserved-for-terminal O leitor de cartão de rede "{0}" já está reservado para o terminal "{1}".
+msg-device-card-reader-reserved-for-printer O leitor de cartão de rede "{0}" já está reservado para a impressora "{1}".
+msg-device-card-reader-reserved-for-printer-group O leitor de cartão de rede "{0}" já está reservado para o grupo de impressoras "{1}".
+msg-device-idle-seconds-error Informe os segundos de inatividade (digite "0" para não sair automaticamente).
+msg-device-single-proxy-printer-needed O modo de impressão rápida precisa de uma única impressora proxy.
+msg-device-proxy-printer-or-group-needed A autenticação de impressão por proxy precisa de uma única impressora proxy ou de um grupo.
+msg-device-proxy-printer-either-group Selecione uma única impressora ou um grupo, não os dois.
+msg-device-printer-not-found A impressora proxy "{0}" não foi encontrada.
+msg-device-printer-group-not-found O grupo de impressoras proxy "{0}" não foi encontrado.
+msg-device-created-ok Dispositivo criado com sucesso.
+msg-device-saved-ok Dispositivo salvo com sucesso.
+msg-db-backup-busy Criando backup...
+msg-refund-ok Reembolso concluído com sucesso.
+msg-ticket-reopen-ok Ticket reaberto com sucesso.
+msg-i18n-cache-cleared-ok Cache de idiomas limpo com sucesso.
+msg-inbox-clear-none Nenhum documento a excluir.
+msg-inbox-clear-single O documento recebido foi excluído.
+msg-inbox-clear-multiple Os documentos recebidos foram excluídos.
+msg-inbox-restore-printin-added O documento foi adicionado à Caixa de entrada.
+msg-inbox-restore-printin-replaced A Caixa de entrada foi substituída pelo documento.
+msg-inbox-restore-printin-unavailable O documento não está disponível.
+msg-doclog-store-unavailable O documento não está disponível.
+msg-jobticket-option-mismatch {0} não pode ser impresso em {1} "{2}".
+msg-jobticket-print-none Nenhum ticket de trabalho encontrado para imprimir.
+msg-jobticket-print-ok O ticket de trabalho {0} está sendo impresso . . .
+msg-jobticket-settled-ok Ticket de trabalho {0} quitado com sucesso.
+msg-auth-mode-not-available A autenticação "{0}" não está disponível.
+msg-login-not-possible O login não é possível no momento. Tente novamente mais tarde.
+msg-user-home-dir-create-error Não foi possível criar a pasta de SafePages.
+msg-login-install-mode O aplicativo está sendo instalado. Aguarde alguns minutos e tente novamente.
+msg-login-app-config O aplicativo está sendo configurado. Aguarde alguns minutos e tente novamente.
+msg-login-totp-required O TOTP é obrigatório.
+msg-login-failed Falha na autenticação.
+msg-login-missing-privilege Privilégios insuficientes.
+msg-login-as-internal-admin É preciso configurar o aplicativo. Entre em contato com o administrador do sistema.
+msg-login-unregistered-card O cartão não está cadastrado.
+msg-login-card-unknown {0} WebApp {1} Login: o cartão "{2}" não está cadastrado ({3}).
+msg-login-no-pin-available {0} WebApp Login: nenhum PIN disponível para o número {1} ({2}).
+msg-login-disabled {0} WebApp {1} Login: o usuário "{2}" está desativado ({3}).
+msg-login-no-person {0} WebApp {1} Login: o usuário "{2}" não é uma pessoa ({3}).
+msg-login-no-admin-rights {0} WebApp {1} Login: o usuário "{2}" não é administrador ({3}).
+msg-login-no-access-to-role {0} WebApp {1} Login: o usuário "{2}" não é {3} ({4}).
+msg-login-non-privileged {0} WebApp {1} Login: o usuário "{2}" não tem o privilégio "{3}".
+msg-login-user-not-present {0} WebApp {1} Login: o usuário "{2}" não existe ({3}).
+msg-login-denied {0} WebApp {1} Login: acesso negado ao usuário "{2}" ({3}).
+msg-login-invalid-password {0} WebApp Login: a senha de "{1}" é inválida ({2}).
+msg-login-invalid-number {0} WebApp Login: o número de identificação "{1}" é inválido ({2}).
+msg-login-invalid-pin {0} WebApp Login: PIN inválido para o número de identificação "{1}" ({2}).
+msg-login-conflict Você já está conectado como {0}.
+msg-login-yubikey-connection-error {0} WebApp Login: YubiKey "{1}". Sem conexão: {2}
+msg-login-user-lazy-create-success {0} WebApp: usuário "{1}" criado no primeiro login.
+msg-login-user-lazy-create-failed {0} WebApp: falha ao criar o usuário "{1}" no primeiro login.
+msg-setup-is-needed A SavaPage precisa ser configurada e ainda não está pronta para uso. Vá à seção Opções e verifique as configurações de: {0}
+msg-change-internal-admin-password Altere a senha padrão do administrador interno.
+msg-card-registered-ok Cartão cadastrado com sucesso.
+msg-membership-exceeded-user-limit Você excedeu o limite de {0} participantes. Reduza o número de usuários ou entre em contato com {1} para obter um novo {2}.
+msg-membership-expired Seu {0} expirou. Entre em contato com {1} para obter um novo {2}.
+msg-membership-visit Restam {0} dias no seu período de {1}.
+msg-membership-visit-expired Seu período de {0} expirou. Entre em contato com {1} para obter um {2}.
+msg-membership-wrong-product Seu {0} não é válido para este produto. Entre em contato com {1} para obter o {2} correto.
+msg-membership-version Seu {0} não é válido para esta versão do produto. Entre em contato com {1} para atualizar seu {2}.
+msg-outbox-changed-jobticket O ticket de trabalho foi alterado.
+msg-outbox-changed-jobticket-none Nenhum ticket de trabalho encontrado para alterar.
+msg-outbox-jobticket-blocked-options O documento está preparado para "{0}" ou "{1}": essas opções não podem ser editadas.
+msg-outbox-jobticket-print-close O ticket de trabalho foi fechado.
+msg-outbox-jobticket-print-close-none Nenhum ticket de trabalho encontrado para fechar.
+msg-outbox-jobticket-print-cancel-success O trabalho de impressão do ticket de trabalho foi cancelado.
+msg-outbox-jobticket-print-cancel-failed Falha ao cancelar o trabalho de impressão do ticket de trabalho.
+msg-outbox-jobticket-print-cancel-none Nenhum ticket de trabalho encontrado para cancelar a impressão.
+msg-email-invalid O e-mail "{0}" é inválido.
+mail-test-subject E-mail de teste da SavaPage
+mail-test-body Olá,<p>Esta é uma mensagem de teste de {0}.</p>--<br>{1}
+msg-mail-sent E-mail enviado para {0}
+msg-outbox-cancelled-job Trabalho de impressão cancelado.
+msg-outbox-cancelled-job-none Nenhum trabalho de impressão encontrado para cancelar.
+msg-outbox-cancelled-jobticket Ticket de trabalho cancelado.
+msg-outbox-cancelled-jobticket-none Nenhum ticket de trabalho encontrado para cancelar.
+msg-outbox-release-job Trabalho de impressão liberado.
+msg-outbox-release-job-none Nenhum trabalho de impressão encontrado para liberar.
+msg-outbox-cancelled-none Nenhum trabalho de impressão encontrado.
+msg-outbox-cancelled-one {0} trabalho de impressão cancelado.
+msg-outbox-cancelled-multiple {0} trabalhos de impressão cancelados.
+msg-outbox-extended-none Nenhum trabalho de impressão a estender.
+msg-outbox-extended-one {0} trabalho de impressão estendido por {1} minutos.
+msg-outbox-extended-multiple {0} trabalhos de impressão estendidos por {1} minutos.
+msg-queue-urlpath-not-found Fila "{0}" não encontrada.
+msg-queue-enabled A fila "{0}" está ativada.
+msg-queue-disabled A fila "{0}" está desativada.
+msg-queue-enabled-pub A fila "{0}" foi ativada pelo usuário "{1}".
+msg-queue-disabled-pub A fila "{0}" foi desativada pelo usuário "{1}".
+msg-queue-enabled-already A fila "{0}" já estava ativada.
+msg-queue-disabled-already A fila "{0}" já estava desativada.
+msg-queue-not-found Fila "{0}" não encontrada.
+msg-queue-saved-ok Fila salva com sucesso.
+msg-queue-created-ok Fila criada com sucesso.
+msg-queue-duplicate-path A fila "{0}" já existe.
+msg-queue-reserved-path A fila "{0}" é reservada.
+msg-queue-empty-path O caminho da URL não pode ficar vazio.
+msg-pdf-identical-owner-user-pw A senha de usuário e a de proprietário do PDF devem ser diferentes.
+msg-printer-saved-ok Impressora proxy salva com sucesso.
+msg-printer-not-found A impressora proxy "{0}" não foi encontrada.
+msg-jobticket-group-not-found O grupo de impressoras proxy "{0}" não foi encontrado.
+msg-jobticket-group-not-entered Informe um grupo de impressoras de ticket de trabalho.
+msg-jobticket-papercut-not-allowed "Impressora de ticket de trabalho" não é permitida, pois esta é uma impressora gerenciada pelo PaperCut.
+msg-printer-sync-ok Sincronização com o CUPS concluída com sucesso.
+msg-printer-connection-broken A conexão com as impressoras proxy foi interrompida.
+msg-printer-snmp-ok Dados do dispositivo obtidos e atualizados . . .
+msg-printer-snmp-busy Os dados do dispositivo estão sendo obtidos. Tente novamente mais tarde.
+msg-print-exceeds-pagelimit O número de páginas impressas "{0}" excede o máximo permitido "{1}".
+msg-print-exceeds-jobticket-pagelimit O número de páginas impressas "{0}" excede "{1}": use um ticket de trabalho.
+msg-ecoprint-pending A impressão econômica está sendo preparada. Aguarde um momento e tente novamente.
+msg-select-single-pdf-filter A seleção de vários filtros de PDF não é compatível: selecione um filtro.
+msg-print-auth-pending Outro trabalho de impressão está aguardando autenticação. Tente novamente mais tarde.
+msg-print-users-missing-in-papercut Estes usuários não existem no PaperCut: {0}
+msg-print-service-unavailable O serviço de impressão está indisponível ou sobrecarregado no momento. Tente novamente mais tarde.
+msg-copyjob-title-missing Informe o título do documento original.
+msg-copyjob-pages-invalid Informe o número de páginas do documento original.
+msg-copyjob-media-source-missing Selecione a origem da mídia para o trabalho de cópia.
+msg-print-select-option-required A seleção de "{0}" é obrigatória.
+msg-print-booklet-collate-mismatch O livreto deve usar cópias agrupadas.
+msg-print-orientation-mismatch-single Você selecionou {0} e a orientação "{1}" na pré-visualização, mas o documento a imprimir tem a orientação de página "{2}". Ajuste as configurações de impressão e tente novamente.
+msg-print-orientation-mismatch-multiple Você selecionou {0} e a orientação "{1}" na pré-visualização, mas {2} dos {3} documentos a imprimir têm a orientação "{4}". Limpe a seleção de opções de acabamento ou imprima os documentos separadamente.
+msg-url-print-unknown-content-type Download de [{0}]: tipo de conteúdo desconhecido.
+msg-url-print-error Erro no download de [{0}]: {1}
+msg-userhome-clean-started Pasta do usuário {0} iniciada.
+msg-userhome-clean-busy A pasta do usuário {0} já está em andamento.
+msg-user-not-found Usuário "{0}" não encontrado.
+msg-user-saved-ok Usuário salvo com sucesso.
+msg-user-created-ok Usuário criado com sucesso.
+msg-usercard-unknown Cartão desconhecido.
+msg-usergroup-not-found Grupo de usuários "{0}" não encontrado.
+msg-usergroup-updated Grupo de usuários "{0}" atualizado com sucesso.
+msg-no-groups Selecione grupos para adicionar ou remover.
+msg-groups-added Grupos adicionados: {0}.
+msg-groups-removed Grupos removidos: {0}.
+msg-user-secret-erased-ok Atributo apagado com sucesso.
+msg-delegate-groups-preferred-max O número máximo de grupos preferidos foi atingido: a preferência não foi salva.
+msg-user-reg-username-missing Informe o ID do usuário.
+msg-user-reg-location-not-permitted O cadastro não é permitido a partir da sua localização.
+msg-user-reg-username-taken O nome de usuário já está em uso.
+msg-user-reg-fullname-missing O nome completo não foi informado.
+msg-user-reg-email-invalid Endereço de e-mail inválido.
+msg-user-reg-email-not-permitted O endereço de e-mail não é permitido.
+msg-user-reg-email-taken O endereço de e-mail já está cadastrado.
+msg-user-reg-not-available O cadastro está indisponível no momento.
+msg-voucher-batch-created-ok O usuário "{0}" criou {1} vales no lote {2}.
+msg-voucher-batch-deleted-zero Nenhum vale a excluir no lote {0}.
+msg-voucher-batch-deleted-one O usuário "{0}" excluiu 1 vale no lote {1}.
+msg-voucher-batch-deleted-many O usuário "{0}" excluiu {1} vales no lote {2}.
+msg-voucher-batch-expired-zero Nenhum vale a expirar no lote {0}.
+msg-voucher-batch-expired-one O usuário "{0}" expirou 1 vale no lote {1}.
+msg-voucher-batch-expired-many O usuário "{0}" expirou {1} vales no lote {2}.
+msg-voucher-deleted-expired-zero Nenhum vale expirado a excluir.
+msg-voucher-deleted-expired-one O usuário "{0}" excluiu 1 vale expirado.
+msg-voucher-deleted-expired-many O usuário "{0}" excluiu {1} vales expirados.
+msg-voucher-redeem-ok O usuário "{0}" resgatou o vale "{1}".
+msg-voucher-redeem-invalid O usuário "{0}" tentou resgatar o vale inválido "{1}".
+msg-voucher-redeem-user-unknown Resgatar vale: usuário "{0}" desconhecido.
+msg-user-voucher-redeem-ok O valor do vale foi adicionado ao seu saldo.
+msg-user-voucher-redeem-void Informe um número de vale válido.
+msg-user-voucher-redeem-number-invalid O número do vale informado é inválido. Digite o número exatamente como listado, incluindo os hifens (-).
+msg-user-voucher-redeem-user-unknown Usuário "{0}" não encontrado.
+## server/pages/AccountTrxBase.properties.xml
+title Transações
+select-and-sort-user Usuário
+select-and-sort-account Conta
+prompt-comment-containing-text Comentário contendo o texto
+prompt-type Tipo
+type-all -
+type-initial Inicial
+type-adjust Ajuste
+type-deposit Depósito
+type-gateway Externo
+type-transfer Transferência
+type-voucher Vale
+type-printin Fila
+type-printout Impressora
+prompt-period Período
+prompt-period-from De
+prompt-period-to Até
+title-period-from Período de
+title-period-to Período até
+sort-by-type Tipo
+sort-by-date Data
+button-apply Aplicar
+button-default Padrão
+## server/pages/AccountTrxPage.properties.xml
+by-user usuário "{0}"
+by-delegate delegado "{0}"
+## server/pages/AppAbout.properties.xml
+title Sobre
+## server/pages/AppAboutPanel.properties.xml
+license-info-link Informações da licença
+source-code-link Código-fonte
+translator-info Tradução para o português do Brasil.
+## server/pages/DocLogAccountTrxRefundAddin.properties.xml
+prompt-refund Deseja reembolsar os custos?
+warn-refund Um reembolso faz o estorno de todas as contas cobradas.
+## server/pages/DocLogBase.properties.xml
+title Registro de documentos
+type-in Entrada
+type-out Saída
+type-print Impressão
+type-pdf PDF
+type-ticket Ticket
+option-all todos
+user-password Senha do usuário
+owner-password Senha do proprietário
+prompt-printer Impressora
+prompt-job-state Situação do trabalho
+option-job-state-active Ativo
+option-job-state-completed Concluído
+option-job-state-unfinished Não concluído
+## server/pages/DocLogItemPanel.properties.xml
+job-id Trabalho nº
+print-in-denied-reason-drm Negado (DRM)
+print-in-denied-reason-unknown Negado (desconhecido)
+graphics-removed Gráficos removidos
+tooltip-ticket-reopen Reabrir o ticket de trabalho para cópias adicionais
+## server/pages/JobTicketCancelAddIn.properties.xml
+sp-cancel-question Deseja cancelar este ticket de trabalho?
+sp-cancel-warning Esta ação não pode ser desfeita.
+sp-label-reason Motivo do cancelamento:
+## server/pages/JobTicketEditAddIn.properties.xml
+prompt-header Alterar as opções de impressão.
+print-copies Cópias
+## server/pages/JobTicketNotFound.properties.xml
+msg-notfound O ticket foi processado por outro usuário.
+## server/pages/JobTicketPrintAddIn.properties.xml
+msg-jobticket-not-found O trabalho foi excluído ou já foi impresso.
+prompt-header-print Este trabalho pode ser impresso em uma de várias impressoras. Selecione uma impressora na lista abaixo.
+prompt-header-settle Selecione a impressora em que este trabalho foi impresso.
+## server/pages/Language.properties.xml
+title Idioma
+select-language Selecione o seu idioma:
+## server/pages/Login.properties.xml
+title Bem-vindo ao {0}
+maintenance-header Temporariamente fechado para manutenção
+maintenance-body Estamos realizando uma manutenção programada. Tente novamente mais tarde.
+reset-body Pressione {0} para retomar esta sessão.
+login-descript-user Entre para iniciar o aplicativo.
+login-descript-user-payment Entre para fazer um pagamento.
+login-descript-admin Entre como administrador.
+login-descript-role Entre como {0}.
+button-login Entrar
+button-lang Idioma
+button-about Sobre
+button-ok OK
+button-cancel Cancelar
+label-user-name Nome de usuário
+label-password Senha
+label-id-number Número de identificação
+label-id-pin PIN
+label-yubikey-start Pressione aqui para usar sua YubiKey.
+label-yubikey-press-button Pressione o botão da YubiKey . . .
+label-card-swipe-start Pressione aqui para ativar o leitor de cartão.
+label-card-swipe Passe o seu cartão . . .
+label-card-pin PIN
+label-card Cartão NFC
+label-card-ip Cartão NFC
+choose-another-method Entrar com
+card-assoc-descript O cartão que você usou não está associado a nenhuma conta de usuário. Informe seu nome de usuário e senha para associá-lo à sua conta, ou Cancele esta ação.
+header-totp-recovery Tente outra forma
+prompt-totp-recovery-send Pressione o botão abaixo para enviar um código de acesso de uso único ao seu endereço de e-mail.
+prompt-totp-recovery-enter-code Digite o código da mensagem de e-mail.
+prompt-totp-recovery-verify Pressione o botão abaixo para verificar o código e ver suas configurações.
+## server/pages/NotAuthorized.properties.xml
+title Aviso
+msg-not-authorized Acesso negado.
+## server/pages/PageJobTickets.properties.xml
+title Tickets de trabalho
+title-print-popup Ticket de trabalho
+prompt-userid ID do usuário
+prompt-number Número
+button-cancel-all Cancelar tudo
+button-print-all Imprimir tudo
+button-close-all Fechar tickets concluídos
+button-no-rather-not Não, prefiro não
+prompt-cancel-all Deseja cancelar todos os tickets de trabalho selecionados?
+warn-cancel-all Esta ação não pode ser desfeita.
+button-cancel-all-yes Sim, cancelar tudo
+info-cancel-in-progress Cancelando tickets de trabalho
+prompt-print-all Deseja imprimir todos os tickets de trabalho selecionados?
+info-print-all Para cada trabalho é selecionada uma impressora adequada.
+button-print-all-yes Sim, imprimir tudo
+info-print-in-progress Imprimindo tickets de trabalho
+prompt-close-all Deseja fechar todos os tickets de trabalho concluídos?
+info-close-all Cada ticket da seleção que foi impresso e concluído é fechado.
+button-close-all-yes Sim, fechar tudo
+info-close-in-progress Fechando tickets de trabalho concluídos
+## server/pages/PagePointOfSale.properties.xml
+title Ponto de venda
+tab-sales Vendas
+tab-deposit Depósito
+tab-deposit-info Informe o nome de usuário e selecione um valor a adicionar à conta.
+prompt-userid ID do usuário
+prompt-balance Saldo
+prompt-amount Valor
+prompt-payment-type Forma de pagamento
+prompt-comment Comentário
+prompt-receipt-delivery Recibo
+prompt-receipt-email E-mail
+button-deposit Depositar
+tab-receipts Recibos
+tab-receipts-info Informe a data e a hora como deslocamento para encontrar recibos.
+prompt-datetime-offset aaaammddhhmm
+## server/pages/PagePrintDelegation.properties.xml
+sp-header-title Impressão delegada
+title-alt Faturamento e cópias
+header-selection Seleção
+header-members Membros
+header-invoicing Faturamento
+label-add-groups Grupos
+label-add-users Usuários
+label-add-extra Extra
+label-copies Cópias
+label-groups Grupos
+label-users Usuários
+sp-label-invoicing-group Grupo
+sp-label-invoicing-user Usuário
+sp-label-invoicing-shared Compartilhado
+sp-label-invoicing-group-tooltip Faturamento na conta do grupo
+sp-label-invoicing-user-tooltip Faturamento na conta do usuário
+sp-label-invoicing-shared-tooltip Faturamento na conta compartilhada
+button-select-all Selecionar tudo
+button-deselect-all Desmarcar tudo
+button-remove-selected Remover
+button-save Salvar
+button-close Fechar
+button-apply Aplicar
+button-add Adicionar
+sp-prompt-group-copies Informe o número de cópias a imprimir para cada grupo selecionado.
+sp-prompt-group-copies-extra Pode ser qualquer número, até maior ou menor que o número de membros por grupo.
+## server/pages/PrintOutReverseAddin.properties.xml
+prompt-reverse Deseja estornar esta impressão?
+warn-reverse Um estorno ajusta os contadores e reembolsa todas as contas cobradas.
+## server/pages/PrinterDriverDownloadPanel.properties.xml
+header Driver da impressora
+## server/pages/SessionExpired.properties.xml
+title Aviso
+msg-expired Sua sessão expirou.
+## server/pages/StatsEnvImpactPanel.properties.xml
+title-environmental-impact Impacto ambiental
+environmental-impact-paper Papel
+environmental-impact-trees Árvores
+environmental-impact-energy Energia
+## server/pages/StatsPageTotalPanel.properties.xml
+since Desde
+total-pages Total de páginas
+total-pages-printed-in Filas
+total-pages-printed-out Impressoras proxy
+total-pages-pdf-out PDF
+## server/pages/TOTPInputPanel.properties.xml
+header-totp Digite o seu código de verificação
+tooltip-totp Use o código de verificação do seu aplicativo autenticador.
+tooltip-totp-telegram Use o código de verificação do seu aplicativo autenticador ou o código enviado ao seu ID do Telegram.
+## server/pages/TooltipPanel.properties.xml
+title Mais informações...
+## server/pages/UserPasswordReset.properties.xml
+password-reset Redefinir senha
+password Nova senha
+password-confirm Confirmar senha
+## server/pages/UserPinReset.properties.xml
+pin-reset Redefinir PIN
+pin Novo PIN
+pin-confirm Confirmar PIN
+## server/pages/printsite/Main.properties.xml
+txt-logo-subtext Serviços do site de impressão aberto
+txt-intro Use o leitor de cartão para identificar um usuário ou pesquise o ID do usuário.
+## server/pages/user/AccountBitcoinTransfer.properties.xml
+prompt-transfer-bitcoin Para pagar com Bitcoin, envie para:
+prompt-onetime-use Este endereço é de uso único. Um segundo pagamento neste endereço não será aceito.
+button-start Iniciar
+button-back Voltar
+msg-bitcoin-disabled Pagamentos em Bitcoin não são possíveis no momento.
+## server/pages/user/AccountCreditTransfer.properties.xml
+title Transferir crédito
+prompt-available Disponível
+prompt-amount Valor
+prompt-to-user Para o usuário
+prompt-comment Comentário
+button-transfer Transferir
+button-back Voltar
+## server/pages/user/AccountMoneyTransfer.properties.xml
+prompt-transfer-money Transferir dinheiro com {0}.
+placeholder-comment Digite um comentário
+prompt-payment-fee-amount O custo de {0} {1} será cobrado da sua conta.
+prompt-payment-fee-perc O custo de {0}% será cobrado da sua conta.
+prompt-payment-fee-amount-perc Os custos de {0} {1} + {2}% serão cobrados da sua conta.
+prompt-payment-min-amount Valor mínimo {0} {1}
+button-back Voltar
+button-start Iniciar
+msg-payment-disabled Pagamentos por {0} não são possíveis no momento.
+## server/pages/user/AccountVoucherRedeem.properties.xml
+title Resgatar vale
+voucher-number Número
+button-redeem Resgatar
+button-back Voltar
+voucher-note Todas as solicitações de resgate de vales são registradas.
+## server/pages/user/Clear.properties.xml
+title Excluir páginas
+clear-range Selecione um intervalo
+clear-all Todas
+clear-custom Personalizado
+ranges-help Digite intervalos como: 1-4,6,8-10
+## server/pages/user/FileUploadAddIn.properties.xml
+file-upload-supported-docs Documentos compatíveis
+file-upload-supported-graphics Imagens compatíveis
+file-upload-max-size Tamanho máximo do arquivo
+file-upload-disclaimer Os documentos podem não dar o resultado correto em todos os casos.
+## server/pages/user/GdprExport.properties.xml
+txt-header O {0} está em conformidade com o Regulamento Geral de Proteção de Dados da União Europeia.
+txt-instruction Baixe seus dados pessoais como arquivos CSV em um contêiner ZIP (portabilidade dos dados). Envie seu pedido de exclusão de dados (direito de ser esquecido) ao administrador do sistema.
+## server/pages/user/InternetPrinter.properties.xml
+title Impressora da Internet
+## server/pages/user/InternetPrinterAddIn.properties.xml
+header URLs e drivers para imprimir com segurança pela internet pública
+no-url-available Nenhuma URL disponível. Entre em contato com o administrador.
+macos-use-prompt Usar
+## server/pages/user/Main.properties.xml
+button-doclog Registro
+button-ticket Ticket
+button-more-actions Mais ações
+prompt-job-undelete Desfazer exclusão de página
+prompt-delete-document Excluir o documento é uma ação que não pode ser desfeita.
+button-delete-document Excluir documento
+header-welcome-back Bem-vindo de volta!
+welcome-back-continue Pressione o botão abaixo para continuar.
+## server/pages/user/Outbox.properties.xml
+title Trabalhos de impressão retidos
+btn-tooltip-cancel-all Cancelar trabalhos inativos
+btn-tooltip-refresh Atualizar a situação dos trabalhos
+btn-tooltip-extend Estender o prazo de validade para liberação por NFC
+## server/pages/user/OutboxAddin.properties.xml
+jobticket-type-copy Cópia
+n-up {0} por folha
+graphics-removed Gráficos removidos
+job-id Trabalho nº
+msg-missing-account Falta uma conta.
+msg-missing-accounts Faltam {0} contas.
+## server/pages/user/PdfProperties.properties.xml
+title PDF
+pdf-cat-descript Descrição
+pdf-job-document Documento
+pdf-title Título
+pdf-author Autor
+pdf-subject Assunto
+pdf-keywords Palavras-chave
+pdf-encryption Criptografia
+pdf-owner-password Senha do proprietário
+pdf-user-password Senha do usuário
+pdf-restrictions Restrições
+pdf-password-confirm confirmar
+pdf-cat-security Segurança
+pdf-actions-allowed Ações permitidas
+pdf-allow-printing Impressão
+pdf-allow-degraded-printing Impressão em baixa qualidade
+pdf-allow-modify-contents Extração de páginas
+pdf-allow-modify-annotations Comentários
+pdf-allow-assembly Montagem do documento
+pdf-allow-copy Cópia de conteúdo
+pdf-allow-copy-for-access Cópia de conteúdo para acessibilidade
+pdf-allow-fillin Preenchimento de campos de formulário
+pdf-cat-passwords Senhas
+prompt-letterhead Papel timbrado
+prompt-apply Aplicar
+button-pdf-allow-all Permitir tudo
+button-pdf-allow-none Não permitir nada
+pdf-remove-graphics Remover gráficos
+pdf-ecoprint Impressão econômica
+pdf-grayscale Tons de cinza
+pdf-page-ranges Páginas
+pdf-page-ranges-help Por exemplo: 1-4,6,8-10
+## server/pages/user/Print.properties.xml
+search-printer-prompt Selecione uma impressora:
+search-printer-placeholder nome ou local
+delete-pages-after-print Excluir as páginas depois de imprimir
+delete-pages-after-print-scope Selecione o escopo.
+delete-pages-after-print-info-all Todos os documentos são excluídos depois da impressão.
+delete-pages-after-print-info-jobs Todos os documentos com páginas impressas são excluídos depois da impressão.
+delete-pages-after-print-info-pages Todas as páginas impressas são removidas do documento depois da impressão.
+print-documents-separate Imprimir os documentos separadamente
+print-remove-graphics Remover gráficos
+print-ecoprint Impressão econômica
+print-ecoprint-with-discount Impressão econômica • {0}% de desconto
+sp-print-page-ranges-placeholder intervalos de páginas, vazio para todas
+sp-print-page-ranges-tooltip Por exemplo: 1-4,6,8-10,15-
+print-as-delegate Imprimir como delegado
+button-print-and-close Imprimir e fechar
+sp-jobticket-copy-pages-label Páginas
+sp-jobticket-copy-pages-tooltip Número de páginas do documento original.
+prompt-fast-print-expiry Horário de encerramento da impressão rápida
+prompt-jobticket-delivery-datetime Horário de entrega
+auth-popup-title Seu trabalho de impressão está retido para autenticação.
+auth-popup-message Passe o seu cartão para liberar ...
+jobticket-type-print Impressão
+jobticket-type-copy Cópia
+sp-archive-auto-prompt A impressão será arquivada.
+sp-archive-select-prompt Selecione uma opção abaixo para arquivar a impressão.
+## server/pages/user/PrinterSettings.properties.xml
+page-scaling Dimensionamento da página
+page-scaling-none Nenhum
+page-scaling-fit Ajustar
+sp-tooltip-page-orientation-print Orientação da primeira página do documento selecionado ou do intervalo de páginas.
+sp-tooltip-page-orientation-copy Orientação de página do documento original.
+## server/pages/user/Send.properties.xml
+title Enviar como PDF
+send-mailto Endereço de e-mail
+## server/pages/user/TOTPUserAddIn.properties.xml
+send-code-to-telegram Enviar código para o Telegram
+scan-with-app Escaneie com o seu aplicativo autenticador
+copy-secret-code ... ou copie o código TOTP para uso pessoal.
+## server/pages/user/UserDashboard.properties.xml
+button-back Voltar
+button-password Senha
+button-pin PIN
+button-internet-printer Impressora da Internet
+## server/pages/user/UserDashboardAddIn.properties.xml
+title {0}
+button-voucher Vale
+button-transfer-to-user Transferir
+button-title-voucher Resgatar um vale.
+button-title-transfer Recarregue seu saldo fazendo uma transferência via "{0}".
+button-title-bitcoin Aumente o saldo com uma transação em Bitcoin.
+button-title-transfer-to-user Transferir crédito para outro usuário.
+sp-header-gateway Use uma conta externa para aumentar o seu saldo:
+sp-title-financial Financeiro
+balance Saldo
+credit-limit Limite de crédito
+credit-limit-none Nenhum
+## server/pages/user/UserTelegram.properties.xml
+step-1 Abra o seu cliente do Telegram, procure por {0} e inicie uma conversa. Este bot responde com o seu ID do Telegram.
+step-2 Digite o seu ID do Telegram abaixo.
+step-2-sub Mantenha o seu ID do Telegram em sigilo.
+step-3 Abra o seu cliente do Telegram, procure por {0} e inicie uma conversa. Envie uma mensagem qualquer, por exemplo "Olá".
+step-4 Envie uma mensagem de teste.
+step-5 Verifique se a mensagem de teste chegou ao seu cliente do Telegram.
+step-6 Continue com a sua configuração.

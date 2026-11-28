@@ -1,6 +1,7 @@
 FROM docker.io/library/debian:bookworm
 
 ARG SAVAPAGE_VERSION
+ARG SAVAPAGE_SOURCE_TAG
 
 RUN apt-get update && apt-get install --no-install-recommends --no-install-suggests -y binutils cpio \
     ca-certificates cups cups-bsd debianutils default-jdk-headless gzip imagemagick librsvg2-bin perl poppler-utils \
@@ -24,6 +25,22 @@ RUN /opt/savapage/server/bin/linux-x64/roottasks pam \
     && mkdir -p /usr/local/share/savapage-dist \
     && for d in data custom ext logs; do cp -a /opt/savapage/server/$d /usr/local/share/savapage-dist/$d; done \
     && cp -a /etc/cups /usr/local/share/savapage-dist/cups
+
+# Brazilian Portuguese. The release has no pt_BR, and the list of languages is fixed in one class of the core (I18nStats), so the class is
+# rebuilt from the project's source of the same release with one line added, and the translation goes in as an i18n jar next to the others.
+COPY i18n /tmp/i18n
+RUN set -e; cd /tmp; \
+    curl -fsSL -o I18nStats.java "https://code.savapage.org/savapage/savapage-core/raw/tag/${SAVAPAGE_SOURCE_TAG}/src/main/java/org/savapage/core/util/I18nStats.java"; \
+    grep -q 'new Locale(LOCALE_LANG_TURKISH), //' I18nStats.java; \
+    sed -i 's|new Locale(LOCALE_LANG_TURKISH), //|&\n                new Locale("pt", "BR"), //|' I18nStats.java; \
+    mkdir classes pt_BR; \
+    javac -encoding UTF-8 -cp "/opt/savapage/server/lib/web/*" -d classes I18nStats.java; \
+    cd /opt/savapage/server/lib/web; \
+    jar uf savapage-core-*.jar -C /tmp/classes .; \
+    python3 /tmp/i18n/pt_br.py /tmp/i18n/pt_BR.txt savapage-i18n-en-*.jar /tmp/pt_BR; \
+    jar cf "savapage-i18n-pt_BR-$(ls savapage-core-*.jar | sed -E 's/savapage-core-(.*)\.jar/\1/').jar" -C /tmp/pt_BR .; \
+    chown savapage:savapage savapage-core-*.jar savapage-i18n-pt_BR-*.jar; \
+    rm -rf /tmp/I18nStats.java /tmp/classes /tmp/pt_BR /tmp/i18n
 
 EXPOSE 631 8631 8632
 

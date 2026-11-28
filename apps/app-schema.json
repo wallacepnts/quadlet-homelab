@@ -152,6 +152,13 @@
         "minLength": 1
       }
     },
+    "managed": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "vars": {
       "type": "object",
       "additionalProperties": {

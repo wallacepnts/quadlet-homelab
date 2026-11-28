@@ -99,7 +99,7 @@ def dump(data):
 
 
 KEY_ORDER = ["$schema", "title", "short_desc", "description", "author", "website", "source", "docs", "demo", "video", "license", "architectures", "category",
-             "min_podman", "requires_https", "no_gui", "deprecated", "secrets", "validate", "config", "vars", "ask",
+             "min_podman", "requires_https", "no_gui", "deprecated", "secrets", "validate", "config", "managed", "vars", "ask",
              "login", "downloads", "choices", "options", "variants", "widgets", "icon", "backup", "units", "instance"]
 
 
@@ -137,6 +137,7 @@ class View:
         pairs("secrets", d.get("secrets"))
         pairs("validate", d.get("validate"))
         pairs("config", d.get("config"))
+        pairs("managed", d.get("managed"))
         pairs("vars", d.get("vars"))
         login = d.get("login")
         if login:
@@ -644,7 +645,7 @@ def schema(grupos):
         "architectures": {"type": "array", "items": texto},
         "category": {"enum": list(grupos)}, "min_podman": {"type": "string"},
         "requires_https": {"type": "boolean"}, "no_gui": {"const": True}, "deprecated": par,
-        "secrets": mapa(texto), "validate": mapa(texto), "config": mapa(texto),
+        "secrets": mapa(texto), "validate": mapa(texto), "config": mapa(texto), "managed": mapa(texto),
         "vars": mapa(texto), "ask": mapa(campo), "login": {"type": "object"}, "downloads": {"type": "array", "items": {"type": "object"}}, "choices": {"type": "object"},
         "options": {"type": "object"}, "variants": {"type": "object"}, "widgets": {"type": "array", "items": {"type": "object", "required": ["type"]}},
         "icon": {"type": "object", "additionalProperties": False, "properties": {
@@ -692,7 +693,7 @@ def problems(data, grupos, folder=None):
         erros.append('"requires_https" is `true` or left out')
     if "deprecated" in data and not isinstance(data["deprecated"], str):
         erros.append('"deprecated" must be a string')
-    for k in ("secrets", "validate", "config", "vars"):
+    for k in ("secrets", "validate", "config", "managed", "vars"):
         if k in data and not isinstance(data[k], dict):
             erros.append(f'"{k}" must be an object')
     if "units" in data and not isinstance(data["units"], dict):

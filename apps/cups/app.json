@@ -17,7 +17,7 @@
   "architectures": ["amd64", "arm64"],
   "category": "Tools",
   "secrets": { "cups-admin-password": "rand-alnum 24" },
-  "config": { "setup.sh": "%h/.config/containers/volumes/cups/setup.sh" },
+  "managed": { "setup.sh": "%h/.config/containers/volumes/cups/setup.sh" },
   "login": { "user": "admin", "password": "cups-admin-password" },
   "icon": { "bg": "#f3f5f8", "bg2": "#e0e5ec" },
   "backup": { "mode": "stop" },

@@ -824,6 +824,13 @@ class Service:
             return set()
         return {self._expand(v) for _, v in self.ini.items("config")}
 
+    def managed_files(self):
+        """[(file of the folder, destination on the host)] from app.json's "managed": the app's own files (a Containerfile, a script), which
+        are copied again at every install and update, unlike "config", which becomes the person's after the first copy."""
+        if not self.ini.has_section("managed"):
+            return []
+        return [(self.dir / rel, self._expand(dest)) for rel, dest in self.ini.items("managed") if (self.dir / rel).is_file()]
+
     def env_files(self):
         # dict.fromkeys: no duplicates (a stack repeats the same EnvironmentFile
         # across several containers) while keeping declaration order.
@@ -1571,6 +1578,8 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
 
     steps.extend(option_env_steps(s))         # the install mode's variables, on in the `.env` just written (or already there)
 
+    steps.extend(managed_steps(s))
+
     # Only on a file this run actually writes: an existing .env is the user's,
     # and a question that silently rewrites it would be a trap. Must come after
     # the copy step above — the steps run in order.
@@ -2192,7 +2201,7 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
         return [], [loc("could not find the version to pin: ") + "; ".join(sem_versao)]
     pulls = pull_steps(s, pins)
     gravar = pin_steps(s, pins)
-    if not pulls and not gravar and not s.strays() and all(
+    if not pulls and not gravar and not s.strays() and not managed_changed(s) and all(
             unit_current(u, dest / u.name, modos[u.name], href_local) for u in s.units):
         return [], [EM_DIA] + pin_warnings(pins)
 
@@ -2236,6 +2245,8 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
         steps.append((f"cp {rel_root(ex)} -> {target}  (new in this version)"
                       + (f", chown {uid}:{uid}" if uid else ""),
                       lambda ex=ex, target=Path(target), uid=uid: novo_config(ex, target, uid)))
+
+    steps.extend(managed_steps(s))
 
     # And the chown, for the same reason — but only where it changed. `chown -R`
     # on immich's library every week would cost minutes for nothing, so this
@@ -2891,6 +2902,27 @@ def unit_bytes(source, access, href_local):
 
 def write_unit(source, destination, access, href_local):
     destination.write_bytes(unit_bytes(source, access, href_local))
+
+
+def managed_changed(s):
+    """True when a managed file is missing on the host or differs from the folder's: an update has something to do even if the units are the same."""
+    for origem, destino in s.managed_files():
+        try:
+            if not Path(destino).is_file() or Path(destino).read_bytes() != origem.read_bytes():
+                return True
+        except OSError:
+            return True
+    return False
+
+
+def managed_steps(s):
+    """Steps that copy the files app.json calls "managed" (the app's own code: a Containerfile, a start script), overwriting what is there."""
+    def copia(origem, destino):
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(origem, destino)
+        destino.chmod(0o644)
+    return [(f"cp {rel_root(origem)} -> {destino}  (managed: the app's own file, copied at every install and update)",
+             lambda o=origem, d=Path(destino): copia(o, d)) for origem, destino in s.managed_files()]
 
 
 def novo_config(source, destination, uid):

@@ -17,10 +17,12 @@
   "architectures": ["amd64"],
   "category": "Tools",
   "secrets": { "savapage-admin-password": "rand-alnum 24" },
-  "config": {
+  "managed": {
     "Containerfile": "%h/.config/containers/volumes/savapage/build/Containerfile",
     "supervisord.conf": "%h/.config/containers/volumes/savapage/build/supervisord.conf",
-    "savapage-start.sh": "%h/.config/containers/volumes/savapage/build/savapage-start.sh"
+    "savapage-start.sh": "%h/.config/containers/volumes/savapage/build/savapage-start.sh",
+    "i18n/pt_BR.txt": "%h/.config/containers/volumes/savapage/build/i18n/pt_BR.txt",
+    "i18n/pt_br.py": "%h/.config/containers/volumes/savapage/build/i18n/pt_br.py"
   },
   "login": { "user": "admin", "password": "savapage-admin-password" },
   "icon": { "bg": "#f1f4ee", "bg2": "#dde5d3" },

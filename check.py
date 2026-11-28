@@ -986,12 +986,13 @@ def check_config_sources():
     """
     for pasta in sorted(p for p in APPS.iterdir() if p.is_dir() and not instances.is_instance(p)):
         cp = manifest.view(pasta)
-        if not cp.has_section("config"):
-            continue
-        for origem, _ in cp.items("config"):
-            if not (pasta / origem).exists():
-                error("config", f"apps/{pasta.name}/app.json: \"config\" names "
-                                f"`{origem}`, which does not exist")
+        for secao in ("config", "managed"):
+            if not cp.has_section(secao):
+                continue
+            for origem, _ in cp.items(secao):
+                if not (pasta / origem).exists():
+                    error("config", f"apps/{pasta.name}/app.json: \"{secao}\" names "
+                                    f"`{origem}`, which does not exist")
 
 
 def check_counts(folders):

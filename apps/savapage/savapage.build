@@ -6,6 +6,7 @@ ImageTag=localhost/savapage:1.7.0-final
 File=%h/.config/containers/volumes/savapage/build/Containerfile
 SetWorkingDirectory=%h/.config/containers/volumes/savapage/build
 BuildArg=SAVAPAGE_VERSION=1.7.0-final
+BuildArg=SAVAPAGE_SOURCE_TAG=1.7.0.20260729
 
 [Service]
 TimeoutStartSec=1200
