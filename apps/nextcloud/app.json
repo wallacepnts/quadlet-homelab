@@ -81,10 +81,17 @@
   "backup": { "mode": "stop" },
   "units": {
     "nextcloud": { "upstream": "nextcloud/server", "image": "{version}" },
-    "nextcloud-cron": { "upstream": "nextcloud/server", "image": "{version}" },
+    "nextcloud-cron": {
+      "upstream": "nextcloud/server",
+      "image": "{version}",
+      "title": { "en": "Background jobs", "pt": "Tarefas em segundo plano" }
+    },
     "nextcloud-redis": { "upstream": "-" },
     "nextcloud-postgres": { "upstream": "-" },
-    "nextcloud-web": { "upstream": "-" },
+    "nextcloud-web": {
+      "upstream": "-",
+      "title": { "en": "Web server (nginx)", "pt": "Servidor web (nginx)" }
+    },
     "nextcloud-mariadb": { "upstream": "-" }
   }
 }

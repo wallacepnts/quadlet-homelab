@@ -2201,7 +2201,8 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
         return [], [loc("could not find the version to pin: ") + "; ".join(sem_versao)]
     pulls = pull_steps(s, pins)
     gravar = pin_steps(s, pins)
-    if not pulls and not gravar and not s.strays() and not managed_changed(s) and all(
+    sobras = [n for n in sorted(manifest.option_units(s.manifest) - {u.stem for u in s.units if u.suffix == ".container"}) if (dest / f"{n}.container").exists()]
+    if not pulls and not gravar and not s.strays() and not managed_changed(s) and not sobras and all(
             unit_current(u, dest / u.name, modos[u.name], href_local) for u in s.units):
         return [], [EM_DIA] + pin_warnings(pins)
 
@@ -2256,6 +2257,15 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
         if r and not r.startswith("manual") and not secret_exists(name):
             steps.append((f"podman secret create {name}  ({r})  (new in this version)",
                           lambda name=name, r=r: create_secret(s, name, r)))
+
+    # An optional unit the install options now leave out (live co-editing turned off, say) and that an earlier install put on the host: it is
+    # stopped and its files removed, or it would go on running beside an app that was told not to have it. Its data stays where it is.
+    for nome in sobras:
+        velho = dest / f"{nome}.container"
+        steps.append((f"systemctl --user stop {nome}  (turned off by the install options)",
+                      lambda nome=nome: run_lenient(["systemctl", "--user", "stop", nome])))
+        steps.append((f"rm {velho}  (turned off by the install options)",
+                      lambda velho=velho: (velho.unlink(), shutil.rmtree(velho.with_name(velho.name + ".d"), ignore_errors=True))))
 
     # And the chown, for the same reason — but only where it changed. `chown -R`
     # on immich's library every week would cost minutes for nothing, so this

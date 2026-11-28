@@ -60,9 +60,13 @@
   "backup": { "mode": "stop" },
   "units": {
     "librenms": { "upstream": "librenms/librenms", "image": "{version}" },
-    "librenms-dispatcher": { "upstream": "librenms/librenms", "image": "{version}" },
-    "librenms-snmptrapd": { "upstream": "librenms/librenms", "image": "{version}" },
-    "librenms-syslogng": { "upstream": "librenms/librenms", "image": "{version}" },
+    "librenms-dispatcher": { "upstream": "librenms/librenms", "image": "{version}", "title": "Dispatcher" },
+    "librenms-snmptrapd": {
+      "upstream": "librenms/librenms",
+      "image": "{version}",
+      "title": { "en": "SNMP traps", "pt": "Traps SNMP" }
+    },
+    "librenms-syslogng": { "upstream": "librenms/librenms", "image": "{version}", "title": "Syslog" },
     "librenms-db": { "upstream": "-" },
     "librenms-redis": { "upstream": "-" }
   }

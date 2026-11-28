@@ -53,6 +53,28 @@
         }
       }
     },
+    "realtime": {
+      "question": {
+        "en": "Live co-editing (the real-time server)?",
+        "pt": "Edição em conjunto ao vivo (o servidor de tempo real)?"
+      },
+      "default": "on",
+      "values": {
+        "on": {
+          "label": {
+            "en": "Yes — several people edit one design together, live (the default)",
+            "pt": "Sim — várias pessoas editam o mesmo design juntas, ao vivo (o padrão)"
+          },
+          "units": ["doory-realtime"]
+        },
+        "off": {
+          "label": {
+            "en": "No — one container less (about 100 MB); designs save normally, without live updates",
+            "pt": "Não — um container a menos (uns 100 MB); os designs salvam normalmente, sem atualizações ao vivo"
+          }
+        }
+      }
+    },
     "templates": {
       "question": {
         "en": "Install the fonts and the starter templates?",
@@ -185,11 +207,15 @@
   "backup": { "mode": "stop" },
   "units": {
     "doory": { "upstream": "shaongitbd/doory", "image": "{version}" },
-    "doory-api": { "upstream": "shaongitbd/doory", "image": "{version}" },
-    "doory-realtime": { "upstream": "shaongitbd/doory", "image": "{version}" },
+    "doory-api": { "upstream": "shaongitbd/doory", "image": "{version}", "title": "API" },
+    "doory-realtime": {
+      "upstream": "shaongitbd/doory",
+      "image": "{version}",
+      "title": { "en": "Real-time", "pt": "Tempo real" }
+    },
     "doory-postgres": { "upstream": "-" },
-    "doory-mcp": { "upstream": "shaongitbd/doory", "image": "{version}" },
+    "doory-mcp": { "upstream": "shaongitbd/doory", "image": "{version}", "title": "MCP" },
     "doory-redis": { "upstream": "-" },
-    "doory-ai": { "upstream": "-" }
+    "doory-ai": { "upstream": "-", "title": { "en": "AI server", "pt": "Servidor de IA" } }
   }
 }

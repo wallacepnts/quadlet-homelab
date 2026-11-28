@@ -21,6 +21,6 @@
   "backup": { "mode": "stop" },
   "units": {
     "opengym": { "upstream": "DuarteSantos8/openGym", "image": "{version}" },
-    "opengym-api": { "upstream": "DuarteSantos8/openGym", "image": "{version}" }
+    "opengym-api": { "upstream": "DuarteSantos8/openGym", "image": "{version}", "title": "API" }
   }
 }
