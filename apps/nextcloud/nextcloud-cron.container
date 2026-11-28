@@ -1,0 +1,31 @@
+[Unit]
+Description=Nextcloud background jobs (cron)
+After=nextcloud.service
+Requires=nextcloud.service
+
+[Container]
+Image=docker.io/library/nextcloud
+ContainerName=nextcloud-cron
+Entrypoint=/cron.sh
+
+Network=nextcloud-net.network
+
+Volume=%h/.config/containers/volumes/nextcloud/html:/var/www/html:z
+
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pgrep -x busybox >/dev/null || pgrep crond >/dev/null || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

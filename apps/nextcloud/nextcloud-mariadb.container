@@ -1,0 +1,37 @@
+[Unit]
+Description=Nextcloud MariaDB
+
+[Container]
+Image=docker.io/library/mariadb:11.8.9
+ContainerName=nextcloud-mariadb
+Exec=--transaction-isolation=READ-COMMITTED --log-bin=binlog --binlog-format=ROW
+
+Network=nextcloud-net.network
+NetworkAlias=mariadb
+
+EnvironmentFile=%h/.config/containers/env/nextcloud-mariadb.env
+Secret=nextcloud-mariadb-password,type=env,target=MARIADB_PASSWORD
+
+Volume=%h/.config/containers/volumes/nextcloud/mariadb:/var/lib/mysql:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/run/mysqld:size=16M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL healthcheck.sh --connect --innodb_initialized
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

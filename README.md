@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-108 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+109 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (142 of the 146 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (148 of the 152 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -240,6 +240,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/navidrome/icon.svg" width="48" height="48" alt=""> | [Navidrome](./apps/navidrome) | Your music, streamed to any Subsonic app. |
 | <img src="./apps/neko/icon.svg" width="48" height="48" alt=""> | [neko](./apps/neko) | A shared browser you can use together. |
 | <img src="./apps/netbootxyz/icon.svg" width="48" height="48" alt=""> | [netboot.xyz](./apps/netbootxyz) | Install an operating system over the network. |
+| <img src="./apps/nextcloud/icon.svg" width="48" height="48" alt=""> | [Nextcloud](./apps/nextcloud) | Your own cloud: files, calendar, contacts and more. |
 | <img src="./apps/nginx/icon.svg" width="48" height="48" alt=""> | [nginx](./apps/nginx) | A web server for static files. |
 | <img src="./apps/node-red/icon.svg" width="48" height="48" alt=""> | [Node-RED](./apps/node-red) | Automate things by connecting blocks. |
 | <img src="./apps/ntfy/icon.svg" width="48" height="48" alt=""> | [ntfy](./apps/ntfy) | Send notifications to your phone. |

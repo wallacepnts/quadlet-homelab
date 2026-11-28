@@ -1,0 +1,90 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Nextcloud",
+  "short_desc": {
+    "en": "Your own cloud: files, calendar, contacts and more.",
+    "pt": "Sua nuvem própria: arquivos, agenda, contatos e mais."
+  },
+  "description": {
+    "en": "Files sync and sharing with a web interface, calendar, contacts, notes, office documents and a store of hundreds of apps — the official image, with Redis for file locking and a container for the background jobs. The database (SQLite or PostgreSQL) and the web server (Apache or PHP-FPM with nginx) are your choice",
+    "pt": "Sincronização e compartilhamento de arquivos com interface web, agenda, contatos, notas, documentos de escritório e uma loja com centenas de apps — a imagem oficial, com Redis para o travamento de arquivos e um container para as tarefas em segundo plano. O banco (SQLite ou PostgreSQL) e o servidor web (Apache ou PHP-FPM com nginx) são escolha sua"
+  },
+  "author": "Nextcloud",
+  "website": "https://nextcloud.com/",
+  "source": "https://github.com/nextcloud/docker",
+  "docs": "https://docs.nextcloud.com/server/latest/admin_manual/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "secrets": {
+    "nextcloud-admin-password": "rand-alnum 24",
+    "nextcloud-postgres-password": "rand-hex 32",
+    "nextcloud-mariadb-password": "rand-hex 32"
+  },
+  "config": {
+    "nextcloud-postgres.env.example": "%h/.config/containers/env/nextcloud-postgres.env",
+    "web/nginx.conf": "%h/.config/containers/volumes/nextcloud/web/nginx.conf",
+    "nextcloud-mariadb.env.example": "%h/.config/containers/env/nextcloud-mariadb.env"
+  },
+  "login": { "user": "admin", "password": "nextcloud-admin-password" },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite — one container less, enough for a few people (the default)",
+            "pt": "SQLite — um container a menos, o bastante para poucas pessoas (o padrão)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL — for many users or many files, as Nextcloud recommends",
+            "pt": "PostgreSQL — para muitos usuários ou muitos arquivos, como o Nextcloud recomenda"
+          },
+          "units": ["nextcloud-postgres"],
+          "secrets": ["nextcloud-postgres-password:POSTGRES_PASSWORD"]
+        },
+        "mariadb": {
+          "label": {
+            "en": "MariaDB — the other database Nextcloud supports well",
+            "pt": "MariaDB — o outro banco que o Nextcloud suporta bem"
+          },
+          "units": ["nextcloud-mariadb"],
+          "secrets": ["nextcloud-mariadb-password:MYSQL_PASSWORD"]
+        }
+      }
+    },
+    "web": {
+      "question": { "en": "Which web server?", "pt": "Qual servidor web?" },
+      "default": "apache",
+      "values": {
+        "apache": {
+          "label": {
+            "en": "Apache inside the app container — simpler (the default)",
+            "pt": "Apache dentro do container do app — mais simples (o padrão)"
+          }
+        },
+        "fpm": {
+          "label": {
+            "en": "PHP-FPM with nginx in front — lighter under load, one more container",
+            "pt": "PHP-FPM com o nginx na frente — mais leve sob carga, um container a mais"
+          },
+          "units": ["nextcloud-web"],
+          "image_suffix": "-fpm"
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#0082c9", "bg2": "#00659c" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "nextcloud": { "upstream": "nextcloud/server", "image": "{version}" },
+    "nextcloud-cron": { "upstream": "nextcloud/server", "image": "{version}" },
+    "nextcloud-redis": { "upstream": "-" },
+    "nextcloud-postgres": { "upstream": "-" },
+    "nextcloud-web": { "upstream": "-" },
+    "nextcloud-mariadb": { "upstream": "-" }
+  }
+}

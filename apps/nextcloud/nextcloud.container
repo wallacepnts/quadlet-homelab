@@ -1,0 +1,35 @@
+[Unit]
+Description=Nextcloud (files, calendar, contacts and more)
+After=nextcloud-redis.service
+Requires=nextcloud-redis.service
+Wants=nextcloud-cron.service
+
+[Container]
+Image=docker.io/library/nextcloud
+ContainerName=nextcloud
+
+Network=nextcloud-net.network
+NetworkAlias=app
+
+EnvironmentFile=%h/.config/containers/env/nextcloud.env
+Secret=nextcloud-admin-password,type=env,target=NEXTCLOUD_ADMIN_PASSWORD
+
+Volume=%h/.config/containers/volumes/nextcloud/html:/var/www/html:z
+
+DropCapability=ALL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/status.php || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=180s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=210
+
+[Install]
+WantedBy=default.target
