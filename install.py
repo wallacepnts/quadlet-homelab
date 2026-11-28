@@ -2248,6 +2248,15 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
 
     steps.extend(managed_steps(s))
 
+    # A secret the new version brings (the unit now asks for one the host never had) and that has a recipe that makes itself: the restart
+    # would fail on a missing secret, so it is made here, never recreated when it exists. A `manual` one is left to the person.
+    recipes = dict(s.ini.items("secrets")) if s.ini.has_section("secrets") else {}
+    for name in s.secrets():
+        r = recipes.get(name)
+        if r and not r.startswith("manual") and not secret_exists(name):
+            steps.append((f"podman secret create {name}  ({r})  (new in this version)",
+                          lambda name=name, r=r: create_secret(s, name, r)))
+
     # And the chown, for the same reason — but only where it changed. `chown -R`
     # on immich's library every week would cost minutes for nothing, so this
     # compares the installed unit's `User=` against the one about to be written.

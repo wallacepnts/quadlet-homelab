@@ -595,7 +595,7 @@ muitos editores ao mesmo tempo, o que não foi testado. A pasta do banco **não*
 
 O nginx acha a API e o servidor em tempo real pelos apelidos de rede (`doory-api`, `doory-realtime`), com o DNS do container, então a rede não precisa de sub-rede fixa; o `doory-mcp` não tem container (o servidor MCP opcional
 não é oferecido), e o nginx só registra `doory-mcp could not be resolved` se alguém chamar `/mcp`. O primeiro processo da API é o `RunInit=true`, que recolhe o Chromium da exportação em PDF; o `ShmSize=512m` também é para esse navegador.
-O site é servido só por https (cookies seguros, `SITE_URL` é o endereço da tailnet). Em repouso: ~13 MB a web, ~330 MB a API, ~110 MB o servidor em tempo real. Testado: a página inicial pelo endereço da tailnet e os
+O administrador é criado por um `ExecStartPost` da unit da API (`manage.py createsuperuser --noinput`, com o endereço e a senha do ambiente do container, a senha sendo um secret gerado): roda quando a API fica `healthy`, e uma conta que já existe o faz falhar sem dano (o `-` na frente). Foi testado: a conta existe com `is_staff` e `is_superuser` e o secret a autentica. O site é servido só por https (cookies seguros, `SITE_URL` é o endereço da tailnet). Em repouso: ~13 MB a web, ~330 MB a API, ~110 MB o servidor em tempo real. Testado: a página inicial pelo endereço da tailnet e os
 três `healthy`. Não testado: entrar, criar um design, uma exportação (PDF, imagem, vídeo: Chromium e ffmpeg), duas pessoas editando ao mesmo tempo.
 
 ### paperless-ngx

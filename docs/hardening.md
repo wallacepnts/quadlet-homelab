@@ -598,7 +598,7 @@ many editors at once, which was not tested. The database folder must **not** be 
 
 The nginx finds the API and the real-time server by their network aliases (`doory-api`, `doory-realtime`) with the DNS of the container, so the network needs no fixed subnet; `doory-mcp` has no container (the optional MCP server
 is not offered), and nginx logs `doory-mcp could not be resolved` only if someone calls `/mcp`. The first process in the API is `RunInit=true`, which reaps the Chromium of the PDF export; `ShmSize=512m` is for that browser too.
-The site is served over https only (secure cookies, `SITE_URL` is the tailnet address). Idle: ~13 MB the web, ~330 MB the API, ~110 MB the real-time server. Tested: the home page through the tailnet address and the
+The administrator is made by an `ExecStartPost` of the API unit (`manage.py createsuperuser --noinput`, with the address and the password of the container's environment, the password being a generated secret): it runs once the API is `healthy`, and an existing account makes it fail harmlessly (the `-` in front of it). It was tested: the account exists with `is_staff` and `is_superuser` and the secret authenticates it. The site is served over https only (secure cookies, `SITE_URL` is the tailnet address). Idle: ~13 MB the web, ~330 MB the API, ~110 MB the real-time server. Tested: the home page through the tailnet address and the
 three `healthy`. Not tested: signing in, creating a design, an export (PDF, image, video: Chromium and ffmpeg), two people editing at once.
 
 ### paperless-ngx

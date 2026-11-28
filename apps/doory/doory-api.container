@@ -11,6 +11,7 @@ NetworkAlias=doory-api
 
 EnvironmentFile=%h/.config/containers/env/doory-api.env
 Secret=doory-secret-key,type=env,target=DJANGO_SECRET_KEY
+Secret=doory-admin-password,type=env,target=DJANGO_SUPERUSER_PASSWORD
 
 Volume=%h/.config/containers/volumes/doory/db:/db:z
 Volume=%h/.config/containers/volumes/doory/media:/app/media:z
@@ -35,6 +36,7 @@ HealthStartPeriod=90s
 Notify=healthy
 
 [Service]
+ExecStartPost=-/usr/bin/podman exec doory-api python manage.py createsuperuser --noinput
 Restart=always
 TimeoutStartSec=120
 

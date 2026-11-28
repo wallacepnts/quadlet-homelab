@@ -17,11 +17,12 @@
   "architectures": ["amd64", "arm64"],
   "category": "Productivity",
   "requires_https": true,
-  "secrets": { "doory-secret-key": "rand-base64 48" },
+  "secrets": { "doory-secret-key": "rand-base64 48", "doory-admin-password": "rand-alnum 24" },
   "config": {
     "doory-api.env.example": "%h/.config/containers/env/doory-api.env",
     "doory-realtime.env.example": "%h/.config/containers/env/doory-realtime.env"
   },
+  "login": { "user": "admin@doory.local", "password": "doory-admin-password" },
   "icon": { "bg": "#c9bcf9", "tone": "full" },
   "backup": { "mode": "stop" },
   "units": {
