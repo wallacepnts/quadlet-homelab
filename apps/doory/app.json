@@ -20,9 +20,86 @@
   "secrets": { "doory-secret-key": "rand-base64 48", "doory-admin-password": "rand-alnum 24" },
   "config": {
     "doory-api.env.example": "%h/.config/containers/env/doory-api.env",
-    "doory-realtime.env.example": "%h/.config/containers/env/doory-realtime.env"
+    "doory-realtime.env.example": "%h/.config/containers/env/doory-realtime.env",
+    "doory.env.example": "%h/.config/containers/env/doory.env"
   },
   "login": { "user": "admin@doory.local", "password": "doory-admin-password" },
+  "options": {
+    "templates": {
+      "question": {
+        "en": "Install the fonts and the starter templates?",
+        "pt": "Instalar as fontes e os modelos iniciais?"
+      },
+      "default": "off",
+      "values": {
+        "off": {
+          "label": {
+            "en": "No — the site starts without templates (the default)",
+            "pt": "Não — o site começa sem modelos (o padrão)"
+          }
+        },
+        "on": {
+          "label": {
+            "en": "Yes — the 100 most popular fonts and ten starter templates, downloaded at the first start",
+            "pt": "Sim — as 100 fontes mais populares e dez modelos iniciais, baixados no primeiro início"
+          }
+        }
+      }
+    },
+    "elements": {
+      "question": {
+        "en": "Install the icons, emoji and illustrations?",
+        "pt": "Instalar os ícones, emojis e ilustrações?"
+      },
+      "default": "off",
+      "values": {
+        "off": {
+          "label": {
+            "en": "No — only the system fonts and no stickers (the default)",
+            "pt": "Não — só as fontes do sistema e sem adesivos (o padrão)"
+          }
+        },
+        "on": {
+          "label": {
+            "en": "Yes — about 27,500 elements, 120 to 130 MB, about a minute at the first start",
+            "pt": "Sim — uns 27.500 elementos, de 120 a 130 MB, cerca de um minuto no primeiro início"
+          }
+        }
+      }
+    },
+    "audio": {
+      "question": {
+        "en": "Install the music and sound effects?",
+        "pt": "Instalar as músicas e os efeitos sonoros?"
+      },
+      "default": "off",
+      "values": {
+        "off": { "label": { "en": "No (the default)", "pt": "Não (o padrão)" } },
+        "on": {
+          "label": {
+            "en": "Yes — 24 music loops and 88 sound effects, CC0, about 7 MB, from the image",
+            "pt": "Sim — 24 músicas e 88 efeitos sonoros, CC0, uns 7 MB, vindos da imagem"
+          }
+        }
+      }
+    },
+    "models": {
+      "question": {
+        "en": "Install the background-removal model?",
+        "pt": "Instalar o modelo de remoção de fundo?"
+      },
+      "default": "off",
+      "values": {
+        "off": { "label": { "en": "No (the default)", "pt": "Não (o padrão)" } },
+        "on": {
+          "label": {
+            "en": "Yes — a small model (4.6 MB) that runs on the CPU, downloaded at the first start",
+            "pt": "Sim — um modelo pequeno (4,6 MB) que roda na CPU, baixado no primeiro início"
+          }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#c9bcf9", "tone": "full" },
   "backup": { "mode": "stop" },
   "units": {

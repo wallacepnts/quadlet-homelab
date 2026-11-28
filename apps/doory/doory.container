@@ -12,6 +12,8 @@ Network=doory-net.network
 NetworkAlias=doory-web
 PublishPort=8146:8080
 
+EnvironmentFile=%h/.config/containers/env/doory.env
+
 Volume=%h/.config/containers/volumes/doory/media:/srv/media:ro,z
 
 ReadOnly=true

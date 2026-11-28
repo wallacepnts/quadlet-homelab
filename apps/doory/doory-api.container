@@ -10,6 +10,7 @@ Network=doory-net.network
 NetworkAlias=doory-api
 
 EnvironmentFile=%h/.config/containers/env/doory-api.env
+EnvironmentFile=%h/.config/containers/env/doory.env
 Secret=doory-secret-key,type=env,target=DJANGO_SECRET_KEY
 Secret=doory-admin-password,type=env,target=DJANGO_SUPERUSER_PASSWORD
 
@@ -32,13 +33,14 @@ HealthCmd=python /app/healthcheck.py
 HealthInterval=15s
 HealthTimeout=5s
 HealthRetries=5
-HealthStartPeriod=90s
+HealthStartPeriod=600s
 Notify=healthy
 
 [Service]
 ExecStartPost=-/usr/bin/podman exec doory-api python manage.py createsuperuser --noinput
+ExecStartPost=-/usr/bin/podman exec doory-api python manage.py seed_gallery
 Restart=always
-TimeoutStartSec=120
+TimeoutStartSec=660
 
 [Install]
 WantedBy=default.target

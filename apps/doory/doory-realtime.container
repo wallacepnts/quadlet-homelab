@@ -13,6 +13,7 @@ Network=doory-net.network
 NetworkAlias=doory-realtime
 
 EnvironmentFile=%h/.config/containers/env/doory-api.env
+EnvironmentFile=%h/.config/containers/env/doory.env
 EnvironmentFile=%h/.config/containers/env/doory-realtime.env
 Secret=doory-secret-key,type=env,target=DJANGO_SECRET_KEY
 
