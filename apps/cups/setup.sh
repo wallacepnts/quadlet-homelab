@@ -18,6 +18,8 @@ grep -q '^ *Allow all' "$conf" || sed -i 's/^\( *\)Order allow,deny$/\1Order all
 user=${CUPS_ADMIN_USER:-admin}
 if ! getent passwd "$user" >/dev/null; then useradd -M -s /usr/sbin/nologin -G lpadmin "$user"; fi
 echo "$user:$CUPS_ADMIN_PASSWORD" | chpasswd
+# The image ships the pt_BR jobs page with its accents encoded twice ("Usu&Atilde;&Acirc;¡rio" for "Usuário"): mended at every start
+sed -i 's/&Atilde;&Acirc;¡/\&aacute;/g' /usr/share/cups/templates/pt_BR/jobs.tmpl
 # Drivers of your own, from the folder `drivers` of the app: .deb packages are installed, .ppd files go to the list of drivers. A failure here does not stop the server
 if [ -d /qh-drivers ]; then
   for deb in /qh-drivers/*.deb; do [ -e "$deb" ] && { dpkg -i "$deb" || echo "driver $deb was not installed"; }; done
