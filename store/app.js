@@ -196,7 +196,7 @@ const T = {
     remove: "Remover", 
     linkName: "Nome", linkUrl: "https://…", linkBad: "Use um endereço http:// ou https://",
     updateAvailable: "Atualização disponível",
-    getApp: "Instalar", consoleShell: "Shell", consoleShellAuto: "Automático", consoleFull: "Tela cheia", consoleFullExit: "Sair da tela cheia", contTitle: "O que vai ser instalado", contContainers: (n) => `Containers (${n})`, contMain: "principal", contOptOn: "opcional · ligado por padrão", contOptOff: "opcional · desligado por padrão", contBuilt: "construída aqui", contSettings: "Ao instalar", contDefault: "padrão", contManual: "você informa", contGenerated: (n) => `${n} ${n === 1 ? "senha ou chave é gerada" : "senhas e chaves são geradas"} e guardada${n === 1 ? "" : "s"} no Podman`, contVarDefault: "padrão", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
+    getApp: "Instalar", regTitle: "Registros de imagens", regDesc: "Para uma imagem privada (do GitHub, do GitLab, do Docker Hub): entre no registro com um usuário e uma senha ou token, e toda unit que usar essa imagem passa a conseguir baixá-la. A senha é guardada pelo Podman (`~/.config/containers/auth.json`) e nunca é mostrada de volta.", regNone: "Nenhum registro com login.", regHost: "Endereço do registro", regHostHint: "por exemplo ghcr.io, registry.gitlab.com ou docker.io", regUser: "Usuário", regPass: "Senha ou token", regPassHint: "No GitHub, um token com permissão de leitura de pacotes.", regLogin: "Entrar", regLogout: "Sair", regDone: "Entrou no registro.", cImage: "Imagem e nome", consoleShell: "Shell", consoleShellAuto: "Automático", consoleFull: "Tela cheia", consoleFullExit: "Sair da tela cheia", contTitle: "O que vai ser instalado", contContainers: (n) => `Containers (${n})`, contMain: "principal", contOptOn: "opcional · ligado por padrão", contOptOff: "opcional · desligado por padrão", contBuilt: "construída aqui", contSettings: "Ao instalar", contDefault: "padrão", contManual: "você informa", contGenerated: (n) => `${n} ${n === 1 ? "senha ou chave é gerada" : "senhas e chaves são geradas"} e guardada${n === 1 ? "" : "s"} no Podman`, contVarDefault: "padrão", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
     httpsNeeded: "precisa de HTTPS",
     httpsWarn: "Este app precisa de HTTPS: pela rede local (HTTP) o cofre e o service worker falham sem avisar. Use o acesso pela tailnet.",
     podmanOld: (need, host) => `Este app precisa do Podman ${need}+; o host tem ${host}. Atualize o Podman antes de instalar.`,
@@ -475,7 +475,7 @@ const T = {
     remove: "Remove", 
     linkName: "Name", linkUrl: "https://…", linkBad: "Use an http:// or https:// address",
     updateAvailable: "Update available",
-    getApp: "Install", consoleShell: "Shell", consoleShellAuto: "Automatic", consoleFull: "Full screen", consoleFullExit: "Exit full screen", contTitle: "What will be installed", contContainers: (n) => `Containers (${n})`, contMain: "main", contOptOn: "optional · on by default", contOptOff: "optional · off by default", contBuilt: "built here", contSettings: "At install", contDefault: "default", contManual: "you provide it", contGenerated: (n) => `${n} ${n === 1 ? "secret is" : "secrets are"} generated and kept by Podman`, contVarDefault: "default", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
+    getApp: "Install", regTitle: "Image registries", regDesc: "For a private image (GitHub, GitLab, Docker Hub): log in to the registry with a user and a password or token, and every unit that uses that image can pull it. The password is kept by Podman (`~/.config/containers/auth.json`) and is never shown back.", regNone: "No registry logged in.", regHost: "Registry address", regHostHint: "for example ghcr.io, registry.gitlab.com or docker.io", regUser: "User", regPass: "Password or token", regPassHint: "On GitHub, a token that may read packages.", regLogin: "Log in", regLogout: "Log out", regDone: "Logged in.", cImage: "Image and name", consoleShell: "Shell", consoleShellAuto: "Automatic", consoleFull: "Full screen", consoleFullExit: "Exit full screen", contTitle: "What will be installed", contContainers: (n) => `Containers (${n})`, contMain: "main", contOptOn: "optional · on by default", contOptOff: "optional · off by default", contBuilt: "built here", contSettings: "At install", contDefault: "default", contManual: "you provide it", contGenerated: (n) => `${n} ${n === 1 ? "secret is" : "secrets are"} generated and kept by Podman`, contVarDefault: "default", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
     httpsNeeded: "needs HTTPS",
     httpsWarn: "This app needs HTTPS: over the local network (HTTP) the vault and the service worker fail without saying why. Use tailnet access.",
     podmanOld: (need, host) => `This app needs Podman ${need}+; the host has ${host}. Update Podman before installing.`,
@@ -1027,6 +1027,8 @@ async function restartApp(a) {
 
 // An icon of the one set (22.4): a mask in the text colour, hidden from a screen reader (the button or the text beside it names it).
 const icone = (nome) => h("span", { class: `i i-${nome}`, "aria-hidden": "true" });
+// A message inside a card: yellow for a warning, blue for information, with its icon (instead of a loose grey line).
+const callout = (tipo, ...conteudo) => h("div", { class: `callout ${tipo}`, role: "note" }, icone(tipo === "warn" ? "alert" : "info"), h("div", {}, ...conteudo));
 const ICONE_DO_GLIFO = { "↯": "activity", "⇄": "swap", "⇅": "updown", "∿": "wave", "⌁": "zap", "⌂": "home", "⌗": "grid", "⌫": "eraser", "⌬": "chip", "⏲": "clock",
   "▤": "layers", "▦": "memory", "◔": "gauge", "♨": "flame", "❖": "stack" };
 
@@ -2342,7 +2344,12 @@ function renderPanel() {
     const link = h("a", { class: ops.length ? "btn split-main" : "btn", href: abrir, target: "_blank", rel: "noopener noreferrer" }, t("open"));
     return ops.length ? splitButton(link, ops.map(([rotulo, url]) => [`${t("openVia")} ${rotulo.toLowerCase()} — ${url.replace(/^https?:\/\//, "").replace(/\/$/, "")}`, () => window.open(url, "_blank", "noopener")]), t("openVia")) : link;
   };
-  const acoes = gerenciando(a) ? [botaoAbrir(), controls(a)].filter(Boolean)
+  // Saved changes the container does not use yet: the main button of the bar, as "Deploy" is in Easypanel.
+  const pendente = gerenciando(a) ? a.units.find((u) => u.installed && u.pending) : null;
+  const botoesPendente = pendente ? [
+    h("button", { type: "button", class: "pending-apply", title: t("cfgPendingHint"), onclick: () => follow(() => api("/api/custom/commit", { unit: pendente.unit })) }, t("pendingApply")),
+    h("button", { type: "button", class: "ghost", onclick: () => follow(() => api("/api/custom/discard", { unit: pendente.unit })) }, t("pendingDiscard"))] : [];
+  const acoes = gerenciando(a) ? [botaoAbrir(), ...botoesPendente, controls(a)].filter(Boolean)
     : a.installed ? [novaInstancia(a, abrir)]       // the store page of an installed app: Open, and the arrow for another copy
     : [];
   if (!a.installed) {
@@ -2947,9 +2954,11 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
     nomeContainer = h("div", {}, h("label", { class: "field" }, t("containerName"), entrada), nota);
   }
   const paineis = {
-    geral: [modo, d.base_changed ? h("p", { class: "note" }, t("baseChanged")) : null, d.override ? h("p", { class: "cust-note" }, `${t("filePath")}: ${d.file}`) : null,
-      h("div", { class: "cust-two" }, h("label", { class: "field" }, t("dockerImage"), campoImagem), h("label", { class: "field" }, t("dockerTag"), h("div", { class: "combo" }, campoTag, seta, lista))),
-      h("p", { class: "cust-note" }, t("tagHint")), sufixoAtivo ? h("p", { class: "cust-note" }, t("suffixNote")(sufixoAtivo)) : null, avisoMaior, nomeContainer, topo ? topo.look : null],
+    geral: [modo, d.base_changed ? callout("warn", t("baseChanged")) : null, d.pending ? callout("info", t("pendingNote")) : null, d.override ? h("p", { class: "cust-note" }, `${t("filePath")}: ${d.file}`) : null,
+      h("div", { class: "cust-group" }, h("h4", {}, t("cImage")),
+        h("div", { class: "cust-two" }, h("label", { class: "field" }, t("dockerImage"), campoImagem), h("label", { class: "field" }, t("dockerTag"), h("div", { class: "combo" }, campoTag, seta, lista))),
+        h("p", { class: "cust-note" }, t("tagHint")), sufixoAtivo ? h("p", { class: "cust-note" }, t("suffixNote")(sufixoAtivo)) : null, avisoMaior, nomeContainer),
+      topo ? topo.look : null],
     acesso: [topo ? topo.web : null, h("label", { class: "field" }, t("lkNetwork"), h("div", { class: "combo" }, rede, setaRede, listaRede)), notaRede, avisoPorta, G.ports.el,
       h("div", { class: "cust-presets" }, h("button", { type: "button", class: "ghost", title: t("onlyHereHint"), onclick: () => G.ports.set(G.ports.read().map((p) => (p.opaque || p.raw ? p : { ...p, bind: "127.0.0.1" }))) }, t("onlyHere")),
         h("span", { class: "cust-note" }, t("onlyHereHint")))],
@@ -3099,7 +3108,7 @@ function rawUnit(a, unit, d, pre) {
   const el = h("details", { class: "cust-group tech raw-sec", open: !!d.custom_unit || (salvo !== undefined && salvo !== false) },
     h("summary", {}, t("rawTitle")),
     h("p", { class: "cust-note" }, d.custom_unit ? t("rawCustom") : t("rawRepo")),
-    h("p", { class: "note" }, t("rawWarn")),
+    callout("warn", t("rawWarn")),
     area, estado,
     h("div", { class: "row" },
       h("button", { type: "button", class: "ghost", onclick: revisar }, t("rawCheck")),
@@ -3263,7 +3272,7 @@ function formAparencia(a) {
     return { id, el, ler, reset, aplicar, inicial: { scheme: p0.scheme || "", host: p0.host || "", port: p0.port ? String(p0.port) : "", path: p0.path || "" } };
   });
   const aviso = h("p", { class: "cust-note", role: "status" });
-  const look = h("div", { class: "look" },
+  const look = h("div", { class: "look cust-group" },
     h("h4", {}, t("tabLook")),
     campo(t("lkTitle"), titulo),
     h("div", { class: "look-icon" }, placa,
@@ -3380,7 +3389,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   const soltas = opcoesVivas.filter((o) => !comoCaixa(o)), caixas = opcoesVivas.filter(comoCaixa);
   const modo = pre && (opcoesVivas.length || (a.options || []).length && !a.options_locked || perguntas.length) ? h("div", { class: "cust-group install-mode" }, h("h4", {}, t("installMode")),
     ...perguntas, ...soltas.map(campoDe),
-    ...(soltas.length ? [h("p", { class: "cust-note" }, t("installModeHint"))] : [])) : null;
+    ...(soltas.length ? [callout("info", t("installModeHint"))] : [])) : null;
   const conteudo = pre && caixas.length ? h("div", { class: "cust-group install-content" }, h("h4", {}, askText(caixas[0].group)), ...caixas.map(campoDe)) : null;
   const modoTudo = modo && conteudo ? h("div", {}, modo, conteudo) : modo || conteudo;
   const chaveDe = (f) => (principal && f.unit === principal.unit ? "main" : f.unit.startsWith(`${a.id}-`) ? f.unit.slice(a.id.length + 1) : f.unit);
@@ -4015,14 +4024,14 @@ function asksFields(x) {
   const campos = [];
   for (const s of x.asks.secrets) {
     const f = s.field || {};
-    campos.push(h("label", { for: `s-${s.secret}` }, askText(f.label) || s.secret));
+    campos.push(h("label", { for: `s-${s.secret}`, class: f.required && !s.exists ? "req" : "" }, askText(f.label) || s.secret));
     campos.push(h("input", { ...askInput(`s-${s.secret}`, s.secret, { ...f, required: f.required && !s.exists }, "password"), "data-secret": s.secret }));
     campos.push(h("p", { class: "help" }, askText(f.hint) ? `${askText(f.hint)} ` : null, plain(s.instruction) + " — " +
                   (s.exists ? t("exists") : t("secretHint"))));
   }
   for (const v of x.asks.vars.filter((y) => !y.set)) {
     const f = v.field || {};
-    campos.push(h("label", { for: `v-${v.name}` }, askText(f.label) || v.name));
+    campos.push(h("label", { for: `v-${v.name}`, class: f.required ? "req" : "" }, askText(f.label) || v.name));
     campos.push(h("input", { ...askInput(`v-${v.name}`, v.name, f), "data-var": v.name, value: v.default }));
     if (askText(f.hint)) campos.push(h("p", { class: "help" }, askText(f.hint)));
   }
@@ -4202,6 +4211,37 @@ async function tzSection() {
       z.saved ? h("button", { type: "button", class: "link", onclick: async () => { campo.value = ""; await rodar(false); } }, t("tzDrop")) : null));
 }
 
+// The registries Podman is logged in to, and a form to log in to another (a private image): host and user only, never a password.
+async function registriesSection() {
+  const secao = h("section", {}, h("h3", {}, t("regTitle")), h("p", { class: "muted" }, t("regDesc")));
+  const lista = h("div", { class: "reg-list" });
+  const aviso = h("p", { class: "muted", role: "status" });
+  const desenha = (regs) => fill(lista, ...(regs.length ? regs.map((r) => h("div", { class: "cfg-row" },
+    h("code", {}, r.host), h("span", { class: "muted" }, r.user),
+    h("button", { type: "button", class: "ghost", onclick: async () => {
+      try { desenha((await api("/api/registries/logout", { host: r.host })).registries); } catch (e) { aviso.textContent = String(e.message); } } }, t("regLogout"))))
+    : [h("p", { class: "muted" }, t("regNone"))]));
+  try { desenha((await api("/api/registries")).registries); } catch (e) { desenha([]); }
+  const host = h("input", { type: "text", placeholder: "ghcr.io", autocomplete: "off", spellcheck: "false", "aria-label": t("regHost") });
+  const user = h("input", { type: "text", autocomplete: "off", spellcheck: "false", "aria-label": t("regUser") });
+  const pass = h("input", { type: "password", autocomplete: "new-password", "aria-label": t("regPass") });
+  const entrar = h("button", { type: "button", onclick: async () => {
+    aviso.textContent = "";
+    try {
+      const r = await api("/api/registries/login", { host: host.value.trim(), user: user.value.trim(), password: pass.value });
+      pass.value = ""; host.value = ""; user.value = "";
+      desenha(r.registries); aviso.textContent = t("regDone");
+    } catch (e) { aviso.textContent = String(e.message); }
+  } }, t("regLogin"));
+  secao.append(lista,
+    h("div", { class: "cust-two reg-form" },
+      h("label", { class: "field" }, h("span", { class: "req" }, t("regHost")), host, h("small", { class: "hint" }, t("regHostHint"))),
+      h("label", { class: "field" }, h("span", { class: "req" }, t("regUser")), user)),
+    h("label", { class: "field" }, h("span", { class: "req" }, t("regPass")), pass, h("small", { class: "hint" }, t("regPassHint"))),
+    h("div", { class: "row" }, entrar), aviso);
+  return secao;
+}
+
 async function renderSettings() {
   $("s-out").hidden = true;
   let c;
@@ -4273,6 +4313,7 @@ async function renderSettings() {
     await appearanceSection(),
     await alertsSection(),
     podmanSection(),
+    await registriesSection(),
     await powerSection(),
     h("p", { class: "muted" }, c.tailnet ? t("tailnetOn") : t("tailnetOff"))];
   // Layout: an index on the left (one entry per card, sticky) and one card per section on the right. The loose tailnet line moves into the first card.

@@ -426,7 +426,7 @@ com a unit. **Reverter**, ou apagar o arquivo, volta para a unit como o
 repositório publica. A **Pré-visualização** mostra o arquivo exato e a linha do
 `podman run` que o Quadlet faz dele; **Salvar e aplicar** grava, reinicia o
 serviço e, se ele não subir, devolve o estado anterior e imprime as últimas
-linhas do journal. **Salvar** só grava: o container segue como estava, o app mostra "mudanças não aplicadas" e **Aplicar agora** (na folha ou no painel do app) reinicia com a mesma volta ao estado anterior, enquanto **Descartar** devolve os arquivos como estavam. Um `.container` próprio inteiro é escrito pelo `qh` com o reinício junto e por isso não espera.
+linhas do journal. **Salvar** só grava: o container segue como estava, o app mostra "mudanças não aplicadas" e **Aplicar agora** (na folha ou no painel do app) reinicia com a mesma volta ao estado anterior, enquanto **Descartar** devolve os arquivos como estavam. Um `.container` próprio inteiro é escrito pelo `qh` com o reinício junto e por isso não espera. Os grupos da folha são cartões (um título pequeno e cinza acima dos campos), e os avisos e notas dentro deles são destaques amarelos ou azuis com ícone; um campo obrigatório leva uma estrela vermelha. Com mudanças salvas esperando, a barra de ações do app mostra **Aplicar agora** (e **Descartar**) ao lado de Abrir.
 
 Só o que é novo é conferido, e o que a unit já tem é sempre aceito como está. Um
 volume novo tem de ficar dentro de `~/.config/containers/volumes`, de uma pasta
@@ -471,3 +471,7 @@ SSH. Para revogar, apague o arquivo e reinicie o serviço.
 `qh-store --prefix /tmp/test` aponta a loja para um sandbox, como o
 `qh --prefix`. O `qh-store --selftest` cobre o login, as checagens das
 requisições e uma instalação completa em sandbox.
+
+### Registros privados de imagens
+
+**Configurações → Registros de imagens** faz o login do Podman num registro que pede conta (uma imagem privada do GitHub, do GitLab ou do Docker Hub): o endereço, um usuário e uma senha ou token. O login fica com o Podman em `~/.config/containers/auth.json` (modo 600), que ele lê em todo download, então uma unit que cita uma imagem privada pode ser instalada e atualizada. A lista mostra o endereço e o usuário, nunca a senha; **Sair** remove a entrada.

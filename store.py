@@ -25,6 +25,7 @@ No dependencies: stdlib only.
 """
 
 import argparse
+import base64
 import ssl
 import urllib.error
 import urllib.parse
@@ -119,6 +120,10 @@ PT = {
     "nothing waiting to be applied": "nada esperando para ser aplicado",
     "The service did not come up with these changes. Going back to the previous ones:": "O serviço não subiu com estas mudanças. Voltando às anteriores:",
     "saved changes discarded": "mudanças salvas descartadas",
+    "not a registry address (for example ghcr.io)": "não é um endereço de registro (por exemplo ghcr.io)",
+    "the user is required": "o usuário é obrigatório",
+    "the password or token is required": "a senha ou o token é obrigatório",
+    "logged in": "entrou",
     "The service did not come up with this customization. Going back to the previous one:":
         "O serviço não subiu com esta personalização. Voltando para a anterior:",
     "back as it was, and running": "voltou como estava, e está rodando",
@@ -2089,6 +2094,64 @@ def systemctl(*args, tempo=300):
     return r.returncode == 0
 
 
+# -- private image registries -----------------------------------------------------
+# `podman login` for a registry that needs an account (a private GitHub, GitLab or Docker Hub image). The login lives in
+# ~/.config/containers/auth.json, which Podman reads for every pull, so a unit that names a private image just works.
+# The password goes in through stdin and is never read back: the list shows the host and the user only.
+
+REGISTRY_HOST = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]{0,200}(:[0-9]{1,5})?$")
+
+
+def registry_authfile():
+    return Path(PREFIX or Path.home()) / ".config/containers/auth.json"
+
+
+def registries_list():
+    """[{host, user}] of the registries logged in to; never a password."""
+    try:
+        d = json.loads(registry_authfile().read_text())
+    except (OSError, ValueError):
+        return []
+    saida = []
+    for host, v in sorted((d.get("auths") or {}).items()):
+        user = ""
+        try:
+            user = base64.b64decode((v or {}).get("auth", "")).decode("utf-8", "replace").partition(":")[0]
+        except (ValueError, TypeError):
+            pass
+        saida.append({"host": host, "user": user})
+    return saida
+
+
+def registry_login(host, user, senha):
+    """(ok, message): `podman login` with the password on stdin."""
+    if not isinstance(host, str) or not REGISTRY_HOST.fullmatch(host):
+        return False, loc("not a registry address (for example ghcr.io)")
+    if not isinstance(user, str) or not user.strip() or len(user) > 200 or "\n" in user:
+        return False, loc("the user is required")
+    if not isinstance(senha, str) or not senha or len(senha) > 4000 or "\n" in senha:
+        return False, loc("the password or token is required")
+    arq = registry_authfile()
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        r = subprocess.run([PODMAN, "login", "--authfile", str(arq), "-u", user.strip(), "--password-stdin", host],
+                           input=senha, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as e:
+        return False, f"podman login: {type(e).__name__}"
+    if r.returncode != 0:
+        return False, redact((r.stderr or r.stdout).strip().splitlines()[-1] if (r.stderr or r.stdout).strip() else "login failed").replace(senha, "***")
+    with contextlib.suppress(OSError):
+        arq.chmod(0o600)
+    return True, loc("logged in")
+
+
+def registry_logout(host):
+    if not isinstance(host, str) or not REGISTRY_HOST.fullmatch(host):
+        return False, loc("not a registry address (for example ghcr.io)")
+    r = subprocess.run([PODMAN, "logout", "--authfile", str(registry_authfile()), host], capture_output=True, text=True, timeout=30)
+    return r.returncode == 0, (r.stderr or r.stdout).strip().splitlines()[-1] if (r.stderr or r.stdout).strip() else ""
+
+
 # -- changes saved but not applied yet -----------------------------------------
 # "Save" writes the drop-in and stops there; the container keeps running as it was until the person applies.
 # What the file held before the first unapplied save is kept, so applying can go back if the service does not come up
@@ -3964,6 +4027,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"links": links(app)})
         if url.path == "/api/settings":
             return self._json(200, settings())
+        if url.path == "/api/registries":
+            return self._json(200, {"registries": registries_list()})
         if url.path == "/api/tz":
             return self._json(200, tz_state())
         if url.path == "/api/network":
@@ -4486,6 +4551,15 @@ class Handler(BaseHTTPRequestHandler):
             if job is None:
                 return self._json(409, {"error": loc("another job is running")})
             return self._json(202, {"job": job.id})
+
+        if url.path in ("/api/registries/login", "/api/registries/logout"):
+            if url.path.endswith("/login"):
+                ok, msg = registry_login(d.get("host", ""), d.get("user", ""), d.get("password", ""))
+            else:
+                ok, msg = registry_logout(d.get("host", ""))
+            if not ok:
+                return self._json(400, {"error": msg or loc("unknown action")})
+            return self._json(200, {"ok": True, "message": msg, "registries": registries_list()})
 
         if url.path == "/api/tz":
             # The zone every app runs in: saved by qh (a new install follows it); with `apply`, every installed app that has a `TZ`
@@ -5249,6 +5323,26 @@ def selftest():
             assert st == 202 and esperar(corpo)["rc"] == 0
             assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["pending"] is False, "applying clears it"
             O.write_override(unidade, antes)
+            # private registries: the address is checked, the login keeps the user and never gives the password back
+            stub = Path(tmp, "regbin", "podman")
+            stub.parent.mkdir(exist_ok=True)
+            stub.write_text('#!/bin/sh\nif [ "$1" = login ]; then cat >/dev/null; mkdir -p "$(dirname "$3")"; '
+                            'printf \'{"auths":{"%s":{"auth":"%s"}}}\' "$7" "$(printf "%s" "$5:segredo" | base64)" > "$3"; fi\n')
+            stub.chmod(0o755)
+            velho_podman = globals()["PODMAN"]
+            globals()["PODMAN"] = str(stub)
+            try:
+                assert registries_list() == []
+                assert not registry_login("not a host", "ana", "tok")[0] and not registry_login("ghcr.io", "", "tok")[0] and not registry_login("ghcr.io", "ana", "")[0]
+                assert registry_login("ghcr.io", "ana", "tok")[0]
+                assert registries_list() == [{"host": "ghcr.io", "user": "ana"}] and "segredo" not in json.dumps(registries_list())
+                assert oct(registry_authfile().stat().st_mode)[-3:] == "600"
+                st, _, corpo = pedir("/api/registries/login", json.dumps({"host": "x y", "user": "a", "password": "b"}).encode(), api)
+                assert st == 400, corpo
+                assert json.loads(pedir("/api/registries", headers=ok)[2])["registries"] == [{"host": "ghcr.io", "user": "ana"}]
+            finally:
+                globals()["PODMAN"] = velho_podman
+                registry_authfile().unlink(missing_ok=True)
             # saving what the form already shows again is not a conflict with itself
             st, de_novo = previa(cfg(ports=est["effective"]["ports"], volumes=est["effective"]["volumes"],
                                      env=est["effective"]["env"], caps=est["effective"]["caps"], restart="on-failure"))

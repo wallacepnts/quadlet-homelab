@@ -490,7 +490,7 @@ appearance changed does not touch the unit. The icon is served at `/ui/icon/<app
 **Revert**, or deleting the file, goes back to the unit as published. **Preview**
 shows the exact file and the `podman run` line Quadlet makes of it; **Save and
 apply** writes it, restarts the service, and, if the service does not come up,
-puts the previous state back and prints the last lines of its journal. **Save** only writes: the container keeps running as it was, the app shows "unapplied changes", and **Apply now** (in the sheet or the app's panel) restarts it with the same way back, while **Discard** puts the files back as they were. A whole own `.container` is written by `qh` with its restart and so does not wait.
+puts the previous state back and prints the last lines of its journal. **Save** only writes: the container keeps running as it was, the app shows "unapplied changes", and **Apply now** (in the sheet or the app's panel) restarts it with the same way back, while **Discard** puts the files back as they were. A whole own `.container` is written by `qh` with its restart and so does not wait. The sheet's groups are cards (a small muted title above the fields), and warnings and notes inside them are yellow or blue callouts with an icon; a required field has a red star. With saved changes waiting, the app's action bar shows **Apply now** (and **Discard**) beside Open.
 
 Only what is new is checked, and what the unit already carries is always
 accepted as it is. A new volume must sit inside `~/.config/containers/volumes`,
@@ -875,3 +875,7 @@ icons (⇤), and the choice is kept. The font is Plus Jakarta Sans (OFL, served 
   (`light`, `color`, `dark`, `full`), see [manifest](./manifest.md).
 - **Appearance** (Settings): theme (system, light, dark), accent, card style, density, **icon size** (small, medium,
   large), **background** (flat, or with depth and colour), and a background image.
+
+### Private image registries
+
+**Settings → Image registries** logs Podman in to a registry that needs an account (a private image on GitHub, GitLab or Docker Hub): the address, a user and a password or token. The login is kept by Podman in `~/.config/containers/auth.json` (mode 600), which it reads for every pull, so a unit that names a private image can be installed and updated. The list shows the address and the user, never the password; **Log out** removes the entry.
