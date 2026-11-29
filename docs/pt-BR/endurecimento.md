@@ -113,6 +113,7 @@ motivo — e se mantém na mão.
 | `nuvio-functions` | no | **none** |
 | `nuvio-imgproxy` | no | **none** |
 | `nuvio-kong` | no | podman default |
+| `nuvio-pgweb` | yes | **none** |
 | `nuvio-rest` | no | **none** |
 | `nuvio-setup` | yes | **none** |
 | `nuvio-storage` | no | **none** |
@@ -638,6 +639,7 @@ O servidor do Nuvio é a stack Supabase do projeto, em dez units. O que cada uma
 - A senha do PostgreSQL chega ao auth, ao REST e ao armazenamento como `PGPASSWORD`, do secret do podman, então nenhuma string de conexão a carrega (a imagem do PostgREST não tem shell para montar uma).
 - As duas chaves da API não são aleatórias: são JWTs assinados com o segredo JWT, então as receitas `nuvio-anon-key` e `nuvio-service-role-key` leem o `nuvio-jwt-secret` de volta com `podman secret inspect --showsecret` e assinam com `openssl`. Isso exige o segredo JWT criado antes, o que a ordem do manifesto garante.
 - Fora: Studio, Realtime e o pooler de conexões do compose do projeto (o Studio é uma interface de administração acessada por túnel SSH; o Realtime fica atrás de um perfil e os guias do projeto não o exigem).
+- `nuvio-pgweb` (o painel opcional do banco, pgweb 0.17.0) aceitou todas as flags sem mudar nada: a imagem já roda como o usuário `pgweb`, então não precisa de `User=`; `ReadOnly=true` com `/tmp` em tmpfs e `DropCapability=ALL`. Testado rodando: sem senha responde 401, com usuário e senha responde 200, um `select` roda e um `create table` é recusado (`--readonly`). A senha do banco chega como secret de ambiente e a URL é montada no shell ao iniciar, porque a imagem não tem outro jeito de recebê-la.
 
 ### pkvault
 

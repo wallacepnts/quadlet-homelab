@@ -1412,3 +1412,5 @@ pre.logs.nowrap { white-space: pre; overflow-wrap: normal; overflow-x: auto; }
   #p-tabs .side-sec { display: flex; flex-wrap: wrap; } #p-tabs .tab, #p-tabs .side-ctr { width: auto; }
 }
 #panel:not(.store) { width: min(64rem, 96vw); }
+.db-cred { grid-template-columns: 9rem 1fr auto auto; } .db-cred input { font-family: ui-monospace, monospace; }
+#p-tabs .side-kind { margin-left: auto; font-size: .62rem; padding: 0 var(--s-1); background: var(--card); color: var(--muted); }

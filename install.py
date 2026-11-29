@@ -5197,6 +5197,18 @@ def parse_failures(texto):
     return saida
 
 
+def db_info(s, u):
+    """{kind, user, database, host, port, password: bool} for a unit that is a database (app.json units.<unit>.db), else None.
+    The host is the unit's network alias, or its container name; the password is a flag only, never the value."""
+    db = ((s.manifest.get("units") or {}).get(u.stem) or {}).get("db")
+    if not db:
+        return None
+    ds = directives_of(u)
+    alias = next((v for k, v in ds if k == "NetworkAlias"), "") or next((v for k, v in ds if k == "ContainerName"), u.stem)
+    return {"kind": db["kind"], "user": db.get("user", ""), "database": db.get("database", ""), "host": db.get("host") or alias,
+            "port": db.get("port") or manifest.DB_KINDS[db["kind"]], "password": bool(db.get("password"))}
+
+
 def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=None):
     """One service as the store sees it: the window, what the install asks, the host."""
     s = Service(d, home, None, opcoes)          # `opcoes`: what the store is asking about ("what if the install mode were this?"), else the saved or default choice
@@ -5224,6 +5236,8 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
             "unit": u.stem,
             # The name the store gives this container (app.json units.<unit>.title), when the app says one: a text or {en, pt}.
             "title": ((s.manifest.get("units") or {}).get(u.stem) or {}).get("title"),
+            # A database (app.json units.<unit>.db): its kind, user and database, the host it is reached at and whether it has a password; the password itself never.
+            "db": db_info(s, u),
             "image": imagem,
             # What runs, which is not what the repository pins until --update.
             "installed_image": imagepin.effective_image(p) if p else None,

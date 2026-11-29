@@ -463,6 +463,26 @@ def option_problems(data, folder=None):
     return erros
 
 
+# A unit that is a database says what it is (`units.<unit>.db`), so the store can show how to connect to it: the kind, and the user, the
+# database and the secret that holds the password, as the unit's own environment names them. The host is the unit's network alias.
+DB_KINDS = {"postgres": 5432, "mariadb": 3306, "mysql": 3306, "redis": 6379, "valkey": 6379, "mongo": 27017}
+
+
+def db_problems(unidade, db, secrets):
+    onde = f'"units" {unidade}: "db"'
+    if not isinstance(db, dict) or db.get("kind") not in DB_KINDS or set(db) - {"kind", "user", "database", "password", "host", "port"}:
+        return [f'{onde} is {{"kind": one of {", ".join(DB_KINDS)}, "user", "database", "password": a secret, "host", "port"}}']
+    erros = []
+    for k in ("user", "database", "host"):
+        if k in db and not (isinstance(db[k], str) and db[k].strip()):
+            erros.append(f"{onde}: {k!r} is a text")
+    if "port" in db and not (isinstance(db["port"], int) and not isinstance(db["port"], bool) and 0 < db["port"] < 65536):
+        erros.append(f"{onde}: 'port' is a port number")
+    if "password" in db and not (isinstance(db["password"], str) and isinstance(secrets, dict) and db["password"] in secrets):
+        erros.append(f"{onde}: 'password' names one of the app's secrets")
+    return erros
+
+
 def option_units(data):
     """The units some value of some option names: optional, so they are only on when a chosen value says so."""
     return {u for o in (data.get("options") or {}).values() for v in o.get("values", {}).values() for u in v.get("units", [])}
@@ -717,6 +737,8 @@ def problems(data, grupos, folder=None, tags=None):
     for unidade, c in (data.get("units") or {}).items() if isinstance(data.get("units"), dict) else []:
         if isinstance(c, dict) and "title" in c and not _text_ok(c["title"]):
             erros.append(f'"units" {unidade}: "title" is a text, or {{en, pt}} (the name the store gives this container)')
+        if isinstance(c, dict) and "db" in c:
+            erros += db_problems(unidade, c["db"], data.get("secrets"))
     if "downloads" in data:
         baixas = data["downloads"]
         if not isinstance(baixas, list) or not baixas:
@@ -877,6 +899,8 @@ def selftest():
     assert bad({"database": {**opt["database"], "values": {"a": {"label": "A"}, "b": {"label": "B", "env": {"1x": "y"}}}}})
     assert problems({**d, "widgets": [{"type": "immich"}, {"type": "sonarr", "unit": "x"}]}, ("Tools",)) == []
     assert problems({**d, "widgets": [{"kind": "immich"}]}, ("Tools",)) and problems({**d, "widgets": []}, ("Tools",))
+    assert problems({**d, "secrets": {"pw": "rand-hex 8"}, "units": {"x-db": {"db": {"kind": "postgres", "user": "u", "database": "d", "password": "pw"}}}}, ("Tools",)) == []
+    assert problems({**d, "units": {"x-db": {"db": {"kind": "oracle"}}}}, ("Tools",)) and problems({**d, "units": {"x-db": {"db": {"kind": "redis", "password": "nao"}}}}, ("Tools",))
     assert problems({**d, "scripts": [{"name": {"en": "Check", "pt": "Checar"}, "command": "python manage.py check"}]}, ("Tools",)) == []
     assert problems({**d, "scripts": [{"name": "x", "command": "a\nb"}]}, ("Tools",)) and problems({**d, "scripts": []}, ("Tools",)) and problems({**d, "scripts": [{"name": "x"}]}, ("Tools",))
     assert problems({**d, "icon": {"bg": "#12352a", "fit": 1.2, "tone": "dark"}}, ("Tools",)) == []

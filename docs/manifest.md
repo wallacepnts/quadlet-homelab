@@ -96,6 +96,8 @@ One entry per `.container` that needs one, keyed by the unit's basename:
 | --- | --- |
 | `upstream` | Where its version comes from: `owner/repo` (a GitHub release), `registry:<regex>`, `compose:<owner>/<repo>:<file>` (a sidecar pinned to what the app's compose validates), or `-` (nothing comparable). Left out, it is derived from the image name where the convention holds (`ghcr.io/<org>/<repo>`, `docker.io/<org>/<repo>`). |
 | `image` | The shape of its tag when it is not just the version: `v{version}`, `{version}-alpine`, `{version:2}`. A unit whose `Image=` has **no tag** is a release-following image, `qh` pins the latest release on the host (see [auto-update](./auto-update.md)), and the shape is `{version}` unless this says otherwise. |
+| `title` | The name the store gives this container, a text or `{"en": "…", "pt": "…"}`. |
+| `db` | A unit that is a database: `{"kind": "postgres", "user": "app", "database": "app", "password": "<secret>"}` (`kind` is postgres, mariadb, mysql, redis, valkey or mongo; the password names one of the app's `secrets`; `host` and `port` are optional, the host is the unit's network alias and the port the kind's own). The store shows the unit's **Credentials** page (user, password with an eye, database, internal host and port, the connection URL, each with a copy button), a tag with the kind, a shortcut to publish its port on `127.0.0.1`, and for PostgreSQL and MariaDB a **dump** taken while it runs, with download and restore (the restore asks for the database name and needs the app's other containers stopped). |
 | `login`, `choices` | As above, for a folder of independent services that do not share one. |
 
 ## Generated, not written

@@ -114,6 +114,7 @@ and is maintained by hand.
 | `nuvio-functions` | no | **none** |
 | `nuvio-imgproxy` | no | **none** |
 | `nuvio-kong` | no | podman default |
+| `nuvio-pgweb` | yes | **none** |
 | `nuvio-rest` | no | **none** |
 | `nuvio-setup` | yes | **none** |
 | `nuvio-storage` | no | **none** |
@@ -641,6 +642,7 @@ The Nuvio backend is the project's Supabase stack, ten units. What each took, me
 - The PostgreSQL password reaches auth, REST and storage as `PGPASSWORD` from the podman secret, so no connection string carries it (PostgREST's image has no shell to build one in).
 - The two API keys are not random: they are JWTs signed with the JWT secret, so the `nuvio-anon-key` and `nuvio-service-role-key` recipes read `nuvio-jwt-secret` back with `podman secret inspect --showsecret` and sign with `openssl`. That needs the JWT secret created first, which the manifest order guarantees.
 - Not run: Studio, Realtime and the connection pooler of the project's compose (Studio is an admin UI reached by SSH tunnel; Realtime is behind a profile and the project's guides do not require it).
+- `nuvio-pgweb` (the optional database admin, pgweb 0.17.0) took every flag with no change: the image already runs as its own `pgweb` user, so it needs no `User=`; `ReadOnly=true` with `/tmp` on tmpfs and `DropCapability=ALL`. Tested running: no password answers 401, the user and password answer 200, a `select` runs and a `create table` is refused (`--readonly`). The database password reaches it as an environment secret and the URL is built in the shell at start, since the image has no other way to take it.
 
 ### pkvault
 

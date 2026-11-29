@@ -196,7 +196,7 @@ const T = {
     remove: "Remover", 
     linkName: "Nome", linkUrl: "https://…", linkBad: "Use um endereço http:// ou https://",
     updateAvailable: "Atualização disponível",
-    getApp: "Instalar", tabOverview: "Visão geral", sideApp: "APP", sideContainers: "CONTAINERS", sideEnv: "Ambiente", scriptsLabel: "Comandos do app:", envAsText: "Editar como texto", envAsForm: "Voltar ao formulário", envTextHint: "O arquivo inteiro, como está: uma linha CHAVE=valor por variável, # para comentário. Salvar grava o texto todo (guarda uma cópia .bak) e reinicia o app. As variáveis aparecem aqui sem máscara.", volKind: { volume: "VOLUME", folder: "PASTA", file: "ARQUIVO" }, bkCardNone: "Nenhum backup ainda.", bkCardNow: "Fazer backup agora", bkCardAll: "Ver todos", cRun: "Execução", cCommand: "Comando", cmdEmpty: "o da imagem", cmdHint: "O que o container executa no lugar do comando da imagem (os espaços separam os argumentos; aspas agrupam). Vazio, fica o da imagem ou da unit.", cInit: "Processo init (RunInit)", initHint: "Põe um init na frente do app: ele repassa os sinais e recolhe processos mortos. Ligue para apps que ignoram o SIGTERM e demoram a parar.", cSysctls: "Sysctls", sysctlsHint: "Parâmetros do kernel só deste container (os de rede, net.*, e os de IPC que o Podman aceita).", lvLabel: "Níveis", lvAll: "Todos os níveis", stLabel: "Streams", stAll: "Todos os streams", logWrap: "Quebra de linha", logSettings: "Configurações dos logs", chCpu: "CPU", chMem: "Memória", chNetIn: "Entrada de rede", chNetOut: "Saída de rede", regTitle: "Registros de imagens", regDesc: "Para uma imagem privada (do GitHub, do GitLab, do Docker Hub): entre no registro com um usuário e uma senha ou token, e toda unit que usar essa imagem passa a conseguir baixá-la. A senha é guardada pelo Podman (`~/.config/containers/auth.json`) e nunca é mostrada de volta.", regNone: "Nenhum registro com login.", regHost: "Endereço do registro", regHostHint: "por exemplo ghcr.io, registry.gitlab.com ou docker.io", regUser: "Usuário", regPass: "Senha ou token", regPassHint: "No GitHub, um token com permissão de leitura de pacotes.", regLogin: "Entrar", regLogout: "Sair", regDone: "Entrou no registro.", cImage: "Imagem e nome", consoleShell: "Shell", consoleShellAuto: "Automático", consoleFull: "Tela cheia", consoleFullExit: "Sair da tela cheia", contTitle: "O que vai ser instalado", contContainers: (n) => `Containers (${n})`, contMain: "principal", contOptOn: "opcional · ligado por padrão", contOptOff: "opcional · desligado por padrão", contBuilt: "construída aqui", contSettings: "Ao instalar", contDefault: "padrão", contManual: "você informa", contGenerated: (n) => `${n} ${n === 1 ? "senha ou chave é gerada" : "senhas e chaves são geradas"} e guardada${n === 1 ? "" : "s"} no Podman`, contVarDefault: "padrão", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
+    getApp: "Instalar", dumpTitle: "Backup do banco (dump)", dumpNote: "Um arquivo SQL tirado com o banco rodando (pg_dump ou mariadb-dump), sem parar o app. Serve também para levar os dados a outra versão maior. Fica em backups/dumps na pasta de dados da loja.", dumpNone: "Nenhum dump ainda.", dumpNow: "Fazer um dump agora", dumpRestore: "Restaurar", dumpRestoreNow: "Substituir os dados e restaurar", dumpType: "Nome do banco", dumpRestoreNote: (b) => `Isto SUBSTITUI o que o banco ${b} tem agora pelo conteúdo do dump. Pare o app antes (os outros containers dele têm de estar parados). Digite o nome do banco para confirmar.`, dbCreds: "Credenciais", dbUser: "Usuário", dbName: "Nome do banco", dbPassword: "Senha", dbHost: "Host interno", dbPort: "Porta interna", dbUrl: "URL de conexão interna", dbNoPassword: "Este banco não tem senha: só quem está na rede do app o alcança.", dbInternalNote: "Estes dados valem para quem está na rede do app (os outros containers dele). De fora do servidor o banco não é alcançado, a menos que você exponha a porta.", dbExpose: "Expor a porta em 127.0.0.1…", dbExposeTitle: "Expor a porta", dbExposeNote: "Abre a folha Personalizar com a porta do banco já preenchida, só para esta máquina (127.0.0.1). Leia, confira o número e salve. Não a publique para a rede local sem querer: o banco não tem proteção além da senha.", tabOverview: "Visão geral", sideApp: "APP", sideContainers: "CONTAINERS", sideEnv: "Ambiente", scriptsLabel: "Comandos do app:", envAsText: "Editar como texto", envAsForm: "Voltar ao formulário", envTextHint: "O arquivo inteiro, como está: uma linha CHAVE=valor por variável, # para comentário. Salvar grava o texto todo (guarda uma cópia .bak) e reinicia o app. As variáveis aparecem aqui sem máscara.", volKind: { volume: "VOLUME", folder: "PASTA", file: "ARQUIVO" }, bkCardNone: "Nenhum backup ainda.", bkCardNow: "Fazer backup agora", bkCardAll: "Ver todos", cRun: "Execução", cCommand: "Comando", cmdEmpty: "o da imagem", cmdHint: "O que o container executa no lugar do comando da imagem (os espaços separam os argumentos; aspas agrupam). Vazio, fica o da imagem ou da unit.", cInit: "Processo init (RunInit)", initHint: "Põe um init na frente do app: ele repassa os sinais e recolhe processos mortos. Ligue para apps que ignoram o SIGTERM e demoram a parar.", cSysctls: "Sysctls", sysctlsHint: "Parâmetros do kernel só deste container (os de rede, net.*, e os de IPC que o Podman aceita).", lvLabel: "Níveis", lvAll: "Todos os níveis", stLabel: "Streams", stAll: "Todos os streams", logWrap: "Quebra de linha", logSettings: "Configurações dos logs", chCpu: "CPU", chMem: "Memória", chNetIn: "Entrada de rede", chNetOut: "Saída de rede", regTitle: "Registros de imagens", regDesc: "Para uma imagem privada (do GitHub, do GitLab, do Docker Hub): entre no registro com um usuário e uma senha ou token, e toda unit que usar essa imagem passa a conseguir baixá-la. A senha é guardada pelo Podman (`~/.config/containers/auth.json`) e nunca é mostrada de volta.", regNone: "Nenhum registro com login.", regHost: "Endereço do registro", regHostHint: "por exemplo ghcr.io, registry.gitlab.com ou docker.io", regUser: "Usuário", regPass: "Senha ou token", regPassHint: "No GitHub, um token com permissão de leitura de pacotes.", regLogin: "Entrar", regLogout: "Sair", regDone: "Entrou no registro.", cImage: "Imagem e nome", consoleShell: "Shell", consoleShellAuto: "Automático", consoleFull: "Tela cheia", consoleFullExit: "Sair da tela cheia", contTitle: "O que vai ser instalado", contContainers: (n) => `Containers (${n})`, contMain: "principal", contOptOn: "opcional · ligado por padrão", contOptOff: "opcional · desligado por padrão", contBuilt: "construída aqui", contSettings: "Ao instalar", contDefault: "padrão", contManual: "você informa", contGenerated: (n) => `${n} ${n === 1 ? "senha ou chave é gerada" : "senhas e chaves são geradas"} e guardada${n === 1 ? "" : "s"} no Podman`, contVarDefault: "padrão", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
     httpsNeeded: "precisa de HTTPS",
     httpsWarn: "Este app precisa de HTTPS: pela rede local (HTTP) o cofre e o service worker falham sem avisar. Use o acesso pela tailnet.",
     podmanOld: (need, host) => `Este app precisa do Podman ${need}+; o host tem ${host}. Atualize o Podman antes de instalar.`,
@@ -266,7 +266,7 @@ const T = {
     requiresNote: (deps) => `Este app precisa de ${deps}, que ainda não está instalado. ` +
       `A instalação instala antes, na ordem certa.`,
     access: "Acesso", followRule: (m) => `Seguir a regra (${m})`,
-    jobVerbs: { install: "Instalando", update: "Atualizando", upgrade: "Atualizando", remove: "Removendo", backup: "Fazendo backup de", restore: "Restaurando", access: "Aplicando o acesso de", start: "Iniciando", stop: "Parando", restart: "Reiniciando", "force-stop": "Parando à força", "force-restart": "Reiniciando à força", "update-all": "Atualizando tudo", settings: "Aplicando a regra de acesso", tz: "Aplicando o fuso horário", network: "Aplicando a rede", migrate: "Migrando", "trial-keep": "Mantendo", customize: "Aplicando a personalização de", "custom-unit": "Salvando o .container de", "custom-dropin": "Salvando as linhas próprias de" },
+    jobVerbs: { install: "Instalando", update: "Atualizando", upgrade: "Atualizando", remove: "Removendo", backup: "Fazendo backup de", restore: "Restaurando", access: "Aplicando o acesso de", start: "Iniciando", stop: "Parando", restart: "Reiniciando", "force-stop": "Parando à força", "force-restart": "Reiniciando à força", "update-all": "Atualizando tudo", settings: "Aplicando a regra de acesso", tz: "Aplicando o fuso horário", network: "Aplicando a rede", migrate: "Migrando", "trial-keep": "Mantendo", customize: "Aplicando a personalização de", "custom-unit": "Salvando o .container de", "custom-dropin": "Salvando as linhas próprias de", dump: "Fazendo o dump do banco de", "dump-restore": "Restaurando o banco de" },
     modes: { local: "Rede local", tailnet: "Tailnet", both: "Rede local e tailnet" },
     configure: "Configurar", envSave: "Salvar e reiniciar", envHint: "Marque para ativar uma opção; desmarcar a comenta.",
     envNote: "Salvar reinicia o serviço (se estiver rodando). O arquivo anterior fica em .bak.",
@@ -277,7 +277,7 @@ const T = {
     took: "Duração", from: "de", output: "Saída",
     act: { pause: "Pausar", resume: "Retomar", install: "Instalar", update: "Atualizar", upgrade: "Atualizar versão", remove: "Remover", backup: "Backup",
            restore: "Restaurar", access: "Acesso", env: "Configuração", start: "Iniciar", stop: "Parar", restart: "Reiniciar",
-           customize: "Personalizar", revert: "Reverter", prune: "Limpar", "custom-unit": ".container próprio", "custom-dropin": "linhas próprias", migrate: "Migração", "force-stop": "Parada à força", "force-restart": "Reinício à força", "image-rm": "Imagem apagada", tz: "Fuso horário" },
+           customize: "Personalizar", revert: "Reverter", prune: "Limpar", "custom-unit": ".container próprio", "custom-dropin": "linhas próprias", dump: "Dump do banco", "dump-restore": "Restauração do banco", migrate: "Migração", "force-stop": "Parada à força", "force-restart": "Reinício à força", "image-rm": "Imagem apagada", tz: "Fuso horário" },
     link: { project: "Site", repo: "Projeto", docs: "Documentação", issues: "Problemas", releases: "Releases", image: "Imagem", recipe: "Receita neste repositório" },
     shots: "Capturas de tela",
     lang: "English",
@@ -475,7 +475,7 @@ const T = {
     remove: "Remove", 
     linkName: "Name", linkUrl: "https://…", linkBad: "Use an http:// or https:// address",
     updateAvailable: "Update available",
-    getApp: "Install", tabOverview: "Overview", sideApp: "APP", sideContainers: "CONTAINERS", sideEnv: "Environment", scriptsLabel: "App commands:", envAsText: "Edit as text", envAsForm: "Back to the form", envTextHint: "The whole file, as it is: one KEY=value line for each variable, # for a comment. Saving writes the whole text (a .bak copy is kept) and restarts the app. The variables show here unmasked.", volKind: { volume: "VOLUME", folder: "FOLDER", file: "FILE" }, bkCardNone: "No backup yet.", bkCardNow: "Back up now", bkCardAll: "See all", cRun: "Run", cCommand: "Command", cmdEmpty: "the image's own", cmdHint: "What the container runs instead of the image's command (spaces split the arguments; quotes group them). Empty keeps the image's or the unit's.", cInit: "Init process (RunInit)", initHint: "Puts an init in front of the app: it forwards signals and reaps dead processes. Turn it on for apps that ignore SIGTERM and are slow to stop.", cSysctls: "Sysctls", sysctlsHint: "Kernel parameters for this container only (the network ones, net.*, and the IPC ones Podman allows).", lvLabel: "Levels", lvAll: "All levels", stLabel: "Streams", stAll: "All streams", logWrap: "Line wrapping", logSettings: "Log settings", chCpu: "CPU", chMem: "Memory", chNetIn: "Network in", chNetOut: "Network out", regTitle: "Image registries", regDesc: "For a private image (GitHub, GitLab, Docker Hub): log in to the registry with a user and a password or token, and every unit that uses that image can pull it. The password is kept by Podman (`~/.config/containers/auth.json`) and is never shown back.", regNone: "No registry logged in.", regHost: "Registry address", regHostHint: "for example ghcr.io, registry.gitlab.com or docker.io", regUser: "User", regPass: "Password or token", regPassHint: "On GitHub, a token that may read packages.", regLogin: "Log in", regLogout: "Log out", regDone: "Logged in.", cImage: "Image and name", consoleShell: "Shell", consoleShellAuto: "Automatic", consoleFull: "Full screen", consoleFullExit: "Exit full screen", contTitle: "What will be installed", contContainers: (n) => `Containers (${n})`, contMain: "main", contOptOn: "optional · on by default", contOptOff: "optional · off by default", contBuilt: "built here", contSettings: "At install", contDefault: "default", contManual: "you provide it", contGenerated: (n) => `${n} ${n === 1 ? "secret is" : "secrets are"} generated and kept by Podman`, contVarDefault: "default", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
+    getApp: "Install", dumpTitle: "Database backup (dump)", dumpNote: "An SQL file taken while the database runs (pg_dump or mariadb-dump), without stopping the app. It also carries the data to another major version. Kept in backups/dumps in the store's data folder.", dumpNone: "No dump yet.", dumpNow: "Take a dump now", dumpRestore: "Restore", dumpRestoreNow: "Replace the data and restore", dumpType: "Database name", dumpRestoreNote: (b) => `This REPLACES what the ${b} database holds now with the dump. Stop the app first (its other containers have to be stopped). Type the database name to confirm.`, dbCreds: "Credentials", dbUser: "User", dbName: "Database", dbPassword: "Password", dbHost: "Internal host", dbPort: "Internal port", dbUrl: "Internal connection URL", dbNoPassword: "This database has no password: only what is on the app's network reaches it.", dbInternalNote: "These details work for what is on the app's network (its other containers). From outside the server the database is not reached, unless you expose the port.", dbExpose: "Expose the port on 127.0.0.1…", dbExposeTitle: "Expose the port", dbExposeNote: "Opens the Customize sheet with the database port filled in, for this machine only (127.0.0.1). Read it, check the number and save. Do not publish it to the local network by accident: the database has no protection beyond its password.", tabOverview: "Overview", sideApp: "APP", sideContainers: "CONTAINERS", sideEnv: "Environment", scriptsLabel: "App commands:", envAsText: "Edit as text", envAsForm: "Back to the form", envTextHint: "The whole file, as it is: one KEY=value line for each variable, # for a comment. Saving writes the whole text (a .bak copy is kept) and restarts the app. The variables show here unmasked.", volKind: { volume: "VOLUME", folder: "FOLDER", file: "FILE" }, bkCardNone: "No backup yet.", bkCardNow: "Back up now", bkCardAll: "See all", cRun: "Run", cCommand: "Command", cmdEmpty: "the image's own", cmdHint: "What the container runs instead of the image's command (spaces split the arguments; quotes group them). Empty keeps the image's or the unit's.", cInit: "Init process (RunInit)", initHint: "Puts an init in front of the app: it forwards signals and reaps dead processes. Turn it on for apps that ignore SIGTERM and are slow to stop.", cSysctls: "Sysctls", sysctlsHint: "Kernel parameters for this container only (the network ones, net.*, and the IPC ones Podman allows).", lvLabel: "Levels", lvAll: "All levels", stLabel: "Streams", stAll: "All streams", logWrap: "Line wrapping", logSettings: "Log settings", chCpu: "CPU", chMem: "Memory", chNetIn: "Network in", chNetOut: "Network out", regTitle: "Image registries", regDesc: "For a private image (GitHub, GitLab, Docker Hub): log in to the registry with a user and a password or token, and every unit that uses that image can pull it. The password is kept by Podman (`~/.config/containers/auth.json`) and is never shown back.", regNone: "No registry logged in.", regHost: "Registry address", regHostHint: "for example ghcr.io, registry.gitlab.com or docker.io", regUser: "User", regPass: "Password or token", regPassHint: "On GitHub, a token that may read packages.", regLogin: "Log in", regLogout: "Log out", regDone: "Logged in.", cImage: "Image and name", consoleShell: "Shell", consoleShellAuto: "Automatic", consoleFull: "Full screen", consoleFullExit: "Exit full screen", contTitle: "What will be installed", contContainers: (n) => `Containers (${n})`, contMain: "main", contOptOn: "optional · on by default", contOptOff: "optional · off by default", contBuilt: "built here", contSettings: "At install", contDefault: "default", contManual: "you provide it", contGenerated: (n) => `${n} ${n === 1 ? "secret is" : "secrets are"} generated and kept by Podman`, contVarDefault: "default", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
     httpsNeeded: "needs HTTPS",
     httpsWarn: "This app needs HTTPS: over the local network (HTTP) the vault and the service worker fail without saying why. Use tailnet access.",
     podmanOld: (need, host) => `This app needs Podman ${need}+; the host has ${host}. Update Podman before installing.`,
@@ -545,7 +545,7 @@ const T = {
     requiresNote: (deps) => `This app needs ${deps}, which is not installed yet. ` +
       `The install puts it in first, in the right order.`,
     access: "Access", followRule: (m) => `Follow the rule (${m})`,
-    jobVerbs: { install: "Installing", update: "Updating", upgrade: "Updating", remove: "Removing", backup: "Backing up", restore: "Restoring", access: "Applying the access of", start: "Starting", stop: "Stopping", restart: "Restarting", "force-stop": "Force-stopping", "force-restart": "Force-restarting", "update-all": "Updating everything", settings: "Applying the access rule", tz: "Applying the time zone", network: "Applying the network", migrate: "Migrating", "trial-keep": "Keeping", customize: "Applying the customization of", "custom-unit": "Saving the .container of", "custom-dropin": "Saving the own lines of" },
+    jobVerbs: { install: "Installing", update: "Updating", upgrade: "Updating", remove: "Removing", backup: "Backing up", restore: "Restoring", access: "Applying the access of", start: "Starting", stop: "Stopping", restart: "Restarting", "force-stop": "Force-stopping", "force-restart": "Force-restarting", "update-all": "Updating everything", settings: "Applying the access rule", tz: "Applying the time zone", network: "Applying the network", migrate: "Migrating", "trial-keep": "Keeping", customize: "Applying the customization of", "custom-unit": "Saving the .container of", "custom-dropin": "Saving the own lines of", dump: "Taking the dump of the database of", "dump-restore": "Restoring the database of" },
     modes: { local: "Local network", tailnet: "Tailnet", both: "Local network and tailnet" },
     configure: "Configure", envSave: "Save and restart", envHint: "Tick to turn an option on; unticking comments it out.",
     envNote: "Saving restarts the service (if it is running). The previous file stays as .bak.",
@@ -556,7 +556,7 @@ const T = {
     took: "Took", from: "from", output: "Output",
     act: { pause: "Pause", resume: "Resume", install: "Install", update: "Update", upgrade: "Update version", remove: "Remove", backup: "Backup",
            restore: "Restore", access: "Access", env: "Settings", start: "Start", stop: "Stop", restart: "Restart",
-           customize: "Customize", revert: "Revert", prune: "Clean up", "custom-unit": "own .container", "custom-dropin": "own lines", migrate: "Migration", "force-stop": "Force stop", "force-restart": "Force restart", "image-rm": "Image deleted", tz: "Time zone" },
+           customize: "Customize", revert: "Revert", prune: "Clean up", "custom-unit": "own .container", "custom-dropin": "own lines", dump: "Database dump", "dump-restore": "Database restore", migrate: "Migration", "force-stop": "Force stop", "force-restart": "Force restart", "image-rm": "Image deleted", tz: "Time zone" },
     link: { project: "Website", repo: "Project", docs: "Documentation", issues: "Issues", releases: "Releases", image: "Image", recipe: "Recipe in this repository" },
     shots: "Screenshots",
     lang: "Português",
@@ -1002,8 +1002,8 @@ function controls(a) {
     icone1("pause", t("pause"), st === "running", () => control(a, "pause")),
     icone1("stop", t("stopApp"), st !== "stopped", () => control(a, "stop")),
     icone1("restart", t("restart"), st === "running", () => restartApp(a)),
-    u ? icone1("logs", t("tabLogsOnly"), true, () => showLogs(u.unit)) : null,
-    u ? icone1("terminal", t("console"), st === "running", () => showConsole(u.unit)) : null,
+    u ? icone1("logs", t("tabLogsOnly"), true, () => emSecao(() => showLogs(u.unit))) : null,
+    u ? icone1("terminal", t("console"), st === "running", () => emSecao(() => showConsole(u.unit))) : null,
     a.notes ? icone1("note", t("notes"), true, () => { const d = $("p-notes"); d.open = true; d.scrollIntoView({ block: "center", behavior: "smooth" }); }) : null,
     icone1("gear", t("customize"), true, () => showCustom(a)),
     icone1("trash", t("remove"), true, () => plan("remove"), "danger"));
@@ -2098,6 +2098,17 @@ function stateClass(v) {
 // Files, Backups, History. Files and History are screens of their own and open over the panel.
 const TABS = ["resumo", "config", "env", "files", "backups", "history"];
 
+// A container's own page (logs, console, credentials) opens over the overview, which steps out of the way: no overview blocks under it.
+function emSecao(abrir) {
+  S.tab = "unit";
+  for (const n of TABS) $("panel").classList.remove(`tab-${n}`);
+  $("p-form").hidden = true;
+  clearInterval(S.chartTimer); S.chartTimer = null;
+  const a = current();
+  if (a) renderPanelTabs(a);
+  return abrir();
+}
+
 // The name of a container in words: the title the app gives it, else what follows the app's name in its unit's.
 function nomeUnid(a, u) {
   if (u.unit === a.main_unit) return a.name;
@@ -2108,8 +2119,8 @@ function nomeUnid(a, u) {
 }
 
 // The Customize sheet opened at one of its sections (the side navigation links straight to them).
-async function abrirPersonalizar(a, aba) {
-  await showCustom(a);
+async function abrirPersonalizar(a, aba, unit = null) {
+  await showCustom(a, unit);
   const b = document.querySelector(`.cust-secs button[data-sec="${aba}"]`);
   if (b) b.click();
 }
@@ -2126,8 +2137,9 @@ function renderPanelTabs(a) {
   const dica = (u) => `${nomeUnid(a, u)} · ${u.service || "—"} · ${String(u.installed_image || u.image || "").replace(/^(docker\.io|ghcr\.io|quay\.io|lscr\.io)\//, "")}`
     + (u.optional ? ` · ${t("contOptOn").split(" · ")[0]}` : "") + (u.pending ? ` · ${t("pendingBadge")}` : "");
   const containers = unidades.length > 1 ? h("div", { class: "side-sec" }, h("small", { class: "side-title" }, t("sideContainers")),
-    ...unidades.map((u) => h("button", { type: "button", class: "side-ctr", title: dica(u), "aria-label": dica(u), onclick: () => showLogs(u.unit) },
-      h("span", { class: `dot ${stateClass(u.service) || ""}` }), h("span", { class: "side-name" }, nomeUnid(a, u))))) : null;
+    ...unidades.map((u) => h("button", { type: "button", class: "side-ctr", title: dica(u), "aria-label": dica(u), onclick: () => emSecao(() => (u.db ? showDbCreds(u.unit) : showLogs(u.unit))) },
+      h("span", { class: `dot ${stateClass(u.service) || ""}` }), h("span", { class: "side-name" }, nomeUnid(a, u)),
+      u.db ? h("span", { class: "tag side-kind" }, u.db.kind.toUpperCase()) : null))) : null;
   const secoes = { acesso: t("secAcesso"), dados: t("secDados"), recursos: t("secRecursos"), avancado: t("secAvancado") };
   const nav = h("div", { class: "side-sec" }, h("small", { class: "side-title" }, t("sideApp")),
     item("resumo", t("tabOverview"), () => setTab("resumo")),
@@ -2862,6 +2874,8 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
     groups: grupo("groups", t("cGroups"), t("groupsHint"), d.effective.groups || []),
     sysctls: grupo("sysctls", t("cSysctls"), t("sysctlsHint"), d.effective.sysctls || [], [t("hKey"), t("hValue"), ""]),
   };
+  // From a database's page: a published port for it, on this machine only, waiting for the person to read it and save.
+  if (S.preAddPort && S.preAddPort.unit === unit) { G.ports.add({ bind: "127.0.0.1", host: S.preAddPort.host, container: S.preAddPort.container, proto: "tcp" }); S.preAddPort = null; }
   // The usual one: the video card for hardware transcoding. The render node, and the user's own groups following it in.
   const gpu = h("button", { type: "button", class: "ghost", onclick: () => {
     const tem = (g, f) => G[g].read().some(f);
@@ -5076,9 +5090,68 @@ function miniGraficos(unidades) {
 }
 
 // The two tabs of an app's window: the log and the console, as CasaOS has them.
+// The unit as the catalog knows it, and the app it belongs to.
+const unidadeInfo = (unit) => { for (const a of S.apps) { const u = a.units.find((x) => x.unit === unit); if (u) return { a, u }; } return null; };
+
 function unitTabs(unit, ativa) {
   const aba = (k, rotulo, abrir) => h("button", { type: "button", role: "tab", "aria-selected": String(ativa === k), onclick: () => { if (ativa !== k) abrir(unit); } }, rotulo);
-  return h("div", { class: "unit-tabs", role: "tablist" }, aba("console", t("console"), showConsole), aba("logs", t("logs"), showLogs), aba("history", t("history"), showHistory));
+  const info = unidadeInfo(unit);
+  const banco = info && info.u.db;
+  return h("div", { class: "unit-tabs", role: "tablist" }, aba("console", t("console"), showConsole), aba("logs", t("logs"), showLogs),
+    banco ? aba("db", t("dbCreds"), showDbCreds) : null, aba("history", t("history"), showHistory));
+}
+
+// A read-only field with its copy button, and an eye when it is a secret.
+function campoCopiavel(rotulo, valor, secreto = false) {
+  const entrada = h("input", { type: secreto ? "password" : "text", readonly: true, value: valor, "aria-label": rotulo });
+  const copiar = h("button", { type: "button", class: "ghost", title: t("copy"), onclick: () => navigator.clipboard.writeText(valor).then(() => { copiar.textContent = t("copied"); setTimeout(() => { copiar.textContent = t("copy"); }, 1500); }) }, t("copy"));
+  const olho = secreto ? h("button", { type: "button", class: "ghost", onclick: () => { const oculto = entrada.type === "password"; entrada.type = oculto ? "text" : "password"; olho.textContent = oculto ? t("hide") : t("show"); } }, t("show")) : null;
+  return h("div", { class: "cred db-cred" }, h("label", {}, rotulo), entrada, olho, copiar);
+}
+
+// The dumps of a database: the list, the button to take one while it runs, and the restore that asks for the database name.
+async function cartaoDumps(unit, c) {
+  let lista = [];
+  try { lista = (await api(`/api/dumps?unit=${encodeURIComponent(unit)}`)).dumps || []; } catch (e) { lista = []; }
+  const linhas = lista.slice(0, 8).map((x) => {
+    const confirma = h("input", { type: "text", placeholder: c.database, autocomplete: "off", "aria-label": t("dumpType") });
+    const ir = h("button", { type: "button", class: "danger", disabled: true, onclick: async () => {
+      await follow(() => api("/api/db/restore", { unit, file: x.file, confirm: confirma.value.trim() }));
+    } }, t("dumpRestoreNow"));
+    confirma.addEventListener("input", () => { ir.disabled = confirma.value.trim() !== c.database; });
+    const caixa = h("div", { class: "dump-confirm", hidden: true }, h("p", { class: "cust-note" }, t("dumpRestoreNote")(c.database)), confirma, ir);
+    return h("div", { class: "dump-row" },
+      h("div", { class: "cfg-bk" },
+        h("span", {}, new Date(x.date * 1000).toLocaleString(S.lang === "pt" ? "pt-BR" : "en")), h("span", { class: "muted" }, tamanho(x.size)),
+        h("a", { class: "button ghost", href: `/api/db/dump/file?unit=${encodeURIComponent(unit)}&file=${encodeURIComponent(x.file)}`, download: x.file }, `⬇ ${t("download")}`),
+        h("button", { type: "button", class: "ghost", onclick: () => { caixa.hidden = !caixa.hidden; } }, t("dumpRestore"))), caixa);
+  });
+  return h("div", { class: "cust-group" }, h("h4", {}, t("dumpTitle")), h("p", { class: "cust-note" }, t("dumpNote")),
+    ...(linhas.length ? linhas : [h("p", { class: "muted" }, t("dumpNone"))]),
+    h("div", { class: "row" }, h("button", { type: "button", onclick: async () => { await follow(() => api("/api/db/dump", { unit })); showDbCreds(unit); } }, t("dumpNow"))));
+}
+
+// How to connect to a database container: user, password, database, the host it has on the app's network, the port and the URL.
+async function showDbCreds(unit) {
+  closeLogs();
+  const info = unidadeInfo(unit);
+  let c;
+  try { c = await api(`/api/db?unit=${encodeURIComponent(unit)}`); }
+  catch (e) { return section(h("h3", {}, unit), unitTabs(unit, "db"), h("p", { class: "note" }, String(e.message))); }
+  const redis = c.kind === "redis" || c.kind === "valkey";
+  const exporPorta = h("button", { type: "button", class: "ghost", onclick: () => {
+    S.preAddPort = { unit, host: c.port, container: c.port };
+    abrirPersonalizar(info.a, "acesso", unit);
+  } }, t("dbExpose"));
+  section(h("h3", {}, unit), unitTabs(unit, "db"),
+    callout("info", t("dbInternalNote")),
+    h("div", { class: "cust-group" }, h("h4", {}, `${t("dbCreds")} · ${c.kind.toUpperCase()}`),
+      ...(redis ? [] : [campoCopiavel(t("dbUser"), c.user), ...(c.database ? [campoCopiavel(t("dbName"), c.database)] : [])]),
+      ...(c.password ? [campoCopiavel(t("dbPassword"), c.password, true)] : [h("p", { class: "cust-note" }, t("dbNoPassword"))]),
+      campoCopiavel(t("dbHost"), c.host), campoCopiavel(t("dbPort"), String(c.port)),
+      campoCopiavel(t("dbUrl"), c.url, !!c.password)),
+    h("div", { class: "cust-group" }, h("h4", {}, t("dbExposeTitle")), h("p", { class: "cust-note" }, t("dbExposeNote")), h("div", { class: "row" }, exporPorta)),
+    ["postgres", "mariadb", "mysql"].includes(c.kind) ? await cartaoDumps(unit, c) : null);
 }
 
 function showLogs(unit) {

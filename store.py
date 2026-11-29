@@ -125,6 +125,15 @@ PT = {
     "the user is required": "o usuário é obrigatório",
     "the password or token is required": "a senha ou o token é obrigatório",
     "logged in": "entrou",
+    "a dump is made of PostgreSQL and MariaDB": "o dump é feito para PostgreSQL e MariaDB",
+    "the dump failed": "o dump falhou",
+    "dump kept": "dump guardado",
+    "unknown dump": "dump desconhecido",
+    "the restore failed": "a restauração falhou",
+    "database restored from": "banco restaurado de",
+    "stop the app first: these are still running": "pare o app antes: estes ainda estão rodando",
+    "type the database name to confirm": "digite o nome do banco para confirmar",
+    "not a database, or not installed": "não é um banco de dados, ou não está instalado",
     "the text is required": "o texto é obrigatório",
     "the text passes 64 KB or has null bytes": "o texto passa de 64 KB ou tem bytes nulos",
     "line": "linha",
@@ -757,6 +766,151 @@ def login(app):
     if user is None:
         user, _, senha = senha.partition(":")     # one secret holding user:password
     return {"available": True, "user": user, "password": senha}
+
+
+def db_url(kind, user, senha, host, port, database):
+    """The connection URL of a database, with the user and the password percent-encoded."""
+    q = lambda x: urllib.parse.quote(x, safe="")
+    esquema = {"postgres": "postgresql", "mariadb": "mysql", "mysql": "mysql", "redis": "redis", "valkey": "redis", "mongo": "mongodb"}[kind]
+    if kind in ("redis", "valkey"):
+        auth = f":{q(senha)}@" if senha else ""
+    else:
+        auth = (q(user) + (f":{q(senha)}" if senha else "") + "@") if user else ""
+    return f"{esquema}://{auth}{host}:{port}" + (f"/{q(database)}" if database and kind not in ("redis", "valkey") else "")
+
+
+def db_credentials(unit):
+    """{kind, user, password, database, host, port, url} of an installed database unit (app.json units.<unit>.db), the password read from its
+    podman secret; None when the unit is not a database or is not installed. Under --prefix there is no secret to read."""
+    pasta = unit_pasta(unit)
+    if not pasta or installed_unit(unit) is None:
+        return None
+    s = I.Service(pasta, PREFIX)
+    caminho = next((u for u in s.folder_units if u.stem == unit), None) or next(app_glob(f"{pasta}/{unit}.container"), None)
+    info = I.db_info(s, caminho) if caminho else None
+    if not info:
+        return None
+    senha = ""
+    segredo = ((s.manifest.get("units") or {}).get(unit) or {}).get("db", {}).get("password")
+    if segredo and not PREFIX and I.secret_exists(segredo):
+        senha = I.read_secret(segredo)
+    return {**info, "password": senha, "url": db_url(info["kind"], info["user"], senha, info["host"], info["port"], info["database"])}
+
+
+# -- the logical backup of a database: a dump taken while it runs -------------------------------------------
+# `pg_dump` and `mariadb-dump` read a consistent snapshot of a running database, so this one needs no stop (the volume copy does). The
+# dump is a plain SQL file, gzipped, in `<backups>/dumps/<unit>-<date>.sql.gz`; it also loads into another major version.
+
+DUMP_KINDS = ("postgres", "mariadb", "mysql")
+DUMP_NAME = re.compile(r"^(?P<unit>[a-z0-9][a-z0-9-]*)-\d{8}-\d{6}\.sql\.gz$")
+
+
+def dump_dir():
+    return backup_dir() / "dumps"
+
+
+def dump_file(unit, nome):
+    """The dump `nome` of `unit` in the dumps folder, or None: a bare name in the shape the dump writes, of this unit only."""
+    m = DUMP_NAME.fullmatch(nome or "")
+    if not m or m["unit"] != unit:
+        return None
+    f = dump_dir() / nome
+    return f if f.is_file() else None
+
+
+def dumps(unit):
+    d = dump_dir()
+    if not d.is_dir():
+        return []
+    saida = []
+    for f in d.iterdir():
+        if dump_file(unit, f.name):
+            st = f.stat()
+            saida.append({"file": f.name, "size": st.st_size, "date": int(st.st_mtime)})
+    return sorted(saida, key=lambda x: x["file"], reverse=True)
+
+
+def db_target(unit):
+    """(kind, user, database, container name, password, env) of an installed database unit a dump can be taken of, or raises ValueError."""
+    cred = db_credentials(unit)
+    if cred is None:
+        raise ValueError(loc("not a database, or not installed"))
+    if cred["kind"] not in DUMP_KINDS:
+        raise ValueError(loc("a dump is made of PostgreSQL and MariaDB"))
+    nome = I.container_name(installed_unit(unit))
+    env = {**os.environ, "MYSQL_PWD": cred["password"]} if cred["kind"] != "postgres" else dict(os.environ)
+    return cred["kind"], cred["user"], cred["database"], nome, cred["password"], env
+
+
+def dump_database(unit):
+    """Takes a dump of the database and keeps it. Runs inside a job."""
+    kind, user, banco, nome, senha, env = db_target(unit)
+    if PREFIX and "QH_PODMAN" not in os.environ:
+        print(f"  ({loc('sandbox, not executed')})")
+        return True
+    comando = ([PODMAN, "exec", nome, "pg_dump", "-U", user, "--no-owner", "--clean", "--if-exists", banco] if kind == "postgres"
+               else [PODMAN, "exec", "-e", "MYSQL_PWD", nome, "mariadb-dump", "-u", user, "--single-transaction", "--routines", banco])
+    dump_dir().mkdir(parents=True, exist_ok=True)
+    final = dump_dir() / f"{unit}-{time.strftime('%Y%m%d-%H%M%S')}.sql.gz"
+    parcial = final.with_name(final.name + ".part")
+    fd = os.open(parcial, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    import gzip
+    erro = b""
+    try:
+        with os.fdopen(fd, "wb") as bruto, gzip.GzipFile(fileobj=bruto, mode="wb") as gz:
+            proc = subprocess.Popen(comando, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+            for pedaco in iter(lambda: proc.stdout.read(65536), b""):
+                gz.write(pedaco)
+            erro = proc.stderr.read()
+            rc = proc.wait()
+    except OSError as e:
+        parcial.unlink(missing_ok=True)
+        print(f"  {type(e).__name__}")
+        return False
+    if rc != 0 or parcial.stat().st_size < 30:
+        parcial.unlink(missing_ok=True)
+        print("  " + loc("the dump failed") + ": " + redact(erro.decode("utf-8", "replace").strip().splitlines()[-1] if erro.strip() else f"rc={rc}").replace(senha or "\0", "***"))
+        return False
+    parcial.rename(final)
+    print(f"  {loc('dump kept')}: {final.name} ({final.stat().st_size} bytes)")
+    return True
+
+
+def restore_database(unit, arquivo):
+    """Loads a dump into the database, replacing what it has. The app's other containers have to be stopped first. Runs inside a job."""
+    kind, user, banco, nome, senha, env = db_target(unit)
+    f = dump_file(unit, arquivo)
+    if f is None:
+        print("  " + loc("unknown dump"))
+        return False
+    pasta = unit_pasta(unit)
+    if not PREFIX:
+        ativos = [u.stem for u in I.Service(pasta, PREFIX).units if u.suffix == ".container" and u.stem != unit
+                  and subprocess.run(["systemctl", "--user", "is-active", "--quiet", f"{u.stem}.service"]).returncode == 0]
+        if ativos:
+            print("  " + loc("stop the app first: these are still running") + ": " + ", ".join(ativos))
+            return False
+    elif "QH_PODMAN" not in os.environ:
+        print(f"  ({loc('sandbox, not executed')})")
+        return True
+    comando = ([PODMAN, "exec", "-i", nome, "psql", "-U", user, "-d", banco, "-v", "ON_ERROR_STOP=1", "-q"] if kind == "postgres"
+               else [PODMAN, "exec", "-i", "-e", "MYSQL_PWD", nome, "mariadb", "-u", user, banco])
+    import gzip
+    proc = subprocess.Popen(comando, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+    try:
+        with gzip.open(f, "rb") as gz:
+            for pedaco in iter(lambda: gz.read(65536), b""):
+                proc.stdin.write(pedaco)
+        proc.stdin.close()
+    except (OSError, BrokenPipeError):
+        pass
+    saida, erro = proc.stdout.read(), proc.stderr.read()
+    rc = proc.wait()
+    if rc != 0:
+        print("  " + loc("the restore failed") + ": " + redact(erro.decode("utf-8", "replace").strip().splitlines()[-1] if erro.strip() else f"rc={rc}").replace(senha or "\0", "***"))
+        return False
+    print(f"  {loc('database restored from')} {f.name}")
+    return True
 
 
 def backup_dir():
@@ -4065,6 +4219,24 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"rc": r.returncode, "output": saida, "nothing": vazio})
         if url.path == "/api/backups/all":
             return self._json(200, {"dir": str(backup_dir()), "backups": all_backups()})
+        if url.path == "/api/db":
+            unit = q.get("unit", "")
+            if not unit_exists(unit):
+                return self._json(400, {"error": loc("unknown unit")})
+            cred = db_credentials(unit)
+            if cred is None:
+                return self._json(404, {"error": loc("not a database, or not installed")})
+            return self._json(200, cred)
+        if url.path in ("/api/dumps", "/api/db/dump/file"):
+            unit = q.get("unit", "")
+            if not unit_exists(unit):
+                return self._json(400, {"error": loc("unknown unit")})
+            if url.path == "/api/dumps":
+                return self._json(200, {"dir": str(dump_dir()), "dumps": dumps(unit)})
+            f = dump_file(unit, q.get("file", ""))
+            if not f:
+                return self._json(404, {"error": loc("unknown dump")})
+            return self._download(f)
         if url.path in ("/api/login", "/api/backups", "/api/backup/file"):
             app = q.get("app", "")
             if not service_dir(app):
@@ -4747,6 +4919,28 @@ class Handler(BaseHTTPRequestHandler):
             if job is None:
                 return self._json(409, {"error": loc("another job is running")})
             return self._json(202, {"job": job.id, "apps": [a for a, _ in quais]})
+
+        if url.path in ("/api/db/dump", "/api/db/restore"):
+            unit = d.get("unit", "")
+            if not unit_exists(unit):
+                return self._json(400, {"error": loc("unknown unit")})
+            try:
+                kind, user, banco, nome, senha, env = db_target(unit)
+            except ValueError as e:
+                return self._json(400, {"error": str(e)})
+            if url.path.endswith("/dump"):
+                fn, acao = (lambda: dump_database(unit)), "dump"
+            else:
+                arquivo = d.get("file", "")
+                if dump_file(unit, arquivo) is None:
+                    return self._json(404, {"error": loc("unknown dump")})
+                if d.get("confirm") != banco:       # the database's name, typed: this replaces what it holds
+                    return self._json(400, {"error": loc("type the database name to confirm")})
+                fn, acao = (lambda: restore_database(unit, arquivo)), "dump-restore"
+            job = start_job(unit_pasta(unit), acao, [], lang, fn, origem=self.client_address[0], unit=unit)
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
 
         if url.path == "/api/run":
             app, action = d.get("app", ""), d.get("action", "")
@@ -5504,6 +5698,54 @@ def selftest():
             tipos = volume_kinds("homebox", ["%h/um-arquivo.conf:/a:ro", "%h/uma-pasta:/b:Z", "nomeado:/c", "${MEDIA}/x:/d", f"{tmp}/um-arquivo.conf:/e"])
             assert tipos == {"%h/um-arquivo.conf": "file", "%h/uma-pasta": "folder", f"{tmp}/um-arquivo.conf": "file"}, tipos
             assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["volume_kinds"] is not None
+            # a database's connection URL: the user and the password are percent-encoded; a Redis has no user
+            assert db_url("postgres", "u", "p@ss/w:rd", "db", 5432, "app") == "postgresql://u:p%40ss%2Fw%3Ard@db:5432/app"
+            assert db_url("mariadb", "u", "", "m", 3306, "d") == "mysql://u@m:3306/d" and db_url("valkey", "", "x y", "r", 6379, "") == "redis://:x%20y@r:6379"
+            assert db_url("redis", "", "", "r", 6379, "") == "redis://r:6379" and db_url("mongo", "", "", "m", 27017, "") == "mongodb://m:27017"
+            assert pedir("/api/db?unit=nope", headers=ok)[0] == 400 and pedir("/api/db?unit=homebox", headers=ok)[0] == 404, "not a database"
+            assert pedir("/api/db?unit=homebox")[0] == 401, "the credentials need the login"
+            # the logical dump of a database: taken while it runs, kept as a gzip, loaded back by name; a refused request changes nothing
+            with tempfile.TemporaryDirectory() as fk:
+                saida_psql = Path(fk, "psql-in")
+                stub = Path(fk, "podman")
+                stub.write_text('#!/bin/sh\ncase "$*" in\n  *pg_dump*) echo "-- dump"; echo "CREATE TABLE t();";;\n  *psql*) cat > "' + str(saida_psql) + '";;\n  *) echo "unexpected $*" >&2; exit 1;;\nesac\n')
+                stub.chmod(0o755)
+                velho_podman, velha_cred = globals()["PODMAN"], globals()["db_credentials"]
+                globals()["PODMAN"] = str(stub)
+                globals()["db_credentials"] = lambda unit: {"kind": "postgres", "user": "app", "database": "appdb", "password": "pw", "host": "db", "port": 5432, "url": "x"} if unit == "homebox" else None
+                os.environ["QH_PODMAN"] = str(stub)
+                try:
+                    assert dumps("homebox") == [] and dump_file("homebox", "../x") is None and dump_file("homebox", "outro-20260101-000000.sql.gz") is None
+                    for _ in range(200):                # a job of an earlier check may still hold the lock
+                        if not JOB_LOCK.locked():
+                            break
+                        time.sleep(0.05)
+                    st, _, corpo = pedir("/api/db/dump", json.dumps({"unit": "homebox"}).encode(), api)
+                    assert st == 202, corpo
+                    assert esperar(corpo)["rc"] == 0
+                    lista = dumps("homebox")
+                    assert len(lista) == 1 and oct((dump_dir() / lista[0]["file"]).stat().st_mode)[-3:] == "600"
+                    import gzip as _gz
+                    assert _gz.open(dump_dir() / lista[0]["file"]).read() == b"-- dump\nCREATE TABLE t();\n"
+                    assert json.loads(pedir("/api/dumps?unit=homebox", headers=ok)[2])["dumps"][0]["file"] == lista[0]["file"]
+                    assert pedir("/api/db/dump/file?unit=homebox&file=" + lista[0]["file"], headers=ok)[0] == 200
+                    assert pedir("/api/db/dump/file?unit=homebox&file=../../x", headers=ok)[0] == 404
+                    pedido = lambda corpo_json, esperado: pedir("/api/db/restore", json.dumps(corpo_json).encode(), api)[0] == esperado
+                    assert pedido({"unit": "homebox", "file": lista[0]["file"]}, 400), "restoring needs the database name typed"
+                    assert pedido({"unit": "homebox", "file": lista[0]["file"], "confirm": "outro"}, 400)
+                    assert pedido({"unit": "homebox", "file": "nao-existe-20260101-000000.sql.gz", "confirm": "appdb"}, 404)
+                    for _ in range(200):
+                        if not JOB_LOCK.locked():
+                            break
+                        time.sleep(0.05)
+                    st, _, corpo = pedir("/api/db/restore", json.dumps({"unit": "homebox", "file": lista[0]["file"], "confirm": "appdb"}).encode(), api)
+                    assert st == 202 and esperar(corpo)["rc"] == 0 and saida_psql.read_bytes() == b"-- dump\nCREATE TABLE t();\n", "the dump is fed to psql"
+                    globals()["db_credentials"] = lambda unit: {"kind": "redis", "user": "", "database": "", "password": "", "host": "r", "port": 6379, "url": "x"}
+                    assert pedir("/api/db/dump", json.dumps({"unit": "homebox"}).encode(), api)[0] == 400, "only PostgreSQL and MariaDB"
+                finally:
+                    globals()["PODMAN"], globals()["db_credentials"] = velho_podman, velha_cred
+                    os.environ.pop("QH_PODMAN", None)
+                    shutil.rmtree(dump_dir(), ignore_errors=True)
             # private registries: the address is checked, the login keeps the user and never gives the password back
             stub = Path(tmp, "regbin", "podman")
             stub.parent.mkdir(exist_ok=True)

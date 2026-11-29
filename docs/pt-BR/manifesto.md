@@ -84,6 +84,8 @@ Uma entrada por `.container` que precise, com a chave sendo o basename da unit:
 | --- | --- |
 | `upstream` | De onde vem a versão dela: `owner/repo` (uma release do GitHub), `registry:<regex>`, `compose:<owner>/<repo>:<arquivo>` (um apoio fixado no que o compose do app valida), ou `-` (nada comparável). Omitido, é derivado do nome da imagem onde a convenção vale (`ghcr.io/<org>/<repo>`, `docker.io/<org>/<repo>`). |
 | `image` | O formato da tag quando não é só a versão: `v{version}`, `{version}-alpine`, `{version:2}`. Uma unit cujo `Image=` **não tem tag** acompanha uma release, o `qh` fixa a última release no host (veja [auto-update](./auto-update.md)), e o formato é `{version}` a menos que isto diga outro. |
+| `title` | O nome que a loja dá a este container, um texto ou `{"en": "…", "pt": "…"}`. |
+| `db` | Uma unit que é um banco de dados: `{"kind": "postgres", "user": "app", "database": "app", "password": "<secret>"}` (`kind` é postgres, mariadb, mysql, redis, valkey ou mongo; a senha cita um dos `secrets` do app; `host` e `port` são opcionais, o host é o apelido de rede da unit e a porta, a do tipo). A loja mostra a página **Credenciais** da unit (usuário, senha com olho, banco, host e porta internos, a URL de conexão, cada um com botão de copiar), uma etiqueta com o tipo, um atalho para publicar a porta em `127.0.0.1` e, para PostgreSQL e MariaDB, um **dump** tirado com o banco rodando, com baixar e restaurar (a restauração pede o nome do banco e exige os outros containers do app parados). |
 | `login`, `choices` | Como acima, para uma pasta de serviços independentes que não dividem um só. |
 
 ## Gerado, não escrito
