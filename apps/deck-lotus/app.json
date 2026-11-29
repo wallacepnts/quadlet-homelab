@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Deck Lotus",
+  "short_desc": {
+    "en": "Build, test and price your Magic: The Gathering decks.",
+    "pt": "Monte, teste e dê preço aos seus decks de Magic: The Gathering."
+  },
+  "description": {
+    "en": "A self-hosted home for your Magic: The Gathering decks, cubes and collection: decks for twenty-odd formats with legality checks, mana-base maths and a goldfish playtester, a collection that shows which deck holds each copy, a shopping list with a cheapest-cart optimizer, price alerts through ntfy, proxy printing, imports from Moxfield, Arena and CubeCobra, and an account for each person. One container and SQLite. On the first start it downloads the card data from MTGJSON, which takes a few minutes",
+    "pt": "Um lar próprio para os seus decks, cubos e coleção de Magic: The Gathering: decks para umas vinte formatos com checagem de legalidade, conta da base de mana e um playtester, uma coleção que mostra qual deck guarda cada cópia, uma lista de compras com otimizador do carrinho mais barato, alertas de preço pelo ntfy, impressão de proxies, importação do Moxfield, do Arena e do CubeCobra, e uma conta para cada pessoa. Um container e SQLite. No primeiro início ele baixa os dados das cartas do MTGJSON, o que leva alguns minutos"
+  },
+  "author": "madeofpendletonwool",
+  "source": "https://github.com/madeofpendletonwool/deck-lotus",
+  "docs": "https://github.com/madeofpendletonwool/deck-lotus#-configuration",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["games"],
+  "secrets": { "deck-lotus-jwt-secret": "rand-hex 32", "deck-lotus-admin-password": "rand-alnum 24" },
+  "login": { "user": "admin", "password": "deck-lotus-admin-password" },
+  "icon": { "bg": "#050505" },
+  "backup": { "mode": "stop" },
+  "units": { "deck-lotus": { "upstream": "-" } }
+}

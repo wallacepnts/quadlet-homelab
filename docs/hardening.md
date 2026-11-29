@@ -48,6 +48,7 @@ and is maintained by hand.
 | `cookcli` | yes | **none** + `UserNS=keep-id` |
 | `copyparty` | yes | **none** + `User=1000` |
 | `cups` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
+| `deck-lotus` | yes | **none** + `User=1000` |
 | `docuseal` | yes | **none** + `User=1000` |
 | `doory` | yes | **none** |
 | `doory-ai` | yes | **none** |
@@ -597,6 +598,10 @@ The web renders its nginx config at start and asks a DNS server for the address 
 tailnet address, and the app is marked `requires_https`. The first profile created becomes the administrator (`FIRST_USER_ADMIN=1`).
 
 Healthy takes a few seconds and ~60 MB for the two. Tested through the tailnet address: the sign-in page renders. Not tested: creating a profile with a passkey, a workout, the import, the optional MCP container (not offered).
+
+### deck-lotus
+
+One Node container with SQLite. It took every flag, tested with the app running (sign-in through the API, the card data imported, the health check): `ReadOnly=true` with a 64 MB `/tmp` on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000` (the image's own `node` user; the engine does the `podman unshare chown` of the data folder). The image runs as root if `User=` is left out. The first start imports the MTGJSON card data into `/app/data` (about 550 MB, three to four minutes), so the health check waits 300 s before it counts.
 
 ### doory
 
