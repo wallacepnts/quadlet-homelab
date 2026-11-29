@@ -208,6 +208,18 @@
       }
     }
   },
+  "scripts": [
+    {
+      "name": { "en": "Reload the gallery", "pt": "Recarregar a galeria" },
+      "command": "python manage.py seed_gallery",
+      "unit": "doory-api"
+    },
+    {
+      "name": { "en": "Check the install", "pt": "Conferir a instalação" },
+      "command": "python manage.py check",
+      "unit": "doory-api"
+    }
+  ],
   "icon": { "bg": "#c9bcf9", "tone": "full" },
   "backup": { "mode": "stop" },
   "units": {

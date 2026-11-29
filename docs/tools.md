@@ -884,3 +884,8 @@ icons (⇤), and the choice is kept. The font is Plus Jakarta Sans (OFL, served 
 ### The log view of an app
 
 Above the lines of an app's log, four tiles show its CPU, memory and network in and out (a line each, read every three seconds). The bar has a search, a **Streams** menu (STDOUT and STDERR: the journal keeps a container's stderr as priority 3 and its stdout as 6), a **Levels** menu (debug, error, fatal, info, trace, unknown, warn, told by the words of the line), a gear with **Line wrapping**, follow, pause, clear, download and **Full screen** (Esc leaves). A container read by `podman logs` carries no stream mark, so it has no Streams menu.
+
+
+### The page of an installed app
+
+The panel of an installed app has a **side navigation**: the app's containers on top (a dot for the state, a tooltip with what each is and its image; a click opens its logs) and its pages below: Overview (four tiles with the CPU, memory and network of all its containers, then the description), Configure, Environment, Access, Data, Resources and Advanced (the last four open the Customize sheet at that section), Files, Backups and History. **Environment** has an **Edit as text** button: the whole `.env` in a box with line numbers (a `.bak` is kept; the variables show unmasked). In the sheet, the **Advanced** section has the command (`Exec=`), the init process (`RunInit=`) and the sysctls (`Sysctl=`, the namespaced ones Podman allows); **Data** tags each volume as a volume, a folder or a file and lists the last backups with a button to make one. An app can declare `scripts` in its `app.json`: they show as buttons above its console.

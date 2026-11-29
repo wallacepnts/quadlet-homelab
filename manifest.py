@@ -100,7 +100,7 @@ def dump(data):
 
 KEY_ORDER = ["$schema", "title", "short_desc", "description", "author", "website", "source", "docs", "demo", "video", "license", "architectures", "category", "tags",
              "min_podman", "requires_https", "no_gui", "deprecated", "secrets", "validate", "config", "managed", "vars", "ask",
-             "login", "downloads", "choices", "options", "variants", "widgets", "icon", "backup", "units", "instance"]
+             "login", "downloads", "choices", "options", "variants", "widgets", "scripts", "icon", "backup", "units", "instance"]
 
 
 def ordered(data):
@@ -654,6 +654,7 @@ def schema(grupos, tags=()):
         "secrets": mapa(texto), "validate": mapa(texto), "config": mapa(texto), "managed": mapa(texto),
         "vars": mapa(texto), "ask": mapa(campo), "login": {"type": "object"}, "downloads": {"type": "array", "items": {"type": "object"}}, "choices": {"type": "object"},
         "options": {"type": "object"}, "variants": {"type": "object"}, "widgets": {"type": "array", "items": {"type": "object", "required": ["type"]}},
+        "scripts": {"type": "array", "maxItems": 12, "items": {"type": "object", "required": ["name", "command"]}},
         "icon": {"type": "object", "additionalProperties": False, "properties": {
             "bg": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, "bg2": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, "fit": {"type": "number"}, "tone": {"enum": list(ICON_TONES)}}},
         "backup": {"type": "object"}, "units": mapa({"type": "object"}), "instance": {"type": "object"},
@@ -741,6 +742,18 @@ def problems(data, grupos, folder=None, tags=None):
             isinstance(w, dict) and isinstance(w.get("type"), str) and set(w) <= {"type", "unit"}
             and (w.get("unit") is None or isinstance(w["unit"], str)) for w in ws)):
         erros.append('"widgets" is a list of {"type": "...", "unit": "..."} (unit only in a folder of several)')
+    sc = data.get("scripts")
+    if sc is not None:
+        ok_sc = isinstance(sc, list) and 0 < len(sc) <= 12 and all(
+            isinstance(x, dict) and set(x) <= {"name", "command", "unit"} and _text_ok(x.get("name"))
+            and isinstance(x.get("command"), str) and 0 < len(x["command"].strip()) <= 500 and not re.search(r"[\r\n\x00]", x["command"])
+            and (x.get("unit") is None or isinstance(x["unit"], str)) for x in sc)
+        if not ok_sc:
+            erros.append('"scripts" is a list of up to 12 {"name": text, "command": "one line", "unit": "..."} (the unit only in a folder of several)')
+        elif folder is not None:
+            for x in sc:
+                if x.get("unit") and not (Path(folder) / f"{x['unit']}.container").is_file():
+                    erros.append(f'"scripts" names the unit {x["unit"]!r}, which is not a .container of this folder')
     ic = data.get("icon")
     if ic is not None:
         if not isinstance(ic, dict) or not ic or set(ic) - {"bg", "bg2", "fit", "tone"}:
@@ -864,6 +877,8 @@ def selftest():
     assert bad({"database": {**opt["database"], "values": {"a": {"label": "A"}, "b": {"label": "B", "env": {"1x": "y"}}}}})
     assert problems({**d, "widgets": [{"type": "immich"}, {"type": "sonarr", "unit": "x"}]}, ("Tools",)) == []
     assert problems({**d, "widgets": [{"kind": "immich"}]}, ("Tools",)) and problems({**d, "widgets": []}, ("Tools",))
+    assert problems({**d, "scripts": [{"name": {"en": "Check", "pt": "Checar"}, "command": "python manage.py check"}]}, ("Tools",)) == []
+    assert problems({**d, "scripts": [{"name": "x", "command": "a\nb"}]}, ("Tools",)) and problems({**d, "scripts": []}, ("Tools",)) and problems({**d, "scripts": [{"name": "x"}]}, ("Tools",))
     assert problems({**d, "icon": {"bg": "#12352a", "fit": 1.2, "tone": "dark"}}, ("Tools",)) == []
     assert problems({**d, "icon": {"bg": "green"}}, ("Tools",)) and problems({**d, "icon": {"fit": 3}}, ("Tools",)) and problems({**d, "icon": {"tone": "neon"}}, ("Tools",)) and problems({**d, "icon": {}}, ("Tools",))
     assert problems({**d, "wat": 1}, ("Tools",)), "an unknown key is a typo"

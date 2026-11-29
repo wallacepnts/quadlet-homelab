@@ -374,6 +374,17 @@
         ]
       }
     },
+    "scripts": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "command"
+        ]
+      }
+    },
     "icon": {
       "type": "object",
       "additionalProperties": false,

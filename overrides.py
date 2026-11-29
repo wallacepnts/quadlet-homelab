@@ -47,13 +47,17 @@ from pathlib import Path
 DROPIN = "50-store.conf"
 # (group, Quadlet key) — all in [Container]. Restart is [Service] and handled apart.
 GROUPS = (("ports", "PublishPort"), ("volumes", "Volume"), ("env", "Environment"),
-          ("devices", "AddDevice"), ("caps", "AddCapability"), ("groups", "GroupAdd"))
+          ("devices", "AddDevice"), ("caps", "AddCapability"), ("groups", "GroupAdd"), ("sysctls", "Sysctl"))
 RESTARTS = ("always", "on-failure", "on-abnormal", "on-abort", "on-success", "no")
 # What a new capability may be. Podman's eleven defaults, plus the ones a service
 # commonly asks for. SYS_ADMIN, NET_ADMIN, SYS_PTRACE and the like are left out:
 # for those, edit the unit by hand — that is a decision, not a form field.
 CAPS_OK = ("CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID", "KILL", "NET_BIND_SERVICE", "NET_RAW",
            "SETFCAP", "SETGID", "SETPCAP", "SETUID", "SYS_CHROOT", "SYS_NICE", "MKNOD", "AUDIT_WRITE")
+# The sysctls a container may set (the namespaced ones Podman allows): the network ones, POSIX message queues and the System V IPC ones.
+SYSCTL_KEY = re.compile(r"^(?:net\.[a-z0-9_.-]{1,100}|fs\.mqueue\.[a-z_]{1,40}|kernel\.(?:msgmax|msgmnb|msgmni|sem|shmall|shmmax|shmmni|shm_rmid_forced))$")
+SYSCTL_VALUE = re.compile(r"^[0-9A-Za-z_.+ -]{1,100}$")
+COMMAND_MAX = 1000
 ENV_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
 CONTAINER_PATH = re.compile(r"^/[A-Za-z0-9._@+/-]*$")
 # `keep-groups` (the user's own groups follow into the container: what a /dev/dri or /dev/ttyUSB0 needs), a name or a numeric id
@@ -124,6 +128,20 @@ def _aplica(listas, secoes):
         if k == "Restart" and v:
             restart = v
     return restart
+
+
+def container_value(texto, chave):
+    """The last value of a [Container] key in a unit text or a drop-in, or None: what a single-valued key comes to."""
+    achado = None
+    for k, v in parse_sections(texto or "").get("Container", []):
+        if k == chave:
+            achado = v
+    return achado
+
+
+def init_of(texto):
+    v = container_value(texto, "RunInit")
+    return None if v is None else v.strip().lower() in ("true", "yes", "on", "1")
 
 
 def lists_of(sections):
@@ -244,6 +262,10 @@ def parse_item(grupo, raw):
         return {"name": _cap(raw)}
     elif grupo == "groups":
         return {"name": raw.strip()}
+    elif grupo == "sysctls":
+        chave, sep, valor = raw.partition("=")
+        if sep and chave.strip():
+            return {"key": chave.strip(), "value": valor.strip()}
     return {"raw": raw, "opaque": True}
 
 
@@ -262,6 +284,8 @@ def render_item(grupo, item):
         return f"{item['key']}={escape_value(item['value'])}"
     if grupo == "devices":
         return item["path"]
+    if grupo == "sysctls":
+        return f"{item['key']}={item['value']}"
     return item["name"]
 
 
@@ -375,6 +399,11 @@ def _valida_item(grupo, it, ctx, propria, erros):
     elif grupo == "groups":
         if not GROUP.match(it["name"]):
             erros.append(f"grupo {it['name']!r}: use keep-groups, um nome de grupo ou um número")
+    elif grupo == "sysctls":
+        if not SYSCTL_KEY.match(it["key"]):
+            erros.append(f"sysctl {it['key']!r}: só os de rede (net.*), de filas de mensagens e de IPC que o Podman aceita num container")
+        elif not SYSCTL_VALUE.match(it["value"]):
+            erros.append(f"sysctl {it['key']}: o valor tem de ter uma linha só, de até 100 caracteres simples")
     elif grupo == "caps":
         if it["name"] not in CAPS_OK:
             erros.append(f"capability {it['name']}: fora da lista permitida; para outra, edite a unit à mão")
@@ -385,10 +414,11 @@ def _chave_dup(grupo, item, linha):
     if item.get("opaque") or "raw" in item:
         return linha
     return {"ports": (item.get("host"), item.get("proto")), "volumes": item.get("container"),
-            "env": item.get("key")}.get(grupo, linha)
+            "env": item.get("key"), "sysctls": item.get("key")}.get(grupo, linha)
 
 
-def validate_and_render(base, desejado, restart, ctx, propria="", base_limits=None, base_image="", base_network="", redes=None, nova_rede=False):
+def validate_and_render(base, desejado, restart, ctx, propria="", base_limits=None, base_image="", base_network="", redes=None, nova_rede=False,
+                        base_command="", base_init=None):
     """(text or None, errors, warnings).
 
     `desejado` is {group: [item]} — the whole list the person wants for each group.
@@ -458,6 +488,18 @@ def validate_and_render(base, desejado, restart, ctx, propria="", base_limits=No
             erros.append("imagem: sem tag nem digest o Podman usa :latest; escreva a versão (a regra 9 não aceita tag flutuante)")
         else:
             linhas.append(("Image", imagem))
+    # The command (`Exec=`): only when the person set one that is not the unit's own; the spaces split the arguments, quotes group them,
+    # and `$` and `%` are doubled for systemd (rule 7). An empty field leaves the unit's own command alone.
+    comando = str(desejado.get("command") or "").strip()
+    if comando and comando != (base_command or "").strip():
+        if len(comando) > COMMAND_MAX or re.search(r"[\r\n\x00]", comando):
+            erros.append(f"comando: uma linha só, com até {COMMAND_MAX} caracteres")
+        else:
+            linhas.append(("Exec", comando.replace("$", "$$").replace("%", "%%")))
+    # An init process in front of the app (`RunInit=`), the "Tini Init" of other panels: written only when it differs from the unit's.
+    init = desejado.get("init")
+    if init is not None and bool(init) != bool(base_init):
+        linhas.append(("RunInit", "true" if init else "false"))
     # The network: one of the networks that exist (a `.network` unit), when it is not the one the unit joins. Quadlet's list key is reset
     # first, so it replaces the unit's own rather than adding to it.
     rede = str(desejado.get("network") or "").strip()
@@ -708,6 +750,22 @@ def selftest():
     assert erro("ports", {"bind": "", "host": 8300, "container": 80, "proto": "udp"}, escutando={(8300, "udp")}), "something listens"
     assert not erro("ports", {"bind": "[::1]", "host": 8300, "container": 80, "proto": "tcp"})
     assert erro("ports", {"bind": "", "host": 8085, "container": 80, "proto": "tcp"}), "a duplicate of the unit's own host port"
+
+    # sysctls, the command and the init process
+    assert not erro("sysctls", {"key": "net.ipv4.ip_forward", "value": "1"}) and not erro("sysctls", {"key": "kernel.shmmax", "value": "68719476736"})
+    assert erro("sysctls", {"key": "vm.swappiness", "value": "1"}), "only the namespaced ones"
+    assert erro("sysctls", {"key": "net.ipv4.ip_forward", "value": "1\nx"}) and erro("sysctls", {"key": "net.x", "value": ""})
+    t, e, _ = validate_and_render(base, {**nada, "sysctls": [{"key": "net.ipv4.ip_forward", "value": "1"}]}, None, ctx)
+    assert not e and "Sysctl=\nSysctl=net.ipv4.ip_forward=1\n" in t and merged(base, t)[0]["sysctls"] == ["net.ipv4.ip_forward=1"]
+    t, e, _ = validate_and_render(base, {**nada, "command": "run --flag \"a b\" $HOME 100%"}, None, ctx)
+    assert not e and 'Exec=run --flag "a b" $$HOME 100%%\n' in t, t
+    assert validate_and_render(base, {**nada, "command": "same"}, None, ctx, base_command="same") == (None, [], []), "the unit's own command is not written"
+    assert validate_and_render(base, {**nada, "command": "a\nb"}, None, ctx)[1], "one line only"
+    t, e, _ = validate_and_render(base, {**nada, "init": True}, None, ctx)
+    assert not e and "RunInit=true\n" in t and init_of(t) is True
+    assert validate_and_render(base, {**nada, "init": True}, None, ctx, base_init=True) == (None, [], []), "already on"
+    assert "RunInit=false" in validate_and_render(base, {**nada, "init": False}, None, ctx, base_init=True)[0]
+    assert container_value("[Container]\nExec=a\nExec=b\n", "Exec") == "b" and init_of("[Container]\nImage=x\n") is None
 
     vol = lambda host, cont="/x", **kw: {"host": host, "container": cont, "label": "Z", "ro": False, "extra": [], **kw}
     assert not erro("volumes", vol("/tmp/dados"))

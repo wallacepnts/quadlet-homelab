@@ -480,3 +480,8 @@ requisições e uma instalação completa em sandbox.
 ### A tela de logs de um app
 
 Acima das linhas do log de um app, quatro mosaicos mostram a CPU, a memória e a rede (entrada e saída), uma linha cada um, lidos a cada três segundos. A barra tem a busca, um menu **Streams** (STDOUT e STDERR: o journal guarda o stderr de um container como prioridade 3 e o stdout como 6), um menu **Níveis** (debug, error, fatal, info, trace, unknown e warn, pelas palavras da linha), uma engrenagem com **Quebra de linha**, seguir, pausar, limpar, baixar e **Tela cheia** (o Esc sai). Um container lido pelo `podman logs` não traz a marca do stream, então não tem o menu Streams.
+
+
+### A página de um app instalado
+
+O painel de um app instalado tem uma **navegação lateral**: no alto, os containers do app (um ponto para o estado, um tooltip com o que cada um é e a imagem; um clique abre os logs dele) e, abaixo, as páginas: Visão geral (quatro mosaicos com a CPU, a memória e a rede de todos os containers, depois a descrição), Configurar, Ambiente, Acesso, Dados, Recursos e Avançado (os quatro últimos abrem a folha Personalizar naquela seção), Arquivos, Backups e Histórico. O **Ambiente** tem um botão **Editar como texto**: o `.env` inteiro numa caixa com números de linha (fica uma cópia `.bak`; as variáveis aparecem sem máscara). Na folha, a seção **Avançado** tem o comando (`Exec=`), o processo init (`RunInit=`) e os sysctls (`Sysctl=`, os que o Podman aceita num container); **Dados** marca cada volume como volume, pasta ou arquivo e lista os últimos backups, com um botão para fazer um. Um app pode declarar `scripts` no `app.json`: eles aparecem como botões acima do console dele.

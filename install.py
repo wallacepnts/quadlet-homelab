@@ -5272,6 +5272,9 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
                        "image": next((v for k, v in directives_of(u) if k == "Image"), "")}
                       for u in sorted(s.dir.glob("*.container"))
                       if u.stem in manifest.option_units(s.manifest) and u.stem not in {x.stem for x in s.units}],
+        # Commands the app's page offers as buttons in its console (app.json scripts): {name, command, unit}.
+        "scripts": [{"name": x["name"], "command": x["command"], "unit": x.get("unit") or (s.main_unit().stem if s.main_unit() else "")}
+                    for x in (s.manifest.get("scripts") or [])],
         "options_locked": bool(instaladas) and bool(saved_options(s.home, d)),
         # How many secrets the install makes by itself (the ones it asks for are in `asks`).
         "secrets_generated": len([n for n in s.secrets() if n not in {m["secret"] for m in manuais}]),

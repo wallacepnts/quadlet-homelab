@@ -196,7 +196,7 @@ const T = {
     remove: "Remover", 
     linkName: "Nome", linkUrl: "https://…", linkBad: "Use um endereço http:// ou https://",
     updateAvailable: "Atualização disponível",
-    getApp: "Instalar", lvLabel: "Níveis", lvAll: "Todos os níveis", stLabel: "Streams", stAll: "Todos os streams", logWrap: "Quebra de linha", logSettings: "Configurações dos logs", chCpu: "CPU", chMem: "Memória", chNetIn: "Entrada de rede", chNetOut: "Saída de rede", regTitle: "Registros de imagens", regDesc: "Para uma imagem privada (do GitHub, do GitLab, do Docker Hub): entre no registro com um usuário e uma senha ou token, e toda unit que usar essa imagem passa a conseguir baixá-la. A senha é guardada pelo Podman (`~/.config/containers/auth.json`) e nunca é mostrada de volta.", regNone: "Nenhum registro com login.", regHost: "Endereço do registro", regHostHint: "por exemplo ghcr.io, registry.gitlab.com ou docker.io", regUser: "Usuário", regPass: "Senha ou token", regPassHint: "No GitHub, um token com permissão de leitura de pacotes.", regLogin: "Entrar", regLogout: "Sair", regDone: "Entrou no registro.", cImage: "Imagem e nome", consoleShell: "Shell", consoleShellAuto: "Automático", consoleFull: "Tela cheia", consoleFullExit: "Sair da tela cheia", contTitle: "O que vai ser instalado", contContainers: (n) => `Containers (${n})`, contMain: "principal", contOptOn: "opcional · ligado por padrão", contOptOff: "opcional · desligado por padrão", contBuilt: "construída aqui", contSettings: "Ao instalar", contDefault: "padrão", contManual: "você informa", contGenerated: (n) => `${n} ${n === 1 ? "senha ou chave é gerada" : "senhas e chaves são geradas"} e guardada${n === 1 ? "" : "s"} no Podman`, contVarDefault: "padrão", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
+    getApp: "Instalar", tabOverview: "Visão geral", sideApp: "APP", sideContainers: "CONTAINERS", sideEnv: "Ambiente", scriptsLabel: "Comandos do app:", envAsText: "Editar como texto", envAsForm: "Voltar ao formulário", envTextHint: "O arquivo inteiro, como está: uma linha CHAVE=valor por variável, # para comentário. Salvar grava o texto todo (guarda uma cópia .bak) e reinicia o app. As variáveis aparecem aqui sem máscara.", volKind: { volume: "VOLUME", folder: "PASTA", file: "ARQUIVO" }, bkCardNone: "Nenhum backup ainda.", bkCardNow: "Fazer backup agora", bkCardAll: "Ver todos", cRun: "Execução", cCommand: "Comando", cmdEmpty: "o da imagem", cmdHint: "O que o container executa no lugar do comando da imagem (os espaços separam os argumentos; aspas agrupam). Vazio, fica o da imagem ou da unit.", cInit: "Processo init (RunInit)", initHint: "Põe um init na frente do app: ele repassa os sinais e recolhe processos mortos. Ligue para apps que ignoram o SIGTERM e demoram a parar.", cSysctls: "Sysctls", sysctlsHint: "Parâmetros do kernel só deste container (os de rede, net.*, e os de IPC que o Podman aceita).", lvLabel: "Níveis", lvAll: "Todos os níveis", stLabel: "Streams", stAll: "Todos os streams", logWrap: "Quebra de linha", logSettings: "Configurações dos logs", chCpu: "CPU", chMem: "Memória", chNetIn: "Entrada de rede", chNetOut: "Saída de rede", regTitle: "Registros de imagens", regDesc: "Para uma imagem privada (do GitHub, do GitLab, do Docker Hub): entre no registro com um usuário e uma senha ou token, e toda unit que usar essa imagem passa a conseguir baixá-la. A senha é guardada pelo Podman (`~/.config/containers/auth.json`) e nunca é mostrada de volta.", regNone: "Nenhum registro com login.", regHost: "Endereço do registro", regHostHint: "por exemplo ghcr.io, registry.gitlab.com ou docker.io", regUser: "Usuário", regPass: "Senha ou token", regPassHint: "No GitHub, um token com permissão de leitura de pacotes.", regLogin: "Entrar", regLogout: "Sair", regDone: "Entrou no registro.", cImage: "Imagem e nome", consoleShell: "Shell", consoleShellAuto: "Automático", consoleFull: "Tela cheia", consoleFullExit: "Sair da tela cheia", contTitle: "O que vai ser instalado", contContainers: (n) => `Containers (${n})`, contMain: "principal", contOptOn: "opcional · ligado por padrão", contOptOff: "opcional · desligado por padrão", contBuilt: "construída aqui", contSettings: "Ao instalar", contDefault: "padrão", contManual: "você informa", contGenerated: (n) => `${n} ${n === 1 ? "senha ou chave é gerada" : "senhas e chaves são geradas"} e guardada${n === 1 ? "" : "s"} no Podman`, contVarDefault: "padrão", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
     httpsNeeded: "precisa de HTTPS",
     httpsWarn: "Este app precisa de HTTPS: pela rede local (HTTP) o cofre e o service worker falham sem avisar. Use o acesso pela tailnet.",
     podmanOld: (need, host) => `Este app precisa do Podman ${need}+; o host tem ${host}. Atualize o Podman antes de instalar.`,
@@ -475,7 +475,7 @@ const T = {
     remove: "Remove", 
     linkName: "Name", linkUrl: "https://…", linkBad: "Use an http:// or https:// address",
     updateAvailable: "Update available",
-    getApp: "Install", lvLabel: "Levels", lvAll: "All levels", stLabel: "Streams", stAll: "All streams", logWrap: "Line wrapping", logSettings: "Log settings", chCpu: "CPU", chMem: "Memory", chNetIn: "Network in", chNetOut: "Network out", regTitle: "Image registries", regDesc: "For a private image (GitHub, GitLab, Docker Hub): log in to the registry with a user and a password or token, and every unit that uses that image can pull it. The password is kept by Podman (`~/.config/containers/auth.json`) and is never shown back.", regNone: "No registry logged in.", regHost: "Registry address", regHostHint: "for example ghcr.io, registry.gitlab.com or docker.io", regUser: "User", regPass: "Password or token", regPassHint: "On GitHub, a token that may read packages.", regLogin: "Log in", regLogout: "Log out", regDone: "Logged in.", cImage: "Image and name", consoleShell: "Shell", consoleShellAuto: "Automatic", consoleFull: "Full screen", consoleFullExit: "Exit full screen", contTitle: "What will be installed", contContainers: (n) => `Containers (${n})`, contMain: "main", contOptOn: "optional · on by default", contOptOff: "optional · off by default", contBuilt: "built here", contSettings: "At install", contDefault: "default", contManual: "you provide it", contGenerated: (n) => `${n} ${n === 1 ? "secret is" : "secrets are"} generated and kept by Podman`, contVarDefault: "default", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
+    getApp: "Install", tabOverview: "Overview", sideApp: "APP", sideContainers: "CONTAINERS", sideEnv: "Environment", scriptsLabel: "App commands:", envAsText: "Edit as text", envAsForm: "Back to the form", envTextHint: "The whole file, as it is: one KEY=value line for each variable, # for a comment. Saving writes the whole text (a .bak copy is kept) and restarts the app. The variables show here unmasked.", volKind: { volume: "VOLUME", folder: "FOLDER", file: "FILE" }, bkCardNone: "No backup yet.", bkCardNow: "Back up now", bkCardAll: "See all", cRun: "Run", cCommand: "Command", cmdEmpty: "the image's own", cmdHint: "What the container runs instead of the image's command (spaces split the arguments; quotes group them). Empty keeps the image's or the unit's.", cInit: "Init process (RunInit)", initHint: "Puts an init in front of the app: it forwards signals and reaps dead processes. Turn it on for apps that ignore SIGTERM and are slow to stop.", cSysctls: "Sysctls", sysctlsHint: "Kernel parameters for this container only (the network ones, net.*, and the IPC ones Podman allows).", lvLabel: "Levels", lvAll: "All levels", stLabel: "Streams", stAll: "All streams", logWrap: "Line wrapping", logSettings: "Log settings", chCpu: "CPU", chMem: "Memory", chNetIn: "Network in", chNetOut: "Network out", regTitle: "Image registries", regDesc: "For a private image (GitHub, GitLab, Docker Hub): log in to the registry with a user and a password or token, and every unit that uses that image can pull it. The password is kept by Podman (`~/.config/containers/auth.json`) and is never shown back.", regNone: "No registry logged in.", regHost: "Registry address", regHostHint: "for example ghcr.io, registry.gitlab.com or docker.io", regUser: "User", regPass: "Password or token", regPassHint: "On GitHub, a token that may read packages.", regLogin: "Log in", regLogout: "Log out", regDone: "Logged in.", cImage: "Image and name", consoleShell: "Shell", consoleShellAuto: "Automatic", consoleFull: "Full screen", consoleFullExit: "Exit full screen", contTitle: "What will be installed", contContainers: (n) => `Containers (${n})`, contMain: "main", contOptOn: "optional · on by default", contOptOff: "optional · off by default", contBuilt: "built here", contSettings: "At install", contDefault: "default", contManual: "you provide it", contGenerated: (n) => `${n} ${n === 1 ? "secret is" : "secrets are"} generated and kept by Podman`, contVarDefault: "default", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
     httpsNeeded: "needs HTTPS",
     httpsWarn: "This app needs HTTPS: over the local network (HTTP) the vault and the service worker fail without saying why. Use tailnet access.",
     podmanOld: (need, host) => `This app needs Podman ${need}+; the host has ${host}. Update Podman before installing.`,
@@ -1918,6 +1918,7 @@ function openPanel(id, mostrar = true, modo = "manage") {
   $("p-progress").hidden = true;             // the previous app's steps must not show on this one
   S.tab = "resumo";
   for (const n of TABS) $("panel").classList.toggle(`tab-${n}`, n === "resumo");
+  if (current()) renderCharts(current());
   setStatus(null);
   $("p-tech").open = false;
   $("p-clean").hidden = true;
@@ -2095,17 +2096,48 @@ function stateClass(v) {
 
 // The manager of an installed app is split by what you are doing: Summary (what it is and how it runs), Configure,
 // Files, Backups, History. Files and History are screens of their own and open over the panel.
-const TABS = ["resumo", "config", "files", "backups", "history"];
+const TABS = ["resumo", "config", "env", "files", "backups", "history"];
 
+// The name of a container in words: the title the app gives it, else what follows the app's name in its unit's.
+function nomeUnid(a, u) {
+  if (u.unit === a.main_unit) return a.name;
+  const ti = u.title && (typeof u.title === "object" ? (u.title[S.lang] || u.title.en) : u.title);
+  if (ti) return ti;
+  const base = u.unit.replace(new RegExp(`^${a.id}-?`), "") || a.name;
+  return base.charAt(0).toUpperCase() + base.slice(1).replace(/-/g, " ");
+}
+
+// The Customize sheet opened at one of its sections (the side navigation links straight to them).
+async function abrirPersonalizar(a, aba) {
+  await showCustom(a);
+  const b = document.querySelector(`.cust-secs button[data-sec="${aba}"]`);
+  if (b) b.click();
+}
+
+// The side navigation of an installed app: its containers (a dot for the state, a tooltip with what each is) and its pages.
 function renderPanelTabs(a) {
   const barra = $("p-tabs");
   barra.hidden = !gerenciando(a);
   $("p-danger").hidden = !gerenciando(a);
   if (!gerenciando(a)) { fill(barra); fill($("p-danger")); return; }
-  const rot = { resumo: t("tabSummary"), config: t("tabConfig"), files: `${t("files")} ↗`, backups: t("backups"), history: t("history") };
-  fill(barra, ...TABS.filter((k) => k !== "files" || a.has_data).map((k) =>
-    h("button", { type: "button", role: "tab", class: "tab" + (S.tab === k ? " on" : ""), "aria-selected": String(S.tab === k),
-                  onclick: () => setTab(k) }, rot[k])));
+  const item = (chave, rotulo, acao, ligado = S.tab === chave) =>
+    h("button", { type: "button", role: "tab", class: "tab" + (ligado ? " on" : ""), "aria-selected": String(ligado), onclick: acao }, rotulo);
+  const unidades = a.units.filter((u) => u.installed);
+  const dica = (u) => `${nomeUnid(a, u)} · ${u.service || "—"} · ${String(u.installed_image || u.image || "").replace(/^(docker\.io|ghcr\.io|quay\.io|lscr\.io)\//, "")}`
+    + (u.optional ? ` · ${t("contOptOn").split(" · ")[0]}` : "") + (u.pending ? ` · ${t("pendingBadge")}` : "");
+  const containers = unidades.length > 1 ? h("div", { class: "side-sec" }, h("small", { class: "side-title" }, t("sideContainers")),
+    ...unidades.map((u) => h("button", { type: "button", class: "side-ctr", title: dica(u), "aria-label": dica(u), onclick: () => showLogs(u.unit) },
+      h("span", { class: `dot ${stateClass(u.service) || ""}` }), h("span", { class: "side-name" }, nomeUnid(a, u))))) : null;
+  const secoes = { acesso: t("secAcesso"), dados: t("secDados"), recursos: t("secRecursos"), avancado: t("secAvancado") };
+  const nav = h("div", { class: "side-sec" }, h("small", { class: "side-title" }, t("sideApp")),
+    item("resumo", t("tabOverview"), () => setTab("resumo")),
+    item("config", t("tabConfig"), () => setTab("config")),
+    a.has_env ? item("env", t("sideEnv"), () => setTab("env")) : null,
+    ...Object.entries(secoes).map(([k, r]) => item(`c-${k}`, r, () => abrirPersonalizar(a, k), false)),
+    a.has_data ? item("files", `${t("files")} ↗`, () => setTab("files")) : null,
+    item("backups", t("backups"), () => setTab("backups")),
+    item("history", t("history"), () => setTab("history")));
+  fill(barra, containers, nav);
   fill($("p-danger"),
     h("span", {}, t("removeHint")),
     h("button", { type: "button", class: "danger", onclick: () => plan("remove") }, t("remove")));
@@ -2119,10 +2151,28 @@ function setTab(k) {
   const p = $("panel");
   for (const n of TABS) p.classList.toggle(`tab-${n}`, n === k);
   $("p-form").hidden = true;
-  if (k === "resumo") $("p-section").hidden = true;
+  if (k !== "resumo") { clearInterval(S.chartTimer); S.chartTimer = null; }
+  if (k === "resumo") { $("p-section").hidden = true; renderCharts(a); }
   else if (k === "backups") showBackups(a);
   else if (k === "config") showConfigTab(a);
+  else if (k === "env") showEnv(a);
   renderPanelTabs(a);
+}
+
+// The last backups of an app and the button to make one, in the card of its data (the Backups tab has the whole list).
+function cartaoBackups(a) {
+  const lista = h("div", { class: "cfg-bks" });
+  const cartao = h("div", { class: "cust-group" }, h("h4", {}, t("backups")), lista,
+    h("div", { class: "row" },
+      h("button", { type: "button", class: "ghost", onclick: () => { $("custom").close(); setTab("backups"); plan("backup"); } }, t("bkCardNow")),
+      h("button", { type: "button", class: "link", onclick: () => { $("custom").close(); setTab("backups"); } }, t("bkCardAll"))));
+  api(`/api/backups?app=${encodeURIComponent(a.id)}`).then((b) => {
+    const poucos = (b.backups || []).slice(0, 3);
+    fill(lista, ...(poucos.length ? poucos.map((x) => h("div", { class: "cfg-bk" },
+      h("span", {}, new Date(x.date * 1000).toLocaleString(S.lang === "pt" ? "pt-BR" : "en")), h("span", { class: "muted" }, tamanho(x.size))))
+      : [h("p", { class: "muted" }, t("bkCardNone"))]));
+  }).catch(() => fill(lista, h("p", { class: "muted" }, t("bkCardNone"))));
+  return cartao;
 }
 
 // What can be changed on an installed app, one row each; picking one opens its own editor in this same place.
@@ -2325,6 +2375,7 @@ function renderPanel() {
       h("a", { class: "button dl-btn", href: `/api/files/download?path=${encodeURIComponent(`${a.id}/${b.file}`)}`, download: "" }, `⬇ ${b.label[S.lang] || b.label.en}`),
       b.hint && (b.hint[S.lang] || b.hint.en) ? h("span", { class: "muted" }, b.hint[S.lang] || b.hint.en) : null)));
   renderContents(a);
+  if (!S.tab || S.tab === "resumo" || !gerenciando(a)) renderCharts(a);
   $("p-perms").hidden = !perms.length;
   fill($("p-perms"), ...(perms.length ? [h("strong", {}, t("permsTitle"))] : []),
     ...perms.map((p) => h("div", { class: `perm perm-${p.kind}` },
@@ -2575,7 +2626,17 @@ const linhas = {
     ro.addEventListener("change", marca);
     rotulo.addEventListener("change", marca);
     marca();
-    return { els: [h("div", { class: "host-wrap" }, host, escolher.btn), cont, engrenagem, mais],
+    // What the host side is: a named volume (no path), a folder or a file, as a small tag on the row.
+    const tipo = h("span", { class: "tag vol-kind" });
+    const marcaTipo = () => {
+      const v = host.value.trim();
+      const k = !v ? "" : !/^[/%~$]/.test(v) ? "volume" : ((S.volKinds || {})[v] === "file" ? "file" : "folder");
+      tipo.textContent = k ? t("volKind")[k] : ""; tipo.hidden = !k;
+      host.classList.toggle("with-kind", !!k);
+    };
+    host.addEventListener("input", marcaTipo);
+    marcaTipo();
+    return { els: [h("div", { class: "host-wrap" }, host, tipo, escolher.btn), cont, engrenagem, mais],
       read: () => host.value.trim() === "" ? null :
         { host: host.value.trim(), container: cont.value.trim(), label: rotulo.value, ro: ro.checked, extra: (it && it.extra) || [] } };
   },
@@ -2593,6 +2654,11 @@ const linhas = {
     if (it && it.opaque) return opaca(it);
     const g = campo("text", it && it.name, t("groupName"));
     return { els: [g], read: () => g.value.trim() === "" ? null : { name: g.value.trim() } };
+  },
+  sysctls(it) {
+    if (it && it.opaque) return opaca(it);
+    const k = campo("text", it && it.key, "net.ipv4.ip_forward"), v = campo("text", it && it.value, "1");
+    return { els: [k, v], read: () => k.value.trim() === "" ? null : { key: k.value.trim(), value: v.value.trim() } };
   },
 };
 
@@ -2787,12 +2853,14 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
       ajuda) };
   });
   const envFileConfig = () => Object.fromEntries(envFile.filter((f) => f.valor.value !== f.ini).map((f) => [f.key, f.valor.value]));
+  S.volKinds = d.volume_kinds || {};
   const G = {
     ports: grupo("ports", t("cPorts"), t("portsHint"), d.effective.ports, [t("hHost"), t("hContainer"), t("hProto"), t("hIp"), ""]),
     volumes: grupo("volumes", t("cVolumes"), t("volumesHint")(d.roots), d.effective.volumes, [t("hHost"), t("hContainer"), "", ""]),
     env: grupo("env", t("cEnv"), envFile.length ? t("custEnvFilled") : t("custEnvHint"), d.effective.env, [t("hKey"), t("hValue"), ""], envFile),
     devices: grupo("devices", t("cDevices"), t("devicesHint"), d.effective.devices),
     groups: grupo("groups", t("cGroups"), t("groupsHint"), d.effective.groups || []),
+    sysctls: grupo("sysctls", t("cSysctls"), t("sysctlsHint"), d.effective.sysctls || [], [t("hKey"), t("hValue"), ""]),
   };
   // The usual one: the video card for hardware transcoding. The render node, and the user's own groups following it in.
   const gpu = h("button", { type: "button", class: "ghost", onclick: () => {
@@ -2808,7 +2876,12 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
   // with the reason. Its value still goes back as it is, so what the unit already says is never "changed".
   const lv = d.limit_values || { memory: "", cpus: "" };
   let mem = lv.memory, cpus = lv.cpus;
+  // The command the container runs (`Exec=`) and an init process in front of it (`RunInit=`): what the unit carries, or the person's own.
+  const comando0 = d.command_override || d.command_base || "", init0 = d.init_override !== null && d.init_override !== undefined ? d.init_override : !!d.init_base;
+  const campoComando = h("input", { type: "text", value: comando0, placeholder: d.command_base ? "" : t("cmdEmpty"), autocomplete: "off", spellcheck: "false", "aria-label": t("cCommand") });
+  const caixaInit = h("input", { type: "checkbox", checked: init0, id: `init-${unit}` });
   const config = () => ({ ports: G.ports.read(), volumes: G.volumes.read(), env: G.env.read(), devices: G.devices.read(), groups: G.groups.read(),
+    sysctls: G.sysctls.read(), command: campoComando.value.trim(), init: caixaInit.checked,
     caps: caps.filter((c) => c.box.checked).map((c) => ({ name: c.n })), restart: reinicio.value,
     limits: { memory: String(mem).trim(), cpus: String(cpus).trim() }, image: imagemConfig(), network: redeConfig(),
     ...(Object.keys(envFileConfig()).length ? { envfile: envFileConfig() } : {}) });
@@ -2936,7 +3009,10 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
       restaurar: () => envFile.forEach((f) => { f.valor.value = f.ini; }) }] : [])],
     recursos: [{ r: t("limMemory"), alvo: slMem, mudou: () => slMem.mudou(), restaurar: () => slMem.restaurar() }, { r: t("limCpus"), alvo: slCpu, mudou: () => slCpu.mudou(), restaurar: () => slCpu.restaurar() },
       gr("devices", t("cDevices")), gr("groups", t("cGroups"))],
-    avancado: [{ r: t("cRestart"), alvo: reinicio, mudou: () => reinicio.value !== reinicioIni, restaurar: () => { reinicio.value = reinicioIni; } },
+    avancado: [{ r: t("cCommand"), alvo: campoComando, mudou: () => campoComando.value.trim() !== comando0.trim(), restaurar: () => { campoComando.value = comando0; } },
+      { r: t("cInit"), alvo: caixaInit, mudou: () => caixaInit.checked !== init0, restaurar: () => { caixaInit.checked = init0; } },
+      gr("sysctls", t("cSysctls")),
+      { r: t("cRestart"), alvo: reinicio, mudou: () => reinicio.value !== reinicioIni, restaurar: () => { reinicio.value = reinicioIni; } },
       { r: t("cCaps"), alvo: null, mudou: () => JSON.stringify(caps.filter((c) => c.box.checked).map((c) => c.n).sort()) !== capsIni, restaurar: () => caps.forEach((c) => { c.box.checked = tem.has(c.n); }) }],
   };
   // For a new instance the container name is the field that names it: written, it makes a new draft (`app-<what follows the base name>`).
@@ -2962,14 +3038,18 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
     acesso: [topo ? topo.web : null, h("label", { class: "field" }, t("lkNetwork"), h("div", { class: "combo" }, rede, setaRede, listaRede)), notaRede, avisoPorta, G.ports.el,
       h("div", { class: "cust-presets" }, h("button", { type: "button", class: "ghost", title: t("onlyHereHint"), onclick: () => G.ports.set(G.ports.read().map((p) => (p.opaque || p.raw ? p : { ...p, bind: "127.0.0.1" }))) }, t("onlyHere")),
         h("span", { class: "cust-note" }, t("onlyHereHint")))],
-    dados: [G.volumes.el, G.env.el],
+    dados: [G.volumes.el, G.env.el, !pre && a.has_data ? cartaoBackups(a) : null],
     recursos: [G.devices.el, h("div", { class: "cust-presets" }, gpu), G.groups.el,
       h("div", { class: "cust-group" }, h("h4", {}, t("cLimits")), h("p", { class: "cust-note" }, d.limits.memory && d.limits.cpu ? t("limitsHint") : t("limitsOff")),
         usoAgora, slMem, slCpu)],
     avancado: [d.mode_dropin ? h("details", { class: "cust-group tech mode-adds", open: true }, h("summary", {}, t("modeAdds")), h("p", { class: "cust-note" }, t("modeAddsHint")),
         h("pre", { class: "mode-text" }, d.mode_dropin.trim())) : null,
       editUnit,
+      h("div", { class: "cust-group" }, h("h4", {}, t("cRun")),
+        h("label", { class: "field" }, t("cCommand"), campoComando), h("p", { class: "cust-note" }, t("cmdHint")),
+        h("label", { class: "check" }, caixaInit, ` ${t("cInit")}`), h("p", { class: "cust-note" }, t("initHint"))),
       h("div", { class: "cust-group" }, h("h4", {}, t("cRestart")), reinicio),
+      G.sysctls.el,
       h("details", { class: "cust-group tech adv", open: caps.some((c) => c.box.checked) },
         h("summary", {}, t("cCaps")), h("p", { class: "cust-note" }, t("capsHint")),
         h("div", { class: "caps" }, ...caps.map((c) => h("label", { class: "check cap", for: `cap-${unit}-${c.n}`, title: t("capInfo")[c.n] || c.n },
@@ -2984,7 +3064,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
     uls[k], ...(k === "obrig" ? extras : paineis[k]))]));
   const abas = h("nav", { class: "cust-secs", role: "tablist" }), barra = h("div", { class: "cust-changes", hidden: true });
   let ativa = ordem[0];
-  const botaoAba = Object.fromEntries(ordem.map((k) => [k, h("button", { type: "button", role: "tab", onclick: () => irPara(k) }, nomes[k])]));
+  const botaoAba = Object.fromEntries(ordem.map((k) => [k, h("button", { type: "button", role: "tab", "data-sec": k, onclick: () => irPara(k) }, nomes[k])]));
   const faltam = () => (extras || []).filter((x) => String(x.tagName || x.tag || "").toLowerCase() === "input" && (x.required || (x.attrs && x.attrs.required !== undefined)) && !String(x.value || "").trim());
   const mudados = (k) => (campos[k] || []).filter((c) => c.mudou());
   const classe = (msg) => (/^(porta|port|PublishPort)|\b(porta|port)\b/i.test(msg) ? "acesso" : /rede|network/i.test(msg) ? "acesso" : /^volume|vari[aá]vel|\.env|env/i.test(msg) ? "dados"
@@ -3054,7 +3134,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
   const importar = (c) => {
     const ignorados = [];
     if (!c || typeof c !== "object") return ignorados;
-    for (const g of ["ports", "volumes", "env", "devices", "groups"]) if (Array.isArray(c[g])) G[g].set(c[g].filter((x) => x && typeof x === "object"));
+    for (const g of ["ports", "volumes", "env", "devices", "groups", "sysctls"]) if (Array.isArray(c[g])) G[g].set(c[g].filter((x) => x && typeof x === "object"));
     if (Array.isArray(c.caps)) {
       const nomes = new Set(c.caps.map((x) => x && x.name));
       caps.forEach((k) => { k.box.checked = nomes.has(k.n); });
@@ -3658,6 +3738,18 @@ function alternaAjuda(texto, botao) {
 
 const envHelp = (e) => (S.lang === "pt" && e.help_pt ? e.help_pt : e.help);
 
+// A text box with the line numbers beside it (the .env as text): the numbers follow what is typed and the scroll.
+function editorComNumeros(valor) {
+  const numeros = h("pre", { class: "ed-nums", "aria-hidden": "true" });
+  const area = h("textarea", { class: "ed-area", spellcheck: "false", autocomplete: "off", wrap: "off", rows: 12 });
+  area.value = valor;
+  const conta = () => { numeros.textContent = Array.from({ length: Math.max(area.value.split("\n").length, 1) }, (_, i) => i + 1).join("\n"); };
+  area.addEventListener("input", conta);
+  area.addEventListener("scroll", () => { numeros.scrollTop = area.scrollTop; });
+  conta();
+  return { el: h("div", { class: "ed" }, numeros, area), area, valor0: valor };
+}
+
 async function showEnv(a) {
   try {
     const { files } = await api(`/api/env?app=${encodeURIComponent(a.id)}`);
@@ -3679,11 +3771,41 @@ async function showEnv(a) {
       linhas.push(h("h4", {}, f.file), ...campos.map((c) => c.linha));
       f.campos = campos;
     }
+    // The same files as text: one box for each, loaded when the person asks for it.
+    const caixaTexto = h("div", { class: "env-text", hidden: true });
+    const editores = [];
+    let emTexto = false;
+    const alterna = h("button", { type: "button", class: "ghost" }, t("envAsText"));
+    const blocoLinhas = h("div", { class: "env-rows" }, ...linhas);
+    alterna.onclick = async () => {
+      emTexto = !emTexto;
+      if (emTexto && !editores.length) {
+        try {
+          for (const f of files) {
+            const { text } = await api(`/api/env/raw?app=${encodeURIComponent(a.id)}&file=${encodeURIComponent(f.file)}`);
+            const ed = editorComNumeros(text);
+            editores.push({ file: f.file, ...ed });
+            caixaTexto.append(h("h4", {}, f.file), ed.el);
+          }
+          caixaTexto.append(callout("info", t("envTextHint")));
+        } catch (e) { emTexto = false; toast(String(e.message)); return; }
+      }
+      blocoLinhas.hidden = emTexto; caixaTexto.hidden = !emTexto;
+      alterna.textContent = emTexto ? t("envAsForm") : t("envAsText");
+    };
     const form = h("form", { class: "env" }, h("h3", {}, t("configure")),
-      h("p", { class: "help" }, `${t("envHint")} ${t("envNote")}`), ...linhas,
+      h("p", { class: "help" }, `${t("envHint")} ${t("envNote")}`), h("div", { class: "row" }, alterna), blocoLinhas, caixaTexto,
       h("div", { class: "row" }, h("button", { type: "submit" }, t("envSave"))));
     form.onsubmit = async (ev) => {
       ev.preventDefault();
+      if (emTexto) {
+        for (const ed of editores) {
+          if (ed.area.value === ed.valor0) continue;
+          $("p-section").hidden = true;
+          await follow(() => api("/api/env/raw/save", { app: a.id, file: ed.file, text: ed.area.value }));
+        }
+        return;
+      }
       for (const f of files) {
         const mudar = {}, off = [];
         for (const { e, caixa, read } of f.campos) {
@@ -4910,8 +5032,18 @@ function logPane(unit, opcoes = {}) {
   return painel;
 }
 
+// The overview of an installed app: the four tiles for all its running containers together, above the description.
+function renderCharts(a) {
+  const caixa = $("p-charts");
+  clearInterval(S.chartTimer); S.chartTimer = null;
+  const ativas = gerenciando(a) ? a.units.filter((u) => u.installed).map((u) => u.unit) : [];
+  caixa.hidden = !ativas.length;
+  if (ativas.length) fill(caixa, miniGraficos(ativas));
+}
+
 // CPU, memory and network of one container as four tiles with a line each: read from /api/stats every few seconds while the log is open.
-function miniGraficos(unit) {
+function miniGraficos(unidades) {
+  const lista = Array.isArray(unidades) ? unidades : [unidades];
   const N = 60;
   const serie = { cpu: [], mem: [], rx: [], tx: [] };
   const bps = (n) => (n >= 2 ** 20 ? `${(n / 2 ** 20).toFixed(1)} MB/s` : n >= 1024 ? `${(n / 1024).toFixed(1)} KB/s` : `${Math.round(n)} B/s`);
@@ -4929,8 +5061,12 @@ function miniGraficos(unit) {
   };
   const ler = async () => {
     try {
-      const x = ((await api("/api/stats")).stats || {})[unit];
-      if (x) { for (const k of Object.keys(serie)) { serie[k].push(Number(x[k]) || 0); if (serie[k].length > N) serie[k].shift(); } desenha(); }
+      const todas = (await api("/api/stats")).stats || {};
+      const rodando = lista.map((u) => todas[u]).filter(Boolean);
+      if (rodando.length) {
+        for (const k of Object.keys(serie)) { serie[k].push(rodando.reduce((n, x) => n + (Number(x[k]) || 0), 0)); if (serie[k].length > N) serie[k].shift(); }
+        desenha();
+      }
     } catch (e) { /* the next reading tries again */ }
   };
   clearInterval(S.chartTimer);
@@ -5181,9 +5317,14 @@ function consolePane(unit) {
     cheia.textContent = ligada ? t("consoleFullExit") : t("consoleFull");
     tela.focus();
   } }, t("consoleFull"));
+  // The commands the app declares (app.json scripts) for this container: a click types the line into the terminal and runs it.
+  const dono = S.apps.find((x) => x.units.some((u) => u.unit === unit));
+  const scripts = ((dono && dono.scripts) || []).filter((x) => x.unit === unit);
+  const botoesScripts = scripts.length ? h("div", { class: "row scripts-row" }, h("span", { class: "muted" }, t("scriptsLabel")),
+    ...scripts.map((x) => h("button", { type: "button", class: "ghost", title: x.command, onclick: () => { enviar(`${x.command}\r`); tela.focus(); } }, askText(x.name)))) : null;
   const quadro = h("div", { class: "consolepane" },
     h("div", { class: "row" }, escolha, atalho("Ctrl-C", "\x03"), atalho("Ctrl-D", "\x04"), atalho("Tab", "\t"), cheia, estado),
-    h("p", { class: "help" }, unit === "host" ? t("consoleHostHint") : t("consoleHint")), tela);
+    botoesScripts, h("p", { class: "help" }, unit === "host" ? t("consoleHostHint") : t("consoleHint")), tela);
   const proto = (typeof location !== "undefined" && location.protocol === "https:") ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${(typeof location !== "undefined" && location.host) || ""}/api/shell?unit=${encodeURIComponent(unit)}&shell=${shell}`);
   S.termWs = ws;

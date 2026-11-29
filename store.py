@@ -125,6 +125,11 @@ PT = {
     "the user is required": "o usuário é obrigatório",
     "the password or token is required": "a senha ou o token é obrigatório",
     "logged in": "entrou",
+    "the text is required": "o texto é obrigatório",
+    "the text passes 64 KB or has null bytes": "o texto passa de 64 KB ou tem bytes nulos",
+    "line": "linha",
+    "use KEY=value, a comment starting with # or a blank line": "use CHAVE=valor, um comentário com # ou uma linha em branco",
+    "the .env was written as text": "o .env foi gravado como texto",
     "The service did not come up with this customization. Going back to the previous one:":
         "O serviço não subiu com esta personalização. Voltando para a anterior:",
     "back as it was, and running": "voltou como estava, e está rodando",
@@ -1693,6 +1698,26 @@ def mode_dropin(unit, opcoes=None):
         return None
 
 
+def volume_kinds(unit, volumes):
+    """{host: "file" | "folder"} for the host paths of a unit's volumes the Customize screen can tell: a path that is a file on disk or a
+    file the app ships (a config, a managed file), and a folder otherwise. A named volume (no path) and a path with a systemd variable are left out."""
+    saida = {}
+    arquivos = set()
+    try:
+        sv = I.Service(unit_pasta(unit), PREFIX)
+        arquivos = {str(d) for _, d in sv.managed_files()} | set(sv.config_dests())
+    except (OSError, SystemExit, KeyError, ValueError, TypeError):
+        pass
+    casa = str(Path(PREFIX or Path.home()))
+    for raw in volumes:
+        host = raw.split(":")[0]
+        if not host.startswith(("/", "%h", "~")) or "${" in host:
+            continue
+        real = host.replace("%h", casa).replace("~", casa, 1)
+        saida[host] = "file" if real in arquivos or os.path.isfile(real) else "folder"
+    return saida
+
+
 def custom_state(unit, pre=False, opcoes=None):
     """What the Customize screen starts from: the unit, what it carries now, and the rules."""
     p, unit_texto, texto = unit_source(unit, pre)
@@ -1705,7 +1730,7 @@ def custom_state(unit, pre=False, opcoes=None):
             "override": texto is not None, "text": texto, "pending": unit in pending_all(),
             "base_changed": bool(gravada and gravada != O.base_hash(base)),
             "base": O.describe(base[0]), "base_restart": base[1],
-            "effective": O.describe(efetivo[0]), "restart": efetivo[1],
+            "effective": O.describe(efetivo[0]), "restart": efetivo[1], "volume_kinds": volume_kinds(unit, efetivo[0]["volumes"]),
             "roots": [r.replace(casa, "~") for r in volume_roots()], "caps_ok": list(O.CAPS_OK),
             "restarts": list(O.RESTARTS), "quadlet": O.quadlet_binary() is not None,
             "unit_source": (unit_custom_file(unit).read_text() if unit_custom_file(unit) and unit_custom_file(unit).is_file()
@@ -1714,6 +1739,8 @@ def custom_state(unit, pre=False, opcoes=None):
             "installed_text": unit_texto if p is not None else None,
             "limits": cgroup_limits(), "limit_values": O.merged_limits(unit_texto, texto),
             "image_base": image_of(unit_texto), "image_override": image_of(texto),
+            "command_base": O.container_value(unit_texto, "Exec") or "", "command_override": O.container_value(texto, "Exec") or "",
+            "init_base": bool(O.init_of(unit_texto)), "init_override": O.init_of(texto),
             "network_base": network_of(unit_texto), "network_override": network_of(texto, True), "networks": network_choices(unit_texto, unit_pasta(unit)),
             "env_file": env_file_defaults(unit, opcoes) if p is None else [],
             "mode_dropin": mode_dropin(unit, opcoes),
@@ -1992,6 +2019,8 @@ def clean_config(config):
                 limpos.append({"path": str(i["path"])})
             elif grupo == "groups":
                 limpos.append({"name": str(i["name"]).strip()})
+            elif grupo == "sysctls":
+                limpos.append({"key": str(i["key"]).strip(), "value": str(i.get("value", "")).strip()})
             else:
                 limpos.append({"name": str(i["name"]).upper().removeprefix("CAP_")})
         saida[grupo] = limpos
@@ -2013,6 +2042,16 @@ def clean_config(config):
         if not isinstance(rede, str):
             raise ValueError("network")
         saida["network"] = rede
+    comando = config.get("command")
+    if comando is not None:
+        if not isinstance(comando, str):
+            raise ValueError("command")
+        saida["command"] = comando
+    init = config.get("init")
+    if init is not None:
+        if not isinstance(init, bool):
+            raise ValueError("init")
+        saida["init"] = init
     return saida, (restart or None)
 
 
@@ -2052,6 +2091,7 @@ def custom_plan(unit, config, pre=False):
     texto, erros, avisos = O.validate_and_render(base, desejado, restart, ctx, propria=unit,
                                                  base_limits=O.limits_in(O.parse_sections(unit_texto)),
                                                  base_image=image_of(unit_texto), base_network=network_of(unit_texto),
+                                                 base_command=(O.container_value(unit_texto, "Exec") or ""), base_init=O.init_of(unit_texto),
                                                  redes=set(network_choices(unit_texto, unit_pasta(unit))),
                                                  nova_rede=not pre)           # a network can be made for an installed unit; a unit not installed yet cannot
     # The network the form names that does not exist yet: made as a `.network` unit beside the others when the change is applied.
@@ -2368,6 +2408,38 @@ def env_check(app, nome, mudar, desligar):
         if k not in conhecidas:
             raise ValueError(f"{k}: " + loc("not a setting of this file, or not a single line"))
     return f
+
+
+ENV_TEXT_MAX = 64 * 1024
+ENV_TEXT_LINE = re.compile(r"^(?:\s*(?:#.*)?|[A-Za-z_][A-Za-z0-9_]{0,63}=[^\x00]*)$")
+
+
+def env_text_check(texto):
+    """[message] of what is wrong with the text of a .env: a line that is not a comment, blank or KEY=value."""
+    if not isinstance(texto, str):
+        return [loc("the text is required")]
+    if len(texto.encode()) > ENV_TEXT_MAX or "\x00" in texto:
+        return [loc("the text passes 64 KB or has null bytes")]
+    return [f"{loc('line')} {n}: {loc('use KEY=value, a comment starting with # or a blank line')}"
+            for n, linha in enumerate(texto.splitlines(), 1) if not ENV_TEXT_LINE.match(linha)][:10]
+
+
+def env_raw_save(app, nome, texto):
+    """Writes the whole text into one .env, keeping a .bak of what it was. Runs inside a job."""
+    f = env_files(app)[1].get(nome)
+    if f is None:
+        raise ValueError(loc("unknown file"))
+    erros = env_text_check(texto)
+    if erros:
+        raise ValueError("; ".join(erros))
+    bak = f.with_name(f.name + ".bak")
+    fd = os.open(bak, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as fh:
+        fh.write(f.read_text())
+    modo = f.stat().st_mode & 0o777
+    f.write_text(texto if texto.endswith("\n") or not texto else texto + "\n")
+    f.chmod(modo)
+    print("  " + loc("the .env was written as text"))
 
 
 def env_save(app, nome, mudar, desligar):
@@ -4173,6 +4245,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, unit_drift_diff(unit))
             except LookupError as e:
                 return self._json(404, {"error": str(e)})
+        if url.path == "/api/env/raw":
+            app = q.get("app", "")
+            if not service_dir(app):
+                return self._json(400, {"error": loc("unknown service")})
+            f = env_files(app)[1].get(q.get("file", ""))
+            if f is None:
+                return self._json(404, {"error": loc("unknown file")})
+            return self._json(200, {"text": f.read_text()})
         if url.path in ("/api/env", "/api/disk", "/api/arch"):
             app = q.get("app", "")
             if not service_dir(app):
@@ -4449,6 +4529,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(409, {"error": loc("another job is running")})
             return self._json(202, {"job": job.id})
 
+        if url.path == "/api/env/raw/save":
+            app, nome, texto = d.get("app", ""), d.get("file", ""), d.get("text")
+            if not service_dir(app):
+                return self._json(400, {"error": loc("unknown service")})
+            if env_files(app)[1].get(nome) is None:
+                return self._json(400, {"error": loc("unknown file")})
+            erros = env_text_check(texto)
+            if erros:
+                return self._json(400, {"error": "; ".join(erros), "errors": erros})
+            principal = I.Service(app, PREFIX).main_unit()
+            usam = next((x["units"] for x in env_view(app) if x["file"] == nome), []) \
+                or ([principal.stem] if principal else [])
+            cmd = [["systemctl", "--user", "try-restart", u] for u in usam]
+            job = start_job(app, "env", cmd, lang, lambda: env_raw_save(app, nome, texto),
+                            origem=self.client_address[0])
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
         if url.path == "/api/env/save":
             app = d.get("app", "")
             if not service_dir(app):
@@ -5271,6 +5369,23 @@ def selftest():
             salvar({"app": "homebox", "file": nome_env, "set": {"CORES": "four"}}, 400)
             assert "CORES=2" in alvo.read_text(), "a refused value changes nothing"
             salvar({"app": "homebox", "file": nome_env, "set": {"FLAG": "maybe"}}, 400)
+            # the .env as text: read whole, written whole (a line that is not a comment, blank or KEY=value is refused)
+            assert json.loads(pedir(f"/api/env/raw?app=homebox&file={nome_env}", headers=ok)[2])["text"] == alvo.read_text()
+            assert pedir("/api/env/raw?app=homebox&file=../x.env", headers=ok)[0] == 404
+            def texto_cru(corpo_json, esperado):
+                st, _, resp = pedir("/api/env/raw/save", json.dumps(corpo_json).encode(), api)
+                assert st == esperado, (corpo_json, st, resp)
+                return resp
+            antes_cru = alvo.read_text()
+            texto_cru({"app": "homebox", "file": nome_env, "text": "isto nao e uma linha\nOK=1\n"}, 400)
+            texto_cru({"app": "homebox", "file": nome_env, "text": "1X=2\n"}, 400)
+            texto_cru({"app": "homebox", "file": "../x.env", "text": "A=1\n"}, 400)
+            assert alvo.read_text() == antes_cru, "a refused text changes nothing"
+            assert pedir("/api/env/raw/save", json.dumps({}).encode(), ok)[0] == 403
+            estado = esperar(texto_cru({"app": "homebox", "file": nome_env, "text": "# um comentario\nNOVA=um valor com espaços\n\nOUTRA=2"}, 202))
+            assert estado["rc"] == 0 and alvo.read_text() == "# um comentario\nNOVA=um valor com espaços\n\nOUTRA=2\n", alvo.read_text()
+            assert oct(alvo.stat().st_mode)[-3:] == modo and alvo.with_name(alvo.name + ".bak").read_text() == antes_cru
+            alvo.write_text(antes_cru)
             esperar(salvar({"app": "homebox", "file": nome_env, "set": {"CORES": "4", "FLAG": "N"}}, 202))
             assert "CORES=4" in alvo.read_text() and "FLAG=N" in alvo.read_text()
 
@@ -5326,6 +5441,10 @@ def selftest():
             st, g = previa({**boa, "groups": [{"name": "keep-groups"}]})
             assert st == 200 and not g["errors"] and "GroupAdd=keep-groups" in g["text"], g
             assert previa({**boa, "groups": [{"name": "a b"}]})[1]["errors"], "a group name with a space"
+            st, g = previa({**boa, "sysctls": [{"key": "net.ipv4.ip_forward", "value": "1"}], "command": "sleep 5", "init": True})
+            assert st == 200 and not g["errors"] and "Sysctl=net.ipv4.ip_forward=1" in g["text"] and "Exec=sleep 5" in g["text"] and "RunInit=true" in g["text"], g
+            assert previa({**boa, "sysctls": [{"key": "vm.swappiness", "value": "1"}]})[1]["errors"], "only the sysctls a container may set"
+            assert previa({**boa, "init": "yes"})[1]["errors"], "init is a true or false"
             assert any("rede local" in w for w in pre["warnings"]), "a new published port says it opens the LAN"
             if O.quadlet_binary():
                 assert "--publish 8123:7745" in pre["generated"], pre["generated"]
@@ -5379,6 +5498,12 @@ def selftest():
             assert st == 202 and esperar(corpo)["rc"] == 0
             assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["pending"] is False, "applying clears it"
             O.write_override(unidade, antes)
+            # the kind of each volume of a unit: a file, a folder, and no entry for a named volume or a systemd variable
+            Path(tmp, "um-arquivo.conf").write_text("x")
+            Path(tmp, "uma-pasta").mkdir(exist_ok=True)
+            tipos = volume_kinds("homebox", ["%h/um-arquivo.conf:/a:ro", "%h/uma-pasta:/b:Z", "nomeado:/c", "${MEDIA}/x:/d", f"{tmp}/um-arquivo.conf:/e"])
+            assert tipos == {"%h/um-arquivo.conf": "file", "%h/uma-pasta": "folder", f"{tmp}/um-arquivo.conf": "file"}, tipos
+            assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["volume_kinds"] is not None
             # private registries: the address is checked, the login keeps the user and never gives the password back
             stub = Path(tmp, "regbin", "podman")
             stub.parent.mkdir(exist_ok=True)
