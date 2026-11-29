@@ -15,6 +15,7 @@
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Personal",
+  "tags": ["games"],
   "icon": { "bg": "#f7eee9", "bg2": "#ebd8d0" },
   "units": { "pkvault": { "upstream": "Chnapy/PKVault" } }
 }

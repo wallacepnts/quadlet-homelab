@@ -12,6 +12,7 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Personal",
+  "tags": ["notes"],
   "secrets": { "monica-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"" },
   "icon": { "bg": "#eef0f3", "bg2": "#d6dbe1" }
 }

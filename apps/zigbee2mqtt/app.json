@@ -15,6 +15,7 @@
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64", "arm", "386"],
   "category": "Home",
+  "tags": ["smart-home"],
   "config": {
     "configuration.yaml": "%h/.config/containers/volumes/zigbee2mqtt/data/configuration.yaml",
     "mosquitto.conf": "%h/.config/containers/volumes/zigbee2mqtt/mosquitto/config/mosquitto.conf"

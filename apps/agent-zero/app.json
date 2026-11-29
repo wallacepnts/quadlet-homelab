@@ -16,6 +16,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "AI",
+  "tags": ["ai", "automation"],
   "secrets": { "agent-zero-password": "rand-alnum 24" },
   "login": { "user": "admin", "password": "agent-zero-password" },
   "icon": { "bg": "#26262b", "bg2": "#111114" },

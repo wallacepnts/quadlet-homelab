@@ -16,6 +16,7 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Personal",
+  "tags": ["health", "tracking"],
   "requires_https": true,
   "icon": { "bg": "#0d0f12", "bg2": "#0d0f12" },
   "backup": { "mode": "stop" },

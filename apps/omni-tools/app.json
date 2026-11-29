@@ -15,5 +15,6 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Tools",
+  "tags": ["developer"],
   "icon": { "bg": "#e9f1fa", "bg2": "#d1e2f4" }
 }

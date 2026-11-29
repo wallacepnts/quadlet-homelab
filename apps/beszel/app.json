@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Monitoring",
+  "tags": ["monitoring", "containers"],
   "secrets": {
     "beszel-agent-key": "manual the SSH public key Beszel shows when adding the system",
     "beszel-agent-token": "manual the token shown on that same Beszel screen"

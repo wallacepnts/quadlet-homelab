@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64"],
   "category": "Virtual Machines",
+  "tags": ["virtual-machine"],
   "choices": {
     "BOOT": {
       "question": "Which OS to install (downloaded on first boot)",

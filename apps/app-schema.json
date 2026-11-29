@@ -104,6 +104,56 @@
         "Virtual Machines"
       ]
     },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 5,
+      "items": {
+        "enum": [
+          "ai",
+          "automation",
+          "backup",
+          "books",
+          "calendar",
+          "cameras",
+          "chat",
+          "cloud",
+          "containers",
+          "dashboard",
+          "design",
+          "developer",
+          "documents",
+          "download",
+          "email",
+          "finance",
+          "games",
+          "health",
+          "monitoring",
+          "music",
+          "network",
+          "notes",
+          "notifications",
+          "passwords",
+          "photos",
+          "printing",
+          "privacy",
+          "reading",
+          "search",
+          "security",
+          "smart-home",
+          "social",
+          "storage",
+          "streaming",
+          "sync",
+          "tasks",
+          "tracking",
+          "travel",
+          "video",
+          "virtual-machine",
+          "vpn"
+        ]
+      }
+    },
     "min_podman": {
       "type": "string"
     },

@@ -16,6 +16,7 @@
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
   "category": "Media",
+  "tags": ["streaming", "video", "sync"],
   "requires_https": true,
   "secrets": {
     "nuvio-postgres-password": "rand-hex 24",

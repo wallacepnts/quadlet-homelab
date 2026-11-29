@@ -16,6 +16,7 @@
   "license": "GPL-3.0",
   "architectures": ["amd64"],
   "category": "Personal",
+  "tags": ["travel", "tracking"],
   "secrets": {
     "adventurelog-postgres-password": "rand-hex 32",
     "adventurelog-admin-password": "rand-alnum 24"

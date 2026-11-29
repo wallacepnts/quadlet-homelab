@@ -16,6 +16,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Productivity",
+  "tags": ["notes", "documents", "design"],
   "secrets": { "affine-postgres-password": "rand-hex 32" },
   "config": { "affine-postgres.env.example": "%h/.config/containers/env/affine-postgres.env" },
   "icon": { "bg": "#eaf2ff", "bg2": "#cfe0fb" },

@@ -15,5 +15,6 @@
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
   "category": "Home",
+  "tags": ["tracking"],
   "icon": { "bg": "#eef0f3", "bg2": "#d7dce1" }
 }

@@ -24,7 +24,7 @@ import manifest
 import svcwidgets
 import instances
 from qhui import (translator, directives, directives_of, published_port, format_unit,
-                  red, yellow, green, dim, GRUPOS, valid_template, ENV_TYPES, ENV_TYPE_LINE, env_value_problem,
+                  red, yellow, green, dim, GRUPOS, TAGS, valid_template, ENV_TYPES, ENV_TYPE_LINE, env_value_problem,
                   MIN_PODMAN, BASELINE_PODMAN, QUADLET_KEY_SINCE, parse_version, key_floor)
 
 PT = {
@@ -629,7 +629,7 @@ def check_layout(folders):
 def check_schema():
     """apps/app-schema.json is what `manifest.schema` builds, so the editor and `check.py` say the same."""
     f = APPS / "app-schema.json"
-    if not f.is_file() or f.read_text() != manifest.schema_text(tuple(GRUPOS)):
+    if not f.is_file() or f.read_text() != manifest.schema_text(tuple(GRUPOS), tuple(TAGS)):
         error("manifest", f"{f.relative_to(ROOT)} is out of date — run: python3 check.py --schema")
 
 
@@ -785,7 +785,7 @@ def check_manifest(folders):
     """
     for folder in folders:
         ini = manifest.view(folder)
-        for problema in manifest.problems(manifest.load(folder), tuple(GRUPOS), folder):
+        for problema in manifest.problems(manifest.load(folder), tuple(GRUPOS), folder, tuple(TAGS)):
             error("manifest", f"apps/{folder.name}/app.json: {problema}")
         for problema in floor_problems(sorted(folder.glob("*.container")), (manifest.load(folder) or {}).get("min_podman")):
             error("podman", f"apps/{folder.name}: {problema}")
@@ -1454,7 +1454,7 @@ def main():
         print(loc(f"{len(feitos)} README table(s) regenerated"))
         return 0
     if "--schema" in sys.argv:
-        (APPS / "app-schema.json").write_text(manifest.schema_text(tuple(GRUPOS)))
+        (APPS / "app-schema.json").write_text(manifest.schema_text(tuple(GRUPOS), tuple(TAGS)))
         print("  apps/app-schema.json")
         return 0
     if "--format" in sys.argv:

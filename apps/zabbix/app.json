@@ -15,6 +15,7 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64", "riscv64", "ppc64le", "s390x"],
   "category": "Monitoring",
+  "tags": ["monitoring", "network"],
   "secrets": { "zabbix-postgres-password": "rand-hex 24" },
   "icon": { "bg": "#cb2415" },
   "units": {

@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Home",
+  "tags": ["cameras", "smart-home"],
   "vars": { "FRIGATE_MEDIA_DIR": "~/frigate-media" },
   "ask": {
     "FRIGATE_MEDIA_DIR": {

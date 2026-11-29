@@ -16,6 +16,7 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64"],
   "category": "Tools",
+  "tags": ["printing"],
   "secrets": { "savapage-admin-password": "rand-alnum 24" },
   "managed": {
     "Containerfile": "%h/.config/containers/volumes/savapage/build/Containerfile",

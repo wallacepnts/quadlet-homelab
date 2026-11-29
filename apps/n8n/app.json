@@ -12,6 +12,7 @@
   "license": "Sustainable Use",
   "architectures": ["amd64", "arm64"],
   "category": "Automation",
+  "tags": ["automation"],
   "secrets": { "n8n-encryption-key": "rand-hex 32" },
   "icon": { "bg": "#ffecf1", "bg2": "#ffcfdc" },
   "units": { "n8n": { "upstream": "n8n-io/n8n" } }

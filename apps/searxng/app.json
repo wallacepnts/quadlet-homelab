@@ -12,6 +12,7 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Tools",
+  "tags": ["search", "privacy"],
   "secrets": { "searxng-secret": "rand-hex 32" },
   "config": { "config/settings.yml": "%h/.config/containers/volumes/searxng/config/settings.yml" },
   "icon": { "bg": "#e8edff", "bg2": "#d0d9ff" },

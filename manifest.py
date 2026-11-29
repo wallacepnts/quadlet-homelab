@@ -98,7 +98,7 @@ def dump(data):
     return "{\n" + ",\n".join(linhas) + "\n}\n"
 
 
-KEY_ORDER = ["$schema", "title", "short_desc", "description", "author", "website", "source", "docs", "demo", "video", "license", "architectures", "category",
+KEY_ORDER = ["$schema", "title", "short_desc", "description", "author", "website", "source", "docs", "demo", "video", "license", "architectures", "category", "tags",
              "min_podman", "requires_https", "no_gui", "deprecated", "secrets", "validate", "config", "managed", "vars", "ask",
              "login", "downloads", "choices", "options", "variants", "widgets", "icon", "backup", "units", "instance"]
 
@@ -174,6 +174,8 @@ class View:
         loja = {}
         if d.get("category"):
             loja["group"] = d["category"]
+        if d.get("tags"):
+            loja["tags"] = ",".join(d["tags"])
         for chave, campo in (("docs", "docs"), ("repo", "source")):
             if d.get(campo):
                 loja[chave] = d[campo]
@@ -625,7 +627,7 @@ def check_value(a, valor, lang="en"):
 SCHEMA_REF = "../app-schema.json"        # apps/app-schema.json, seen from apps/<app>/app.json
 
 
-def schema(grupos):
+def schema(grupos, tags=()):
     """The JSON Schema of a manifest, for the editor: completion and a red squiggle while the file is written.
 
     Built from the same lists `problems` uses, so it cannot drift far; `check.py` fails when the file on disk
@@ -645,7 +647,9 @@ def schema(grupos):
         "docs": {"type": "string", "format": "uri"}, "demo": {"type": "string", "format": "uri"},
         "video": {"type": "string", "format": "uri"}, "license": {"type": "string", "minLength": 1, "maxLength": 40},
         "architectures": {"type": "array", "items": texto},
-        "category": {"enum": list(grupos)}, "min_podman": {"type": "string"},
+        "category": {"enum": list(grupos)},
+        "tags": {"type": "array", "uniqueItems": True, "maxItems": 5, "items": {"enum": list(tags)} if tags else texto},
+        "min_podman": {"type": "string"},
         "requires_https": {"type": "boolean"}, "no_gui": {"const": True}, "deprecated": par,
         "secrets": mapa(texto), "validate": mapa(texto), "config": mapa(texto), "managed": mapa(texto),
         "vars": mapa(texto), "ask": mapa(campo), "login": {"type": "object"}, "downloads": {"type": "array", "items": {"type": "object"}}, "choices": {"type": "object"},
@@ -660,11 +664,11 @@ def schema(grupos):
             "properties": {k: props[k] for k in KEY_ORDER}}
 
 
-def schema_text(grupos):
-    return json.dumps(schema(grupos), ensure_ascii=False, indent=2) + "\n"
+def schema_text(grupos, tags=()):
+    return json.dumps(schema(grupos, tags), ensure_ascii=False, indent=2) + "\n"
 
 
-def problems(data, grupos, folder=None):
+def problems(data, grupos, folder=None, tags=None):
     """What is wrong with a manifest, as a list of messages; empty when it holds.
 
     With `folder` the files beside it are checked too (the logo has to be there)."""
@@ -673,6 +677,15 @@ def problems(data, grupos, folder=None):
         erros.append('"title" is required')
     if data.get("category") and data["category"] not in grupos:     # optional: infrastructure has none
         erros.append(f'"category" {data["category"]!r} is not one of: {", ".join(grupos)}')
+    if "tags" in data:
+        t = data["tags"]
+        if not isinstance(t, list) or not all(isinstance(x, str) and x for x in t):
+            erros.append('"tags" is a list of names')
+        else:
+            if len(t) > 5 or len(set(t)) != len(t):
+                erros.append('"tags" has at most 5, none repeated')
+            if tags is not None:
+                erros += [f'tag {x!r} is not one of: {", ".join(tags)}' for x in t if x not in tags]
     for k in ("short_desc", "description"):
         v = data.get(k)
         if not isinstance(v, dict) or set(v) != {"en", "pt"} or not all(isinstance(x, str) and x.strip() for x in v.values()):
@@ -817,6 +830,9 @@ def selftest():
     assert problems({**d, "tagline": "old"}, ("Tools",)), "tagline became short_desc"
     assert v.get("store", "requires_https") == "true" and problems({**d, "requires_https": False}, ("Tools",))
     assert problems({**d, "category": "Nope"}, ("Tools",)) and problems({**d, "notes": "x"}, ("Tools",))
+    assert not problems({**d, "tags": ["a", "b"]}, ("Tools",)) and not problems({**d, "tags": ["a"]}, ("Tools",), tags=("a", "b"))
+    assert problems({**d, "tags": ["z"]}, ("Tools",), tags=("a", "b")) and problems({**d, "tags": ["a", "a"]}, ("Tools",)) and problems({**d, "tags": "a"}, ("Tools",))
+    assert problems({**d, "tags": list("abcdef")}, ("Tools",)), "at most five"
     opt = {"database": {"question": "Database?", "default": "sqlite", "values": {
         "sqlite": {"label": "SQLite"},
         "postgres": {"label": "PostgreSQL", "units": ["x-pg"], "secrets": ["s1"]}}}}

@@ -12,6 +12,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "AI",
+  "tags": ["ai", "chat"],
   "secrets": {
     "hermes-agent-api-key": "rand-urlsafe 32",
     "hermes-agent-dashboard-password": "rand-urlsafe 24",

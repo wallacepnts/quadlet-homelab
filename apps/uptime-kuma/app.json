@@ -12,6 +12,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Monitoring",
+  "tags": ["monitoring", "notifications"],
   "widgets": [{ "type": "uptime-kuma" }],
   "icon": { "bg": "#12352a" }
 }

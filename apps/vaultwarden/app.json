@@ -15,6 +15,7 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Network & Security",
+  "tags": ["passwords", "security"],
   "requires_https": true,
   "secrets": {
     "vaultwarden-admin-token": "manual generate it with `podman run --rm vaultwarden/server:alpine /vaultwarden hash` and paste the hash"

@@ -16,6 +16,7 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Files",
+  "tags": ["cloud", "storage", "calendar", "sync"],
   "secrets": {
     "nextcloud-admin-password": "rand-alnum 24",
     "nextcloud-postgres-password": "rand-hex 32",

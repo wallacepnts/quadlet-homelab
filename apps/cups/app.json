@@ -16,6 +16,7 @@
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
   "category": "Tools",
+  "tags": ["printing", "network"],
   "secrets": { "cups-admin-password": "rand-alnum 24" },
   "managed": { "setup.sh": "%h/.config/containers/volumes/cups/setup.sh" },
   "login": { "user": "admin", "password": "cups-admin-password" },

@@ -13,6 +13,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Automation",
+  "tags": ["automation"],
   "secrets": {
     "activepieces-encryption-key": "rand-hex 16",
     "activepieces-jwt-secret": "rand-hex 32",

@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Monitoring",
+  "tags": ["monitoring", "containers"],
   "icon": { "bg": "#fff7de", "bg2": "#ffeaaa" },
   "units": { "dozzle": { "image": "v{version}" } }
 }

@@ -16,6 +16,7 @@
   "license": "BSD-3-Clause",
   "architectures": ["amd64", "arm64"],
   "category": "Network & Security",
+  "tags": ["privacy", "network"],
   "no_gui": true,
   "icon": { "bg": "#f1eaf6", "bg2": "#dccbe9", "fit": 1.15 },
   "units": { "tor": { "upstream": "dockur/tor", "image": "{version:4}" } }

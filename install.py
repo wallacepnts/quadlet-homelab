@@ -65,7 +65,7 @@ de diretório.
 Sem dependências: só a stdlib.
 """
 from qhui import (translator, directives, directives_of, published_port,
-                  ref_parts, FLOATING, GRUPOS,
+                  ref_parts, FLOATING, GRUPOS, TAGS,
                   RECOMMENDED_PODMAN, MIN_PODMAN, BASELINE_PODMAN, QUADLET_KEY_SINCE, parse_version, key_floor,
                   red, yellow, green, dim, bold)
 
@@ -5247,6 +5247,9 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         "id": d,
         "name": vitrine.get("name", d),
         "group": {"en": grupo, "pt": GRUPOS.get(grupo, grupo)} if grupo else None,
+        # What the app is about across the categories (app.json tags): key and the label in each language.
+        "tags": [{"key": k, "en": k.replace("-", " ").capitalize(), "pt": TAGS.get(k, k)}
+                 for k in (s.ini.get("store", "tags", fallback="").split(",") if s.ini.has_section("store") else []) if k],
         "icon": vitrine.get("icon"),
         "icon_dark": vitrine.get("icon_dark"),
         "description": {"en": vitrine.get("description", ""),

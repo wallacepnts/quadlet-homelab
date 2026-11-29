@@ -12,6 +12,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Home",
+  "tags": ["tasks"],
   "secrets": { "koffan-password": "rand-base64 18" },
   "login": { "password": "koffan-password" },
   "icon": { "bg": "#fff0f8", "bg2": "#f9a8d4", "fit": 1.12 },

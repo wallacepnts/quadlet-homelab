@@ -12,6 +12,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Virtual Machines",
+  "tags": ["virtual-machine"],
   "secrets": { "windows-arm-password": "rand-alnum 20" },
   "login": { "user": "Docker", "password": "windows-arm-password" },
   "choices": {

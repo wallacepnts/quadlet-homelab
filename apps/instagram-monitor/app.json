@@ -14,6 +14,7 @@
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Monitoring",
+  "tags": ["social", "monitoring"],
   "config": {
     "instagram_monitor.conf": "%h/.config/containers/volumes/instagram-monitor/data/instagram_monitor.conf"
   },

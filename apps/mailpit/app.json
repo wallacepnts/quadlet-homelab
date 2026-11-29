@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64", "386"],
   "category": "Tools",
+  "tags": ["email", "developer"],
   "secrets": { "mailpit-ui-auth": "shell printf 'admin:%s' \"$(openssl rand -hex 12)\"" },
   "login": { "credentials": "mailpit-ui-auth" },
   "icon": { "bg": "#14443c", "bg2": "#0a2823" },

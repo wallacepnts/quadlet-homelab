@@ -16,6 +16,7 @@
   "license": "AAL",
   "architectures": ["amd64", "arm64"],
   "category": "Productivity",
+  "tags": ["design"],
   "requires_https": true,
   "secrets": {
     "doory-secret-key": "rand-base64 48",

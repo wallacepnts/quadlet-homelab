@@ -12,6 +12,7 @@
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Productivity",
+  "tags": ["calendar", "sync"],
   "config": {
     "config/config": "%h/.config/containers/volumes/radicale/config/config",
     "birthday-sync/radicale-birthday-sync.service": "%h/.config/systemd/user/radicale-birthday-sync.service",

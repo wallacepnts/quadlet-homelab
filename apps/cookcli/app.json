@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Productivity",
+  "tags": ["notes"],
   "config": {
     "aisle.conf.example": "%h/.config/containers/volumes/cookcli/recipes/config/aisle.conf",
     "pantry.conf.example": "%h/.config/containers/volumes/cookcli/recipes/config/pantry.conf",

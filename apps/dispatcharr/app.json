@@ -15,5 +15,6 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Media",
+  "tags": ["video", "streaming"],
   "icon": { "bg": "#e5f6f2", "bg2": "#c9ede4" }
 }

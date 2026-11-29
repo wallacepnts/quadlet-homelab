@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Productivity",
+  "tags": ["sync", "notes"],
   "no_gui": true,
   "secrets": { "any-sync-bundle-minio-key": "rand-alnum 32" },
   "config": {

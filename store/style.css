@@ -1306,3 +1306,7 @@ button.env-q { border-radius: 4px; }
 .opt-check small { font-size: var(--fs-sm); }
 .pending-row { background: var(--accent-soft); border-radius: var(--radius-sm); padding: var(--s-2) var(--s-3); }
 .foot-note { font-size: var(--fs-sm); align-self: center; }
+.tag-chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.tag-chip { cursor: pointer; border: 0; font: inherit; }
+.tag-chip:hover { background: var(--accent-soft); color: var(--fg); }
+.facts .tags-kv { align-items: flex-start; } .facts .tags-kv .tag-chips { justify-content: flex-end; }

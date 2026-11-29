@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Personal",
+  "tags": ["finance"],
   "requires_https": true,
   "icon": { "bg": "#805ad5" },
   "units": { "actual": { "upstream": "actualbudget/actual" } }

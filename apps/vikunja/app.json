@@ -15,6 +15,7 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Productivity",
+  "tags": ["tasks"],
   "icon": { "bg": "#e5effe", "bg2": "#cadcfc", "fit": 1.08 },
   "units": { "vikunja": { "upstream": "go-vikunja/vikunja" } }
 }

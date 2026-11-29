@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Automation",
+  "tags": ["chat", "automation", "social"],
   "secrets": { "openwa-master-key": "rand-urlsafe 48", "openwa-key-pepper": "rand-hex 32" },
   "icon": { "bg": "#0f2a1e", "bg2": "#071710" }
 }

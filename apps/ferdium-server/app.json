@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Personal",
+  "tags": ["chat", "sync"],
   "icon": { "bg": "#f0ecfb", "bg2": "#ded5f6" },
   "units": { "ferdium-server": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+$" } }
 }

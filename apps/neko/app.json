@@ -15,6 +15,7 @@
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
   "category": "Tools",
+  "tags": ["privacy"],
   "secrets": { "neko-user-password": "rand-alnum 20", "neko-admin-password": "rand-alnum 20" },
   "login": { "user": "neko", "password": "neko-user-password" },
   "icon": { "bg": "#f5f5f7", "bg2": "#dfdfe5" }

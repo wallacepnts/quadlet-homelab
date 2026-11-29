@@ -12,6 +12,7 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Monitoring",
+  "tags": ["backup"],
   "secrets": { "zerobyte-app-secret": "rand-hex 32" },
   "config": {
     "backup-hook/zerobyte-backup-hook.py": "%h/.local/bin/zerobyte-backup-hook.py",

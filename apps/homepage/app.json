@@ -14,6 +14,7 @@
   "docs": "https://gethomepage.dev",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
+  "tags": ["dashboard"],
   "config": {
     "config/docker.yaml": "%h/.config/containers/volumes/homepage/config/docker.yaml",
     "config/settings.yaml": "%h/.config/containers/volumes/homepage/config/settings.yaml",

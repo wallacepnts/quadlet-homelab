@@ -15,5 +15,6 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Personal",
+  "tags": ["reading"],
   "icon": { "bg": "#e7f0ff", "bg2": "#cfe0ff" }
 }

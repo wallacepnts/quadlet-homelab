@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Monitoring",
+  "tags": ["monitoring", "containers"],
   "secrets": { "wud-admin-password": "rand-alnum 20" },
   "login": { "user": "admin", "password": "wud-admin-password" },
   "icon": { "bg": "#e8f4fc", "bg2": "#cfe7f7" }

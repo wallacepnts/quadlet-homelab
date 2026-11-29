@@ -131,6 +131,52 @@ GRUPOS = {
     "Virtual Machines": "Máquinas Virtuais",
 }
 
+# What an app is about, across the categories: `tags` in app.json, at most MAX_TAGS, each one of these (key -> label in Portuguese; the English label is the key in words).
+MAX_TAGS = 5
+TAGS = {
+    "ai": "IA",
+    "automation": "Automação",
+    "backup": "Backup",
+    "books": "Livros",
+    "calendar": "Agenda",
+    "cameras": "Câmeras",
+    "chat": "Chat",
+    "cloud": "Nuvem",
+    "containers": "Containers",
+    "dashboard": "Painel",
+    "design": "Design",
+    "developer": "Desenvolvimento",
+    "documents": "Documentos",
+    "download": "Download",
+    "email": "E-mail",
+    "finance": "Finanças",
+    "games": "Jogos",
+    "health": "Saúde e treino",
+    "monitoring": "Monitoramento",
+    "music": "Música",
+    "network": "Rede",
+    "notes": "Notas",
+    "notifications": "Notificações",
+    "passwords": "Senhas",
+    "photos": "Fotos",
+    "printing": "Impressão",
+    "privacy": "Privacidade",
+    "reading": "Leitura",
+    "search": "Busca",
+    "security": "Segurança",
+    "smart-home": "Casa inteligente",
+    "social": "Redes sociais",
+    "storage": "Armazenamento",
+    "streaming": "Streaming",
+    "sync": "Sincronização",
+    "tasks": "Tarefas",
+    "tracking": "Rastreamento",
+    "travel": "Viagem",
+    "video": "Vídeo",
+    "virtual-machine": "Máquina virtual",
+    "vpn": "VPN",
+}
+
 
 # -- typed .env settings ---------------------------------------------------------------
 # A `# type: number` line in the comments above a setting in a `.env.example` says what

@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64"],
   "category": "Virtual Machines",
+  "tags": ["virtual-machine"],
   "choices": {
     "VERSION": {
       "question": "Which macOS to install (downloaded on first boot)",

@@ -12,6 +12,7 @@
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
   "category": "Files",
+  "tags": ["cloud", "storage", "sync"],
   "secrets": { "owncloud-admin-password": "rand-base64 18" },
   "login": { "user": "admin", "password": "owncloud-admin-password" },
   "icon": { "bg": "#eaeff8", "bg2": "#d4ddef" },

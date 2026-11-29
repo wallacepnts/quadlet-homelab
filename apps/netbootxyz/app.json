@@ -15,6 +15,7 @@
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
   "category": "Network & Security",
+  "tags": ["network", "virtual-machine"],
   "icon": { "bg": "#eaedf8", "bg2": "#d4d9f0" },
   "units": { "netbootxyz": { "upstream": "registry" } }
 }

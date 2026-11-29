@@ -15,6 +15,7 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Personal",
+  "tags": ["tracking"],
   "secrets": { "homebox-api-key-pepper": "rand-base64 48" },
   "icon": { "bg": "#2d5a40", "bg2": "#173324" }
 }

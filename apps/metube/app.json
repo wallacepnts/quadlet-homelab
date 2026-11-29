@@ -12,5 +12,6 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
   "category": "Downloads",
+  "tags": ["download", "video"],
   "icon": { "bg": "#ffedeb", "bg2": "#ffd2cc" }
 }

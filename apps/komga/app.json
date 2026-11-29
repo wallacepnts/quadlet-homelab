@@ -12,6 +12,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Media",
+  "tags": ["books", "reading"],
   "vars": { "MEDIA_DATA_DIR": "~/data" },
   "ask": {
     "MEDIA_DATA_DIR": {

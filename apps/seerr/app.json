@@ -15,6 +15,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Media",
+  "tags": ["video", "streaming"],
   "config": { ".env.example": "%h/.config/containers/env/seerr.env" },
   "icon": { "bg": "#efeafd", "bg2": "#dcd2fa" },
   "units": { "seerr": { "image": "v{version}" } }

@@ -15,6 +15,7 @@
   "license": "BSD-3-Clause",
   "architectures": ["amd64", "arm64"],
   "category": "Network & Security",
+  "tags": ["vpn", "network"],
   "no_gui": true,
   "config": { "config/config.yaml": "%h/.config/containers/volumes/headscale/config/config.yaml" },
   "icon": { "bg": "#f4f4f6", "bg2": "#e2e2e8" },

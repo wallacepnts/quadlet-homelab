@@ -14,6 +14,7 @@
   "docs": "https://pve.proxmox.com/pve-docs/",
   "architectures": ["amd64", "arm64"],
   "category": "Virtual Machines",
+  "tags": ["virtual-machine"],
   "secrets": {
     "proxmox-root-password": "rand-alnum 20",
     "proxmox-backup-password": "rand-alnum 20",

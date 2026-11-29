@@ -16,6 +16,7 @@
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Monitoring",
+  "tags": ["monitoring", "network"],
   "secrets": { "librenms-db-password": "rand-hex 32" },
   "config": {
     "librenms-dispatcher.env.example": "%h/.config/containers/env/librenms-dispatcher.env",

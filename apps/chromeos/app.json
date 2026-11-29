@@ -12,6 +12,7 @@
   "license": "MIT",
   "architectures": ["amd64"],
   "category": "Virtual Machines",
+  "tags": ["virtual-machine"],
   "secrets": { "chromeos-password": "rand-alnum 20" },
   "login": { "user": "admin", "password": "chromeos-password" },
   "choices": {

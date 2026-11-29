@@ -15,6 +15,7 @@
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Productivity",
+  "tags": ["reading"],
   "icon": { "bg": "#e7f1fa", "bg2": "#cde3f4" },
   "units": { "freshrss": { "image": "{version}-alpine" } }
 }
