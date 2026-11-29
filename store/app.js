@@ -993,13 +993,20 @@ function runState(a) {
 // ▶ ⏸ ■ for a whole app. Each is enabled only where it does something.
 function controls(a) {
   const st = runState(a);
-  const botao = (verb, glyph, titulo, ligado) => h("button", {
-    type: "button", class: "ctl", title: titulo, "aria-label": `${titulo} ${a.name}`, disabled: !ligado,
-    onclick: () => control(a, verb) }, glyph);
+  const u = mainUnit(a);
+  // An icon with the name as a tooltip (and as the accessible name): the bar is the actions of the app in one row.
+  const icone1 = (nome, titulo, ligado, acao, classe = "") => h("button", {
+    type: "button", class: `ctl ico ${classe}`.trim(), "data-tip": titulo, "aria-label": `${titulo} ${a.name}`, disabled: !ligado, onclick: acao }, icone(nome));
   return h("div", { class: "controls" },
-    botao("play", "▶", t("play"), st !== "running"),
-    botao("pause", "⏸", t("pause"), st === "running"),
-    botao("stop", "■", t("stopApp"), st !== "stopped"));
+    icone1("play", t("play"), st !== "running", () => control(a, "play")),
+    icone1("pause", t("pause"), st === "running", () => control(a, "pause")),
+    icone1("stop", t("stopApp"), st !== "stopped", () => control(a, "stop")),
+    icone1("restart", t("restart"), st === "running", () => restartApp(a)),
+    u ? icone1("logs", t("tabLogsOnly"), true, () => showLogs(u.unit)) : null,
+    u ? icone1("terminal", t("console"), st === "running", () => showConsole(u.unit)) : null,
+    a.notes ? icone1("note", t("notes"), true, () => { const d = $("p-notes"); d.open = true; d.scrollIntoView({ block: "center", behavior: "smooth" }); }) : null,
+    icone1("gear", t("customize"), true, () => showCustom(a)),
+    icone1("trash", t("remove"), true, () => plan("remove"), "danger"));
 }
 
 // Restart the app's main unit in the background, like control(): only a failure is worth a word.
@@ -1014,7 +1021,6 @@ async function restartApp(a) {
       st = await api(`/api/job/${job}?from=0`);
     } while (st.rc === null);
     if (st.rc !== 0) toast(`${t("ctlFailed")} ${a.name} — ${(st.output || "").trim().split("\n").pop()}`);
-    else if (verb === "stop") toast(t("ctlStopped")(a.name), { rotulo: t("undo"), fazer: () => control(a, "play") });
   } catch (e) { toast(e.status === 409 ? t("busy") : `${t("ctlFailed")} ${e.message}`); }
   await load();
 }
@@ -2376,6 +2382,7 @@ function renderPanel() {
   }
   // A not-installed app has no history and no second copy to make: those are in the tabs of an installed one.
   renderPanelTabs(a);
+  $("p-actions").classList.toggle("act-bar", gerenciando(a));
   fill($("p-actions"), ...acoes, gerenciando(a) && a.web.length ? accessPicker(a) : null,
     ...(gerenciando(a) ? [] : [(S.factsEl = h("div", { class: "facts" })), $("p-new")]));       // the news of the release sit under the facts, in the side card
   if (gerenciando(a)) S.factsEl = null;
