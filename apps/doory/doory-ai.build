@@ -8,4 +8,5 @@ SetWorkingDirectory=%h/.config/containers/volumes/doory/build
 BuildArg=DOORY_VERSION=0.3.1
 
 [Service]
+ExecStartPre=/bin/sh -c 'n=0; until getent hosts registry-1.docker.io >/dev/null && getent hosts raw.githubusercontent.com >/dev/null; do n=$$((n+1)); [ $$n -lt 60 ] || exit 0; sleep 2; done'
 TimeoutStartSec=1800

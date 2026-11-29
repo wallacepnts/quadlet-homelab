@@ -115,6 +115,10 @@ PT = {
         "sem o gerador do Quadlet aqui: só as regras do próprio formulário foram conferidas",
     "customization removed": "personalização removida", "written": "gravado",
     "restarted — it came up": "reiniciado — subiu",
+    "saved, not applied: the container keeps running as it was until you apply": "salvo, não aplicado: o container segue como estava até você aplicar",
+    "nothing waiting to be applied": "nada esperando para ser aplicado",
+    "The service did not come up with these changes. Going back to the previous ones:": "O serviço não subiu com estas mudanças. Voltando às anteriores:",
+    "saved changes discarded": "mudanças salvas descartadas",
     "The service did not come up with this customization. Going back to the previous one:":
         "O serviço não subiu com esta personalização. Voltando para a anterior:",
     "back as it was, and running": "voltou como estava, e está rodando",
@@ -261,7 +265,7 @@ def catalog(lang="en"):
         r = subprocess.run(qh("--catalog"), capture_output=True, text=True, env=qh_env(lang), cwd=ROOT, timeout=120)
         json.loads(r.stdout)          # an answer that is not JSON is an error, and is never kept
         return r.stdout
-    return apply_look(json.loads(cached(("catalog", lang), 15, correr)))
+    return mark_pending(apply_look(json.loads(cached(("catalog", lang), 15, correr))))
 
 
 # -- how an app looks: its name, icon, icon colour and the address "Open" goes to ------------------------------------
@@ -1692,7 +1696,7 @@ def custom_state(unit, pre=False, opcoes=None):
     casa = str(Path(PREFIX or Path.home()))
     destino = O.dropin_path(p or systemd_dir() / f"{unit}.container")
     return {"unit": unit, "file": str(destino).replace(casa, "~"), "pre": p is None,
-            "override": texto is not None, "text": texto,
+            "override": texto is not None, "text": texto, "pending": unit in pending_all(),
             "base_changed": bool(gravada and gravada != O.base_hash(base)),
             "base": O.describe(base[0]), "base_restart": base[1],
             "effective": O.describe(efetivo[0]), "restart": efetivo[1],
@@ -1849,7 +1853,7 @@ def dropin_review(unit, texto):
     return {"errors": erros, "warnings": sorted(unit_risks(texto)) if not erros else [], "empty": False}
 
 
-def apply_custom_dropin(unit, texto):
+def apply_custom_dropin(unit, texto, defer=False):
     """Writes (an empty `texto` removes) the person's own drop-in, reloads, restarts, and goes back if the service does not come up.
     Runs inside a job."""
     arq = custom_dropin_path(unit)
@@ -1864,11 +1868,16 @@ def apply_custom_dropin(unit, texto):
 
     guardar(texto)
     print(f"  {loc('your own lines saved')}: {arq}" if texto and texto.strip() else f"  {loc('your own lines removed')}")
+    if defer:
+        pending_mark(unit, "dropin", anterior)
+        print("  " + loc("saved, not applied: the container keeps running as it was until you apply"))
+        return True
     if PREFIX:
         print(f"  ({loc('sandbox, not executed')}: systemctl --user daemon-reload; try-restart {unit})")
         return True
     if systemctl("daemon-reload", tempo=60) and systemctl("try-restart", unit):
         print("  " + loc("restarted — it came up"))
+        pending_clear(unit)
         return True
     print("\n" + loc("The service did not come up with these lines. Going back to the previous ones:"))
     guardar(anterior)
@@ -2080,7 +2089,122 @@ def systemctl(*args, tempo=300):
     return r.returncode == 0
 
 
-def apply_override(unit, texto, novos_volumes=(), nova_rede=None):
+# -- changes saved but not applied yet -----------------------------------------
+# "Save" writes the drop-in and stops there; the container keeps running as it was until the person applies.
+# What the file held before the first unapplied save is kept, so applying can go back if the service does not come up
+# and discarding can restore it.
+
+def pending_file():
+    return Path(PREFIX or Path.home()) / ".local/share/quadlet-homelab/store-pending.json"
+
+
+def pending_all():
+    try:
+        d = json.loads(pending_file().read_text())
+    except (OSError, ValueError):
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def pending_write(d):
+    f = pending_file()
+    if not d:
+        f.unlink(missing_ok=True)
+        return
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(d))
+
+
+def pending_mark(unit, kind, anterior):
+    """Notes that `kind` ("form" or "dropin") of `unit` was saved without being applied; the first previous text is the one kept."""
+    d = pending_all()
+    u = d.setdefault(unit, {})
+    u.setdefault(kind, {"previous": anterior})
+    pending_write(d)
+
+
+def pending_clear(unit):
+    d = pending_all()
+    if d.pop(unit, None) is not None:
+        pending_write(d)
+
+
+def mark_pending(cat):
+    """Adds `pending` to each installed unit of the catalog that has saved changes not applied yet."""
+    d = pending_all()
+    if not d:
+        return cat
+    for app in cat.get("apps", []):
+        for u in app.get("units", []):
+            if u.get("unit") in d or u.get("name") in d:
+                u["pending"] = True
+    return cat
+
+
+def pending_restore(unit, info):
+    """Puts back what the files held before the unapplied saves."""
+    p = installed_unit(unit)
+    if p is None:
+        return
+    if "form" in info:
+        anterior = info["form"]["previous"]
+        if anterior is None:
+            O.remove_override(p)
+        else:
+            O.write_override(p, anterior)
+    if "dropin" in info:
+        arq = custom_dropin_path(unit)
+        anterior = info["dropin"]["previous"]
+        if arq is not None:
+            if anterior is None:
+                arq.unlink(missing_ok=True)
+            else:
+                arq.parent.mkdir(parents=True, exist_ok=True)
+                arq.write_text(anterior)
+
+
+def apply_pending(unit):
+    """Applies what was saved: reload and restart, and goes back to what the files held before if the service does not come up.
+    Runs inside a job."""
+    info = pending_all().get(unit)
+    if not info:
+        print("  " + loc("nothing waiting to be applied"))
+        return True
+    if PREFIX:
+        print(f"  ({loc('sandbox, not executed')}: systemctl --user daemon-reload; try-restart {unit})")
+        pending_clear(unit)
+        return True
+    if systemctl("daemon-reload", tempo=60) and systemctl("try-restart", unit):
+        print("  " + loc("restarted — it came up"))
+        pending_clear(unit)
+        return True
+    print("\n" + loc("The service did not come up with these changes. Going back to the previous ones:"))
+    log = subprocess.run(["journalctl", "--user", "-u", f"{unit}.service", "-n", "12", "--no-pager", "-o", "cat"],
+                         capture_output=True, text=True).stdout
+    print(log.rstrip())
+    pending_restore(unit, info)
+    pending_clear(unit)
+    systemctl("daemon-reload", tempo=60)
+    ok = systemctl("try-restart", unit)
+    print("  " + (loc("back as it was, and running") if ok else loc("back as it was, but it still does not start")))
+    return False
+
+
+def discard_pending(unit):
+    """Throws away what was saved and not applied. Runs inside a job."""
+    info = pending_all().get(unit)
+    if not info:
+        print("  " + loc("nothing waiting to be applied"))
+        return True
+    pending_restore(unit, info)
+    pending_clear(unit)
+    if not PREFIX:
+        systemctl("daemon-reload", tempo=60)
+    print("  " + loc("saved changes discarded"))
+    return True
+
+
+def apply_override(unit, texto, novos_volumes=(), nova_rede=None, defer=False):
     """Writes (or removes) the drop-in, reloads, restarts — and goes back if the service does not come up.
 
     A volume that does not exist, a port the app refuses: the person would be left
@@ -2104,11 +2228,16 @@ def apply_override(unit, texto, novos_volumes=(), nova_rede=None):
     else:
         O.write_override(p, texto)
         print(f"  {loc('written')}: {O.dropin_path(p)}")
+    if defer:
+        pending_mark(unit, "form", anterior)
+        print("  " + loc("saved, not applied: the container keeps running as it was until you apply"))
+        return True
     if PREFIX:
         print(f"  ({loc('sandbox, not executed')}: systemctl --user daemon-reload; try-restart {unit})")
         return True
     if systemctl("daemon-reload", tempo=60) and systemctl("try-restart", unit):
         print("  " + loc("restarted — it came up"))
+        pending_clear(unit)
         return True
     print("\n" + loc("The service did not come up with this customization. Going back to the previous one:"))
     log = subprocess.run(["journalctl", "--user", "-u", f"{unit}.service", "-n", "12", "--no-pager", "-o", "cat"],
@@ -3897,7 +4026,7 @@ class Handler(BaseHTTPRequestHandler):
             r = subprocess.run(qh("--catalog", app, *(f"--option={k}={v}" for k, v in escolhas.items())), capture_output=True, text=True,
                                env=qh_env("pt" if q.get("lang") == "pt" else "en"), cwd=ROOT, timeout=60)
             try:
-                return self._json(200, {"app": apply_look(json.loads(r.stdout))["apps"][0]})
+                return self._json(200, {"app": mark_pending(apply_look(json.loads(r.stdout)))["apps"][0]})
             except (ValueError, IndexError):
                 return self._json(500, {"error": loc("could not read the draft")})
         if url.path == "/api/custom":
@@ -4135,7 +4264,18 @@ class Handler(BaseHTTPRequestHandler):
             texto = None if reverter else plano["text"]
             pasta = next(app_glob(f"*/{unit}.container")).parent.name
             job = start_job(pasta, "revert" if reverter else "customize", [], lang,
-                            lambda: apply_override(unit, texto, novos, plano.get("new_network")), origem=self.client_address[0], unit=unit)
+                            lambda: apply_override(unit, texto, novos, plano.get("new_network"), defer=bool(d.get("defer")) and not reverter),
+                            origem=self.client_address[0], unit=unit)
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
+
+        if url.path in ("/api/custom/commit", "/api/custom/discard"):
+            unit = d.get("unit", "")
+            if not unit_exists(unit) or installed_unit(unit) is None:
+                return self._json(400, {"error": loc("unknown unit")})
+            fn = apply_pending if url.path.endswith("/commit") else discard_pending
+            job = start_job(unit_pasta(unit), "customize", [], lang, lambda: fn(unit), origem=self.client_address[0], unit=unit)
             if job is None:
                 return self._json(409, {"error": loc("another job is running")})
             return self._json(202, {"job": job.id})
@@ -4155,7 +4295,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": loc("confirm the warnings to go on"), "need_ack": True, **rev})
             texto = None if rev["empty"] else d["text"]
             app = unit_pasta(unit)
-            job = start_job(app, "custom-dropin", [], lang, lambda: apply_custom_dropin(unit, texto),
+            job = start_job(app, "custom-dropin", [], lang, lambda: apply_custom_dropin(unit, texto, defer=bool(d.get("defer"))),
                             origem=self.client_address[0], unit=unit)
             if job is None:
                 return self._json(409, {"error": loc("another job is running")})
@@ -5087,6 +5227,26 @@ def selftest():
             assert est["restart"] == "on-failure" and est["base_changed"] is False
             hb2 = next(a for a in json.loads(pedir("/api/catalog", headers=ok)[2])["apps"] if a["id"] == "homebox")
             assert hb2["units"][0]["override"] is True, "the catalog says it is customized"
+            # "Save" without applying: the drop-in is written, nothing restarts, and the catalog says so until it is applied or discarded
+            antes = O.read_override(unidade)
+            st, _, corpo = pedir("/api/custom/apply", json.dumps({"unit": "homebox", "config": dict(boa, restart="no"), "defer": True}).encode(), api)
+            assert st == 202, corpo
+            estado = esperar(corpo)
+            assert estado["rc"] == 0 and "não aplicado" in estado["output"], estado["output"]
+            assert O.read_override(unidade) != antes and "Restart=no" in O.read_override(unidade)
+            assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["pending"] is True
+            hb3 = next(a for a in json.loads(pedir("/api/catalog", headers=ok)[2])["apps"] if a["id"] == "homebox")
+            assert hb3["units"][0].get("pending") is True, "the catalog marks the unapplied changes"
+            st, _, corpo = pedir("/api/custom/discard", json.dumps({"unit": "homebox"}).encode(), api)
+            assert st == 202 and esperar(corpo)["rc"] == 0
+            assert O.read_override(unidade) == antes, "discarding puts the file back"
+            assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["pending"] is False
+            st, _, corpo = pedir("/api/custom/apply", json.dumps({"unit": "homebox", "config": dict(boa, restart="no"), "defer": True}).encode(), api)
+            esperar(corpo)
+            st, _, corpo = pedir("/api/custom/commit", json.dumps({"unit": "homebox"}).encode(), api)
+            assert st == 202 and esperar(corpo)["rc"] == 0
+            assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["pending"] is False, "applying clears it"
+            O.write_override(unidade, antes)
             # saving what the form already shows again is not a conflict with itself
             st, de_novo = previa(cfg(ports=est["effective"]["ports"], volumes=est["effective"]["volumes"],
                                      env=est["effective"]["env"], caps=est["effective"]["caps"], restart="on-failure"))

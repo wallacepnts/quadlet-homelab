@@ -217,7 +217,7 @@ const T = {
     ipOpt: "IP (opcional)", hostPort: "Porta no host", contPort: "Porta no container",
     hostPath: "Pasta no host", contPath: "Caminho no container", labelZ: "rótulo privado (Z)",
     labelz: "compartilhado (z)", labelNone: "sem rótulo", readOnly: "só leitura", envKey: "NOME",
-    envValue: "valor", devPath: "/dev/…", previewBtn: "Ver o que será escrito", previewHide: "Esconder o que será escrito", saveApply: "Salvar e aplicar",
+    envValue: "valor", devPath: "/dev/…", previewBtn: "Ver o que será escrito", previewHide: "Esconder o que será escrito", saveApply: "Salvar e aplicar", saveOnly: "Salvar", saveOnlyHint: "Grava as mudanças sem reiniciar: o container segue como está até você aplicar.", pendingBadge: "mudanças não aplicadas", pendingNote: "Há mudanças salvas que ainda não foram aplicadas: o container segue como estava.", pendingApply: "Aplicar agora", pendingDiscard: "Descartar", cfgPendingHint: "Mudanças salvas que o container ainda não usa",
     revertBtn: "Reverter ao padrão", fileToWrite: "Arquivo que será gravado", generated: "Comando que o Quadlet gera",
     nothingChanged: "Nada diferente da unit do repositório.", filePath: "Arquivo",
     custIntro: "Muda esta instalação sem tocar na unit do repositório: a mudança fica num arquivo ao lado, " +
@@ -496,7 +496,7 @@ const T = {
     ipOpt: "IP (optional)", hostPort: "Host port", contPort: "Container port",
     hostPath: "Host folder", contPath: "Path in the container", labelZ: "private label (Z)",
     labelz: "shared (z)", labelNone: "no label", readOnly: "read-only", envKey: "NAME",
-    envValue: "value", devPath: "/dev/…", previewBtn: "See what will be written", previewHide: "Hide what will be written", saveApply: "Save and apply",
+    envValue: "value", devPath: "/dev/…", previewBtn: "See what will be written", previewHide: "Hide what will be written", saveApply: "Save and apply", saveOnly: "Save", saveOnlyHint: "Writes the changes without restarting: the container keeps running as it is until you apply.", pendingBadge: "unapplied changes", pendingNote: "There are saved changes not applied yet: the container keeps running as it was.", pendingApply: "Apply now", pendingDiscard: "Discard", cfgPendingHint: "Saved changes the container does not use yet",
     revertBtn: "Revert to default", fileToWrite: "File that will be written", generated: "Command Quadlet generates",
     nothingChanged: "Nothing different from the repository's unit.", filePath: "File",
     custIntro: "Changes this installation without touching the repository's unit: the change lives in a file " +
@@ -2003,6 +2003,7 @@ function renderInfo() {
   const partes = [];
   if (gerenciando(a)) partes.push(`${t("disk")} ${info.disk ? (info.disk.bytes === null ? "—" : mib(info.disk.bytes)) : t("counting")}`);
   if (a.units.some((u) => u.installed && u.override)) partes.push(t("customizedBadge"));
+  if (a.units.some((u) => u.installed && u.pending)) partes.push(t("pendingBadge"));
   const arq = info.arch;
   if (gerenciando(a) && arq && arq.runs && arq.runs.length) partes.push(`${t("runsOn")} ${arq.runs.join(", ")}`);
   renderFacts();
@@ -2061,6 +2062,10 @@ function showConfigTab(a) {
     ...(a.has_env ? [linha(t("configure"), t("cfgEnvHint"), () => showEnv(a))] : []),
     ...(a.has_login ? [linha(t("login"), t("cfgLoginHint"), () => showLogin(a))] : []),
     linha(t("customize"), t("cfgCustomHint"), () => showCustom(a)),
+    ...a.units.filter((u) => u.installed && u.pending).map((u) => h("div", { class: "cfg-row pending-row" },
+      h("button", { type: "button", onclick: () => follow(() => api("/api/custom/commit", { unit: u.unit })) }, `${t("pendingApply")} · ${u.unit}`),
+      h("button", { type: "button", class: "ghost", onclick: () => follow(() => api("/api/custom/discard", { unit: u.unit })) }, t("pendingDiscard")),
+      h("span", { class: "muted" }, t("cfgPendingHint")))),
     ...(!a.instance_of && !a.deprecated && !a.units.some((u) => u.only_unit)
       ? [linha(t("newInstance"), t("cfgInstanceHint"), () => showInstance(a))] : []),
     h("h4", { class: "cfg-bk-title" }, t("backups")), caixaBk);
@@ -3348,6 +3353,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   const restaurarTudo = h("button", { type: "button", class: "link foot-link", onclick: () => { formas.forEach((f) => f.restaurarTudo()); atualiza(); } }, formas.length > 1 ? t("restoreEvery") : t("restoreAll"));
   const restaurarEste = h("button", { type: "button", class: "link foot-link", onclick: () => { ativa.restaurarTudo(); atualiza(); } }, t("restoreThis"));
   const principalBtn = h("button", { type: "button", onclick: () => (pre ? confirmarInstalacao() : aplicar()) }, pre ? t("install") : t("saveApply"));
+  const salvarBtn = pre ? null : h("button", { type: "button", class: "ghost", title: t("saveOnlyHint"), onclick: () => aplicar(true) }, t("saveOnly"));
   function atualiza() {
     const n = formas.reduce((s, f) => s + f.mudancas().length, 0), falta = formas.some((f) => f.faltam().length);
     const por = formas.map((f) => [rotuloUnid(f), f.mudancas().length]).filter(([, k]) => k);
@@ -3469,7 +3475,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
     $("custom").close();
     if ($("panel").open) { await plan("install"); preencherForm(valores); } else await instalar(a.id, valores);
   };
-  const aplicar = async () => {
+  const aplicar = async (adiar = false) => {
     // A unit whose code was edited is saved as the person's own first (reviewed, and the warnings acknowledged).
     const editadas = formas.filter((f) => f.raw.editado());
     for (const f of editadas) {
@@ -3487,10 +3493,12 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
     if (!mudadas) return;
     if (!mudadas.length && !editadas.length && !linhasEditadas.length) { if (olhou) { $("custom").close(); await load(); } return; }
     $("custom").close();
+    // A whole .container is written by qh with its own restart, so it cannot wait: then everything applies.
+    const adia = adiar === true && !editadas.length;
     for (const f of editadas)
       await follow(() => api("/api/custom/unit-save", { unit: f.unit, text: f.raw.value(), ack: f.raw.ack() }));
-    for (const f of mudadas) await follow(() => api("/api/custom/apply", { unit: f.unit, config: f.config() }));
-    for (const f of linhasEditadas) await follow(() => api("/api/custom/dropin-save", { unit: f.unit, text: f.drop.value(), ack: f.drop.ack() }));
+    for (const f of mudadas) await follow(() => api("/api/custom/apply", { unit: f.unit, config: f.config(), ...(adia ? { defer: true } : {}) }));
+    for (const f of linhasEditadas) await follow(() => api("/api/custom/dropin-save", { unit: f.unit, text: f.drop.value(), ack: f.drop.ack(), ...(adia ? { defer: true } : {}) }));
   };
   const reverter = async () => {
     $("custom").close();
@@ -3511,6 +3519,11 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
     h("button", { type: "button", class: "link foot-link", title: t("impHint"), onclick: () => arquivo.click && arquivo.click() }, t("impBtn")),
     arquivo,
     pre && (S.preCustom[a.id] || S.preUnit[a.id] || S.preDrop[a.id]) ? h("button", { type: "button", class: "danger", onclick: descartar }, t("preDiscard")) : null,
+    !pre && formas.some((f) => f.d.pending) ? h("span", { class: "muted foot-note" }, t("pendingNote")) : null,
+    !pre && formas.some((f) => f.d.pending) ? h("button", { type: "button", class: "link foot-link", onclick: async () => {
+      const f = formas.find((x) => x.d.pending); $("custom").close(); await follow(() => api("/api/custom/commit", { unit: f.unit })); } }, t("pendingApply")) : null,
+    !pre && formas.some((f) => f.d.pending) ? h("button", { type: "button", class: "link foot-link", onclick: async () => {
+      const f = formas.find((x) => x.d.pending); $("custom").close(); await follow(() => api("/api/custom/discard", { unit: f.unit })); } }, t("pendingDiscard")) : null,
     !pre && formas.some((f) => f.d.override) ? h("button", { type: "button", class: "danger", onclick: reverter }, t("revertBtn")) : null,
     !pre && formas.some((f) => f.d.custom_unit) ? h("button", { type: "button", class: "danger", title: t("rawUnitReset"), onclick: async () => {
       const f = formas.find((x) => x.d.custom_unit && x.unit === ativa.unit) || formas.find((x) => x.d.custom_unit);
@@ -3520,7 +3533,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
     cont, restaurarEste, restaurarTudo,
     h("span", { class: "grow" }),
     h("button", { type: "button", class: "ghost", onclick: () => $("custom").close() }, t("cancel")),
-    principalBtn);
+    salvarBtn, principalBtn);
   formas.forEach((f) => { f.aoMudar = atualiza; });
   atualiza();
   $("custom").onkeydown = (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter" && !principalBtn.disabled) { ev.preventDefault(); principalBtn.click(); } };

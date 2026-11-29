@@ -426,7 +426,7 @@ com a unit. **Reverter**, ou apagar o arquivo, volta para a unit como o
 repositório publica. A **Pré-visualização** mostra o arquivo exato e a linha do
 `podman run` que o Quadlet faz dele; **Salvar e aplicar** grava, reinicia o
 serviço e, se ele não subir, devolve o estado anterior e imprime as últimas
-linhas do journal.
+linhas do journal. **Salvar** só grava: o container segue como estava, o app mostra "mudanças não aplicadas" e **Aplicar agora** (na folha ou no painel do app) reinicia com a mesma volta ao estado anterior, enquanto **Descartar** devolve os arquivos como estavam. Um `.container` próprio inteiro é escrito pelo `qh` com o reinício junto e por isso não espera.
 
 Só o que é novo é conferido, e o que a unit já tem é sempre aceito como está. Um
 volume novo tem de ficar dentro de `~/.config/containers/volumes`, de uma pasta

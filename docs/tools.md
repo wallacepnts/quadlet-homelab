@@ -490,7 +490,7 @@ appearance changed does not touch the unit. The icon is served at `/ui/icon/<app
 **Revert**, or deleting the file, goes back to the unit as published. **Preview**
 shows the exact file and the `podman run` line Quadlet makes of it; **Save and
 apply** writes it, restarts the service, and, if the service does not come up,
-puts the previous state back and prints the last lines of its journal.
+puts the previous state back and prints the last lines of its journal. **Save** only writes: the container keeps running as it was, the app shows "unapplied changes", and **Apply now** (in the sheet or the app's panel) restarts it with the same way back, while **Discard** puts the files back as they were. A whole own `.container` is written by `qh` with its restart and so does not wait.
 
 Only what is new is checked, and what the unit already carries is always
 accepted as it is. A new volume must sit inside `~/.config/containers/volumes`,

@@ -1304,3 +1304,5 @@ button.env-q { border-radius: 4px; }
 .opt-check input { margin-top: .2rem; flex: none; }
 .opt-check span { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
 .opt-check small { font-size: var(--fs-sm); }
+.pending-row { background: var(--accent-soft); border-radius: var(--radius-sm); padding: var(--s-2) var(--s-3); }
+.foot-note { font-size: var(--fs-sm); align-self: center; }
