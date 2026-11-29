@@ -71,6 +71,7 @@ and is maintained by hand.
 | `gitea` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `gitea-runner` | yes | **none** |
 | `grafana` | yes | **none** + `User=472` |
+| `grimorio` | yes | **none** + `User=1000` |
 | `headscale` | yes | **none** |
 | `hermes-agent` | no | podman default |
 | `home-assistant` | yes | **none** |
@@ -764,3 +765,7 @@ the 10 s and ends in SIGKILL. With it, 1–2 s.
 Tested in a lab: schema created by the server, Postgres reachable from both, web
 login (the default account redirects), dashboard served, and the port 10051
 open. Not tested: a real agent, or the browser through tsdproxy.
+
+### grimorio
+
+One container with Python, Java and the Forge rules engine. It took every flag, tested with the app running and a real Forge game played in it (a 1 against 1 with the "Laboratório" run, which finished without a crash): `ReadOnly=true` with `/tmp` at 256 MB on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000` (the image's own `ubuntu` user, which owns `/data`). `RunInit=true` because the server is PID 1 and ignores SIGTERM: without an init, stopping the container waited the ten seconds and killed it. `Memory=4g`: a Forge game reached 937 MB at its peak here, and the project's own compose limits the container to 4 GB. The image is 471 MB.

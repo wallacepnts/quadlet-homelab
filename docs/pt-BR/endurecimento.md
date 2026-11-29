@@ -71,6 +71,7 @@ motivo — e se mantém na mão.
 | `gitea` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `gitea-runner` | yes | **none** |
 | `grafana` | yes | **none** + `User=472` |
+| `grimorio` | yes | **none** + `User=1000` |
 | `hermes-agent` | no | podman default |
 | `home-assistant` | yes | **none** |
 | `homebox` | yes | **none** + `User=1000` |
@@ -763,3 +764,7 @@ O `RunInit=true` no server é obrigatório, não estético: sem ele o stop esper
 Testado em laboratório: schema criado pelo server, Postgres alcançável dos dois,
 login web (a conta padrão redireciona), dashboard servido e a porta 10051 aberta.
 Não testado: um agente de verdade, nem o navegador pelo tsdproxy.
+
+### grimorio
+
+Um container com Python, Java e o motor de regras Forge. Aceitou todas as flags, testadas com o app rodando e uma partida real do Forge jogada nele (um 1 contra 1 pelo "Laboratório", que terminou sem queda): `ReadOnly=true` com `/tmp` de 256 MB em tmpfs, `DropCapability=ALL`, `NoNewPrivileges` e `User=1000` (o usuário `ubuntu` da própria imagem, dono de `/data`). `RunInit=true` porque o servidor é o PID 1 e ignora o SIGTERM: sem um init, parar o container esperava os dez segundos e o matava. `Memory=4g`: uma partida do Forge chegou a 937 MB no pico aqui, e o compose do próprio projeto limita o container a 4 GB. A imagem tem 471 MB.

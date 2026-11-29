@@ -1,0 +1,21 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Grimório",
+  "short_desc": {
+    "en": "Build, test and play your Magic: The Gathering decks.",
+    "pt": "Monte, teste e jogue os seus decks de Magic: The Gathering."
+  },
+  "description": {
+    "en": "A deck builder for every Magic: The Gathering format that explains its suggestions: it crosses card text, real tournament decks, EDHREC and Commander Spellbook combos, and plays your deck against others with the Forge rules engine so you can watch the games and read a report. You can also sit at the table yourself against Forge bots or friends, run tournaments, leagues and rankings, draft and sealed, and open online rooms and a Tavern. One container with Forge and Java inside; each person makes a profile, with decks and games of their own. In English, Portuguese, Spanish, German and Chinese",
+    "pt": "Um montador de decks para todos os formatos de Magic: The Gathering que explica as sugestões: cruza o texto das cartas, decks reais de torneio, o EDHREC e combos do Commander Spellbook, e joga o seu deck contra outros com o motor de regras Forge, para você ver as partidas e ler um relatório. Dá também para sentar à mesa contra bots do Forge ou amigos, fazer torneios, ligas e rankings, draft e sealed, e abrir salas online e uma Taverna. Um container com o Forge e o Java dentro; cada pessoa faz um perfil, com decks e partidas próprios. Em inglês, português, espanhol, alemão e chinês"
+  },
+  "author": "hubertdungen",
+  "source": "https://github.com/hubertdungen/grimorio",
+  "docs": "https://github.com/hubertdungen/grimorio#your-own-linux-server-docker",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["games"],
+  "icon": { "bg": "#0b0a14" },
+  "backup": { "mode": "stop" }
+}
