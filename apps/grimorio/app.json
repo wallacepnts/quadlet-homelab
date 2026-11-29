@@ -16,6 +16,6 @@
   "architectures": ["amd64", "arm64"],
   "category": "Personal",
   "tags": ["games"],
-  "icon": { "bg": "#0b0a14" },
+  "icon": { "bg": "#241a44", "bg2": "#0b0a14" },
   "backup": { "mode": "stop" }
 }
