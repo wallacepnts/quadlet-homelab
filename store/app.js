@@ -196,7 +196,7 @@ const T = {
     remove: "Remover", 
     linkName: "Nome", linkUrl: "https://…", linkBad: "Use um endereço http:// ou https://",
     updateAvailable: "Atualização disponível",
-    getApp: "Instalar", regTitle: "Registros de imagens", regDesc: "Para uma imagem privada (do GitHub, do GitLab, do Docker Hub): entre no registro com um usuário e uma senha ou token, e toda unit que usar essa imagem passa a conseguir baixá-la. A senha é guardada pelo Podman (`~/.config/containers/auth.json`) e nunca é mostrada de volta.", regNone: "Nenhum registro com login.", regHost: "Endereço do registro", regHostHint: "por exemplo ghcr.io, registry.gitlab.com ou docker.io", regUser: "Usuário", regPass: "Senha ou token", regPassHint: "No GitHub, um token com permissão de leitura de pacotes.", regLogin: "Entrar", regLogout: "Sair", regDone: "Entrou no registro.", cImage: "Imagem e nome", consoleShell: "Shell", consoleShellAuto: "Automático", consoleFull: "Tela cheia", consoleFullExit: "Sair da tela cheia", contTitle: "O que vai ser instalado", contContainers: (n) => `Containers (${n})`, contMain: "principal", contOptOn: "opcional · ligado por padrão", contOptOff: "opcional · desligado por padrão", contBuilt: "construída aqui", contSettings: "Ao instalar", contDefault: "padrão", contManual: "você informa", contGenerated: (n) => `${n} ${n === 1 ? "senha ou chave é gerada" : "senhas e chaves são geradas"} e guardada${n === 1 ? "" : "s"} no Podman`, contVarDefault: "padrão", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
+    getApp: "Instalar", lvLabel: "Níveis", lvAll: "Todos os níveis", stLabel: "Streams", stAll: "Todos os streams", logWrap: "Quebra de linha", logSettings: "Configurações dos logs", chCpu: "CPU", chMem: "Memória", chNetIn: "Entrada de rede", chNetOut: "Saída de rede", regTitle: "Registros de imagens", regDesc: "Para uma imagem privada (do GitHub, do GitLab, do Docker Hub): entre no registro com um usuário e uma senha ou token, e toda unit que usar essa imagem passa a conseguir baixá-la. A senha é guardada pelo Podman (`~/.config/containers/auth.json`) e nunca é mostrada de volta.", regNone: "Nenhum registro com login.", regHost: "Endereço do registro", regHostHint: "por exemplo ghcr.io, registry.gitlab.com ou docker.io", regUser: "Usuário", regPass: "Senha ou token", regPassHint: "No GitHub, um token com permissão de leitura de pacotes.", regLogin: "Entrar", regLogout: "Sair", regDone: "Entrou no registro.", cImage: "Imagem e nome", consoleShell: "Shell", consoleShellAuto: "Automático", consoleFull: "Tela cheia", consoleFullExit: "Sair da tela cheia", contTitle: "O que vai ser instalado", contContainers: (n) => `Containers (${n})`, contMain: "principal", contOptOn: "opcional · ligado por padrão", contOptOff: "opcional · desligado por padrão", contBuilt: "construída aqui", contSettings: "Ao instalar", contDefault: "padrão", contManual: "você informa", contGenerated: (n) => `${n} ${n === 1 ? "senha ou chave é gerada" : "senhas e chaves são geradas"} e guardada${n === 1 ? "" : "s"} no Podman`, contVarDefault: "padrão", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
     httpsNeeded: "precisa de HTTPS",
     httpsWarn: "Este app precisa de HTTPS: pela rede local (HTTP) o cofre e o service worker falham sem avisar. Use o acesso pela tailnet.",
     podmanOld: (need, host) => `Este app precisa do Podman ${need}+; o host tem ${host}. Atualize o Podman antes de instalar.`,
@@ -475,7 +475,7 @@ const T = {
     remove: "Remove", 
     linkName: "Name", linkUrl: "https://…", linkBad: "Use an http:// or https:// address",
     updateAvailable: "Update available",
-    getApp: "Install", regTitle: "Image registries", regDesc: "For a private image (GitHub, GitLab, Docker Hub): log in to the registry with a user and a password or token, and every unit that uses that image can pull it. The password is kept by Podman (`~/.config/containers/auth.json`) and is never shown back.", regNone: "No registry logged in.", regHost: "Registry address", regHostHint: "for example ghcr.io, registry.gitlab.com or docker.io", regUser: "User", regPass: "Password or token", regPassHint: "On GitHub, a token that may read packages.", regLogin: "Log in", regLogout: "Log out", regDone: "Logged in.", cImage: "Image and name", consoleShell: "Shell", consoleShellAuto: "Automatic", consoleFull: "Full screen", consoleFullExit: "Exit full screen", contTitle: "What will be installed", contContainers: (n) => `Containers (${n})`, contMain: "main", contOptOn: "optional · on by default", contOptOff: "optional · off by default", contBuilt: "built here", contSettings: "At install", contDefault: "default", contManual: "you provide it", contGenerated: (n) => `${n} ${n === 1 ? "secret is" : "secrets are"} generated and kept by Podman`, contVarDefault: "default", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
+    getApp: "Install", lvLabel: "Levels", lvAll: "All levels", stLabel: "Streams", stAll: "All streams", logWrap: "Line wrapping", logSettings: "Log settings", chCpu: "CPU", chMem: "Memory", chNetIn: "Network in", chNetOut: "Network out", regTitle: "Image registries", regDesc: "For a private image (GitHub, GitLab, Docker Hub): log in to the registry with a user and a password or token, and every unit that uses that image can pull it. The password is kept by Podman (`~/.config/containers/auth.json`) and is never shown back.", regNone: "No registry logged in.", regHost: "Registry address", regHostHint: "for example ghcr.io, registry.gitlab.com or docker.io", regUser: "User", regPass: "Password or token", regPassHint: "On GitHub, a token that may read packages.", regLogin: "Log in", regLogout: "Log out", regDone: "Logged in.", cImage: "Image and name", consoleShell: "Shell", consoleShellAuto: "Automatic", consoleFull: "Full screen", consoleFullExit: "Exit full screen", contTitle: "What will be installed", contContainers: (n) => `Containers (${n})`, contMain: "main", contOptOn: "optional · on by default", contOptOff: "optional · off by default", contBuilt: "built here", contSettings: "At install", contDefault: "default", contManual: "you provide it", contGenerated: (n) => `${n} ${n === 1 ? "secret is" : "secrets are"} generated and kept by Podman`, contVarDefault: "default", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
     httpsNeeded: "needs HTTPS",
     httpsWarn: "This app needs HTTPS: over the local network (HTTP) the vault and the service worker fail without saying why. Use tailnet access.",
     podmanOld: (need, host) => `This app needs Podman ${need}+; the host has ${host}. Update Podman before installing.`,
@@ -2346,9 +2346,9 @@ function renderPanel() {
   };
   // Saved changes the container does not use yet: the main button of the bar, as "Deploy" is in Easypanel.
   const pendente = gerenciando(a) ? a.units.find((u) => u.installed && u.pending) : null;
-  const botoesPendente = pendente ? [
+  const botoesPendente = pendente ? [h("div", { class: "pending-strip" }, h("span", {}, t("pendingNote")),
     h("button", { type: "button", class: "pending-apply", title: t("cfgPendingHint"), onclick: () => follow(() => api("/api/custom/commit", { unit: pendente.unit })) }, t("pendingApply")),
-    h("button", { type: "button", class: "ghost", onclick: () => follow(() => api("/api/custom/discard", { unit: pendente.unit })) }, t("pendingDiscard"))] : [];
+    h("button", { type: "button", class: "ghost", onclick: () => follow(() => api("/api/custom/discard", { unit: pendente.unit })) }, t("pendingDiscard")))] : [];
   const acoes = gerenciando(a) ? [botaoAbrir(), ...botoesPendente, controls(a)].filter(Boolean)
     : a.installed ? [novaInstancia(a, abrir)]       // the store page of an installed app: Open, and the arrow for another copy
     : [];
@@ -3600,7 +3600,6 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
     h("button", { type: "button", class: "link foot-link", title: t("impHint"), onclick: () => arquivo.click && arquivo.click() }, t("impBtn")),
     arquivo,
     pre && (S.preCustom[a.id] || S.preUnit[a.id] || S.preDrop[a.id]) ? h("button", { type: "button", class: "danger", onclick: descartar }, t("preDiscard")) : null,
-    !pre && formas.some((f) => f.d.pending) ? h("span", { class: "muted foot-note" }, t("pendingNote")) : null,
     !pre && formas.some((f) => f.d.pending) ? h("button", { type: "button", class: "link foot-link", onclick: async () => {
       const f = formas.find((x) => x.d.pending); $("custom").close(); await follow(() => api("/api/custom/commit", { unit: f.unit })); } }, t("pendingApply")) : null,
     !pre && formas.some((f) => f.d.pending) ? h("button", { type: "button", class: "link foot-link", onclick: async () => {
@@ -4793,43 +4792,77 @@ function closeLogs() {
   clearTimeout(S.logTimer);
   S.logTimer = null;          // a cleared timer left set would stop every later repaint
   S.logMounted = null;
+  clearInterval(S.chartTimer);
+  S.chartTimer = null;
   closeConsole();
 }
 
-// What a line says about itself, from its words: the level filter works on this.
-const nivelDe = (l) => (/\b(error|erro|fail(ed|ure)?|fatal|panic|critical|exception|denied)\b/i.test(l) ? "error"
-  : /\bwarn(ing)?\b/i.test(l) ? "warn" : "info");
+// What a line says about itself, from its words: the level filter works on this. A line that says nothing is "unknown".
+const NIVEIS = ["debug", "error", "fatal", "info", "trace", "unknown", "warn"];
+const nivelDe = (l) => (/\b(fatal|panic|critical|emerg(ency)?)\b/i.test(l) ? "fatal"
+  : /\b(error|erro|err|fail(ed|ure)?|exception|denied)\b/i.test(l) ? "error"
+  : /\bwarn(ing)?\b/i.test(l) ? "warn"
+  : /\bdebug\b/i.test(l) ? "debug"
+  : /\btrace\b/i.test(l) ? "trace"
+  : /\b(info|notice)\b/i.test(l) ? "info" : "unknown");
+
+// A menu of boxes: "all", then one box for each option; `marcadas` is the Set of the keys ticked, and `aoMudar` runs after a change.
+function menuMulti(rotulo, todosRotulo, opcoes, marcadas, aoMudar) {
+  const caixas = new Map();
+  const todos = h("input", { type: "checkbox", checked: true });
+  const sincroniza = () => { todos.checked = marcadas.size === opcoes.length; };
+  todos.addEventListener("change", () => {
+    marcadas.clear();
+    if (todos.checked) opcoes.forEach(([k]) => marcadas.add(k));
+    caixas.forEach((c, k) => { c.checked = marcadas.has(k); });
+    aoMudar();
+  });
+  const itens = opcoes.map(([k, r]) => {
+    const c = h("input", { type: "checkbox", checked: marcadas.has(k) });
+    c.addEventListener("change", () => { if (c.checked) marcadas.add(k); else marcadas.delete(k); sincroniza(); aoMudar(); });
+    caixas.set(k, c);
+    return h("label", { class: "check" }, c, ` ${r}`);
+  });
+  return h("details", { class: "ctl-menu" }, h("summary", {}, rotulo),
+    h("div", { class: "ctl-menu-list" }, h("label", { class: "check" }, todos, ` ${todosRotulo}`), h("hr", {}), ...itens));
+}
+// A menu left open closes with a click anywhere else.
+if (typeof document !== "undefined") document.addEventListener("click", (ev) => {
+  document.querySelectorAll("details.ctl-menu[open]").forEach((d) => { if (!d.contains(ev.target)) d.open = false; });
+});
 
 // The log of one source (an app's unit, "qh-store" or "system") as a toolbar, the lines and a footer.
 function logPane(unit, opcoes = {}) {
   const estatico = typeof opcoes.texto === "string";
-  const linhas = [];
-  let nivel = null, pausado = false;
+  // A journal source of an app comes with the priority of each line (stderr is kept as 3): that is what the streams menu filters.
+  const comMeta = !estatico && !String(unit).startsWith("ctr:");
+  const linhas = [];                 // {t: the line, p: its priority, when the journal gave one}
+  let pausado = false;
+  const niveis = new Set(NIVEIS), fluxos = new Set(["stdout", "stderr"]);
   const filtro = h("input", { type: "search", placeholder: t("logFilter"), "aria-label": t("logFilter") });
   const seguir = h("input", { type: "checkbox", checked: !estatico });
+  const quebra = h("input", { type: "checkbox", checked: true });
   const estado = h("span", { class: "muted" }, estatico ? "" : t("logConnecting"));
   const total = h("span", { class: "muted" }, "");
   const area = h("pre", { class: "logs" });
-  const chips = [[null, t("logAll")], ["info", t("logInfo")], ["error", t("logErrors")]].map(([k, r]) => {
-    const b = h("button", { type: "button", "aria-pressed": String(nivel === k), onclick: () => { nivel = k; chips.forEach((c) => c.setAttribute("aria-pressed", String(c === b))); pintar(); } }, r);
-    b.dataset.nivel = k || "";
-    return b;
-  });
-  const passa = (l) => {
-    const n = nivelDe(l);
-    return nivel === null || (nivel === "info" ? n === "info" : n !== "info");
-  };
+  const fluxoDe = (l) => (l.p !== undefined && l.p <= 3 ? "stderr" : "stdout");
+  const passa = (l) => niveis.has(nivelDe(l.t)) && (!comMeta || fluxos.has(fluxoDe(l)));
   function pintar() {
     if (pausado) return;
     const f = filtro.value.trim().toLowerCase();
-    const vistas = linhas.filter((l) => passa(l) && (!f || l.toLowerCase().includes(f)));
-    area.textContent = vistas.length ? vistas.join("\n") : (linhas.length ? t("logNoMatch") : "");
+    const vistas = linhas.filter((l) => passa(l) && (!f || l.t.toLowerCase().includes(f)));
+    area.textContent = vistas.length ? vistas.map((l) => l.t).join("\n") : (linhas.length ? t("logNoMatch") : "");
     total.textContent = `${vistas.length}/${linhas.length} ${t("logLines")}`;
     if (seguir.checked) area.scrollTop = area.scrollHeight;
   }
+  const menuNiveis = menuMulti(t("lvLabel"), t("lvAll"), NIVEIS.map((k) => [k, k.toUpperCase()]), niveis, pintar);
+  const menuFluxos = comMeta ? menuMulti(t("stLabel"), t("stAll"), [["stdout", "STDOUT"], ["stderr", "STDERR"]], fluxos, pintar) : null;
   const agendar = () => { if (!S.logTimer) S.logTimer = setTimeout(() => { S.logTimer = null; pintar(); }, 150); };
   filtro.addEventListener("input", pintar);
   seguir.addEventListener("change", pintar);
+  quebra.addEventListener("change", () => area.classList.toggle("nowrap", !quebra.checked));
+  const engrenagem = h("details", { class: "ctl-menu ctl-menu-right" }, h("summary", { "aria-label": t("logSettings"), title: t("logSettings") }, icone("gear")),
+    h("div", { class: "ctl-menu-list" }, h("label", { class: "check" }, quebra, ` ${t("logWrap")}`)));
   const pausa = h("button", { type: "button", class: "ghost", "aria-pressed": "false" }, t("logPause"));
   pausa.addEventListener("click", () => {
     pausado = !pausado;
@@ -4840,17 +4873,27 @@ function logPane(unit, opcoes = {}) {
   const limpar = h("button", { type: "button", class: "ghost", onclick: () => { linhas.length = 0; pintar(); } }, t("logClear"));
   const baixar = h("button", { type: "button", class: "ghost", onclick: () => {
     if (typeof Blob === "undefined") return;
-    const a = h("a", { href: URL.createObjectURL(new Blob([linhas.join("\n") + "\n"], { type: "text/plain" })), download: `${opcoes.nome || unit}.log` });
+    const a = h("a", { href: URL.createObjectURL(new Blob([linhas.map((l) => l.t).join("\n") + "\n"], { type: "text/plain" })), download: `${opcoes.nome || unit}.log` });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   } }, t("logDownload"));
-  if (estatico) { opcoes.texto.split("\n").forEach((l) => linhas.push(l)); pintar(); }
+  const cheia = h("button", { type: "button", class: "ghost", title: t("consoleFull"), "aria-label": t("consoleFull"), onclick: () => {
+    const ligada = painel.classList.toggle("log-full");
+    cheia.title = cheia.ariaLabel = ligada ? t("consoleFullExit") : t("consoleFull");
+  } }, "⛶");
+  if (typeof document !== "undefined") document.addEventListener("keydown", function sai(ev) {
+    if (!painel.isConnected) { document.removeEventListener("keydown", sai); return; }
+    if (ev.key === "Escape" && painel.classList.contains("log-full")) { painel.classList.remove("log-full"); cheia.title = cheia.ariaLabel = t("consoleFull"); }
+  });
+  if (estatico) { opcoes.texto.split("\n").forEach((l) => linhas.push({ t: l })); pintar(); }
   else {
-    const es = new EventSource(`/api/logs/stream?unit=${encodeURIComponent(unit)}`);
+    const es = new EventSource(`/api/logs/stream?unit=${encodeURIComponent(unit)}${comMeta ? "&meta=1" : ""}`);
     S.logSource = es;
     es.onopen = () => { estado.textContent = t("logLive"); };
     es.onmessage = (ev) => {
-      linhas.push(ev.data);
+      let linha = { t: ev.data };
+      if (comMeta) { try { const d = JSON.parse(ev.data); if (d && typeof d.l === "string") linha = { t: d.l, p: d.p }; } catch (e) { /* a plain line */ } }
+      linhas.push(linha);
       if (linhas.length > LOG_MAX) linhas.splice(0, linhas.length - LOG_MAX);
       agendar();
     };
@@ -4860,10 +4903,40 @@ function logPane(unit, opcoes = {}) {
       if (S.logSource === es) S.logSource = null;
     };
   }
-  return h("div", { class: "logpane" },
-    h("div", { class: "row logbar" }, h("span", { class: "seg", role: "group" }, ...chips), filtro,
-      h("label", { class: "check" }, seguir, ` ${t("logFollow")}`), pausa, limpar, baixar, estado),
+  const painel = h("div", { class: "logpane" },
+    h("div", { class: "row logbar" }, filtro, menuFluxos, menuNiveis, engrenagem,
+      h("label", { class: "check" }, seguir, ` ${t("logFollow")}`), pausa, limpar, baixar, cheia, estado),
     area, h("div", { class: "logfoot" }, total));
+  return painel;
+}
+
+// CPU, memory and network of one container as four tiles with a line each: read from /api/stats every few seconds while the log is open.
+function miniGraficos(unit) {
+  const N = 60;
+  const serie = { cpu: [], mem: [], rx: [], tx: [] };
+  const bps = (n) => (n >= 2 ** 20 ? `${(n / 2 ** 20).toFixed(1)} MB/s` : n >= 1024 ? `${(n / 1024).toFixed(1)} KB/s` : `${Math.round(n)} B/s`);
+  const defs = [["cpu", t("chCpu"), "#e8a34a", (v) => `${v.toFixed(1)}%`], ["mem", t("chMem"), "#6cb4ff", (v) => mib(v)],
+    ["rx", t("chNetIn"), "#38c6c0", bps], ["tx", t("chNetOut"), "#b07cf0", bps]];
+  const tiles = defs.map(([k, rotulo]) => ({ k, valor: h("b", {}, "—"), linha: h("span", { class: "spark" }), el: null, rotulo }));
+  tiles.forEach((x) => { x.el = h("div", { class: "chart-tile" }, h("small", {}, x.rotulo), x.valor, x.linha); });
+  const desenha = () => {
+    defs.forEach(([k, , cor, fmt], i) => {
+      const v = serie[k], max = Math.max(...v, k === "cpu" ? 1 : 1);
+      tiles[i].valor.textContent = v.length ? fmt(v[v.length - 1]) : "—";
+      const pts = v.map((y, j) => `${(j / (N - 1)) * 100},${26 - (y / max) * 24}`).join(" ");
+      tiles[i].linha.innerHTML = v.length > 1 ? `<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${cor}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>` : "";
+    });
+  };
+  const ler = async () => {
+    try {
+      const x = ((await api("/api/stats")).stats || {})[unit];
+      if (x) { for (const k of Object.keys(serie)) { serie[k].push(Number(x[k]) || 0); if (serie[k].length > N) serie[k].shift(); } desenha(); }
+    } catch (e) { /* the next reading tries again */ }
+  };
+  clearInterval(S.chartTimer);
+  S.chartTimer = setInterval(ler, 3000);
+  ler();
+  return h("div", { class: "chart-row" }, ...tiles.map((x) => x.el));
 }
 
 // The two tabs of an app's window: the log and the console, as CasaOS has them.
@@ -4874,7 +4947,7 @@ function unitTabs(unit, ativa) {
 
 function showLogs(unit) {
   closeLogs();
-  section(h("h3", {}, unit), unitTabs(unit, "logs"), logPane(unit));
+  section(h("h3", {}, unit), unitTabs(unit, "logs"), miniGraficos(unit), logPane(unit));
 }
 
 function showHistory(unit) {

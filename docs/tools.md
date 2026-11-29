@@ -879,3 +879,8 @@ icons (⇤), and the choice is kept. The font is Plus Jakarta Sans (OFL, served 
 ### Private image registries
 
 **Settings → Image registries** logs Podman in to a registry that needs an account (a private image on GitHub, GitLab or Docker Hub): the address, a user and a password or token. The login is kept by Podman in `~/.config/containers/auth.json` (mode 600), which it reads for every pull, so a unit that names a private image can be installed and updated. The list shows the address and the user, never the password; **Log out** removes the entry.
+
+
+### The log view of an app
+
+Above the lines of an app's log, four tiles show its CPU, memory and network in and out (a line each, read every three seconds). The bar has a search, a **Streams** menu (STDOUT and STDERR: the journal keeps a container's stderr as priority 3 and its stdout as 6), a **Levels** menu (debug, error, fatal, info, trace, unknown, warn, told by the words of the line), a gear with **Line wrapping**, follow, pause, clear, download and **Full screen** (Esc leaves). A container read by `podman logs` carries no stream mark, so it has no Streams menu.

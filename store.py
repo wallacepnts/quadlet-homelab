@@ -32,6 +32,7 @@ import urllib.parse
 import urllib.request
 import configparser
 import contextlib
+import datetime
 import hashlib
 import hmac
 import html
@@ -2447,8 +2448,31 @@ def container_units():
     return NOMES
 
 
+def parse_net_dev(texto):
+    """(received, sent) bytes from the text of /proc/<pid>/net/dev, every interface but the loopback."""
+    rx = tx = 0
+    try:
+        for linha in texto.splitlines()[2:]:
+            nome, _, resto = linha.partition(":")
+            c = resto.split()
+            if nome.strip() != "lo" and len(c) >= 9:
+                rx += int(c[0])
+                tx += int(c[8])
+    except ValueError:
+        pass
+    return rx, tx
+
+
+def net_bytes(pid):
+    """(received, sent) bytes of a container's network namespace."""
+    try:
+        return parse_net_dev(Path(f"/proc/{pid}/net/dev").read_text())
+    except OSError:
+        return 0, 0
+
+
 def sample():
-    """{container name: (resident bytes, cpu usec)} for the containers running now."""
+    """{container name: (resident bytes, cpu usec, received bytes, sent bytes)} for the containers running now."""
     lido = I.run_read(["podman", "ps", "--format", "json"])
     saida = {}
     try:
@@ -2461,7 +2485,7 @@ def sample():
         except (OSError, KeyError):
             continue
         if cg and c.get("Names"):
-            saida[c["Names"][0]] = cgroup_usage(cg)
+            saida[c["Names"][0]] = (*cgroup_usage(cg), *net_bytes(c["Pid"]))
     return saida
 
 
@@ -2485,13 +2509,15 @@ def stats():
             time.sleep(1.0)
         raw, tb = sample(), time.time()
         nomes, resultado = container_units(), {}
-        for nome, (rss, usec) in raw.items():
+        for nome, (rss, usec, rx, tx) in raw.items():
             unit = nomes.get(nome)
             if not unit:
                 continue
             dt = max(tb - ta, 0.001)
             cpu = (usec - antes[nome][1]) / (dt * 1e6) * 100 if nome in antes else 0.0
-            resultado[unit] = {"cpu": round(max(cpu, 0.0), 1), "mem": rss}
+            rx_bps = max(rx - antes[nome][2], 0) / dt if nome in antes else 0.0
+            tx_bps = max(tx - antes[nome][3], 0) / dt if nome in antes else 0.0
+            resultado[unit] = {"cpu": round(max(cpu, 0.0), 1), "mem": rss, "rx": round(rx_bps), "tx": round(tx_bps)}
         STATS.update(t=tb, raw=raw, result=resultado)
         return resultado
 
@@ -3271,6 +3297,26 @@ def sse_frame(linha):
     return ("data: " + linha.replace("\r", "").replace("\n", " ") + "\n\n").encode()
 
 
+def journal_line(d):
+    """(line, priority) of one `journalctl -o json` record: the line as `-o short-iso` writes it, and the priority the
+    journal kept (a container's stderr is kept as 3, its stdout as 6)."""
+    try:
+        quando = datetime.datetime.fromtimestamp(int(d.get("__REALTIME_TIMESTAMP", 0)) / 1e6).astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
+    except (ValueError, OverflowError, OSError):
+        quando = ""
+    msg = d.get("MESSAGE", "")
+    if isinstance(msg, list):
+        msg = bytes(x for x in msg if isinstance(x, int) and 0 <= x < 256).decode("utf-8", "replace")
+    ident = d.get("SYSLOG_IDENTIFIER") or d.get("_COMM") or ""
+    pid = d.get("_PID")
+    quem = f"{ident}[{pid}]" if pid else ident
+    try:
+        prio = int(d.get("PRIORITY", 6))
+    except (TypeError, ValueError):
+        prio = 6
+    return f"{quando} {d.get('_HOSTNAME', '')} {quem}: {str(msg).rstrip(chr(10))}", prio
+
+
 def manifest_tipo(nome):
     return IMAGENS[Path(nome).suffix.lower()]
 
@@ -3614,7 +3660,7 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     pass
 
-    def _stream_logs(self, unit):
+    def _stream_logs(self, unit, meta=False):
         """`journalctl -f` for one unit as Server-Sent Events: the last 200 lines, then the new ones.
 
         Ends when the browser goes away. An idle journal writes nothing, so a comment line goes out
@@ -3636,8 +3682,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Security-Policy", CSP)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
+            # With meta (the panel's log view), a journal source goes out as JSON, {l: the line, p: its priority}, so the
+            # page can tell stdout from stderr; a container read by `podman logs` has no such mark and stays plain.
+            meta = meta and fonte[0] == "journal"
             cmd = ([ctrinfo.PODMAN, "logs", "-f", "--tail", "200", "--timestamps", fonte[1]] if fonte[0] == "container"
-                   else [JOURNALCTL, "--user", *fonte[1], "-n", "200", "-f", "--no-pager", "-o", "short-iso"])
+                   else [JOURNALCTL, "--user", *fonte[1], "-n", "200", "-f", "--no-pager", "-o", "json" if meta else "short-iso"])
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
             while True:
                 pronto, _, _ = select.select([proc.stdout], [], [], HEARTBEAT)
@@ -3645,7 +3694,14 @@ class Handler(BaseHTTPRequestHandler):
                     linha = proc.stdout.readline()
                     if not linha:
                         break                                  # journalctl ended
-                    self.wfile.write(sse_frame(linha.rstrip("\n")))
+                    if meta:
+                        try:
+                            texto, prio = journal_line(json.loads(linha))
+                        except ValueError:
+                            texto, prio = linha.rstrip("\n"), 6
+                        self.wfile.write(sse_frame(json.dumps({"l": texto, "p": prio}, ensure_ascii=False)))
+                    else:
+                        self.wfile.write(sse_frame(linha.rstrip("\n")))
                 else:
                     self.wfile.write(b": ping\n\n")
                 self.wfile.flush()
@@ -4180,7 +4236,7 @@ class Handler(BaseHTTPRequestHandler):
             unit = q.get("unit", "")
             if log_source(unit) is None:
                 return self._json(400, {"error": loc("unknown unit")})
-            return self._stream_logs(unit)
+            return self._stream_logs(unit, q.get("meta") == "1")
         if url.path == "/api/logs":
             unit = q.get("unit", "")
             if log_args(unit) is None:
@@ -6153,6 +6209,9 @@ esac
             assert cached("t", 0, vez) == 3 and cached("t", 0, vez) == 4, "a validity of zero never keeps"
             assert cached("u", 5, lambda: (invalidate_caches(), "old")[1]) == "old" and cached("u", 5, lambda: "new") == "new", "computed across a change: not kept"
             assert sse_frame("a\r\nb") == b"data: a b\n\n"
+            assert parse_net_dev("Inter-|   Receive\n face |bytes    packets\n    lo: 100 1 0 0 0 0 0 0 100 1 0 0 0 0 0 0\n"
+                                 "  eth0: 5000 9 0 0 0 0 0 0 700 8 0 0 0 0 0 0\n tap0: 20 1 0 0 0 0 0 0 30 1 0 0 0 0 0 0\n") == (5020, 730), "the loopback is left out"
+            assert net_bytes(2 ** 31 - 1) == (0, 0), "no such process reads as zero"
             assert json.loads(pedir("/api/logs/stream?unit=homebox", headers=ok)[2]) == {"output": ""}, "a sandbox answers plainly"
             with tempfile.TemporaryDirectory() as fk:
                 falso = Path(fk, "journalctl")
@@ -6165,6 +6224,29 @@ esac
                     st, h, corpo = pedir("/api/logs/stream?unit=homebox", headers=ok)
                     assert st == 200 and h["Content-Type"] == "text/event-stream" and h["Cache-Control"] == "no-cache", (st, h)
                     assert corpo == b"data: nov 15 first line\n\ndata: nov 15 second: erro\n\n", corpo
+                finally:
+                    os.environ.pop("QH_JOURNALCTL", None)
+                    JOURNALCTL = antes
+            # the log view asks for meta: each line goes out as JSON with the priority the journal kept (stderr is 3)
+            with tempfile.TemporaryDirectory() as fk:
+                falso = Path(fk, "journalctl")
+                falso.write_text(
+                    "#!/bin/sh\n"
+                    'case "$*" in\n'
+                    "  *'-o json'*)\n"
+                    '    echo \'{"__REALTIME_TIMESTAMP":"1700000000000000","_HOSTNAME":"h","SYSLOG_IDENTIFIER":"u","_PID":"7","MESSAGE":"boom","PRIORITY":"3"}\'\n'
+                    '    echo \'{"__REALTIME_TIMESTAMP":"1700000001000000","SYSLOG_IDENTIFIER":"u","MESSAGE":[104,105],"PRIORITY":"6"}\';;\n'
+                    "  *) echo plain;;\n"
+                    "esac\nsleep 0.3\n")
+                falso.chmod(0o755)
+                os.environ["QH_JOURNALCTL"] = str(falso)
+                antes, JOURNALCTL = JOURNALCTL, str(falso)
+                try:
+                    st, h, corpo = pedir("/api/logs/stream?unit=homebox&meta=1", headers=ok)
+                    quadros = [json.loads(x[6:]) for x in corpo.decode().split("\n\n") if x.startswith("data: ")]
+                    assert st == 200 and [x["p"] for x in quadros] == [3, 6] and "h u[7]: boom" in quadros[0]["l"] and quadros[1]["l"].endswith("u: hi"), quadros
+                    st, h, corpo = pedir("/api/logs/stream?unit=homebox", headers=ok)
+                    assert corpo == b"data: plain\n\n", "without meta the lines stay plain"
                 finally:
                     os.environ.pop("QH_JOURNALCTL", None)
                     JOURNALCTL = antes

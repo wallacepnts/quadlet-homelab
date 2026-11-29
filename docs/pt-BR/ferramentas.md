@@ -475,3 +475,8 @@ requisições e uma instalação completa em sandbox.
 ### Registros privados de imagens
 
 **Configurações → Registros de imagens** faz o login do Podman num registro que pede conta (uma imagem privada do GitHub, do GitLab ou do Docker Hub): o endereço, um usuário e uma senha ou token. O login fica com o Podman em `~/.config/containers/auth.json` (modo 600), que ele lê em todo download, então uma unit que cita uma imagem privada pode ser instalada e atualizada. A lista mostra o endereço e o usuário, nunca a senha; **Sair** remove a entrada.
+
+
+### A tela de logs de um app
+
+Acima das linhas do log de um app, quatro mosaicos mostram a CPU, a memória e a rede (entrada e saída), uma linha cada um, lidos a cada três segundos. A barra tem a busca, um menu **Streams** (STDOUT e STDERR: o journal guarda o stderr de um container como prioridade 3 e o stdout como 6), um menu **Níveis** (debug, error, fatal, info, trace, unknown e warn, pelas palavras da linha), uma engrenagem com **Quebra de linha**, seguir, pausar, limpar, baixar e **Tela cheia** (o Esc sai). Um container lido pelo `podman logs` não traz a marca do stream, então não tem o menu Streams.

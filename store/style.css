@@ -1356,3 +1356,30 @@ button.env-q { border-radius: 4px; }
 .reg-form { margin-top: var(--s-3); } .reg-list .cfg-row { align-items: center; gap: var(--s-3); }
 .cust-sec .help { color: var(--muted); font-size: var(--fs-sm); margin: .2rem 0 .8rem; }
 .reg-form { grid-template-columns: 1fr 1fr; } .reg-form .field { align-content: start; }
+/* Saved changes waiting: a strip across the top of the action bar, so the icons stay on one row. */
+#p-actions.act-bar > .pending-strip { flex: 1 1 100%; display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; padding: var(--s-2) var(--s-3); border-radius: var(--r-md); background: var(--accent-soft); font-size: var(--fs-sm); }
+#p-actions.act-bar > .pending-strip > span { flex: 1 1 14rem; }
+#p-actions.act-bar > .pending-strip > button { min-height: 34px; }
+/* The fields of the Required tab are bare label / input / help siblings: laid out like the cards' fields. */
+.cust-sec > label:not(.field):not(.check) { display: block; margin: .9rem 0 .3rem; font-weight: 650; font-size: var(--fs-sm); }
+.cust-sec > input:not([type=checkbox]) { width: 100%; }
+.cust-sec > .help { color: var(--muted); font-size: var(--fs-xs); margin: .3rem 0 0; }
+/* Logs: menus of boxes, the line wrap, full screen and the four tiles above the lines. */
+details.ctl-menu { position: relative; }
+details.ctl-menu > summary { list-style: none; cursor: pointer; padding: var(--s-1) var(--s-3); border-radius: var(--r-sm); background: var(--card-2); font-size: var(--fs-sm); user-select: none; }
+details.ctl-menu > summary::-webkit-details-marker { display: none; }
+details.ctl-menu > summary::after { content: " ▾"; color: var(--muted); }
+details.ctl-menu-right > summary::after { content: ""; }
+details.ctl-menu[open] > summary { background: var(--accent-soft); }
+.ctl-menu-list { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; min-width: 11rem; display: grid; gap: var(--s-1); padding: var(--s-2) var(--s-3); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--sh-3, 0 8px 24px #0006); }
+.ctl-menu-right .ctl-menu-list { left: auto; right: 0; }
+.ctl-menu-list hr { border: 0; border-top: 1px solid var(--line); margin: var(--s-1) 0; width: 100%; }
+pre.logs.nowrap { white-space: pre; overflow-wrap: normal; overflow-x: auto; }
+.logpane.log-full { position: fixed; inset: 0; z-index: 1000; background: var(--bg, #111); padding: var(--s-3); display: flex; flex-direction: column; }
+.logpane.log-full pre.logs { flex: 1; height: auto; max-height: none; min-height: 0; }
+.chart-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: var(--s-3) 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.chart-tile { display: grid; gap: 2px; padding: var(--s-2) var(--s-3); background: var(--card-2); min-width: 0; }
+.chart-tile small { color: var(--muted); font-size: var(--fs-xs); }
+.chart-tile b { font-size: var(--fs-lg, 1.15rem); font-weight: 650; }
+.chart-tile .spark { display: block; height: 28px; } .chart-tile .spark svg { width: 100%; height: 28px; display: block; }
+@media (max-width: 720px) { .chart-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
