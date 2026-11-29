@@ -9,5 +9,5 @@ BuildArg=SAVAPAGE_VERSION=1.7.0-final
 BuildArg=SAVAPAGE_SOURCE_TAG=1.7.0.20260729
 
 [Service]
-ExecStartPre=/bin/sh -c 'n=0; until getent hosts registry-1.docker.io >/dev/null && getent hosts code.savapage.org >/dev/null; do n=$$((n+1)); [ $$n -lt 60 ] || exit 0; sleep 2; done'
+ExecStartPre=/bin/sh -c 'n=0; until curl -s -o /dev/null --max-time 5 https://registry-1.docker.io/v2/ && curl -s -o /dev/null --max-time 5 https://code.savapage.org/; do n=$$((n+1)); [ $$n -lt 100 ] || exit 0; sleep 3; done'
 TimeoutStartSec=1200
