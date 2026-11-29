@@ -196,7 +196,7 @@ const T = {
     remove: "Remover", 
     linkName: "Nome", linkUrl: "https://…", linkBad: "Use um endereço http:// ou https://",
     updateAvailable: "Atualização disponível",
-    getApp: "Instalar", contTitle: "O que vai ser instalado", contContainers: (n) => `Containers (${n})`, contMain: "principal", contOptOn: "opcional · ligado por padrão", contOptOff: "opcional · desligado por padrão", contBuilt: "construída aqui", contSettings: "Ao instalar", contDefault: "padrão", contManual: "você informa", contGenerated: (n) => `${n} ${n === 1 ? "senha ou chave é gerada" : "senhas e chaves são geradas"} e guardada${n === 1 ? "" : "s"} no Podman`, contVarDefault: "padrão", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
+    getApp: "Instalar", consoleShell: "Shell", consoleShellAuto: "Automático", consoleFull: "Tela cheia", consoleFullExit: "Sair da tela cheia", contTitle: "O que vai ser instalado", contContainers: (n) => `Containers (${n})`, contMain: "principal", contOptOn: "opcional · ligado por padrão", contOptOff: "opcional · desligado por padrão", contBuilt: "construída aqui", contSettings: "Ao instalar", contDefault: "padrão", contManual: "você informa", contGenerated: (n) => `${n} ${n === 1 ? "senha ou chave é gerada" : "senhas e chaves são geradas"} e guardada${n === 1 ? "" : "s"} no Podman`, contVarDefault: "padrão", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
     httpsNeeded: "precisa de HTTPS",
     httpsWarn: "Este app precisa de HTTPS: pela rede local (HTTP) o cofre e o service worker falham sem avisar. Use o acesso pela tailnet.",
     podmanOld: (need, host) => `Este app precisa do Podman ${need}+; o host tem ${host}. Atualize o Podman antes de instalar.`,
@@ -475,7 +475,7 @@ const T = {
     remove: "Remove", 
     linkName: "Name", linkUrl: "https://…", linkBad: "Use an http:// or https:// address",
     updateAvailable: "Update available",
-    getApp: "Install", contTitle: "What will be installed", contContainers: (n) => `Containers (${n})`, contMain: "main", contOptOn: "optional · on by default", contOptOff: "optional · off by default", contBuilt: "built here", contSettings: "At install", contDefault: "default", contManual: "you provide it", contGenerated: (n) => `${n} ${n === 1 ? "secret is" : "secrets are"} generated and kept by Podman`, contVarDefault: "default", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
+    getApp: "Install", consoleShell: "Shell", consoleShellAuto: "Automatic", consoleFull: "Full screen", consoleFullExit: "Exit full screen", contTitle: "What will be installed", contContainers: (n) => `Containers (${n})`, contMain: "main", contOptOn: "optional · on by default", contOptOff: "optional · off by default", contBuilt: "built here", contSettings: "At install", contDefault: "default", contManual: "you provide it", contGenerated: (n) => `${n} ${n === 1 ? "secret is" : "secrets are"} generated and kept by Podman`, contVarDefault: "default", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
     httpsNeeded: "needs HTTPS",
     httpsWarn: "This app needs HTTPS: over the local network (HTTP) the vault and the service worker fail without saying why. Use tailnet access.",
     podmanOld: (need, host) => `This app needs Podman ${need}+; the host has ${host}. Update Podman before installing.`,
@@ -5039,6 +5039,7 @@ function consolePane(unit) {
     tela.scrollTop = tela.scrollHeight;
   };
   tela.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && quadro.classList.contains("term-full")) { ev.preventDefault(); cheia.click(); return; }
     const d = termKey(ev);
     if (d === null || d === undefined) return;
     ev.preventDefault();
@@ -5049,11 +5050,21 @@ function consolePane(unit) {
     enviar(((ev.clipboardData || {}).getData || (() => ""))("text").replace(/\r?\n/g, "\r"));
   });
   const atalho = (rotulo, d) => h("button", { type: "button", class: "ghost", onclick: () => { enviar(d); tela.focus(); } }, rotulo);
+  const shell = S.termShell || "auto";
+  const escolha = h("span", { class: "seg shell-pick", role: "group", "aria-label": t("consoleShell") },
+    ...[["auto", t("consoleShellAuto")], ["sh", "Sh"], ["bash", "Bash"]].map(([v, r]) =>
+      h("button", { type: "button", class: shell === v ? "on" : "", "aria-pressed": String(shell === v),
+                    onclick: () => { if (shell !== v) { S.termShell = v; showConsole(unit); } } }, r)));
+  const cheia = h("button", { type: "button", class: "ghost", onclick: () => {
+    const ligada = quadro.classList.toggle("term-full");
+    cheia.textContent = ligada ? t("consoleFullExit") : t("consoleFull");
+    tela.focus();
+  } }, t("consoleFull"));
   const quadro = h("div", { class: "consolepane" },
-    h("div", { class: "row" }, atalho("Ctrl-C", "\x03"), atalho("Ctrl-D", "\x04"), atalho("Tab", "\t"), estado),
+    h("div", { class: "row" }, escolha, atalho("Ctrl-C", "\x03"), atalho("Ctrl-D", "\x04"), atalho("Tab", "\t"), cheia, estado),
     h("p", { class: "help" }, unit === "host" ? t("consoleHostHint") : t("consoleHint")), tela);
   const proto = (typeof location !== "undefined" && location.protocol === "https:") ? "wss" : "ws";
-  const ws = new WebSocket(`${proto}://${(typeof location !== "undefined" && location.host) || ""}/api/shell?unit=${encodeURIComponent(unit)}`);
+  const ws = new WebSocket(`${proto}://${(typeof location !== "undefined" && location.host) || ""}/api/shell?unit=${encodeURIComponent(unit)}&shell=${shell}`);
   S.termWs = ws;
   ws.onopen = () => {
     estado.textContent = t("logLive");

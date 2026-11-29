@@ -29,6 +29,9 @@ IDLE_LIMIT = 15 * 60                # a console nobody types in for this long is
 PING_EVERY = 20
 # bash when the image has it, sh when not. `command -v` first: a failed `exec` ends a POSIX shell.
 SHELL_CMD = "command -v bash >/dev/null 2>&1 && exec bash || exec sh"
+# What the console's shell picker runs: the default above, always sh, or bash (sh with a word about it when the image has none).
+SHELL_CMDS = {"auto": SHELL_CMD, "sh": "exec sh",
+              "bash": "command -v bash >/dev/null 2>&1 && exec bash || { echo 'bash is not in this image: using sh'; exec sh; }"}
 
 OP_CONT, OP_TEXT, OP_BIN, OP_CLOSE, OP_PING, OP_PONG = 0x0, 0x1, 0x2, 0x8, 0x9, 0xA
 

@@ -3495,7 +3495,7 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, code, data):
         self._send(code, json.dumps(data, ensure_ascii=False).encode())
 
-    def _shell(self, unit):
+    def _shell(self, unit, shell="auto"):
         """A console in the unit's container: `podman exec -it` on a pty, over a WebSocket.
 
         Whoever holds the token already controls every service, so a console adds no power, only
@@ -3532,10 +3532,10 @@ class Handler(BaseHTTPRequestHandler):
                 subprocess.run([PODMAN, "exec", nome, "sh", "-c", wsterm.reap_cmd(marca)],
                                capture_output=True, timeout=15)
             if unit == HOST_SHELL:     # our own session leader: stopping it takes the shell with it, no reaping
-                motivo = wsterm.serve(self.connection, ["env", "TERM=dumb", "sh", "-c", wsterm.SHELL_CMD])
+                motivo = wsterm.serve(self.connection, ["env", "TERM=dumb", "sh", "-c", wsterm.SHELL_CMDS[shell]])
             else:
                 motivo = wsterm.serve(self.connection, [PODMAN, "exec", "-it", "-e", "TERM=dumb", "-e", f"QH_CONSOLE={marca}",
-                                                        nome, "sh", "-c", wsterm.SHELL_CMD], limpar=limpar)
+                                                        nome, "sh", "-c", wsterm.SHELL_CMDS[shell]], limpar=limpar)
             job.write(f"console in {nome}: {motivo}, {round(time.time() - job.started)}s\n")
             job.rc = 0
         except Exception as e:                       # the connection is gone either way
@@ -4108,7 +4108,9 @@ class Handler(BaseHTTPRequestHandler):
             unit = q.get("unit", "")
             if unit != HOST_SHELL and not unit_exists(unit):
                 return self._json(400, {"error": loc("unknown unit")})
-            return self._shell(unit)
+            if q.get("shell", "auto") not in wsterm.SHELL_CMDS:
+                return self._json(400, {"error": loc("unknown action")})
+            return self._shell(unit, q.get("shell", "auto"))
         if url.path == "/api/logs/stream":
             unit = q.get("unit", "")
             if log_source(unit) is None:

@@ -1318,3 +1318,6 @@ button.env-q { border-radius: 4px; }
 .cont-row .tag.off { opacity: .7; }
 .tag-chip, .cont-row .tag { display: inline-block; width: auto; min-height: 0; background: var(--card-2); color: var(--muted); box-shadow: none; padding: .1rem var(--s-2); font-size: var(--fs-xs); font-weight: 500; text-transform: none; letter-spacing: 0; line-height: 1.5; }
 .tag-chip:hover { background: var(--accent-soft); color: var(--fg); }
+.consolepane.term-full { position: fixed; inset: 0; z-index: 1000; background: var(--bg, #111); padding: var(--s-3); display: flex; flex-direction: column; }
+.consolepane.term-full pre.term { flex: 1; height: auto; max-height: none; min-height: 0; }
+.shell-pick button.on { background: var(--accent-soft); color: var(--fg); }
