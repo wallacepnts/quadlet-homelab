@@ -1,0 +1,44 @@
+[Unit]
+Description=Nuvio database admin (pgweb, read-only)
+After=nuvio-db.service
+Requires=nuvio-db.service
+
+[Container]
+Image=docker.io/sosedoff/pgweb:0.17.0
+ContainerName=nuvio-pgweb
+Exec=-c "exec pgweb --bind=0.0.0.0 --listen=8081 --readonly --auth-user=nuvio --auth-pass=\"$$PGWEB_PASS\" --url=\"postgres://supabase_admin:$$DB_PASS@db:5432/postgres?sslmode=disable\""
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+Network=nuvio-net.network
+NetworkAlias=pgweb
+PublishPort=8150:8081
+
+Secret=nuvio-postgres-password,type=env,target=DB_PASS
+Secret=nuvio-pgweb-password,type=env,target=PGWEB_PASS
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null -u "nuvio:$$PGWEB_PASS" http://127.0.0.1:8081/ || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=nuvio-pgweb
+Label=tsdproxy.port.web=443/https:8081/http
+Label=tsdproxy.dash.icon=mdi/database-search
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

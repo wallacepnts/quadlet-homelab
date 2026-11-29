@@ -26,9 +26,20 @@
   "icon": { "bg": "#5328b8", "bg2": "#2e1670" },
   "units": {
     "postiz": { "image": "v{version}" },
-    "postiz-postgres": { "upstream": "compose:gitroomhq/postiz-app:docker-compose.yaml" },
+    "postiz-postgres": {
+      "upstream": "compose:gitroomhq/postiz-app:docker-compose.yaml",
+      "db": {
+        "kind": "postgres",
+        "user": "postiz-user",
+        "database": "postiz",
+        "password": "postiz-db-password"
+      }
+    },
     "postiz-temporal": { "upstream": "compose:gitroomhq/postiz-app:docker-compose.yaml" },
     "postiz-temporal-postgres": { "upstream": "compose:gitroomhq/postiz-app:docker-compose.yaml" },
-    "postiz-redis": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+-alpine[0-9]+\\.[0-9]+$" }
+    "postiz-redis": {
+      "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+-alpine[0-9]+\\.[0-9]+$",
+      "db": { "kind": "valkey" }
+    }
   }
 }

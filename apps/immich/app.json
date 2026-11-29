@@ -23,7 +23,13 @@
   "units": {
     "immich": { "upstream": "immich-app/immich", "image": "v{version}" },
     "immich-machine-learning": { "upstream": "immich-app/immich", "image": "v{version}" },
-    "immich-postgres": { "upstream": "compose:immich-app/immich:docker/docker-compose.yml" },
-    "immich-redis": { "upstream": "compose:immich-app/immich:docker/docker-compose.yml" }
+    "immich-postgres": {
+      "upstream": "compose:immich-app/immich:docker/docker-compose.yml",
+      "db": { "kind": "postgres", "user": "postgres", "database": "immich", "password": "immich-db-password" }
+    },
+    "immich-redis": {
+      "upstream": "compose:immich-app/immich:docker/docker-compose.yml",
+      "db": { "kind": "valkey" }
+    }
   }
 }

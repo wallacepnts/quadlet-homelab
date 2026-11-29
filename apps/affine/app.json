@@ -24,6 +24,9 @@
   "units": {
     "affine": { "upstream": "toeverything/AFFiNE" },
     "affine-postgres": { "upstream": "compose:toeverything/AFFiNE:.docker/selfhost/compose.yml" },
-    "affine-redis": { "upstream": "compose:toeverything/AFFiNE:.docker/selfhost/compose.yml" }
+    "affine-redis": {
+      "upstream": "compose:toeverything/AFFiNE:.docker/selfhost/compose.yml",
+      "db": { "kind": "redis" }
+    }
   }
 }

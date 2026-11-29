@@ -13,3 +13,5 @@
 **Backup** stops the stack, so it takes a few seconds of downtime. The data is the database folder and the storage folder under the app's volumes.
 
 **Mail.** Password-reset e-mail does not work: no mail server is configured, as in the project's own self-hosted setup.
+
+**Database admin.** An install option adds pgweb, a web page to read the database, behind a user (`nuvio`) and a password (the `nuvio-pgweb-password` secret, in Podman), on its own tailnet address. It is read-only on purpose.

@@ -21,6 +21,14 @@
   "units": {
     "zabbix": { "upstream": "zabbix/zabbix-docker", "image": "alpine-{version}" },
     "zabbix-server": { "upstream": "zabbix/zabbix-docker", "image": "alpine-{version}" },
-    "zabbix-postgres": { "upstream": "registry:^17\\.[0-9]+-alpine$" }
+    "zabbix-postgres": {
+      "upstream": "registry:^17\\.[0-9]+-alpine$",
+      "db": {
+        "kind": "postgres",
+        "user": "zabbix",
+        "database": "zabbix",
+        "password": "zabbix-postgres-password"
+      }
+    }
   }
 }

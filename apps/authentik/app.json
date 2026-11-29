@@ -18,6 +18,14 @@
   "units": {
     "authentik": { "upstream": "goauthentik/authentik" },
     "authentik-worker": { "upstream": "goauthentik/authentik" },
-    "authentik-postgres": { "upstream": "compose:https://goauthentik.io/docker-compose.yml" }
+    "authentik-postgres": {
+      "upstream": "compose:https://goauthentik.io/docker-compose.yml",
+      "db": {
+        "kind": "postgres",
+        "user": "authentik",
+        "database": "authentik",
+        "password": "authentik-postgres-password"
+      }
+    }
   }
 }

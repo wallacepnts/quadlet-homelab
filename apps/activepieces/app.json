@@ -51,6 +51,9 @@
     "activepieces": {},
     "activepieces-worker": {},
     "activepieces-postgres": { "upstream": "compose:activepieces/activepieces:docker-compose.yml" },
-    "activepieces-redis": { "upstream": "compose:activepieces/activepieces:docker-compose.yml" }
+    "activepieces-redis": {
+      "upstream": "compose:activepieces/activepieces:docker-compose.yml",
+      "db": { "kind": "redis" }
+    }
   }
 }

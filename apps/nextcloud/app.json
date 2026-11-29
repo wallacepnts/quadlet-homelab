@@ -87,12 +87,28 @@
       "image": "{version}",
       "title": { "en": "Background jobs", "pt": "Tarefas em segundo plano" }
     },
-    "nextcloud-redis": { "upstream": "-" },
-    "nextcloud-postgres": { "upstream": "-" },
+    "nextcloud-redis": { "upstream": "-", "db": { "kind": "redis" } },
+    "nextcloud-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "nextcloud",
+        "database": "nextcloud",
+        "password": "nextcloud-postgres-password"
+      }
+    },
     "nextcloud-web": {
       "upstream": "-",
       "title": { "en": "Web server (nginx)", "pt": "Servidor web (nginx)" }
     },
-    "nextcloud-mariadb": { "upstream": "-" }
+    "nextcloud-mariadb": {
+      "upstream": "-",
+      "db": {
+        "kind": "mariadb",
+        "user": "nextcloud",
+        "database": "nextcloud",
+        "password": "nextcloud-mariadb-password"
+      }
+    }
   }
 }

@@ -230,9 +230,17 @@
       "image": "{version}",
       "title": { "en": "Real-time", "pt": "Tempo real" }
     },
-    "doory-postgres": { "upstream": "-" },
+    "doory-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "doory",
+        "database": "doory",
+        "password": "doory-postgres-password"
+      }
+    },
     "doory-mcp": { "upstream": "shaongitbd/doory", "image": "{version}", "title": "MCP" },
-    "doory-redis": { "upstream": "-" },
+    "doory-redis": { "upstream": "-", "db": { "kind": "redis" } },
     "doory-ai": { "upstream": "-", "title": { "en": "AI server", "pt": "Servidor de IA" } }
   }
 }

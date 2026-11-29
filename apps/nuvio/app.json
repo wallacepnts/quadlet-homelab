@@ -25,7 +25,8 @@
     "nuvio-service-role-key": "shell b() { openssl enc -base64 -A | tr '+/' '-_' | tr -d '='; }; s=$(podman secret inspect --showsecret --format '{{.SecretData}}' nuvio-jwt-secret | tr -d '\\n'); h=$(printf '%s' '{\"alg\":\"HS256\",\"typ\":\"JWT\"}' | b); i=$(date +%s); p=$(printf '{\"role\":\"service_role\",\"iss\":\"supabase\",\"iat\":%s,\"exp\":%s}' $i $((i+157680000)) | b); g=$(printf '%s.%s' $h $p | openssl dgst -binary -sha256 -hmac \"$s\" | b); printf '%s.%s.%s' $h $p $g",
     "nuvio-dashboard-password": "rand-hex 20",
     "nuvio-s3-access-key-id": "rand-hex 16",
-    "nuvio-s3-access-key-secret": "rand-hex 32"
+    "nuvio-s3-access-key-secret": "rand-hex 32",
+    "nuvio-pgweb-password": "rand-alnum 24"
   },
   "managed": {
     "files/Caddyfile": "%h/.config/containers/volumes/nuvio/Caddyfile",
@@ -98,6 +99,26 @@
     "files/migrations/00000000000011_hosted_sync_updates.sql": "%h/.config/containers/volumes/nuvio/migrations/00000000000011_hosted_sync_updates.sql",
     "files/nuvio-setup.sh": "%h/.config/containers/volumes/nuvio/nuvio-setup.sh"
   },
+  "options": {
+    "dbadmin": {
+      "question": {
+        "en": "A web admin for the database (pgweb)?",
+        "pt": "Um painel web para o banco (pgweb)?"
+      },
+      "default": "off",
+      "values": {
+        "off": { "label": { "en": "No (the default)", "pt": "Não (o padrão)" } },
+        "on": {
+          "label": {
+            "en": "Yes — pgweb, read-only, behind a user and a password, on its own tailnet address",
+            "pt": "Sim — o pgweb, só leitura, atrás de usuário e senha, num endereço próprio da tailnet"
+          },
+          "units": ["nuvio-pgweb"],
+          "secrets": ["nuvio-pgweb-password"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#0d1220" },
   "backup": { "mode": "stop" },
   "units": {
@@ -109,7 +130,17 @@
     "nuvio-storage": { "upstream": "-", "title": { "en": "File storage", "pt": "Armazenamento" } },
     "nuvio-imgproxy": { "upstream": "-", "title": { "en": "Image proxy", "pt": "Proxy de imagens" } },
     "nuvio-functions": { "upstream": "-", "title": { "en": "Edge functions", "pt": "Funções de borda" } },
-    "nuvio-db": { "upstream": "-", "title": { "en": "Database", "pt": "Banco de dados" } },
-    "nuvio-setup": { "upstream": "-", "title": { "en": "Setup", "pt": "Configuração" } }
+    "nuvio-db": {
+      "upstream": "-",
+      "title": { "en": "Database", "pt": "Banco de dados" },
+      "db": {
+        "kind": "postgres",
+        "user": "supabase_admin",
+        "database": "postgres",
+        "password": "nuvio-postgres-password"
+      }
+    },
+    "nuvio-setup": { "upstream": "-", "title": { "en": "Setup", "pt": "Configuração" } },
+    "nuvio-pgweb": { "upstream": "-", "title": { "en": "Database admin", "pt": "Painel do banco" } }
   }
 }

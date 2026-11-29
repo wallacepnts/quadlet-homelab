@@ -35,7 +35,8 @@
   "icon": { "bg": "#eaf4e7", "bg2": "#d2e7cc" },
   "units": {
     "paperless-ngx-broker": {
-      "upstream": "compose:paperless-ngx/paperless-ngx:docker/compose/docker-compose.sqlite-tika.yml"
+      "upstream": "compose:paperless-ngx/paperless-ngx:docker/compose/docker-compose.sqlite-tika.yml",
+      "db": { "kind": "valkey" }
     },
     "paperless-ngx-tika": {
       "upstream": "compose:paperless-ngx/paperless-ngx:docker/compose/docker-compose.sqlite-tika.yml"
@@ -44,7 +45,13 @@
       "upstream": "compose:paperless-ngx/paperless-ngx:docker/compose/docker-compose.sqlite-tika.yml"
     },
     "paperless-ngx-postgres": {
-      "upstream": "compose:paperless-ngx/paperless-ngx:docker/compose/docker-compose.postgres-tika.yml"
+      "upstream": "compose:paperless-ngx/paperless-ngx:docker/compose/docker-compose.postgres-tika.yml",
+      "db": {
+        "kind": "postgres",
+        "user": "paperless",
+        "database": "paperless",
+        "password": "paperless-ngx-db-password"
+      }
     }
   }
 }

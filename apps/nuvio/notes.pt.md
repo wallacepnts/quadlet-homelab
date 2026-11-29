@@ -13,3 +13,5 @@
 **O backup** para a stack, então há alguns segundos fora do ar. Os dados são a pasta do banco e a do armazenamento, nos volumes do app.
 
 **E-mail.** O e-mail de redefinição de senha não funciona: não há servidor de e-mail configurado, como no setup self-hosted do próprio projeto.
+
+**Painel do banco.** Uma opção de instalação acrescenta o pgweb, uma página web para ler o banco, atrás de um usuário (`nuvio`) e de uma senha (o secret `nuvio-pgweb-password`, no Podman), num endereço próprio da tailnet. Ele é só leitura de propósito.
