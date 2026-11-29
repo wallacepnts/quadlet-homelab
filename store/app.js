@@ -196,7 +196,7 @@ const T = {
     remove: "Remover", 
     linkName: "Nome", linkUrl: "https://…", linkBad: "Use um endereço http:// ou https://",
     updateAvailable: "Atualização disponível",
-    getApp: "Instalar", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
+    getApp: "Instalar", contTitle: "O que vai ser instalado", contContainers: (n) => `Containers (${n})`, contMain: "principal", contOptOn: "opcional · ligado por padrão", contOptOff: "opcional · desligado por padrão", contBuilt: "construída aqui", contSettings: "Ao instalar", contDefault: "padrão", contManual: "você informa", contGenerated: (n) => `${n} ${n === 1 ? "senha ou chave é gerada" : "senhas e chaves são geradas"} e guardada${n === 1 ? "" : "s"} no Podman`, contVarDefault: "padrão", factTags: "Assuntos", tagSearch: "Ver os apps com este assunto", factCategory: "Categoria", factAuthor: "Desenvolvedor", cancelling: "Cancelando…", installCancelled: "Instalação cancelada", installCustom: "Instalação personalizada…", installMore: "Instalação personalizada", lbPrev: "Anterior", lbNext: "Próxima", lbClose: "Fechar", lkSite: "Site", lkRepoGh: "Repositório no GitHub", lkRepo: "Repositório", lkDocs: "Documentação", lkDemo: "Demonstração", lkVideo: "Vídeo", factSize: "Tamanho", factLicense: "Licença", factArch: "Arquitetura", factVersion: "Versão", factUpdated: "Atualizado em", factRequires: "Requer", factAccess: "Acesso", accessTailnetHttps: "Tailnet (precisa de HTTPS)", installing: (n) => `Instalando ${n}`, inBackground: "Continuar em segundo plano", installNow: "Instalar agora", advanced: "Avançado", rolledBack: "voltou à versão anterior", techDetails: "Detalhes técnicos", logTitle: "O que foi feito", closeLabel: "Fechar",
     httpsNeeded: "precisa de HTTPS",
     httpsWarn: "Este app precisa de HTTPS: pela rede local (HTTP) o cofre e o service worker falham sem avisar. Use o acesso pela tailnet.",
     podmanOld: (need, host) => `Este app precisa do Podman ${need}+; o host tem ${host}. Atualize o Podman antes de instalar.`,
@@ -475,7 +475,7 @@ const T = {
     remove: "Remove", 
     linkName: "Name", linkUrl: "https://…", linkBad: "Use an http:// or https:// address",
     updateAvailable: "Update available",
-    getApp: "Install", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
+    getApp: "Install", contTitle: "What will be installed", contContainers: (n) => `Containers (${n})`, contMain: "main", contOptOn: "optional · on by default", contOptOff: "optional · off by default", contBuilt: "built here", contSettings: "At install", contDefault: "default", contManual: "you provide it", contGenerated: (n) => `${n} ${n === 1 ? "secret is" : "secrets are"} generated and kept by Podman`, contVarDefault: "default", factTags: "Topics", tagSearch: "See the apps on this topic", factCategory: "Category", factAuthor: "Developer", cancelling: "Cancelling…", installCancelled: "Install cancelled", installCustom: "Custom install…", installMore: "Custom install", lbPrev: "Previous", lbNext: "Next", lbClose: "Close", lkSite: "Website", lkRepoGh: "GitHub repository", lkRepo: "Repository", lkDocs: "Documentation", lkDemo: "Demo", lkVideo: "Video", factSize: "Size", factLicense: "License", factArch: "Architecture", factVersion: "Version", factUpdated: "Updated", factRequires: "Requires", factAccess: "Access", accessTailnetHttps: "Tailnet (needs HTTPS)", installing: (n) => `Installing ${n}`, inBackground: "Continue in the background", installNow: "Install now", advanced: "Advanced", rolledBack: "rolled back to the previous version", techDetails: "Technical details", logTitle: "What was done", closeLabel: "Close",
     httpsNeeded: "needs HTTPS",
     httpsWarn: "This app needs HTTPS: over the local network (HTTP) the vault and the service worker fail without saying why. Use tailnet access.",
     podmanOld: (need, host) => `This app needs Podman ${need}+; the host has ${host}. Update Podman before installing.`,
@@ -2024,6 +2024,59 @@ function renderInfo() {
     sem.length ? h("span", { class: "note" }, " ", t("noArm")(arq.host, sem.join(", "))) : null);
 }
 
+// The page before the install: what the app brings (its containers, the optional ones marked with what switches them on)
+// and what the install will ask or decide, with the defaults.
+function renderContents(a) {
+  const caixa = $("p-contents");
+  caixa.hidden = true;
+  if (!a || gerenciando(a) || a.installed) return;
+  const todas = [...(a.units || []), ...(a.off_units || [])];
+  const unidades = [...todas.filter((u) => u.unit === a.main_unit), ...todas.filter((u) => u.unit !== a.main_unit)];
+  const ops = a.options || [];
+  const ligadaPor = (u) => {      // [option, value] pairs that name the unit
+    const r = [];
+    for (const o of ops) for (const v of o.values) if ((v.units || []).includes(u.unit)) r.push([o, v]);
+    return r;
+  };
+  const nome = (u) => {
+    if (u.unit === a.main_unit) return a.name;
+    const ti = u.title && (typeof u.title === "object" ? (u.title[S.lang] || u.title.en) : u.title);
+    if (ti) return ti;
+    const base = u.unit.replace(new RegExp(`^${a.id}-?`), "") || a.name;
+    return base.charAt(0).toUpperCase() + base.slice(1).replace(/-/g, " ");
+  };
+  const imagem = (u) => (/\.build$/.test(u.image || "") ? t("contBuilt") : String(u.image || "").replace(/^(docker\.io|ghcr\.io|quay\.io|lscr\.io)\//, "").replace(/^library\//, ""));
+  const linhas = unidades.map((u) => {
+    const por = ligadaPor(u);
+    const padrao = por.some(([o, v]) => v.value === o.default);
+    return h("div", { class: "cont-row" },
+      h("span", { class: "cont-name" }, nome(u)),
+      u.unit === a.main_unit ? h("span", { class: "tag" }, t("contMain")) : null,
+      u.optional ? h("span", { class: `tag ${padrao ? "" : "off"}` }, padrao ? t("contOptOn") : t("contOptOff")) : null,
+      h("span", { class: "muted cont-img" }, imagem(u)));
+  });
+  const ajustes = [];
+  for (const o of ops) {
+    const padrao = o.values.find((v) => v.value === o.default) || o.values[0];
+    ajustes.push(h("div", { class: "cont-set" }, h("span", {}, askText(o.question)),
+      h("span", { class: "muted" }, `${t("contDefault")}: ${askText(padrao.label)}`)));
+  }
+  for (const v of (a.asks && a.asks.vars) || []) {
+    const rot = v.field && v.field.label ? (v.field.label[S.lang] || v.field.label.en) : v.name;
+    ajustes.push(h("div", { class: "cont-set" }, h("span", {}, rot), h("span", { class: "muted" }, v.default ? `${t("contDefault")}: ${v.default}` : "")));
+  }
+  for (const m of (a.asks && a.asks.secrets) || []) {
+    const rot = m.field && m.field.label ? (m.field.label[S.lang] || m.field.label.en) : m.secret;
+    ajustes.push(h("div", { class: "cont-set" }, h("span", {}, rot), h("span", { class: "muted" }, t("contManual"))));
+  }
+  if (a.secrets_generated) ajustes.push(h("div", { class: "cont-set" }, h("span", { class: "muted" }, t("contGenerated")(a.secrets_generated))));
+  if (!linhas.length && !ajustes.length) return;
+  caixa.hidden = false;
+  fill(caixa, h("h3", {}, t("contTitle")),
+    linhas.length ? h("div", { class: "cont-list" }, h("strong", {}, t("contContainers")(linhas.length)), ...linhas) : null,
+    ajustes.length ? h("div", { class: "cont-list" }, h("strong", {}, t("contSettings")), ...ajustes) : null);
+}
+
 function stateClass(v) {
   if (v === "paused") return "warn";
   if (["active", "healthy", "up"].includes(v)) return "ok";
@@ -2263,6 +2316,7 @@ function renderPanel() {
     ...baixas.map((b) => h("div", { class: "dl-row" },
       h("a", { class: "button dl-btn", href: `/api/files/download?path=${encodeURIComponent(`${a.id}/${b.file}`)}`, download: "" }, `⬇ ${b.label[S.lang] || b.label.en}`),
       b.hint && (b.hint[S.lang] || b.hint.en) ? h("span", { class: "muted" }, b.hint[S.lang] || b.hint.en) : null)));
+  renderContents(a);
   $("p-perms").hidden = !perms.length;
   fill($("p-perms"), ...(perms.length ? [h("strong", {}, t("permsTitle"))] : []),
     ...perms.map((p) => h("div", { class: `perm perm-${p.kind}` },

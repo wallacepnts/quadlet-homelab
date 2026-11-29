@@ -5229,6 +5229,8 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
             "installed_image": imagepin.effective_image(p) if p else None,
             "templated": u.stem in imagepin.templates(s.ini),
             "installed": p is not None,
+            # Switched on only by an install option (app.json options): the page before the install says so.
+            "optional": u.stem in manifest.option_units(s.manifest),
             # A drop-in beside the unit (overrides.py): the store's Customize screen wrote it.
             "override": bool(p and overrides.read_override(p) is not None),
             # The person rewrote the whole `.container` (the store's "your own .container"): qh installs that one.
@@ -5260,11 +5262,19 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         "architectures": vitrine.get("architectures"),
         # An install choice the developer offers (app.json options): asked on the first install, read-only after.
         "options": [{"key": k, "question": o["question"], "default": o["default"], "chosen": s.options[k], "group": o.get("group"),
-                     "values": [{"value": n, "label": v["label"], "image_suffix": v.get("image_suffix", "")} for n, v in o["values"].items()]}
+                     "values": [{"value": n, "label": v["label"], "image_suffix": v.get("image_suffix", ""), "units": v.get("units", [])} for n, v in o["values"].items()]}
                     for k, o in (s.manifest.get("options") or {}).items()],
         "instance_of": (s.manifest.get("instance") or {}).get("of"),
         "icon_cfg": s.manifest.get("icon") or None,
+        # The optional containers the chosen options leave out: the page before the install lists them too, as off.
+        "off_units": [{"unit": u.stem, "optional": True,
+                       "title": ((s.manifest.get("units") or {}).get(u.stem) or {}).get("title"),
+                       "image": next((v for k, v in directives_of(u) if k == "Image"), "")}
+                      for u in sorted(s.dir.glob("*.container"))
+                      if u.stem in manifest.option_units(s.manifest) and u.stem not in {x.stem for x in s.units}],
         "options_locked": bool(instaladas) and bool(saved_options(s.home, d)),
+        # How many secrets the install makes by itself (the ones it asks for are in `asks`).
+        "secrets_generated": len([n for n in s.secrets() if n not in {m["secret"] for m in manuais}]),
         # What the install asks once and keeps in the app's .env (app.json choices): the panel shows each as a list at the first install
         "choices": [{"unit": u or "", "key": k, "question": q, "options": [{"value": v, "label": l} for v, l in opts]}
                     for u, k, q, opts in s.choices()],
