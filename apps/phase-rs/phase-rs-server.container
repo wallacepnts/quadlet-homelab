@@ -30,7 +30,7 @@ Notify=healthy
 Label=tsdproxy.enable=true
 Label=tsdproxy.autodetect=true
 Label=tsdproxy.name=phase-rs-server
-Label=tsdproxy.port.web=443/https:9374/http
+Label=tsdproxy.port.ws=443/https:9374/http
 Label=tsdproxy.dash.icon=mdi/cards-playing-outline
 
 [Service]
