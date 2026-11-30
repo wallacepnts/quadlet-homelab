@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "BentoPDF",
+  "short_desc": {
+    "en": "A PDF toolkit that runs in your browser.",
+    "pt": "Um kit de PDF que roda no seu navegador."
+  },
+  "description": {
+    "en": "A privacy-first PDF toolkit with more than a hundred tools: merge, split, reorder and rotate pages, compress, edit and add bookmarks, fill forms, sign, add watermarks and page numbers, extract text, tables and images, OCR, and convert to and from images, Word, Markdown and e-mail. Everything runs in the browser, so your files never leave your device and the server only hands out the page. It is available in Portuguese and other languages. This is the self-hosted build of the project",
+    "pt": "Um kit de PDF que prioriza a privacidade, com mais de cem ferramentas: juntar, dividir, reordenar e girar páginas, comprimir, editar e adicionar marcadores, preencher formulários, assinar, pôr marca d'água e números de página, extrair texto, tabelas e imagens, OCR, e converter de e para imagens, Word, Markdown e e-mail. Tudo roda no navegador, então os seus arquivos nunca saem do aparelho e o servidor só entrega a página. Está disponível em português e em outros idiomas. É a versão para hospedar do projeto"
+  },
+  "author": "alam00000",
+  "website": "https://www.bentopdf.com/",
+  "source": "https://github.com/alam00000/bentopdf",
+  "docs": "https://github.com/alam00000/bentopdf#readme",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["documents"],
+  "icon": { "bg": "#111827" },
+  "units": { "bentopdf": { "upstream": "alam00000/bentopdf" } }
+}

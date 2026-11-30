@@ -1,0 +1,37 @@
+[Unit]
+Description=BentoPDF (a privacy-first PDF toolkit that runs in the browser)
+
+[Container]
+Image=ghcr.io/alam00000/bentopdf-simple:v2.8.12
+ContainerName=bentopdf
+
+Network=tsdproxy-net.network
+PublishPort=8158:8080
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/etc/nginx/tmp:size=32M,mode=1777
+Tmpfs=/var/cache/nginx:size=64M,mode=1777
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q --spider http://127.0.0.1:8080/ || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=10s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=bentopdf
+Label=tsdproxy.port.web=443/https:8080/http
+Label=tsdproxy.dash.icon=mdi/file-pdf-box
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

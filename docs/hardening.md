@@ -39,6 +39,7 @@ and is maintained by hand.
 | `authentik-postgres` | yes | **none** + `User=70` |
 | `authentik-worker` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) + `User=0` |
 | `beaverhabits` | yes | **none** + `User=1000` |
+| `bentopdf` | yes | **none** |
 | `beszel` | yes | **none** |
 | `beszel-agent` | no | podman default |
 | `calibre-web-automated` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -655,6 +656,10 @@ The Nuvio backend is the project's Supabase stack, ten units. What each took, me
 - The two API keys are not random: they are JWTs signed with the JWT secret, so the `nuvio-anon-key` and `nuvio-service-role-key` recipes read `nuvio-jwt-secret` back with `podman secret inspect --showsecret` and sign with `openssl`. That needs the JWT secret created first, which the manifest order guarantees.
 - Not run: Studio, Realtime and the connection pooler of the project's compose (Studio is an admin UI reached by SSH tunnel; Realtime is behind a profile and the project's guides do not require it).
 - `nuvio-pgweb` (the optional database admin, pgweb 0.17.0) took every flag with no change: the image already runs as its own `pgweb` user, so it needs no `User=`; `ReadOnly=true` with `/tmp` on tmpfs and `DropCapability=ALL`. Tested running: no password answers 401, the user and password answer 200, a `select` runs and a `create table` is refused (`--readonly`). The database password reaches it as an environment secret and the URL is built in the shell at start, since the image has no other way to take it.
+
+### bentopdf
+
+The self-hosted build (`bentopdf-simple`; the project's plain `bentopdf` image is the commercial build) is static files on `nginx-unprivileged`, so it already runs as `nginx` (uid 101) on port 8080. It took every flag, tested running (the home page answering 200 and the `/pt/` page redirecting): `ReadOnly=true` and `DropCapability=ALL`, with three tmpfs that nginx needs because the image has no writable path: `/tmp` (64 MB), `/etc/nginx/tmp` (the pid file, `mode=1777`) and `/var/cache/nginx` (the temp folders, `mode=1777`). Without the last one it exits on `mkdir() "/var/cache/nginx/client_temp" failed (30: Read-only file system)`. The image has no `curl`, so the probe is `wget --spider`. The engine reads the version from the GitHub release `v2.8.12`; the registry carries it as `v2.8.12` and `2.8.12`.
 
 ### convertx
 

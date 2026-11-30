@@ -39,6 +39,7 @@ motivo — e se mantém na mão.
 | `authentik-postgres` | yes | **none** + `User=70` |
 | `authentik-worker` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) + `User=0` |
 | `beaverhabits` | yes | **none** + `User=1000` |
+| `bentopdf` | yes | **none** |
 | `beszel` | yes | **none** |
 | `beszel-agent` | no | podman default |
 | `calibre-web-automated` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -652,6 +653,10 @@ O servidor do Nuvio é a stack Supabase do projeto, em dez units. O que cada uma
 - As duas chaves da API não são aleatórias: são JWTs assinados com o segredo JWT, então as receitas `nuvio-anon-key` e `nuvio-service-role-key` leem o `nuvio-jwt-secret` de volta com `podman secret inspect --showsecret` e assinam com `openssl`. Isso exige o segredo JWT criado antes, o que a ordem do manifesto garante.
 - Fora: Studio, Realtime e o pooler de conexões do compose do projeto (o Studio é uma interface de administração acessada por túnel SSH; o Realtime fica atrás de um perfil e os guias do projeto não o exigem).
 - `nuvio-pgweb` (o painel opcional do banco, pgweb 0.17.0) aceitou todas as flags sem mudar nada: a imagem já roda como o usuário `pgweb`, então não precisa de `User=`; `ReadOnly=true` com `/tmp` em tmpfs e `DropCapability=ALL`. Testado rodando: sem senha responde 401, com usuário e senha responde 200, um `select` roda e um `create table` é recusado (`--readonly`). A senha do banco chega como secret de ambiente e a URL é montada no shell ao iniciar, porque a imagem não tem outro jeito de recebê-la.
+
+### bentopdf
+
+A versão para hospedar (`bentopdf-simple`; a imagem `bentopdf` do projeto é a comercial) é arquivo estático no `nginx-unprivileged`, então já roda como `nginx` (uid 101) na porta 8080. Aceitou todas as flags, testadas rodando (a página inicial respondendo 200 e a `/pt/` redirecionando): `ReadOnly=true` e `DropCapability=ALL`, com três tmpfs de que o nginx precisa porque a imagem não tem caminho gravável: `/tmp` (64 MB), `/etc/nginx/tmp` (o arquivo de pid, `mode=1777`) e `/var/cache/nginx` (as pastas temporárias, `mode=1777`). Sem o último ele sai com `mkdir() "/var/cache/nginx/client_temp" failed (30: Read-only file system)`. A imagem não tem `curl`, então a sonda é `wget --spider`. O motor lê a versão da release `v2.8.12` do GitHub; o registro a traz como `v2.8.12` e `2.8.12`.
 
 ### convertx
 
