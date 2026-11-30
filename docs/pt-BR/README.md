@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-120 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+121 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (186 das 190 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (187 das 191 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -194,6 +194,7 @@ aqui.
 | <img src="../../apps/changedetection/icon.svg" width="48" height="48" alt=""> | [changedetection.io](../../apps/changedetection) | Avisa quando uma página da web muda. |
 | <img src="../../apps/chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](../../apps/chromeos) | ChromeOS Flex num container. |
 | <img src="../../apps/collabora/icon.svg" width="48" height="48" alt=""> | [Collabora](../../apps/collabora) | Edite documentos no navegador. |
+| <img src="../../apps/convertx/icon.svg" width="48" height="48" alt=""> | [ConvertX](../../apps/convertx) | Converta arquivos entre mais de mil formatos. |
 | <img src="../../apps/cookcli/icon.svg" width="48" height="48" alt=""> | [CookCLI](../../apps/cookcli) | Guarde suas receitas como arquivos de texto simples. |
 | <img src="../../apps/copyparty/icon.svg" width="48" height="48" alt=""> | [CopyParty](../../apps/copyparty) | Um servidor de arquivos que aceita envios de qualquer aparelho. |
 | <img src="../../apps/cups/icon.svg" width="48" height="48" alt=""> | [CUPS](../../apps/cups) | Um servidor de impressão para as impressoras da sua rede. |

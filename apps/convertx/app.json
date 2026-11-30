@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ConvertX",
+  "short_desc": {
+    "en": "Convert files between 1000+ formats.",
+    "pt": "Converta arquivos entre mais de mil formatos."
+  },
+  "description": {
+    "en": "A self-hosted online file converter. Drop in images, video, audio, documents, ebooks, 3D models, data files or e-mails and pick the output format: it supports more than a thousand conversions by running well-known tools behind one page (FFmpeg, ImageMagick, Pandoc, LibreOffice, Calibre, Inkscape and others), several files at once, with a history of conversions and accounts for the people who use it. The files stay on your server and are deleted after a set time",
+    "pt": "Um conversor de arquivos online que você hospeda. Solte imagens, vídeo, áudio, documentos, ebooks, modelos 3D, arquivos de dados ou e-mails e escolha o formato de saída: são mais de mil conversões, feitas por ferramentas conhecidas atrás de uma só página (FFmpeg, ImageMagick, Pandoc, LibreOffice, Calibre, Inkscape e outras), vários arquivos de uma vez, com histórico das conversões e contas para quem usa. Os arquivos ficam no seu servidor e são apagados depois de um tempo"
+  },
+  "author": "C4illin",
+  "source": "https://github.com/C4illin/ConvertX",
+  "docs": "https://github.com/C4illin/ConvertX#readme",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["documents", "developer"],
+  "secrets": { "convertx-jwt-secret": "rand-hex 32" },
+  "icon": { "bg": "#0f172a" },
+  "backup": { "mode": "stop" }
+}

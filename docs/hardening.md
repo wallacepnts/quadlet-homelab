@@ -45,6 +45,7 @@ and is maintained by hand.
 | `casa` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `changedetection` | yes | **none** + `User=1000` |
 | `collabora` | no | 1 (`sys_chroot`) |
+| `convertx` | yes | **none** + `User=1000` |
 | `cookcli` | yes | **none** + `UserNS=keep-id` |
 | `copyparty` | yes | **none** + `User=1000` |
 | `cups` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
@@ -652,6 +653,10 @@ The Nuvio backend is the project's Supabase stack, ten units. What each took, me
 - The two API keys are not random: they are JWTs signed with the JWT secret, so the `nuvio-anon-key` and `nuvio-service-role-key` recipes read `nuvio-jwt-secret` back with `podman secret inspect --showsecret` and sign with `openssl`. That needs the JWT secret created first, which the manifest order guarantees.
 - Not run: Studio, Realtime and the connection pooler of the project's compose (Studio is an admin UI reached by SSH tunnel; Realtime is behind a profile and the project's guides do not require it).
 - `nuvio-pgweb` (the optional database admin, pgweb 0.17.0) took every flag with no change: the image already runs as its own `pgweb` user, so it needs no `User=`; `ReadOnly=true` with `/tmp` on tmpfs and `DropCapability=ALL`. Tested running: no password answers 401, the user and password answer 200, a `select` runs and a `create table` is refused (`--readonly`). The database password reaches it as an environment secret and the URL is built in the shell at start, since the image has no other way to take it.
+
+### convertx
+
+A Bun server on Debian that runs many converters (FFmpeg, ImageMagick, Pandoc with XeLaTeX, LibreOffice, Calibre, Inkscape). It took every flag, tested running with real conversions (an account made and signed in, an upload written to `/app/data/uploads`, then PNG to JPG with ImageMagick, Markdown to PDF with Pandoc and XeLaTeX, text to PDF and to DOCX with LibreOffice): `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000` (the image's own `convertx`; with `PUID` unset the entrypoint just `exec`s the server, and the engine does the `podman unshare chown` of the data folder). Two tmpfs are needed besides the data volume: `/tmp` (512 MB, where the converters work) and `/home/convertx` (256 MB, `mode=1777`): without the second, LibreOffice stops with `dconf-CRITICAL ... unable to create directory '/home/convertx/.cache/dconf': Read-only file system` and `Fatal Error: The application cannot be started`. The first LibreOffice conversion after a start can still fail once while it makes its profile in that tmpfs; the next one works. Pandoc's refusal of `.txt` (`Unknown input format 'txt'`) is the project's, also in an unhardened container.
 
 ### it-tools
 

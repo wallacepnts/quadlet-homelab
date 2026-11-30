@@ -1,0 +1,5 @@
+**First access.** The first visit asks for the first account (an e-mail and a password); after it, sign-up is closed, and you add people by turning `ACCOUNT_REGISTRATION` on (Configure) while they sign up. Use the tailnet address (https): over plain `http` the session cookie is refused, unless you set `HTTP_ALLOWED=true`.
+
+**Space and cleanup.** Uploads and results are kept under the app's data folder and deleted after `AUTO_DELETE_EVERY_N_HOURS` (24 by default; `0` keeps them). The container's `/tmp` is a 512 MB memory area, which is what a large video or ebook conversion works in: a very big file can run out of it. The image is large (about 4 GB) because it carries all the converters.
+
+**What it cannot do.** A few formats need a converter the image does not carry; the page lists, for each input, only what is possible. Plain text is not an input format of Pandoc (use Markdown, or LibreOffice for `.txt`). The first LibreOffice conversion after a start can fail once while it makes its profile; try it again.

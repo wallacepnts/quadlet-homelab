@@ -1,0 +1,5 @@
+**Primeiro acesso.** A primeira visita pede a primeira conta (um e-mail e uma senha); depois dela o cadastro fica fechado, e você adiciona pessoas ligando o `ACCOUNT_REGISTRATION` (Configurar) enquanto elas se cadastram. Use o endereço da tailnet (https): por `http` simples o cookie de sessão é recusado, a não ser que você defina `HTTP_ALLOWED=true`.
+
+**Espaço e limpeza.** Os envios e os resultados ficam na pasta de dados do app e são apagados depois de `AUTO_DELETE_EVERY_N_HOURS` (24 por padrão; `0` guarda). O `/tmp` do container é uma área de 512 MB na memória, onde uma conversão grande de vídeo ou ebook trabalha: um arquivo muito grande pode estourar. A imagem é grande (uns 4 GB) porque leva todos os conversores.
+
+**O que ele não faz.** Alguns formatos pedem um conversor que a imagem não traz; a página mostra, para cada entrada, só o que é possível. Texto puro não é um formato de entrada do Pandoc (use Markdown, ou o LibreOffice para `.txt`). A primeira conversão do LibreOffice depois de iniciar pode falhar uma vez enquanto ele cria o perfil; tente de novo.

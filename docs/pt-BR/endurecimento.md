@@ -45,6 +45,7 @@ motivo — e se mantém na mão.
 | `casa` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `changedetection` | yes | **none** + `User=1000` |
 | `collabora` | no | 1 (`sys_chroot`) |
+| `convertx` | yes | **none** + `User=1000` |
 | `cookcli` | yes | **none** + `UserNS=keep-id` |
 | `copyparty` | yes | **none** + `User=1000` |
 | `cups` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
@@ -649,6 +650,10 @@ O servidor do Nuvio é a stack Supabase do projeto, em dez units. O que cada uma
 - As duas chaves da API não são aleatórias: são JWTs assinados com o segredo JWT, então as receitas `nuvio-anon-key` e `nuvio-service-role-key` leem o `nuvio-jwt-secret` de volta com `podman secret inspect --showsecret` e assinam com `openssl`. Isso exige o segredo JWT criado antes, o que a ordem do manifesto garante.
 - Fora: Studio, Realtime e o pooler de conexões do compose do projeto (o Studio é uma interface de administração acessada por túnel SSH; o Realtime fica atrás de um perfil e os guias do projeto não o exigem).
 - `nuvio-pgweb` (o painel opcional do banco, pgweb 0.17.0) aceitou todas as flags sem mudar nada: a imagem já roda como o usuário `pgweb`, então não precisa de `User=`; `ReadOnly=true` com `/tmp` em tmpfs e `DropCapability=ALL`. Testado rodando: sem senha responde 401, com usuário e senha responde 200, um `select` roda e um `create table` é recusado (`--readonly`). A senha do banco chega como secret de ambiente e a URL é montada no shell ao iniciar, porque a imagem não tem outro jeito de recebê-la.
+
+### convertx
+
+Um servidor Bun em Debian que roda muitos conversores (FFmpeg, ImageMagick, Pandoc com XeLaTeX, LibreOffice, Calibre, Inkscape). Aceitou todas as flags, testadas rodando com conversões de verdade (uma conta criada e logada, um envio gravado em `/app/data/uploads`, depois PNG para JPG com o ImageMagick, Markdown para PDF com o Pandoc e o XeLaTeX, texto para PDF e para DOCX com o LibreOffice): `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` e `User=1000` (o `convertx` da própria imagem; com `PUID` sem definir o entrypoint só dá `exec` no servidor, e o motor faz o `podman unshare chown` da pasta de dados). Além do volume de dados, precisa de dois tmpfs: `/tmp` (512 MB, onde os conversores trabalham) e `/home/convertx` (256 MB, `mode=1777`): sem o segundo, o LibreOffice para com `dconf-CRITICAL ... unable to create directory '/home/convertx/.cache/dconf': Read-only file system` e `Fatal Error: The application cannot be started`. A primeira conversão do LibreOffice depois de iniciar ainda pode falhar uma vez enquanto ele cria o perfil nesse tmpfs; a seguinte funciona. A recusa do Pandoc a `.txt` (`Unknown input format 'txt'`) é do projeto, também num container sem endurecimento.
 
 ### it-tools
 
