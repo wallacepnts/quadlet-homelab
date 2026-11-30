@@ -1,0 +1,41 @@
+[Unit]
+Description=Phase Backend (the API; applies the database migrations when it starts)
+After=phase-postgres.service phase-redis.service
+Requires=phase-postgres.service phase-redis.service
+Wants=phase-worker.service
+
+[Container]
+Image=docker.io/phasehq/backend
+ContainerName=phase-backend
+
+Network=phase-net.network
+NetworkAlias=backend
+
+Environment=DATABASE_HOST=postgres
+Environment=DATABASE_NAME=phase
+Environment=DATABASE_USER=phase
+Environment=REDIS_HOST=redis
+EnvironmentFile=%h/.config/containers/env/phase-backend.env
+Secret=phase-postgres-password,type=env,target=DATABASE_PASSWORD
+Secret=phase-secret-key,type=env,target=SECRET_KEY
+Secret=phase-server-secret,type=env,target=SERVER_SECRET
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8000/health/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=120s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

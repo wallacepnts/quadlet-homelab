@@ -1,0 +1,34 @@
+[Unit]
+Description=Phase Frontend (the web app)
+After=phase-backend.service
+Requires=phase-backend.service
+
+[Container]
+Image=docker.io/phasehq/frontend
+ContainerName=phase-frontend
+
+Network=phase-net.network
+NetworkAlias=frontend
+
+Environment=BACKEND_API_BASE=http://backend:8000
+EnvironmentFile=%h/.config/containers/env/phase-frontend.env
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

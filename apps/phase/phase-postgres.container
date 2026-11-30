@@ -1,0 +1,37 @@
+[Unit]
+Description=Phase PostgreSQL
+
+[Container]
+Image=docker.io/library/postgres:15.20-alpine3.24
+ContainerName=phase-postgres
+
+Network=phase-net.network
+NetworkAlias=postgres
+
+Environment=POSTGRES_DB=phase
+Environment=POSTGRES_USER=phase
+Secret=phase-postgres-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/phase/postgres:/var/lib/postgresql/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=70
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -d phase -U phase
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=10s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

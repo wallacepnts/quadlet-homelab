@@ -1,0 +1,43 @@
+[Unit]
+Description=Phase (a self-hosted secrets manager), the front door: routes the web app and the API
+After=phase-frontend.service phase-backend.service
+Requires=phase-frontend.service phase-backend.service
+
+[Container]
+Image=docker.io/library/nginx:1.30.8-alpine-slim
+ContainerName=phase
+
+Network=tsdproxy-net.network
+Network=phase-net.network
+PublishPort=8153:8080
+
+Volume=%h/.config/containers/volumes/phase/nginx.conf:/etc/nginx/conf.d/default.conf:ro,Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+Tmpfs=/run:size=1M,mode=1777
+Tmpfs=/var/cache/nginx:size=64M,mode=1777
+DropCapability=ALL
+User=101
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8080/service/health/ || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=20s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=phase
+Label=tsdproxy.port.web=443/https:8080/http
+Label=tsdproxy.dash.icon=mdi/key-chain-variant
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

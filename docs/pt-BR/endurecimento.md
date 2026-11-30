@@ -154,6 +154,12 @@ motivo — e se mantém na mão.
 | `paperless-ngx-broker` | yes | **none** + `User=999` |
 | `paperless-ngx-gotenberg` | yes | **none** |
 | `paperless-ngx-tika` | yes | **none** |
+| `phase` | yes | **none** + `User=101` |
+| `phase-backend` | yes | **none** |
+| `phase-frontend` | yes | **none** |
+| `phase-postgres` | yes | **none** + `User=70` |
+| `phase-redis` | yes | **none** + `User=999` |
+| `phase-worker` | yes | **none** |
 | `pkvault` | yes | 4 (`chown`, `dac_override`, `setgid`, `setuid`) |
 | `postfix` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `postiz` | yes | **none** + `User=33` |
@@ -650,6 +656,10 @@ Um binário Rust em Debian slim, com SQLite. Aceitou todas as flags, testadas ro
 ### opentodo
 
 Um binário Go numa imagem distroless, com SQLite. Aceitou todas as flags, testadas rodando (o servidor de pé, o `/healthz` e o `/opentodo healthcheck` da própria imagem respondendo, os arquivos do banco gravados em `/data`): `ReadOnly=true` com `/tmp` de 32 MB em tmpfs, `DropCapability=ALL`, `NoNewPrivileges` e `User=65532` (o `nonroot` da própria imagem; o motor faz o `podman unshare chown` da pasta de dados). A imagem não tem shell, então o health check é a forma `CMD` do subcomando `healthcheck` dela.
+
+### phase
+
+Sete peças, testadas juntas numa rede com o endurecimento aplicado (o app web de pé e respondendo `/login`, o `/service/health/` respondendo pelo proxy, o pool do worker iniciado, as migrações aplicadas pela API no primeiro início, tudo com `ReadOnly=true`, `/tmp` de 64 MB e `DropCapability=ALL`). O `User=` fica por conta das imagens onde elas já largam o root (`phase-backend` e `phase-frontend` rodam como o próprio `app`); o proxy (`nginx:alpine-slim`, `User=101` escutando na 8080, com `/run` e `/var/cache/nginx` em tmpfs `mode=1777`), o PostgreSQL (`User=70`) e o Redis (`User=999`) levam um uid fixo. Duas diferenças do compose do projeto: o nginx dele termina o TLS com certificado autoassinado, aqui é HTTP puro atrás do tsdproxy; e o one-shot `migrations` foi tirado, porque a API aplica as migrações sozinha quando `EXTERNAL_MIGRATION` não está definido, o que poupa uma unit (o worker espera a API ficar saudável). O worker roda `python manage.py rqworker default`, que nesta imagem sobe sozinho as filas default, scheduled-jobs, maintenance e log-streams; nomear mais filas é recusado (`unrecognized arguments`). A sonda do proxy usa `wget`: a imagem não tem `curl`. O Redis não guarda nada em disco (`--save "" --appendonly no`): só segura as filas de jobs.
 
 ### pkvault
 

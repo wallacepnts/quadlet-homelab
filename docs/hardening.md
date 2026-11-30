@@ -156,6 +156,12 @@ and is maintained by hand.
 | `paperless-ngx-gotenberg` | yes | **none** |
 | `paperless-ngx-postgres` | yes | **none** + `User=70` |
 | `paperless-ngx-tika` | yes | **none** |
+| `phase` | yes | **none** + `User=101` |
+| `phase-backend` | yes | **none** |
+| `phase-frontend` | yes | **none** |
+| `phase-postgres` | yes | **none** + `User=70` |
+| `phase-redis` | yes | **none** + `User=999` |
+| `phase-worker` | yes | **none** |
 | `pkvault` | yes | 4 (`chown`, `dac_override`, `setgid`, `setuid`) |
 | `postfix` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `postiz` | yes | **none** + `User=33` |
@@ -653,6 +659,10 @@ One Rust binary on Debian slim, with SQLite. It took every flag, tested running 
 ### opentodo
 
 One Go binary in a distroless image, with SQLite. It took every flag, tested running (the server up, `/healthz` and the image's own `/opentodo healthcheck` answering, the database files written to `/data`): `ReadOnly=true` with a 32 MB `/tmp` on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `User=65532` (the image's own `nonroot`; the engine does the `podman unshare chown` of the data folder). The image has no shell, so the health check is the `CMD` form of its own `healthcheck` subcommand.
+
+### phase
+
+Seven pieces, tested together on one network with the hardening applied (the web app up and answering `/login`, `/service/health/` answering through the proxy, the worker pool started, the migrations applied by the API on its first start, all with `ReadOnly=true`, a 64 MB `/tmp` and `DropCapability=ALL`). `User=` is left to the images where they already drop root (`phase-backend` and `phase-frontend` run as their own `app`); the proxy (`nginx:alpine-slim`, `User=101` listening on 8080, with `/run` and `/var/cache/nginx` on tmpfs `mode=1777`), PostgreSQL (`User=70`) and Redis (`User=999`) take a fixed uid. Two differences from the project's compose: its nginx terminates TLS with a self-signed certificate, here it is plain HTTP behind tsdproxy; and the `migrations` one-shot is dropped, because the API applies them itself when `EXTERNAL_MIGRATION` is not set, which keeps one unit fewer (the worker waits for the API to be healthy). The worker runs `python manage.py rqworker default`, which in this image starts the default, scheduled-jobs, maintenance and log-streams queues by itself; naming more queues is refused (`unrecognized arguments`). The proxy's health probe uses `wget`: the image has no `curl`. Redis keeps nothing on disk (`--save "" --appendonly no`): it holds only the job queues.
 
 ### pkvault
 

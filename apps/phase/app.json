@@ -1,0 +1,49 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Phase",
+  "short_desc": {
+    "en": "Secrets and API keys for your apps, self-hosted.",
+    "pt": "Segredos e chaves de API dos seus apps, no seu servidor."
+  },
+  "description": {
+    "en": "An open-source secrets manager for developers and teams. Keep the environment variables, API keys and certificates of each app in one place, split by environment (development, staging, production) with folders, versioning and an audit log of who read or changed what. Secrets are end-to-end encrypted in the browser, so the server only stores ciphertext. It has roles and access control, service accounts for CI and servers, dynamic and rotating secrets, syncs to GitHub, GitLab and other platforms, and a CLI and SDKs. Several containers: the web app, the API, a worker, PostgreSQL and Redis",
+    "pt": "Um gerenciador de segredos de código aberto para desenvolvedores e equipes. Guarda as variáveis de ambiente, chaves de API e certificados de cada app num só lugar, separados por ambiente (desenvolvimento, homologação, produção) com pastas, versionamento e um registro de auditoria de quem leu ou mudou o quê. Os segredos são cifrados de ponta a ponta no navegador, então o servidor só guarda texto cifrado. Tem papéis e controle de acesso, contas de serviço para CI e servidores, segredos dinâmicos e com rotação, sincronização com GitHub, GitLab e outras plataformas, e uma CLI e SDKs. Vários containers: o app web, a API, um worker, o PostgreSQL e o Redis"
+  },
+  "author": "Phase",
+  "website": "https://phase.dev/",
+  "source": "https://github.com/phasehq/console",
+  "docs": "https://docs.phase.dev/self-hosting/docker-compose",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["security", "developer"],
+  "requires_https": true,
+  "secrets": {
+    "phase-postgres-password": "rand-hex 24",
+    "phase-secret-key": "rand-hex 32",
+    "phase-server-secret": "rand-hex 32"
+  },
+  "config": {
+    "phase-backend.env.example": "%h/.config/containers/env/phase-backend.env",
+    "phase-frontend.env.example": "%h/.config/containers/env/phase-frontend.env"
+  },
+  "managed": { "nginx.conf": "%h/.config/containers/volumes/phase/nginx.conf" },
+  "icon": { "bg": "#0b1220" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "phase": { "upstream": "compose:phasehq/console:docker-compose.yml" },
+    "phase-backend": { "upstream": "phasehq/console", "image": "v{version}" },
+    "phase-worker": { "upstream": "phasehq/console", "image": "v{version}" },
+    "phase-frontend": { "upstream": "phasehq/console", "image": "v{version}" },
+    "phase-postgres": {
+      "upstream": "compose:phasehq/console:docker-compose.yml",
+      "db": {
+        "kind": "postgres",
+        "user": "phase",
+        "database": "phase",
+        "password": "phase-postgres-password"
+      }
+    },
+    "phase-redis": { "upstream": "compose:phasehq/console:docker-compose.yml", "db": { "kind": "redis" } }
+  }
+}

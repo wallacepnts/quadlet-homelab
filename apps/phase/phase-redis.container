@@ -1,0 +1,31 @@
+[Unit]
+Description=Phase Redis (job queues)
+
+[Container]
+Image=docker.io/library/redis:7.2-alpine
+ContainerName=phase-redis
+Exec=redis-server --save "" --appendonly no
+
+Network=phase-net.network
+NetworkAlias=redis
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL redis-cli ping | grep -q PONG || exit 1
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=10s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

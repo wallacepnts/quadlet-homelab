@@ -1,0 +1,40 @@
+[Unit]
+Description=Phase Worker (background jobs: rotations, syncs, log streams, purges)
+After=phase-backend.service
+Requires=phase-backend.service
+
+[Container]
+Image=docker.io/phasehq/backend
+ContainerName=phase-worker
+Exec=python manage.py rqworker default
+
+Network=phase-net.network
+
+Environment=DATABASE_HOST=postgres
+Environment=DATABASE_NAME=phase
+Environment=DATABASE_USER=phase
+Environment=REDIS_HOST=redis
+EnvironmentFile=%h/.config/containers/env/phase-backend.env
+Secret=phase-postgres-password,type=env,target=DATABASE_PASSWORD
+Secret=phase-secret-key,type=env,target=SECRET_KEY
+Secret=phase-server-secret,type=env,target=SERVER_SECRET
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pgrep -f "manage.py rqworker" >/dev/null || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target
