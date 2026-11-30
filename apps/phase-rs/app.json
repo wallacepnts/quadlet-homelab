@@ -1,0 +1,27 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "phase.rs",
+  "short_desc": {
+    "en": "Play Magic: The Gathering in the browser, with friends.",
+    "pt": "Jogue Magic: The Gathering no navegador, com amigos."
+  },
+  "description": {
+    "en": "An open-source Magic: The Gathering rules engine and game client written in Rust. It plays against an AI or other people with the game's rules enforced (about 36,000 cards, Commander, Modern, Pioneer, Standard and more), with a deck builder that imports .dck and .dec lists, drafts, and multiplayer over WebSocket with hidden information and a lobby. This installs the web client and the multiplayer server; card images and symbols come from Scryfall in the browser, and the card data is downloaded by the server on its first start. A fan project, not affiliated with Wizards of the Coast",
+    "pt": "Um motor de regras e cliente de jogo de Magic: The Gathering de código aberto, escrito em Rust. Joga contra uma IA ou contra outras pessoas com as regras do jogo aplicadas (cerca de 36 mil cartas, Commander, Modern, Pioneer, Standard e mais), com um montador de decks que importa listas .dck e .dec, drafts e multijogador por WebSocket com informação oculta e lobby. Isto instala o cliente web e o servidor multijogador; as imagens e os símbolos das cartas vêm do Scryfall, no navegador, e os dados das cartas são baixados pelo servidor no primeiro início. Um projeto de fãs, sem ligação com a Wizards of the Coast"
+  },
+  "author": "phase-rs",
+  "website": "https://phase-rs.dev/",
+  "source": "https://github.com/phase-rs/phase",
+  "docs": "https://github.com/phase-rs/phase#dedicated-server",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["games"],
+  "requires_https": true,
+  "icon": { "bg": "#0b1020" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "phase-rs": { "upstream": "registry:^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "phase-rs-server": { "upstream": "registry:^v[0-9]+\\.[0-9]+\\.[0-9]+$" }
+  }
+}

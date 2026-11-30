@@ -121,6 +121,8 @@ motivo — e se mantém na mão.
 | `nuvio-storage` | no | **none** |
 | `manavault` | yes | **none** + `User=999` |
 | `opentodo` | yes | **none** + `User=65532` |
+| `phase-rs` | yes | **none** |
+| `phase-rs-server` | yes | **none** + `User=999` |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -658,6 +660,10 @@ Um servidor Bun em Debian que roda muitos conversores (FFmpeg, ImageMagick, Pand
 ### it-tools
 
 Arquivos estáticos servidos pelo `nginx:stable-alpine`. Aceitou todas as flags, testadas rodando (a página inicial e um link direto, `/base64-string-converter`, respondendo 200, porque a config do nginx cai no `index.html`): `ReadOnly=true` com `/tmp`, `/run` e `/var/cache/nginx` em tmpfs (`mode=1777` nos dois últimos, já que o tmpfs nasce com dono root), `DropCapability=ALL` e `User=101` (o usuário do próprio nginx). Ele escuta na porta 80, então `NET_BIND_SERVICE` é a única capability mantida; as outras três que o omni-tools pede (`chown`, `setuid`, `setgid`) servem só para o nginx começar como root. Sem capability nenhuma ele sai com `bind() to 0.0.0.0:80 failed (13: Permission denied)`. A diretiva `user` do `nginx.conf` da imagem gera um aviso no log, inofensivo quando não é root.
+
+### phase-rs
+
+Duas imagens da mesma release. O cliente web (`phase-web`) é um `nginx-unprivileged` servindo arquivos estáticos, então já roda como `nginx` (uid 101) na porta 8080: aceitou `ReadOnly=true` com `/tmp` de 64 MB em tmpfs (o pid e os temporários do nginx e o `config.js` que o script de início gera a partir do `PHASE_MULTIPLAYER_SERVER_URL` ficam lá) e `DropCapability=ALL`, testados rodando (a página e o `/config.js` gerado respondendo). O servidor (`phase-server`, um binário Rust estático em Debian) aceitou as mesmas flags e mais `User=999`, testado rodando (os dados das cartas baixados para a pasta de dados no primeiro boot, 36.406 cartas carregadas, `/health` respondendo `ok`). A imagem dele começa como root e o entrypoint faz um `chown` e um `gosu` para o usuário `phase` (uid 999); com `User=999` esse `chown` falharia, então a unit define `Entrypoint=phase-server` para iniciar o binário direto, e o motor faz o `podman unshare chown` da pasta de dados no lugar. A `latest` do projeto no GitHub é o shell de desktop (`shell-v…`), não o motor, então a versão vem das tags `v0.N.N` do registro, não de uma release.
 
 ### manavault
 
