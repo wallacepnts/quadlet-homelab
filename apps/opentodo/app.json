@@ -1,0 +1,20 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "OpenTodo",
+  "short_desc": { "en": "Your tasks, on your own server.", "pt": "Suas tarefas, no seu próprio servidor." },
+  "description": {
+    "en": "A local-first task manager you host yourself: projects, a Today and an Upcoming view, a day calendar with timed tasks, a board, a focus screen, reminders, sharing and a quick add that understands dates. It imports from Todoist, TickTick, Things, Microsoft To Do and Apple Reminders, syncs the phone apps and the browser extension, has scheduled backups, CalDAV and a read-only endpoint for AI assistants, and gives each person an account. One container and one SQLite file, about 20 MB of memory",
+    "pt": "Um gerenciador de tarefas local-first que você hospeda: projetos, as visões Hoje e Próximas, um calendário do dia com tarefas com hora, um quadro, uma tela de foco, lembretes, compartilhamento e um adicionar rápido que entende datas. Importa do Todoist, TickTick, Things, Microsoft To Do e Apple Lembretes, sincroniza os apps de celular e a extensão do navegador, tem backups agendados, CalDAV e um endpoint só de leitura para assistentes de IA, e dá uma conta a cada pessoa. Um container e um arquivo SQLite, uns 20 MB de memória"
+  },
+  "author": "OpenTodo",
+  "website": "https://open-todo.app/",
+  "source": "https://github.com/OpenTodoApp/OpenTodo",
+  "docs": "https://github.com/OpenTodoApp/OpenTodo/blob/main/docs/self-hosting/docker.md",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["tasks", "calendar"],
+  "requires_https": true,
+  "icon": { "bg": "#0f172a" },
+  "backup": { "mode": "stop" }
+}
