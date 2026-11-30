@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "IT Tools",
+  "short_desc": {
+    "en": "Handy tools for developers, in the browser.",
+    "pt": "Ferramentas úteis para desenvolvedores, no navegador."
+  },
+  "description": {
+    "en": "More than 80 small tools for developers and people in IT, all running in the browser: hashes, encoders and converters (Base64, URL, JSON, YAML), UUID and token generators, a regex tester, a cron expression helper, JWT and QR code tools, network and subnet calculators, date and unit converters. Nothing is sent to the server",
+    "pt": "Mais de 80 ferramentas pequenas para desenvolvedores e gente de TI, todas rodando no navegador: hashes, codificadores e conversores (Base64, URL, JSON, YAML), geradores de UUID e de tokens, um testador de regex, um auxiliar de expressões cron, ferramentas de JWT e de QR code, calculadoras de rede e de sub-rede, conversores de data e de unidades. Nada é enviado ao servidor"
+  },
+  "author": "Corentin Thomasset",
+  "website": "https://it-tools.tech/",
+  "source": "https://github.com/CorentinTh/it-tools",
+  "docs": "https://github.com/CorentinTh/it-tools#readme",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["developer"],
+  "icon": { "bg": "#18181b" },
+  "units": { "it-tools": { "upstream": "CorentinTh/it-tools" } }
+}

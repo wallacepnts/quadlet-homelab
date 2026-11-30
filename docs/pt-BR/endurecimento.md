@@ -82,6 +82,7 @@ motivo — e se mantém na mão.
 | `immich-postgres` | no | **none** + `User=999` |
 | `immich-redis` | yes | **none** + `UserNS=keep-id` |
 | `invio` | no | **none** |
+| `it-tools` | yes | 1 (`net_bind_service`) + `User=101` |
 | `karakeep` | yes | **none** |
 | `karakeep-chrome` | yes | **none** |
 | `karakeep-meilisearch` | yes | **none** |
@@ -648,6 +649,10 @@ O servidor do Nuvio é a stack Supabase do projeto, em dez units. O que cada uma
 - As duas chaves da API não são aleatórias: são JWTs assinados com o segredo JWT, então as receitas `nuvio-anon-key` e `nuvio-service-role-key` leem o `nuvio-jwt-secret` de volta com `podman secret inspect --showsecret` e assinam com `openssl`. Isso exige o segredo JWT criado antes, o que a ordem do manifesto garante.
 - Fora: Studio, Realtime e o pooler de conexões do compose do projeto (o Studio é uma interface de administração acessada por túnel SSH; o Realtime fica atrás de um perfil e os guias do projeto não o exigem).
 - `nuvio-pgweb` (o painel opcional do banco, pgweb 0.17.0) aceitou todas as flags sem mudar nada: a imagem já roda como o usuário `pgweb`, então não precisa de `User=`; `ReadOnly=true` com `/tmp` em tmpfs e `DropCapability=ALL`. Testado rodando: sem senha responde 401, com usuário e senha responde 200, um `select` roda e um `create table` é recusado (`--readonly`). A senha do banco chega como secret de ambiente e a URL é montada no shell ao iniciar, porque a imagem não tem outro jeito de recebê-la.
+
+### it-tools
+
+Arquivos estáticos servidos pelo `nginx:stable-alpine`. Aceitou todas as flags, testadas rodando (a página inicial e um link direto, `/base64-string-converter`, respondendo 200, porque a config do nginx cai no `index.html`): `ReadOnly=true` com `/tmp`, `/run` e `/var/cache/nginx` em tmpfs (`mode=1777` nos dois últimos, já que o tmpfs nasce com dono root), `DropCapability=ALL` e `User=101` (o usuário do próprio nginx). Ele escuta na porta 80, então `NET_BIND_SERVICE` é a única capability mantida; as outras três que o omni-tools pede (`chown`, `setuid`, `setgid`) servem só para o nginx começar como root. Sem capability nenhuma ele sai com `bind() to 0.0.0.0:80 failed (13: Permission denied)`. A diretiva `user` do `nginx.conf` da imagem gera um aviso no log, inofensivo quando não é root.
 
 ### manavault
 
