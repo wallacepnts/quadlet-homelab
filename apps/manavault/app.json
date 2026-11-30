@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ManaVault",
+  "short_desc": {
+    "en": "Your Magic collection and decks, self-hosted.",
+    "pt": "Sua coleção e seus decks de Magic, no seu servidor."
+  },
+  "description": {
+    "en": "A self-hosted Magic: The Gathering collection and deck workspace. It keeps a local Scryfall catalog and tracks each printing you own, with condition, finish, price paid and where it is stored; builds decks with legality, mana curve, combos and an in-browser playtest; reserves physical copies so a card is never promised to two decks; and turns the gaps into pull lists and buylists. It also has a card scanner in the browser, trade binders, revocable share links, scheduled backups and a phone-friendly PWA. One container and one SQLite file",
+    "pt": "Um espaço próprio para a coleção e os decks de Magic: The Gathering. Guarda um catálogo local do Scryfall e registra cada impressão que você tem, com condição, acabamento, preço pago e onde está guardada; monta decks com legalidade, curva de mana, combos e uma mesa de teste no navegador; reserva as cópias físicas para que uma carta nunca seja prometida a dois decks; e transforma o que falta em listas de separação e de compra. Tem ainda um leitor de cartas pela câmera, fichários de troca, links de compartilhamento revogáveis, backups agendados e um PWA para o celular. Um container e um arquivo SQLite"
+  },
+  "author": "cfbender",
+  "source": "https://github.com/cfbender/manavault",
+  "docs": "https://github.com/cfbender/manavault/blob/main/docs/self-hosting.md",
+  "license": "MPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["games", "tracking"],
+  "requires_https": true,
+  "secrets": { "manavault-secret-key": "rand-base64 48", "manavault-password": "rand-hex 12" },
+  "login": { "password": "manavault-password" },
+  "icon": { "bg": "#1e1b4b" },
+  "backup": { "mode": "stop" }
+}

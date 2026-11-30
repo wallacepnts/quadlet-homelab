@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-117 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+118 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (178 of the 182 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (179 of the 183 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -236,6 +236,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/lubelogger/icon.svg" width="48" height="48" alt=""> | [LubeLogger](./apps/lubelogger) | Track maintenance for your vehicles. |
 | <img src="./apps/macos/icon.svg" width="48" height="48" alt=""> | [macOS](./apps/macos) | macOS in a container, seen in the browser. |
 | <img src="./apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](./apps/mailpit) | Catches the emails your apps send so you can read them. |
+| <img src="./apps/manavault/icon.svg" width="48" height="48" alt=""> | [ManaVault](./apps/manavault) | Your Magic collection and decks, self-hosted. |
 | <img src="./apps/mdrop/icon.svg" width="48" height="48" alt=""> | [mdrop](./apps/mdrop) | Turn documents into Markdown. |
 | <img src="./apps/memos/icon.svg" width="48" height="48" alt=""> | [Memos](./apps/memos) | A simple place for quick notes. |
 | <img src="./apps/metube/icon.svg" width="48" height="48" alt=""> | [MeTube](./apps/metube) | Download videos from the web. |

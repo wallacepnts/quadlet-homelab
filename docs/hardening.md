@@ -118,6 +118,7 @@ and is maintained by hand.
 | `nuvio-rest` | no | **none** |
 | `nuvio-setup` | yes | **none** |
 | `nuvio-storage` | no | **none** |
+| `manavault` | yes | **none** + `User=999` |
 | `opentodo` | yes | **none** + `User=65532` |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -644,6 +645,10 @@ The Nuvio backend is the project's Supabase stack, ten units. What each took, me
 - The two API keys are not random: they are JWTs signed with the JWT secret, so the `nuvio-anon-key` and `nuvio-service-role-key` recipes read `nuvio-jwt-secret` back with `podman secret inspect --showsecret` and sign with `openssl`. That needs the JWT secret created first, which the manifest order guarantees.
 - Not run: Studio, Realtime and the connection pooler of the project's compose (Studio is an admin UI reached by SSH tunnel; Realtime is behind a profile and the project's guides do not require it).
 - `nuvio-pgweb` (the optional database admin, pgweb 0.17.0) took every flag with no change: the image already runs as its own `pgweb` user, so it needs no `User=`; `ReadOnly=true` with `/tmp` on tmpfs and `DropCapability=ALL`. Tested running: no password answers 401, the user and password answer 200, a `select` runs and a `create table` is refused (`--readonly`). The database password reaches it as an environment secret and the URL is built in the shell at start, since the image has no other way to take it.
+
+### manavault
+
+One Rust binary on Debian slim, with SQLite. It took every flag, tested running (the catalog sync writing to `/data`, the image's own `manavault-healthcheck` answering, the login redirect and an anonymous GraphQL call refused with 401, `manavault backup` writing its zip): `ReadOnly=true` with a 64 MB `/tmp` on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `User=999` (the image's own `app`; its entrypoint only changes ownership when started as root, and the engine does the `podman unshare chown` of the data folder). The entrypoint is replaced by a shell that makes the password hash from the `manavault-password` secret at each start and then `exec`s the server, so there is no second secret to keep in step; `unset` drops the plain password from the server's environment.
 
 ### opentodo
 

@@ -1,0 +1,44 @@
+[Unit]
+Description=ManaVault (a self-hosted Magic: The Gathering collection and deck workspace)
+
+[Container]
+Image=ghcr.io/cfbender/manavault
+ContainerName=manavault
+Exec=-c "MANAVAULT_ADMIN_PASSWORD_HASH=$$(/app/bin/manavault hash-password \"$$MV_PASSWORD\") && export MANAVAULT_ADMIN_PASSWORD_HASH && unset MV_PASSWORD && exec /app/bin/manavault serve"
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+PublishPort=8152:4000
+
+EnvironmentFile=%h/.config/containers/env/manavault.env
+Secret=manavault-secret-key,type=env,target=MANAVAULT_SECRET_KEY
+Secret=manavault-password,type=env,target=MV_PASSWORD
+
+Volume=%h/.config/containers/volumes/manavault/data:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD /usr/local/bin/manavault-healthcheck
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=manavault
+Label=tsdproxy.port.web=443/https:4000/http
+Label=tsdproxy.dash.icon=mdi/cards-playing-outline
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

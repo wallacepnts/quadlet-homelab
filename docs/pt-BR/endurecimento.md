@@ -117,6 +117,7 @@ motivo — e se mantém na mão.
 | `nuvio-rest` | no | **none** |
 | `nuvio-setup` | yes | **none** |
 | `nuvio-storage` | no | **none** |
+| `manavault` | yes | **none** + `User=999` |
 | `opentodo` | yes | **none** + `User=65532` |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -641,6 +642,10 @@ O servidor do Nuvio é a stack Supabase do projeto, em dez units. O que cada uma
 - As duas chaves da API não são aleatórias: são JWTs assinados com o segredo JWT, então as receitas `nuvio-anon-key` e `nuvio-service-role-key` leem o `nuvio-jwt-secret` de volta com `podman secret inspect --showsecret` e assinam com `openssl`. Isso exige o segredo JWT criado antes, o que a ordem do manifesto garante.
 - Fora: Studio, Realtime e o pooler de conexões do compose do projeto (o Studio é uma interface de administração acessada por túnel SSH; o Realtime fica atrás de um perfil e os guias do projeto não o exigem).
 - `nuvio-pgweb` (o painel opcional do banco, pgweb 0.17.0) aceitou todas as flags sem mudar nada: a imagem já roda como o usuário `pgweb`, então não precisa de `User=`; `ReadOnly=true` com `/tmp` em tmpfs e `DropCapability=ALL`. Testado rodando: sem senha responde 401, com usuário e senha responde 200, um `select` roda e um `create table` é recusado (`--readonly`). A senha do banco chega como secret de ambiente e a URL é montada no shell ao iniciar, porque a imagem não tem outro jeito de recebê-la.
+
+### manavault
+
+Um binário Rust em Debian slim, com SQLite. Aceitou todas as flags, testadas rodando (a sincronização do catálogo gravando em `/data`, o `manavault-healthcheck` da própria imagem respondendo, o redirecionamento para o login e uma chamada GraphQL anônima recusada com 401, o `manavault backup` gravando o zip): `ReadOnly=true` com `/tmp` de 64 MB em tmpfs, `DropCapability=ALL`, `NoNewPrivileges` e `User=999` (o `app` da própria imagem; o entrypoint só troca o dono quando começa como root, e o motor faz o `podman unshare chown` da pasta de dados). O entrypoint é trocado por um shell que faz o hash da senha a partir do secret `manavault-password` a cada início e depois dá `exec` no servidor, então não há um segundo secret para manter em sincronia; o `unset` tira a senha em texto do ambiente do servidor.
 
 ### opentodo
 
