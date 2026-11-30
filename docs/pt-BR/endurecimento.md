@@ -124,6 +124,7 @@ motivo — e se mantém na mão.
 | `opentodo` | yes | **none** + `User=65532` |
 | `phase-rs` | yes | **none** |
 | `phase-rs-server` | yes | **none** + `User=999` |
+| `privatebin` | yes | **none** + `User=65534` |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -669,6 +670,10 @@ Arquivos estáticos servidos pelo `nginx:stable-alpine`. Aceitou todas as flags,
 ### phase-rs
 
 Duas imagens da mesma release. O cliente web (`phase-web`) é um `nginx-unprivileged` servindo arquivos estáticos, então já roda como `nginx` (uid 101) na porta 8080: aceitou `ReadOnly=true` com `/tmp` de 64 MB em tmpfs (o pid e os temporários do nginx e o `config.js` que o script de início gera a partir do `PHASE_MULTIPLAYER_SERVER_URL` ficam lá) e `DropCapability=ALL`, testados rodando (a página e o `/config.js` gerado respondendo). O servidor (`phase-server`, um binário Rust estático em Debian) aceitou as mesmas flags e mais `User=999`, testado rodando (os dados das cartas baixados para a pasta de dados no primeiro boot, 36.406 cartas carregadas, `/health` respondendo `ok`). A imagem dele começa como root e o entrypoint faz um `chown` e um `gosu` para o usuário `phase` (uid 999); com `User=999` esse `chown` falharia, então a unit define `Entrypoint=phase-server` para iniciar o binário direto, e o motor faz o `podman unshare chown` da pasta de dados no lugar. A `latest` do projeto no GitHub é o shell de desktop (`shell-v…`), não o motor, então a versão vem das tags `v0.N.N` do registro, não de uma release.
+
+### privatebin
+
+PHP-FPM atrás do nginx em Alpine, com os pastes em arquivos simples (o armazenamento `Filesystem`, sem banco de dados). A imagem documenta o modo somente leitura, e aceitou todas as flags, testadas rodando com um paste de verdade (a página inicial respondendo 200, um paste criado pela API com status 0 e os arquivos de sal e do limitador de tráfego gravados em `/srv/data`): `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` e `User=65534` (`nobody`, o dono que a pasta de dados precisa ter; o motor faz o `podman unshare chown`), com `/tmp` e `/run` em tmpfs com `mode=1777`. A documentação da própria imagem roda o `/tmp` com `noexec`; a unit deixa isso de fora, já que o modo do tmpfs é tudo de que a imagem precisa aqui. A sonda é `wget --spider`: a imagem não tem `curl`. A versão vem da release do GitHub (`2.1.1`), que é também a tag da imagem.
 
 ### manavault
 

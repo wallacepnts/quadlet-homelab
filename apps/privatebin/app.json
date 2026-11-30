@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "PrivateBin",
+  "short_desc": {
+    "en": "A pastebin where the server knows nothing.",
+    "pt": "Um pastebin em que o servidor não sabe de nada."
+  },
+  "description": {
+    "en": "A minimalist, open-source online pastebin where the server has zero knowledge of what is stored. Text, code, Markdown and discussions are encrypted in the browser with AES-256 before they are sent, and the key lives only in the link after the #, so neither the server nor its admin can read a paste. Pastes can expire (5 minutes to never) or burn after reading, be protected by a password, and take file attachments; syntax highlighting and comments on a paste are optional. One container, with the pastes as plain files and no database",
+    "pt": "Um pastebin online minimalista e de código aberto em que o servidor não sabe nada do que guarda. Texto, código, Markdown e discussões são cifrados no navegador com AES-256 antes de serem enviados, e a chave fica só no link, depois do #, então nem o servidor nem quem o administra consegue ler um paste. Os pastes podem expirar (de 5 minutos a nunca) ou se apagar depois de lidos, ter senha e receber anexos; destaque de sintaxe e comentários no paste são opcionais. Um container, com os pastes em arquivos simples e sem banco de dados"
+  },
+  "author": "PrivateBin",
+  "website": "https://privatebin.info/",
+  "source": "https://github.com/PrivateBin/PrivateBin",
+  "docs": "https://github.com/PrivateBin/docker-nginx-fpm-alpine#readme",
+  "license": "Zlib",
+  "architectures": ["amd64", "arm64", "arm", "386", "ppc64le", "s390x"],
+  "category": "Tools",
+  "tags": ["privacy", "notes"],
+  "requires_https": true,
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "privatebin": { "upstream": "PrivateBin/PrivateBin" } }
+}

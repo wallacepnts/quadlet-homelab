@@ -125,6 +125,7 @@ and is maintained by hand.
 | `opentodo` | yes | **none** + `User=65532` |
 | `phase-rs` | yes | **none** |
 | `phase-rs-server` | yes | **none** + `User=999` |
+| `privatebin` | yes | **none** + `User=65534` |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -672,6 +673,10 @@ Static files served by `nginx:stable-alpine`. It took every flag, tested running
 ### phase-rs
 
 Two images of the same release. The web client (`phase-web`) is `nginx-unprivileged` serving static files, so it already runs as `nginx` (uid 101) on port 8080: it took `ReadOnly=true` with a 64 MB `/tmp` on tmpfs (nginx's pid and temp paths and the `config.js` its start script renders from `PHASE_MULTIPLAYER_SERVER_URL` all live there) and `DropCapability=ALL`, tested running (the page and the rendered `/config.js` answering). The server (`phase-server`, a static Rust binary on Debian) took the same flags plus `User=999`, tested running (the card data downloaded into the data folder on the first boot, 36,406 cards loaded, `/health` answering `ok`). Its image starts as root and its entrypoint does a `chown` and `gosu` to the `phase` user (uid 999); with `User=999` that `chown` would fail, so the unit sets `Entrypoint=phase-server` to start the binary directly, and the engine does the `podman unshare chown` of the data folder instead. The project's `latest` GitHub release is the desktop shell (`shell-v…`), not the engine, so the version comes from the registry's `v0.N.N` tags, not from a release.
+
+### privatebin
+
+PHP-FPM behind nginx on Alpine, with the pastes as plain files (the `Filesystem` store, no database). The image documents read-only support, and it took every flag, tested running with a real paste (the home page answering 200, a paste created through the API with status 0 and the salt and traffic-limiter files written to `/srv/data`): `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` and `User=65534` (`nobody`, the owner the data folder must have; the engine does the `podman unshare chown`), with `/tmp` and `/run` on tmpfs at `mode=1777`. The image's own docs run `/tmp` with `noexec`; the unit leaves that out, as the tmpfs mode is all the image needs here. The probe is `wget --spider`: the image has no `curl`. The version comes from the GitHub release (`2.1.1`), which is also the image's tag.
 
 ### manavault
 
