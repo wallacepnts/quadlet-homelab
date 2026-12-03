@@ -80,6 +80,9 @@ Some images are not on the latest release, and not by accident:
   database is its own migration.
 - **paperless-ngx-postgres** (the PostgreSQL option) stays on the major the official `postgres-tika` compose validates
   (18), the Alpine variant, for the same reason as zabbix-postgres.
+- **linkwarden-postgres** and **linkwarden-meilisearch** stay on what the official `docker-compose` validates (PostgreSQL 16, Alpine;
+  Meilisearch v1.13.3), not on the newest of each: a major of the database is its own migration, and a newer Meilisearch can
+  need a re-index the app does not know about.
 - **postiz-redis** follows Valkey, not the Redis 7.2 of Postiz's compose, so there is no compose to compare against;
   the registry is the reference, taking the newest Valkey on the same Alpine-suffixed tag.
 - **anki** has no official image. The one used is built from the Dockerfile in Anki's repository by a third party, on

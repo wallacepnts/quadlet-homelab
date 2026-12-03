@@ -1,0 +1,35 @@
+[Unit]
+Description=Linkwarden Meilisearch
+
+[Container]
+Image=docker.io/getmeili/meilisearch:v1.13.3
+ContainerName=linkwarden-meilisearch
+
+Network=linkwarden-net.network
+NetworkAlias=meilisearch
+
+EnvironmentFile=%h/.config/containers/env/linkwarden-meilisearch.env
+Secret=linkwarden-meili-key,type=env,target=MEILI_MASTER_KEY
+
+Volume=%h/.config/containers/volumes/linkwarden/meilisearch:/meili_data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q --spider http://127.0.0.1:7700/health || exit 1
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=10s
+Notify=healthy
+
+[Service]
+Restart=always
+SuccessExitStatus=143
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

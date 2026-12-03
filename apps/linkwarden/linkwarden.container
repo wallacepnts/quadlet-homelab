@@ -1,0 +1,49 @@
+[Unit]
+Description=Linkwarden (collaborative bookmark manager that archives the pages)
+After=linkwarden-postgres.service linkwarden-meilisearch.service
+Requires=linkwarden-postgres.service linkwarden-meilisearch.service
+
+[Container]
+Image=ghcr.io/linkwarden/linkwarden
+ContainerName=linkwarden
+Exec=-c "export DATABASE_URL=postgresql://linkwarden:$$LW_DB_PASSWORD@postgres:5432/linkwarden && export PATH=/data/node_modules/.bin:$$PATH && prisma migrate deploy --schema=/data/packages/prisma/schema.prisma && exec concurrently -k -n web,worker 'cd /data/apps/web && exec next start' 'cd /data/apps/worker && exec tsx worker.ts'"
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+Network=linkwarden-net.network
+PublishPort=8179:3000
+
+EnvironmentFile=%h/.config/containers/env/linkwarden.env
+Secret=linkwarden-postgres-password,type=env,target=LW_DB_PASSWORD
+Secret=linkwarden-nextauth-secret,type=env,target=NEXTAUTH_SECRET
+Secret=linkwarden-meili-key,type=env,target=MEILI_MASTER_KEY
+
+Volume=%h/.config/containers/volumes/linkwarden/data:/data/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000/login || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=90s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=linkwarden
+Label=tsdproxy.port.web=443/https:3000/http
+Label=tsdproxy.dash.icon=sh/linkwarden
+
+[Service]
+Restart=always
+SuccessExitStatus=1
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

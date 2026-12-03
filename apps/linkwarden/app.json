@@ -1,0 +1,44 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Linkwarden",
+  "short_desc": {
+    "en": "Save links and keep a copy of every page.",
+    "pt": "Guarde links e uma cópia de cada página."
+  },
+  "description": {
+    "en": "A bookmark manager that does not let pages disappear. Save a link from the browser or the phone and Linkwarden keeps, besides the address, a screenshot, a PDF, a single-file HTML copy and a clean readable version of the page, so it is still there when the site goes down or changes. Links go into collections that can be shared with other people, with tags, full-text search, highlights and notes on the saved text, and RSS feeds can be followed into a collection. A browser extension and a mobile app save from anywhere. It runs on your own server; its archiving uses a headless Chromium. Three containers: the app, PostgreSQL and Meilisearch",
+    "pt": "Um gerenciador de favoritos que não deixa as páginas sumirem. Salve um link pelo navegador ou pelo celular e o Linkwarden guarda, além do endereço, uma captura de tela, um PDF, uma cópia em HTML de arquivo único e uma versão limpa e legível da página, que continua lá quando o site cai ou muda. Os links vão para coleções que podem ser compartilhadas com outras pessoas, com etiquetas, busca em todo o texto, destaques e notas sobre o texto salvo, e feeds RSS podem ser seguidos para dentro de uma coleção. Uma extensão de navegador e um app de celular salvam de qualquer lugar. Roda no seu próprio servidor; o arquivamento usa um Chromium sem tela. Três containers: o app, o PostgreSQL e o Meilisearch"
+  },
+  "author": "Linkwarden",
+  "website": "https://linkwarden.app/",
+  "source": "https://github.com/linkwarden/linkwarden",
+  "docs": "https://docs.linkwarden.app/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["reading", "search"],
+  "secrets": {
+    "linkwarden-postgres-password": "rand-hex 32",
+    "linkwarden-nextauth-secret": "rand-hex 32",
+    "linkwarden-meili-key": "rand-hex 32"
+  },
+  "config": {
+    "linkwarden-postgres.env.example": "%h/.config/containers/env/linkwarden-postgres.env",
+    "linkwarden-meilisearch.env.example": "%h/.config/containers/env/linkwarden-meilisearch.env"
+  },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "linkwarden": { "upstream": "linkwarden/linkwarden", "image": "v{version}" },
+    "linkwarden-postgres": {
+      "upstream": "compose:linkwarden/linkwarden:docker-compose.yml",
+      "db": {
+        "kind": "postgres",
+        "user": "linkwarden",
+        "database": "linkwarden",
+        "password": "linkwarden-postgres-password"
+      }
+    },
+    "linkwarden-meilisearch": { "upstream": "compose:linkwarden/linkwarden:docker-compose.yml" }
+  }
+}

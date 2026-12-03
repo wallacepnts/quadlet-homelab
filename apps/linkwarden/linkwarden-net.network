@@ -1,0 +1,5 @@
+[Unit]
+Description=Linkwarden network
+
+[Network]
+NetworkName=linkwarden-net
