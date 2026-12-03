@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "PhotoPrism",
+  "short_desc": {
+    "en": "Your photo library, sorted by itself.",
+    "pt": "Sua biblioteca de fotos, organizada sozinha."
+  },
+  "description": {
+    "en": "A self-hosted photos app that indexes pictures and videos and sorts them without you tagging anything. It reads the date, the camera and the GPS of each file, recognises what is in the picture (labels such as beach, dog or snow) and finds and groups the faces so you can name people, and it shows everything on a map and a timeline. RAW files, HEIC and videos are converted for the browser, albums can be shared by a link, and the originals stay as ordinary files in a folder you can open with any tool. It runs on your own server, with no cloud and no account. One container, with SQLite",
+    "pt": "Um app de fotos que você hospeda e que indexa imagens e vídeos e os organiza sem você marcar nada. Lê a data, a câmera e o GPS de cada arquivo, reconhece o que há na foto (etiquetas como praia, cachorro ou neve), encontra e agrupa os rostos para você dar nome às pessoas, e mostra tudo num mapa e numa linha do tempo. Arquivos RAW, HEIC e vídeos são convertidos para o navegador, os álbuns podem ser compartilhados por um link, e os originais continuam como arquivos comuns numa pasta que qualquer ferramenta abre. Roda no seu próprio servidor, sem nuvem e sem conta. Um container, com SQLite"
+  },
+  "author": "PhotoPrism",
+  "website": "https://www.photoprism.app/",
+  "source": "https://github.com/photoprism/photoprism",
+  "docs": "https://docs.photoprism.app/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["photos", "privacy"],
+  "secrets": { "photoprism-admin-password": "rand-alnum 24" },
+  "login": { "user": "admin", "password": "photoprism-admin-password" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop", "exclude": ["storage/cache"] },
+  "units": { "photoprism": { "upstream": "registry:^[0-9]{6}$" } }
+}
