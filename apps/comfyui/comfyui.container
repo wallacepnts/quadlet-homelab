@@ -33,7 +33,7 @@ Label=tsdproxy.enable=true
 Label=tsdproxy.autodetect=true
 Label=tsdproxy.name=comfyui
 Label=tsdproxy.port.web=443/https:8188/http
-Label=tsdproxy.dash.icon=si/comfyui
+Label=tsdproxy.dash.icon=sh/comfyui
 
 [Service]
 Restart=always
