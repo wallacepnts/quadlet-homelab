@@ -125,6 +125,7 @@ and is maintained by hand.
 | `opentodo` | yes | **none** + `User=65532` |
 | `phase-rs` | yes | **none** |
 | `phase-rs-server` | yes | **none** + `User=999` |
+| `pihole` | no | 6 (`chown`, `dac_override`, `kill`, `setfcap`, `setgid`, `setuid`) |
 | `privatebin` | yes | **none** + `User=65534` |
 | `librespeed` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `comfyui` | no | **none** |
@@ -729,6 +730,10 @@ The linuxserver image (s6-overlay, nginx and PHP-FPM, SQLite in `/config`); the 
 ### pairdrop
 
 Node on Alpine, with nothing stored: the server only introduces the devices (the WebSocket signalling) and, with `WS_FALLBACK=true`, relays a transfer that cannot go peer to peer. It took every flag, tested running (the page answering 200, `/config` answering, and a WebSocket opened on `/server` getting `101 Switching Protocols` and the device's `display-name`): `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` and `User=65534`, with no tmpfs at all (the image's own `npm start` writes nothing either; it stops in half a second, so npm as PID 1 passes SIGTERM on). The official image is used rather than the linuxserver one the project's compose shows: it is plain `node server/index.js`, with no s6 to need root at the start. The probe uses `wget`: the image has no `curl`. `WS_FALLBACK` is on here (off upstream), so a phone on mobile data reaching it through the tailnet still gets the file.
+
+### pihole
+
+The official image (Alpine, `pihole-FTL` with a Lighttpd-free web server built in, SQLite for the gravity and query databases in `/etc/pihole`). Its `start.sh` runs as root, drops to the `pihole` user with `capsh`, and `setcap`s the FTL binary. It took `DropCapability=ALL` with six back, each found by taking it out of a working set and tested running (the web and API login, a lookup through the published port over UDP and TCP, a domain from the 80 thousand of the gravity list answered as `0.0.0.0`, and a custom deny entry added through the API, kept across restarts): `CHOWN` (`chown: changing ownership of '/etc/pihole': Operation not permitted`, and DNS never starts), `SETUID` and `SETGID` (`setpriv: setresuid failed: Operation not permitted`, the container exits), `SETFCAP` (the start script's `setcap` fails and it exits), `DAC_OVERRIDE` (without it the web and DNS work, but it warns `pihole.toml exists but cannot be read` and `sed: can't create temp file`, which breaks config edits on later starts) and `KILL` (at the stop `start.sh`, as root, cannot signal FTL, which runs as `pihole`: the whole timeout and a 137 without it, 3.5 s and 0 with it). `NET_BIND_SERVICE`, `NET_RAW`, `SYS_NICE`, `FOWNER` and `SETPCAP` were not needed; FTL warns it lacks `CAP_SYS_NICE` and `CAP_CHOWN`, which only means it does not raise its priority. `NoNewPrivileges=true` only works with the ports raised: with the default 53 and 80 the web server does not open (`Error: (error code 0.0)`), because the file capability that lets the `pihole` user bind them does not apply under no-new-privileges. So it listens on 5353 and 8080 (`FTLCONF_dns_port`, `FTLCONF_webserver_port`) and needs no `NET_BIND_SERVICE`, and its own NTP server and clock sync, which bind 123, are off. `ReadOnly=true` was refused: the start script writes into the root directory itself (`chown: changing ownership of '/macvendor.db': Read-only file system`, `sed: can't create temp file '/crontab.txtXXXXXX'`), which cannot be a tmpfs. `FTLCONF_dns_listeningMode=ALL` is required in a container: the default only answers its own network. The host publishes the DNS on 5336, as adguardhome does on 5335. The web root answers 404; the interface is at `/admin/`.
 
 ### code-server
 

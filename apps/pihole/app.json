@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Pi-hole",
+  "short_desc": {
+    "en": "Blocks ads and trackers for the whole network.",
+    "pt": "Bloqueia anúncios e rastreadores na rede toda."
+  },
+  "description": {
+    "en": "A DNS server that blocks ads, trackers and malicious domains for every device that uses it, with nothing to install on them: a blocked name simply does not resolve. It ships with a blocklist and updates it on a schedule, and you add your own lists, allow or deny single domains or patterns, and set different rules for groups of devices. The web interface shows what each device asked for and what was blocked, and it caches answers, so repeated lookups get faster. Point a router or a device at it as its DNS. One container",
+    "pt": "Um servidor DNS que bloqueia anúncios, rastreadores e domínios maliciosos para todo aparelho que o usa, sem nada para instalar neles: um nome bloqueado simplesmente não resolve. Já vem com uma lista de bloqueio e a atualiza sozinho, e você acrescenta as suas, libera ou nega domínios soltos ou padrões e define regras diferentes para grupos de aparelhos. A interface web mostra o que cada aparelho pediu e o que foi bloqueado, e ele guarda as respostas em cache, então consultas repetidas ficam mais rápidas. Aponte um roteador ou um aparelho para ele como DNS. Um container"
+  },
+  "author": "Pi-hole",
+  "website": "https://pi-hole.net/",
+  "source": "https://github.com/pi-hole/docker-pi-hole",
+  "docs": "https://docs.pi-hole.net/",
+  "license": "EUPL-1.2",
+  "architectures": ["amd64", "arm64", "arm"],
+  "category": "Network & Security",
+  "tags": ["network", "privacy", "security"],
+  "secrets": { "pihole-password": "rand-alnum 24" },
+  "login": { "password": "pihole-password" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "pihole": { "upstream": "pi-hole/docker-pi-hole" } }
+}
