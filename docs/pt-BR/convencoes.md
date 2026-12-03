@@ -375,33 +375,41 @@ resolvendo o nome desta máquina; o que quebra é a resolução *saindo* dela.
 Instalar o pacote resolve: integração nativa com o `systemd-resolved` e com as
 rotas, ao custo de um reboot nas distribuições que exigem.
 
-### 22. Serviço com banco: SQLite sempre que o app suportar
+### 22. Serviço com banco: o padrão é como o projeto distribui
 
-Quando o projeto oferece **os dois** (SQLite e Postgres/MySQL/MariaDB),
-aqui usa-se SQLite — mesmo que o `docker-compose.yml` oficial só mostre
-o Postgres, o que é comum porque o compose de referência é escrito
-pensando em instalação grande, com múltiplos usuários.
+A instalação padrão é o que a imagem ou o compose oficial do projeto sobe: o
+mesmo banco, as mesmas peças de apoio (Redis, busca, OCR, ...), nas versões que
+ele valida. Quando o projeto publica mais de uma variante, o padrão é a que ele
+apresenta como principal. É isso que a documentação dele, o rastreador de
+problemas e as notas de atualização descrevem, então quem as lê está lendo
+sobre a instalação que tem.
 
-O que se ganha nesta escala (um usuário, uma máquina): **um container a
-menos** (às vezes dois, quando o banco arrasta um Redis junto), um secret
-a menos, e o backup vira `tar` do volume em vez de `pg_dump` com o
-serviço no ar. E some a pior manutenção recorrente do repo — **major de
-banco não é bump de tag**: subir Postgres 15→16 exige `pg_dump`/restore,
-enquanto o arquivo SQLite acompanha o app.
+**O que for a mais ou diferente é opcional, na instalação personalizada**
+(`options` no `app.json`, com os arquivos na pasta `options/` do app): trocar o
+banco por SQLite quando o app suporta os dois, ligar ou desligar uma peça de
+apoio, usar um banco que já roda em outro lugar. O repositório não decide pela
+pessoa que o mais leve é melhor; oferece, diz o que ele ganha e o que custa, e
+deixa o padrão em paz.
 
-Serviços aqui que já seguem isso: [Ghost](../../apps/ghost), [wger](../../apps/wger),
-[Vaultwarden](../../apps/vaultwarden),
-[Uptime Kuma](../../apps/uptime-kuma) e o [Paperless-ngx](../../apps/paperless-ngx) —
-esse último pela **variante** do compose (`sqlite-tika.yml`, não
-`postgres-tika.yml`), que é onde a escolha aparece quando o projeto
-publica mais de um arquivo.
+O que as variantes mais leves ganham nesta escala (um usuário, uma máquina):
+**um container a menos** (às vezes dois, quando o banco arrasta um Redis junto),
+um secret a menos, e o backup vira `tar` do volume em vez de `pg_dump` com o
+serviço no ar. E some a pior manutenção recorrente do repo: **major de banco não
+é bump de tag**: subir Postgres 15→16 exige `pg_dump`/restore, enquanto o arquivo
+SQLite acompanha o app. O que elas custam é a distância do que o projeto
+documenta e testa e, em alguns apps, um modo que o projeto chama de "para
+hobby", que não escala nem passa para a pilha completa depois sem recomeçar do
+zero. É por isso que o rótulo da opção diz as duas coisas.
 
-O contraexemplo é o [Immich](../../apps/immich), que só fala Postgres — e com
-uma extensão de vetor que amarra a versão do banco à do app. Nem todo
-projeto deixa escolher: o sinal costuma estar no schema ou na doc de
-instalação (um `provider = "postgresql"` fixo no Prisma, por exemplo).
-**Checar antes de assumir**, e registrar o porquê em `docs/hardening.md` ("Notas por app"),
-pra ninguém reabrir a discussão depois.
+Antes de escrever a unit, **ler o compose oficial da versão que será instalada,
+e da variante** (um projeto pode publicar `sqlite-tika.yml` ao lado do
+`postgres-tika.yml`), e comparar com o da versão anterior ao atualizar. Depois,
+registrar em `docs/hardening.md` ("Notas por app") o que o padrão inclui e por
+que cada opção existe, ou por que nenhuma existe: nem todo projeto deixa
+escolher, e o sinal costuma estar no schema ou na doc de instalação (um
+`provider = "postgresql"` fixo no Prisma, uma extensão de vetor que amarra a
+versão do banco à do app, como no [Immich](../../apps/immich)). **Checar antes
+de assumir**, pra ninguém reabrir a discussão depois.
 
 ### 23. Podman 6.0 é o mínimo; chave Quadlet mais nova é declarada; a referência é a 6.1.4
 

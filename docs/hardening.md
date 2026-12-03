@@ -354,8 +354,8 @@ Memory, measured on a host (cgroup of each unit, 4 cores): the embedded install 
 after thirteen runs of a webhook + code flow (peak 2.45 GB; one Deno process per run stays, 93 processes in all); capped at 3.2 GB it was
 killed on the first run, so give it more. The `full` mode takes about 3.5 GB idle and 4.0 GB after the same runs: the app 2.7 GB (the API server
 keeps its piece catalogue in memory), the worker 1 GB (67 processes), PostgreSQL 0.25 GB, Redis 20 MB. The embedded database is the project's "hobbyist" mode: it cannot scale out and moving to
-PostgreSQL later starts over — this repository takes it because the app leaves the choice (single container, one volume for
-the backup), per the SQLite-first rule. Not tested: a real flow with a webhook through the tailnet.
+PostgreSQL later starts over — this repository takes it as the default for now because the app leaves the choice (single container, one volume for
+the backup), under the former SQLite-first rule; rule 22 as it now stands makes the project's `full` mode the default and this one an option, which is not applied here yet. Not tested: a real flow with a webhook through the tailnet.
 
 ### adventurelog
 
@@ -451,7 +451,7 @@ old `mongo` shell in its probe: MongoDB 5.0 and later need AVX.
 
 **Why there is no SQLite option (rule 22).** The bundle has no lighter database to choose: `start-bundle --help` (1.7.0-2026-10-12) lists a
 MongoDB URI, a Redis URI, an S3 bucket for the files and a data directory, and nothing else for storage. Upstream's compose starts MongoDB as a replica set
-(`--replSet rs0`) and Redis with the RedisBloom module. What rule 22 asks for is still met by the default: the all-in-one image carries both inside it, so the
+(`--replSet rs0`) and Redis with the RedisBloom module. Rule 22 makes the default how the project distributes it, and the project's own all-in-one image, which carries both inside it, is that: so the
 default mode is one container, one volume and a `tar` for a backup. The modes with MongoDB and Redis in their own containers exist for a large library, not
 because a choice was skipped.
 

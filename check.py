@@ -862,10 +862,6 @@ def check_manifest(folders):
                 error("manifest", f"apps/{folder.name}: widget type {w.get('type')!r} is not one of: {', '.join(svcwidgets.TYPES)}")
             if w.get("unit") and not (folder / f"{w['unit']}.container").is_file():
                 error("manifest", f"apps/{folder.name}: widget unit {w['unit']!r} is not a .container in the folder")
-        # options: a `database` choice that offers SQLite defaults to it (the repository's rule: SQLite whenever the app supports it)
-        for chave, o in (manifest.load(folder).get("options") or {}).items():
-            if isinstance(o, dict) and chave == "database" and "sqlite" in (o.get("values") or {}) and o.get("default") != "sqlite":
-                error("manifest", f"apps/{folder.name}: options.database offers sqlite, so sqlite is the default (conventions: SQLite first)")
         # [vars]: every ${VAR} a Volume= of this folder names needs a default
         # here, because it is what the install offers when it asks — and a
         # variable left unset turns `${MEDIA_DATA_DIR}/downloads` into

@@ -353,8 +353,8 @@ Memória, medida num host (cgroup de cada unit, 4 núcleos): a instalação embu
 depois de treze execuções de um fluxo com webhook + código (pico de 2,45 GB; um processo Deno por execução fica, 93 processos no total); com
 teto de 3,2 GB ela foi morta na primeira execução, então dê mais. O modo `full` usa uns 3,5 GB em repouso e 4,0 GB depois das mesmas execuções: o app
 2,7 GB (o servidor de API guarda o catálogo de peças na memória), o worker 1 GB (67 processos), o PostgreSQL 0,25 GB, o Redis 20 MB. O banco embutido é o modo "hobbyist" do projeto: não escala para vários nós e passar
-para o PostgreSQL depois recomeça do zero — este repositório o adota porque o app deixa a escolha (um container só, um volume
-para o backup), pela regra de SQLite primeiro. Não testado: um fluxo de verdade com webhook pela tailnet.
+para o PostgreSQL depois recomeça do zero — este repositório o adota como padrão por enquanto porque o app deixa a escolha (um container só, um volume
+para o backup), pela antiga regra de SQLite primeiro; a regra 22 como está agora faz do modo `full` do projeto o padrão e deste uma opção, o que ainda não foi aplicado aqui. Não testado: um fluxo de verdade com webhook pela tailnet.
 
 ### adventurelog
 
@@ -448,8 +448,8 @@ espera pede uma conexão que fica aberta, não uma recusada; testado contra uma 
 
 **Por que não há opção SQLite (regra 22).** O bundle não tem banco mais leve para escolher: o `start-bundle --help` (1.7.0-2026-10-12) lista uma URI de
 MongoDB, uma URI de Redis, um bucket S3 para os arquivos e um diretório de dados, e mais nada de armazenamento. O compose do projeto sobe o MongoDB como
-conjunto de réplicas (`--replSet rs0`) e o Redis com o módulo RedisBloom. O que a regra 22 pede continua cumprido pelo modo padrão: a imagem tudo-em-um traz os
-dois dentro, então o padrão é um container, um volume e um `tar` de backup. Os modos com MongoDB e Redis em containers próprios existem para uma biblioteca
+conjunto de réplicas (`--replSet rs0`) e o Redis com o módulo RedisBloom. A regra 22 faz do padrão o jeito como o projeto distribui, e a imagem tudo-em-um do próprio projeto, que traz os
+dois dentro, é isso: então o padrão é um container, um volume e um `tar` de backup. Os modos com MongoDB e Redis em containers próprios existem para uma biblioteca
 grande, não porque uma escolha foi pulada.
 
 **A pasta de dados do MongoDB (achada ao rodar a instalação inteira pelo systemd, 2026-11-24).** As imagens `mongo` declaram `/data/db` e `/data/configdb` como

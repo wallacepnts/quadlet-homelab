@@ -372,33 +372,42 @@ peers still resolve this host's name; what breaks is resolution *leaving* it.
 Installing the package instead gets native integration with `systemd-resolved`
 and the routes, at the cost of a reboot on distributions that need one.
 
-### 22. A service with a database: SQLite whenever the app supports it
+### 22. A service with a database: the default is how the project distributes it
 
-When the project offers **both** (SQLite and Postgres/MySQL/MariaDB), SQLite
-is what is used here — even if the official `docker-compose.yml` only shows
-Postgres, which is common because the reference compose is written with a
-large, multi-user installation in mind.
+The default install is what the project's own image or compose brings up: the
+same database, the same companion pieces (Redis, a search engine, OCR, ...), at
+the versions it validates. When the project publishes more than one variant, the
+default is the one it presents as its main one. That is what its documentation,
+its issue tracker and its upgrade notes describe, so a person who reads them is
+reading about the install they have.
 
-What that gains at this scale (one user, one machine): **one container fewer**
-(sometimes two, when the database drags a Redis along with it), one secret
-fewer, and the backup becomes a `tar` of the volume instead of a `pg_dump`
-with the service up. And it removes the repo's worst recurring maintenance —
-**a database major is not a tag bump**: going from Postgres 15 to 16 requires
-a `pg_dump`/restore, whereas the SQLite file just follows the app.
+**What is extra or different is optional, in the custom install** (`options` in
+`app.json`, with the files in the app's `options/` folder): swapping the database
+for SQLite when the app supports both, switching a companion piece on or off,
+using a database that is already running elsewhere. The repository does not
+decide for the person that the lighter one is better; it offers it, says what it
+gains and what it costs, and leaves the default alone.
 
-Services here that already do this: [Ghost](../apps/ghost/),
-[wger](../apps/wger/), [Vaultwarden](../apps/vaultwarden/),
-[Uptime Kuma](../apps/uptime-kuma/) and [Paperless-ngx](../apps/paperless-ngx/) —
-the last one through the compose **variant** (`sqlite-tika.yml`, not
-`postgres-tika.yml`), which is where the choice shows up when a project
-publishes more than one file.
+What the lighter variants gain at this scale (one user, one machine): **one
+container fewer** (sometimes two, when the database drags a Redis along with it),
+one secret fewer, and the backup becomes a `tar` of the volume instead of a
+`pg_dump` with the service up. And they remove the repo's worst recurring
+maintenance: **a database major is not a tag bump**: going from Postgres 15 to 16
+requires a `pg_dump`/restore, whereas the SQLite file just follows the app. What
+they cost is the distance from what the project documents and tests, and, for
+some apps, a mode the project calls "for hobbyists" that cannot scale out or be
+moved to the full stack later without starting over. That is the reason to name
+both in the option's label.
 
-The counterexample is [Immich](../apps/immich/), which only speaks Postgres —
-and with a vector extension that ties the database's version to the app's. Not
-every project lets you choose: the signal is usually in the schema or in the
-installation docs (a hardcoded `provider = "postgresql"` in Prisma, for
-example). **Check before assuming**, and record why in `docs/hardening.md` ("Per-app notes"),
-so nobody reopens the discussion later.
+Before writing the unit, **read the official compose of the version being
+installed, and of the variant** (a project may publish `sqlite-tika.yml` next to
+`postgres-tika.yml`), and compare with the previous version's when updating.
+Then write down in `docs/hardening.md` ("Per-app notes") what the default
+includes and why each option exists, or why none does: not every project lets
+you choose, and the signal is usually in the schema or in the installation docs
+(a hardcoded `provider = "postgresql"` in Prisma, a vector extension that ties
+the database's version to the app's, as in [Immich](../apps/immich/)).
+**Check before assuming**, so nobody reopens the discussion later.
 
 ### 23. Podman 6.0 is the minimum; a newer Quadlet key is declared; 6.1.4 is the reference
 
