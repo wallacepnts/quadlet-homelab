@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-125 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+126 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (192 of the 196 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (193 of the 197 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -194,6 +194,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/changedetection/icon.svg" width="48" height="48" alt=""> | [changedetection.io](./apps/changedetection) | Tells you when a web page changes. |
 | <img src="./apps/chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](./apps/chromeos) | ChromeOS Flex in a container. |
 | <img src="./apps/collabora/icon.svg" width="48" height="48" alt=""> | [Collabora](./apps/collabora) | Edit documents in your browser. |
+| <img src="./apps/comfyui/icon.svg" width="48" height="48" alt=""> | [ComfyUI](./apps/comfyui) | Generate images and video from a graph of nodes. |
 | <img src="./apps/convertx/icon.svg" width="48" height="48" alt=""> | [ConvertX](./apps/convertx) | Convert files between 1000+ formats. |
 | <img src="./apps/cookcli/icon.svg" width="48" height="48" alt=""> | [CookCLI](./apps/cookcli) | Keep your recipes as plain text files. |
 | <img src="./apps/copyparty/icon.svg" width="48" height="48" alt=""> | [CopyParty](./apps/copyparty) | A file server you can upload to from any device. |

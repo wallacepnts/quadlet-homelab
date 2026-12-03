@@ -126,6 +126,7 @@ motivo — e se mantém na mão.
 | `phase-rs-server` | yes | **none** + `User=999` |
 | `privatebin` | yes | **none** + `User=65534` |
 | `librespeed` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `comfyui` | no | **none** |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -659,6 +660,10 @@ O servidor do Nuvio é a stack Supabase do projeto, em dez units. O que cada uma
 ### bentopdf
 
 A versão para hospedar (`bentopdf-simple`; a imagem `bentopdf` do projeto é a comercial) é arquivo estático no `nginx-unprivileged`, então já roda como `nginx` (uid 101) na porta 8080. Aceitou todas as flags, testadas rodando (a página inicial respondendo 200 e a `/pt/` redirecionando): `ReadOnly=true` e `DropCapability=ALL`, com três tmpfs de que o nginx precisa porque a imagem não tem caminho gravável: `/tmp` (64 MB), `/etc/nginx/tmp` (o arquivo de pid, `mode=1777`) e `/var/cache/nginx` (as pastas temporárias, `mode=1777`). Sem o último ele sai com `mkdir() "/var/cache/nginx/client_temp" failed (30: Read-only file system)`. A imagem não tem `curl`, então a sonda é `wget --spider`. O motor lê a versão da release `v2.8.12` do GitHub; o registro a traz como `v2.8.12` e `2.8.12`.
+
+### comfyui
+
+A imagem `lecode-official/comfyui-docker` (ComfyUI com PyTorch num ambiente conda, sobre CUDA 12.6), rodando como o próprio root, que o podman rootless mapeia para o usuário do host: o script de início só cria um usuário e faz `sudo` para ele quando `USER_ID` está definido, e ele fica sem definir, então os arquivos nos volumes são da pessoa sem `chown`. Aceitou `DropCapability=ALL`, `NoNewPrivileges` e `PidsLimit=256` (10 processos em repouso), testado rodando na CPU (o início em 15 s, o `/system_stats` respondendo, um workflow enviado ao `/prompt` que gerou uma imagem e a salvou em `output/`, o banco gravado em `user/`, o ComfyUI Manager respondendo `/v2/manager/version`). `ReadOnly=true` foi recusado: o Manager instala nós extras com `uv` e `pip` no ambiente conda da imagem (`failed to create directory '/root/.cache/uv': Read-only file system (os error 30)`), e é para isso que ele existe. Três coisas diferem das instruções do projeto. A tag da imagem é a construída sobre CUDA 12.6, não a `latest`: a `latest` é CUDA 12.8, cujo PyTorch 2.9 não roda mais em Pascal (GTX 10xx), e a 12.6 cobre de Pascal a Ada (uma RTX 50 precisa da build 12.8). O Manager 4.x não é mais um nó extra, e sim um pacote que o ComfyUI liga com `--enable-manager`, e a imagem o traz como pasta sem instalá-lo, então o symlink dela falha no import (`No such file or directory: '/opt/comfyui/custom_nodes/ComfyUI-Manager/__init__.py'`); `PYTHONPATH=/opt/comfyui-manager` no `.env` mais `--enable-manager` o carregam. E o ComfyUI, como PID 1, ignora SIGTERM (o `podman stop` esgotou o prazo e o matou), então a unit o para com `StopSignal=SIGINT` (parou em 2 s, saída 0). A sonda usa o Python da imagem: ela não tem `curl` nem `wget`. A GPU chega por CDI (`AddDevice=nvidia.com/gpu=all`), que precisa do NVIDIA Container Toolkit e do `nvidia-ctk cdi generate` no host.
 
 ### convertx
 

@@ -1,0 +1,42 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ComfyUI",
+  "short_desc": {
+    "en": "Generate images and video from a graph of nodes.",
+    "pt": "Gere imagens e vídeo a partir de um grafo de nós."
+  },
+  "description": {
+    "en": "A powerful, modular interface for diffusion models: Stable Diffusion, SDXL, Flux and video and audio models, built as a graph of nodes you wire together in the browser instead of a fixed form. Workflows are saved and shared as JSON (or dropped in as the PNG they made), only the parts of a graph that changed are re-run, and models load and unload to fit a small GPU. This image adds the ComfyUI Manager, which installs custom nodes and downloads models from inside the interface. One container, on an NVIDIA GPU or, much slower, on the CPU",
+    "pt": "Uma interface poderosa e modular para modelos de difusão: Stable Diffusion, SDXL, Flux e modelos de vídeo e áudio, montada como um grafo de nós que você liga no navegador, em vez de um formulário fixo. Os fluxos são salvos e compartilhados em JSON (ou arrastados como o PNG que geraram), só a parte do grafo que mudou roda de novo, e os modelos carregam e descarregam para caber numa GPU pequena. Esta imagem traz o ComfyUI Manager, que instala nós extras e baixa modelos de dentro da interface. Um container, numa GPU NVIDIA ou, bem mais devagar, na CPU"
+  },
+  "author": "lecode-official",
+  "website": "https://www.comfy.org/",
+  "source": "https://github.com/lecode-official/comfyui-docker",
+  "docs": "https://docs.comfy.org/",
+  "architectures": ["amd64"],
+  "category": "AI",
+  "tags": ["ai"],
+  "options": {
+    "gpu": {
+      "question": { "en": "Where should it run the models?", "pt": "Onde ele deve rodar os modelos?" },
+      "default": "nvidia",
+      "values": {
+        "nvidia": {
+          "label": {
+            "en": "NVIDIA GPU (needs the NVIDIA Container Toolkit on the host)",
+            "pt": "GPU NVIDIA (precisa do NVIDIA Container Toolkit no host)"
+          }
+        },
+        "cpu": {
+          "label": {
+            "en": "CPU only (works anywhere, minutes per image)",
+            "pt": "Só CPU (funciona em qualquer lugar, minutos por imagem)"
+          }
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#172DD7" },
+  "backup": { "mode": "stop", "exclude": ["models"] },
+  "units": { "comfyui": { "upstream": "lecode-official/comfyui-docker" } }
+}
