@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Trilium Notes",
+  "short_desc": {
+    "en": "A tree of notes for building a personal knowledge base.",
+    "pt": "Uma árvore de notas para montar a sua base de conhecimento."
+  },
+  "description": {
+    "en": "A note-taking app for large personal knowledge bases. Notes live in a tree, and the same note can sit in several places, linked both ways, with attributes and relations that turn the tree into a small database. It has rich text, Markdown, code with syntax highlighting, maps, canvases, diagrams and a scripting API to build your own views and automations. Notes can be encrypted one by one, versioned, searched in depth and shared as public pages, and a sync server keeps desktop and mobile clients in step. One container, with SQLite",
+    "pt": "Um app de anotações para bases de conhecimento pessoais grandes. As notas vivem numa árvore, e a mesma nota pode estar em vários lugares, ligada nos dois sentidos, com atributos e relações que transformam a árvore numa pequena base de dados. Tem texto rico, Markdown, código com destaque de sintaxe, mapas, quadros, diagramas e uma API de scripts para montar suas próprias visões e automações. As notas podem ser cifradas uma a uma, versionadas, buscadas a fundo e compartilhadas como páginas públicas, e um servidor de sincronização mantém os clientes de desktop e de celular em dia. Um container, com SQLite"
+  },
+  "author": "TriliumNext",
+  "website": "https://triliumnotes.org/",
+  "source": "https://github.com/TriliumNext/Trilium",
+  "docs": "https://docs.triliumnotes.org/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["notes"],
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "trilium": { "upstream": "TriliumNext/Trilium", "image": "v{version}" } }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "PairDrop",
+  "short_desc": {
+    "en": "Send files between your devices from the browser.",
+    "pt": "Mande arquivos entre seus aparelhos pelo navegador."
+  },
+  "description": {
+    "en": "A local file-sharing app in the browser, in the spirit of Apple's AirDrop: open it on two devices and they see each other, then drop files or text onto the other one. Transfers go peer to peer over WebRTC, so the files never stay on the server. Devices on different networks pair once with a code or a QR code and stay paired, and a public room joins anyone with the room's code. It installs as an app on the phone and can share straight from the system's share menu. One container, with nothing stored",
+    "pt": "Um app de compartilhamento local no navegador, no espírito do AirDrop da Apple: abra em dois aparelhos e eles se enxergam, aí é só soltar arquivos ou texto no outro. As transferências vão de ponto a ponto por WebRTC, então os arquivos nunca ficam no servidor. Aparelhos em redes diferentes se pareiam uma vez com um código ou um QR code e continuam pareados, e uma sala pública junta quem tem o código da sala. Instala como app no celular e compartilha direto pelo menu de compartilhar do sistema. Um container, sem nada guardado"
+  },
+  "author": "schlagmichdoch",
+  "website": "https://pairdrop.net/",
+  "source": "https://github.com/schlagmichdoch/PairDrop",
+  "docs": "https://github.com/schlagmichdoch/PairDrop/blob/master/docs/host-your-own.md",
+  "architectures": ["amd64", "arm64", "arm"],
+  "category": "Files",
+  "tags": ["network", "privacy"],
+  "icon": { "bg": "#285195", "bg2": "#4183f1" },
+  "units": { "pairdrop": { "upstream": "schlagmichdoch/PairDrop", "image": "v{version}" } }
+}

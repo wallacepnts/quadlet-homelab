@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Wizarr",
+  "short_desc": {
+    "en": "Invite people to your Jellyfin and walk them through it.",
+    "pt": "Convide pessoas para o seu Jellyfin e guie os primeiros passos."
+  },
+  "description": {
+    "en": "An invitation system for media servers: make a link, send it, and whoever opens it creates their own account on your Jellyfin (or Plex, Emby, Audiobookshelf, Komga, Navidrome and others) without you typing passwords for them. The link can expire, be used once or many times, give access to some libraries only, and end the account after a while. Then a guided wizard shows the new user how to install the apps and request content, in steps you can edit. One container, with SQLite",
+    "pt": "Um sistema de convites para servidores de mídia: crie um link, mande, e quem abrir cria a própria conta no seu Jellyfin (ou Plex, Emby, Audiobookshelf, Komga, Navidrome e outros) sem você digitar senha por ninguém. O link pode expirar, valer uma vez ou várias, dar acesso só a algumas bibliotecas e encerrar a conta depois de um tempo. Em seguida, um assistente mostra ao novo usuário como instalar os apps e pedir conteúdo, em passos que você pode editar. Um container, com SQLite"
+  },
+  "author": "Wizarr",
+  "website": "https://wizarr.dev/",
+  "source": "https://github.com/wizarrrr/wizarr",
+  "docs": "https://docs.wizarr.dev/",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["streaming", "social"],
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "wizarr": { "upstream": "wizarrrr/wizarr", "image": "v{version}" } }
+}

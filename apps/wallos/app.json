@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Wallos",
+  "short_desc": {
+    "en": "Keep track of your subscriptions and what they cost.",
+    "pt": "Acompanhe suas assinaturas e quanto elas custam."
+  },
+  "description": {
+    "en": "A personal subscription tracker: list what you pay for, how often and in which currency, and Wallos shows the monthly and yearly total, the next payments on a calendar, and statistics by category and payment method. It converts currencies with live exchange rates, finds the logo of each service by itself, and sends reminders before a renewal by e-mail, Telegram, Discord, ntfy, Gotify and others. Several users can share one install, each with their own list. One container, with SQLite",
+    "pt": "Um controle pessoal de assinaturas: liste o que você paga, com que frequência e em qual moeda, e o Wallos mostra o total mensal e anual, os próximos pagamentos num calendário e estatísticas por categoria e forma de pagamento. Converte moedas com a cotação do dia, acha o logo de cada serviço sozinho e manda lembretes antes de uma renovação por e-mail, Telegram, Discord, ntfy, Gotify e outros. Vários usuários podem dividir uma instalação, cada um com a sua lista. Um container, com SQLite"
+  },
+  "author": "Miguel Ribeiro",
+  "website": "https://wallosapp.com/",
+  "source": "https://github.com/ellite/Wallos",
+  "docs": "https://github.com/ellite/Wallos#readme",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64", "arm"],
+  "category": "Personal",
+  "tags": ["finance", "notifications"],
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "wallos": { "upstream": "ellite/Wallos", "image": "{version}" } }
+}

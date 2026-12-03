@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-126 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+140 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (193 of the 197 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (207 of the 211 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -183,8 +183,10 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/agent-zero/icon.svg" width="48" height="48" alt=""> | [Agent Zero](./apps/agent-zero) | An AI agent that works in a Linux of its own. |
 | <img src="./apps/anki/icon.svg" width="48" height="48" alt=""> | [Anki](./apps/anki) | A sync server for your Anki flashcards. |
 | <img src="./apps/any-sync-bundle/icon.svg" width="48" height="48" alt=""> | [any-sync-bundle](./apps/any-sync-bundle) | A sync server for the Anytype app. |
+| <img src="./apps/archivebox/icon.svg" width="48" height="48" alt=""> | [ArchiveBox](./apps/archivebox) | Save web pages for good, in formats that last. |
 | <img src="./apps/audiobookshelf/icon.svg" width="48" height="48" alt=""> | [Audiobookshelf](./apps/audiobookshelf) | A server for your audiobooks and podcasts. |
 | <img src="./apps/authentik/icon.svg" width="48" height="48" alt=""> | [Authentik](./apps/authentik) | A login and single sign-on server. |
+| <img src="./apps/autobrr/icon.svg" width="48" height="48" alt=""> | [autobrr](./apps/autobrr) | Grabs new torrent releases the moment they are announced. |
 | <img src="./apps/bazarr/icon.svg" width="48" height="48" alt=""> | [Bazarr](./apps/bazarr) | Subtitles for your movies and series. |
 | <img src="./apps/beaverhabits/icon.svg" width="48" height="48" alt=""> | [Beaver Habits](./apps/beaverhabits) | A simple habit tracker. |
 | <img src="./apps/bentopdf/icon.svg" width="48" height="48" alt=""> | [BentoPDF](./apps/bentopdf) | A PDF toolkit that runs in your browser. |
@@ -193,6 +195,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/casa/icon.svg" width="48" height="48" alt=""> | [CasaOS](./apps/casa) | A home server dashboard. |
 | <img src="./apps/changedetection/icon.svg" width="48" height="48" alt=""> | [changedetection.io](./apps/changedetection) | Tells you when a web page changes. |
 | <img src="./apps/chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](./apps/chromeos) | ChromeOS Flex in a container. |
+| <img src="./apps/code-server/icon.png" width="48" height="48" alt=""> | [code-server](./apps/code-server) | VS Code in the browser, on your own server. |
 | <img src="./apps/collabora/icon.svg" width="48" height="48" alt=""> | [Collabora](./apps/collabora) | Edit documents in your browser. |
 | <img src="./apps/comfyui/icon.svg" width="48" height="48" alt=""> | [ComfyUI](./apps/comfyui) | Generate images and video from a graph of nodes. |
 | <img src="./apps/convertx/icon.svg" width="48" height="48" alt=""> | [ConvertX](./apps/convertx) | Convert files between 1000+ formats. |
@@ -211,6 +214,8 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/faved/icon.svg" width="48" height="48" alt=""> | [Faved](./apps/faved) | A simple place to save bookmarks. |
 | <img src="./apps/ferdium-server/icon.svg" width="48" height="48" alt=""> | [Ferdium Server](./apps/ferdium-server) | A sync server for the Ferdium app. |
 | <img src="./apps/filebrowser/icon.svg" width="48" height="48" alt=""> | [FileBrowser Quantum](./apps/filebrowser) | A file manager in your browser. |
+| <img src="./apps/flaresolverr/icon.svg" width="48" height="48" alt=""> | [FlareSolverr](./apps/flaresolverr) | Gets Prowlarr past the Cloudflare checks of some indexers. |
+| <img src="./apps/flatnotes/icon.svg" width="48" height="48" alt=""> | [flatnotes](./apps/flatnotes) | Notes as plain Markdown files, with no database. |
 | <img src="./apps/fmd-server/icon.svg" width="48" height="48" alt=""> | [FMD Server](./apps/fmd-server) | Find your Android phone from the browser. |
 | <img src="./apps/freshrss/icon.svg" width="48" height="48" alt=""> | [FreshRSS](./apps/freshrss) | Read all your news feeds in one place. |
 | <img src="./apps/frigate/icon.svg" width="48" height="48" alt=""> | [Frigate](./apps/frigate) | A security camera recorder that spots people and objects. |
@@ -220,6 +225,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/gluetun/icon.svg" width="48" height="48" alt=""> | [Gluetun](./apps/gluetun) | A VPN client container for other containers. |
 | <img src="./apps/grafana/icon.svg" width="48" height="48" alt=""> | [Grafana](./apps/grafana) | Charts and dashboards for your data. |
 | <img src="./apps/grimorio/icon.svg" width="48" height="48" alt=""> | [Grimório](./apps/grimorio) | Build, test and play your Magic: The Gathering decks. |
+| <img src="./apps/grocy/icon.svg" width="48" height="48" alt=""> | [Grocy](./apps/grocy) | Groceries, stock and chores for the household. |
 | <img src="./apps/headscale/icon.svg" width="48" height="48" alt=""> | [Headscale](./apps/headscale) | Your own server for a private network. |
 | <img src="./apps/hermes-agent/icon.png" width="48" height="48" alt=""> | [Hermes Agent](./apps/hermes-agent) | A personal AI assistant. |
 | <img src="./apps/home-assistant/icon.svg" width="48" height="48" alt=""> | [Home Assistant](./apps/home-assistant) | Control all your smart home devices in one place. |
@@ -243,6 +249,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](./apps/mailpit) | Catches the emails your apps send so you can read them. |
 | <img src="./apps/manavault/icon.svg" width="48" height="48" alt=""> | [ManaVault](./apps/manavault) | Your Magic collection and decks, self-hosted. |
 | <img src="./apps/mdrop/icon.svg" width="48" height="48" alt=""> | [mdrop](./apps/mdrop) | Turn documents into Markdown. |
+| <img src="./apps/mealie/icon.svg" width="48" height="48" alt=""> | [Mealie](./apps/mealie) | Recipes, meal plans and shopping lists for the household. |
 | <img src="./apps/memos/icon.svg" width="48" height="48" alt=""> | [Memos](./apps/memos) | A simple place for quick notes. |
 | <img src="./apps/metube/icon.svg" width="48" height="48" alt=""> | [MeTube](./apps/metube) | Download videos from the web. |
 | <img src="./apps/monica/icon.svg" width="48" height="48" alt=""> | [Monica](./apps/monica) | Remember the people in your life. |
@@ -262,9 +269,11 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/openwa/icon.svg" width="48" height="48" alt=""> | [OpenWA](./apps/openwa) | Send WhatsApp messages from your other apps. |
 | <img src="./apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](./apps/owncloud) | Your own cloud for files. |
 | <img src="./apps/owntracks/icon.svg" width="48" height="48" alt=""> | [OwnTracks](./apps/owntracks) | Track your location from your phone. |
+| <img src="./apps/pairdrop/icon.svg" width="48" height="48" alt=""> | [PairDrop](./apps/pairdrop) | Send files between your devices from the browser. |
 | <img src="./apps/paperless-ngx/icon.svg" width="48" height="48" alt=""> | [Paperless-ngx](./apps/paperless-ngx) | Scan and search your paper documents. |
 | <img src="./apps/phase/icon.svg" width="48" height="48" alt=""> | [Phase](./apps/phase) | Secrets and API keys for your apps, self-hosted. |
 | <img src="./apps/phase-rs/icon.png" width="48" height="48" alt=""> | [phase.rs](./apps/phase-rs) | Play Magic: The Gathering in the browser, with friends. |
+| <img src="./apps/pinchflat/icon.png" width="48" height="48" alt=""> | [Pinchflat](./apps/pinchflat) | Mirror YouTube channels and playlists to your media library. |
 | <img src="./apps/pkvault/icon.svg" width="48" height="48" alt=""> | [PKVault](./apps/pkvault) | Manage your Pokémon save files. |
 | <img src="./apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](./apps/postfix) | Sends email on behalf of your other apps. |
 | <img src="./apps/postiz/icon.svg" width="48" height="48" alt=""> | [Postiz](./apps/postiz) | Schedule your social media posts. |
@@ -272,6 +281,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/prometheus/icon.svg" width="48" height="48" alt=""> | [Prometheus](./apps/prometheus) | Collects numbers about how your services run. |
 | <img src="./apps/prowlarr/icon.svg" width="48" height="48" alt=""> | [Prowlarr](./apps/prowlarr) | Indexer manager for Sonarr, Radarr and Lidarr. |
 | <img src="./apps/proxmox/icon.svg" width="48" height="48" alt=""> | [Proxmox VE](./apps/proxmox) | Try the Proxmox virtualization system. |
+| <img src="./apps/qbittorrent/icon.svg" width="48" height="48" alt=""> | [qBittorrent](./apps/qbittorrent) | A torrent client with a web interface. |
 | <img src="./apps/qemu/icon.svg" width="48" height="48" alt=""> | [QEMU](./apps/qemu) | Linux or any ISO in a container, seen in the browser. |
 | <img src="./apps/radarr/icon.svg" width="48" height="48" alt=""> | [Radarr](./apps/radarr) | Movie collection manager. |
 | <img src="./apps/radicale/icon.svg" width="48" height="48" alt=""> | [Radicale](./apps/radicale) | A calendar and contacts server. |
@@ -288,14 +298,18 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](./apps/toolbx) | Throwaway Linux shells for trying things. |
 | <img src="./apps/tor/icon.svg" width="48" height="48" alt=""> | [Tor](./apps/tor) | A proxy that sends your traffic through Tor. |
 | <img src="./apps/traccar/icon.svg" width="48" height="48" alt=""> | [Traccar](./apps/traccar) | Track vehicles and devices by GPS. |
+| <img src="./apps/trilium/icon.svg" width="48" height="48" alt=""> | [Trilium Notes](./apps/trilium) | A tree of notes for building a personal knowledge base. |
 | <img src="./apps/tsdproxy/icon.svg" width="48" height="48" alt=""> | [tsdproxy](./apps/tsdproxy) | Puts your apps on your tailnet automatically. |
 | <img src="./apps/uptime-kuma/icon.svg" width="48" height="48" alt=""> | [Uptime Kuma](./apps/uptime-kuma) | Tells you when a service goes down. |
 | <img src="./apps/vaultwarden/icon.png" width="48" height="48" alt=""> | [Vaultwarden](./apps/vaultwarden) | A password manager you host yourself. |
 | <img src="./apps/vaultzap/icon.svg" width="48" height="48" alt=""> | [VaultZap](./apps/vaultzap) | Browse your exported WhatsApp chats. |
 | <img src="./apps/vikunja/icon.svg" width="48" height="48" alt=""> | [Vikunja](./apps/vikunja) | A to-do list for tasks and projects. |
+| <img src="./apps/wallos/icon.svg" width="48" height="48" alt=""> | [Wallos](./apps/wallos) | Keep track of your subscriptions and what they cost. |
+| <img src="./apps/wealthfolio/icon.svg" width="48" height="48" alt=""> | [Wealthfolio](./apps/wealthfolio) | Track your investments without handing over your data. |
 | <img src="./apps/wger/icon.svg" width="48" height="48" alt=""> | [wger](./apps/wger) | Plan and track your workouts. |
 | <img src="./apps/windows/icon.svg" width="48" height="48" alt=""> | [Windows](./apps/windows) | Windows in a container, seen in the browser. |
 | <img src="./apps/windows-arm/icon.svg" width="48" height="48" alt=""> | [Windows ARM](./apps/windows-arm) | Windows for ARM in a container. |
+| <img src="./apps/wizarr/icon.svg" width="48" height="48" alt=""> | [Wizarr](./apps/wizarr) | Invite people to your Jellyfin and walk them through it. |
 | <img src="./apps/wud/icon.png" width="48" height="48" alt=""> | [WUD (What's Up Docker)](./apps/wud) | Tells you when your containers have updates. |
 | <img src="./apps/zabbix/icon.svg" width="48" height="48" alt=""> | [Zabbix](./apps/zabbix) | Monitors your servers and network. |
 | <img src="./apps/zerobyte/icon.png" width="48" height="48" alt=""> | [Zerobyte](./apps/zerobyte) | Backs up your apps' data. |

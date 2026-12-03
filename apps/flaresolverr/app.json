@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "FlareSolverr",
+  "short_desc": {
+    "en": "Gets Prowlarr past the Cloudflare checks of some indexers.",
+    "pt": "Faz o Prowlarr passar pelo Cloudflare de alguns indexadores."
+  },
+  "description": {
+    "en": "A proxy server that opens a page in a real headless Chrome, waits out the Cloudflare or DDoS-GUARD challenge in front of it, and hands back the page and its cookies. Prowlarr and Jackett use it for the indexers that hide behind those checks: add it in Prowlarr as an indexer proxy, tag it, and give that tag to the indexers that need it. It has no web interface of its own, only an API. One container, with nothing stored",
+    "pt": "Um servidor proxy que abre a página num Chrome real sem tela, espera passar o desafio do Cloudflare ou do DDoS-GUARD na frente dela e devolve a página com os cookies. O Prowlarr e o Jackett o usam para os indexadores que se escondem atrás dessas checagens: adicione-o no Prowlarr como proxy de indexador, dê uma etiqueta e passe essa etiqueta aos indexadores que precisam. Não tem interface web própria, só uma API. Um container, sem nada guardado"
+  },
+  "author": "FlareSolverr",
+  "source": "https://github.com/FlareSolverr/FlareSolverr",
+  "docs": "https://github.com/FlareSolverr/FlareSolverr#readme",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["download"],
+  "no_gui": true,
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "units": { "flaresolverr": { "upstream": "FlareSolverr/FlareSolverr", "image": "v{version}" } }
+}

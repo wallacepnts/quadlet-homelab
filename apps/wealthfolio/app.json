@@ -1,0 +1,29 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Wealthfolio",
+  "short_desc": {
+    "en": "Track your investments without handing over your data.",
+    "pt": "Acompanhe seus investimentos sem entregar seus dados."
+  },
+  "description": {
+    "en": "A private investment tracker: put your accounts, holdings and transactions in one place and see the whole portfolio, its performance over time, the allocation by asset class, currency and sector, and the income from dividends. It imports statements as CSV, fetches market prices and exchange rates on its own, and supports multiple currencies. Everything is kept in a local SQLite file on your server, with nothing sent to a cloud. Sign-in is a password you set. One container",
+    "pt": "Um acompanhamento privado de investimentos: reúna contas, posições e transações num lugar só e veja a carteira inteira, o desempenho ao longo do tempo, a alocação por classe de ativo, moeda e setor, e os rendimentos de dividendos. Importa extratos em CSV, busca cotações e câmbio sozinho e aceita várias moedas. Tudo fica num arquivo SQLite local no seu servidor, sem enviar nada para uma nuvem. O acesso é uma senha que você define. Um container"
+  },
+  "author": "Wealthfolio",
+  "website": "https://wealthfolio.app/",
+  "source": "https://github.com/wealthfolio/wealthfolio",
+  "docs": "https://wealthfolio.app/docs/guide/self-hosting/docker",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["finance", "privacy"],
+  "secrets": {
+    "wealthfolio-password": "rand-alnum 24",
+    "wealthfolio-password-hash": "shell p=$(podman secret inspect --showsecret --format '{{.SecretData}}' wealthfolio-password); hs=$(openssl rand -hex 16); raw=$(openssl kdf -keylen 32 -kdfopt \"pass:$p\" -kdfopt \"hexsalt:$hs\" -kdfopt iter:3 -kdfopt memcost:65536 -kdfopt lanes:4 -binary ARGON2ID | base64 -w0 | tr -d =); sb=$(printf %s \"$hs\" | xxd -r -p | base64 -w0 | tr -d =); printf '$argon2id$v=19$m=65536,t=3,p=4$%s$%s' \"$sb\" \"$raw\"",
+    "wealthfolio-secret-key": "shell openssl rand -base64 32"
+  },
+  "login": { "password": "wealthfolio-password" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "wealthfolio": { "upstream": "wealthfolio/wealthfolio", "image": "{version}" } }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "code-server",
+  "short_desc": {
+    "en": "VS Code in the browser, on your own server.",
+    "pt": "VS Code no navegador, no seu próprio servidor."
+  },
+  "description": {
+    "en": "Visual Studio Code running on your server and served to the browser, so the same editor, extensions, settings and terminal are there from a laptop, a tablet or a phone, and the heavy work (builds, language servers, tests) runs on the server instead of the device. Extensions install from the Open VSX registry, projects live in a folder on the server, and the integrated terminal is a shell inside the container. One container, with the whole home folder kept as a volume",
+    "pt": "O Visual Studio Code rodando no seu servidor e servido ao navegador, então o mesmo editor, as mesmas extensões, configurações e terminal estão lá a partir de um notebook, um tablet ou um celular, e o trabalho pesado (builds, servidores de linguagem, testes) roda no servidor, e não no aparelho. As extensões se instalam pelo registro Open VSX, os projetos ficam numa pasta no servidor, e o terminal integrado é um shell dentro do container. Um container, com a pasta pessoal inteira guardada como volume"
+  },
+  "author": "Coder",
+  "website": "https://coder.com/",
+  "source": "https://github.com/coder/code-server",
+  "docs": "https://coder.com/docs/code-server",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["developer"],
+  "secrets": { "code-server-password": "rand-alnum 24" },
+  "login": { "password": "code-server-password" },
+  "icon": { "bg": "#3a4be0" },
+  "backup": { "mode": "stop" },
+  "units": { "code-server": { "upstream": "coder/code-server" } }
+}

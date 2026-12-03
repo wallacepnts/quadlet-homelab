@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "qBittorrent",
+  "short_desc": {
+    "en": "A torrent client with a web interface.",
+    "pt": "Um cliente de torrent com interface web."
+  },
+  "description": {
+    "en": "The open-source BitTorrent client, run here headless with its web interface. It handles magnet links and torrent files, sequential download, RSS feeds with download rules, a search engine with plugins, categories and tags, and speed limits on a schedule. Sonarr, Radarr, Lidarr and Prowlarr talk to it through its API, saving into the media folder they share. One container",
+    "pt": "O cliente BitTorrent de código aberto, rodando aqui sem tela, com a interface web. Aceita links magnet e arquivos torrent, download sequencial, feeds RSS com regras de download, um buscador com plugins, categorias e etiquetas, e limites de velocidade por horário. Sonarr, Radarr, Lidarr e Prowlarr falam com ele pela API, gravando na pasta de mídia que compartilham. Um container"
+  },
+  "author": "qBittorrent",
+  "website": "https://www.qbittorrent.org/",
+  "source": "https://github.com/qbittorrent/qBittorrent",
+  "docs": "https://docs.linuxserver.io/images/docker-qbittorrent/",
+  "license": "GPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["download"],
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "qbittorrent": { "upstream": "qbittorrent/qBittorrent" } }
+}

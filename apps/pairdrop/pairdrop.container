@@ -1,0 +1,37 @@
+[Unit]
+Description=PairDrop (send files between your devices, peer to peer, from the browser)
+
+[Container]
+Image=ghcr.io/schlagmichdoch/pairdrop
+ContainerName=pairdrop
+
+Network=tsdproxy-net.network
+PublishPort=8162:3000
+
+EnvironmentFile=%h/.config/containers/env/pairdrop.env
+
+ReadOnly=true
+DropCapability=ALL
+User=65534
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q --spider http://127.0.0.1:3000/ || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=15s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=pairdrop
+Label=tsdproxy.port.web=443/https:3000/http
+Label=tsdproxy.dash.icon=sh/pairdrop
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

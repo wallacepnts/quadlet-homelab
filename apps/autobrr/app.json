@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "autobrr",
+  "short_desc": {
+    "en": "Grabs new torrent releases the moment they are announced.",
+    "pt": "Pega lançamentos de torrent no momento em que são anunciados."
+  },
+  "description": {
+    "en": "A download automation tool for torrent trackers: it listens to the IRC announce channels (and RSS, Torznab and Newznab feeds) of your trackers and, when a release matches one of your filters, sends it straight to qBittorrent, Deluge or the *arr apps, usually seconds after it appears. Filters match on title, resolution, source, codec, size, tags and more, with limits per day and checks against Sonarr and Radarr before grabbing. It comes with the setup of over a hundred trackers built in. One container, with SQLite",
+    "pt": "Uma ferramenta de automação de downloads para trackers de torrent: escuta os canais de anúncio no IRC (e os feeds RSS, Torznab e Newznab) dos seus trackers e, quando um lançamento bate com um dos seus filtros, manda direto para o qBittorrent, o Deluge ou os apps *arr, em geral segundos depois de aparecer. Os filtros olham título, resolução, fonte, codec, tamanho, etiquetas e mais, com limites por dia e consulta ao Sonarr e ao Radarr antes de pegar. Já vem com a configuração de mais de cem trackers. Um container, com SQLite"
+  },
+  "author": "autobrr",
+  "website": "https://autobrr.com/",
+  "source": "https://github.com/autobrr/autobrr",
+  "docs": "https://autobrr.com/introduction",
+  "license": "GPL-2.0",
+  "architectures": ["amd64", "arm64", "arm"],
+  "category": "Downloads",
+  "tags": ["download"],
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "autobrr": { "upstream": "autobrr/autobrr", "image": "v{version}" } }
+}

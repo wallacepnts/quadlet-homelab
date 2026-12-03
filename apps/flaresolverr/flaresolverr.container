@@ -1,0 +1,28 @@
+[Unit]
+Description=FlareSolverr (a proxy that gets past Cloudflare challenges for indexers)
+
+[Container]
+Image=ghcr.io/flaresolverr/flaresolverr
+ContainerName=flaresolverr
+
+Network=tsdproxy-net.network
+
+EnvironmentFile=%h/.config/containers/env/flaresolverr.env
+
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8191/health || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=75
+
+[Install]
+WantedBy=default.target

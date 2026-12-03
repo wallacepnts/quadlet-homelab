@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Pinchflat",
+  "short_desc": {
+    "en": "Mirror YouTube channels and playlists to your media library.",
+    "pt": "Espelhe canais e playlists do YouTube na sua biblioteca."
+  },
+  "description": {
+    "en": "Point it at a YouTube channel or playlist and it keeps a local copy, downloading new videos as they come out, with yt-dlp underneath. Media profiles choose the quality, the subtitles, the SponsorBlock cuts and how files are named, including layouts Jellyfin, Plex and Kodi read as shows, with thumbnails and NFO files. It checks the RSS feeds for new uploads, can keep only the last N days, and builds a podcast feed of a source. One container, with SQLite, writing into the media folder the other media apps share",
+    "pt": "Aponte para um canal ou playlist do YouTube e ele mantém uma cópia local, baixando os vídeos novos conforme saem, com o yt-dlp por baixo. Os perfis de mídia escolhem a qualidade, as legendas, os cortes do SponsorBlock e como os arquivos são nomeados, inclusive em formatos que o Jellyfin, o Plex e o Kodi leem como séries, com miniaturas e arquivos NFO. Ele confere os feeds RSS atrás de vídeos novos, pode guardar só os últimos N dias e monta um feed de podcast de uma fonte. Um container, com SQLite, gravando na pasta de mídia que os outros apps de mídia compartilham"
+  },
+  "author": "Kieran Eglin",
+  "source": "https://github.com/kieraneglin/pinchflat",
+  "docs": "https://github.com/kieraneglin/pinchflat/wiki",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["video", "download"],
+  "secrets": { "pinchflat-password": "rand-alnum 24" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "login": { "user": "admin", "password": "pinchflat-password" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "pinchflat": { "upstream": "-" } }
+}

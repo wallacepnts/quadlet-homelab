@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ArchiveBox",
+  "short_desc": {
+    "en": "Save web pages for good, in formats that last.",
+    "pt": "Guarde páginas da web de vez, em formatos que duram."
+  },
+  "description": {
+    "en": "A self-hosted internet archive: give it a URL, a bookmarks export, a browser history or an RSS feed, and it saves each page in several durable formats at once: HTML, a single-file copy, a PDF, a screenshot, the readable text, the media and a WARC. Everything is plain files on disk, searchable from its web interface, the CLI or a REST API, and still readable without ArchiveBox. Pages that need a login can be saved through a browser profile. One container, with SQLite and a headless Chromium inside",
+    "pt": "Um arquivo da internet que você hospeda: dê uma URL, uma exportação de favoritos, um histórico do navegador ou um feed RSS, e ele salva cada página em vários formatos duráveis de uma vez: HTML, uma cópia em arquivo único, um PDF, uma captura de tela, o texto legível, a mídia e um WARC. Tudo fica em arquivos simples no disco, com busca pela interface web, pela linha de comando ou por uma API REST, e legível mesmo sem o ArchiveBox. Páginas que pedem login podem ser salvas por um perfil de navegador. Um container, com SQLite e um Chromium sem tela dentro"
+  },
+  "author": "ArchiveBox",
+  "website": "https://archivebox.io/",
+  "source": "https://github.com/ArchiveBox/ArchiveBox",
+  "docs": "https://github.com/ArchiveBox/ArchiveBox/wiki",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["reading", "backup"],
+  "secrets": { "archivebox-admin-password": "rand-alnum 24" },
+  "login": { "user": "admin", "password": "archivebox-admin-password" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "archivebox": { "upstream": "ArchiveBox/ArchiveBox" } }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "flatnotes",
+  "short_desc": {
+    "en": "Notes as plain Markdown files, with no database.",
+    "pt": "Notas em arquivos Markdown simples, sem banco de dados."
+  },
+  "description": {
+    "en": "A self-hosted note-taking web app that keeps each note as a plain Markdown file in a folder, with no database to lock your notes in. It has a clean editor with a live preview, wiki-style links between notes, tags, attachments, a fast full-text search (with typo tolerance) and a dark theme. Because the notes are just files, you can open, sync or back them up with any tool, and edit them from outside the app. One container",
+    "pt": "Um app web de anotações que você hospeda e que guarda cada nota como um arquivo Markdown simples numa pasta, sem banco de dados que prenda suas notas. Tem um editor limpo com prévia ao vivo, links entre notas no estilo wiki, etiquetas, anexos, uma busca rápida em todo o texto (que tolera erros de digitação) e tema escuro. Como as notas são só arquivos, você pode abri-las, sincronizá-las ou fazer backup com qualquer ferramenta, e editá-las por fora do app. Um container"
+  },
+  "author": "Dullage",
+  "website": "https://www.flatnotes.io/",
+  "source": "https://github.com/dullage/flatnotes",
+  "docs": "https://github.com/dullage/flatnotes/wiki",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64", "arm"],
+  "category": "Productivity",
+  "tags": ["notes"],
+  "secrets": { "flatnotes-password": "rand-alnum 24", "flatnotes-secret-key": "rand-hex 32" },
+  "login": { "user": "admin", "password": "flatnotes-password" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "flatnotes": { "upstream": "dullage/flatnotes", "image": "v{version}" } }
+}

@@ -1,0 +1,5 @@
+**Entre** com a senha que a instalação mostra (o botão de login do painel mostra de novo); não há nome de usuário. Abra pelo endereço da tailnet: a área de transferência, os service workers e as janelas web do editor só funcionam em HTTPS.
+
+**O que fica e o que não fica**: a pasta pessoal inteira (`/home/coder`) é um volume, então projetos, configurações e extensões são guardados. Os programas, não: a imagem é um Debian simples com `git` e pouco mais (sem Node, Python nem compiladores), a raiz é somente leitura e não há `sudo`, então o que você instalar no terminal fora da pasta pessoal se perde e nem dá para fazer. Para um conjunto de ferramentas de uma linguagem, guarde-o dentro da sua pasta pessoal (um gerenciador de versões, um binário portátil) ou use uma extensão de container remoto.
+
+**O terminal é um shell no container, como usuário sem privilégios e sem capabilities**: ele enxerga a pasta pessoal e a rede dos apps da tailnet, nada do host. Quem tiver a senha roda comandos ali, então trate como um login de SSH.

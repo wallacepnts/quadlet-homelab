@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Grocy",
+  "short_desc": {
+    "en": "Groceries, stock and chores for the household.",
+    "pt": "Mercado, estoque e tarefas da casa."
+  },
+  "description": {
+    "en": "An ERP beyond your fridge: it keeps track of what you have at home and where, with best-before dates, so you use things before they spoil, and it builds the shopping list from what runs low. It also plans meals from your recipes against the stock, and keeps chores, tasks, batteries and equipment manuals. Products are scanned in by barcode from the phone's camera, and a REST API and the Home Assistant integration reach the same data. One container, with SQLite",
+    "pt": "Um ERP além da sua geladeira: acompanha o que você tem em casa e onde, com as datas de validade, para usar as coisas antes que estraguem, e monta a lista de compras com o que está acabando. Também planeja refeições com as suas receitas contra o estoque, e guarda tarefas da casa, afazeres, pilhas e manuais de aparelhos. Os produtos entram pelo código de barras na câmera do celular, e uma API REST e a integração com o Home Assistant chegam aos mesmos dados. Um container, com SQLite"
+  },
+  "author": "Bernd Bestel",
+  "website": "https://grocy.info/",
+  "source": "https://github.com/grocy/grocy",
+  "docs": "https://docs.linuxserver.io/images/docker-grocy/",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Home",
+  "tags": ["tasks", "smart-home"],
+  "icon": { "bg": "#ffffff", "bg2": "#e8eef5" },
+  "backup": { "mode": "stop" },
+  "units": { "grocy": { "upstream": "grocy/grocy" } }
+}

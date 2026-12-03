@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Mealie",
+  "short_desc": {
+    "en": "Recipes, meal plans and shopping lists for the household.",
+    "pt": "Receitas, cardápio e lista de compras para a casa."
+  },
+  "description": {
+    "en": "A recipe manager and meal planner with a friendly web interface. Paste a link and it imports the recipe from the site, ingredients and steps parsed, or type one in; then plan the week's meals and turn them into a shopping list grouped by aisle. Recipes scale to the number of servings, and households share a collection, with cookbooks, tags and a cooking mode that keeps the screen on. A REST API and the Home Assistant integration reach the same data. One container, with SQLite",
+    "pt": "Um gerenciador de receitas e planejador de refeições com uma interface web amigável. Cole um link e ele importa a receita do site, com ingredientes e passos separados, ou digite uma; depois planeje as refeições da semana e transforme em lista de compras agrupada por seção. As receitas se ajustam ao número de porções, e a casa compartilha uma coleção, com livros de receitas, etiquetas e um modo de cozinhar que mantém a tela ligada. Uma API REST e a integração com o Home Assistant chegam aos mesmos dados. Um container, com SQLite"
+  },
+  "author": "Mealie",
+  "website": "https://mealie.io/",
+  "source": "https://github.com/mealie-recipes/mealie",
+  "docs": "https://docs.mealie.io/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Home",
+  "tags": ["tasks", "smart-home"],
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "mealie": { "upstream": "mealie-recipes/mealie", "image": "v{version}" } }
+}
