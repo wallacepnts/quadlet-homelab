@@ -1,0 +1,54 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Outline",
+  "short_desc": {
+    "en": "A fast, collaborative knowledge base for your team.",
+    "pt": "Uma base de conhecimento rápida e colaborativa para a equipe."
+  },
+  "description": {
+    "en": "A fast, beautiful and collaborative knowledge base for teams. Documents are written in a clean editor with Markdown shortcuts, several people edit at once, and everything is organised in collections and nested documents with fine-grained permissions. It has full-text search, comments and threads, document history, templates, public share links, file attachments and a REST API, and it imports from Notion, Confluence and Markdown folders. It has no passwords of its own: people sign in through a single sign-on provider (OIDC, such as Authentik or Keycloak, or Google, Slack and others), and the first one to sign in creates the workspace. Three containers: the app, PostgreSQL and Redis",
+    "pt": "Uma base de conhecimento rápida, bonita e colaborativa para equipes. Os documentos são escritos num editor limpo com atalhos de Markdown, várias pessoas editam ao mesmo tempo, e tudo se organiza em coleções e documentos aninhados com permissões finas. Tem busca em todo o texto, comentários e conversas, histórico dos documentos, modelos, links públicos de compartilhamento, anexos e uma API REST, e importa do Notion, do Confluence e de pastas de Markdown. Não tem senhas próprias: as pessoas entram por um provedor de login único (OIDC, como o Authentik ou o Keycloak, ou Google, Slack e outros), e a primeira que entrar cria o workspace. Três containers: o app, o PostgreSQL e o Redis"
+  },
+  "author": "General Outline, Inc.",
+  "website": "https://www.getoutline.com/",
+  "source": "https://github.com/outline/outline",
+  "docs": "https://docs.getoutline.com/s/hosting/",
+  "license": "BUSL-1.1",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["notes", "documents"],
+  "secrets": {
+    "outline-postgres-password": "rand-hex 32",
+    "outline-secret-key": "rand-hex 32",
+    "outline-utils-secret": "rand-hex 32",
+    "outline-oidc-client-secret": "manual The client secret of the application you made for Outline in your single sign-on provider (Authentik: Applications > Providers)"
+  },
+  "config": { "outline-postgres.env.example": "%h/.config/containers/env/outline-postgres.env" },
+  "ask": {
+    "outline-oidc-client-secret": {
+      "type": "password",
+      "label": { "en": "Sign-in client secret", "pt": "Segredo do cliente do login" },
+      "hint": {
+        "en": "Outline only signs in through a provider. No provider yet? Type any text (for example 'later') and replace it afterwards with: qh outline --secret outline-oidc-client-secret --apply",
+        "pt": "O Outline só entra por um provedor. Ainda sem provedor? Digite qualquer texto (por exemplo 'depois') e troque-o depois com: qh outline --secret outline-oidc-client-secret --apply"
+      },
+      "required": true,
+      "min": 3
+    }
+  },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "outline": { "upstream": "outline/outline", "image": "{version}" },
+    "outline-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "outline",
+        "database": "outline",
+        "password": "outline-postgres-password"
+      }
+    },
+    "outline-redis": { "upstream": "-", "db": { "kind": "redis" } }
+  }
+}

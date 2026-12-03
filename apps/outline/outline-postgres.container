@@ -1,0 +1,36 @@
+[Unit]
+Description=Outline PostgreSQL
+
+[Container]
+Image=docker.io/library/postgres:18.7-alpine
+ContainerName=outline-postgres
+
+Network=outline-net.network
+NetworkAlias=postgres
+
+EnvironmentFile=%h/.config/containers/env/outline-postgres.env
+Secret=outline-postgres-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/outline/postgres:/var/lib/postgresql:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=70
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -d outline -U outline
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=10s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

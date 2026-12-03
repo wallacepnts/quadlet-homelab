@@ -1,0 +1,31 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Wiki.js",
+  "short_desc": {
+    "en": "A modern wiki with a fast editor and a clean look.",
+    "pt": "Uma wiki moderna, com editor rápido e visual limpo."
+  },
+  "description": {
+    "en": "A modern, lightweight and powerful wiki engine. Pages live at paths you choose and are written in Markdown or a visual editor, with live collaborative editing, page history, comments, tags, templates and a full-text search. Access is controlled by groups and rules per page, folder or tag, and sign-in can be local or through single sign-on. It has a built-in file manager for images and documents, a blogs and feedback board, and imports from other wikis such as DokuWiki. Version 3 is a rewrite on Node and PostgreSQL. Two containers: the app and PostgreSQL",
+    "pt": "Um motor de wiki moderno, leve e poderoso. As páginas ficam nos caminhos que você escolhe e são escritas em Markdown ou num editor visual, com edição colaborativa ao vivo, histórico de páginas, comentários, etiquetas, modelos e busca em todo o texto. O acesso é controlado por grupos e regras por página, pasta ou etiqueta, e o login pode ser local ou por login único. Tem um gerenciador de arquivos próprio para imagens e documentos, blogs, um quadro de sugestões, e importa de outras wikis como o DokuWiki. A versão 3 é uma reescrita em Node e PostgreSQL. Dois containers: o app e o PostgreSQL"
+  },
+  "author": "Requarks",
+  "website": "https://js.wiki/",
+  "source": "https://github.com/requarks/wiki",
+  "docs": "https://docs.js.wiki/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["notes", "documents"],
+  "secrets": { "wikijs-postgres-password": "rand-hex 32" },
+  "config": { "wikijs-postgres.env.example": "%h/.config/containers/env/wikijs-postgres.env" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "wikijs": { "upstream": "requarks/wiki", "image": "{version}" },
+    "wikijs-postgres": {
+      "upstream": "compose:requarks/wiki:.devcontainer/docker-compose.yml",
+      "db": { "kind": "postgres", "user": "wiki", "database": "wiki", "password": "wikijs-postgres-password" }
+    }
+  }
+}

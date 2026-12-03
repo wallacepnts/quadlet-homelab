@@ -1,0 +1,37 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Docmost",
+  "short_desc": {
+    "en": "A wiki that a team writes together, live.",
+    "pt": "Uma wiki que a equipe escreve junta, ao vivo."
+  },
+  "description": {
+    "en": "An open-source collaborative wiki and documentation tool, in the spirit of Notion and Confluence. Several people edit the same page at the same time and see each other's cursors, pages live in a tree inside spaces with their own permissions, and the editor handles rich text, tables, task lists, code, math, diagrams (Draw.io, Excalidraw, Mermaid) and embeds. It has page history, comments with threads, full-text search, file attachments, groups and invitations by e-mail, and pages can be shared as public links. Three containers: the app, PostgreSQL and Redis",
+    "pt": "Uma ferramenta de wiki e documentação colaborativa, de código aberto, no espírito do Notion e do Confluence. Várias pessoas editam a mesma página ao mesmo tempo e veem o cursor umas das outras, as páginas ficam numa árvore dentro de espaços com permissões próprias, e o editor aceita texto rico, tabelas, listas de tarefas, código, fórmulas, diagramas (Draw.io, Excalidraw, Mermaid) e incorporações. Tem histórico de páginas, comentários com respostas, busca em todo o texto, anexos, grupos e convites por e-mail, e as páginas podem ser compartilhadas por links públicos. Três containers: o app, o PostgreSQL e o Redis"
+  },
+  "author": "Docmost",
+  "website": "https://docmost.com/",
+  "source": "https://github.com/docmost/docmost",
+  "docs": "https://docmost.com/docs/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["notes", "documents"],
+  "secrets": { "docmost-postgres-password": "rand-hex 32", "docmost-app-secret": "rand-hex 32" },
+  "config": { "docmost-postgres.env.example": "%h/.config/containers/env/docmost-postgres.env" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "docmost": { "upstream": "docmost/docmost", "image": "{version}" },
+    "docmost-postgres": {
+      "upstream": "compose:docmost/docmost:docker-compose.yml",
+      "db": {
+        "kind": "postgres",
+        "user": "docmost",
+        "database": "docmost",
+        "password": "docmost-postgres-password"
+      }
+    },
+    "docmost-redis": { "upstream": "compose:docmost/docmost:docker-compose.yml", "db": { "kind": "redis" } }
+  }
+}

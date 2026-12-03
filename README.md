@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-143 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+147 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (212 of the 216 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (222 of the 226 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -191,6 +191,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/beaverhabits/icon.svg" width="48" height="48" alt=""> | [Beaver Habits](./apps/beaverhabits) | A simple habit tracker. |
 | <img src="./apps/bentopdf/icon.svg" width="48" height="48" alt=""> | [BentoPDF](./apps/bentopdf) | A PDF toolkit that runs in your browser. |
 | <img src="./apps/beszel/icon.svg" width="48" height="48" alt=""> | [Beszel](./apps/beszel) | Shows how busy your server is. |
+| <img src="./apps/bookstack/icon.svg" width="48" height="48" alt=""> | [BookStack](./apps/bookstack) | A wiki organised like a library of books. |
 | <img src="./apps/calibre-web-automated/icon.svg" width="48" height="48" alt=""> | [Calibre-Web-Automated](./apps/calibre-web-automated) | Read and manage your ebook library in the browser. |
 | <img src="./apps/casa/icon.svg" width="48" height="48" alt=""> | [CasaOS](./apps/casa) | A home server dashboard. |
 | <img src="./apps/changedetection/icon.svg" width="48" height="48" alt=""> | [changedetection.io](./apps/changedetection) | Tells you when a web page changes. |
@@ -205,6 +206,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/deck-lotus/icon.png" width="48" height="48" alt=""> | [Deck Lotus](./apps/deck-lotus) | Build, test and price your Magic: The Gathering decks. |
 | <img src="./apps/deluge/icon.svg" width="48" height="48" alt=""> | [Deluge](./apps/deluge) | A torrent client with a web interface. |
 | <img src="./apps/dispatcharr/icon.svg" width="48" height="48" alt=""> | [Dispatcharr](./apps/dispatcharr) | Manage and proxy your IPTV streams. |
+| <img src="./apps/docmost/icon.svg" width="48" height="48" alt=""> | [Docmost](./apps/docmost) | A wiki that a team writes together, live. |
 | <img src="./apps/docuseal/icon.svg" width="48" height="48" alt=""> | [DocuSeal](./apps/docuseal) | Sign documents on your own server. |
 | <img src="./apps/donetick/icon.svg" width="48" height="48" alt=""> | [Donetick](./apps/donetick) | Keep track of household chores. |
 | <img src="./apps/doory/icon.png" width="48" height="48" alt=""> | [Doory](./apps/doory) | An open source design editor, an alternative to Canva. |
@@ -268,6 +270,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/opengym/icon.svg" width="48" height="48" alt=""> | [openGym](./apps/opengym) | A gym and body-weight tracker: routines and workouts. |
 | <img src="./apps/opentodo/icon.png" width="48" height="48" alt=""> | [OpenTodo](./apps/opentodo) | Your tasks, on your own server. |
 | <img src="./apps/openwa/icon.svg" width="48" height="48" alt=""> | [OpenWA](./apps/openwa) | Send WhatsApp messages from your other apps. |
+| <img src="./apps/outline/icon.svg" width="48" height="48" alt=""> | [Outline](./apps/outline) | A fast, collaborative knowledge base for your team. |
 | <img src="./apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](./apps/owncloud) | Your own cloud for files. |
 | <img src="./apps/owntracks/icon.svg" width="48" height="48" alt=""> | [OwnTracks](./apps/owntracks) | Track your location from your phone. |
 | <img src="./apps/pairdrop/icon.svg" width="48" height="48" alt=""> | [PairDrop](./apps/pairdrop) | Send files between your devices from the browser. |
@@ -310,6 +313,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/wallos/icon.svg" width="48" height="48" alt=""> | [Wallos](./apps/wallos) | Keep track of your subscriptions and what they cost. |
 | <img src="./apps/wealthfolio/icon.svg" width="48" height="48" alt=""> | [Wealthfolio](./apps/wealthfolio) | Track your investments without handing over your data. |
 | <img src="./apps/wger/icon.svg" width="48" height="48" alt=""> | [wger](./apps/wger) | Plan and track your workouts. |
+| <img src="./apps/wikijs/icon.svg" width="48" height="48" alt=""> | [Wiki.js](./apps/wikijs) | A modern wiki with a fast editor and a clean look. |
 | <img src="./apps/windows/icon.svg" width="48" height="48" alt=""> | [Windows](./apps/windows) | Windows in a container, seen in the browser. |
 | <img src="./apps/windows-arm/icon.svg" width="48" height="48" alt=""> | [Windows ARM](./apps/windows-arm) | Windows for ARM in a container. |
 | <img src="./apps/wizarr/icon.svg" width="48" height="48" alt=""> | [Wizarr](./apps/wizarr) | Invite people to your Jellyfin and walk them through it. |

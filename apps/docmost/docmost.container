@@ -1,0 +1,46 @@
+[Unit]
+Description=Docmost (collaborative wiki and documentation)
+After=docmost-postgres.service docmost-redis.service
+Requires=docmost-postgres.service docmost-redis.service
+
+[Container]
+Image=docker.io/docmost/docmost
+ContainerName=docmost
+
+Network=tsdproxy-net.network
+Network=docmost-net.network
+PublishPort=8181:3000
+
+EnvironmentFile=%h/.config/containers/env/docmost.env
+Secret=docmost-postgres-password,type=env,target=PGPASSWORD
+Secret=docmost-app-secret,type=env,target=APP_SECRET
+
+Volume=%h/.config/containers/volumes/docmost/storage:/app/data/storage:Z
+Mount=type=tmpfs,destination=/app/apps/client/dist,tmpfs-size=64M,tmpfs-mode=0755,tmpcopyup,U=true
+
+ReadOnly=true
+Tmpfs=/tmp:size=128M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD node -e fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=docmost
+Label=tsdproxy.port.web=443/https:3000/http
+Label=tsdproxy.dash.icon=sh/docmost
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

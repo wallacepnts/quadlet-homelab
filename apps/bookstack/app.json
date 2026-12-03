@@ -1,0 +1,39 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "BookStack",
+  "short_desc": {
+    "en": "A wiki organised like a library of books.",
+    "pt": "Uma wiki organizada como uma biblioteca de livros."
+  },
+  "description": {
+    "en": "A simple, self-hosted wiki for documentation and notes, organised the way people already think: shelves hold books, books hold chapters, and chapters hold pages. It has a visual editor, a Markdown editor and a diagram editor, a full-text search across everything, page revisions with a diff, comments, tags and templates, and fine-grained permissions per shelf, book or page. Sign-in can be local or through LDAP, OIDC or SAML, and everything can be exported as PDF, HTML, Markdown or plain text, or read through a REST API. Two containers: the app and MariaDB",
+    "pt": "Uma wiki simples, que você hospeda, para documentação e anotações, organizada do jeito que as pessoas já pensam: prateleiras guardam livros, livros guardam capítulos, e capítulos guardam páginas. Tem um editor visual, um editor de Markdown e um editor de diagramas, busca em todo o texto de tudo, revisões de página com comparação, comentários, etiquetas e modelos, e permissões finas por prateleira, livro ou página. O acesso pode ser local ou por LDAP, OIDC ou SAML, e tudo pode ser exportado em PDF, HTML, Markdown ou texto, ou lido por uma API REST. Dois containers: o app e o MariaDB"
+  },
+  "author": "Dan Brown",
+  "website": "https://www.bookstackapp.com/",
+  "source": "https://github.com/BookStackApp/BookStack",
+  "docs": "https://www.bookstackapp.com/docs/",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["notes", "documents"],
+  "secrets": {
+    "bookstack-mariadb-password": "rand-hex 32",
+    "bookstack-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\""
+  },
+  "config": { "bookstack-mariadb.env.example": "%h/.config/containers/env/bookstack-mariadb.env" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "bookstack": { "upstream": "BookStackApp/BookStack", "image": "{version}" },
+    "bookstack-mariadb": {
+      "upstream": "-",
+      "db": {
+        "kind": "mariadb",
+        "user": "bookstack",
+        "database": "bookstack",
+        "password": "bookstack-mariadb-password"
+      }
+    }
+  }
+}

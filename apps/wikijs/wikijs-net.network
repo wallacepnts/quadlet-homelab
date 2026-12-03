@@ -1,0 +1,5 @@
+[Unit]
+Description=Wiki.js network
+
+[Network]
+NetworkName=wikijs-net

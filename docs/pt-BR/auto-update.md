@@ -85,6 +85,10 @@ Algumas imagens não estão na última release, e não por acaso:
 - **linkwarden-postgres** e **linkwarden-meilisearch** ficam no que o `docker-compose` oficial valida (PostgreSQL 16, Alpine;
   Meilisearch v1.13.3), e não no mais novo de cada um: uma major do banco é uma migração à parte, e um Meilisearch mais novo
   pode pedir uma reindexação que o app não conhece.
+- **docmost-postgres** e **docmost-redis** ficam nas majors que o `docker-compose` oficial valida (PostgreSQL 18, Redis 8): uma major
+  do banco é uma migração à parte.
+- **wikijs-postgres** fica na major que o compose de desenvolvimento do próprio projeto usa (PostgreSQL 18; o app pede 17 ou mais
+  novo): uma major do banco é uma migração à parte.
 - **postiz-redis** segue o Valkey, não o Redis 7.2 do compose do Postiz, então não há compose para comparar; o
   registry é a referência, pegando o Valkey mais novo na mesma tag com sufixo Alpine.
 - **anki** não tem imagem oficial. A usada é construída do Dockerfile do repositório do Anki por um terceiro, no

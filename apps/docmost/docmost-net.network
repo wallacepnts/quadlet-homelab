@@ -1,0 +1,5 @@
+[Unit]
+Description=Docmost network
+
+[Network]
+NetworkName=docmost-net

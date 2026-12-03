@@ -1,0 +1,49 @@
+[Unit]
+Description=Outline (a fast, collaborative knowledge base)
+After=outline-postgres.service outline-redis.service
+Requires=outline-postgres.service outline-redis.service
+
+[Container]
+Image=docker.io/outlinewiki/outline
+ContainerName=outline
+Exec=-c "export DATABASE_URL=postgres://outline:$$OUTLINE_DB_PASSWORD@postgres:5432/outline && exec node build/server/index.js"
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+Network=outline-net.network
+PublishPort=8183:3000
+
+EnvironmentFile=%h/.config/containers/env/outline.env
+Secret=outline-postgres-password,type=env,target=OUTLINE_DB_PASSWORD
+Secret=outline-secret-key,type=env,target=SECRET_KEY
+Secret=outline-utils-secret,type=env,target=UTILS_SECRET
+Secret=outline-oidc-client-secret,type=env,target=OIDC_CLIENT_SECRET
+
+Volume=%h/.config/containers/volumes/outline/data:/var/lib/outline/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=128M
+DropCapability=ALL
+User=1001:1001
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD node -e fetch('http://127.0.0.1:3000/_health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=outline
+Label=tsdproxy.port.web=443/https:3000/http
+Label=tsdproxy.dash.icon=sh/outline
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

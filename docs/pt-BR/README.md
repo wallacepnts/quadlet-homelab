@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-143 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+147 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (212 das 216 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (222 das 226 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -192,6 +192,7 @@ aqui.
 | <img src="../../apps/beaverhabits/icon.svg" width="48" height="48" alt=""> | [Beaver Habits](../../apps/beaverhabits) | Um acompanhador de hábitos simples. |
 | <img src="../../apps/bentopdf/icon.svg" width="48" height="48" alt=""> | [BentoPDF](../../apps/bentopdf) | Um kit de PDF que roda no seu navegador. |
 | <img src="../../apps/beszel/icon.svg" width="48" height="48" alt=""> | [Beszel](../../apps/beszel) | Mostra o quanto o seu servidor está ocupado. |
+| <img src="../../apps/bookstack/icon.svg" width="48" height="48" alt=""> | [BookStack](../../apps/bookstack) | Uma wiki organizada como uma biblioteca de livros. |
 | <img src="../../apps/calibre-web-automated/icon.svg" width="48" height="48" alt=""> | [Calibre-Web-Automated](../../apps/calibre-web-automated) | Leia e gerencie sua biblioteca de ebooks no navegador. |
 | <img src="../../apps/casa/icon.svg" width="48" height="48" alt=""> | [CasaOS](../../apps/casa) | Um painel para o servidor doméstico. |
 | <img src="../../apps/changedetection/icon.svg" width="48" height="48" alt=""> | [changedetection.io](../../apps/changedetection) | Avisa quando uma página da web muda. |
@@ -206,6 +207,7 @@ aqui.
 | <img src="../../apps/deck-lotus/icon.png" width="48" height="48" alt=""> | [Deck Lotus](../../apps/deck-lotus) | Monte, teste e dê preço aos seus decks de Magic: The Gathering. |
 | <img src="../../apps/deluge/icon.svg" width="48" height="48" alt=""> | [Deluge](../../apps/deluge) | Um cliente de torrent com interface web. |
 | <img src="../../apps/dispatcharr/icon.svg" width="48" height="48" alt=""> | [Dispatcharr](../../apps/dispatcharr) | Gerencie e redirecione seus streams de IPTV. |
+| <img src="../../apps/docmost/icon.svg" width="48" height="48" alt=""> | [Docmost](../../apps/docmost) | Uma wiki que a equipe escreve junta, ao vivo. |
 | <img src="../../apps/docuseal/icon.svg" width="48" height="48" alt=""> | [DocuSeal](../../apps/docuseal) | Assine documentos no seu próprio servidor. |
 | <img src="../../apps/donetick/icon.svg" width="48" height="48" alt=""> | [Donetick](../../apps/donetick) | Acompanhe as tarefas de casa. |
 | <img src="../../apps/doory/icon.png" width="48" height="48" alt=""> | [Doory](../../apps/doory) | Um editor de design de código aberto, alternativa ao Canva. |
@@ -269,6 +271,7 @@ aqui.
 | <img src="../../apps/opengym/icon.svg" width="48" height="48" alt=""> | [openGym](../../apps/opengym) | Um registro de treinos e de peso: rotinas e exercícios. |
 | <img src="../../apps/opentodo/icon.png" width="48" height="48" alt=""> | [OpenTodo](../../apps/opentodo) | Suas tarefas, no seu próprio servidor. |
 | <img src="../../apps/openwa/icon.svg" width="48" height="48" alt=""> | [OpenWA](../../apps/openwa) | Envie mensagens de WhatsApp a partir dos seus outros apps. |
+| <img src="../../apps/outline/icon.svg" width="48" height="48" alt=""> | [Outline](../../apps/outline) | Uma base de conhecimento rápida e colaborativa para a equipe. |
 | <img src="../../apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](../../apps/owncloud) | A sua própria nuvem de arquivos. |
 | <img src="../../apps/owntracks/icon.svg" width="48" height="48" alt=""> | [OwnTracks](../../apps/owntracks) | Registre a sua localização pelo celular. |
 | <img src="../../apps/pairdrop/icon.svg" width="48" height="48" alt=""> | [PairDrop](../../apps/pairdrop) | Mande arquivos entre seus aparelhos pelo navegador. |
@@ -311,6 +314,7 @@ aqui.
 | <img src="../../apps/wallos/icon.svg" width="48" height="48" alt=""> | [Wallos](../../apps/wallos) | Acompanhe suas assinaturas e quanto elas custam. |
 | <img src="../../apps/wealthfolio/icon.svg" width="48" height="48" alt=""> | [Wealthfolio](../../apps/wealthfolio) | Acompanhe seus investimentos sem entregar seus dados. |
 | <img src="../../apps/wger/icon.svg" width="48" height="48" alt=""> | [wger](../../apps/wger) | Planeje e acompanhe os seus treinos. |
+| <img src="../../apps/wikijs/icon.svg" width="48" height="48" alt=""> | [Wiki.js](../../apps/wikijs) | Uma wiki moderna, com editor rápido e visual limpo. |
 | <img src="../../apps/windows/icon.svg" width="48" height="48" alt=""> | [Windows](../../apps/windows) | Windows num container, visto pelo navegador. |
 | <img src="../../apps/windows-arm/icon.svg" width="48" height="48" alt=""> | [Windows ARM](../../apps/windows-arm) | Windows para ARM num container. |
 | <img src="../../apps/wizarr/icon.svg" width="48" height="48" alt=""> | [Wizarr](../../apps/wizarr) | Convide pessoas para o seu Jellyfin e guie os primeiros passos. |

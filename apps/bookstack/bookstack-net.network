@@ -1,0 +1,5 @@
+[Unit]
+Description=BookStack network
+
+[Network]
+NetworkName=bookstack-net
