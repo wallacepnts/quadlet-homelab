@@ -236,7 +236,7 @@ aqui.
 | <img src="../../apps/koffan/icon.webp" width="48" height="48" alt=""> | [Koffan](../../apps/koffan) | Uma lista de compras compartilhada. |
 | <img src="../../apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](../../apps/komga) | Leia seus quadrinhos e mangás. |
 | <img src="../../apps/librenms/icon.svg" width="48" height="48" alt=""> | [LibreNMS](../../apps/librenms) | Monitoramento de rede por SNMP: aparelhos, gráficos e alertas. |
-| <img src="../../apps/librespeed/icon.png" width="48" height="48" alt=""> | [LibreSpeed](../../apps/librespeed) | Um teste de velocidade da sua própria rede. |
+| <img src="../../apps/librespeed/icon.svg" width="48" height="48" alt=""> | [LibreSpeed](../../apps/librespeed) | Um teste de velocidade da sua própria rede. |
 | <img src="../../apps/lidarr/icon.svg" width="48" height="48" alt=""> | [Lidarr](../../apps/lidarr) | Gerenciador de coleção de música. |
 | <img src="../../apps/lubelogger/icon.svg" width="48" height="48" alt=""> | [LubeLogger](../../apps/lubelogger) | Acompanhe a manutenção dos seus veículos. |
 | <img src="../../apps/macos/icon.svg" width="48" height="48" alt=""> | [macOS](../../apps/macos) | macOS num container, visto pelo navegador. |
