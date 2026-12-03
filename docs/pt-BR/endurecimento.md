@@ -125,6 +125,7 @@ motivo — e se mantém na mão.
 | `phase-rs` | yes | **none** |
 | `phase-rs-server` | yes | **none** + `User=999` |
 | `privatebin` | yes | **none** + `User=65534` |
+| `librespeed` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -670,6 +671,10 @@ Arquivos estáticos servidos pelo `nginx:stable-alpine`. Aceitou todas as flags,
 ### phase-rs
 
 Duas imagens da mesma release. O cliente web (`phase-web`) é um `nginx-unprivileged` servindo arquivos estáticos, então já roda como `nginx` (uid 101) na porta 8080: aceitou `ReadOnly=true` com `/tmp` de 64 MB em tmpfs (o pid e os temporários do nginx e o `config.js` que o script de início gera a partir do `PHASE_MULTIPLAYER_SERVER_URL` ficam lá) e `DropCapability=ALL`, testados rodando (a página e o `/config.js` gerado respondendo). O servidor (`phase-server`, um binário Rust estático em Debian) aceitou as mesmas flags e mais `User=999`, testado rodando (os dados das cartas baixados para a pasta de dados no primeiro boot, 36.406 cartas carregadas, `/health` respondendo `ok`). A imagem dele começa como root e o entrypoint faz um `chown` e um `gosu` para o usuário `phase` (uid 999); com `User=999` esse `chown` falharia, então a unit define `Entrypoint=phase-server` para iniciar o binário direto, e o motor faz o `podman unshare chown` da pasta de dados no lugar. A `latest` do projeto no GitHub é o shell de desktop (`shell-v…`), não o motor, então a versão vem das tags `v0.N.N` do registro, não de uma release.
+
+### librespeed
+
+PHP no Apache (Debian), com os resultados, quando guardados, em SQLite. Aceitou `DropCapability=ALL` com três capabilities de volta, testado rodando (a página, um bloco de 1 MB do `backend/garbage.php` e o `backend/getIP.php` respondendo 200): `CHOWN` (o entrypoint faz um `chown -R www-data` da raiz web e do `/database`), e `SETUID` e `SETGID` (o Apache sobe como root e desce para `www-data`; sem elas ele registra `setgid: unable to set group id to Group 33` e não serve nada). `ReadOnly=true` foi recusado: a cada start o entrypoint esvazia `/var/www/html`, copia o app para lá e edita `/etc/apache2` com `sed -i` (`cp: cannot create regular file '/var/www/html/speedtest.js': Read-only file system`), e um tmpfs sobre `/etc/apache2` esconderia a configuração. `User=` fica de fora pelos mesmos `chown`, `rm` e `sed` como root. A versão vem da release do GitHub (`v6.3.1`); a tag da imagem tira o `v`.
 
 ### privatebin
 

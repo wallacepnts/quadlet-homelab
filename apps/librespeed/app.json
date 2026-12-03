@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "LibreSpeed",
+  "short_desc": {
+    "en": "A speed test of your own network.",
+    "pt": "Um teste de velocidade da sua própria rede."
+  },
+  "description": {
+    "en": "A lightweight, self-hosted speed test that runs in the browser with no Flash, Java or plug-in. It measures download, upload, ping and jitter against your own server, so it shows how fast your home or office network really is, not the path to a distant data centre. It works on phones, can keep the results in a small SQLite file with a password-protected stats page, and shows a sharable result image. One container",
+    "pt": "Um teste de velocidade leve que você hospeda e que roda no navegador, sem Flash, Java nem plug-in. Mede download, upload, ping e jitter contra o seu próprio servidor, então mostra a velocidade real da sua rede de casa ou do escritório, e não do caminho até um data center distante. Funciona no celular, pode guardar os resultados num pequeno arquivo SQLite com uma página de estatísticas protegida por senha e mostra uma imagem do resultado para compartilhar. Um container"
+  },
+  "author": "LibreSpeed",
+  "website": "https://librespeed.org/",
+  "source": "https://github.com/librespeed/speedtest",
+  "docs": "https://github.com/librespeed/speedtest/blob/master/doc_docker.md",
+  "license": "LGPL-3.0",
+  "architectures": ["amd64", "arm64", "arm"],
+  "category": "Network & Security",
+  "tags": ["network", "monitoring"],
+  "icon": { "bg": "#0f172a" },
+  "backup": { "mode": "stop" },
+  "units": { "librespeed": { "upstream": "librespeed/speedtest" } }
+}

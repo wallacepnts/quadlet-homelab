@@ -126,6 +126,7 @@ and is maintained by hand.
 | `phase-rs` | yes | **none** |
 | `phase-rs-server` | yes | **none** + `User=999` |
 | `privatebin` | yes | **none** + `User=65534` |
+| `librespeed` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -673,6 +674,10 @@ Static files served by `nginx:stable-alpine`. It took every flag, tested running
 ### phase-rs
 
 Two images of the same release. The web client (`phase-web`) is `nginx-unprivileged` serving static files, so it already runs as `nginx` (uid 101) on port 8080: it took `ReadOnly=true` with a 64 MB `/tmp` on tmpfs (nginx's pid and temp paths and the `config.js` its start script renders from `PHASE_MULTIPLAYER_SERVER_URL` all live there) and `DropCapability=ALL`, tested running (the page and the rendered `/config.js` answering). The server (`phase-server`, a static Rust binary on Debian) took the same flags plus `User=999`, tested running (the card data downloaded into the data folder on the first boot, 36,406 cards loaded, `/health` answering `ok`). Its image starts as root and its entrypoint does a `chown` and `gosu` to the `phase` user (uid 999); with `User=999` that `chown` would fail, so the unit sets `Entrypoint=phase-server` to start the binary directly, and the engine does the `podman unshare chown` of the data folder instead. The project's `latest` GitHub release is the desktop shell (`shell-v…`), not the engine, so the version comes from the registry's `v0.N.N` tags, not from a release.
+
+### librespeed
+
+PHP on Apache (Debian), with the results, when kept, in SQLite. It took `DropCapability=ALL` with three capabilities back, tested running (the page, a 1 MB chunk of `backend/garbage.php` and `backend/getIP.php` answering 200): `CHOWN` (the entrypoint does a `chown -R www-data` of the web root and of `/database`), and `SETUID` and `SETGID` (Apache starts as root and drops to `www-data`; without them it logs `setgid: unable to set group id to Group 33` and serves nothing). `ReadOnly=true` was refused: at each start the entrypoint empties `/var/www/html`, copies the app into it and edits `/etc/apache2` with `sed -i` (`cp: cannot create regular file '/var/www/html/speedtest.js': Read-only file system`), and a tmpfs over `/etc/apache2` would hide its config. `User=` is ruled out by the same `chown`, `rm` and `sed` as root. The version comes from the GitHub release (`v6.3.1`); the image's tag drops the `v`.
 
 ### privatebin
 
