@@ -104,6 +104,7 @@ PT = {
     "unknown unit": "unit desconhecida",
     "unknown action": "ação desconhecida",
     "not asked by this service": "não é pedido por este serviço",
+    "empty value": "valor vazio",
     "no such backup of this service": "não há esse backup deste serviço",
     "not a .tar.gz": "não é um .tar.gz",
     "the upload was cut short": "o envio foi interrompido",
@@ -4719,6 +4720,25 @@ class Handler(BaseHTTPRequestHandler):
             if job is None:
                 return self._json(409, {"error": loc("another job is running")})
             return self._json(202, {"job": job.id})
+        if url.path == "/api/secret":
+            # A typed secret replaced after the install (an expired Tailscale auth key): qh checks it with the app's
+            # `validate`, stores it and restarts what uses it. The value goes to qh on stdin, never on its command line.
+            app, nome, valor = d.get("app", ""), d.get("secret", ""), d.get("value")
+            if not service_dir(app):
+                return self._json(400, {"error": loc("unknown service")})
+            if nome not in asks(app)[0]:
+                return self._json(400, {"error": f"{nome}: " + loc("not asked by this service")})
+            if not isinstance(valor, str) or not valor.strip() or "\n" in valor.strip():
+                return self._json(400, {"error": f"{nome}: " + loc("empty value")})
+            campo = (manifest.load(service_dir(app)).get("ask") or {}).get(nome)
+            erro = manifest.check_value(campo, valor.strip(), lang) if campo else None
+            if erro:
+                return self._json(400, {"error": f"{nome}: {erro}"})
+            job = start_job(app, "secret", qh(app, "--secret", nome, "--apply"), lang, entrada=valor.strip(),
+                            origem=self.client_address[0])
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
         if url.path == "/api/env/save":
             app = d.get("app", "")
             if not service_dir(app):
@@ -5578,6 +5598,23 @@ def selftest():
             assert pedir("/api/env/raw/save", json.dumps({}).encode(), ok)[0] == 403
             estado = esperar(texto_cru({"app": "homebox", "file": nome_env, "text": "# um comentario\nNOVA=um valor com espaços\n\nOUTRA=2"}, 202))
             assert estado["rc"] == 0 and alvo.read_text() == "# um comentario\nNOVA=um valor com espaços\n\nOUTRA=2\n", alvo.read_text()
+
+            # a typed secret replaced (an expired Tailscale auth key): only a manual one, never empty, the value on qh's stdin
+            def troca(corpo_json, esperado):
+                st, _, resp = pedir("/api/secret", json.dumps(corpo_json).encode(), api)
+                assert st == esperado, (corpo_json, st, resp)
+                return resp
+            troca({"app": "tsdproxy", "secret": "nope", "value": "x"}, 400)
+            troca({"app": "homebox", "secret": "authkey", "value": "x"}, 400)
+            troca({"app": "tsdproxy", "secret": "authkey", "value": "  "}, 400)
+            troca({"app": "tsdproxy", "secret": "authkey", "value": "a\nb"}, 400)
+            assert pedir("/api/secret", json.dumps({}).encode(), ok)[0] == 403
+            estado = esperar(troca({"app": "tsdproxy", "secret": "authkey", "value": " tskey-auth-selftest "}, 202))
+            assert estado["rc"] == 0, estado["output"]
+            assert Path(tmp, ".config/containers/secrets/tsdproxy/authkey.txt").read_text() == "tskey-auth-selftest"
+            assert "tskey-auth-selftest" not in estado["output"] and "try-restart" in estado["output"], estado["output"]
+            ts = next(x for x in json.loads(pedir("/api/catalog", headers=ok)[2])["apps"] if x["id"] == "tsdproxy")
+            assert ts["secret_alerts"] == [], "the sandbox reads no podman secret, so it flags nothing"
             assert oct(alvo.stat().st_mode)[-3:] == modo and alvo.with_name(alvo.name + ".bak").read_text() == antes_cru
             alvo.write_text(antes_cru)
             esperar(salvar({"app": "homebox", "file": nome_env, "set": {"CORES": "4", "FLAG": "N"}}, 202))

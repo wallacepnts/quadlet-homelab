@@ -73,6 +73,7 @@ belongs in `docs/` (the measured hardening is in `docs/hardening.md`). The panel
 | `deprecated` | no | Text: why it is discontinued. The store offers no install. |
 | `secrets` | per `Secret=` | `{"<secret>": "rand-hex 32"}`: how each secret is made (`rand-hex N`, `rand-base64 N`, `rand-urlsafe N`, `rand-alnum N`, `shell <cmd>`, `manual <text>`). |
 | `validate` | no | `{"<secret>": "shell <cmd>"}`: a check of a `manual` secret that only the far end can judge. The value arrives on stdin. |
+| `expires` | no | `{"<secret>": {"days": 90, "refused": "<regex>"}}`: a `manual` secret that stops working on its own. `days` is its lifetime, counted from when it was stored (the store warns 14 days ahead); `refused` is what, in the main unit's log since the last start, means the far end refused it. One or both. The store then offers a field to replace it (`qh <app> --secret <name>`). |
 | `config` | no | `{"<file in the folder>": "<where it lands on the host>"}`: auxiliary files `qh` copies once and never overwrites. |
 | `managed` | no | `{"<file in the folder>": "<where it lands on the host>"}`: the app's own files — a `Containerfile`, a start script — that `qh` copies at every install and update, overwriting what is there (unlike `config`, which becomes the person's after the first copy). `check.py` checks that the files exist. |
 | `vars` | per `${VAR}` in a `Volume=` | `{"MEDIA_DATA_DIR": "~/data"}`: the systemd variables a unit uses, and the default the install offers. |

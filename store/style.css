@@ -1185,6 +1185,7 @@ ul.cust-live { margin: 0 0 var(--s-3); }
 #c-tabs button.bad::after { background: var(--bad); }
 .cust-alert { margin: 0 0 var(--s-3); padding: var(--s-2) var(--s-3); background: color-mix(in srgb, var(--warn) 18%, transparent); border-left: 3px solid var(--warn); color: var(--fg); font-size: var(--fs-sm); }
 .cust-alert[hidden] { display: none; }
+.secret-alert { margin: .4rem 0 .8rem; display: grid; gap: var(--s-2); } .secret-alert[hidden] { display: none; } .secret-alert .cust-alert { margin: 0; }
 #c-tabs button { text-transform: none; letter-spacing: 0; }
 button.foot-link { white-space: nowrap; }
 #c-foot { flex-wrap: wrap; row-gap: var(--s-1); }

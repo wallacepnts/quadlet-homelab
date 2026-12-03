@@ -918,6 +918,14 @@ def check_manifest(folders):
                 error("manifest", f"apps/{folder.name}: app.json [validate] {key} "
                                   f"needs a `manual` recipe in [secrets] — a generated "
                                   f"secret is never checked")
+        # `expires` names a secret the store warns about and offers to replace. Only a typed one can be
+        # replaced from a form (a generated secret has no expiry to speak of), and a typo would warn about nothing.
+        for key in (manifest.load(folder).get("expires") or {}):
+            if key not in declared:
+                error("manifest", f"apps/{folder.name}: app.json expires.{key} is not a Secret= any unit declares")
+            elif not ini.get("secrets", key, fallback="").startswith("manual"):
+                error("manifest", f"apps/{folder.name}: app.json expires.{key} needs a `manual` recipe in "
+                                  f"[secrets] — only a typed secret is replaced by hand")
 
 
 # O rótulo que pode aparecer imediatamente antes de `.ts.net`. Vazio inclusive:

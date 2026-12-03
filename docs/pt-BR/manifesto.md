@@ -61,6 +61,7 @@ vai em `docs/` (o endurecimento medido está em `docs/hardening.md`). O painel m
 | `deprecated` | não | Texto: por que foi descontinuado. A loja não oferece instalar. |
 | `secrets` | por `Secret=` | `{"<secret>": "rand-hex 32"}`: como cada secret é feito (`rand-hex N`, `rand-base64 N`, `rand-urlsafe N`, `rand-alnum N`, `shell <cmd>`, `manual <texto>`). |
 | `validate` | não | `{"<secret>": "shell <cmd>"}`: uma conferência de um secret `manual` que só o outro lado sabe julgar. O valor chega por stdin. |
+| `expires` | não | `{"<secret>": {"days": 90, "refused": "<regex>"}}`: um secret `manual` que deixa de funcionar sozinho. `days` é a validade, contada de quando foi gravado (a loja avisa 14 dias antes); `refused` é o que, no log da unit principal desde o último início, significa que o outro lado o recusou. Um ou os dois. A loja então oferece um campo para trocá-lo (`qh <app> --secret <nome>`). |
 | `config` | não | `{"<arquivo na pasta>": "<onde cai no host>"}`: arquivos auxiliares que o `qh` copia uma vez e nunca sobrescreve. |
 | `managed` | não | `{"<arquivo da pasta>": "<onde cai no host>"}`: os arquivos do próprio app — uma `Containerfile`, um script de início — que o `qh` copia a cada instalação e atualização, sobrescrevendo o que houver (ao contrário do `config`, que passa a ser da pessoa depois da primeira cópia). O `check.py` confere se os arquivos existem. |
 | `vars` | por `${VAR}` em `Volume=` | `{"MEDIA_DATA_DIR": "~/data"}`: as variáveis do systemd que uma unit usa, e o padrão que a instalação oferece. |

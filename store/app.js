@@ -68,6 +68,10 @@ const T = {
     podmanTitle: "Podman", podmanLine: (v) => `Neste servidor: Podman ${v}.`,
     podmanLate: (v, rec) => `O repositório foi verificado no Podman ${rec}. As versões 6.1.1 a 6.1.3 corrigiram falhas de segurança (extração de arquivos fora da pasta, importação de imagens e volumes, imagens de checkpoint). Atualize o pacote do host quando puder: ${v} é mais antiga.`,
     podmanOk: (rec) => `Igual ou mais nova que a ${rec}, com a qual o repositório foi verificado.`,
+    secretRefused: (n) => `${n} foi recusado pelo outro lado desde o último início: o que depende dele não funciona até ele ser trocado.`,
+    secretExpiring: (n, d) => d <= 0 ? `${n} foi gravado há mais tempo do que dura (${-d} dia(s) além): troque antes que algo precise dele.` : `${n} vence em ${d} dia(s), contando de quando foi gravado.`,
+    secretNew: "Valor novo", secretSave: "Conferir e trocar", secretCheck: "O valor novo é conferido antes de ser gravado; se for recusado, o antigo continua. Depois, o que usa o secret reinicia.",
+    secretBadge: "Trocar chave", secretBadgeBad: "Chave recusada",
     driftTitle: (units) => `O .container de ${units} mudou no repositório desde a instalação`, driftHint: "Atualizar escreve o arquivo novo e reinicia o serviço. A diferença (− o que roda agora, + o que o repositório diz):", driftNone: "Sem diferença.",
     legacyTitle: (velho, n) => `Uma instalação antiga do ${velho} foi encontrada (${n} apps)`,
     legacyBody: "Cada um deles agora é um app independente, com a própria pasta de dados e as próprias configurações. Migrar move os dados e as configurações para os apps novos (nada é copiado nem apagado, só renomeado), reescreve as units a partir do repositório e liga de novo o que estava rodando.",
@@ -266,7 +270,7 @@ const T = {
     requiresNote: (deps) => `Este app precisa de ${deps}, que ainda não está instalado. ` +
       `A instalação instala antes, na ordem certa.`,
     access: "Acesso", followRule: (m) => `Seguir a regra (${m})`,
-    jobVerbs: { install: "Instalando", update: "Atualizando", upgrade: "Atualizando", remove: "Removendo", backup: "Fazendo backup de", restore: "Restaurando", access: "Aplicando o acesso de", start: "Iniciando", stop: "Parando", restart: "Reiniciando", "force-stop": "Parando à força", "force-restart": "Reiniciando à força", "update-all": "Atualizando tudo", settings: "Aplicando a regra de acesso", tz: "Aplicando o fuso horário", network: "Aplicando a rede", migrate: "Migrando", "trial-keep": "Mantendo", customize: "Aplicando a personalização de", "custom-unit": "Salvando o .container de", "custom-dropin": "Salvando as linhas próprias de", dump: "Fazendo o dump do banco de", "dump-restore": "Restaurando o banco de" },
+    jobVerbs: { install: "Instalando", update: "Atualizando", upgrade: "Atualizando", remove: "Removendo", backup: "Fazendo backup de", restore: "Restaurando", access: "Aplicando o acesso de", start: "Iniciando", stop: "Parando", restart: "Reiniciando", "force-stop": "Parando à força", "force-restart": "Reiniciando à força", "update-all": "Atualizando tudo", settings: "Aplicando a regra de acesso", tz: "Aplicando o fuso horário", network: "Aplicando a rede", migrate: "Migrando", "trial-keep": "Mantendo", customize: "Aplicando a personalização de", "custom-unit": "Salvando o .container de", "custom-dropin": "Salvando as linhas próprias de", dump: "Fazendo o dump do banco de", "dump-restore": "Restaurando o banco de", secret: "Trocando o secret de" },
     modes: { local: "Rede local", tailnet: "Tailnet", both: "Rede local e tailnet" },
     configure: "Configurar", envSave: "Salvar e reiniciar", envHint: "Marque para ativar uma opção; desmarcar a comenta.",
     envNote: "Salvar reinicia o serviço (se estiver rodando). O arquivo anterior fica em .bak.",
@@ -277,7 +281,7 @@ const T = {
     took: "Duração", from: "de", output: "Saída",
     act: { pause: "Pausar", resume: "Retomar", install: "Instalar", update: "Atualizar", upgrade: "Atualizar versão", remove: "Remover", backup: "Backup",
            restore: "Restaurar", access: "Acesso", env: "Configuração", start: "Iniciar", stop: "Parar", restart: "Reiniciar",
-           customize: "Personalizar", revert: "Reverter", prune: "Limpar", "custom-unit": ".container próprio", "custom-dropin": "linhas próprias", dump: "Dump do banco", "dump-restore": "Restauração do banco", migrate: "Migração", "force-stop": "Parada à força", "force-restart": "Reinício à força", "image-rm": "Imagem apagada", tz: "Fuso horário" },
+           customize: "Personalizar", revert: "Reverter", prune: "Limpar", "custom-unit": ".container próprio", "custom-dropin": "linhas próprias", dump: "Dump do banco", "dump-restore": "Restauração do banco", migrate: "Migração", "force-stop": "Parada à força", "force-restart": "Reinício à força", "image-rm": "Imagem apagada", tz: "Fuso horário", secret: "Troca de secret" },
     link: { project: "Site", repo: "Projeto", docs: "Documentação", issues: "Problemas", releases: "Releases", image: "Imagem", recipe: "Receita neste repositório" },
     shots: "Capturas de tela",
     lang: "English",
@@ -347,6 +351,10 @@ const T = {
     podmanTitle: "Podman", podmanLine: (v) => `On this server: Podman ${v}.`,
     podmanLate: (v, rec) => `The repository was verified on Podman ${rec}. Versions 6.1.1 to 6.1.3 fixed security flaws (files written outside a folder, image and volume imports, checkpoint images). Update the host package when you can: ${v} is older.`,
     podmanOk: (rec) => `The same as or newer than ${rec}, which the repository was verified on.`,
+    secretRefused: (n) => `${n} was refused by the far end since the last start: what depends on it does not work until it is replaced.`,
+    secretExpiring: (n, d) => d <= 0 ? `${n} was stored longer ago than it lasts (${-d} day(s) past): replace it before something needs it.` : `${n} expires in ${d} day(s), counting from when it was stored.`,
+    secretNew: "New value", secretSave: "Check and replace", secretCheck: "The new value is checked before it is stored; if it is refused, the old one stays. Then what uses the secret restarts.",
+    secretBadge: "Replace key", secretBadgeBad: "Key refused",
     driftTitle: (units) => `The .container of ${units} changed in the repository since the install`, driftHint: "Updating writes the new file and restarts the service. The difference (− what runs now, + what the repository says):", driftNone: "No difference.",
     legacyTitle: (velho, n) => `An old install of ${velho} was found (${n} apps)`,
     legacyBody: "Each of them is now an independent app, with its own data folder and its own settings. Migrating moves the data and the settings to the new apps (nothing is copied or deleted, only renamed), writes the units again from the repository and starts what was running again.",
@@ -545,7 +553,7 @@ const T = {
     requiresNote: (deps) => `This app needs ${deps}, which is not installed yet. ` +
       `The install puts it in first, in the right order.`,
     access: "Access", followRule: (m) => `Follow the rule (${m})`,
-    jobVerbs: { install: "Installing", update: "Updating", upgrade: "Updating", remove: "Removing", backup: "Backing up", restore: "Restoring", access: "Applying the access of", start: "Starting", stop: "Stopping", restart: "Restarting", "force-stop": "Force-stopping", "force-restart": "Force-restarting", "update-all": "Updating everything", settings: "Applying the access rule", tz: "Applying the time zone", network: "Applying the network", migrate: "Migrating", "trial-keep": "Keeping", customize: "Applying the customization of", "custom-unit": "Saving the .container of", "custom-dropin": "Saving the own lines of", dump: "Taking the dump of the database of", "dump-restore": "Restoring the database of" },
+    jobVerbs: { install: "Installing", update: "Updating", upgrade: "Updating", remove: "Removing", backup: "Backing up", restore: "Restoring", access: "Applying the access of", start: "Starting", stop: "Stopping", restart: "Restarting", "force-stop": "Force-stopping", "force-restart": "Force-restarting", "update-all": "Updating everything", settings: "Applying the access rule", tz: "Applying the time zone", network: "Applying the network", migrate: "Migrating", "trial-keep": "Keeping", customize: "Applying the customization of", "custom-unit": "Saving the .container of", "custom-dropin": "Saving the own lines of", dump: "Taking the dump of the database of", "dump-restore": "Restoring the database of", secret: "Replacing the secret of" },
     modes: { local: "Local network", tailnet: "Tailnet", both: "Local network and tailnet" },
     configure: "Configure", envSave: "Save and restart", envHint: "Tick to turn an option on; unticking comments it out.",
     envNote: "Saving restarts the service (if it is running). The previous file stays as .bak.",
@@ -556,7 +564,7 @@ const T = {
     took: "Took", from: "from", output: "Output",
     act: { pause: "Pause", resume: "Resume", install: "Install", update: "Update", upgrade: "Update version", remove: "Remove", backup: "Backup",
            restore: "Restore", access: "Access", env: "Settings", start: "Start", stop: "Stop", restart: "Restart",
-           customize: "Customize", revert: "Revert", prune: "Clean up", "custom-unit": "own .container", "custom-dropin": "own lines", dump: "Database dump", "dump-restore": "Database restore", migrate: "Migration", "force-stop": "Force stop", "force-restart": "Force restart", "image-rm": "Image deleted", tz: "Time zone" },
+           customize: "Customize", revert: "Revert", prune: "Clean up", "custom-unit": "own .container", "custom-dropin": "own lines", dump: "Database dump", "dump-restore": "Database restore", migrate: "Migration", "force-stop": "Force stop", "force-restart": "Force restart", "image-rm": "Image deleted", tz: "Time zone", secret: "Secret replaced" },
     link: { project: "Website", repo: "Project", docs: "Documentation", issues: "Issues", releases: "Releases", image: "Image", recipe: "Recipe in this repository" },
     shots: "Screenshots",
     lang: "Português",
@@ -752,6 +760,9 @@ function health(app) {
   if (app.deprecated) return ["warn", t("deprecatedBadge")];
   if (app.trial) return ["warn", t("trialBadge")];
   if (falha) return falha;
+  const venc = app.secret_alerts || [];
+  if (venc.some((x) => x.refused)) return ["bad", t("secretBadgeBad")];
+  if (venc.length) return ["warn", t("secretBadge")];
   const atras = rows.find((r) => r.bucket === "BEHIND");
   if (atras) return ["warn", `${t("newVersion")} ${atras.there}`];
   if (inst.some((u) => u.drift)) return ["warn", t("changed")];
@@ -2365,6 +2376,9 @@ function renderPanel() {
   const mudaram = gerenciando(a) ? a.units.filter((u) => u.installed && u.drift === "changed") : [];
   $("p-drift").hidden = !mudaram.length;
   if (mudaram.length) showDrift(a, mudaram);
+  const vencidos = gerenciando(a) ? (a.secret_alerts || []) : [];
+  $("p-secret").hidden = !vencidos.length;
+  fill($("p-secret"), ...(vencidos.length ? secretAlert(a, vencidos) : []));
   const velho = a.podman_too_old ? t("podmanOld")(a.min_podman, S.podman) : null;
   // What to do at the first run and what is odd about the app: the notes that live beside its unit (no README per app).
   const notas = a.notes && (a.notes[S.lang] || a.notes.en);
@@ -4154,6 +4168,26 @@ function askInput(id, nome, f, base) {
   if (f.max !== undefined) at[num ? "max" : "maxlength"] = f.max;
   if (f.regex) { at.pattern = f.regex; at.title = askText(f.pattern_error) || f.regex; }
   return at;
+}
+// A typed secret that stops working on its own (app.json `expires`): why it is flagged, and a field to replace it.
+// qh checks the new value with the app's own `validate` before storing it, and restarts what uses it.
+function secretAlert(a, alertas) {
+  const partes = [];
+  for (const al of alertas) {
+    const s = ((a.asks && a.asks.secrets) || []).find((x) => x.secret === al.secret) || {};
+    const f = s.field || {}, nome = askText(f.label) || al.secret, id = `sa-${al.secret}`;
+    const campo = h("input", { ...askInput(id, al.secret, { ...f, required: true }, "password") });
+    partes.push(h("p", { class: "cust-alert", role: "alert" }, al.refused ? t("secretRefused")(nome) : t("secretExpiring")(nome, al.days_left)),
+      h("label", { for: id }, `${nome} — ${t("secretNew")}`), campo,
+      h("p", { class: "help" }, s.instruction ? `${plain(s.instruction)} ` : null, t("secretCheck")),
+      h("div", { class: "row" }, h("button", { type: "button", onclick: async () => {
+        if (!campo.reportValidity()) return;
+        const valor = campo.value;
+        campo.value = "";            // not left in the page while the job runs
+        await follow(() => api("/api/secret", { app: a.id, secret: al.secret, value: valor }));
+      } }, t("secretSave"))));
+  }
+  return partes;
 }
 function asksFields(x) {
   const campos = [];

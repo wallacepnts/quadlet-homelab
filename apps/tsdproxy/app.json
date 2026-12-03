@@ -22,6 +22,7 @@
   "validate": {
     "authkey": "shell podman run --rm -i --entrypoint /bin/sh docker.io/tailscale/tailscale:v1.102.3 -c 'k=$(cat); tailscaled --tun=userspace-networking --state=mem: >/dev/null 2>&1 & sleep 4; tailscale up --authkey=\"$k\" --hostname=qh-keycheck --accept-dns=false || exit 1; tailscale logout || true'"
   },
+  "expires": { "authkey": { "days": 90, "refused": "invalid key|auth key may be invalid" } },
   "config": {
     "config/tsdproxy.yaml": "%h/.config/containers/volumes/tsdproxy/config/tsdproxy.yaml",
     "config/lists.yaml": "%h/.config/containers/volumes/tsdproxy/config/lists.yaml"

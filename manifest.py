@@ -99,7 +99,7 @@ def dump(data):
 
 
 KEY_ORDER = ["$schema", "title", "short_desc", "description", "author", "website", "source", "docs", "demo", "video", "license", "architectures", "category", "tags",
-             "min_podman", "requires_https", "no_gui", "deprecated", "secrets", "validate", "config", "managed", "vars", "ask",
+             "min_podman", "requires_https", "no_gui", "deprecated", "secrets", "validate", "expires", "config", "managed", "vars", "ask",
              "login", "downloads", "choices", "options", "variants", "widgets", "scripts", "icon", "backup", "units", "instance"]
 
 
@@ -671,7 +671,10 @@ def schema(grupos, tags=()):
         "tags": {"type": "array", "uniqueItems": True, "maxItems": 5, "items": {"enum": list(tags)} if tags else texto},
         "min_podman": {"type": "string"},
         "requires_https": {"type": "boolean"}, "no_gui": {"const": True}, "deprecated": par,
-        "secrets": mapa(texto), "validate": mapa(texto), "config": mapa(texto), "managed": mapa(texto),
+        "secrets": mapa(texto), "validate": mapa(texto),
+        "expires": mapa({"type": "object", "additionalProperties": False, "minProperties": 1, "properties": {
+            "days": {"type": "integer", "minimum": 1}, "refused": {"type": "string", "minLength": 1}}}),
+        "config": mapa(texto), "managed": mapa(texto),
         "vars": mapa(texto), "ask": mapa(campo), "login": {"type": "object"}, "downloads": {"type": "array", "items": {"type": "object"}}, "choices": {"type": "object"},
         "options": {"type": "object"}, "variants": {"type": "object"}, "widgets": {"type": "array", "items": {"type": "object", "required": ["type"]}},
         "scripts": {"type": "array", "maxItems": 12, "items": {"type": "object", "required": ["name", "command"]}},
@@ -792,6 +795,7 @@ def problems(data, grupos, folder=None, tags=None):
     if "instance" in data:
         erros.append('"instance" is written by qh into the folder of an instance, never by hand')
     erros += option_problems(data, folder)
+    erros += expires_problems(data.get("expires"))
     if "$schema" in data and data["$schema"] != SCHEMA_REF:
         erros.append(f'"$schema" is {SCHEMA_REF!r}')
     desconhecidas = set(data) - set(KEY_ORDER)
@@ -800,6 +804,35 @@ def problems(data, grupos, folder=None, tags=None):
     if folder is not None:
         erros += assets_problems(folder) + notes_problems(folder)
     return erros
+
+
+def expires_problems(exp):
+    """What is wrong with `expires`: {"<manual secret>": {"days": N, "refused": "<regex>"}}, at least one of the two.
+
+    Which secret it names is check.py's (it knows the units); here, only the shape and a regex that compiles."""
+    if exp is None:
+        return []
+    if not isinstance(exp, dict):
+        return ['"expires" is {"<secret>": {"days": N, "refused": "<regex>"}}']
+    erros = []
+    for nome, e in exp.items():
+        if not isinstance(e, dict) or not e or set(e) - {"days", "refused"}:
+            erros.append(f'"expires.{nome}" has "days" and/or "refused", nothing else')
+            continue
+        if "days" in e and not (isinstance(e["days"], int) and not isinstance(e["days"], bool) and e["days"] >= 1):
+            erros.append(f'"expires.{nome}.days" is a whole number of days, at least 1')
+        if "refused" in e:
+            try:
+                re.compile(e["refused"])
+            except (re.error, TypeError) as x:
+                erros.append(f'"expires.{nome}.refused" is not a regex: {x}')
+    return erros
+
+
+def expiry(data, name):
+    """(days or None, compiled `refused` regex or None) for a secret, from `expires`; (None, None) when it does not expire."""
+    e = (data.get("expires") or {}).get(name) or {}
+    return e.get("days"), (re.compile(e["refused"]) if e.get("refused") else None)
 
 
 # -- the services table in the READMEs ---------------------------------------------------------
@@ -909,6 +942,10 @@ def selftest():
     assert not problems({**d, "no_gui": True}, ("Tools",)) and problems({**d, "no_gui": False}, ("Tools",)), "no_gui is true or absent"
     assert problems({**d, "icon": "https://x/y.svg"}, ("Tools",)), "the logo is a file now, not a field"
     assert problems({**d, "license": "MIT"}, ("Tools",)), "no licence field: the project's own repository says"
+    assert not expires_problems({"k": {"days": 90, "refused": "invalid key|expired"}}) and not expires_problems({"k": {"days": 1}})
+    assert expires_problems({"k": {}}) and expires_problems({"k": {"days": 0}}) and expires_problems({"k": {"days": True}})
+    assert expires_problems({"k": {"refused": "("}}) and expires_problems({"k": {"days": 9, "warn": 3}}) and expires_problems([])
+    assert expiry({"expires": {"k": {"days": 90, "refused": "bad"}}}, "k")[0] == 90 and expiry({}, "k") == (None, None)
     tab = services_table([("x", d, "icon.svg"), ("a", {**d, "title": "a-first", "short_desc": {"en": "p", "pt": "q"}}, "icon.png")], "pt")
     assert tab.splitlines()[0] == "| Logo | Aplicativo | Descrição |", tab
     assert '<img src="../../apps/a/icon.png"' in tab.splitlines()[2] and "[a-first](../../apps/a) | q |" in tab.splitlines()[2], tab

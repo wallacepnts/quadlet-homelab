@@ -15,7 +15,13 @@ qh traccar --remove --apply           # para e tira, mantendo os dados
 qh traccar --remove --purge --apply   # + apaga volumes, secrets e env
 qh traccar --backup --apply --out ~/backups
 qh traccar --restore ~/backups/traccar-....tar.gz --apply
+qh tsdproxy --secret authkey --apply  # troca um secret digitado (lido do stdin), confere, reinicia
 ```
+
+Um secret digitado que deixa de funcionar sozinho (a auth key do Tailscale dura 90 dias) é declarado no `expires` do app
+(docs/pt-BR/manifesto.md). O painel marca o app quando o outro lado recusou o secret desde o último início, ou 14 dias antes
+do fim, e a página dele tem um campo para colar o novo: ele é conferido com o `validate` do app antes de ser gravado, um
+valor recusado mantém o antigo, e o que usa o secret reinicia. O `--secret` faz o mesmo pelo terminal.
 
 Vários de uma vez, ou `--all` pra todos:
 

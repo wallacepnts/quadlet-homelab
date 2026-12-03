@@ -195,6 +195,24 @@
         "minLength": 1
       }
     },
+    "expires": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "refused": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
     "config": {
       "type": "object",
       "additionalProperties": {

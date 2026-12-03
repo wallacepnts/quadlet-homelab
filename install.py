@@ -415,6 +415,15 @@ PT = {
         '(roda sozinho ao fim de todo --apply)',
     "unit(s) in": "unit(s) em",
     "failed:": "falharam:",
+    "not a secret typed by hand (a manual one) of this service": "não é um secret digitado à mão (manual) deste serviço",
+    "would replace the secret": "trocaria o secret",
+    "restarts:": "reinicia:",
+    "empty value: nothing was changed": "valor vazio: nada foi alterado",
+    "the service refused this value; the old one stays:": "o serviço recusou este valor; o antigo continua:",
+    "secret replaced": "secret trocado",
+    "restarted:": "reiniciado:",
+    "replaces a secret typed by hand (read from stdin), checks it and restarts what uses it":
+        "troca um secret digitado à mão (lido do stdin), confere e reinicia o que o usa",
 }
 
 loc = translator(PT)
@@ -3264,6 +3273,94 @@ def store_secret(s, name, value):
     run(["podman", "secret", "create", name, str(f)])
 
 
+EXPIRY_WARN_DAYS = 14      # how far ahead of `expires.<secret>.days` the store starts warning
+
+
+def _epoch(cmd):
+    """The Unix time a command prints (`1796267232`, `@1796267232`), or None."""
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+        return int(r.stdout.strip().lstrip("@")) if r.returncode == 0 else None
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return None
+
+
+def secret_alerts(s, now=None):
+    """The `expires` secrets of an installed service that need replacing: [{secret, refused, days_left}].
+
+    Two signals, because neither is enough alone. The far end refusing it is the certain one, read from the main unit's
+    log since its last start and since the secret was last stored (an old refusal of the key just replaced is not news).
+    The age is the early one: a Tailscale auth key lives 90 days at most, and tsdproxy only finds out the next time it
+    has to register a node — which for an app already up can be months later, with no app looking broken meanwhile.
+    The age counts from when the secret was stored, the closest the host knows to when the key was made."""
+    if SANDBOX or not s.installed():
+        return []
+    principal = s.main_unit()
+    saida = []
+    for nome in s.secrets():
+        dias, recusa = manifest.expiry(s.manifest, nome)
+        if not (dias or recusa):
+            continue
+        gravado = _epoch(["podman", "secret", "inspect", "--format", "{{.UpdatedAt.Unix}}", nome])
+        if gravado is None:
+            continue
+        agora = now or time.time()
+        restam = None if not dias else dias - int((agora - gravado) // 86400)
+        recusado = False
+        if recusa and principal is not None:
+            inicio = _epoch(["systemctl", "--user", "show", "--timestamp=unix", "-p", "ActiveEnterTimestamp",
+                             "--value", principal.stem]) or 0
+            try:
+                r = subprocess.run(["journalctl", "--user", "-u", principal.stem, "-o", "cat", "--no-pager",
+                                    "--since", f"@{max(gravado, inicio)}", "-n", "2000"],
+                                   capture_output=True, text=True, timeout=15)
+                recusado = bool(recusa.search(r.stdout))
+            except (OSError, subprocess.SubprocessError):
+                pass
+        if recusado or (restam is not None and restam <= EXPIRY_WARN_DAYS):
+            saida.append({"secret": nome, "refused": recusado, "days_left": restam})
+    return saida
+
+
+def replace_secret(s, name, apply):
+    """`qh <app> --secret NAME`: a typed secret replaced, checked first, and the units that use it restarted.
+
+    The value comes on stdin (one line), never on argv: /proc shows a command line to anyone on the box. The check is
+    the same `validate` the install runs, and a refusal keeps the old value: a key the far end rejects is no better
+    than the expired one, and the old one may still serve the nodes already registered. Returns the exit code."""
+    receita = (s.ini.get("secrets", name, fallback="") if s.ini.has_section("secrets") else "").strip()
+    if name not in s.secrets() or not receita.startswith("manual"):
+        say(red(f"{s.name}: {name}: " + loc("not a secret typed by hand (a manual one) of this service")))
+        return 1
+    usam = [u.stem for u in s.units if u.suffix == ".container"
+            and any(k == "Secret" and v.split(",")[0] == name for k, v in directives_of(u))]
+    if not apply:
+        say(f"{s.name}: " + loc("would replace the secret") + f" {name}" + "; " + loc("restarts:") + " " + ", ".join(usam))
+        return 0
+    if sys.stdin.isatty():
+        import getpass
+        valor = getpass.getpass(f"{name}: ")
+    else:
+        valor = sys.stdin.readline()
+    valor = valor.strip()
+    if not valor:
+        say(red(f"{name}: " + loc("empty value: nothing was changed")))
+        return 1
+    ok, porque = secret_ok(s, name, valor)
+    if not ok:
+        say(red(f"{name}: " + loc("the service refused this value; the old one stays:") + f" {porque}"))
+        return 1
+    if porque:
+        say(f"  !  {porque}")
+    store_secret(s, name, valor)
+    say(f"  {name}: " + loc("secret replaced"))
+    for u in usam:
+        # try-restart: a unit that was stopped on purpose stays stopped, and takes the new value at its next start.
+        run(["systemctl", "--user", "try-restart", u])
+        say(f"  {loc('restarted:')} {u}")
+    return 0
+
+
 SANDBOX = False     # with --prefix: touches files, not systemd nor podman
 
 
@@ -5320,6 +5417,8 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         "added": added_dates().get(d),
         "requires_https": s.ini.get("store", "requires_https", fallback="") == "true" if s.ini.has_section("store") else False,
         "podman_too_old": bool(podman_too_old(s)),
+        # A typed secret that stops working on its own (app.json `expires`): refused by the far end, or near its end.
+        "secret_alerts": secret_alerts(s),
         # Armed with `--trial`: the store shows when it ends, and offers to keep it.
         "trial": trial_info(s),
         # How it is reached: the mode in force for it, and whether that is an
@@ -5612,6 +5711,9 @@ def run_one(a, ap, app, access, href_local, feitos=None, verbos=None):
                 for x in antes[:6]:
                     say(f"    {x}")
                 return 1
+
+    if a.secret:
+        return replace_secret(s, a.secret, a.apply)
 
     if a.verify:
         # Read-only, so it does not wait for --apply: the whole point is to be
@@ -6166,6 +6268,8 @@ def main():
                         help=loc("cold backup of the data (stop, pack, bring back)"))
     action.add_argument("--restore", metavar="FILE",
                         help=loc("restores a .tar.gz from --backup OVER the current data"))
+    action.add_argument("--secret", metavar="NAME",
+                        help=loc("replaces a secret typed by hand (read from stdin), checks it and restarts what uses it"))
     action.add_argument("--verify", action="store_true",
                         help=loc("checks that the service exists and answers, and exits != 0 "
                                  "if not (runs on its own after every --apply)"))
