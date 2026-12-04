@@ -1,0 +1,47 @@
+[Unit]
+Description=Invoice Ninja app (PHP-FPM, the queue workers and the scheduler)
+After=invoiceninja-mysql.service invoiceninja-redis.service
+Requires=invoiceninja-mysql.service invoiceninja-redis.service
+
+[Container]
+Image=docker.io/invoiceninja/invoiceninja-debian
+ContainerName=invoiceninja-app
+
+Network=invoiceninja-net.network
+
+EnvironmentFile=%h/.config/containers/env/invoiceninja-app.env
+Secret=invoiceninja-app-key,type=env,target=APP_KEY
+Secret=invoiceninja-db-password,type=env,target=DB_PASSWORD
+Secret=invoiceninja-admin-password,type=env,target=IN_PASSWORD
+
+Volume=%h/.config/containers/volumes/invoiceninja/public:/var/www/html/public:z
+Volume=%h/.config/containers/volumes/invoiceninja/storage:/var/www/html/storage:z
+Mount=type=tmpfs,destination=/tmp,tmpfs-size=512M,tmpfs-mode=1777,tmpcopyup
+Mount=type=tmpfs,destination=/var/www/html/bootstrap/cache,tmpfs-size=16M,tmpfs-mode=1777,tmpcopyup
+Mount=type=tmpfs,destination=/var/www/.config,tmpfs-size=64M,tmpfs-mode=1777,tmpcopyup
+Mount=type=tmpfs,destination=/run,tmpfs-size=8M,tmpfs-mode=0755
+
+ReadOnly=true
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=KILL
+AddCapability=SETGID
+AddCapability=SETUID
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL REMOTE_ADDR=127.0.0.1 REQUEST_URI=/health REQUEST_METHOD=GET SCRIPT_FILENAME=/var/www/html/public/index.php cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q healthy
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=180s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=200
+
+[Install]
+WantedBy=default.target

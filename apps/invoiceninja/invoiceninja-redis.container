@@ -1,0 +1,31 @@
+[Unit]
+Description=Invoice Ninja Redis (cache, sessions and queue)
+
+[Container]
+Image=docker.io/library/redis:8.12.0-alpine
+ContainerName=invoiceninja-redis
+
+Network=invoiceninja-net.network
+
+Volume=%h/.config/containers/volumes/invoiceninja/redis:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL redis-cli -h 127.0.0.1 -p 6379 ping | grep -q PONG || exit 1
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=5s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

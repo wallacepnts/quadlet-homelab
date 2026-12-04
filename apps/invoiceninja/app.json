@@ -1,0 +1,50 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Invoice Ninja",
+  "short_desc": {
+    "en": "Invoicing, quotes and expenses for freelancers and small businesses.",
+    "pt": "Faturas, orçamentos e despesas para autônomos e pequenas empresas."
+  },
+  "description": {
+    "en": "An open-source invoicing and billing platform for freelancers and small businesses. It makes invoices, quotes, credits and purchase orders from your own templates and sends them by e-mail or a client portal link; takes recurring invoices and payments through many gateways; tracks expenses, vendors, projects, tasks and time; connects bank accounts to match transactions; and has reports, multiple companies and currencies, taxes, e-invoicing formats and a REST API. PDFs are made on this server by a headless Chrome, so your clients' data stays with you",
+    "pt": "Uma plataforma de código aberto de faturamento para autônomos e pequenas empresas. Faz faturas, orçamentos, créditos e pedidos de compra a partir de modelos seus e os envia por e-mail ou por um link do portal do cliente; cuida de faturas recorrentes e de pagamentos por vários gateways; controla despesas, fornecedores, projetos, tarefas e horas; conecta contas bancárias para conciliar transações; e tem relatórios, várias empresas e moedas, impostos, formatos de nota eletrônica e uma API REST. Os PDFs são gerados neste servidor por um Chrome sem tela, então os dados dos seus clientes ficam com você"
+  },
+  "author": "Invoice Ninja",
+  "website": "https://invoiceninja.com/",
+  "source": "https://github.com/invoiceninja/invoiceninja",
+  "docs": "https://invoiceninja.github.io/en/self-host-installation/",
+  "license": "Elastic-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["finance"],
+  "secrets": {
+    "invoiceninja-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"",
+    "invoiceninja-db-password": "rand-hex 24",
+    "invoiceninja-db-root-password": "rand-hex 24",
+    "invoiceninja-admin-password": "rand-alnum 20"
+  },
+  "config": {
+    "default.conf": "%h/.config/containers/volumes/invoiceninja/nginx/default.conf",
+    "invoiceninja-app.env.example": "%h/.config/containers/env/invoiceninja-app.env",
+    "invoiceninja-mysql.env.example": "%h/.config/containers/env/invoiceninja-mysql.env"
+  },
+  "login": { "user": "admin@example.com", "password": "invoiceninja-admin-password" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "invoiceninja": { "upstream": "compose:invoiceninja/dockerfiles:debian/docker-compose.yml" },
+    "invoiceninja-app": {
+      "upstream": "invoiceninja/invoiceninja",
+      "image": "{version}",
+      "title": { "en": "App (PHP-FPM, queue and scheduler)", "pt": "App (PHP-FPM, fila e agendador)" }
+    },
+    "invoiceninja-mysql": {
+      "upstream": "compose:invoiceninja/dockerfiles:debian/docker-compose.yml",
+      "db": { "kind": "mysql", "user": "ninja", "database": "ninja", "password": "invoiceninja-db-password" }
+    },
+    "invoiceninja-redis": {
+      "upstream": "compose:invoiceninja/dockerfiles:debian/docker-compose.yml",
+      "db": { "kind": "redis" }
+    }
+  }
+}
