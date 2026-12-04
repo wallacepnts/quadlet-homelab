@@ -1439,8 +1439,22 @@ def options_dropin_text(s):
         return None
     nomes = [u.stem for u in s.units if u.suffix == ".container"]
     principal = s.main_unit()
+    caminhos = {u.stem: u for u in s.units if u.suffix == ".container"}
+
+    def exige_o_principal(nome):
+        """A unit that itself `Requires=` the main one (a worker, a cron beside the app): the app must not require it back."""
+        try:
+            texto = caminhos[nome].read_text()
+        except (KeyError, OSError):
+            return False
+        return any(f"{principal.stem}.service" in l.partition("=")[2].split()
+                   for l in texto.splitlines() if l.startswith("Requires="))
+
     # a unit only depends on the others when it is the app (the main one), and never on itself
-    extras = [u for u in nomes if principal is not None and u in manifest.option_units(m) and u != principal.stem]
+    opcionais = [u for u in nomes if principal is not None and u in manifest.option_units(m) and u != principal.stem]
+    # one that requires the app is only wanted by it (`Wants=`, as the cron of nextcloud is): Requires=/After= both ways is an ordering cycle
+    dependentes = [u for u in opcionais if exige_o_principal(u)]
+    extras = [u for u in opcionais if u not in dependentes]
     env, segredos = {}, manifest.option_secret_env(m, s.options)
     sufixo = manifest.option_image_suffix(m, s.options)
     conf = manifest.option_unit_conf(m, s.options, s.dir)
@@ -1451,12 +1465,17 @@ def options_dropin_text(s):
         base = next((v for k, v in directives_of(main) if k == "Image"), "") if main is not None and main.is_file() else ""
         if base and ":" in base.rsplit("/", 1)[-1] and "@" not in base:
             imagem = base + sufixo
-    if not (extras or env or segredos or imagem or conf.strip()):
+    if not (extras or dependentes or env or segredos or imagem or conf.strip()):
         return None
     texto = ""
-    if extras:
-        deps = " ".join(f"{u}.service" for u in extras)
-        texto += f"[Unit]\nAfter={deps}\nRequires={deps}\n\n"
+    if extras or dependentes:
+        texto += "[Unit]\n"
+        if extras:
+            deps = " ".join(f"{u}.service" for u in extras)
+            texto += f"After={deps}\nRequires={deps}\n"
+        if dependentes:
+            texto += "Wants=" + " ".join(f"{u}.service" for u in dependentes) + "\n"
+        texto += "\n"
     if env or segredos or imagem:
         texto += "[Container]\n" + (f"Image={imagem}\n" if imagem else "") + "".join(f"Environment={k}={v}\n" for k, v in env.items())
         texto += "".join(f"Secret={n},type=env,target={var}\n" for n, var in segredos)

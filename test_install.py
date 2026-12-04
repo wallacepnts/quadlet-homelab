@@ -908,6 +908,17 @@ def scenario_options(tmp):
     run(app, "--remove", "--apply", "--prefix", pgh)
     check("paperless-ngx" not in Path(pgh, ".config/quadlet-homelab/options.json").read_text(), "options: removing forgets the choice")
 
+    # a unit that itself Requires= the app (a worker): the app only Wants= it, since Requires=/After= both ways is an ordering cycle
+    prod = str(Path(tmp) / "opt-prod")
+    run("nocodb", "--apply", "--prefix", prod, "--option", "mode=production")
+    d = path(prod, "systemd", "nocodb")
+    drop = (d / "nocodb.container.d" / "20-options.conf").read_text()
+    check("Requires=nocodb-postgres.service nocodb-redis.service" in drop and "Wants=nocodb-worker.service" in drop
+          and "Requires=nocodb-worker.service" not in drop and "After=nocodb-postgres.service nocodb-redis.service" in drop
+          and "nocodb-worker.service" not in drop.split("Wants=")[0], "options: a unit that requires the app is Wants= of it, not Requires=/After= (no ordering cycle)")
+    check((d / "nocodb-worker.container").is_file() and "Requires=nocodb.service" in (d / "nocodb-worker.container").read_text(),
+          "options: the worker is installed and requires the app")
+
 
 def scenario_instances(tmp):
     """`--instance`: the app a second time, under its own names, volumes, secrets and port."""

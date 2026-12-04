@@ -1,0 +1,40 @@
+[Unit]
+Description=NocoDB worker (background jobs)
+After=nocodb.service
+Requires=nocodb.service
+
+[Container]
+Image=docker.io/nocodb/nocodb
+ContainerName=nocodb-worker
+Exec=/bin/sh -c "export NC_DB=\"pg://db:5432?u=nocodb&p=$$NC_DB_PASSWORD&d=nocodb\" && exec /usr/src/appEntry/start.sh"
+
+Network=nocodb-net.network
+
+EnvironmentFile=%h/.config/containers/env/nocodb.env
+EnvironmentFile=%h/.config/containers/env/nocodb-worker.env
+Secret=nocodb-db-password,type=env,target=NC_DB_PASSWORD
+Secret=nocodb-jwt-secret,type=env,target=NC_AUTH_JWT_SECRET
+
+Volume=%h/.config/containers/volumes/nocodb/data:/usr/app/data:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=128M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080/api/v1/health || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+Restart=always
+SuccessExitStatus=143
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

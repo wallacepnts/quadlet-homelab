@@ -1,0 +1,5 @@
+[Unit]
+Description=NocoDB network
+
+[Network]
+NetworkName=nocodb-net

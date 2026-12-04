@@ -91,6 +91,8 @@ Algumas imagens não estão na última release, e não por acaso:
   novo): uma major do banco é uma migração à parte.
 - **firefly-iii-mariadb** e **firefly-iii-cron** ficam no que o `docker-compose` do próprio projeto usa (a linha LTS do MariaDB, aqui a `11.8`;
   o `alpine` do cron): uma major do banco é uma migração à parte. **ghostfolio-postgres** fica no PostgreSQL 15, a major que o compose dele valida.
+- **nocodb-postgres** e **nocodb-redis** ficam nas majors que o `docker-compose` de produção do projeto valida (PostgreSQL 17, Redis 7): uma major
+  do banco é uma migração à parte.
 - **postiz-redis** segue o Valkey, não o Redis 7.2 do compose do Postiz, então não há compose para comparar; o
   registry é a referência, pegando o Valkey mais novo na mesma tag com sufixo Alpine.
 - **anki** não tem imagem oficial. A usada é construída do Dockerfile do repositório do Anki por um terceiro, no

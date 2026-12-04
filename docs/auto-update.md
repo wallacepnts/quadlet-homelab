@@ -89,6 +89,8 @@ Some images are not on the latest release, and not by accident:
   database is its own migration.
 - **firefly-iii-mariadb** and **firefly-iii-cron** stay on what the project's own `docker-compose` uses (MariaDB's LTS line, here `11.8`;
   the `alpine` cron): a major of the database is its own migration. **ghostfolio-postgres** stays on PostgreSQL 15, the major its compose validates.
+- **nocodb-postgres** and **nocodb-redis** stay on the majors the project's production `docker-compose` validates (PostgreSQL 17, Redis 7): a major
+  of the database is its own migration.
 - **postiz-redis** follows Valkey, not the Redis 7.2 of Postiz's compose, so there is no compose to compare against;
   the registry is the reference, taking the newest Valkey on the same Alpine-suffixed tag.
 - **anki** has no official image. The one used is built from the Dockerfile in Anki's repository by a third party, on

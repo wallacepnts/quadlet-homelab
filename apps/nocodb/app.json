@@ -1,0 +1,70 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "NocoDB",
+  "short_desc": {
+    "en": "A spreadsheet-like interface for your databases.",
+    "pt": "Uma interface de planilha para os seus bancos de dados."
+  },
+  "description": {
+    "en": "An open-source Airtable alternative: a spreadsheet-like interface on top of a database, so people who do not write SQL can build tables, link records between them and see the same data as a grid, a form, a gallery, a kanban board or a calendar. It has filters, sorts, grouping and formulas, file attachments, comments and a record history, role-based access for teammates, shared and embeddable views, automations and webhooks, and a REST API generated for every table. It can also connect to an existing PostgreSQL, MySQL or SQLite database and show it as it is. By default it keeps its own data in one SQLite file, in one container",
+    "pt": "Uma alternativa ao Airtable de código aberto: uma interface de planilha sobre um banco de dados, para que quem não escreve SQL monte tabelas, ligue registros entre elas e veja os mesmos dados como grade, formulário, galeria, quadro kanban ou calendário. Tem filtros, ordenação, agrupamento e fórmulas, anexos, comentários e histórico de registros, acesso por papéis para a equipe, visões compartilhadas e incorporáveis, automações e webhooks, e uma API REST gerada para cada tabela. Também pode se conectar a um banco PostgreSQL, MySQL ou SQLite que já existe e mostrá-lo como ele é. Por padrão guarda os próprios dados num arquivo SQLite, num container só"
+  },
+  "author": "NocoDB",
+  "website": "https://nocodb.com/",
+  "source": "https://github.com/nocodb/nocodb",
+  "docs": "https://nocodb.com/docs/self-hosting",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["documents"],
+  "secrets": { "nocodb-jwt-secret": "rand-hex 32", "nocodb-db-password": "rand-hex 32" },
+  "config": {
+    "nocodb-postgres.env.example": "%h/.config/containers/env/nocodb-postgres.env",
+    "nocodb-worker.env.example": "%h/.config/containers/env/nocodb-worker.env"
+  },
+  "options": {
+    "mode": {
+      "question": { "en": "How should it run?", "pt": "Como deve rodar?" },
+      "default": "simple",
+      "values": {
+        "simple": {
+          "label": {
+            "en": "SQLite, one container (the first way the project's README shows, the default)",
+            "pt": "SQLite, um container (o primeiro jeito que o README do projeto mostra, o padrão)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL (the README's second way)",
+            "pt": "PostgreSQL (o segundo jeito do README)"
+          },
+          "units": ["nocodb-postgres"],
+          "secrets": ["nocodb-db-password:NC_DB_PASSWORD"]
+        },
+        "production": {
+          "label": {
+            "en": "PostgreSQL, Redis and a worker (the project's production compose)",
+            "pt": "PostgreSQL, Redis e um worker (o compose de produção do projeto)"
+          },
+          "units": ["nocodb-postgres", "nocodb-redis", "nocodb-worker"],
+          "secrets": ["nocodb-db-password:NC_DB_PASSWORD"]
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "nocodb": { "upstream": "nocodb/nocodb", "image": "{version}" },
+    "nocodb-worker": {
+      "upstream": "nocodb/nocodb",
+      "image": "{version}",
+      "title": { "en": "Background jobs (worker)", "pt": "Trabalhos em segundo plano (worker)" }
+    },
+    "nocodb-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "nocodb", "database": "nocodb", "password": "nocodb-db-password" }
+    },
+    "nocodb-redis": { "upstream": "-", "db": { "kind": "redis" } }
+  }
+}
