@@ -45,6 +45,8 @@ import re
 import sys
 from pathlib import Path
 
+from qhui import valid_template
+
 FILE = "app.json"
 
 
@@ -404,10 +406,10 @@ def option_problems(data, folder=None):
 
     `options.<key>` is a choice the developer offers at the first install (a database, say):
     `{"question": "...", "default": "<value>", "values": {"<value>": {"label": "...", "units": [...],
-    "secrets": ["name", "other:VAR"], "image_suffix": "-minimal",
+    "secrets": ["name", "other:VAR"], "image_suffix": "-minimal", "image": {"repo": "lscr.io/linuxserver/app", "tag": "{version}"},
     }}}`. A value switches on the optional
     units it names, turns on the variables of its `options/<key>-<value>.env.example` in the `.env`, brings the secrets it needs, with `image_suffix` runs the main unit's
-    image under the same tag with that suffix (a lighter variant of the same release). What else a value changes in the main unit
+    image under the same tag with that suffix (a lighter variant of the same release), or with `image` runs it as another build of the app (a repository, and the shape of its tag): the version pin then follows that repository. What else a value changes in the main unit
     is a drop-in file in the app's folder, `options/<key>-<value>.container.conf` (a variant whose image has no shell cannot run the unit's
     health probe, say), and its variables are in `options/<key>-<value>.env.example` With `folder`, a named unit has to be a
     `.container` there; a named secret has to be one `secrets` makes."""
@@ -444,7 +446,7 @@ def option_problems(data, folder=None):
             if not isinstance(v, dict):
                 erros.append(f"{ov} must be an object")
                 continue
-            for k in set(v) - {"label", "units", "secrets", "image_suffix"}:
+            for k in set(v) - {"label", "units", "secrets", "image_suffix", "image"}:
                 erros.append(f"{ov}: unknown key {k!r}")
             if not _text_ok(v.get("label")):
                 erros.append(f'{ov}: "label" is required (a text, or {{"en": "...", "pt": "..."}})')
@@ -453,6 +455,14 @@ def option_problems(data, folder=None):
                     erros.append(f'{ov}: "{k}" is a list of names')
             if "image_suffix" in v and not (isinstance(v["image_suffix"], str) and re.fullmatch(r"[A-Za-z0-9._-]{1,30}", v["image_suffix"])):
                 erros.append(f'{ov}: "image_suffix" is a short text of letters, digits, . _ - (like "-minimal")')
+            if "image" in v:
+                im = v["image"]
+                if not (isinstance(im, dict) and set(im) <= {"repo", "tag"} and isinstance(im.get("repo"), str)
+                        and re.fullmatch(r"[a-z0-9.-]+(:[0-9]+)?(/[a-z0-9._-]+)+", im["repo"])
+                        and ("tag" not in im or (isinstance(im["tag"], str) and valid_template(im["tag"])))):
+                    erros.append(f'{ov}: "image" is {{"repo": "registry/path" (no tag), "tag": "{{version}}" (optional shape)}}')
+                if "image_suffix" in v:
+                    erros.append(f'{ov}: "image" and "image_suffix" cannot both be set')
             if folder is not None:
                 for u in v.get("units", []) if isinstance(v.get("units"), list) else []:
                     if not (Path(folder) / f"{u}.container").is_file():
@@ -541,6 +551,16 @@ def option_image_suffix(data, chosen=None):
     """The suffix the chosen values put on the main unit's image tag ("" when none does)."""
     return next((v for chave, nome in chosen_options(data, chosen).items()
                  for v in [data["options"][chave]["values"][nome].get("image_suffix", "")] if v), "")
+
+
+def option_image(data, chosen=None):
+    """{"repo": ..., "tag": template} the chosen values run the main unit's image as (another build of the same app,
+    such as the linuxserver.io one), or None. The tag shape is `{version}` unless the value says another."""
+    for chave, nome in chosen_options(data, chosen).items():
+        im = data["options"][chave]["values"][nome].get("image")
+        if im:
+            return {"repo": im["repo"], "tag": im.get("tag", "{version}")}
+    return None
 
 
 def option_unit_conf(data, chosen=None, folder=None):
@@ -922,6 +942,19 @@ def selftest():
     # image_suffix: the lighter variant of the same tag, a short text
     dsfx = {**d, "options": {"mode": {"question": "Mode?", "default": "aio", "values": {"aio": {"label": "AIO"}, "ext": {"label": "External", "image_suffix": "-minimal"}}}}}
     assert problems(dsfx, ("Tools",)) == [] and option_image_suffix(dsfx) == "" and option_image_suffix(dsfx, {"mode": "ext"}) == "-minimal"
+    # image: another build of the app (a repository and the shape of its tag), not together with image_suffix
+    dimg = {**d, "options": {"image": {"question": "Which?", "default": "official", "values": {"official": {"label": "Own"}, "lsio": {"label": "LSIO", "image": {"repo": "lscr.io/linuxserver/app"}}}}}}
+    assert problems(dimg, ("Tools",)) == [] and option_image(dimg) is None
+    assert option_image(dimg, {"image": "lsio"}) == {"repo": "lscr.io/linuxserver/app", "tag": "{version}"}
+    dimg["options"]["image"]["values"]["lsio"]["image"]["tag"] = "version-{version}"
+    assert option_image(dimg, {"image": "lsio"})["tag"] == "version-{version}"
+    dimg["options"]["image"]["values"]["lsio"]["image"] = {"repo": "lscr.io/linuxserver/app:tag"}
+    assert problems(dimg, ("Tools",)), "the repository has no tag"
+    dimg["options"]["image"]["values"]["lsio"]["image"] = {"repo": "lscr.io/linuxserver/app", "tag": "latest"}
+    assert problems(dimg, ("Tools",)), "the tag shape needs {version}"
+    dimg["options"]["image"]["values"]["lsio"]["image"] = {"repo": "lscr.io/linuxserver/app"}
+    dimg["options"]["image"]["values"]["lsio"]["image_suffix"] = "-x"
+    assert problems(dimg, ("Tools",)), "image and image_suffix exclude each other"
     assert problems({**d, "options": {"mode": {**dsfx["options"]["mode"], "values": {"aio": {"label": "A"}, "ext": {"label": "E", "image_suffix": "bad suffix"}}}}}, ("Tools",)), "a suffix with a space"
     bad = lambda o: problems({**d, "options": o}, ("Tools",))
     assert bad({"Database": opt["database"]}) and bad({"database": {**opt["database"], "default": "mysql"}})

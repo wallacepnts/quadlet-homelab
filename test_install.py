@@ -919,6 +919,32 @@ def scenario_options(tmp):
     check((d / "nocodb-worker.container").is_file() and "Requires=nocodb.service" in (d / "nocodb-worker.container").read_text(),
           "options: the worker is installed and requires the app")
 
+    # an option that runs the app as another build (linuxserver.io's): the pin follows that repository and its tag shape
+    for escolha, esperado in (("official", "docker.io/qbittorrentofficial/qbittorrent-nox:5.3.1-1"), ("linuxserver", "lscr.io/linuxserver/qbittorrent:5.3.1")):
+        home = str(Path(tmp) / f"qb-{escolha}")
+        os.environ["QH_FAKE_LATEST"] = json.dumps({"qbittorrent": "v5.3.1"})
+        try:
+            run("qbittorrent", "--apply", "--prefix", home, "--option", f"image={escolha}")
+        finally:
+            del os.environ["QH_FAKE_LATEST"]
+        d = path(home, "systemd")
+        pino = (d / "qbittorrent.container.d" / "10-image.conf").read_text()
+        check(f"Image={esperado}\n" in pino, f"options: image={escolha} pins {esperado}")
+        extra = d / "qbittorrent.container.d" / "20-options.conf"
+        check(escolha == "official" or ("User=0:0" in extra.read_text() and "ReadOnly=false" in extra.read_text()),
+              "options: the linuxserver build gets its own user and a writable root")
+        check(escolha == "linuxserver" or not extra.exists(), "options: the default build has no options drop-in")
+        if escolha == "linuxserver":
+            # a host that installed the linuxserver build before the option existed has no record of it: the repository it runs says
+            (Path(home) / ".config/quadlet-homelab/options.json").unlink()
+            os.environ["QH_FAKE_LATEST"] = json.dumps({"qbittorrent": "v5.3.2"})
+            try:
+                r = run("qbittorrent", "--update", "--latest", "--prefix", home)
+            finally:
+                del os.environ["QH_FAKE_LATEST"]
+            check("lscr.io/linuxserver/qbittorrent:5.3.2" in r.stdout and "qbittorrentofficial" not in r.stdout,
+                  "options: an install made before the option keeps the build it runs (the repository says which)")
+
 
 def scenario_instances(tmp):
     """`--instance`: the app a second time, under its own names, volumes, secrets and port."""

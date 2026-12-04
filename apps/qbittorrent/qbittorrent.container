@@ -2,7 +2,7 @@
 Description=qBittorrent (torrent client)
 
 [Container]
-Image=lscr.io/linuxserver/qbittorrent
+Image=docker.io/qbittorrentofficial/qbittorrent-nox
 ContainerName=qbittorrent
 
 Network=tsdproxy-net.network
@@ -14,13 +14,12 @@ EnvironmentFile=%h/.config/containers/env/qbittorrent.env
 
 Volume=%h/.config/containers/volumes/qbittorrent/config:/config:Z
 Volume=${MEDIA_DATA_DIR}:/data:z
+Volume=${MEDIA_DATA_DIR}:/downloads:z
 
+ReadOnly=true
+Tmpfs=/tmp:size=64M
 DropCapability=ALL
-AddCapability=CHOWN
-AddCapability=DAC_OVERRIDE
-AddCapability=KILL
-AddCapability=SETGID
-AddCapability=SETUID
+User=1000:1000
 PidsLimit=256
 NoNewPrivileges=true
 
@@ -39,6 +38,7 @@ Label=tsdproxy.dash.icon=sh/qbittorrent
 
 [Service]
 Restart=always
+TimeoutStopSec=1800
 TimeoutStartSec=75
 
 [Install]

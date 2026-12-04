@@ -12,13 +12,34 @@
   "author": "qBittorrent",
   "website": "https://www.qbittorrent.org/",
   "source": "https://github.com/qbittorrent/qBittorrent",
-  "docs": "https://docs.linuxserver.io/images/docker-qbittorrent/",
+  "docs": "https://github.com/qbittorrent/docker-qbittorrent-nox",
   "license": "GPL-2.0",
   "architectures": ["amd64", "arm64"],
   "category": "Downloads",
   "tags": ["download"],
   "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "options": {
+    "image": {
+      "question": { "en": "Which image?", "pt": "Qual imagem?" },
+      "default": "official",
+      "values": {
+        "official": {
+          "label": {
+            "en": "The project's own image (qbittorrentofficial/qbittorrent-nox), the default",
+            "pt": "A imagem do próprio projeto (qbittorrentofficial/qbittorrent-nox), o padrão"
+          }
+        },
+        "linuxserver": {
+          "label": {
+            "en": "The linuxserver.io image (s6-overlay, PUID/PGID)",
+            "pt": "A imagem da linuxserver.io (s6-overlay, PUID/PGID)"
+          },
+          "image": { "repo": "lscr.io/linuxserver/qbittorrent", "tag": "{version}" }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
   "backup": { "mode": "stop" },
-  "units": { "qbittorrent": { "upstream": "qbittorrent/qBittorrent" } }
+  "units": { "qbittorrent": { "upstream": "qbittorrent/qBittorrent", "image": "{version}-1" } }
 }

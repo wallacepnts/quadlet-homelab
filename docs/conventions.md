@@ -399,6 +399,18 @@ some apps, a mode the project calls "for hobbyists" that cannot scale out or be
 moved to the full stack later without starting over. That is the reason to name
 both in the option's label.
 
+**The same goes for the image: the project's own is the default, the
+linuxserver.io build is an option.** When the project publishes an image of its
+own, that one is what runs by default, and the [linuxserver.io](https://www.linuxserver.io/)
+build of the same app is offered in the custom install (`image` in the option's
+value: the repository and the shape of its tag, and the version pin follows it).
+What that build needs (it starts as root under s6-overlay, takes `PUID`/`PGID`,
+keeps everything in `/config`, wants a writable root and a few capabilities) is
+the value's drop-in and `.env.example`, tested like any other. Where the project
+publishes no image, the linuxserver.io one is simply the image. The choice is
+made at the install and kept: the two keep their settings in different files, so
+changing it later starts a new configuration (qbittorrent is the example).
+
 Before writing the unit, **read the official compose of the version being
 installed, and of the variant** (a project may publish `sqlite-tika.yml` next to
 `postgres-tika.yml`), and compare with the previous version's when updating.

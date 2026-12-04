@@ -954,12 +954,23 @@ class Service:
         aqui = {u.stem for u in self.dir.glob("*.container") if next(iter(base.rglob(u.name)), None) is not None} if base.is_dir() else set()
         opcionais = manifest.option_units(self.manifest)
         instaladas = aqui & opcionais
-        if not instaladas:
-            return {}
         achado = {}
+        # an option that runs the app as another build (linuxserver.io's): the repository the installed unit runs says which
+        principal = self.main_unit() if hasattr(self, "folder_units") else None
+        if base.is_dir():
+            for chave, o in self.manifest["options"].items():
+                if not any("image" in v for v in o["values"].values()):
+                    continue
+                alvo = next(iter(base.rglob(f"{self.dir.name}.container")), None) if principal is None else next(iter(base.rglob(principal.name)), None)
+                if alvo is None:
+                    continue
+                rodando = imagepin.image_repo(imagepin.effective_image(alvo))
+                achado.update({chave: nome for nome, v in o["values"].items() if "image" in v and v["image"]["repo"] == rodando})
+        if not instaladas:
+            return achado
         for chave, o in self.manifest["options"].items():
             for nome, v in o["values"].items():
-                if set(v.get("units", [])) == instaladas:
+                if chave not in achado and set(v.get("units", [])) == instaladas:
                     achado[chave] = nome
                     break
         return achado
@@ -3579,12 +3590,19 @@ def image_pins(s, latest=False, major=False):
         if u.suffix != ".container" or u.stem not in tpls:
             continue
         repo_image = next((v for k, v in directives_of(u) if k == "Image"), "")
+        tpl = tpls[u.stem]
+        variante = manifest.option_image(s.manifest, s.options) if s.manifest.get("options") and u == s.main_unit() else None
+        if variante:
+            # the chosen install option runs the app as another build (linuxserver.io's, say): its repository and tag shape
+            repo_image, tpl = variante["repo"], variante["tag"]
         inst = instaladas.get(u.name)
         pin = imagepin.read_pin(inst) if inst else None
         atual = pin["image"] if pin else None
         if not atual and inst:
             proprio = next((v for k, v in directives_of(inst) if k == "Image"), "")
             atual = proprio if imagepin.tag_of(proprio) else None
+        if atual and imagepin.image_repo(atual) != imagepin.image_repo(repo_image):
+            atual, pin = None, None                    # a pin of the other build: not this choice's version
         semear = bool(atual) and pin is None          # a legacy host: write down what it runs
         if atual and not latest:
             pins[u.stem] = {"image": atual, "was": None, "write": semear, "note": None}
@@ -3592,7 +3610,7 @@ def image_pins(s, latest=False, major=False):
         if SANDBOX and not os.environ.get("QH_FAKE_LATEST"):
             pins[u.stem] = {"image": atual, "was": None, "write": semear, "note": "sandbox"}
             continue
-        tag, release, why = imagepin.latest(u.stem, repo_image, tpls[u.stem], fontes.get(u.stem) or None)
+        tag, release, why = imagepin.latest(u.stem, repo_image, tpl, fontes.get(u.stem) or None)
         if not tag:
             if atual:
                 pins[u.stem] = {"image": atual, "was": None, "write": semear, "note": why}

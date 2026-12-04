@@ -401,6 +401,19 @@ documenta e testa e, em alguns apps, um modo que o projeto chama de "para
 hobby", que não escala nem passa para a pilha completa depois sem recomeçar do
 zero. É por isso que o rótulo da opção diz as duas coisas.
 
+**Vale para a imagem também: a do próprio projeto é o padrão, a build da
+linuxserver.io é uma opção.** Quando o projeto publica uma imagem própria, é ela
+que roda por padrão, e a build da [linuxserver.io](https://www.linuxserver.io/)
+do mesmo app é oferecida na instalação personalizada (`image` no valor da
+opção: o repositório e a forma da tag, e a versão fixada o segue). O que aquela
+build precisa (sobe como root sob o s6-overlay, usa `PUID`/`PGID`, guarda tudo em
+`/config`, quer raiz gravável e algumas capabilities) é o drop-in e o
+`.env.example` do valor, testados como qualquer outro. Onde o projeto não
+publica imagem, a da linuxserver.io é simplesmente a imagem. A escolha é feita
+na instalação e mantida: as duas guardam as configurações em arquivos
+diferentes, então trocar depois começa uma configuração nova (o qbittorrent é o
+exemplo).
+
 Antes de escrever a unit, **ler o compose oficial da versão que será instalada,
 e da variante** (um projeto pode publicar `sqlite-tika.yml` ao lado do
 `postgres-tika.yml`), e comparar com o da versão anterior ao atualizar. Depois,
