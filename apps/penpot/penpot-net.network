@@ -1,0 +1,5 @@
+[Unit]
+Description=Penpot network
+
+[Network]
+NetworkName=penpot-net

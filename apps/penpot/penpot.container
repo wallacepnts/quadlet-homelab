@@ -1,0 +1,45 @@
+[Unit]
+Description=Penpot (the open source design and prototyping platform): the web front end
+After=penpot-backend.service penpot-exporter.service penpot-admin-console.service penpot-mcp.service
+Requires=penpot-backend.service penpot-exporter.service penpot-admin-console.service penpot-mcp.service
+
+[Container]
+Image=docker.io/penpotapp/frontend
+ContainerName=penpot
+
+Network=tsdproxy-net.network
+Network=penpot-net.network
+PublishPort=8188:8080
+
+EnvironmentFile=%h/.config/containers/env/penpot.env
+
+Volume=%h/.config/containers/volumes/penpot/assets:/opt/data/assets:z
+Mount=type=tmpfs,destination=/tmp,tmpfs-size=64M,tmpfs-mode=1777,tmpcopyup,U=true
+Mount=type=tmpfs,destination=/etc/nginx,tmpfs-size=8M,tmpfs-mode=0775,tmpcopyup,U=true
+Mount=type=tmpfs,destination=/var/www/app/js,tmpfs-size=160M,tmpfs-mode=0775,tmpcopyup,U=true
+
+ReadOnly=true
+DropCapability=ALL
+User=1001:1001
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL bash -c "echo > /dev/tcp/127.0.0.1/8080" || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=penpot
+Label=tsdproxy.port.web=443/https:8080/http
+Label=tsdproxy.dash.icon=sh/penpot
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,37 @@
+[Unit]
+Description=Penpot admin console (users, teams and statistics)
+After=penpot-postgres.service
+Requires=penpot-postgres.service
+
+[Container]
+Image=docker.io/penpotapp/admin-console
+ContainerName=penpot-admin-console
+RunInit=true
+
+Network=penpot-net.network
+
+EnvironmentFile=%h/.config/containers/env/penpot-admin-console.env
+Secret=penpot-secret-key,type=env,target=PENPOT_SECRET_KEY
+Secret=penpot-db-password,type=env,target=PENPOT_DATABASE_PASSWORD
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=65532:65532
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD node -e require(process.argv[1]).get(process.argv[2],r=>process.exit(r.statusCode<500?0:1)).on(process.argv[3],()=>process.exit(1)) http http://127.0.0.1:3000/admin-console/ error
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+Restart=always
+SuccessExitStatus=143
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

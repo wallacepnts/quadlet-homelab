@@ -1,0 +1,36 @@
+[Unit]
+Description=Penpot PostgreSQL
+
+[Container]
+Image=docker.io/library/postgres:15.20-alpine
+ContainerName=penpot-postgres
+StopSignal=SIGINT
+
+Network=penpot-net.network
+
+EnvironmentFile=%h/.config/containers/env/penpot-postgres.env
+Secret=penpot-db-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/penpot/postgres:/var/lib/postgresql/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=70
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -d penpot -U penpot
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=10s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

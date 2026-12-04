@@ -1,0 +1,29 @@
+[Unit]
+Description=Penpot MCP server (lets AI assistants read and edit designs)
+
+[Container]
+Image=docker.io/penpotapp/mcp
+ContainerName=penpot-mcp
+
+Network=penpot-net.network
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=node
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD node -e fetch(process.argv[1]).then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1)) http://127.0.0.1:4401/
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

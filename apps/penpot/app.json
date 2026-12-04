@@ -1,0 +1,65 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Penpot",
+  "short_desc": {
+    "en": "The open source design and prototyping tool.",
+    "pt": "A ferramenta de design e prototipagem de código aberto."
+  },
+  "description": {
+    "en": "An open-source alternative to Figma, made for design teams and developers working together. Designs are real vector files that live in the browser: boards, components and variants, flex and grid layouts that behave like CSS, design tokens, shared libraries of colors, typographies and components, interactive prototypes, comments, and live editing by several people at once. What you draw is also what the developers read: the inspect tab gives CSS, SVG and measurements, and the files are open formats you can export. It runs as a team workspace with projects, roles and sharing links, plus an exporter that renders boards to PNG, SVG and PDF, an admin console, and an MCP server so an AI assistant can read and edit a design",
+    "pt": "Uma alternativa de código aberto ao Figma, feita para equipes de design e desenvolvimento que trabalham juntas. Os designs são arquivos vetoriais de verdade que vivem no navegador: pranchetas, componentes e variantes, layouts flex e grid que se comportam como CSS, tokens de design, bibliotecas compartilhadas de cores, tipografias e componentes, protótipos interativos, comentários e edição ao vivo por várias pessoas ao mesmo tempo. O que se desenha é o que o desenvolvimento lê: a aba de inspeção dá CSS, SVG e medidas, e os arquivos são formatos abertos que dá para exportar. Funciona como um espaço de trabalho de equipe, com projetos, papéis e links de compartilhamento, mais um exportador que gera pranchetas em PNG, SVG e PDF, um console de administração e um servidor MCP para que um assistente de IA leia e edite um design"
+  },
+  "author": "Penpot",
+  "website": "https://penpot.app/",
+  "source": "https://github.com/penpot/penpot",
+  "docs": "https://help.penpot.app/technical-guide/getting-started/",
+  "license": "MPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["design"],
+  "secrets": { "penpot-secret-key": "rand-base64 48", "penpot-db-password": "rand-hex 32" },
+  "config": {
+    "penpot-backend.env.example": "%h/.config/containers/env/penpot-backend.env",
+    "penpot-exporter.env.example": "%h/.config/containers/env/penpot-exporter.env",
+    "penpot-admin-console.env.example": "%h/.config/containers/env/penpot-admin-console.env",
+    "penpot-postgres.env.example": "%h/.config/containers/env/penpot-postgres.env",
+    "penpot-valkey.env.example": "%h/.config/containers/env/penpot-valkey.env"
+  },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "penpot": { "upstream": "penpot/penpot", "image": "{version}" },
+    "penpot-backend": {
+      "upstream": "penpot/penpot",
+      "image": "{version}",
+      "title": { "en": "Back end (API and files)", "pt": "Back end (API e arquivos)" }
+    },
+    "penpot-exporter": {
+      "upstream": "penpot/penpot",
+      "image": "{version}",
+      "title": { "en": "Exporter (PNG, SVG, PDF)", "pt": "Exportador (PNG, SVG, PDF)" }
+    },
+    "penpot-admin-console": {
+      "upstream": "penpot/penpot",
+      "image": "{version}",
+      "title": { "en": "Admin console", "pt": "Console de administração" }
+    },
+    "penpot-mcp": {
+      "upstream": "penpot/penpot",
+      "image": "{version}",
+      "title": { "en": "MCP server (AI assistants)", "pt": "Servidor MCP (assistentes de IA)" }
+    },
+    "penpot-postgres": {
+      "upstream": "compose:penpot/penpot:docker/images/docker-compose.yaml",
+      "db": { "kind": "postgres", "user": "penpot", "database": "penpot", "password": "penpot-db-password" }
+    },
+    "penpot-valkey": {
+      "upstream": "compose:penpot/penpot:docker/images/docker-compose.yaml",
+      "db": { "kind": "redis" }
+    },
+    "penpot-mailpit": {
+      "upstream": "compose:penpot/penpot:docker/images/docker-compose.yaml",
+      "title": { "en": "Mailpit (catches outgoing e-mail)", "pt": "Mailpit (captura o e-mail enviado)" }
+    }
+  }
+}

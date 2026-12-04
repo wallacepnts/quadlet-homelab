@@ -1,0 +1,32 @@
+[Unit]
+Description=Penpot Valkey (cache and message bus)
+
+[Container]
+Image=docker.io/valkey/valkey:8.1.12
+ContainerName=penpot-valkey
+
+Network=penpot-net.network
+
+EnvironmentFile=%h/.config/containers/env/penpot-valkey.env
+
+Mount=type=tmpfs,destination=/data,tmpfs-size=160M,tmpfs-mode=0755,U=true
+
+ReadOnly=true
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL valkey-cli -h 127.0.0.1 ping | grep -q PONG || exit 1
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=5s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

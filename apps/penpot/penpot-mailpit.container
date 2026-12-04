@@ -1,0 +1,37 @@
+[Unit]
+Description=Penpot Mailpit (catches the e-mails the app sends; read them in its web page)
+
+[Container]
+Image=docker.io/axllent/mailpit:v1.34.1
+ContainerName=penpot-mailpit
+
+Network=tsdproxy-net.network
+Network=penpot-net.network
+PublishPort=8189:8025
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=1001:1001
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD /mailpit readyz
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=10s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=penpot-mail
+Label=tsdproxy.port.web=443/https:8025/http
+Label=tsdproxy.dash.icon=sh/mailpit
+
+[Service]
+Restart=always
+TimeoutStartSec=65
+
+[Install]
+WantedBy=default.target

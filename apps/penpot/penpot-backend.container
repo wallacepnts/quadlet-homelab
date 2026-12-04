@@ -1,0 +1,39 @@
+[Unit]
+Description=Penpot back end (the API, the database and the file storage)
+After=penpot-postgres.service penpot-valkey.service penpot-mailpit.service
+Requires=penpot-postgres.service penpot-valkey.service penpot-mailpit.service
+
+[Container]
+Image=docker.io/penpotapp/backend
+ContainerName=penpot-backend
+
+Network=penpot-net.network
+
+EnvironmentFile=%h/.config/containers/env/penpot.env
+EnvironmentFile=%h/.config/containers/env/penpot-backend.env
+Secret=penpot-secret-key,type=env,target=PENPOT_SECRET_KEY
+Secret=penpot-db-password,type=env,target=PENPOT_DATABASE_PASSWORD
+
+Volume=%h/.config/containers/volumes/penpot/assets:/opt/data/assets:z
+
+ReadOnly=true
+Tmpfs=/tmp:rw,exec,size=256M
+DropCapability=ALL
+User=1001:1001
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:6060/readyz || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=120s
+Notify=healthy
+
+[Service]
+Restart=always
+SuccessExitStatus=143
+TimeoutStartSec=150
+
+[Install]
+WantedBy=default.target
