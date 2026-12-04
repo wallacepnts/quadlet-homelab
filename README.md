@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-152 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+153 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (241 of the 245 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (247 of the 251 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -245,6 +245,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/kiwix/icon.svg" width="48" height="48" alt=""> | [Kiwix](./apps/kiwix) | Read Wikipedia and other libraries offline. |
 | <img src="./apps/koffan/icon.webp" width="48" height="48" alt=""> | [Koffan](./apps/koffan) | A shared shopping list. |
 | <img src="./apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](./apps/komga) | Read your comics and manga. |
+| <img src="./apps/librechat/icon.svg" width="48" height="48" alt=""> | [LibreChat](./apps/librechat) | A chat interface for many AI providers, in one place. |
 | <img src="./apps/librenms/icon.svg" width="48" height="48" alt=""> | [LibreNMS](./apps/librenms) | Network monitoring by SNMP: devices, graphs and alerts. |
 | <img src="./apps/librespeed/icon.svg" width="48" height="48" alt=""> | [LibreSpeed](./apps/librespeed) | A speed test of your own network. |
 | <img src="./apps/libretranslate/icon.svg" width="48" height="48" alt=""> | [LibreTranslate](./apps/libretranslate) | A translation service that runs on your own server. |

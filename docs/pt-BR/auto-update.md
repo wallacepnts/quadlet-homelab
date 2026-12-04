@@ -94,6 +94,7 @@ Algumas imagens não estão na última release, e não por acaso:
 - **nocodb-postgres** e **nocodb-redis** ficam nas majors que o `docker-compose` de produção do projeto valida (PostgreSQL 17, Redis 7): uma major
   do banco é uma migração à parte.
 - **penpot-postgres**, **penpot-valkey** e **penpot-mailpit** ficam no que o `docker-compose` do projeto entrega (PostgreSQL 15, Valkey 8.1, Mailpit v1, aqui fixados em `15.20-alpine`, `8.1.12` e `v1.34.1`): o banco não muda de major sem dump e restauração, e o Valkey e o Mailpit seguem o compose.
+- **librechat-mongodb**, **librechat-meilisearch** e **librechat-vectordb** ficam no que o `docker-compose.yml` do projeto entrega (MongoDB 8.0.20, Meilisearch v1.35.1 e PostgreSQL 15 com pgvector 0.8.0): salto de major do banco exige dump e restauração, e o pgvector tem de casar com o major do Postgres. **librechat-admin-panel** e **librechat-rag-api** são fixados à mão (`1.1.0`, `v0.9.1`) porque o compose usa `latest` nos dois.
 - **postiz-redis** segue o Valkey, não o Redis 7.2 do compose do Postiz, então não há compose para comparar; o
   registry é a referência, pegando o Valkey mais novo na mesma tag com sufixo Alpine.
 - **anki** não tem imagem oficial. A usada é construída do Dockerfile do repositório do Anki por um terceiro, no
