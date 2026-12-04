@@ -1,0 +1,43 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "LibreTranslate",
+  "short_desc": {
+    "en": "A translation service that runs on your own server.",
+    "pt": "Um serviço de tradução que roda no seu próprio servidor."
+  },
+  "description": {
+    "en": "A free and open-source machine translation API and web interface that runs entirely on your server: nothing you translate is sent to a third party. It translates text and files between about fifty languages using the Argos Translate models, detects the language of a text, and has an API that other apps (note takers, browsers, chat bots, subtitle tools) can call in place of a paid translation service. It can limit the size and the rate of requests and issue API keys. The models are downloaded on the first start and kept in a volume. One container",
+    "pt": "Uma API de tradução automática e uma interface web, livres e de código aberto, que rodam inteiras no seu servidor: nada do que você traduz é enviado a terceiros. Traduz textos e arquivos entre uns cinquenta idiomas com os modelos do Argos Translate, detecta o idioma de um texto, e tem uma API que outros apps (anotadores, navegadores, bots de chat, ferramentas de legenda) podem chamar no lugar de um serviço de tradução pago. Pode limitar o tamanho e a taxa dos pedidos e emitir chaves de API. Os modelos são baixados no primeiro início e guardados num volume. Um container"
+  },
+  "author": "LibreTranslate",
+  "website": "https://libretranslate.com/",
+  "source": "https://github.com/LibreTranslate/LibreTranslate",
+  "docs": "https://docs.libretranslate.com/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["developer"],
+  "options": {
+    "languages": {
+      "question": { "en": "Which languages?", "pt": "Quais idiomas?" },
+      "default": "all",
+      "values": {
+        "all": {
+          "label": {
+            "en": "All of them (what the project does by default: about fifty languages, around 10 GB to download, a long first start)",
+            "pt": "Todos (o que o projeto faz por padrão: uns cinquenta idiomas, cerca de 10 GB para baixar, um primeiro início demorado)"
+          }
+        },
+        "few": {
+          "label": {
+            "en": "A few: English, Portuguese and Spanish (about 0.7 GB, ready in a few minutes)",
+            "pt": "Alguns: inglês, português e espanhol (uns 0,7 GB, pronto em poucos minutos)"
+          }
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "libretranslate": { "upstream": "LibreTranslate/LibreTranslate", "image": "v{version}" } }
+}
