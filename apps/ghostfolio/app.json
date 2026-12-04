@@ -1,0 +1,45 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Ghostfolio",
+  "short_desc": {
+    "en": "Track stocks, ETFs and crypto in one portfolio.",
+    "pt": "Acompanhe ações, ETFs e criptomoedas numa carteira só."
+  },
+  "description": {
+    "en": "An open-source wealth management app for tracking stocks, ETFs and cryptocurrencies across many accounts and brokers. You record or import your buys, sells, dividends and fees, and Ghostfolio shows the whole portfolio: its value and performance over time, the allocation by asset class, region, currency and sector, the dividends received, and checks on risk such as over-exposure to one position. Prices come from public data providers, and it has an API and a PWA for the phone. Sign-in is a security token the app gives you at sign-up, with no e-mail and no password. Three containers: the app, PostgreSQL and Redis",
+    "pt": "Um app de gestão de patrimônio de código aberto para acompanhar ações, ETFs e criptomoedas em várias contas e corretoras. Você registra ou importa compras, vendas, dividendos e taxas, e o Ghostfolio mostra a carteira inteira: o valor e o desempenho ao longo do tempo, a alocação por classe de ativo, região, moeda e setor, os dividendos recebidos e alertas de risco, como a concentração numa posição só. As cotações vêm de provedores públicos de dados, e ele tem uma API e um PWA para o celular. O acesso é um token de segurança que o app entrega no cadastro, sem e-mail e sem senha. Três containers: o app, o PostgreSQL e o Redis"
+  },
+  "author": "Ghostfolio",
+  "website": "https://ghostfol.io/",
+  "source": "https://github.com/ghostfolio/ghostfolio",
+  "docs": "https://github.com/ghostfolio/ghostfolio#self-hosting",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["finance"],
+  "secrets": {
+    "ghostfolio-postgres-password": "rand-hex 32",
+    "ghostfolio-redis-password": "rand-hex 24",
+    "ghostfolio-jwt-secret": "rand-hex 32",
+    "ghostfolio-access-token-salt": "rand-hex 32"
+  },
+  "config": { "ghostfolio-postgres.env.example": "%h/.config/containers/env/ghostfolio-postgres.env" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "ghostfolio": { "upstream": "ghostfolio/ghostfolio", "image": "{version}" },
+    "ghostfolio-postgres": {
+      "upstream": "compose:ghostfolio/ghostfolio:docker/docker-compose.yml",
+      "db": {
+        "kind": "postgres",
+        "user": "ghostfolio",
+        "database": "ghostfolio",
+        "password": "ghostfolio-postgres-password"
+      }
+    },
+    "ghostfolio-redis": {
+      "upstream": "compose:ghostfolio/ghostfolio:docker/docker-compose.yml",
+      "db": { "kind": "redis" }
+    }
+  }
+}

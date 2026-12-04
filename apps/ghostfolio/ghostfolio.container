@@ -1,0 +1,48 @@
+[Unit]
+Description=Ghostfolio (open source wealth management software)
+After=ghostfolio-postgres.service ghostfolio-redis.service
+Requires=ghostfolio-postgres.service ghostfolio-redis.service
+
+[Container]
+Image=docker.io/ghostfolio/ghostfolio
+ContainerName=ghostfolio
+Exec=-c "export DATABASE_URL=\"postgresql://ghostfolio:$$GHOSTFOLIO_DB_PASSWORD@postgres:5432/ghostfolio?connect_timeout=300\" && exec /ghostfolio/entrypoint.sh"
+Entrypoint=/bin/sh
+RunInit=true
+
+Network=tsdproxy-net.network
+Network=ghostfolio-net.network
+PublishPort=8185:3333
+
+EnvironmentFile=%h/.config/containers/env/ghostfolio.env
+Secret=ghostfolio-postgres-password,type=env,target=GHOSTFOLIO_DB_PASSWORD
+Secret=ghostfolio-redis-password,type=env,target=REDIS_PASSWORD
+Secret=ghostfolio-jwt-secret,type=env,target=JWT_SECRET_KEY
+Secret=ghostfolio-access-token-salt,type=env,target=ACCESS_TOKEN_SALT
+
+ReadOnly=true
+Tmpfs=/tmp:size=128M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3333/api/v1/health || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=90s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=ghostfolio
+Label=tsdproxy.port.web=443/https:3333/http
+Label=tsdproxy.dash.icon=sh/ghostfolio
+
+[Service]
+Restart=always
+TimeoutStartSec=105
+
+[Install]
+WantedBy=default.target

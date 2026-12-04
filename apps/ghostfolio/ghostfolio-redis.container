@@ -1,0 +1,36 @@
+[Unit]
+Description=Ghostfolio Redis (cache and queue, with a password)
+
+[Container]
+Image=docker.io/library/redis:8.12.0-alpine
+ContainerName=ghostfolio-redis
+Exec=-c "exec redis-server --requirepass \"$$REDIS_PASSWORD\""
+Entrypoint=/bin/sh
+
+Network=ghostfolio-net.network
+NetworkAlias=redis
+
+Secret=ghostfolio-redis-password,type=env,target=REDIS_PASSWORD
+
+Volume=%h/.config/containers/volumes/ghostfolio/redis:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli -h 127.0.0.1 ping | grep -q PONG || exit 1
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=5s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

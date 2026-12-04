@@ -1,0 +1,5 @@
+[Unit]
+Description=Firefly III network
+
+[Network]
+NetworkName=firefly-iii-net
