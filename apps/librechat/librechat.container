@@ -1,0 +1,54 @@
+[Unit]
+Description=LibreChat (a self-hosted chat interface for many AI providers)
+After=librechat-mongodb.service librechat-meilisearch.service librechat-rag-api.service
+Requires=librechat-mongodb.service librechat-meilisearch.service librechat-rag-api.service
+Wants=librechat-admin-panel.service
+
+[Container]
+Image=ghcr.io/librechat-ai/librechat:v0.8.9
+ContainerName=librechat
+
+Network=tsdproxy-net.network
+Network=librechat-net.network
+PublishPort=8190:3080
+
+EnvironmentFile=%h/.config/containers/env/librechat.env
+Secret=librechat-creds-key,type=env,target=CREDS_KEY
+Secret=librechat-creds-iv,type=env,target=CREDS_IV
+Secret=librechat-jwt-secret,type=env,target=JWT_SECRET
+Secret=librechat-jwt-refresh-secret,type=env,target=JWT_REFRESH_SECRET
+Secret=librechat-meili-master-key,type=env,target=MEILI_MASTER_KEY
+
+Volume=%h/.config/containers/volumes/librechat/images:/app/client/public/images:Z
+Volume=%h/.config/containers/volumes/librechat/uploads:/app/uploads:Z
+Volume=%h/.config/containers/volumes/librechat/logs:/app/logs:Z
+Volume=%h/.config/containers/volumes/librechat/skill:/app/skill:Z
+Volume=%h/.config/containers/volumes/librechat/data:/app/data:Z
+Mount=type=tmpfs,destination=/home/node/.npm,tmpfs-size=32M,tmpfs-mode=0755,U=true
+
+ReadOnly=true
+Tmpfs=/tmp:size=128M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3080/health || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=90s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=librechat
+Label=tsdproxy.port.web=443/https:3080/http
+Label=tsdproxy.dash.icon=sh/librechat
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

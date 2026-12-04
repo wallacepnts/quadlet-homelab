@@ -1,0 +1,35 @@
+[Unit]
+Description=LibreChat PostgreSQL with pgvector (the vectors of the RAG)
+
+[Container]
+Image=docker.io/pgvector/pgvector:0.8.0-pg15-trixie
+ContainerName=librechat-vectordb
+
+Network=librechat-net.network
+
+EnvironmentFile=%h/.config/containers/env/librechat-vectordb.env
+Secret=librechat-db-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/librechat/pgdata:/var/lib/postgresql/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/run/postgresql:size=16M
+DropCapability=ALL
+User=999:999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -d librechat -U librechat
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=15s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=45
+
+[Install]
+WantedBy=default.target

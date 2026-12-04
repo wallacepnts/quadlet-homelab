@@ -1,0 +1,35 @@
+[Unit]
+Description=LibreChat Meilisearch (the search of your conversations)
+
+[Container]
+Image=docker.io/getmeili/meilisearch:v1.35.1
+ContainerName=librechat-meilisearch
+
+Network=librechat-net.network
+
+EnvironmentFile=%h/.config/containers/env/librechat-meilisearch.env
+Secret=librechat-meili-master-key,type=env,target=MEILI_MASTER_KEY
+
+Volume=%h/.config/containers/volumes/librechat/meilisearch:/meili_data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:7700/health || exit 1
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=15s
+Notify=healthy
+
+[Service]
+Restart=always
+SuccessExitStatus=143
+TimeoutStartSec=45
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,5 @@
+[Unit]
+Description=LibreChat network
+
+[Network]
+NetworkName=librechat-net

@@ -1,0 +1,63 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "LibreChat",
+  "short_desc": {
+    "en": "A chat interface for many AI providers, in one place.",
+    "pt": "Uma interface de chat para vários provedores de IA, num lugar só."
+  },
+  "description": {
+    "en": "A self-hosted ChatGPT-style interface that talks to many AI providers at once: OpenAI, Anthropic, Google, Azure, local models through Ollama and any endpoint that speaks the OpenAI API. You can switch model in the middle of a conversation, branch and edit messages, use agents and assistants with tools and the Model Context Protocol, run code, generate and read images, attach files that are searched for the relevant parts (RAG), search all your past conversations, and keep presets and prompts. It has accounts with roles, sign-in by e-mail or by providers such as Authentik, and an admin panel. Your conversations stay on your own server; only what you send to a provider leaves it",
+    "pt": "Uma interface no estilo do ChatGPT, na sua própria máquina, que fala com vários provedores de IA ao mesmo tempo: OpenAI, Anthropic, Google, Azure, modelos locais pelo Ollama e qualquer endpoint que fale a API da OpenAI. Dá para trocar de modelo no meio da conversa, ramificar e editar mensagens, usar agentes e assistentes com ferramentas e o Model Context Protocol, executar código, gerar e ler imagens, anexar arquivos em que se busca o trecho relevante (RAG), pesquisar todas as conversas antigas e guardar predefinições e prompts. Tem contas com papéis, login por e-mail ou por provedores como o Authentik, e um painel de administração. As conversas ficam no seu servidor; só o que você envia a um provedor sai dele"
+  },
+  "author": "LibreChat",
+  "website": "https://www.librechat.ai/",
+  "source": "https://github.com/LibreChat-AI/LibreChat",
+  "docs": "https://www.librechat.ai/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "AI",
+  "tags": ["ai", "chat"],
+  "secrets": {
+    "librechat-creds-key": "rand-hex 32",
+    "librechat-creds-iv": "rand-hex 16",
+    "librechat-jwt-secret": "rand-hex 32",
+    "librechat-jwt-refresh-secret": "rand-hex 32",
+    "librechat-meili-master-key": "rand-hex 32",
+    "librechat-db-password": "rand-hex 24",
+    "librechat-admin-panel-session-secret": "rand-hex 32"
+  },
+  "config": {
+    "librechat-admin-panel.env.example": "%h/.config/containers/env/librechat-admin-panel.env",
+    "librechat-meilisearch.env.example": "%h/.config/containers/env/librechat-meilisearch.env",
+    "librechat-vectordb.env.example": "%h/.config/containers/env/librechat-vectordb.env",
+    "librechat-rag-api.env.example": "%h/.config/containers/env/librechat-rag-api.env"
+  },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "librechat": { "upstream": "registry:^v[0-9]+[.][0-9]+[.][0-9]+$" },
+    "librechat-admin-panel": {
+      "upstream": "-",
+      "title": { "en": "Admin panel", "pt": "Painel de administração" }
+    },
+    "librechat-rag-api": {
+      "upstream": "-",
+      "title": { "en": "RAG API (reads attached files)", "pt": "RAG API (lê os arquivos anexados)" }
+    },
+    "librechat-mongodb": {
+      "upstream": "compose:LibreChat-AI/LibreChat:docker-compose.yml",
+      "db": { "kind": "mongo", "host": "librechat-mongodb" }
+    },
+    "librechat-meilisearch": { "upstream": "compose:LibreChat-AI/LibreChat:docker-compose.yml" },
+    "librechat-vectordb": {
+      "upstream": "compose:LibreChat-AI/LibreChat:docker-compose.yml",
+      "db": {
+        "kind": "postgres",
+        "user": "librechat",
+        "database": "librechat",
+        "password": "librechat-db-password",
+        "host": "librechat-vectordb"
+      }
+    }
+  }
+}

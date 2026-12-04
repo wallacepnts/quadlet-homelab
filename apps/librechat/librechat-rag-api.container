@@ -1,0 +1,37 @@
+[Unit]
+Description=LibreChat RAG API (reads the files you attach and finds the relevant parts)
+After=librechat-vectordb.service
+Requires=librechat-vectordb.service
+
+[Container]
+Image=ghcr.io/librechat-ai/librechat-rag-api-dev-lite:v0.9.1
+ContainerName=librechat-rag-api
+
+Network=librechat-net.network
+
+EnvironmentFile=%h/.config/containers/env/librechat-rag-api.env
+Secret=librechat-db-password,type=env,target=POSTGRES_PASSWORD
+Secret=librechat-jwt-secret,type=env,target=JWT_SECRET
+
+Mount=type=tmpfs,destination=/app/uploads,tmpfs-size=512M,tmpfs-mode=0755,U=true
+
+ReadOnly=true
+Tmpfs=/tmp:size=128M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)" || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target
