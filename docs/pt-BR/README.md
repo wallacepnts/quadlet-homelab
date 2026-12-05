@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-163 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+164 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (269 das 273 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (270 das 274 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -213,6 +213,7 @@ aqui.
 | <img src="../../apps/doory/icon.png" width="48" height="48" alt=""> | [Doory](../../apps/doory) | Um editor de design de código aberto, alternativa ao Canva. |
 | <img src="../../apps/downtify/icon.svg" width="48" height="48" alt=""> | [Downtify](../../apps/downtify) | Baixe músicas e playlists do Spotify. |
 | <img src="../../apps/dozzle/icon.svg" width="48" height="48" alt=""> | [Dozzle](../../apps/dozzle) | Leia os logs dos seus containers no navegador. |
+| <img src="../../apps/esphome/icon.svg" width="48" height="48" alt=""> | [ESPHome](../../apps/esphome) | Crie firmware para dispositivos ESP32 e ESP8266. |
 | <img src="../../apps/excalidash/icon.svg" width="48" height="48" alt=""> | [ExcaliDash](../../apps/excalidash) | Um lugar para organizar e compartilhar desenhos do Excalidraw. |
 | <img src="../../apps/faved/icon.svg" width="48" height="48" alt=""> | [Faved](../../apps/faved) | Um lugar simples para guardar favoritos. |
 | <img src="../../apps/ferdium-server/icon.svg" width="48" height="48" alt=""> | [Ferdium Server](../../apps/ferdium-server) | Um servidor de sincronização para o app Ferdium. |

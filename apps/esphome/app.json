@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ESPHome",
+  "short_desc": {
+    "en": "Build firmware for ESP32 and ESP8266 devices.",
+    "pt": "Crie firmware para dispositivos ESP32 e ESP8266."
+  },
+  "description": {
+    "en": "A system to control ESP8266, ESP32 and other microcontrollers by simple, declarative YAML configuration files, with no C++ to write. You describe the sensors, switches, lights and displays on a board and ESPHome compiles the firmware for it, with over-the-air updates, a local API that Home Assistant discovers on its own, and many built-in components. This is its web dashboard: a code editor with validation, the build and flash tools, logs streamed from the devices, and the compiled firmware to download or install from the browser by USB",
+    "pt": "Um sistema para controlar ESP8266, ESP32 e outros microcontroladores com arquivos de configuração YAML simples e declarativos, sem escrever C++. Você descreve os sensores, interruptores, luzes e telas de uma placa e o ESPHome compila o firmware para ela, com atualizações pelo ar, uma API local que o Home Assistant descobre sozinho e muitos componentes embutidos. Este é o painel web dele: um editor de código com validação, as ferramentas de compilar e gravar, os logs transmitidos pelos dispositivos, e o firmware compilado para baixar ou instalar pelo navegador por USB"
+  },
+  "author": "ESPHome",
+  "website": "https://esphome.io/",
+  "source": "https://github.com/esphome/esphome",
+  "docs": "https://esphome.io/guides/getting_started_command_line/",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Home",
+  "tags": ["smart-home"],
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "esphome": { "upstream": "esphome/esphome" } }
+}
