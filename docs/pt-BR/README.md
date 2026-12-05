@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-155 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+156 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (253 das 257 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (254 das 258 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -273,6 +273,7 @@ aqui.
 | <img src="../../apps/node-red/icon.svg" width="48" height="48" alt=""> | [Node-RED](../../apps/node-red) | Automatize coisas ligando blocos. |
 | <img src="../../apps/ntfy/icon.svg" width="48" height="48" alt=""> | [ntfy](../../apps/ntfy) | Envie notificações para o seu celular. |
 | <img src="../../apps/nuvio/icon.png" width="48" height="48" alt=""> | [Nuvio](../../apps/nuvio) | O servidor dos apps Nuvio: contas, biblioteca e sincronização. |
+| <img src="../../apps/ollama/icon.svg" width="48" height="48" alt=""> | [Ollama](../../apps/ollama) | Rode grandes modelos de linguagem na sua própria máquina. |
 | <img src="../../apps/omni-tools/icon.png" width="48" height="48" alt=""> | [Omni Tools](../../apps/omni-tools) | Ferramentas úteis que rodam no seu navegador. |
 | <img src="../../apps/openwebui/icon.svg" width="48" height="48" alt=""> | [Open WebUI](../../apps/openwebui) | Uma interface de chat para modelos de IA. |
 | <img src="../../apps/opengym/icon.svg" width="48" height="48" alt=""> | [openGym](../../apps/opengym) | Um registro de treinos e de peso: rotinas e exercícios. |

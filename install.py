@@ -1114,11 +1114,15 @@ class Service:
         for u in self.units:
             if u.suffix != ".container":
                 continue
-            texto = u.read_text()
-            uid = next((v.split(":")[0] for k, v in directives(texto) if k == "User"), None)
+            dirs = list(directives(u.read_text()))
+            principal = self.main_unit()
+            if self.manifest.get("options") and principal is not None and u.stem == principal.stem:
+                # the chosen options' drop-in may run the main unit as another user or mount other folders
+                dirs = apply_container_conf(dirs, manifest.option_unit_conf(self.manifest, self.options, self.dir))
+            uid = next((v.split(":")[0] for k, v in dirs if k == "User"), None)
             if not uid or uid == "0":
                 continue
-            for valor in (v for k, v in directives(texto) if k == "Volume"):
+            for valor in (v for k, v in dirs if k == "Volume"):
                 origem = self._expand(valor.split(":")[0])
                 if origem.startswith(str(self.home)) and "$" not in origem:
                     out.append((origem, uid))
