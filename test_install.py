@@ -919,6 +919,13 @@ def scenario_options(tmp):
     check((d / "nocodb-worker.container").is_file() and "Requires=nocodb.service" in (d / "nocodb-worker.container").read_text(),
           "options: the worker is installed and requires the app")
 
+    # the folders an option's drop-in mounts are made, and the ones it resets are not
+    for escolha, tem, nao in (("official", "volumes/kimai/data", "volumes/kimai/config"), ("linuxserver", "volumes/kimai/config", "volumes/kimai/data")):
+        home = str(Path(tmp) / f"kimai-{escolha}")
+        r = run("kimai", "--apply", "--prefix", home, "--option", f"image={escolha}")
+        check(Path(home, ".config/containers", tem).is_dir() and not Path(home, ".config/containers", nao).exists(),
+              f"options: image={escolha} makes {tem} and not {nao} (a drop-in's Volume= counts, an empty one resets)")
+
     # an option that runs the app as another build (linuxserver.io's): the pin follows that repository and its tag shape
     for escolha, esperado in (("official", "docker.io/qbittorrentofficial/qbittorrent-nox:5.3.1-1"), ("linuxserver", "lscr.io/linuxserver/qbittorrent:5.3.1")):
         home = str(Path(tmp) / f"qb-{escolha}")

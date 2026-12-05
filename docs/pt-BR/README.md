@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-154 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+155 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (251 das 255 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (253 das 257 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -244,6 +244,7 @@ aqui.
 | <img src="../../apps/jellyfin/icon.svg" width="48" height="48" alt=""> | [Jellyfin](../../apps/jellyfin) | Um servidor de mídia para a sua coleção. |
 | <img src="../../apps/karakeep/icon.svg" width="48" height="48" alt=""> | [Karakeep](../../apps/karakeep) | Guarde e pesquise seus favoritos. |
 | <img src="../../apps/karaoke-eternal/icon.png" width="48" height="48" alt=""> | [Karaoke Eternal](../../apps/karaoke-eternal) | Faça festas de karaokê com as suas próprias músicas. |
+| <img src="../../apps/kimai/icon.svg" width="48" height="48" alt=""> | [Kimai](../../apps/kimai) | Controle de horas para autônomos e equipes. |
 | <img src="../../apps/kiwix/icon.svg" width="48" height="48" alt=""> | [Kiwix](../../apps/kiwix) | Leia a Wikipédia e outras bibliotecas sem internet. |
 | <img src="../../apps/koffan/icon.webp" width="48" height="48" alt=""> | [Koffan](../../apps/koffan) | Uma lista de compras compartilhada. |
 | <img src="../../apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](../../apps/komga) | Leia seus quadrinhos e mangás. |

@@ -763,8 +763,15 @@ class Service:
         self.folder_units = [propria(u) for u in self.folder_units]
         # Everything below — volumes, env files, secrets, examples — derives
         # from these directives, so the filter above narrows all of them at once.
-        self.ds = [(k, v) for u in self.units if u.suffix == ".container"
-                   for k, v in directives_of(u)]
+        self.ds = []
+        for u in self.units:
+            if u.suffix != ".container":
+                continue
+            dirs = list(directives_of(u))
+            if self.manifest.get("options") and u.stem == (self.main_unit().stem if self.main_unit() is not None else None):
+                # what the chosen options add to the main unit (its drop-in) changes what it mounts and which user it runs as
+                dirs = apply_container_conf(dirs, manifest.option_unit_conf(self.manifest, self.options, self.dir))
+            self.ds += dirs
 
     def source(self, filename):
         """The file a unit is installed from: the person's own `.container` when there is one, else the repository's."""
@@ -1437,6 +1444,33 @@ def option_env_steps(s):
             if atual is None or (k in padrao and atual.group(1) == padrao[k]):
                 set_env_value(env, k, v)
     return [(f"turn on {', '.join(no_env)} in {Path(env).name}  (the install mode's variables; a value you changed is kept)", garantir)]
+
+
+CONF_SCALARS = {"Image", "Exec", "Entrypoint", "User", "Group", "ReadOnly", "HealthCmd", "HealthInterval", "HealthTimeout",
+                "HealthRetries", "HealthStartPeriod", "WorkingDir", "StopSignal", "PidsLimit", "UserNS", "RunInit"}
+
+
+def apply_container_conf(dirs, conf):
+    """The `[Container]` directives of a unit after a drop-in's lines: a scalar key is replaced, an empty value clears
+    every earlier one of that key (how a Quadlet drop-in resets a list), and any other value is added."""
+    dirs = list(dirs)
+    secao = None
+    for linha in (conf or "").splitlines():
+        linha = linha.strip()
+        if linha.startswith("[") and linha.endswith("]"):
+            secao = linha[1:-1]
+            continue
+        if secao != "Container" or not linha or linha.startswith("#") or "=" not in linha:
+            continue
+        k, _, v = linha.partition("=")
+        k, v = k.strip(), v.strip()
+        if v == "":
+            dirs = [(a, b) for a, b in dirs if a != k]
+        elif k in CONF_SCALARS:
+            dirs = [(a, b) for a, b in dirs if a != k] + [(k, v)]
+        else:
+            dirs.append((k, v))
+    return dirs
 
 
 def options_dropin_text(s):

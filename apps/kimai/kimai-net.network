@@ -1,0 +1,5 @@
+[Unit]
+Description=Kimai network
+
+[Network]
+NetworkName=kimai-net
