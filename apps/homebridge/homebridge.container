@@ -1,0 +1,35 @@
+[Unit]
+Description=Homebridge (adds your smart devices to Apple HomeKit)
+
+[Container]
+Image=docker.io/homebridge/homebridge
+ContainerName=homebridge
+
+Network=host
+
+EnvironmentFile=%h/.config/containers/env/homebridge.env
+
+Volume=%h/.config/containers/volumes/homebridge/data:/homebridge:Z
+
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=KILL
+AddCapability=SETGID
+AddCapability=SETUID
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8581/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=120s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=140
+
+[Install]
+WantedBy=default.target

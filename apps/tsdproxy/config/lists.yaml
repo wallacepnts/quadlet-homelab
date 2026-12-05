@@ -34,3 +34,17 @@
 #     visible: true
 #     label: qh store
 #     icon: mdi/storefront
+#
+# Homebridge runs on the host's network (HomeKit needs it), so it has no
+# container address for tsdproxy to find. Publish its interface here, with
+# the tailscale address of THIS machine, and uncomment:
+#
+# homebridge:
+#   ports:
+#     443/https:
+#       targets:
+#         - http://<tailscale-ip>:8581
+#   dashboard:
+#     visible: true
+#     label: Homebridge
+#     icon: sh/homebridge

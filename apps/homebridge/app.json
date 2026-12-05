@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Homebridge",
+  "short_desc": {
+    "en": "Adds smart devices to Apple HomeKit.",
+    "pt": "Leva dispositivos inteligentes para o Apple HomeKit."
+  },
+  "description": {
+    "en": "A lightweight server that emulates the Apple HomeKit API, so devices and services that do not support HomeKit natively appear in the Home app on your iPhone, iPad, Mac and Apple Watch, and work with Siri, automations and scenes. Plugins from a large community add cameras, lights, thermostats, switches, sensors and whole platforms. It comes with a web interface to install plugins, edit the configuration, see the logs and pair the bridge by QR code, and it needs the host's network to be found by HomeKit",
+    "pt": "Um servidor leve que emula a API do Apple HomeKit, para que dispositivos e serviços que não suportam o HomeKit de fábrica apareçam no app Casa do seu iPhone, iPad, Mac e Apple Watch, e funcionem com a Siri, automações e cenas. Plugins de uma grande comunidade acrescentam câmeras, luzes, termostatos, interruptores, sensores e plataformas inteiras. Vem com uma interface web para instalar plugins, editar a configuração, ver os logs e parear a ponte por QR code, e precisa da rede do host para ser achado pelo HomeKit"
+  },
+  "author": "Homebridge",
+  "website": "https://homebridge.io/",
+  "source": "https://github.com/homebridge/homebridge",
+  "docs": "https://github.com/homebridge/docker-homebridge",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Home",
+  "tags": ["smart-home"],
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "homebridge": { "upstream": "homebridge/docker-homebridge" } }
+}
