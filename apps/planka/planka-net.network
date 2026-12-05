@@ -1,0 +1,5 @@
+[Unit]
+Description=Planka network
+
+[Network]
+NetworkName=planka-net

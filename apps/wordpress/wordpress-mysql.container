@@ -1,0 +1,36 @@
+[Unit]
+Description=WordPress MySQL
+
+[Container]
+Image=docker.io/library/mysql:8.4.13
+ContainerName=wordpress-mysql
+
+Network=wordpress-net.network
+
+EnvironmentFile=%h/.config/containers/env/wordpress-mysql.env
+Secret=wordpress-db-password,type=env,target=MYSQL_PASSWORD
+Secret=wordpress-db-root-password,type=env,target=MYSQL_ROOT_PASSWORD
+
+Volume=%h/.config/containers/volumes/wordpress/mysql:/var/lib/mysql:Z
+Mount=type=tmpfs,destination=/var/run/mysqld,tmpfs-size=8M,tmpfs-mode=0755,U=true
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=999:999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL mysqladmin ping -h 127.0.0.1 -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" --silent
+HealthInterval=10s
+HealthTimeout=10s
+HealthRetries=6
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

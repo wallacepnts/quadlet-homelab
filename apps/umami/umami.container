@@ -1,0 +1,47 @@
+[Unit]
+Description=Umami (simple, privacy-friendly web analytics)
+After=umami-postgres.service
+Requires=umami-postgres.service
+
+[Container]
+Image=ghcr.io/umami-software/umami
+ContainerName=umami
+Exec=-c "export DATABASE_URL=\"postgresql://umami:$$DB_PASSWORD@umami-postgres:5432/umami\" && exec sh scripts/start-docker.sh"
+Entrypoint=/bin/sh
+RunInit=true
+
+Network=tsdproxy-net.network
+Network=umami-net.network
+PublishPort=8198:3000
+
+EnvironmentFile=%h/.config/containers/env/umami.env
+Secret=umami-app-secret,type=env,target=APP_SECRET
+Secret=umami-two-factor-key,type=env,target=TWO_FACTOR_ENCRYPTION_KEY
+Secret=umami-db-password,type=env,target=DB_PASSWORD
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000/api/heartbeat || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=90s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=umami
+Label=tsdproxy.port.web=443/https:3000/http
+Label=tsdproxy.dash.icon=sh/umami
+
+[Service]
+Restart=always
+SuccessExitStatus=143
+TimeoutStartSec=110
+
+[Install]
+WantedBy=default.target

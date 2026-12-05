@@ -1,0 +1,5 @@
+[Unit]
+Description=Mattermost network
+
+[Network]
+NetworkName=mattermost-net

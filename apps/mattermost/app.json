@@ -1,0 +1,60 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Mattermost",
+  "short_desc": {
+    "en": "Team chat for secure collaboration.",
+    "pt": "Chat de equipe para colaboração segura."
+  },
+  "description": {
+    "en": "An open-source, self-hosted team messaging platform, an alternative to Slack. Teams have public and private channels, direct and group messages, threads, reactions, file sharing, search, and mentions with notifications on web, desktop and mobile apps. Integrations include incoming and outgoing webhooks, slash commands, bots, a plugin system with prepackaged plugins (calls, boards, playbooks, AI), and a REST API. It has roles and permissions, sign-in by password, OpenID, LDAP or SAML, and your conversations stay on your own server",
+    "pt": "Uma plataforma de mensagens de equipe de código aberto e na sua própria máquina, uma alternativa ao Slack. As equipes têm canais públicos e privados, mensagens diretas e em grupo, threads, reações, compartilhamento de arquivos, busca, e menções com notificações no web, no desktop e no celular. As integrações incluem webhooks de entrada e de saída, comandos de barra, bots, um sistema de plugins com plugins já incluídos (chamadas, quadros, playbooks, IA) e uma API REST. Tem papéis e permissões, login por senha, OpenID, LDAP ou SAML, e as suas conversas ficam no seu servidor"
+  },
+  "author": "Mattermost",
+  "website": "https://mattermost.com/",
+  "source": "https://github.com/mattermost/mattermost",
+  "docs": "https://docs.mattermost.com/deployment-guide/server/deploy-containers.html",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["chat"],
+  "secrets": {
+    "mattermost-db-password": "rand-hex 24",
+    "mattermost-db-dsn": "shell printf 'postgres://mmuser:%s@mattermost-postgres:5432/mattermost?sslmode=disable&connect_timeout=10' \"$(podman secret inspect --showsecret --format '{{.SecretData}}' mattermost-db-password)\""
+  },
+  "config": { "mattermost-postgres.env.example": "%h/.config/containers/env/mattermost-postgres.env" },
+  "options": {
+    "edition": {
+      "question": { "en": "Which edition?", "pt": "Qual edição?" },
+      "default": "enterprise",
+      "values": {
+        "enterprise": {
+          "label": {
+            "en": "The enterprise-edition image, which is what the project's compose uses (free to use without a license, with the open-source features)",
+            "pt": "A imagem enterprise-edition, que é a que o compose do projeto usa (de uso gratuito sem licença, com os recursos de código aberto)"
+          }
+        },
+        "team": {
+          "label": {
+            "en": "The team-edition image: only the open-source code, with no enterprise code in it",
+            "pt": "A imagem team-edition: só o código aberto, sem código enterprise"
+          },
+          "image": { "repo": "docker.io/mattermost/mattermost-team-edition", "tag": "{version}" }
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "mattermost": { "upstream": "mattermost/mattermost" },
+    "mattermost-postgres": {
+      "upstream": "compose:mattermost/docker:env.example",
+      "db": {
+        "kind": "postgres",
+        "user": "mmuser",
+        "database": "mattermost",
+        "password": "mattermost-db-password"
+      }
+    }
+  }
+}

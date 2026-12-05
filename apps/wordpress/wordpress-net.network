@@ -1,0 +1,5 @@
+[Unit]
+Description=WordPress network
+
+[Network]
+NetworkName=wordpress-net

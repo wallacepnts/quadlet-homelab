@@ -112,6 +112,8 @@ motivo — e se mantém na mão.
 | `librenms-syslogng` | no | 7 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
 | `lubelogger` | no | **none** |
 | `mailpit` | yes | **none** + `User=1000` |
+| `mattermost` | no | **none** + `User=2000:2000` |
+| `mattermost-postgres` | yes | **none** + `User=70` |
 | `mdrop` | yes | **none** |
 | `bazarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `deluge` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -140,6 +142,8 @@ motivo — e se mantém na mão.
 | `docmost` | yes | **none** + `User=1000:1000` |
 | `docmost-postgres` | yes | **none** + `User=70` |
 | `docmost-redis` | yes | **none** + `User=999` |
+| `odoo` | yes | **none** + `User=100:101` |
+| `odoo-postgres` | yes | **none** + `User=70` |
 | `ollama` | yes | **none** + `User=1000:1000` |
 | `penpot` | yes | **none** + `User=1001:1001` |
 | `penpot-admin-console` | yes | **none** + `User=65532:65532` |
@@ -149,11 +153,15 @@ motivo — e se mantém na mão.
 | `penpot-mcp` | yes | **none** + `User=node` |
 | `penpot-postgres` | yes | **none** + `User=70` |
 | `penpot-valkey` | yes | **none** + `User=999` |
+| `planka` | yes | **none** + `User=1000:1000` |
+| `planka-postgres` | yes | **none** + `User=70` |
 | `romm` | yes | **none** + `UserNS=keep-id` |
 | `romm-mariadb` | yes | **none** + `User=999` |
 | `seafile` | no | 4 (`chown`, `dac_override`, `setgid`, `setuid`) |
 | `seafile-mariadb` | yes | **none** + `User=999` |
 | `seafile-redis` | yes | **none** + `User=999` |
+| `umami` | yes | **none** |
+| `umami-postgres` | yes | **none** + `User=70` |
 | `wikijs` | yes | **none** + `User=1000:1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `User=1001:1001` |
@@ -267,6 +275,8 @@ motivo — e se mantém na mão.
 | `qemu` | no | podman default + 1 add |
 | `windows` | no | podman default + 1 add |
 | `windows-arm` | no | podman default + 1 add |
+| `wordpress` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `wordpress-mysql` | yes | **none** + `User=999:999` |
 | `zima` | no | podman default + 1 add |
 | `dsm` | no | podman default + 1 add |
 | `wger` | yes | **none** |
@@ -852,6 +862,26 @@ Duas units que **seguem o compose do projeto** (`examples/docker-compose.example
 ### seafile
 
 Três units que **seguem o compose CE do projeto** (`seafile-server.yml` e o `.env` dele no manual.seafile.com, lidos na 13.0): o app (`seafile-mc`), o MariaDB (`10.11`, o do compose, fixado em `10.11.20`) e o Redis (o `redis` do compose, com senha e sem persistência). O compose traz também o Caddy (o proxy TLS, que o proxy da tailnet substitui) e o SeaDoc (documentos colaborativos), que vem ligado no `.env` do projeto; **o SeaDoc fica desligado** (`ENABLE_SEADOC=false`) porque o servidor dele é alcançado por `/sdoc-server` e `/socket.io` no mesmo endereço, um roteamento que o compose faz com o Caddy e que um nó só da tailnet não faz. **A versão seguida é a linha 13.0**, a que a documentação do projeto (`latest`) aponta; a 14.0 existe (`14.0-latest`, `14.0.11`) com um compose um pouco diferente (variáveis de WebDAV e de metadados) e não é adotada até a documentação dela virar a padrão. Não há release no GitHub para seguir (o `haiwen/seafile-server` tem o antigo `v7.1.1-server` como último), então a tag fica na unit e a versão vem do registry (`registry:^13.0.N$`). **Testado rodando com podman, depois pelo `qh` e pelo endereço da tailnet**: o primeiro início cria os três bancos e a administradora (`INIT_SEAFILE_ADMIN_EMAIL`/`PASSWORD`); o login por token (`/api2/auth-token/`), uma biblioteca, um envio pelo servidor de arquivos em Go e o download de volta, em `https` com os links do servidor de envio montados a partir de `SEAFILE_SERVER_HOSTNAME`/`PROTOCOL`, e a biblioteca apagada depois. **O compose dá padrões que a imagem não dá**: sem `SEAFILE_MYSQL_DB_CCNET_DB_NAME`, `SEAFILE_MYSQL_DB_SEAFILE_DB_NAME` e `SEAFILE_MYSQL_DB_SEAHUB_DB_NAME` a instalação para em `Incomplete mysql configuration parameters, missing ccnet db name parameter`, então eles estão nas variáveis. **`ReadOnly` não é possível**: a imagem (phusion `my_init` e runit, como root) reescreve uns dois mil arquivos em `/opt/seafile` (ela liga o diretório do servidor a `/shared`), `/etc/runit` e `/etc/container_environment` a cada início, então a unit mantém a raiz gravável e em troca tem `DropCapability=ALL` com quatro de volta, cada uma achada tirando-a de um conjunto que funcionava: `CHOWN` (`nginx: [emerg] chown("/var/cache/nginx/client_temp", 33) failed (1: Operation not permitted)`), `DAC_OVERRIDE` (`open() "/var/log/nginx/error.log" failed (13: Permission denied)`), e `SETUID` e `SETGID` (o nginx então roda só o processo mestre, o container fica `Up` sem saúde e não responde nada). `FOWNER`, `KILL`, `DAC_READ_SEARCH` e `SYS_CHROOT` não são necessárias. **A porta 80 dentro do container** precisa de `Sysctl=net.ipv4.ip_unprivileged_port_start=0` e não de `NET_BIND_SERVICE`. **Para em 1 a 2 s com saída 2** (o `my_init` termina assim no SIGTERM), então `SuccessExitStatus=2`. O modo `NON_ROOT=true` do próprio projeto (um usuário `seafile` com uid 8000 depois de uma primeira execução como root, exigindo a pasta de dados `a+rwx`) não é usado. **A sonda** é `/api2/ping/` com `curl` em `127.0.0.1` (a do compose usa `localhost`). Uns 500 MB no app, 150 MB no MariaDB.
+
+### mattermost
+
+Duas units que **seguem o compose do projeto** (`mattermost/docker`: `docker-compose.yml` e `env.example`): o app e o PostgreSQL 18 (`18.7-alpine`, com os dados um nível abaixo, em `/var/lib/postgresql`, como aquele compose tem). **A imagem é a que o compose do projeto usa, `mattermost-enterprise-edition`** (roda com os recursos de código aberto e sem licença), e **`edition=team` na instalação personalizada roda a `mattermost-team-edition`** (a versão fixada segue aquele repositório). A versão é a última release (12.1.1; o `env.example` do próprio compose está atrasado, na 11.7.0). O compose publica uma porta de Chamadas (8443) que não é usada aqui. **O endereço de conexão leva a senha e a imagem não tem shell**, então ele não pode ser montado na unit: `mattermost-db-dsn` é um secret cuja receita o compõe a partir do `mattermost-db-password` gerado (a receita lê esse secret com `podman secret inspect`, então o secret da senha tem de ser feito antes, e uma senha trocada depois tem de ser trocada no endereço também). Testado rodando com podman e depois pelo `qh` e pela tailnet: o primeiro usuário (feito por `POST /api/v4/users`), o login (token no cabeçalho), uma equipe, uma mensagem e o envio de um arquivo funcionaram; pela tailnet, o `ping`, a configuração do cliente (com `SiteURL` em https) e um login errado respondendo 401 (a primeira conta não foi feita na instância real, porque viraria a administradora dela). **Sem root e sem capability** (a imagem roda com uid 2000), mas **`ReadOnly` não é usado**, como no compose (`MATTERMOST_CONTAINER_READONLY=false`): com ele o servidor não consegue reescrever o `client/root.html` (uma pasta de 400 MB, então um tmpfs copiaria isso a cada início). **O `/tmp` tem de ser grande** (1 GB; um tmpfs só usa o que guarda): o servidor descompacta ali os plugins pré-empacotados, e com 256 MB cada um falhou com `no space left on device`. **A sonda**: a imagem não tem `curl` nem shell, então é o `mmctl --local system status`, que exige `MM_SERVICESETTINGS_ENABLELOCALMODE=true` (um socket dentro do container). Para na hora, saída 0. Uns 430 MB.
+
+### odoo
+
+Duas units da **documentação da imagem oficial `odoo`** (Docker Hub): o app (`20.0-20261203`, a build com data da linha 20.0 que a imagem publica, mantida na unit) e o PostgreSQL. **O PostgreSQL 15 da documentação não funciona com o Odoo 20**: o módulo base falha ao carregar com `function any_value(integer) does not exist` e o log avisa `Postgres version is 150020, lower than minimum required 160000`, então a unit roda o `17.11-alpine`. **A senha mestra** (a que o gerenciador de bancos pede) **só pode ser definida no arquivo de configuração** (`admin_passwd` é uma opção só de arquivo no Odoo; o padrão da imagem é `admin`), então a unit monta um **secret como `/etc/odoo/odoo.conf`**, composto a partir do `odoo-master-password` gerado por uma receita que o lê com `podman secret inspect` (as configurações da própria imagem são mantidas: `addons_path`, `data_dir`, `http_interface`, mais `proxy_mode = True` para o proxy na frente). Conferido pela tailnet: um pedido de backup com senha mestra errada responde 403 e com a certa passa da checagem. Testado rodando com podman: o módulo base foi instalado com `odoo -i base` (0 erros), o `/web/session/authenticate` entrou, e um contato foi criado e lido de volta por `call_kw`; criar o banco pelo formulário web precisa de um token de página que um script não tem, e não foi exercitado. **Sem root, sem capability e com a raiz somente leitura**: a imagem roda como `odoo` (100) e o `podman diff` mostrou gravações só em `/var/lib/odoo`, então só o `/tmp` é tmpfs. A conexão é por `PGHOST`/`PGUSER`/`PGPASSWORD` (o entrypoint então não passa a senha na linha de comando). A sonda é `/web/health` com o `curl` da imagem. Para em 1 s, saída 0. Uns 100 MB em repouso.
+
+### planka
+
+Duas units que **seguem o compose do projeto** (`docker-compose.yml`): o app e o PostgreSQL 16 (`16.16-alpine`). A única diferença é a senha do banco: o compose roda o PostgreSQL com `POSTGRES_HOST_AUTH_METHOD=trust` e um usuário `postgres` sem senha, aqui o usuário é `planka` com uma senha secreta, e como a imagem tem shell a unit monta o `DATABASE_URL` a partir dela (`Entrypoint=/bin/bash` e `exec ./start.sh`). Testado rodando com podman e depois pelo `qh` e pela tailnet: o primeiro início cria a administradora a partir de `DEFAULT_ADMIN_*`; **o primeiro login responde `E_FORBIDDEN` com um `pendingToken` e `step: accept-terms`** (a API precisa da assinatura dos termos de `GET /api/terms?type=general&language=en` e de `POST /api/access-tokens/accept-terms`; a interface web pergunta), e depois disso foram feitos um projeto, um quadro, uma lista e um cartão e um arquivo foi anexado (foi parar em `data/private/attachments`). **Sem root e sem capability**: a imagem roda como `node` (1000), então `DropCapability=ALL` e `ReadOnly=true` bastaram, com três tmpfs que o app exige: `/tmp` (ele sobe um Squid ali), `/app/logs` e **`/app/.tmp`** (sem ele o container sai na hora com `PLANKA cannot write to /app/.tmp as uid 1000, gid 1000`). A sonda é o `node healthcheck.js` da própria imagem (ela não tem `curl`). Para na hora, saída 0. Uns 190 MB.
+
+### umami
+
+Duas units que **seguem o compose do projeto** (`docker-compose.yml`): o app (`umami`, que é só PostgreSQL desde a v3) e o PostgreSQL 15 (`15.20-alpine`). O compose tem a senha do banco `umami` em texto e `TWO_FACTOR_ENCRYPTION_KEY: replace-me...`; aqui a senha, o `APP_SECRET` e a chave do duplo fator são secrets, e a unit monta o `DATABASE_URL` a partir da senha. O `init: true` do compose é o `RunInit=true`. Testado rodando com podman e depois pelo `qh` e pela tailnet: as migrações rodam no primeiro início, `admin`/`umami` entra (`/api/auth/login`), um site foi criado, um evento de acesso enviado a `/api/send` (contou 1 visualização e 1 visitante) e o site apagado. **Sem root, sem capability e com a raiz somente leitura**: a imagem roda como `nextjs` e o `podman diff` mostrou só `/etc/localtime`, então só o `/tmp` é tmpfs. **A conta padrão é `admin` com senha `umami`** (fixa do projeto, então não pode ser secret): é preciso trocá-la no primeiro login. A sonda é `/api/heartbeat` com o `curl` da imagem. Para em 1 s com saída 143 (o Node como PID 1 sob o init), então `SuccessExitStatus=143`. Uns 300 MB no app.
+
+### wordpress
+
+Duas units da **documentação da imagem oficial `wordpress`** (Docker Hub): a variante com Apache (`7.1.5-apache`; não há release no GitHub para seguir, então a tag fica na unit e a versão vem do registry) e o MySQL (`8.4.13`). Testado rodando com podman e depois pelo `qh` e pela tailnet: o instalador (idioma, título, administradora), o login, um post publicado e um envio de mídia pela API REST (cookie e nonce), a página inicial; pela tailnet o redirecionamento ao instalador sai em `https` (veja abaixo) e a página do instalador é servida. **`ReadOnly=true` funciona**: o `podman diff` mostrou que tudo é gravado em `/var/www/html` (o volume), e o pid e o lock do Apache vão para `/run`, um tmpfs. **A imagem começa como root**, então `DropCapability=ALL` com cinco de volta: `SETUID` (sem ela o Apache roda só o processo mestre e o container fica `Up` sem responder nada: `AH02162: setuid: unable to change to uid: 33`), `SETGID` (`AH02156`) e, **num primeiro início com o volume vazio**, `CHOWN`, `DAC_OVERRIDE` e `FOWNER` (o entrypoint faz chown da pasta para `www-data` e descompacta o WordPress nela com `tar`: só com `SETUID,SETGID` dá `chown: changing ownership of '.'`, com `CHOWN` a mais dá `tar: ./index.php: Cannot open: Permission denied`, e com `DAC_OVERRIDE` também dá `tar: Cannot change mode ... Operation not permitted`); num volume já instalado essas três não são necessárias. **A porta 80** é liberada por `Sysctl=net.ipv4.ip_unprivileged_port_start=0`. **Atrás do HTTPS da tailnet** o WordPress vê HTTP puro e gravaria links `http://`, então o `WORDPRESS_CONFIG_EXTRA` (gravado no `wp-config.php` no primeiro início) o faz confiar no `X-Forwarded-Proto`. Para em menos de um segundo com saída 2, então `SuccessExitStatus=2`. Uns 80 MB no app e 490 MB no MySQL. **Por que não há opções de instalação**: a pilha da documentação é esta; o MariaDB também serviria, mas não é o que ela descreve.
 
 ### code-server
 
