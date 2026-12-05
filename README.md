@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-165 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+166 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (271 of the 275 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (272 of the 276 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -275,6 +275,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/node-red/icon.svg" width="48" height="48" alt=""> | [Node-RED](./apps/node-red) | Automate things by connecting blocks. |
 | <img src="./apps/ntfy/icon.svg" width="48" height="48" alt=""> | [ntfy](./apps/ntfy) | Send notifications to your phone. |
 | <img src="./apps/nuvio/icon.png" width="48" height="48" alt=""> | [Nuvio](./apps/nuvio) | The backend of the Nuvio apps: accounts, library and sync. |
+| <img src="./apps/octoprint/icon.svg" width="48" height="48" alt=""> | [OctoPrint](./apps/octoprint) | The web interface for your 3D printer. |
 | <img src="./apps/odoo/icon.svg" width="48" height="48" alt=""> | [Odoo](./apps/odoo) | The open source business suite. |
 | <img src="./apps/ollama/icon.svg" width="48" height="48" alt=""> | [Ollama](./apps/ollama) | Run large language models on your own machine. |
 | <img src="./apps/omni-tools/icon.png" width="48" height="48" alt=""> | [Omni Tools](./apps/omni-tools) | Handy tools that run in your browser. |

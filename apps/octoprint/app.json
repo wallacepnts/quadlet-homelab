@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "OctoPrint",
+  "short_desc": {
+    "en": "The web interface for your 3D printer.",
+    "pt": "A interface web da sua impressora 3D."
+  },
+  "description": {
+    "en": "A web interface for your 3D printer. Connect the printer by USB and control it from a browser: upload G-code, start, pause and cancel prints, move the axes, set temperatures, watch the live webcam and make time-lapses of every print. It has a terminal, a temperature and progress graph, a file manager, users with permissions, a REST API and a large plugin ecosystem (print failure detection, bed leveling, notifications, slicers). It works with Marlin and most other firmware",
+    "pt": "Uma interface web para a sua impressora 3D. Ligue a impressora por USB e controle-a de um navegador: envie G-code, inicie, pause e cancele impressões, mova os eixos, defina temperaturas, veja a webcam ao vivo e faça time-lapses de cada impressão. Tem terminal, gráfico de temperatura e progresso, gerenciador de arquivos, usuários com permissões, uma API REST e um grande ecossistema de plugins (detecção de falhas, nivelamento da mesa, notificações, fatiadores). Funciona com Marlin e a maioria dos outros firmwares"
+  },
+  "author": "OctoPrint",
+  "website": "https://octoprint.org/",
+  "source": "https://github.com/OctoPrint/OctoPrint",
+  "docs": "https://github.com/OctoPrint/octoprint-docker",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Home",
+  "tags": ["printing"],
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "octoprint": { "upstream": "OctoPrint/OctoPrint" } }
+}
