@@ -1,0 +1,43 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Ollama",
+  "short_desc": {
+    "en": "Run large language models on your own machine.",
+    "pt": "Rode grandes modelos de linguagem na sua própria máquina."
+  },
+  "description": {
+    "en": "The simplest way to run open large language models locally. Ollama downloads models from its library (Llama, Qwen, Gemma, Mistral, DeepSeek, vision and embedding models and many more), loads them on demand and serves them through an HTTP API on port 11434, with an OpenAI-compatible endpoint, so chat interfaces, editors and scripts can use them as they would a cloud model. It runs on the CPU, and on an NVIDIA GPU when you choose it in the custom install. Prompts and answers never leave your server",
+    "pt": "O jeito mais simples de rodar grandes modelos de linguagem abertos localmente. O Ollama baixa modelos da biblioteca dele (Llama, Qwen, Gemma, Mistral, DeepSeek, modelos de visão e de embeddings e muitos outros), os carrega sob demanda e os serve por uma API HTTP na porta 11434, com um endpoint compatível com a OpenAI, para que interfaces de chat, editores e scripts os usem como usariam um modelo na nuvem. Roda na CPU, e numa GPU NVIDIA quando você a escolhe na instalação personalizada. Os pedidos e as respostas não saem do seu servidor"
+  },
+  "author": "Ollama",
+  "website": "https://ollama.com/",
+  "source": "https://github.com/ollama/ollama",
+  "docs": "https://docs.ollama.com/",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "AI",
+  "tags": ["ai"],
+  "options": {
+    "gpu": {
+      "question": { "en": "Where should it run the models?", "pt": "Onde ele deve rodar os modelos?" },
+      "default": "cpu",
+      "values": {
+        "cpu": {
+          "label": {
+            "en": "CPU only (the project's plain run, works anywhere)",
+            "pt": "Só CPU (o jeito simples do projeto, funciona em qualquer lugar)"
+          }
+        },
+        "nvidia": {
+          "label": {
+            "en": "NVIDIA GPU (needs the NVIDIA Container Toolkit on the host)",
+            "pt": "GPU NVIDIA (precisa do NVIDIA Container Toolkit no host)"
+          }
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": { "ollama": { "upstream": "ollama/ollama", "image": "{version}" } }
+}
