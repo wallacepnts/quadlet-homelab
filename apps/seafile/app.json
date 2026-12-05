@@ -1,0 +1,44 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Seafile",
+  "short_desc": {
+    "en": "File sync and sharing with libraries and a web app.",
+    "pt": "Sincronização e compartilhamento de arquivos em bibliotecas."
+  },
+  "description": {
+    "en": "A fast, reliable open-source file sync and share platform. Files live in libraries that you can sync to desktop and mobile clients (Windows, macOS, Linux, Android, iOS), browse in the web app, share by link with passwords and expiry dates, or share with users and groups with read or write permissions. It keeps a history of every file and library, lets you restore old versions, supports client-side encrypted libraries, has a WebDAV interface, wikis and notes, and an admin console for users, groups and quotas. It splits files into blocks, so changes sync in pieces and identical data is stored once",
+    "pt": "Uma plataforma rápida e confiável de código aberto para sincronizar e compartilhar arquivos. Os arquivos ficam em bibliotecas que você sincroniza com clientes de desktop e de celular (Windows, macOS, Linux, Android, iOS), navega no web app, compartilha por link com senha e data de validade, ou compartilha com usuários e grupos com permissão de leitura ou escrita. Guarda o histórico de cada arquivo e biblioteca, deixa restaurar versões antigas, suporta bibliotecas cifradas no cliente, tem interface WebDAV, wikis e notas, e um console de administração para usuários, grupos e cotas. Divide os arquivos em blocos, então as mudanças sincronizam em pedaços e dados idênticos são guardados uma vez"
+  },
+  "author": "Seafile",
+  "website": "https://www.seafile.com/",
+  "source": "https://github.com/haiwen/seafile",
+  "docs": "https://manual.seafile.com/latest/setup/setup_ce_by_docker/",
+  "license": "GPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "tags": ["cloud"],
+  "secrets": {
+    "seafile-db-password": "rand-hex 24",
+    "seafile-db-root-password": "rand-hex 24",
+    "seafile-redis-password": "rand-hex 24",
+    "seafile-jwt-private-key": "rand-alnum 40",
+    "seafile-admin-password": "rand-alnum 20"
+  },
+  "config": { "seafile-mariadb.env.example": "%h/.config/containers/env/seafile-mariadb.env" },
+  "login": { "user": "admin@example.com", "password": "seafile-admin-password" },
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "seafile": { "upstream": "registry:^13[.]0[.][0-9]+$" },
+    "seafile-mariadb": {
+      "upstream": "compose:haiwen/seafile-admin-docs:manual/repo/docker/ce/seafile-server.yml",
+      "db": {
+        "kind": "mariadb",
+        "user": "seafile",
+        "database": "seahub_db",
+        "password": "seafile-db-password"
+      }
+    },
+    "seafile-redis": { "upstream": "-", "db": { "kind": "redis" } }
+  }
+}

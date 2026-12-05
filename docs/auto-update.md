@@ -96,6 +96,7 @@ Some images are not on the latest release, and not by accident:
 - **invoiceninja** (nginx), **invoiceninja-mysql** and **invoiceninja-redis** stay on what the project's `dockerfiles` compose ships (nginx, MySQL 8 and Redis; here pinned to `1.30.8-alpine-slim`, `8.4.13` and `8.12.0-alpine`): a MySQL major needs a dump and restore. The app's image follows the release.
 - **kimai-mysql** stays on the MySQL line the project's compose uses (8.x; pinned to `8.4.13`, the LTS after the compose's `8.3`): a major needs a dump and restore. The app's image follows the release (the official one by default, the linuxserver.io one if chosen).
 - **romm-mariadb** stays on the MariaDB line the other apps here use (`11.8`; the project's compose says `latest`): a major needs a dump and restore. The app's image follows the release.
+- **seafile** stays on the **13.0** line (the project's documentation `latest`); 14.0 is out and has a slightly different compose, so it is a deliberate step, with the release notes and a backup. **seafile-mariadb** stays on the compose's `10.11`, and **seafile-redis** follows the Redis the other apps here use.
 - **postiz-redis** follows Valkey, not the Redis 7.2 of Postiz's compose, so there is no compose to compare against;
   the registry is the reference, taking the newest Valkey on the same Alpine-suffixed tag.
 - **anki** has no official image. The one used is built from the Dockerfile in Anki's repository by a third party, on

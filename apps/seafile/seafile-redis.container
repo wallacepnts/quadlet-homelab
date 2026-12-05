@@ -1,0 +1,32 @@
+[Unit]
+Description=Seafile Redis (cache)
+
+[Container]
+Image=docker.io/library/redis:8.12.0-alpine
+ContainerName=seafile-redis
+Exec=/bin/sh -c "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save \"\" --appendonly no"
+
+Network=seafile-net.network
+
+Secret=seafile-redis-password,type=env,target=REDIS_PASSWORD
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli -h 127.0.0.1 ping | grep -q PONG || exit 1
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=5s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

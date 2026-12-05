@@ -1,0 +1,52 @@
+[Unit]
+Description=Seafile (file sync and sharing, with libraries, a web app and desktop and mobile clients)
+After=seafile-mariadb.service seafile-redis.service
+Requires=seafile-mariadb.service seafile-redis.service
+
+[Container]
+Image=docker.io/seafileltd/seafile-mc:13.0.32
+ContainerName=seafile
+
+Network=tsdproxy-net.network
+Network=seafile-net.network
+PublishPort=8196:80
+
+EnvironmentFile=%h/.config/containers/env/seafile.env
+Secret=seafile-db-password,type=env,target=SEAFILE_MYSQL_DB_PASSWORD
+Secret=seafile-db-root-password,type=env,target=INIT_SEAFILE_MYSQL_ROOT_PASSWORD
+Secret=seafile-redis-password,type=env,target=REDIS_PASSWORD
+Secret=seafile-jwt-private-key,type=env,target=JWT_PRIVATE_KEY
+Secret=seafile-admin-password,type=env,target=INIT_SEAFILE_ADMIN_PASSWORD
+
+Volume=%h/.config/containers/volumes/seafile/data:/shared:Z
+
+Sysctl=net.ipv4.ip_unprivileged_port_start=0
+
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=SETGID
+AddCapability=SETUID
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/api2/ping/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=180s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=seafile
+Label=tsdproxy.port.web=443/https:80/http
+Label=tsdproxy.dash.icon=sh/seafile
+
+[Service]
+Restart=always
+SuccessExitStatus=2
+TimeoutStartSec=200
+
+[Install]
+WantedBy=default.target
