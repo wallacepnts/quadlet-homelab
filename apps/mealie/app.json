@@ -17,7 +17,37 @@
   "architectures": ["amd64", "arm64"],
   "category": "Home",
   "tags": ["tasks", "smart-home"],
+  "secrets": { "mealie-db-password": "rand-hex 32" },
+  "config": { "mealie-postgres.env.example": "%h/.config/containers/env/mealie-postgres.env" },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite (the project's default: one container, a backup is a copy of a folder)",
+            "pt": "SQLite (o padrão do projeto: um container, o backup é a cópia de uma pasta)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 17 (the project's docs show it second; it is the one for data on network storage)",
+            "pt": "PostgreSQL 17 (a documentação do projeto o mostra em segundo; é o indicado para dados em armazenamento de rede)"
+          },
+          "units": ["mealie-postgres"],
+          "secrets": ["mealie-db-password:POSTGRES_PASSWORD"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
   "backup": { "mode": "stop" },
-  "units": { "mealie": { "upstream": "mealie-recipes/mealie", "image": "v{version}" } }
+  "units": {
+    "mealie": { "upstream": "mealie-recipes/mealie", "image": "v{version}" },
+    "mealie-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "mealie", "database": "mealie", "password": "mealie-db-password" }
+    }
+  }
 }

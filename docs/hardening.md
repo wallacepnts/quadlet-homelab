@@ -199,6 +199,7 @@ and is maintained by hand.
 | `grocy` | no | 6 (`chown`, `dac_override`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `archivebox` | no | **none** + `User=911:911` |
 | `mealie` | yes | **none** + `User=911:911` |
+| `mealie-postgres` | yes | **none** + `User=70` |
 | `pinchflat` | no | **none** |
 | `wizarr` | yes | **none** + `User=1000:1000` |
 | `qbittorrent` | yes | **none** + `User=1000:1000` |
@@ -818,6 +819,11 @@ An Elixir release with yt-dlp, FFmpeg and Deno, SQLite in `/config`, the videos 
 ### mealie
 
 FastAPI with a Nuxt front end, SQLite in `/app/data`. Its start script switches user with `gosu` only when it starts as root; started as the `PUID` it expects (911), it runs as it is. It took every flag, tested running with podman and installed through `qh` (the migrations on the first start, the default login over the tailnet address with the `mealie.access_token` cookie then authenticating `/api/users/self`, a recipe created through the API, and a recipe imported from a URL, which makes the server fetch an outside page): `ReadOnly=true` with a 64 MB `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `User=911:911` (the engine does the `podman unshare chown` of the data folder). 4 processes at rest; it stops in under 2 s. The probe is the image's own `healthcheck.sh`. Right after the start, an `Exception in ASGI application … RuntimeError: No response returned.` can show up once or twice: Starlette's middleware when a client hangs up mid-request (the first probes), not a failure.
+
+The default is the project's own: SQLite (`DB_ENGINE` defaults to `sqlite`, and its install page shows it first). The install option **database** adds **PostgreSQL 17**, the project's second page (`DB_ENGINE=postgres`, `POSTGRES_SERVER=db`, `POSTGRES_PORT`,
+`POSTGRES_DB`, `POSTGRES_USER`, and the password from the secret `mealie-db-password`), in `mealie-postgres` (`postgres:17.11-alpine`, `ReadOnly`, `DropCapability=ALL`, `User=70`) on a network of its own. It gains what the project itself says it is for (data on network storage, where SQLite is
+warned against); it loses a container and the one-folder backup. Measured (2026-12-10, installed with `qh`, through systemd): the first sign-in with the default account, a recipe created through the API is a row in the database and is still listed after a restart of Mealie.
+Not offered: workers (`UVICORN_WORKERS`, the docs warn it may leak memory), OIDC/SMTP/LDAP (settings of the `.env`, not modes).
 
 ### archivebox
 

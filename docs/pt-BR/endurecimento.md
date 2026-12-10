@@ -198,6 +198,7 @@ motivo — e se mantém na mão.
 | `grocy` | no | 6 (`chown`, `dac_override`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `archivebox` | no | **none** + `User=911:911` |
 | `mealie` | yes | **none** + `User=911:911` |
+| `mealie-postgres` | yes | **none** + `User=70` |
 | `pinchflat` | no | **none** |
 | `wizarr` | yes | **none** + `User=1000:1000` |
 | `qbittorrent` | yes | **none** + `User=1000:1000` |
@@ -815,6 +816,11 @@ Uma release do Elixir com yt-dlp, FFmpeg e Deno, SQLite em `/config`, os vídeos
 ### mealie
 
 FastAPI com um front-end em Nuxt, SQLite em `/app/data`. O script de início só troca de usuário com `gosu` quando começa como root; iniciado como o `PUID` que espera (911), roda como está. Aceitou todas as flags, testado rodando pelo podman e instalado pelo `qh` (as migrações no primeiro início, o login padrão pelo endereço da tailnet com o cookie `mealie.access_token` depois autenticando o `/api/users/self`, uma receita criada pela API e uma receita importada de URL, que faz o servidor buscar uma página de fora): `ReadOnly=true` com um `/tmp` de 64 MB, `DropCapability=ALL`, `NoNewPrivileges` e `User=911:911` (o motor faz o `podman unshare chown` da pasta de dados). 4 processos em repouso; para em menos de 2 s. A sonda é o `healthcheck.sh` da própria imagem. Logo depois do início, um `Exception in ASGI application … RuntimeError: No response returned.` pode aparecer uma ou duas vezes: é o middleware do Starlette quando um cliente desliga no meio da requisição (as primeiras sondas), não uma falha.
+
+O padrão é o do próprio projeto: SQLite (`DB_ENGINE` vale `sqlite` e a página de instalação dele o mostra primeiro). A opção de instalação **banco de dados** acrescenta o **PostgreSQL 17**, a segunda página do projeto (`DB_ENGINE=postgres`, `POSTGRES_SERVER=db`, `POSTGRES_PORT`,
+`POSTGRES_DB`, `POSTGRES_USER` e a senha vinda do secret `mealie-db-password`), em `mealie-postgres` (`postgres:17.11-alpine`, `ReadOnly`, `DropCapability=ALL`, `User=70`) numa rede própria. Ganha o que o próprio projeto diz ser a razão (dados em armazenamento de rede, onde ele desaconselha o SQLite);
+perde um container e o backup de uma pasta só. Medido (2026-12-10, instalado pelo `qh`, pelo systemd): o primeiro login com a conta padrão, uma receita criada pela API é uma linha no banco e continua listada depois de reiniciar o Mealie.
+Não oferecidos: workers (`UVICORN_WORKERS`, a documentação avisa que pode vazar memória), OIDC/SMTP/LDAP (ajustes do `.env`, não modos).
 
 ### archivebox
 

@@ -6,6 +6,7 @@ Image=ghcr.io/mealie-recipes/mealie
 ContainerName=mealie
 
 Network=tsdproxy-net.network
+Network=mealie-net.network
 PublishPort=8166:9000
 
 EnvironmentFile=%h/.config/containers/env/mealie.env
