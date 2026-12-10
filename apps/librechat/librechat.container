@@ -1,7 +1,7 @@
 [Unit]
 Description=LibreChat (a self-hosted chat interface for many AI providers)
-After=librechat-mongodb.service librechat-meilisearch.service librechat-rag-api.service
-Requires=librechat-mongodb.service librechat-meilisearch.service librechat-rag-api.service
+After=librechat-meilisearch.service librechat-rag-api.service
+Requires=librechat-meilisearch.service librechat-rag-api.service
 Wants=librechat-admin-panel.service
 
 [Container]

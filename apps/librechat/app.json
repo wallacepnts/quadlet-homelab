@@ -32,6 +32,28 @@
     "librechat-vectordb.env.example": "%h/.config/containers/env/librechat-vectordb.env",
     "librechat-rag-api.env.example": "%h/.config/containers/env/librechat-rag-api.env"
   },
+  "options": {
+    "mongodb": {
+      "question": { "en": "Which MongoDB?", "pt": "Qual MongoDB?" },
+      "default": "8",
+      "values": {
+        "8": {
+          "label": {
+            "en": "MongoDB 8.0 (what the project's compose runs, the default)",
+            "pt": "MongoDB 8.0 (o que o compose do projeto roda, o padrão)"
+          },
+          "units": ["librechat-mongodb"]
+        },
+        "44": {
+          "label": {
+            "en": "MongoDB 4.4 (for a CPU without AVX, which MongoDB 5 and later refuse)",
+            "pt": "MongoDB 4.4 (para CPU sem AVX, que o MongoDB 5 em diante recusa)"
+          },
+          "units": ["librechat-mongodb44"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
   "backup": { "mode": "stop" },
   "units": {
@@ -58,6 +80,7 @@
         "password": "librechat-db-password",
         "host": "librechat-vectordb"
       }
-    }
+    },
+    "librechat-mongodb44": { "upstream": "-", "db": { "kind": "mongo", "host": "librechat-mongodb" } }
   }
 }
