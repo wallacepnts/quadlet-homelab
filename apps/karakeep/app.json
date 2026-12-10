@@ -14,6 +14,28 @@
   "category": "Productivity",
   "tags": ["reading", "search"],
   "secrets": { "karakeep-meili-key": "rand-alnum 48", "karakeep-nextauth-secret": "rand-base64 36" },
+  "options": {
+    "mode": {
+      "question": { "en": "How should it run?", "pt": "Como deve rodar?" },
+      "default": "full",
+      "values": {
+        "full": {
+          "label": {
+            "en": "With search and a browser for the crawler (Meilisearch and Chrome, what the project's compose starts, the default)",
+            "pt": "Com busca e navegador para o rastreador (Meilisearch e Chrome, o que o compose do projeto sobe, o padrão)"
+          },
+          "units": ["karakeep-chrome", "karakeep-meilisearch"],
+          "secrets": ["karakeep-meili-key:MEILI_MASTER_KEY"]
+        },
+        "lean": {
+          "label": {
+            "en": "Lean: only Karakeep (two containers fewer; no search and no page screenshots or JavaScript in the crawler)",
+            "pt": "Enxuta: só o Karakeep (dois containers a menos; sem busca e sem captura de tela nem JavaScript no rastreador)"
+          }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#2a2a2e", "bg2": "#17171a" },
   "units": {
     "karakeep-chrome": { "upstream": "registry" },

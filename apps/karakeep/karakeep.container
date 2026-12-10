@@ -1,7 +1,5 @@
 [Unit]
 Description=Karakeep
-After=karakeep-chrome.service karakeep-meilisearch.service
-Requires=karakeep-chrome.service karakeep-meilisearch.service
 
 [Container]
 Image=ghcr.io/karakeep-app/karakeep
@@ -11,12 +9,9 @@ Network=tsdproxy-net.network
 Network=karakeep-net.network
 PublishPort=8092:3000
 
-Environment=MEILI_ADDR=http://meilisearch:7700
-Environment=BROWSER_WEB_URL=http://chrome:9222
 Environment=DATA_DIR=/data
 EnvironmentFile=%h/.config/containers/env/karakeep.env
 Secret=karakeep-nextauth-secret,type=env,target=NEXTAUTH_SECRET
-Secret=karakeep-meili-key,type=env,target=MEILI_MASTER_KEY
 
 Volume=%h/.config/containers/volumes/karakeep/data:/data:Z
 
