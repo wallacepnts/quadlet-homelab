@@ -35,6 +35,7 @@ import contextlib
 import datetime
 import hashlib
 import hmac
+import struct
 import html
 import importlib.util
 import json
@@ -60,6 +61,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import overrides as O  # noqa: E402
 import qhui  # noqa: E402
+import qrmini  # noqa: E402
 import resources  # noqa: E402
 import hostctl  # noqa: E402
 import migrate  # noqa: E402
@@ -200,6 +202,12 @@ PT = {
         "criar uma conta, ou redefinir a senha dela (pergunta a senha), e sair",
     "password": "senha", "again": "de novo", "the passwords differ": "as senhas não são iguais",
     "account saved": "conta salva",
+    "no such account": "essa conta não existe", "two-factor is already on": "a verificação em duas etapas já está ligada",
+    "two-factor is not on": "a verificação em duas etapas não está ligada",
+    "start again: there is no code being set up": "comece de novo: não há código sendo configurado",
+    "the code is wrong": "o código está errado", "too many attempts: wait 5 minutes": "tentativas demais: espere 5 minutos",
+    "the password or the code is wrong": "a senha ou o código está errado",
+    "remove the two-factor of an account (the phone was lost) and exit": "tirar a verificação em duas etapas de uma conta (o celular foi perdido) e sair",
 }
 loc = qhui.translator(PT)
 
@@ -3892,7 +3900,9 @@ def user_problem(name, password):
 def set_user(name, password):
     """Make the account, or change its password (the sessions of the old one stop working)."""
     users = load_users()
-    users[name] = {"hash": hash_password(password), "changed": datetime.datetime.now().isoformat(timespec="seconds")}
+    rec = users.get(name, {})          # a new password keeps the two-factor of the account: losing the phone is a different thing
+    rec.update(hash=hash_password(password), changed=datetime.datetime.now().isoformat(timespec="seconds"))
+    users[name] = rec
     save_users(users)
 
 
@@ -3904,28 +3914,33 @@ def check_login(name, password):
 
 
 def _fingerprint(user, users, token):
-    """What a session is tied to: the password hash of the account (a new password ends its sessions), or the token (a new token does)."""
+    """What a session is tied to: the password hash of the account and whether it has two-factor on (a new password,
+    or turning two-factor on or off, ends the sessions that came before), or the token (a new token does)."""
     if user == TOKEN_USER:
         return hashlib.sha256(f"token:{token}".encode()).hexdigest()[:16]
-    h = users.get(user, {}).get("hash")
-    return hashlib.sha256(f"{user}|{h}".encode()).hexdigest()[:16] if h else None
+    rec = users.get(user, {})
+    if not rec.get("hash"):
+        return None
+    on = int(bool(rec.get("totp", {}).get("enabled")))
+    return hashlib.sha256(f"{user}|{rec['hash']}|{on}".encode()).hexdigest()[:16]
 
 
-def make_session(token, user):
-    """A signed cookie value: user, expiry and fingerprint. Stateless, so it survives a restart of the store."""
+def make_cookie(token, kind, user, ttl):
+    """A signed cookie value: user, expiry and fingerprint. Stateless, so it survives a restart of the store. `kind` keeps the
+    session and the half-way "password done, code to come" cookie from being taken for each other."""
     fp = _fingerprint(user, load_users(), token)
-    payload = f"{user}|{int(time.time()) + SESSION_DAYS * 86400}|{fp}"
-    key = hashlib.sha256(f"qh-store-session:{token}".encode()).digest()
+    payload = f"{user}|{int(time.time()) + ttl}|{fp}"
+    key = hashlib.sha256(f"qh-store-{kind}:{token}".encode()).digest()
     sig = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
     return base64.urlsafe_b64encode(f"{payload}|{sig}".encode()).decode().rstrip("=")
 
 
-def read_session(token, value):
-    """The user a cookie value proves, or None."""
+def read_cookie(token, kind, value):
+    """The user a cookie value of this kind proves, or None."""
     try:
         raw = base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)).decode()
         user, exp, fp, sig = raw.rsplit("|", 3)
-        key = hashlib.sha256(f"qh-store-session:{token}".encode()).digest()
+        key = hashlib.sha256(f"qh-store-{kind}:{token}".encode()).digest()
         good = hmac.new(key, f"{user}|{exp}|{fp}".encode(), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(sig, good) or int(exp) < time.time():
             return None
@@ -3933,6 +3948,103 @@ def read_session(token, value):
         return user if atual and hmac.compare_digest(fp, atual) else None
     except (ValueError, TypeError, UnicodeDecodeError):
         return None
+
+
+def make_session(token, user):
+    return make_cookie(token, "session", user, SESSION_DAYS * 86400)
+
+
+def read_session(token, value):
+    return read_cookie(token, "session", value)
+
+
+# -- two-factor: TOTP (RFC 6238), what Aegis, Google Authenticator, Bitwarden and the like read -------------------
+
+COOKIE_2FA = "qh_store_2fa"
+PENDING_SECONDS = 300
+ISSUER = "qh store"
+FAIL_MAX, FAIL_LOCK = 5, 300
+FAILS = {}                                      # name -> [failures, locked until]: in memory, a restart forgives
+
+
+def fail_locked(name):
+    f = FAILS.get(name)
+    return bool(f and f[1] > time.time())
+
+
+def fail_add(name):
+    if len(FAILS) > 1000:
+        FAILS.clear()
+    f = FAILS.setdefault(name, [0, 0])
+    f[0] += 1
+    if f[0] >= FAIL_MAX:
+        f[0], f[1] = 0, time.time() + FAIL_LOCK
+
+
+def fail_clear(name):
+    FAILS.pop(name, None)
+
+
+def totp_new_secret():
+    return base64.b32encode(os.urandom(20)).decode().rstrip("=")
+
+
+def totp_at(secret, counter):
+    key = base64.b32decode(secret + "=" * (-len(secret) % 8))
+    mac = hmac.new(key, struct.pack(">Q", counter), hashlib.sha1).digest()
+    o = mac[-1] & 15
+    return f"{(struct.unpack('>I', mac[o:o + 4])[0] & 0x7fffffff) % 10 ** 6:06d}"
+
+
+def totp_check(secret, code, last=0, now=None):
+    """The counter of a good code (this step, the one before or the one after, for clocks that drift), or None.
+    A counter at or below the last one used is refused: a code works once."""
+    code = re.sub(r"\s", "", code or "")
+    if not re.fullmatch(r"\d{6}", code):
+        return None
+    atual = int((now if now is not None else time.time()) // 30)
+    for contador in (atual, atual - 1, atual + 1):
+        if contador > last and hmac.compare_digest(totp_at(secret, contador), code):
+            return contador
+    return None
+
+
+def totp_uri(user, secret):
+    q = urllib.parse.quote
+    return f"otpauth://totp/{q(ISSUER)}:{q(user)}?secret={secret}&issuer={q(ISSUER)}"
+
+
+def _recovery_hash(code):
+    return hashlib.sha256(re.sub(r"[^a-z0-9]", "", code.lower()).encode()).hexdigest()
+
+
+def new_recovery_codes(n=8):
+    alfabeto = "abcdefghjkmnpqrstuvwxyz23456789"
+    return ["".join(secrets.choice(alfabeto) for _ in range(4)) + "-" + "".join(secrets.choice(alfabeto) for _ in range(4)) for _ in range(n)]
+
+
+def second_factor_ok(name, code):
+    """Checks a six-digit code, or else a recovery code (used up by being used). Saves what changed."""
+    users = load_users()
+    rec = users.get(name)
+    if not rec or not rec.get("totp", {}).get("enabled"):
+        return False
+    contador = totp_check(rec["totp"]["secret"], code, rec["totp"].get("last", 0))
+    if contador:
+        rec["totp"]["last"] = contador
+        save_users(users)
+        return True
+    h = _recovery_hash(code or "")
+    if len(re.sub(r"[^a-z0-9]", "", (code or "").lower())) == 8 and h in rec.get("recovery", []):
+        rec["recovery"].remove(h)
+        save_users(users)
+        return True
+    return False
+
+
+def totp_state(name):
+    rec = load_users().get(name, {})
+    return {"enabled": bool(rec.get("totp", {}).get("enabled")), "recovery_left": len(rec.get("recovery", []))}
 
 
 # -- HTTP -----------------------------------------------------------------------
@@ -4077,6 +4189,11 @@ class Handler(BaseHTTPRequestHandler):
         """The user of this request's cookie (TOKEN_USER for a session that came from the token), or None."""
         jar = cookies.SimpleCookie(self.headers.get("Cookie", ""))
         return read_session(self.token, jar[COOKIE].value) if COOKIE in jar else None
+
+    def _pending(self):
+        """The account whose password was accepted and whose code is still to come (a five-minute cookie), or None."""
+        jar = cookies.SimpleCookie(self.headers.get("Cookie", ""))
+        return read_cookie(self.token, "pending", jar[COOKIE_2FA].value) if COOKIE_2FA in jar else None
 
     def _logged(self):
         return self._session() is not None
@@ -4286,24 +4403,31 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
-        if url.path == "/login":
-            # A refused token comes back as ?e=1. The page cannot read its own
-            # query (no inline script, by the CSP), so the notice is put in the
-            # HTML here — a fixed text, nothing from the request is echoed.
+        if url.path in ("/login", "/login/2fa"):
+            # A refused attempt comes back as ?e=N. The page cannot read its own query (no inline script, by the CSP),
+            # so the notice is put in the HTML here: a fixed text per code, nothing from the request is echoed.
             html = (STATIC / ARQUIVOS["/login"]).read_text()
             avisos = {"1": "Usuário ou senha inválidos / Invalid user or password",
                       "2": "Token inválido / Invalid token",
                       "3": "As senhas não são iguais / The passwords differ",
                       "4": "Nome de usuário inválido (3 a 32 letras, números, ponto, traço ou sublinhado) / Invalid user name (3 to 32 letters, digits, dots, dashes or underscores)",
                       "5": "A senha precisa de pelo menos 8 caracteres / The password needs at least 8 characters",
-                      "6": "Já existe uma conta: entre com ela / An account already exists: sign in with it"}
+                      "6": "Já existe uma conta: entre com ela / An account already exists: sign in with it",
+                      "7": "Código inválido / Invalid code",
+                      "8": "Tentativas demais: espere 5 minutos / Too many attempts: wait 5 minutes",
+                      "9": "A verificação expirou: entre de novo / The check expired: sign in again"}
             aviso = f'<p class="erro" role="alert">{avisos[q["e"]]}</p>' if q.get("e") in avisos else ""
-            # The page has two forms and the server keeps one: making the first account (it needs the token), or signing in.
-            primeiro = not load_users()
-            for marca, fica in (("setup", primeiro), ("signin", not primeiro)):
-                a, b = f"<!--{marca}-->", f"<!--/{marca}-->"
-                i, j = html.index(a), html.index(b)
-                html = html[:i] + (html[i + len(a):j] if fica else "") + html[j + len(b):]
+            if url.path == "/login/2fa":
+                if not self._pending():
+                    return self._redirect("/login?e=9")
+                parte = "twofa"
+            else:
+                parte = "setup" if not load_users() else "signin"
+            # The page has three forms and the server keeps one: the first account (it needs the token), the sign-in, or the code.
+            for marca in ("setup", "signin", "twofa"):
+                x, y = f"<!--{marca}-->", f"<!--/{marca}-->"
+                i, j = html.index(x), html.index(y)
+                html = html[:i] + (html[i + len(x):j] if marca == parte else "") + html[j + len(y):]
             return self._send(200, html.replace("<!--error-->", aviso).encode(), TIPOS[".html"])
         if url.path == "/logout":
             return self._redirect("/login", [("Set-Cookie", f"{COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0")])
@@ -4322,7 +4446,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/account":
             usuario = self._session()
             return self._json(200, {"user": "" if usuario == TOKEN_USER else usuario, "token_session": usuario == TOKEN_USER,
-                                    "users": sorted(load_users())})
+                                    "users": sorted(load_users()), **({} if usuario == TOKEN_USER else {"totp": totp_state(usuario)})})
         if url.path == "/api/catalog":
             return self._json(200, catalog(lang))
         if url.path == "/api/updates":
@@ -4682,10 +4806,34 @@ class Handler(BaseHTTPRequestHandler):
                 time.sleep(1)             # a guess per second, not thousands
                 return self._redirect("/login?e=2")
             nome = normalize_user(campos.get("username"))
+            if fail_locked(nome):
+                return self._redirect("/login?e=8")
             if nome and check_login(nome, campos.get("password", "")):
+                if totp_state(nome)["enabled"]:       # the password is half of it: the code comes next
+                    return self._redirect("/login/2fa", [("Set-Cookie", f"{COOKIE_2FA}={make_cookie(self.token, 'pending', nome, PENDING_SECONDS)}; "
+                                                          f"Path=/; HttpOnly; SameSite=Strict; Max-Age={PENDING_SECONDS}")])
+                fail_clear(nome)
                 return self._redirect("/", [self._login_cookie(nome)])
+            fail_add(nome)
             time.sleep(1)
             return self._redirect("/login?e=1")
+        if url.path == "/login/2fa":
+            try:
+                corpo = self._body()
+            except ValueError:
+                return self._json(413, {"error": "too large"})
+            nome = self._pending()
+            if not nome:
+                return self._redirect("/login?e=9")
+            if fail_locked(nome):
+                return self._redirect("/login?e=8")
+            codigo = parse_qs(corpo.decode(errors="replace")).get("code", [""])[0]
+            if second_factor_ok(nome, codigo):
+                fail_clear(nome)
+                return self._redirect("/", [self._login_cookie(nome), ("Set-Cookie", f"{COOKIE_2FA}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0")])
+            fail_add(nome)
+            time.sleep(1)
+            return self._redirect("/login/2fa?e=7" if not fail_locked(nome) else "/login?e=8")
         if url.path == "/setup":
             # The first account: only while there is none, and only for whoever can read the token on this host.
             try:
@@ -4714,6 +4862,65 @@ class Handler(BaseHTTPRequestHandler):
         # with the cookie still fails, without a CSRF token to keep in sync.
         if self.headers.get("X-QH-Store") != "1":
             return self._json(403, {"error": "missing X-QH-Store"})
+        if url.path.startswith("/api/account/totp/"):
+            try:
+                d = json.loads(self._body() or b"{}")
+            except (ValueError, json.JSONDecodeError):
+                return self._json(400, {"error": loc("invalid request")})
+            usuario = self._session()
+            acao = url.path.rsplit("/", 1)[1]
+            users = load_users()
+            if acao == "reset":
+                # Whoever holds the token can take two-factor off an account (the phone was lost).
+                if usuario != TOKEN_USER:
+                    return self._json(403, {"error": loc("only a session opened with the token can make or reset accounts")})
+                alvo = normalize_user(d.get("username"))
+                if alvo not in users:
+                    return self._json(404, {"error": loc("no such account")})
+                users[alvo].pop("totp", None)
+                users[alvo].pop("recovery", None)
+                save_users(users)
+                return self._json(200, {"ok": True})
+            if usuario in (None, TOKEN_USER):
+                return self._json(400, {"error": loc("sign in with an account to change its password")})
+            rec = users[usuario]
+            if acao == "begin":
+                if rec.get("totp", {}).get("enabled"):
+                    return self._json(400, {"error": loc("two-factor is already on")})
+                segredo = totp_new_secret()
+                rec["totp"] = {"secret": segredo, "enabled": False, "last": 0}
+                save_users(users)
+                uri = totp_uri(usuario, segredo)
+                return self._json(200, {"secret": segredo, "uri": uri, "qr": ["".join("1" if x else "0" for x in row) for row in qrmini.matrix(uri)]})
+            if acao == "enable":
+                pendente = rec.get("totp")
+                if not pendente or pendente.get("enabled"):
+                    return self._json(400, {"error": loc("start again: there is no code being set up")})
+                contador = totp_check(pendente["secret"], str(d.get("code", "")))
+                if not contador:
+                    time.sleep(1)
+                    return self._json(403, {"error": loc("the code is wrong")})
+                pendente.update(enabled=True, last=contador)
+                codigos = new_recovery_codes()
+                rec["recovery"] = [_recovery_hash(c) for c in codigos]
+                save_users(users)
+                return self._json(200, {"ok": True, "codes": codigos}, [self._login_cookie(usuario)])
+            if acao == "disable":
+                if not rec.get("totp", {}).get("enabled"):
+                    return self._json(400, {"error": loc("two-factor is not on")})
+                if fail_locked(usuario):
+                    return self._json(429, {"error": loc("too many attempts: wait 5 minutes")})
+                if not (check_login(usuario, str(d.get("password", ""))) and second_factor_ok(usuario, str(d.get("code", "")))):
+                    fail_add(usuario)
+                    time.sleep(1)
+                    return self._json(403, {"error": loc("the password or the code is wrong")})
+                users = load_users()
+                users[usuario].pop("totp", None)
+                users[usuario].pop("recovery", None)
+                save_users(users)
+                fail_clear(usuario)
+                return self._json(200, {"ok": True}, [self._login_cookie(usuario)])
+            return self._json(404, {"error": "unknown"})
         if url.path in ("/api/account/password", "/api/account/user"):
             try:
                 d = json.loads(self._body() or b"{}")
@@ -5609,6 +5816,65 @@ def selftest():
             assert pedir("/api/account", headers={"Cookie": nova_conta})[0] == 200
             assert pedir("/login", forma(username="ana", password="long-enough-1"))[1]["Location"].endswith("e=1"), "the old password no longer signs in"
             assert pedir("/login", forma(username="bob", password="bobs-password-1"))[1]["Location"] == "/"
+            # Two-factor: a code from an authenticator app after the password
+            assert totp_at("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", 59 // 30) == "287082", "RFC 6238's test vector"
+            na = {"Cookie": nova_conta, "X-QH-Store": "1", "Content-Type": "application/json"}
+            assert json.loads(pedir("/api/account", headers={"Cookie": nova_conta})[2])["totp"] == {"enabled": False, "recovery_left": 0}
+            st, _, corpo = pedir("/api/account/totp/begin", b"{}", na)
+            inicio = json.loads(corpo)
+            assert st == 200 and inicio["uri"].startswith("otpauth://totp/qh%20store:ana?secret=") and len(inicio["qr"]) >= 21, inicio
+            assert all(set(r) <= {"0", "1"} and len(r) == len(inicio["qr"]) for r in inicio["qr"]), "a square QR of 0 and 1"
+            assert pedir("/api/account/totp/enable", json.dumps({"code": "000000"}).encode(), na)[0] == 403, "a wrong code does not turn it on"
+            agora = int(time.time() // 30)
+            st, h, corpo = pedir("/api/account/totp/enable", json.dumps({"code": totp_at(inicio["secret"], agora)}).encode(), na)
+            ligado = json.loads(corpo)
+            assert st == 200 and len(ligado["codes"]) == 8 and "Set-Cookie" in h, ligado
+            assert "sha256" not in users_file().read_text() and ligado["codes"][0] not in users_file().read_text(), "the recovery codes are stored hashed"
+            assert pedir("/api/account", headers={"Cookie": nova_conta})[0] == 401, "turning two-factor on ends the other sessions"
+            na = {"Cookie": h["Set-Cookie"].split(";")[0], "X-QH-Store": "1", "Content-Type": "application/json"}
+            st, h, _ = pedir("/login", forma(username="ana", password="new-password-1"))
+            assert st == 303 and h["Location"] == "/login/2fa" and COOKIE_2FA in h["Set-Cookie"] and COOKIE + "=" not in h["Set-Cookie"], "the password alone no longer signs in"
+            meio = h["Set-Cookie"].split(";")[0]
+            assert pedir("/api/account", headers={"Cookie": meio.replace(COOKIE_2FA, COOKIE)})[0] == 401, "the half-way cookie is not a session"
+            assert pedir("/login/2fa")[1]["Location"] == "/login?e=9", "no half-way cookie: back to the start"
+            _, _, pagina = pedir("/login/2fa", headers={"Cookie": meio})
+            assert b'name="code"' in pagina and b'name="username"' not in pagina
+            st, h, _ = pedir("/login/2fa", forma(code="123456"), {"Cookie": meio})
+            assert st == 303 and "e=7" in h["Location"] and "Set-Cookie" not in h, "a wrong code"
+            st, h, _ = pedir("/login/2fa", forma(code=totp_at(inicio["secret"], agora + 1)), {"Cookie": meio})
+            assert st == 303 and h["Location"] == "/" and any(COOKIE + "=" in v for k, v in h.items() if k == "Set-Cookie") or "Set-Cookie" in h, h
+            dupla = h["Set-Cookie"].split(";")[0]
+            assert pedir("/api/account", headers={"Cookie": dupla})[0] == 200, "the code opens the session"
+            st, h, _ = pedir("/login", forma(username="ana", password="new-password-1"))
+            meio2 = h["Set-Cookie"].split(";")[0]
+            st, h, _ = pedir("/login/2fa", forma(code=totp_at(inicio["secret"], agora + 1)), {"Cookie": meio2})
+            assert "e=7" in h["Location"], "a code works once: the same step again is refused"
+            codigo = ligado["codes"][0]
+            st, h, _ = pedir("/login/2fa", forma(code=codigo), {"Cookie": meio2})
+            assert st == 303 and h["Location"] == "/", "a recovery code signs in"
+            st, h, _ = pedir("/login", forma(username="ana", password="new-password-1"))
+            meio3 = h["Set-Cookie"].split(";")[0]
+            st, h, _ = pedir("/login/2fa", forma(code=codigo), {"Cookie": meio3})
+            assert "e=7" in h["Location"], "and only once"
+            assert totp_state("ana") == {"enabled": True, "recovery_left": 7}
+            for _ in range(4):
+                st, h, _ = pedir("/login/2fa", forma(code="999999"), {"Cookie": meio3})
+            assert "e=8" in h["Location"], "five wrong codes lock the account for a while"
+            assert pedir("/login", forma(username="ana", password="new-password-1"))[1]["Location"] == "/login?e=8", "the password does not get past the lock either"
+            FAILS.clear()
+            # Turning it off asks for the password and a code; the token session can take it off an account whose phone is lost
+            assert pedir("/api/account/totp/disable", json.dumps({"password": "wrong", "code": ligado["codes"][1]}).encode(), na)[0] == 403
+            FAILS.clear()
+            st, h, _ = pedir("/api/account/totp/disable", json.dumps({"password": "new-password-1", "code": ligado["codes"][1]}).encode(), na)
+            assert st == 200 and totp_state("ana")["enabled"] is False, "off, with the password and a recovery code"
+            na = {"Cookie": h["Set-Cookie"].split(";")[0], "X-QH-Store": "1", "Content-Type": "application/json"}
+            assert pedir("/login", forma(username="ana", password="new-password-1"))[1]["Location"] == "/", "and the password alone signs in again"
+            segredo = totp_new_secret()
+            users = load_users(); users["bob"]["totp"] = {"secret": segredo, "enabled": True, "last": 0}; users["bob"]["recovery"] = []; save_users(users)
+            assert pedir("/api/account/totp/reset", json.dumps({"username": "bob"}).encode(), na)[0] == 403, "an account cannot take it off another"
+            assert pedir("/api/account/totp/reset", json.dumps({"username": "bob"}).encode(), api)[0] == 200 and totp_state("bob")["enabled"] is False
+            set_user("bob", "bobs-password-2")
+            assert totp_state("bob") == {"enabled": False, "recovery_left": 0}
             st, h, _ = pedir("/logout", headers={"Cookie": nova_conta})
             assert st == 303 and h["Location"] == "/login" and "Max-Age=0" in h["Set-Cookie"], "signing out clears the cookie"
             assert pedir("/login", b"token=" + token.encode(), headers={"X-Forwarded-Proto": "https"})[1]["Set-Cookie"].endswith("; Secure"), "behind an https proxy the cookie is Secure"
@@ -7182,6 +7448,7 @@ def main():
     ap.add_argument("--prefix", help=loc("use another home (to test without touching the real one)"))
     ap.add_argument("--selftest", action="store_true", help=loc("test the store against a sandbox"))
     ap.add_argument("--set-user", metavar="NAME", help=loc("make an account, or reset its password (asks for it), and exit"))
+    ap.add_argument("--reset-2fa", metavar="NAME", help=loc("remove the two-factor of an account (the phone was lost) and exit"))
     a = ap.parse_args()
     if a.selftest:
         selftest()
@@ -7189,6 +7456,17 @@ def main():
     global PREFIX
     PREFIX = a.prefix
     I.SANDBOX = bool(a.prefix)
+    if a.reset_2fa:
+        users = load_users()
+        alvo = normalize_user(a.reset_2fa)
+        if alvo not in users:
+            print(loc("no such account"), file=sys.stderr)
+            return 1
+        users[alvo].pop("totp", None)
+        users[alvo].pop("recovery", None)
+        save_users(users)
+        print(loc("account saved") + f": {alvo}")
+        return 0
     if a.set_user:
         import getpass
         nome = normalize_user(a.set_user)

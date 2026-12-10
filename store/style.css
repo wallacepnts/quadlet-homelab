@@ -1425,3 +1425,7 @@ pre.logs.nowrap { white-space: pre; overflow-wrap: normal; overflow-x: auto; }
 .login-recover label { font-weight: 600; }
 .login-recover .hint { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
 form.stack { display: grid; gap: var(--s-2); max-width: 24rem; margin: var(--s-3) 0; }
+.tfa { margin: var(--s-4) 0; padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.tfa .qr { display: block; margin: var(--s-3) 0; border-radius: var(--r-sm); background: #fff; }
+.tfa-key, .tfa-codes { font-family: ui-monospace, monospace; word-break: break-all; user-select: all; }
+.tfa-codes { padding: var(--s-3); background: var(--bg); line-height: 1.7; }

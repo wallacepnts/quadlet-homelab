@@ -26,6 +26,7 @@ jobs:
           python3 install.py --selftest
           python3 updates.py --selftest
           python3 store.py --selftest
+          python3 qrmini.py --selftest
           python3 overrides.py --selftest
           python3 trials.py --selftest
           python3 resources.py --selftest

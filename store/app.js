@@ -10,6 +10,10 @@ const T = {
     noInstall: "Não dá para instalar este app daqui.",
     play: "Iniciar / retomar", pause: "Pausar", stopApp: "Parar", pausedBadge: "pausado",
     notes: "Notas",
+    tfaTitle: "Verificação em duas etapas", tfaOff: "Desligada. Com ela, depois da senha o painel pede um código de 6 dígitos do seu app autenticador.", tfaOn: (n) => `Ligada. Códigos de recuperação restantes: ${n}.`,
+    tfaTurnOn: "Ligar", tfaScan: "Leia o QR code no app autenticador (Aegis, Google Authenticator, Bitwarden…) ou digite a chave:", tfaCode: "Código de 6 dígitos", tfaConfirm: "Confirmar e ligar",
+    tfaCodesTitle: "Códigos de recuperação", tfaCodesNote: "Guarde estes códigos num lugar seguro: cada um entra uma vez, se você perder o celular. Eles não serão mostrados de novo.", tfaDone: "Pronto, guardei",
+    tfaDisable: "Desligar", tfaPassword: "Senha", tfaDisableBtn: "Desligar a verificação", tfaReset: "Tirar a verificação de uma conta (celular perdido)", tfaResetBtn: "Tirar a verificação", tfaResetDone: "Verificação removida.",
     account: "Conta", accSignedAs: (u) => `Você entrou como ${u}.`, accToken: "Você entrou com o token. Aqui você cria uma conta ou redefine a senha de uma existente.", accSignOut: "Sair",
     accCurrent: "Senha atual", accNew: "Nova senha (8 ou mais caracteres)", accNew2: "Repita a nova senha", accSave: "Trocar a senha", accSaved: "Senha trocada.", accMismatch: "As senhas não são iguais.",
     accUserName: "Usuário", accMake: "Criar ou redefinir a conta", accMade: "Conta salva. Saia e entre com ela.",
@@ -296,6 +300,10 @@ const T = {
     noInstall: "It cannot be installed from here.",
     play: "Start / resume", pause: "Pause", stopApp: "Stop", pausedBadge: "paused",
     notes: "Notes",
+    tfaTitle: "Two-factor sign-in", tfaOff: "Off. With it, after the password the panel asks for a 6-digit code from your authenticator app.", tfaOn: (n) => `On. Recovery codes left: ${n}.`,
+    tfaTurnOn: "Turn on", tfaScan: "Scan the QR code with your authenticator app (Aegis, Google Authenticator, Bitwarden…) or type the key:", tfaCode: "6-digit code", tfaConfirm: "Confirm and turn on",
+    tfaCodesTitle: "Recovery codes", tfaCodesNote: "Keep these codes somewhere safe: each one signs in once, if you lose your phone. They will not be shown again.", tfaDone: "Done, I saved them",
+    tfaDisable: "Turn off", tfaPassword: "Password", tfaDisableBtn: "Turn off two-factor", tfaReset: "Remove the two-factor of an account (lost phone)", tfaResetBtn: "Remove two-factor", tfaResetDone: "Two-factor removed.",
     account: "Account", accSignedAs: (u) => `You are signed in as ${u}.`, accToken: "You signed in with the token. Here you make an account or reset the password of an existing one.", accSignOut: "Sign out",
     accCurrent: "Current password", accNew: "New password (8 or more characters)", accNew2: "Repeat the new password", accSave: "Change the password", accSaved: "Password changed.", accMismatch: "The passwords differ.",
     accUserName: "User name", accMake: "Make or reset the account", accMade: "Account saved. Sign out and sign in with it.",
@@ -4533,7 +4541,64 @@ async function accountSection() {
   return h("section", {}, h("h3", {}, t("account")),
     h("p", { class: a.token_session ? "note" : "muted" }, a.token_session ? t("accToken") : t("accSignedAs")(a.user)),
     form, msg,
+    twoFactorBlock(a),
     h("div", { class: "row" }, h("a", { href: "/logout", class: "button ghost" }, t("accSignOut"))));
+}
+
+// The QR code of the otpauth link, drawn from the rows of 0 and 1 the server sends (SVG built node by node: nothing inline, nothing from outside).
+function qrSvg(rows) {
+  const n = rows.length, q = 4, ns = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+  const svg = mk("svg", { viewBox: `0 0 ${n + 2 * q} ${n + 2 * q}`, width: "220", height: "220", role: "img", "aria-label": "QR code", class: "qr" });
+  let d = "";
+  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === "1") d += `M${x + q} ${y + q}h1v1h-1z`; });
+  svg.append(mk("rect", { width: "100%", height: "100%", fill: "#fff" }), mk("path", { d, fill: "#000" }));
+  return svg;
+}
+
+// Two-factor sign-in (TOTP): turn on (QR code, then a code to prove the app has it, then recovery codes), turn off (password and code),
+// or, from a session opened with the token, take it off an account whose phone was lost.
+function twoFactorBlock(a) {
+  const out = h("div", { class: "tfa" });
+  const msg = h("p", { class: "muted", role: "status" });
+  const erro = (e) => { msg.className = "bad"; msg.textContent = String(e.message); };
+  const campo = (rotulo, nome, tipo, auto) => [h("label", { for: `tf-${nome}` }, rotulo), h("input", { id: `tf-${nome}`, name: nome, type: tipo || "text", autocomplete: auto || "off", required: true })];
+  const refaz = () => { api("/api/account").then((x) => fill(out, ...twoFactorParts(x))).catch(erro); };
+  function twoFactorParts(x) {
+    if (x.token_session) {
+      return [h("h4", {}, t("tfaTitle")), h("p", { class: "muted" }, t("tfaReset")),
+        h("form", { class: "stack", onsubmit: async (ev) => {
+          ev.preventDefault();
+          try { await api("/api/account/totp/reset", { username: ev.target.elements.username.value }); msg.className = "muted"; msg.textContent = t("tfaResetDone"); ev.target.reset(); } catch (e) { erro(e); }
+        } }, ...campo(t("accUserName"), "username", "text", "off"), h("div", { class: "row" }, h("button", { type: "submit", class: "ghost" }, t("tfaResetBtn")))), msg];
+    }
+    if (x.totp && x.totp.enabled) {
+      return [h("h4", {}, t("tfaTitle")), h("p", { class: "muted" }, t("tfaOn")(x.totp.recovery_left)),
+        h("form", { class: "stack", onsubmit: async (ev) => {
+          ev.preventDefault();
+          const f = ev.target;
+          try { await api("/api/account/totp/disable", { password: f.elements.password.value, code: f.elements.code.value }); refaz(); } catch (e) { erro(e); }
+        } }, ...campo(t("tfaPassword"), "password", "password", "current-password"), ...campo(t("tfaCode"), "code", "text", "one-time-code"),
+          h("div", { class: "row" }, h("button", { type: "submit", class: "danger" }, t("tfaDisableBtn")))), msg];
+    }
+    return [h("h4", {}, t("tfaTitle")), h("p", { class: "muted" }, t("tfaOff")),
+      h("div", { class: "row" }, h("button", { type: "button", onclick: async () => {
+        try {
+          const b = await api("/api/account/totp/begin", {});
+          fill(out, h("h4", {}, t("tfaTitle")), h("p", { class: "muted" }, t("tfaScan")), qrSvg(b.qr), h("p", {}, h("code", { class: "tfa-key" }, b.secret)),
+            h("form", { class: "stack", onsubmit: async (ev) => {
+              ev.preventDefault();
+              try {
+                const r = await api("/api/account/totp/enable", { code: ev.target.elements.code.value });
+                fill(out, h("h4", {}, t("tfaCodesTitle")), h("p", { class: "note" }, t("tfaCodesNote")), h("pre", { class: "tfa-codes" }, r.codes.join("\n")),
+                  h("div", { class: "row" }, h("button", { type: "button", onclick: refaz }, t("tfaDone"))));
+              } catch (e) { erro(e); }
+            } }, ...campo(t("tfaCode"), "code", "text", "one-time-code"), h("div", { class: "row" }, h("button", { type: "submit" }, t("tfaConfirm")))), msg);
+        } catch (e) { erro(e); }
+      } }, t("tfaTurnOn"))), msg];
+  }
+  fill(out, ...twoFactorParts(a));
+  return out;
 }
 
 // Restart or shut down the machine: each button asks once more, and a restart waits for the panel to answer again.
