@@ -72,6 +72,8 @@ motivo — e se mantém na mão.
 | `frigate` | no | podman default |
 | `ghost` | yes | **none** + `User=1000` |
 | `gitea` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `gitea-mysql` | yes | **none** + `User=999:999` |
+| `gitea-postgres` | yes | **none** + `User=70` |
 | `gitea-runner` | yes | **none** |
 | `grafana` | yes | **none** + `User=472` |
 | `grimorio` | yes | **none** + `User=1000` |
@@ -637,6 +639,16 @@ chown` por você porque a unit declara `User=`.
   Read-only file system`.
 - `User=1000` — ele instala o pnpm global a cada start:
   `EACCES: permission denied, mkdir '/usr/local/lib/node_modules/pnpm'`.
+
+### gitea
+
+A instalação padrão é o que a documentação do projeto mostra primeiro: a imagem com root e SQLite (`GITEA__database__DB_TYPE=sqlite3` no `.env`). A opção de instalação **banco de dados** acrescenta os outros dois bancos para os quais a mesma documentação dá exemplos de compose, PostgreSQL e MySQL:
+`gitea-postgres` (`postgres:18.7-alpine`, a documentação fixa a major 18) e `gitea-mysql` (`mysql:8.4.13`, a documentação fixa só `8`), numa rede própria (`gitea-net`, alias `db`), com a senha num secret gerado (`gitea-db-password`) que os dois lados leem. O que se ganha:
+um banco que várias instâncias do Gitea ou uma ferramenta de backup alcançam; o que se perde: um container a mais, e o backup deixa de ser a cópia de uma pasta (o banco tem o dele). Não oferecida: a imagem `-rootless`, que a documentação diz para não misturar com a de root (outro layout de dados, não um modo).
+Medido (2026-12-10, pelo systemd; o PostgreSQL instalado pelo `qh`, o MySQL numa cópia com outro nome): os dois bancos rodam com `ReadOnly=true`, `DropCapability=ALL` e `User=70` / `User=999:999`; o assistente de instalação
+(`db_type` `postgres` / `mysql`, host `db:5432` / `db:3306`) cria as tabelas, um repositório criado pela API é uma linha no banco e continua lá depois de reiniciar o Gitea e, no PostgreSQL, o banco (reiniciar o banco também para o Gitea, regra 8: suba-o de novo).
+Duas armadilhas achadas: o assistente quer `app_data_path=/data/gitea`, e o secret não pode ter quebra de linha no fim (o usuário do banco é criado com o secret como está, e o app o mandou sem a quebra, o que deu `Access denied`). O `gitea/gitea` do Docker Hub continua recebendo as versões (a 28.4.0 lá como em `docker.gitea.com/gitea`).
+O `.env` de uma opção de banco é ligado no mesmo arquivo (`GITEA__database__*`); mudar o banco depois move os dados, então o `qh` recusa e pede para remover e instalar de novo.
 
 ### instagram-monitor
 

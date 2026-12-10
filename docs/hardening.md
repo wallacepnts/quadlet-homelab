@@ -72,6 +72,8 @@ and is maintained by hand.
 | `frigate` | no | podman default |
 | `ghost` | yes | **none** + `User=1000` |
 | `gitea` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `gitea-mysql` | yes | **none** + `User=999:999` |
+| `gitea-postgres` | yes | **none** + `User=70` |
 | `gitea-runner` | yes | **none** |
 | `grafana` | yes | **none** + `User=472` |
 | `grimorio` | yes | **none** + `User=1000` |
@@ -640,6 +642,16 @@ chown` for you because the unit declares `User=`.
   Read-only file system`.
 - `User=1000` — it installs pnpm globally on every start:
   `EACCES: permission denied, mkdir '/usr/local/lib/node_modules/pnpm'`.
+
+### gitea
+
+The default install is what the project's docs show first: the rootful image with SQLite (`GITEA__database__DB_TYPE=sqlite3` in the `.env`). The install option **database** adds the two other databases the same docs give compose examples for, PostgreSQL and MySQL:
+`gitea-postgres` (`postgres:18.7-alpine`, the docs pin the major 18) and `gitea-mysql` (`mysql:8.4.13`, the docs pin only `8`), on a network of their own (`gitea-net`, alias `db`), the password a generated secret (`gitea-db-password`) that both sides read. What it gains:
+a database that several Gitea instances or a backup tool can reach; what it loses: a container more, and a backup stops being the copy of one folder (the database has its own). Not offered: the `-rootless` image, which the docs say must not be mixed with the rootful one (a different data layout, not a mode).
+Measured (2026-12-10, through systemd; the PostgreSQL one installed with `qh`, the MySQL one in a renamed copy): both databases run with `ReadOnly=true`, `DropCapability=ALL` and `User=70` / `User=999:999`; the install wizard
+(`db_type` `postgres` / `mysql`, host `db:5432` / `db:3306`) creates its tables, a repository made through the API is a row in the database, and it is still there after a restart of Gitea and, for PostgreSQL, of the database (restarting the database also stops Gitea, rule 8: start it again).
+Two traps found: the wizard wants `app_data_path=/data/gitea`, and the secret must have no trailing newline (the database user is created with the secret as it is, and the app sent it without the newline, which gave `Access denied`). Docker Hub's `gitea/gitea` still gets the releases (28.4.0 there as on `docker.gitea.com/gitea`).
+The `.env` of a database option is turned on in the same file (`GITEA__database__*`); changing the database later moves the data, so `qh` refuses and asks to remove and install again.
 
 ### instagram-monitor
 

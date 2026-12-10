@@ -6,6 +6,7 @@ Image=docker.io/gitea/gitea
 ContainerName=gitea
 
 Network=tsdproxy-net.network
+Network=gitea-net.network
 PublishPort=3002:3000
 
 EnvironmentFile=%h/.config/containers/env/gitea.env

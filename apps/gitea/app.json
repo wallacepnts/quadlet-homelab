@@ -16,7 +16,56 @@
   "architectures": ["amd64", "arm64", "riscv64"],
   "category": "Tools",
   "tags": ["developer"],
-  "secrets": { "gitea-secret-key": "rand-base64 32", "gitea-internal-token": "rand-base64 48" },
+  "secrets": {
+    "gitea-secret-key": "rand-base64 32",
+    "gitea-internal-token": "rand-base64 48",
+    "gitea-db-password": "rand-hex 32"
+  },
+  "config": {
+    ".env.example": "%h/.config/containers/env/gitea.env",
+    "gitea-postgres.env.example": "%h/.config/containers/env/gitea-postgres.env",
+    "gitea-mysql.env.example": "%h/.config/containers/env/gitea-mysql.env"
+  },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite (the project's own default: one container, a backup is a copy of a folder)",
+            "pt": "SQLite (o padrão do próprio projeto: um container, o backup é a cópia de uma pasta)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 18 (the project's docs show it first after SQLite)",
+            "pt": "PostgreSQL 18 (a documentação do projeto o mostra primeiro depois do SQLite)"
+          },
+          "units": ["gitea-postgres"],
+          "secrets": ["gitea-db-password:GITEA__database__PASSWD"]
+        },
+        "mysql": {
+          "label": {
+            "en": "MySQL 8.4 (the other database in the project's docs)",
+            "pt": "MySQL 8.4 (o outro banco da documentação do projeto)"
+          },
+          "units": ["gitea-mysql"],
+          "secrets": ["gitea-db-password:GITEA__database__PASSWD"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#ebf5de", "bg2": "#d4eab9" },
-  "units": { "gitea": { "upstream": "go-gitea/gitea" } }
+  "units": {
+    "gitea": { "upstream": "go-gitea/gitea" },
+    "gitea-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "gitea", "database": "gitea", "password": "gitea-db-password" }
+    },
+    "gitea-mysql": {
+      "upstream": "-",
+      "db": { "kind": "mysql", "user": "gitea", "database": "gitea", "password": "gitea-db-password" }
+    }
+  }
 }

@@ -1,0 +1,5 @@
+[Unit]
+Description=Gitea network
+
+[Network]
+NetworkName=gitea-net
