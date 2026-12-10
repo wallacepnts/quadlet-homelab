@@ -223,7 +223,7 @@ const T = {
     cfgEnvHint: "Variáveis e opções do app", cfgLoginHint: "Usuário e senha de entrada", cfgCustomHint: "Portas, volumes e o .container", cfgInstanceHint: "Outra cópia do app, com dados próprios",
     customize: "Personalizar", customizedBadge: "personalizado", cPorts: "Portas", cVolumes: "Volumes",
     cEnv: "Variáveis de ambiente", restartOpt: { always: "Sempre", "on-failure": "Só se falhar", "on-abnormal": "Só se terminar de forma anormal", "on-abort": "Só se for interrompido", "on-success": "Só se terminar com sucesso", no: "Nunca" },
-    typeValue: "Clique para digitar um valor (ex.: 1536m, 3g, 2.5)", cDevices: "Dispositivos", cGroups: "Grupos do container", groupName: "keep-groups, render, 105…", addGpu: "+ Usar a placa de vídeo (GPU)", devicesHint: "Um dispositivo do host que o app precisa enxergar: placa de vídeo, adaptador USB. O caminho é o mesmo dentro do container.", groupsHint: "Para um dispositivo funcionar sem root, o container precisa dos grupos do seu usuário: escreva keep-groups. Também aceita o nome ou o número de um grupo.", cCaps: "Permissões extras do container",
+    typeValue: "Clique para digitar um valor (ex.: 1536m, 3g, 2.5)", cDevices: "Dispositivos", cGroups: "Grupos do container", groupName: "keep-groups, render, 105…", gpuRuntime: (r) => `Este servidor roda os containers com o ${r}, e só o crun respeita "keep-groups": um app que não é root recebe "permission denied" no dispositivo mesmo com o seu usuário nos grupos. Instale o crun (sudo zypper install crun) e ponha runtime = "crun" em [engine] num arquivo de ~/.config/containers/containers.conf.d/ (o drop-in da SUSE fixa o runc e vence o containers.conf), ou rode o app como root.`, addGpu: "+ Usar a placa de vídeo (GPU)", devicesHint: "Um dispositivo do host que o app precisa enxergar: placa de vídeo, adaptador USB. O caminho é o mesmo dentro do container.", groupsHint: "Para um dispositivo funcionar sem root, o container precisa dos grupos do seu usuário: escreva keep-groups. Também aceita o nome ou o número de um grupo.", cCaps: "Permissões extras do container",
     cRestart: "Política de reinício", add: "Adicionar", fromUnit: "(vem da unit)", removeRow: "Remover",
     ipOpt: "IP (opcional)", hostPort: "Porta no host", contPort: "Porta no container",
     hostPath: "Pasta no host", contPath: "Caminho no container", labelZ: "rótulo privado (Z)",
@@ -513,7 +513,7 @@ const T = {
     cfgEnvHint: "The app's variables and options", cfgLoginHint: "Username and password to sign in", cfgCustomHint: "Ports, volumes and the .container", cfgInstanceHint: "Another copy of the app, with its own data",
     customize: "Customize", customizedBadge: "customized", cPorts: "Ports", cVolumes: "Volumes",
     cEnv: "Environment variables", restartOpt: { always: "Always", "on-failure": "Only on failure", "on-abnormal": "Only on an abnormal exit", "on-abort": "Only if interrupted", "on-success": "Only on a clean exit", no: "Never" },
-    typeValue: "Click to type a value (e.g. 1536m, 3g, 2.5)", cDevices: "Devices", cGroups: "Container groups", groupName: "keep-groups, render, 105…", addGpu: "+ Use the video card (GPU)", devicesHint: "A host device the app has to see: a video card, a USB adapter. The path is the same inside the container.", groupsHint: "For a device to work without root, the container needs your user's groups: write keep-groups. A group name or number works too.", cCaps: "Extra container permissions",
+    typeValue: "Click to type a value (e.g. 1536m, 3g, 2.5)", cDevices: "Devices", cGroups: "Container groups", groupName: "keep-groups, render, 105…", gpuRuntime: (r) => `This server runs containers with ${r}, and only crun honours "keep-groups": a non-root app gets "permission denied" on the device even with your user in the groups. Install crun (sudo zypper install crun) and set runtime = "crun" under [engine] in a file of ~/.config/containers/containers.conf.d/ (the SUSE drop-in pins runc and wins over containers.conf), or run the app as root.`, addGpu: "+ Use the video card (GPU)", devicesHint: "A host device the app has to see: a video card, a USB adapter. The path is the same inside the container.", groupsHint: "For a device to work without root, the container needs your user's groups: write keep-groups. A group name or number works too.", cCaps: "Extra container permissions",
     cRestart: "Restart policy", add: "Add", fromUnit: "(from the unit)", removeRow: "Remove",
     ipOpt: "IP (optional)", hostPort: "Host port", contPort: "Container port",
     hostPath: "Host folder", contPath: "Path in the container", labelZ: "private label (Z)",
@@ -1848,6 +1848,7 @@ function aplicarCatalogo(cat) {
   S.podman = cat.podman;
   S.podmanRec = cat.podman_recommended;
   S.podmanOutdated = !!cat.podman_outdated;
+  S.ociRuntime = cat.oci_runtime || "";
   S.legacy = cat.legacy || [];
   if (!S.view) {
     const hash = (location.hash || "").slice(1);
@@ -3081,7 +3082,7 @@ async function formDaUnidade(a, u, pre, topo = null, extras = null, inst = null,
       h("div", { class: "cust-presets" }, h("button", { type: "button", class: "ghost", title: t("onlyHereHint"), onclick: () => G.ports.set(G.ports.read().map((p) => (p.opaque || p.raw ? p : { ...p, bind: "127.0.0.1" }))) }, t("onlyHere")),
         h("span", { class: "cust-note" }, t("onlyHereHint")))],
     dados: [G.volumes.el, G.env.el, !pre && a.has_data ? cartaoBackups(a) : null],
-    recursos: [G.devices.el, h("div", { class: "cust-presets" }, gpu), G.groups.el,
+    recursos: [G.devices.el, h("div", { class: "cust-presets" }, gpu), S.ociRuntime && S.ociRuntime !== "crun" ? callout("warn", t("gpuRuntime")(S.ociRuntime)) : null, G.groups.el,
       h("div", { class: "cust-group" }, h("h4", {}, t("cLimits")), h("p", { class: "cust-note" }, d.limits.memory && d.limits.cpu ? t("limitsHint") : t("limitsOff")),
         usoAgora, slMem, slCpu)],
     avancado: [d.mode_dropin ? h("details", { class: "cust-group tech mode-adds", open: true }, h("summary", {}, t("modeAdds")), h("p", { class: "cust-note" }, t("modeAddsHint")),

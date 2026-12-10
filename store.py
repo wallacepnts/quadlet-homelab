@@ -6745,7 +6745,7 @@ def selftest():
                 assert pedir(f"/api/files/download?path={urllib.parse.quote(ruim)}", headers=ok)[0] in (400, 404), ruim
             assert pedir("/api/files/download?path=" + urllib.parse.quote(base_f), headers=ok)[0] == 400, "a folder is not a download"
             cat_p = json.loads(pedir("/api/catalog", headers=ok)[2])
-            assert cat_p["podman_recommended"] == I.RECOMMENDED_PODMAN and isinstance(cat_p["podman_outdated"], bool), "the catalog says which Podman it was verified on"
+            assert cat_p["podman_recommended"] == I.RECOMMENDED_PODMAN and isinstance(cat_p["podman_outdated"], bool) and isinstance(cat_p["oci_runtime"], str), "the catalog says which Podman it was verified on"
             # migrate: an install made under media-stack is found, offered and moved to the apps that replaced it
             assert json.loads(pedir("/api/catalog", headers=ok)[2])["legacy"] == [], "no old install here"
             assert pedir("/api/migrate", json.dumps({"from": "nope"}).encode(), api)[0] == 400

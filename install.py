@@ -1254,6 +1254,24 @@ def podman_version():
     return v
 
 
+_OCI = []
+
+
+def oci_runtime():
+    """The OCI runtime Podman runs containers with ("crun", "runc"), or "" when it cannot be told.
+
+    It matters because `GroupAdd=keep-groups` (the panel's GPU button) is only honoured by crun: with runc a non-root container
+    loses the user's groups and gets "permission denied" on a device. QH_OCI_RUNTIME overrides it (tests)."""
+    if _OCI:
+        return _OCI[0]
+    v = os.environ.get("QH_OCI_RUNTIME", "")
+    if not v and shutil.which("podman"):
+        r = subprocess.run(["podman", "info", "--format", "{{.Host.OCIRuntime.Name}}"], capture_output=True, text=True)
+        v = r.stdout.strip() if r.returncode == 0 else ""
+    _OCI.append(v)
+    return v
+
+
 _ADDED = None
 
 
@@ -5588,6 +5606,7 @@ def show_catalog(apps=None, home=None, opcoes=None):
         "legacy": migrate.legacy(home or Path.home()),
         "podman_recommended": RECOMMENDED_PODMAN,
         "podman_outdated": bool(podman_outdated()),
+        "oci_runtime": oci_runtime(),
         "apps": [catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas, opcoes if len(pastas) == 1 else None) for d in pastas],
     }
     print(json.dumps(saida, ensure_ascii=False, indent=2))

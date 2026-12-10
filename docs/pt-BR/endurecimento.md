@@ -29,7 +29,7 @@ motivo — e se mantém na mão.
 | `affine-redis` | yes | **none** + `User=999` |
 | `agent-zero` | no | 3 (`net_bind_service`, `setgid`, `setuid`) |
 | `anki` | yes | **none** + `User=65532` |
-| `any-sync-bundle` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `any-sync-bundle` | yes | 2 (`dac_override`, `fowner`) |
 | `any-sync-bundle-minio` | yes | **none** + `User=1000` |
 | `any-sync-bundle-mongo` | yes | **none** + `User=999` |
 | `any-sync-bundle-mongo44` | yes | **none** + `User=999` |
@@ -304,7 +304,7 @@ Estas são as que não aceitaram, e onde o entrypoint insiste em escrever.
 | | stirling-pdf → `/tmp/stirling-pdf` |
 | | freshrss → `/etc/localtime` |
 | | gitea, calibre-web-automated → o lock do s6-overlay |
-| | audiobookshelf, any-sync-bundle → uma exceção no start |
+| | audiobookshelf → uma exceção no start |
 
 ## De quem os arquivos ficam no host
 
@@ -321,7 +321,7 @@ mount. `User=` é, e muda a resposta:
 
 `AddDevice=` entrega um dispositivo do host ao container (no painel, Personalizar → Dispositivos). Para um dispositivo de um grupo
 (`/dev/dri/renderD128` é `root:render`, `/dev/ttyUSB0` é `dialout`) o container também precisa dos grupos do seu usuário:
-`GroupAdd=keep-groups` (no painel, "Grupos do container"; exige crun, o padrão do Podman). Passe só o nó de que o app precisa
+`GroupAdd=keep-groups` (no painel, "Grupos do container"; **só o crun o respeita**: confira com `podman info --format '{{.Host.OCIRuntime.Name}}'`, porque o openSUSE pode trazer o `runc`, que descarta os grupos, e um container que não é root leva "permission denied" mesmo com o seu usuário em `render` e `video` — medido em 10/12/2026 — enquanto um container que roda como root ainda abre o nó pela ACL do dispositivo). Com o crun o container que não é root o abre (medido: `podman --runtime crun`); instalar o crun não o torna o padrão: ponha `runtime = "crun"` em `[engine]` de um drop-in como `~/.config/containers/containers.conf.d/60-crun.conf` (o openSUSE traz o `00-suse-containers.conf` fixando o runc, e os drop-ins vencem o `containers.conf`). O painel avisa no botão da GPU quando o runtime não é o crun. Passe só o nó de que o app precisa
 (`renderD128`), não o `/dev/dri` inteiro. Sem os grupos o dispositivo aparece, mas o app recebe "permission denied". O botão
 "Usar a placa de vídeo (GPU)" adiciona as duas linhas. O seu usuário precisa estar no grupo no host (`usermod -aG render,video`, com
 novo login) quando o serviço roda fora de uma sessão gráfica.
@@ -488,8 +488,21 @@ Recusado, com o erro: o MongoDB com `DropCapability=ALL` e sem `User=` (`chown: 
 imagem roda como root e dá chown nas pastas antes de cair para o `mongodb`, então precisa da capability `CHOWN`; com `User=999` ele pula esse passo). Redis e MinIO
 com `User=` e um volume que ninguém deu chown (`Can't open or create append-only dir: Permission denied`, `mkdir: cannot create directory '/data/anytype-data'`): o
 `podman unshare chown` que o motor faz nos volumes de uma unit com `User=` é o que resolve.
-O bundle `-minimal` aceita tudo, mas é a mesma unit da imagem tudo-em-um, que precisa de cinco capabilities (o Mongo e o Redis embutidos trocam de usuário): a unit as mantém,
-e a linha da tabela continua a da imagem tudo-em-um. As units auxiliares são separadas e levam o que foi medido.
+O bundle `-minimal` aceita tudo, e a imagem tudo-em-um também (veja a execução abaixo). As units auxiliares são separadas e levam o que foi medido.
+
+**Rodado pelo systemd (10/12/2026, Podman 6.2 com crun):** as units que o `qh` escreve para cada modo (`aio`, `external`, `external44`, `s3`), copiadas com outros nomes, uma
+rede própria, pastas de dados em `volumes/asbt-<modo>` e as portas 43010/43020 (a instância instalada não foi tocada), iniciadas com `systemctl --user start` e esperadas por
+`Notify=healthy`: o tudo-em-um em 16 s, o `external` em 3 min 40 s (o primeiro pull do Redis Stack e do MongoDB), o `external44` em 44 s, o `s3` em 35 s; MongoDB 8 e 4.4 em
+`PRIMARY`, Redis `PONG`, MinIO saudável com o bucket `anytype-data`, o bundle com `listeners open` e a porta aceitando.
+
+A unit principal, medida duas vezes, porque a resposta depende de quem é dono dos arquivos. Com **dados novos e vazios** ela aceita `DropCapability=ALL` sem nada acrescentado, `ReadOnly=true` sem
+`Tmpfs` (o primeiro início só grava `bundle-config.yml` e `client-config.yml` em `/data`) e também `User=1000` com `/data` do 1000: a `CapEff` é `0` e o `mongod` e o `redis-server` embutidos rodam
+com o mesmo uid. Numa **cópia de uma instância feita pela unit antiga, com privilégios**, não aceita: os arquivos do MongoDB embutido são do uid 999 com modo `0600` e a unit endurecida aborta
+no início (`mongod`: `13: Permission denied`), então uma unit sem capabilities quebraria toda instância que já existe (e o `qh` faz o `chown` dos volumes de uma unit na instalação e na
+restauração, **não na atualização**, então o `User=1000` também não pode ser adotado). Tirando as cinco capabilities uma de cada vez nessa cópia: `CHOWN`, `SETUID` e `SETGID` **não fazem falta**;
+`DAC_OVERRIDE` e `FOWNER` fazem, cada uma sozinha é recusada e o par funciona (`CapEff` `0xa`). A unit agora leva `DropCapability=ALL`, `AddCapability=DAC_OVERRIDE`, `AddCapability=FOWNER` e `ReadOnly=true`,
+que sobe tanto com os dados antigos quanto com a pasta vazia. Exercitado no tudo-em-um endurecido: `SET`/`GET` do Redis e o valor depois de reiniciar, o `mongod` esperando conexões, nenhum
+`permission denied` nem `read-only file system` no log.
 
 Dois achados mudaram as units: a imagem `-minimal` é um único binário Go, **sem shell** (sem `sh`, `bash`, `ls`), então a sonda `CMD-SHELL` da unit não roda nela; os
 modos `external` a desligam no drop-in (`HealthCmd=none`, `Notify=false`) e esperam de fora (`ExecStartPost`: a porta publicada sempre aceita, por causa do proxy, então a

@@ -14,10 +14,8 @@ EnvironmentFile=%h/.config/containers/env/any-sync-bundle.env
 
 Volume=%h/.config/containers/volumes/any-sync-bundle/data:/data:Z
 
+ReadOnly=true
 DropCapability=ALL
-AddCapability=CHOWN
-AddCapability=SETUID
-AddCapability=SETGID
 AddCapability=DAC_OVERRIDE
 AddCapability=FOWNER
 PidsLimit=512
