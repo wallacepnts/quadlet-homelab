@@ -165,6 +165,7 @@ motivo — e se mantém na mão.
 | `seafile-redis` | yes | **none** + `User=999` |
 | `umami` | yes | **none** |
 | `umami-postgres` | yes | **none** + `User=70` |
+| `unpackerr` | yes | **none** + `User=1000:1000` |
 | `wikijs` | yes | **none** + `User=1000:1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `User=1001:1001` |
@@ -1029,6 +1030,13 @@ Um servidor .NET (v9, `ghcr.io/recyclarr/recyclarr`, existem tags exatas como `9
 `Healthy` por dentro (a sonda da unit, com o `wget` da imagem) e o `/config` recebe `logs`, `state` e `resources`. Recusa subir sem `RECYCLARR_API_KEY` de pelo menos 32 caracteres, que é um segredo próprio (`rand-hex 32`), não uma chave do Sonarr nem do Radarr.
 **Não exercitado:** uma sincronização de verdade contra um Sonarr ou Radarr (nenhum instalado no host de teste). A imagem v9 roda um servidor, não o cron das antigas (`CRON_SCHEDULE` e `RECYCLARR_CREATE_CONFIG` sumiram), e não cria configuração: quem escreve o `recyclarr.yml` é o usuário, como mostram as notas.
 Nenhuma porta é publicada (a API na 7982 é para scripts); ele entra na rede dos arr para alcançá-los pelo nome.
+
+### unpackerr
+
+Um binário Go estático numa imagem `FROM scratch` (sem shell), `ghcr.io/unpackerr/unpackerr` (as tags `1.1.0` e `v1.1.0` são a mesma imagem). Medido (2026-12-10, a imagem à mão com as flags da unit): `DropCapability=ALL`, `ReadOnly=true`, `User=1000:1000` e `NoNewPrivileges`
+foram todos aceitos, embora a documentação do projeto diga que o `no-new-privileges` o quebra (aqui não quebrou). Exercitado, não só iniciado: com o observador de pasta (`UN_FOLDER_0_PATH`, `UN_FOLDER_0_INTERVAL=1s`) um `.zip` solto na pasta foi extraído
+(`Extraction Finished ... files extracted`) pelo container endurecido, e a página web na 5656 respondeu 200. A imagem não tem shell, então não há `HEALTHCHECK` a escrever: a unit diz isso com `# check: ignore health` e o `ExecStartPost` espera a porta publicada responder.
+**Não exercitado:** o ciclo de importação com um Sonarr ou Radarr de verdade (nenhum instalado no host de teste). Roda como 1000, como o qbittorrent, então a pasta de mídia (`${MEDIA_DATA_DIR}`, montada `:z` em `/data`) é do mesmo usuário para os dois.
 
 ### rclone
 

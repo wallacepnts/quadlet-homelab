@@ -166,6 +166,7 @@ and is maintained by hand.
 | `seafile-redis` | yes | **none** + `User=999` |
 | `umami` | yes | **none** |
 | `umami-postgres` | yes | **none** + `User=70` |
+| `unpackerr` | yes | **none** + `User=1000:1000` |
 | `wikijs` | yes | **none** + `User=1000:1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `User=1001:1001` |
@@ -1030,6 +1031,13 @@ A .NET server (v9, `ghcr.io/recyclarr/recyclarr`, exact tags such as `9.0.0` exi
 `Healthy` from inside (the unit's probe, with the image's `wget`), and `/config` receives `logs`, `state` and `resources`. It refuses to start without `RECYCLARR_API_KEY` of at least 32 characters, which is a secret of its own (`rand-hex 32`), not a Sonarr or Radarr key.
 **Not exercised:** a real sync against a Sonarr or Radarr (none installed on the test host). The v9 image runs a server, not the cron job of older ones (`CRON_SCHEDULE` and `RECYCLARR_CREATE_CONFIG` are gone), and creates no config: the user writes `recyclarr.yml`, which the notes show.
 No port is published (the API on 7982 is for scripts); it joins the network of the arr apps to reach them by name.
+
+### unpackerr
+
+A static Go binary in a `FROM scratch` image (no shell), `ghcr.io/unpackerr/unpackerr` (tags `1.1.0` and `v1.1.0`, the same image). Measured (2026-12-10, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true`, `User=1000:1000` and `NoNewPrivileges`
+all accepted, although the project's docs say `no-new-privileges` breaks it (it did not here). Exercised, not only started: with its folder watcher (`UN_FOLDER_0_PATH`, `UN_FOLDER_0_INTERVAL=1s`) a `.zip` dropped in the folder was extracted
+(`Extraction Finished ... files extracted`) by the hardened container, and the web page on 5656 answered 200. The image has no shell, so there is no `HEALTHCHECK` to write: the unit says so with `# check: ignore health` and `ExecStartPost` waits for the published port to answer.
+**Not exercised:** the import loop with a real Sonarr or Radarr (none installed on the test host). It runs as 1000 like qbittorrent, so the media folder (`${MEDIA_DATA_DIR}`, mounted `:z` at `/data`) belongs to the same user for both.
 
 ### rclone
 

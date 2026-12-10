@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-167 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+168 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (273 das 277 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (273 das 278 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -326,6 +326,7 @@ aqui.
 | <img src="../../apps/trilium/icon.svg" width="48" height="48" alt=""> | [Trilium Notes](../../apps/trilium) | Uma árvore de notas para montar a sua base de conhecimento. |
 | <img src="../../apps/tsdproxy/icon.svg" width="48" height="48" alt=""> | [tsdproxy](../../apps/tsdproxy) | Coloca os seus apps na sua tailnet automaticamente. |
 | <img src="../../apps/umami/icon.svg" width="48" height="48" alt=""> | [Umami](../../apps/umami) | Análise de acessos simples e que respeita a privacidade. |
+| <img src="../../apps/unpackerr/icon.svg" width="48" height="48" alt=""> | [Unpackerr](../../apps/unpackerr) | Extrai downloads compactados para os apps arr. |
 | <img src="../../apps/uptime-kuma/icon.svg" width="48" height="48" alt=""> | [Uptime Kuma](../../apps/uptime-kuma) | Avisa quando um serviço cai. |
 | <img src="../../apps/vaultwarden/icon.png" width="48" height="48" alt=""> | [Vaultwarden](../../apps/vaultwarden) | Um gerenciador de senhas que você hospeda. |
 | <img src="../../apps/vaultzap/icon.svg" width="48" height="48" alt=""> | [VaultZap](../../apps/vaultzap) | Navegue pelas suas conversas exportadas do WhatsApp. |

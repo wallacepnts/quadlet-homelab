@@ -1,0 +1,33 @@
+[Unit]
+Description=Unpackerr (extracts downloads for Sonarr, Radarr and Lidarr)
+
+[Container]
+Image=ghcr.io/unpackerr/unpackerr
+ContainerName=unpackerr
+
+Network=tsdproxy-net.network
+PublishPort=5656:5656
+
+EnvironmentFile=%h/.config/containers/env/unpackerr.env
+
+Volume=${MEDIA_DATA_DIR}:/data:z
+
+ReadOnly=true
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+# check: ignore health the image is one static binary with no shell, so no probe can run inside it; ExecStartPost asks the published port from the host.
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=unpackerr
+Label=tsdproxy.port.web=443/https:5656/http
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+ExecStartPost=/usr/bin/bash -c 'for i in $$(seq 1 40); do /usr/bin/curl -sf -o /dev/null http://127.0.0.1:5656/ && exit 0; sleep 1; done; exit 1'
+
+[Install]
+WantedBy=default.target
