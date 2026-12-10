@@ -161,6 +161,7 @@ const T = {
     netState: "Como está", netTs: "Tailscale no host", netHs: "Servidor Headscale", netTsd: "tsdproxy",
     netNotInstalled: "não instalado", netNotRunning: "parado", netRunning: "rodando", netInstalledOnly: "instalado, parado", netNoKey: "sem a chave (authkey) ainda",
     netTailnet: "Nome da rede", netTailnetHint: "os apps ganham nomes nela", netServer: "Endereço do servidor Headscale", netServerHint: "um endereço que seus aparelhos alcancem (a LAN serve em casa)",
+    varsTitle: "Pastas compartilhadas", varsDesc: "Um valor só para todos os apps que usam a mesma pasta (a de mídia, por exemplo): grava uma vez, cria a pasta nova e reinicia esses apps. Marque copiar para levar o conteúdo da pasta antiga.", varsCopy: "copiar o conteúdo da pasta antiga", varsApply: "Aplicar e reiniciar os apps", varsUsed: "usada por", varsNone: "Nenhum app instalado usa uma pasta compartilhada.",
     arrLink: "Ligar os apps arr", arrLinkDesc: "Sonarr, Radarr, Lidarr, Prowlarr e qBittorrent instalados se conhecem: o Prowlarr ganha os três como aplicações, cada um ganha a pasta de biblioteca e o qBittorrent como cliente de download (com a pasta /data/torrents). Só acrescenta o que falta; os indexadores continuam sendo escolha sua. Para o qBittorrent, defina antes uma senha nele e informe o usuário e a senha abaixo (ela não é guardada).", arrLinkUser: "Usuário do qBittorrent", arrLinkPass: "Senha do qBittorrent", arrLinkRun: "Ligar agora",
     netSvc: "Tailscale Services (experimental)", netSvcDesc: "Um nó só para o servidor (com tag), em vez de um por app: cada app web vira um Service com o mesmo nome. Só no Tailscale (o Headscale não tem Services). Cada Service é definido uma vez no admin do Tailscale (Services → Define Service, porta tcp:443); o plano abaixo lista os nomes e as linhas da política.", netSvcOn: "Ativar Services", netSvcOff: "Desativar Services", netSvcState: (on) => on ? "Ligado: os apps são anunciados como Services." : "Desligado: o tsdproxy continua servindo os apps.", netInstallTs: "Instalar o Tailscale", netInstallTsHint: "Abre o console do servidor e roda o instalador: ele mostra os comandos e pergunta antes (pede a senha do sudo ali).", netApply: "Aplicar", netNeed: "Falta no host (uma vez, com sudo):", netNowTs: "O Tailscale vai fazer o login: se aparecer um link abaixo, abra-o.", netDone: "Rede aplicada.",
     netHttps: "Os apps que exigem HTTPS não funcionam com Headscale:",
@@ -452,6 +453,7 @@ const T = {
     netState: "Where it stands", netTs: "Tailscale on the host", netHs: "Headscale server", netTsd: "tsdproxy",
     netNotInstalled: "not installed", netNotRunning: "stopped", netRunning: "running", netInstalledOnly: "installed, stopped", netNoKey: "no authkey yet",
     netTailnet: "Network name", netTailnetHint: "the apps get names in it", netServer: "Headscale server address", netServerHint: "an address your devices can reach (the LAN does at home)",
+    varsTitle: "Shared folders", varsDesc: "One value for every app that uses the same folder (the media one, for example): written once, the new folder made and those apps restarted. Tick copy to take the old folder's content along.", varsCopy: "copy the old folder's content", varsApply: "Apply and restart the apps", varsUsed: "used by", varsNone: "No installed app uses a shared folder.",
     arrLink: "Link the arr apps", arrLinkDesc: "The installed Sonarr, Radarr, Lidarr, Prowlarr and qBittorrent get to know each other: Prowlarr gets the three as applications, each gets its library folder and qBittorrent as the download client (with the /data/torrents folder). It only adds what is missing; the indexers stay your choice. For qBittorrent, set a password in it first and give the user and password below (it is not stored).", arrLinkUser: "qBittorrent user", arrLinkPass: "qBittorrent password", arrLinkRun: "Link now",
     netSvc: "Tailscale Services (experimental)", netSvcDesc: "One tagged node for the server instead of one per app: each web app becomes a Service of the same name. Tailscale only (Headscale has no Services). Each Service is defined once in the Tailscale admin (Services → Define Service, port tcp:443); the plan below lists the names and the policy lines.", netSvcOn: "Turn Services on", netSvcOff: "Turn Services off", netSvcState: (on) => on ? "On: the apps are advertised as Services." : "Off: tsdproxy keeps serving the apps.", netInstallTs: "Install Tailscale", netInstallTsHint: "Opens the server console and runs the installer: it shows the commands and asks first (the sudo password is typed there).", netApply: "Apply", netNeed: "What the host still needs (once, with sudo):", netNowTs: "Tailscale will sign in: if a link shows up below, open it.", netDone: "Network applied.",
     netHttps: "Apps that insist on HTTPS do not work with Headscale:",
@@ -6037,6 +6039,36 @@ async function networkSection(aoMudar) {
     return h("div", { class: "note" }, h("strong", {}, t("netSvc")), h("p", { class: "muted" }, t("netSvcDesc")), estado,
       h("div", { class: "row" }, ligar, desligar), pre);
   };
+  const pastasComuns = () => {
+    const caixa = h("div", {}), pre = h("pre", { class: "log", hidden: true });
+    const carregar = async () => {
+      let lista = [];
+      try { lista = (await api("/api/vars")).vars; } catch (e) { return; }
+      caixa.replaceChildren(...(lista.length ? lista.map((v) => {
+        const campo = h("input", { type: "text", value: v.value || "", spellcheck: "false" });
+        const copiar = h("input", { type: "checkbox" });
+        const ir = h("button", { type: "button", onclick: async () => {
+          ir.disabled = true; pre.hidden = false; pre.textContent = "";
+          try {
+            const { job } = await api("/api/vars", { name: v.name, value: campo.value.trim(), copy: copiar.checked });
+            let next = 0, st;
+            do {
+              await new Promise((r) => setTimeout(r, 900));
+              st = await api(`/api/job/${job}?from=${next}`);
+              next = st.next;
+              if (st.output) pre.textContent += st.output;
+            } while (st.rc === null);
+            if (st.rc !== 0) pre.textContent += `\n${t("failed")} (${st.rc}).\n`; else carregar();
+          } catch (e) { pre.textContent += e.status === 409 ? t("busy") : String(e.message); }
+          ir.disabled = false;
+        } }, t("varsApply"));
+        return h("div", { class: "field" }, h("strong", {}, v.name), h("small", { class: "muted" }, ` — ${t("varsUsed")}: ${v.apps.join(", ")}`),
+          h("div", { class: "row" }, campo, h("label", {}, copiar, ` ${t("varsCopy")}`), ir));
+      }) : [h("p", { class: "muted" }, t("varsNone"))]));
+    };
+    carregar();
+    return h("div", { class: "note" }, h("strong", {}, t("varsTitle")), h("p", { class: "muted" }, t("varsDesc")), caixa, pre);
+  };
   const arrLigar = () => {
     const pre = h("pre", { class: "log", hidden: true });
     const usuario = h("input", { type: "text", autocomplete: "off", placeholder: t("arrLinkUser") });
@@ -6076,7 +6108,7 @@ async function networkSection(aoMudar) {
         !ts.installed ? h("div", { class: "row" }, h("button", { type: "button", onclick: () => {
           S.termPreload = n.commands.install[0].split("   #")[0]; S.logTab = "console"; S.logMounted = null; setView("logs"); } }, t("netInstallTs")),
           h("small", { class: "muted" }, t("netInstallTsHint"))) : null) : null,
-      servicos(), arrLigar());
+      servicos(), arrLigar(), pastasComuns());
   };
   const botoes = ["local", "tailscale", "headscale"].map((m) => {
     const b = h("button", { type: "button", "aria-pressed": String(modo === m), onclick: () => {

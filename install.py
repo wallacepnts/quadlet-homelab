@@ -6322,6 +6322,82 @@ def run_network(mode, opts, apply, prefix=None):
     return 0
 
 
+def shared_vars(home=None):
+    """[{name, value, apps}]: the path variables (`vars` of an app.json) that installed apps use, with the value the systemd
+    manager has now and which apps read it. One value serves all of them, which is why it is edited in one place."""
+    home = home or Path.home()
+    usos = {}
+    for pasta in sorted(p.name for p in APPS.iterdir() if p.is_dir()):
+        if pasta.startswith("_"):
+            continue
+        try:
+            s = Service(pasta, home)
+            if not s.installed():
+                continue
+            for nome in (s.manifest.get("vars") or {}):
+                usos.setdefault(nome, []).append(pasta)
+        except (OSError, ValueError, KeyError):
+            continue
+    return [{"name": n, "value": manager_var(n), "apps": a} for n, a in sorted(usos.items())]
+
+
+def run_set_var(spec, apply, prefix=None, copy=False):
+    """`qh --set-var NAME=PATH`: one value of a path variable for every app that uses it. Writes it once
+    (`environment.d/qh-vars.conf`), takes the lines of the per-app files out, makes the folder, optionally copies the old one
+    into it, and restarts the apps. Returns the exit code."""
+    home = Path(prefix) if prefix else Path.home()
+    nome, _, valor = spec.partition("=")
+    nome = nome.strip()
+    atuais = {v["name"]: v for v in shared_vars(home)}
+    if nome not in atuais:
+        say(f"  {red('!')}  {nome or '?'}: no installed app uses a variable with that name"
+            + (" (" + ", ".join(atuais) + ")" if atuais else ""), file=sys.stderr)
+        return 1
+    valor = os.path.abspath(os.path.expanduser(valor.strip()))
+    if not valor.strip() or any(c.isspace() for c in valor):
+        say(f"  {red('!')}  the path is empty or has a space: Volume= would cut it there", file=sys.stderr)
+        return 1
+    antigo, apps = atuais[nome]["value"], atuais[nome]["apps"]
+    envd = home / ".config/environment.d"
+    conf = envd / "qh-vars.conf"
+    # the new folder gets the owner of the old one (the containers' user, not this one), or the apps could not write to it
+    passos = [(f"make {valor}", (lambda: run(["podman", "unshare", "sh", "-c", 'mkdir -p "$1" && chown --reference="$2" "$1"', "sh", valor, antigo]))
+               if antigo and Path(antigo).is_dir() and not SANDBOX else (lambda: Path(valor).mkdir(parents=True, exist_ok=True)))]
+    if copy and antigo and os.path.abspath(antigo) != valor:
+        passos.append((f"copy {antigo} into {valor} (as the owner the containers use)",
+                       lambda: run(["podman", "unshare", "cp", "-a", antigo.rstrip("/") + "/.", valor])))
+
+    def gravar():
+        envd.mkdir(parents=True, exist_ok=True)
+        linhas = [l for l in (conf.read_text().splitlines() if conf.exists() else []) if not l.startswith(f"{nome}=")]
+        conf.write_text("\n".join(linhas + [f"{nome}={valor}"]) + "\n")
+        for f in sorted(envd.glob("*.conf")):
+            if f == conf:
+                continue
+            velhas = f.read_text().splitlines()
+            novas = [l for l in velhas if not l.startswith(f"{nome}=")]
+            if novas != velhas:
+                f.write_text("\n".join(novas) + "\n") if novas else f.unlink()
+    passos.append((f"write {nome}={valor} in {conf} and take it out of the per-app files", gravar))
+    if not SANDBOX:
+        passos.append(("systemctl --user daemon-reload", lambda: run(["systemctl", "--user", "daemon-reload"])))
+        for a in apps:
+            passos.append((f"restart {a}", lambda a=a: run(["systemctl", "--user", "restart", a])))
+    say(f"set-var {nome}: {antigo or '(unset)'} -> {valor}, {len(passos)} steps, used by {', '.join(apps)}" + ("" if apply else "  (dry-run)"))
+    for desc, _ in passos:
+        say(f"  {'->' if apply else '  '} {desc}")
+    if not apply:
+        return 0
+    for desc, f in passos:
+        try:
+            f()
+        except (subprocess.CalledProcessError, OSError) as e:
+            say(f"\n{red('FAILED at:')} {desc}\n{(getattr(e, 'stderr', None) or str(e)).strip()}", file=sys.stderr)
+            return 1
+    say(f"\nset-var: {green('done.')}")
+    return 0
+
+
 def run_arr_link(apply, prefix=None, qbit_stdin=False):
     """`qh --arr-link`: links the installed arr apps through their APIs (arrlink.py); only adds what is missing."""
     home = Path(prefix) if prefix else Path.home()
@@ -6477,6 +6553,10 @@ def main():
                     help=loc("link the installed arr apps through their APIs (Prowlarr applications, root folders, qBittorrent as the download client "
                              "when QH_QBIT_USER and QH_QBIT_PASS are set); only adds what is missing; use with --apply"))
     ap.add_argument("--qbit-stdin", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--set-var", metavar="NAME=PATH",
+                    help=loc("one value of a path variable (MEDIA_DATA_DIR...) for every installed app that uses it, written once and restarting them; "
+                             "use with --apply, and --copy-data to copy the old folder into the new one"))
+    ap.add_argument("--copy-data", action="store_true", help=loc("with --set-var: copy the old folder's content into the new one"))
     ap.add_argument("--tailnet", metavar="NAME", help=loc("with --network: the tailnet's name (the apps' names on it)"))
     ap.add_argument("--login-server", metavar="URL", help=loc("with --network headscale: the address of the Headscale server"))
     ap.add_argument("--instance", metavar="NAME",
@@ -6520,6 +6600,8 @@ def main():
     global NETWORK_MODE
     _rede = network.load(casa_inst)
     NETWORK_MODE = _rede["mode"] if _rede["chosen"] else "tailscale"
+    if a.set_var:
+        return run_set_var(a.set_var, a.apply, a.prefix, a.copy_data)
     if a.arr_link:
         return run_arr_link(a.apply, a.prefix, a.qbit_stdin)
     if a.services:

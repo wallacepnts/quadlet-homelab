@@ -329,6 +329,11 @@ MEDIA_DATA_DIR = ~/data
 
 O `check.py` reprova o build se um `Volume=` usa variável sem padrão aqui.
 
+**Mudando depois, para todos os apps de uma vez.** A resposta é um valor só para o `systemd --user` inteiro, então a pasta de todos os apps que a usam muda junto:
+`qh --set-var MEDIA_DATA_DIR=/novo/caminho` (em seco; `--apply` para fazer, `--copy-data` para copiar o conteúdo da pasta antiga para a nova como o usuário com que os containers rodam) ou
+**Configurações → Rede → Pastas compartilhadas** no painel. Ele grava o valor uma vez em `~/.config/environment.d/qh-vars.conf`, tira a linha dos arquivos por app, cria a pasta com o dono da antiga,
+recarrega o systemd e reinicia os apps que a usam. Os apps instalados depois acham o valor e não perguntam de novo. Os caminhos dentro dos containers (`/data/...`) não mudam.
+
 ## Perguntas durante a instalação
 
 Alguns valores de `.env` são escolha de uma lista conhecida e só valem no

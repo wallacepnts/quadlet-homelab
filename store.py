@@ -4611,6 +4611,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"registries": registries_list()})
         if url.path == "/api/tz":
             return self._json(200, tz_state())
+        if url.path == "/api/vars":
+            return self._json(200, {"vars": I.shared_vars(Path(PREFIX) if PREFIX else Path.home())})
         if url.path == "/api/network":
             return self._json(200, N.state(I.network_ctx(Path(PREFIX) if PREFIX else Path.home(), PREFIX)))
         if url.path == "/api/ui":
@@ -5193,6 +5195,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": "set the server and the topic first"})
             erro = A.push(cfg, {"kind": "test", "title": "Quadlet store: test", "message": "Alerts are working."})
             return self._json(200 if not erro else 502, {"ok": not erro, **({"error": erro} if erro else {})})
+        if url.path == "/api/vars":
+            nome, valor = str(d.get("name") or "").strip(), str(d.get("value") or "").strip()
+            if not re.fullmatch(r"[A-Z][A-Z0-9_]*", nome) or not valor or "\n" in valor or any(c.isspace() for c in valor):
+                return self._json(400, {"error": loc("give a variable name and a path with no spaces")})
+            args = ["--set-var", f"{nome}={valor}", *(["--copy-data"] if d.get("copy") else []), "--apply"]
+            job = start_job("_host", "set-var", [qh(*args)], lang, origem=self.client_address[0], continuar=True)
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
         if url.path == "/api/arr-link":
             u, senha = str(d.get("user") or "").strip(), str(d.get("password") or "")
             if "\n" in u or "\n" in senha or bool(u) != bool(senha):
@@ -6553,6 +6564,11 @@ def selftest():
                 time.sleep(0.2)
             assert est["rc"] == 1 and "Tailscale" in est["output"], est["output"][-300:]
             assert pedir("/api/network/services", json.dumps({"on": True}).encode(), {})[0] in (401, 403), "services need the account"
+            # shared path variables: listed for the account, set through a job that refuses a name no installed app uses
+            assert pedir("/api/vars", headers={})[0] in (401, 403), "the variables need the account"
+            assert isinstance(json.loads(pedir("/api/vars", headers=ok)[2])["vars"], list)
+            assert pedir("/api/vars", json.dumps({"name": "x y", "value": "/a"}).encode(), api)[0] == 400, "a bad name is refused"
+            assert pedir("/api/vars", json.dumps({"name": "MEDIA_DATA_DIR", "value": "/a b"}).encode(), api)[0] == 400, "a path with a space is refused"
             # arr link: the job runs `qh --arr-link`; with no arr app installed on the test host it says so and fails
             assert pedir("/api/arr-link", json.dumps({}).encode(), {})[0] in (401, 403), "the arr link needs the account"
             assert pedir("/api/arr-link", json.dumps({"user": "admin"}).encode(), api)[0] == 400, "a user with no password is refused"

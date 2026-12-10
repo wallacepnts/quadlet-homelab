@@ -1108,6 +1108,26 @@ def scenario_network(tmp):
         del os.environ["QH_TAILSCALE"]
 
 
+def scenario_set_var(tmp):
+    """One value of a path variable for every app that uses it: written once, the per-app lines taken out, a name nobody uses refused."""
+    home = str(Path(tmp, "sv"))
+    run("sonarr", "--apply", "--prefix", home)
+    envd = Path(home, ".config/environment.d")
+    envd.mkdir(parents=True, exist_ok=True)
+    (envd / "sonarr.conf").write_text("MEDIA_DATA_DIR=/old\nOUTRA=1\n")
+    (envd / "radarr.conf").write_text("MEDIA_DATA_DIR=/old\n")
+    seco = run("--set-var", f"MEDIA_DATA_DIR={home}/novo", "--prefix", home)
+    check("dry-run" in seco.stdout or "simula" in seco.stdout, "--set-var without --apply only says what it would do")
+    check(not (envd / "qh-vars.conf").exists(), "--set-var without --apply writes nothing")
+    run("--set-var", f"MEDIA_DATA_DIR={home}/novo", "--apply", "--prefix", home)
+    check((envd / "qh-vars.conf").read_text() == f"MEDIA_DATA_DIR={home}/novo\n", "--set-var writes the value once, in one file")
+    check((envd / "sonarr.conf").read_text() == "OUTRA=1\n" and not (envd / "radarr.conf").exists(),
+          "--set-var takes the line out of the per-app files, keeps the other lines and removes a file left empty")
+    check(Path(home, "novo").is_dir(), "--set-var makes the new folder")
+    run("--set-var", "NADA=/x", "--prefix", home, expected=1)
+    run("--set-var", "MEDIA_DATA_DIR=/tem espaco", "--prefix", home, expected=1)
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         home, out = str(Path(tmp) / "home"), str(Path(tmp) / "backups")
@@ -1130,6 +1150,7 @@ def main():
         print("access mode:");        scenario_access(tmp)
         print("answers:");            scenario_answers(tmp)
         print("update gaps:");        scenario_update_gaps(tmp)
+        print("shared variables:");   scenario_set_var(tmp)
         print("sandbox:");            scenario_sandbox(tmp)
         print("backup and restore:"); tgz = scenario_backup_restore(home, out)
         if tgz:
