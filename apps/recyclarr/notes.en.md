@@ -4,13 +4,13 @@ Create `~/.config/containers/volumes/recyclarr/config/recyclarr.yml` with the ad
 
 ```yaml
 radarr:
-  main:
+  movies:
     base_url: http://radarr:7878
     api_key: PASTE_THE_RADARR_KEY
 sonarr:
-  main:
+  series:
     base_url: http://sonarr:8989
     api_key: PASTE_THE_SONARR_KEY
 ```
 
-Then add the TRaSH templates you want (see the guide at recyclarr.dev). The file is re-read every minute; no restart needed. The container runs as 1000 with a read-only root: `recyclarr.yml` must belong to that user in the folder (`podman unshare chown 1000:1000 …`).
+Each instance name (`movies`, `series`) must be unique across both apps. Then add the TRaSH templates you want (see the guide at recyclarr.dev). The file is re-read every minute; no restart needed. The container runs as 1000 with a read-only root: `recyclarr.yml` must belong to that user in the folder (`podman unshare chown 1000:1000 …`).

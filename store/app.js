@@ -161,6 +161,7 @@ const T = {
     netState: "Como está", netTs: "Tailscale no host", netHs: "Servidor Headscale", netTsd: "tsdproxy",
     netNotInstalled: "não instalado", netNotRunning: "parado", netRunning: "rodando", netInstalledOnly: "instalado, parado", netNoKey: "sem a chave (authkey) ainda",
     netTailnet: "Nome da rede", netTailnetHint: "os apps ganham nomes nela", netServer: "Endereço do servidor Headscale", netServerHint: "um endereço que seus aparelhos alcancem (a LAN serve em casa)",
+    arrLink: "Ligar os apps arr", arrLinkDesc: "Sonarr, Radarr, Lidarr, Prowlarr e qBittorrent instalados se conhecem: o Prowlarr ganha os três como aplicações, cada um ganha a pasta de biblioteca e o qBittorrent como cliente de download (com a pasta /data/torrents). Só acrescenta o que falta; os indexadores continuam sendo escolha sua. Para o qBittorrent, defina antes uma senha nele e informe o usuário e a senha abaixo (ela não é guardada).", arrLinkUser: "Usuário do qBittorrent", arrLinkPass: "Senha do qBittorrent", arrLinkRun: "Ligar agora",
     netSvc: "Tailscale Services (experimental)", netSvcDesc: "Um nó só para o servidor (com tag), em vez de um por app: cada app web vira um Service com o mesmo nome. Só no Tailscale (o Headscale não tem Services). Cada Service é definido uma vez no admin do Tailscale (Services → Define Service, porta tcp:443); o plano abaixo lista os nomes e as linhas da política.", netSvcOn: "Ativar Services", netSvcOff: "Desativar Services", netSvcState: (on) => on ? "Ligado: os apps são anunciados como Services." : "Desligado: o tsdproxy continua servindo os apps.", netInstallTs: "Instalar o Tailscale", netInstallTsHint: "Abre o console do servidor e roda o instalador: ele mostra os comandos e pergunta antes (pede a senha do sudo ali).", netApply: "Aplicar", netNeed: "Falta no host (uma vez, com sudo):", netNowTs: "O Tailscale vai fazer o login: se aparecer um link abaixo, abra-o.", netDone: "Rede aplicada.",
     netHttps: "Os apps que exigem HTTPS não funcionam com Headscale:",
     pageApps: "Meus apps",
@@ -451,6 +452,7 @@ const T = {
     netState: "Where it stands", netTs: "Tailscale on the host", netHs: "Headscale server", netTsd: "tsdproxy",
     netNotInstalled: "not installed", netNotRunning: "stopped", netRunning: "running", netInstalledOnly: "installed, stopped", netNoKey: "no authkey yet",
     netTailnet: "Network name", netTailnetHint: "the apps get names in it", netServer: "Headscale server address", netServerHint: "an address your devices can reach (the LAN does at home)",
+    arrLink: "Link the arr apps", arrLinkDesc: "The installed Sonarr, Radarr, Lidarr, Prowlarr and qBittorrent get to know each other: Prowlarr gets the three as applications, each gets its library folder and qBittorrent as the download client (with the /data/torrents folder). It only adds what is missing; the indexers stay your choice. For qBittorrent, set a password in it first and give the user and password below (it is not stored).", arrLinkUser: "qBittorrent user", arrLinkPass: "qBittorrent password", arrLinkRun: "Link now",
     netSvc: "Tailscale Services (experimental)", netSvcDesc: "One tagged node for the server instead of one per app: each web app becomes a Service of the same name. Tailscale only (Headscale has no Services). Each Service is defined once in the Tailscale admin (Services → Define Service, port tcp:443); the plan below lists the names and the policy lines.", netSvcOn: "Turn Services on", netSvcOff: "Turn Services off", netSvcState: (on) => on ? "On: the apps are advertised as Services." : "Off: tsdproxy keeps serving the apps.", netInstallTs: "Install Tailscale", netInstallTsHint: "Opens the server console and runs the installer: it shows the commands and asks first (the sudo password is typed there).", netApply: "Apply", netNeed: "What the host still needs (once, with sudo):", netNowTs: "Tailscale will sign in: if a link shows up below, open it.", netDone: "Network applied.",
     netHttps: "Apps that insist on HTTPS do not work with Headscale:",
     pageApps: "My apps",
@@ -6035,6 +6037,29 @@ async function networkSection(aoMudar) {
     return h("div", { class: "note" }, h("strong", {}, t("netSvc")), h("p", { class: "muted" }, t("netSvcDesc")), estado,
       h("div", { class: "row" }, ligar, desligar), pre);
   };
+  const arrLigar = () => {
+    const pre = h("pre", { class: "log", hidden: true });
+    const usuario = h("input", { type: "text", autocomplete: "off", placeholder: t("arrLinkUser") });
+    const senha = h("input", { type: "password", autocomplete: "new-password", placeholder: t("arrLinkPass") });
+    const ir = h("button", { type: "button", onclick: async () => {
+      ir.disabled = true; pre.hidden = false; pre.textContent = "";
+      try {
+        const { job } = await api("/api/arr-link", { user: usuario.value.trim(), password: senha.value });
+        senha.value = "";
+        let next = 0, st;
+        do {
+          await new Promise((r) => setTimeout(r, 900));
+          st = await api(`/api/job/${job}?from=${next}`);
+          next = st.next;
+          if (st.output) pre.textContent += st.output;
+        } while (st.rc === null);
+        if (st.rc !== 0) pre.textContent += `\n${t("failed")} (${st.rc}).\n`;
+      } catch (e) { pre.textContent += e.status === 409 ? t("busy") : String(e.message); }
+      ir.disabled = false;
+    } }, t("arrLinkRun"));
+    return h("div", { class: "note" }, h("strong", {}, t("arrLink")), h("p", { class: "muted" }, t("arrLinkDesc")),
+      h("div", { class: "row" }, usuario, senha, ir), pre);
+  };
   const desenha = () => {
     const travado = modo === "tailscale" && !!detectado;
     nome.readOnly = travado; nome.classList.toggle("locked", travado);
@@ -6051,7 +6076,7 @@ async function networkSection(aoMudar) {
         !ts.installed ? h("div", { class: "row" }, h("button", { type: "button", onclick: () => {
           S.termPreload = n.commands.install[0].split("   #")[0]; S.logTab = "console"; S.logMounted = null; setView("logs"); } }, t("netInstallTs")),
           h("small", { class: "muted" }, t("netInstallTsHint"))) : null) : null,
-      servicos());
+      servicos(), arrLigar());
   };
   const botoes = ["local", "tailscale", "headscale"].map((m) => {
     const b = h("button", { type: "button", "aria-pressed": String(modo === m), onclick: () => {

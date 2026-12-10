@@ -4,13 +4,13 @@ Crie `~/.config/containers/volumes/recyclarr/config/recyclarr.yml` com o endere�
 
 ```yaml
 radarr:
-  main:
+  movies:
     base_url: http://radarr:7878
     api_key: COLE_A_CHAVE_DO_RADARR
 sonarr:
-  main:
+  series:
     base_url: http://sonarr:8989
     api_key: COLE_A_CHAVE_DO_SONARR
 ```
 
-Depois acrescente os modelos do TRaSH que quiser (guia em recyclarr.dev). O arquivo é relido a cada minuto; não precisa reiniciar. O container roda como 1000 com a raiz somente leitura: o `recyclarr.yml` tem de ser desse usuário na pasta (`podman unshare chown 1000:1000 …`).
+O nome de cada instância (`movies`, `series`) tem de ser único entre os dois apps. Depois acrescente os modelos do TRaSH que quiser (guia em recyclarr.dev). O arquivo é relido a cada minuto; não precisa reiniciar. O container roda como 1000 com a raiz somente leitura: o `recyclarr.yml` tem de ser desse usuário na pasta (`podman unshare chown 1000:1000 …`).

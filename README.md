@@ -403,6 +403,14 @@ has no Services; tsdproxy stays the default.
 
 `--approve` (with `--services on`) approves this host as the host of each Service through the API (`POST /tailnet/-/services/svc:<app>/device/<node id>/approved`), for when the policy's `autoApprovers` does not match it; it needs the `services` and `devices:core` scopes in the same two variables. The call itself was run by hand on a real tailnet; the flag is tested against a fake server.
 
+## Linking the arr apps
+
+With Sonarr, Radarr, Lidarr, Prowlarr and qBittorrent installed, `qh --arr-link` (dry-run; `--apply` to do it, or **Settings → Network → Link the arr apps** in the panel) introduces them to each other through their own APIs and **only adds what is missing**:
+the folders `/data/torrents` and `/data/media/{tv,movies,music}` under the media root (one tree, so an import is a hardlink), each app's root folder, Prowlarr's three applications (full sync), and qBittorrent as the download client of each with
+its default save path set to `/data/torrents` (it ships with `/downloads`, which the arr apps do not have: their health check says so). The qBittorrent part needs its sign-in (set a password in it first; it makes a temporary one on every start until then):
+`QH_QBIT_USER` and `QH_QBIT_PASS` in the terminal, two fields in the panel (passed on stdin, not stored). The API key of each app is read from its own `config.xml`. Indexers, quality profiles and what to monitor stay yours to choose
+(Recyclarr can apply the TRaSH profiles). Tested on a real host with the five apps installed: the second run adds nothing, and the apps' health pages stop complaining about the download client and the path.
+
 ## On an ARM server
 
 Nearly every image here publishes an `arm64` variant and installs unchanged.

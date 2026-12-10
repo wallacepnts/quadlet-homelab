@@ -5193,6 +5193,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": "set the server and the topic first"})
             erro = A.push(cfg, {"kind": "test", "title": "Quadlet store: test", "message": "Alerts are working."})
             return self._json(200 if not erro else 502, {"ok": not erro, **({"error": erro} if erro else {})})
+        if url.path == "/api/arr-link":
+            u, senha = str(d.get("user") or "").strip(), str(d.get("password") or "")
+            if "\n" in u or "\n" in senha or bool(u) != bool(senha):
+                return self._json(400, {"error": loc("give the qBittorrent user and password, or neither")})
+            args = ["--arr-link", "--apply", *(["--qbit-stdin"] if u else [])]
+            job = start_job("_host", "arr-link", [qh(*args)], lang, entrada=f"{u}\n{senha}" if u else None,
+                            origem=self.client_address[0], continuar=True)
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
         if url.path == "/api/network/services":
             args = ["--services", "off" if d.get("on") is False else "on", "--apply"]
             job = start_job("_host", "network", [qh(*args)], lang, origem=self.client_address[0], continuar=True)
@@ -6543,6 +6553,22 @@ def selftest():
                 time.sleep(0.2)
             assert est["rc"] == 1 and "Tailscale" in est["output"], est["output"][-300:]
             assert pedir("/api/network/services", json.dumps({"on": True}).encode(), {})[0] in (401, 403), "services need the account"
+            # arr link: the job runs `qh --arr-link`; with no arr app installed on the test host it says so and fails
+            assert pedir("/api/arr-link", json.dumps({}).encode(), {})[0] in (401, 403), "the arr link needs the account"
+            assert pedir("/api/arr-link", json.dumps({"user": "admin"}).encode(), api)[0] == 400, "a user with no password is refused"
+            for _ in range(50):
+                st, _, c = pedir("/api/arr-link", json.dumps({}).encode(), api)
+                if st != 409:
+                    break
+                time.sleep(0.2)
+            assert st == 202, c
+            jn = json.loads(c)["job"]
+            for _ in range(200):
+                est = json.loads(pedir(f"/api/job/{jn}", headers=ok)[2])
+                if est["rc"] is not None:
+                    break
+                time.sleep(0.2)
+            assert est["rc"] == 1 and "No Sonarr" in est["output"], est["output"][-300:]
 
             # service widgets: the address from the catalog, the credential from the panel, never sent back
             falso_cat = [{"id": "immich", "main_unit": "immich", "web": [{"unit": "immich", "local": "http://x:2283", "tailnet": None}],

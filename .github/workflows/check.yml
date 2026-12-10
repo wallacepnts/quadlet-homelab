@@ -37,6 +37,7 @@ jobs:
           python3 imagepin.py --selftest
           python3 manifest.py --selftest
           python3 tspolicy.py --selftest
+          python3 arrlink.py --selftest
 
       # Exits != 0 on an error; a warning does not fail it (it is a convention,
       # not an invariant).

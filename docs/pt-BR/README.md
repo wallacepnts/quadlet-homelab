@@ -404,6 +404,14 @@ Services; o tsdproxy continua o padrão.
 
 `--approve` (com `--services on`) aprova este host como hospedeiro de cada Service pela API (`POST /tailnet/-/services/svc:<app>/device/<id do nó>/approved`), para quando o `autoApprovers` da política não o casa; pede os escopos `services` e `devices:core` nas mesmas duas variáveis. A chamada em si foi feita à mão numa tailnet de verdade; a opção foi testada contra um servidor falso.
 
+## Ligando os apps arr
+
+Com Sonarr, Radarr, Lidarr, Prowlarr e qBittorrent instalados, `qh --arr-link` (em seco; `--apply` para fazer, ou **Configurações → Rede → Ligar os apps arr** no painel) apresenta um ao outro pelas APIs deles e **só acrescenta o que falta**:
+as pastas `/data/torrents` e `/data/media/{tv,movies,music}` na raiz de mídia (uma árvore só, para a importação virar hardlink), a pasta raiz de cada app, as três aplicações do Prowlarr (sincronização completa) e o qBittorrent como cliente de download de cada um,
+com a pasta padrão de gravação em `/data/torrents` (ele vem com `/downloads`, que os apps arr não têm: a página de saúde deles avisa). A parte do qBittorrent pede o login (defina uma senha nele antes; até lá ele cria uma temporária a cada início):
+`QH_QBIT_USER` e `QH_QBIT_PASS` no terminal, dois campos no painel (vão pela entrada padrão, não são guardados). A chave de API de cada app é lida do próprio `config.xml`. Indexadores, perfis de qualidade e o que monitorar continuam sendo escolha sua
+(o Recyclarr aplica os perfis do TRaSH). Testado num host de verdade com os cinco apps instalados: a segunda execução não acrescenta nada, e as páginas de saúde dos apps deixam de reclamar do cliente de download e do caminho.
+
 ## Num servidor ARM
 
 Quase toda imagem aqui publica variante `arm64` e instala sem mudança. Três

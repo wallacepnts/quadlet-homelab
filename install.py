@@ -39,6 +39,7 @@ import imagepin
 import instances
 import manifest
 import migrate
+import arrlink
 import network
 import overrides
 import tspolicy
@@ -6321,6 +6322,53 @@ def run_network(mode, opts, apply, prefix=None):
     return 0
 
 
+def run_arr_link(apply, prefix=None, qbit_stdin=False):
+    """`qh --arr-link`: links the installed arr apps through their APIs (arrlink.py); only adds what is missing."""
+    home = Path(prefix) if prefix else Path.home()
+    raiz = manager_var("MEDIA_DATA_DIR") or str(home / "data")
+
+    def chave(app):
+        try:
+            return arrlink.api_key((home / ".config/containers/volumes" / app / "config/config.xml").read_text())
+        except OSError:
+            return None
+
+    def mkdir(caminho):
+        alvo = Path(raiz) / caminho.removeprefix("/data/")
+        run(["podman", "unshare", "sh", "-c", 'mkdir -p "$1" && chown 1000:1000 "$1"', "sh", str(alvo)])
+
+    def qbit():
+        if qbit_stdin:                      # the panel passes the sign-in on stdin, never in the command line
+            u, p = sys.stdin.readline().strip(), sys.stdin.readline().strip()
+        else:
+            u, p = os.environ.get("QH_QBIT_USER", ""), os.environ.get("QH_QBIT_PASS", "")
+        return (u, p) if u and p else None
+
+    ctx = {"installed": lambda: [a for a in ("sonarr", "radarr", "lidarr", "prowlarr", "qbittorrent")
+                                 if (APPS / a).is_dir() and Service(a, home).installed()],
+           "key": chave, "mkdir": mkdir, "qbit": qbit,
+           "url": lambda a: f"http://127.0.0.1:{arrlink.PROWLARR[0] if a == 'prowlarr' else arrlink.QBIT[1] if a == 'qbittorrent' else arrlink.APPS[a][0]}"}
+    steps, avisos = arrlink.plan(ctx)
+    say(f"arr link, {len(steps)} steps" + ("" if apply else "  (dry-run)"))
+    for desc, _ in steps:
+        say(f"  {'->' if apply else '  '} {desc}")
+    for w in avisos:
+        say(f"  {yellow('!')}  {w}")
+    if not steps:
+        say("  nothing to add")
+        return 0 if not avisos else 1
+    if not apply:
+        return 0
+    for desc, f in steps:
+        try:
+            f()
+        except (arrlink.LinkError, subprocess.CalledProcessError, OSError) as e:
+            say(f"\n{red('FAILED at:')} {desc}\n{(getattr(e, 'stderr', None) or str(e)).strip()}", file=sys.stderr)
+            return 1
+    say(f"\narr link: {green('done.')}")
+    return 0
+
+
 def run_services(on, apply, prefix=None, policy=False, approve=False):
     """`qh --services [on|off]`: advertise the web apps as Tailscale Services (or clear them). Returns the exit code."""
     home = Path(prefix) if prefix else Path.home()
@@ -6425,6 +6473,10 @@ def main():
     ap.add_argument("--approve", action="store_true",
                     help=loc("with --services on: approve this host as the host of each Service through the API, for when the policy's "
                              "autoApprovers does not match it; needs QH_TS_CLIENT_ID and QH_TS_CLIENT_SECRET with the services and devices:core scopes"))
+    ap.add_argument("--arr-link", action="store_true",
+                    help=loc("link the installed arr apps through their APIs (Prowlarr applications, root folders, qBittorrent as the download client "
+                             "when QH_QBIT_USER and QH_QBIT_PASS are set); only adds what is missing; use with --apply"))
+    ap.add_argument("--qbit-stdin", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--tailnet", metavar="NAME", help=loc("with --network: the tailnet's name (the apps' names on it)"))
     ap.add_argument("--login-server", metavar="URL", help=loc("with --network headscale: the address of the Headscale server"))
     ap.add_argument("--instance", metavar="NAME",
@@ -6468,6 +6520,8 @@ def main():
     global NETWORK_MODE
     _rede = network.load(casa_inst)
     NETWORK_MODE = _rede["mode"] if _rede["chosen"] else "tailscale"
+    if a.arr_link:
+        return run_arr_link(a.apply, a.prefix, a.qbit_stdin)
     if a.services:
         return run_services(a.services == "on", a.apply, a.prefix, a.policy, a.approve)
     if a.network is not None:

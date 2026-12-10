@@ -1028,7 +1028,7 @@ certificado autoassinado, e `http` simples responde `301`, o que não prova que 
 Um servidor .NET (v9, `ghcr.io/recyclarr/recyclarr`, existem tags exatas como `9.0.0`; não há `latest`) que sincroniza os perfis do TRaSH Guides com o Sonarr e o Radarr no horário dele (todo dia à meia-noite; o `settings.yml` muda isso). Medido
 (2026-12-10, a imagem à mão com as flags da unit): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=64M`, `User=1000` (o padrão da própria imagem) e `NoNewPrivileges` foram todos aceitos; o servidor sobe, o `/livez` na 7983 responde
 `Healthy` por dentro (a sonda da unit, com o `wget` da imagem) e o `/config` recebe `logs`, `state` e `resources`. Recusa subir sem `RECYCLARR_API_KEY` de pelo menos 32 caracteres, que é um segredo próprio (`rand-hex 32`), não uma chave do Sonarr nem do Radarr.
-**Não exercitado:** uma sincronização de verdade contra um Sonarr ou Radarr (nenhum instalado no host de teste). A imagem v9 roda um servidor, não o cron das antigas (`CRON_SCHEDULE` e `RECYCLARR_CREATE_CONFIG` sumiram), e não cria configuração: quem escreve o `recyclarr.yml` é o usuário, como mostram as notas.
+**Exercitado contra os apps de verdade (2026-12-10, Sonarr e Radarr instalados aqui):** o `recyclarr sync` terminou `Succeeded` nos dois com `quality_definition` (14 mudanças em cada) sob a unit endurecida; os nomes de instância têm de ser únicos entre `radarr:` e `sonarr:` (senão `Duplicate instance: main` e a configuração antiga continua valendo), e as notas agora dizem isso. A configuração é relida depois de cerca de um minuto. A imagem v9 roda um servidor, não o cron das antigas (`CRON_SCHEDULE` e `RECYCLARR_CREATE_CONFIG` sumiram), e não cria configuração: quem escreve o `recyclarr.yml` é o usuário, como mostram as notas.
 Nenhuma porta é publicada (a API na 7982 é para scripts); ele entra na rede dos arr para alcançá-los pelo nome.
 
 ### unpackerr
@@ -1036,7 +1036,7 @@ Nenhuma porta é publicada (a API na 7982 é para scripts); ele entra na rede do
 Um binário Go estático numa imagem `FROM scratch` (sem shell), `ghcr.io/unpackerr/unpackerr` (as tags `1.1.0` e `v1.1.0` são a mesma imagem). Medido (2026-12-10, a imagem à mão com as flags da unit): `DropCapability=ALL`, `ReadOnly=true`, `User=1000:1000` e `NoNewPrivileges`
 foram todos aceitos, embora a documentação do projeto diga que o `no-new-privileges` o quebra (aqui não quebrou). Exercitado, não só iniciado: com o observador de pasta (`UN_FOLDER_0_PATH`, `UN_FOLDER_0_INTERVAL=1s`) um `.zip` solto na pasta foi extraído
 (`Extraction Finished ... files extracted`) pelo container endurecido, e a página web na 5656 respondeu 200. A imagem não tem shell, então não há `HEALTHCHECK` a escrever: a unit diz isso com `# check: ignore health` e o `ExecStartPost` espera a porta publicada responder.
-**Não exercitado:** o ciclo de importação com um Sonarr ou Radarr de verdade (nenhum instalado no host de teste). Roda como 1000, como o qbittorrent, então a pasta de mídia (`${MEDIA_DATA_DIR}`, montada `:z` em `/data`) é do mesmo usuário para os dois.
+**Contra os apps de verdade (2026-12-10, Sonarr, Radarr e Lidarr instalados aqui):** com as chaves deles no `.env` conectou aos três e leu as filas (`Updated: 0 Items Queued`, sem erro); a importação de um download de verdade não foi exercitada (pede um indexador e um download). Roda como 1000, como o qbittorrent, então a pasta de mídia (`${MEDIA_DATA_DIR}`, montada `:z` em `/data`) é do mesmo usuário para os dois.
 
 ### rclone
 
