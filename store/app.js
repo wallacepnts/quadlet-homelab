@@ -161,7 +161,7 @@ const T = {
     netState: "Como está", netTs: "Tailscale no host", netHs: "Servidor Headscale", netTsd: "tsdproxy",
     netNotInstalled: "não instalado", netNotRunning: "parado", netRunning: "rodando", netInstalledOnly: "instalado, parado", netNoKey: "sem a chave (authkey) ainda",
     netTailnet: "Nome da rede", netTailnetHint: "os apps ganham nomes nela", netServer: "Endereço do servidor Headscale", netServerHint: "um endereço que seus aparelhos alcancem (a LAN serve em casa)",
-    netApply: "Aplicar", netNeed: "Falta no host (uma vez, com sudo):", netNowTs: "O Tailscale vai fazer o login: se aparecer um link abaixo, abra-o.", netDone: "Rede aplicada.",
+    netInstallTs: "Instalar o Tailscale", netInstallTsHint: "Abre o console do servidor e roda o instalador: ele mostra os comandos e pergunta antes (pede a senha do sudo ali).", netApply: "Aplicar", netNeed: "Falta no host (uma vez, com sudo):", netNowTs: "O Tailscale vai fazer o login: se aparecer um link abaixo, abra-o.", netDone: "Rede aplicada.",
     netHttps: "Os apps que exigem HTTPS não funcionam com Headscale:",
     pageApps: "Meus apps",
     sort_installed: "Instalados primeiro", sort_notinstalled: "Não instalados primeiro", sort_category: "Por categoria", newCustomInstall: "Nova instalação personalizada…", moreLabel: "Mais opções", menuDetails: "Ver detalhes",
@@ -451,7 +451,7 @@ const T = {
     netState: "Where it stands", netTs: "Tailscale on the host", netHs: "Headscale server", netTsd: "tsdproxy",
     netNotInstalled: "not installed", netNotRunning: "stopped", netRunning: "running", netInstalledOnly: "installed, stopped", netNoKey: "no authkey yet",
     netTailnet: "Network name", netTailnetHint: "the apps get names in it", netServer: "Headscale server address", netServerHint: "an address your devices can reach (the LAN does at home)",
-    netApply: "Apply", netNeed: "What the host still needs (once, with sudo):", netNowTs: "Tailscale will sign in: if a link shows up below, open it.", netDone: "Network applied.",
+    netInstallTs: "Install Tailscale", netInstallTsHint: "Opens the server console and runs the installer: it shows the commands and asks first (the sudo password is typed there).", netApply: "Apply", netNeed: "What the host still needs (once, with sudo):", netNowTs: "Tailscale will sign in: if a link shows up below, open it.", netDone: "Network applied.",
     netHttps: "Apps that insist on HTTPS do not work with Headscale:",
     pageApps: "My apps",
     sort_installed: "Installed first", sort_notinstalled: "Not installed first", sort_category: "By category", newCustomInstall: "New custom install…", moreLabel: "More options", menuDetails: "View details",
@@ -5540,6 +5540,8 @@ function consolePane(unit) {
     estado.textContent = t("logLive");
     ws.send(JSON.stringify({ t: "size", c: 100, r: 28 }));
     tela.focus();
+    // a command another page asked for (Settings → Network: install Tailscale): typed and run once the shell is up
+    if (unit === "host" && S.termPreload) { const c = S.termPreload; S.termPreload = null; setTimeout(() => enviar(`${c}\r`), 400); }
   };
   ws.onmessage = (ev) => { termFeed(term, String(ev.data)); if (!S.termTimer) S.termTimer = setTimeout(pintar, 30); };
   ws.onclose = () => { estado.textContent = t("logEnded"); if (S.termWs === ws) S.termWs = null; pintar(); };
@@ -6019,7 +6021,10 @@ async function networkSection(aoMudar) {
     fill(detalhe, h("p", { class: "muted" }, t("netDesc")[modo]),
       modo === "headscale" ? h("label", { class: "field" }, `${t("netServer")}`, url, h("small", { class: "muted" }, t("netServerHint"))) : null,
       modo !== "local" ? h("label", { class: "field" }, t("netTailnet"), nome, h("small", { class: "muted" }, t("netTailnetHint"))) : null,
-      faltaHost ? h("div", { class: "note" }, h("strong", {}, t("netNeed")), h("pre", {}, cmds.join("\n"))) : null);
+      faltaHost ? h("div", { class: "note" }, h("strong", {}, t("netNeed")), h("pre", {}, cmds.join("\n")),
+        !ts.installed ? h("div", { class: "row" }, h("button", { type: "button", onclick: () => {
+          S.termPreload = n.commands.install[0].split("   #")[0]; S.logTab = "console"; S.logMounted = null; setView("logs"); } }, t("netInstallTs")),
+          h("small", { class: "muted" }, t("netInstallTsHint"))) : null) : null);
   };
   const botoes = ["local", "tailscale", "headscale"].map((m) => {
     const b = h("button", { type: "button", "aria-pressed": String(modo === m), onclick: () => {

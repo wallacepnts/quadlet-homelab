@@ -48,6 +48,12 @@ jobs:
       - name: install.py lifecycle
         run: python3 test_install.py
 
+      # install-tailscale.sh --dry-run over os-release fixtures: the command it would run per distro.
+      - name: install-tailscale.sh
+        run: |
+          bash -n install-tailscale.sh bootstrap.sh
+          python3 test_install_tailscale.py
+
       # --prefix is a full sandbox: it only touches files, and neither systemctl
       # nor podman is executed — which is why this runs on a bare runner. It
       # covers what check.py cannot see: a manifest with no secret recipe, an

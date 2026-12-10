@@ -172,7 +172,7 @@ terminal faz e o que o painel faz não podem divergir.
 Apagar dados também é no painel, com a mesma trava de uma restauração: o formulário **Remover**
 tem "Apagar também os dados, os secrets e o .env", que pede o nome do serviço digitado, e o `qh`
 o pede de novo por conta própria. **Configurações** (no cabeçalho) guarda a regra de acesso (rede
-local, tailnet ou ambas, `qh --set-access`) e mostra quais serviços instalados não a seguem, com
+local, tailnet ou ambas, `qh --set-access`; sem o Tailscale no servidor, o botão **Instalar o Tailscale** abre o console do servidor e roda o `install-tailscale.sh`, que mostra cada comando e pergunta antes do `sudo`: o gerenciador de pacotes da distro, ou `transactional-update` e um reboot que você faz num host imutável; o `bootstrap.sh` oferece o mesmo) e mostra quais serviços instalados não a seguem, com
 um botão que a aplica a eles (uma atualização cada). **Atualizar todos**, em Meus apps, pega todo
 serviço que tem algo a pegar, um depois do outro: uma falha não interrompe os demais, e o job diz
 no fim que uma falhou. Cada unit instalada mostra a tag dela

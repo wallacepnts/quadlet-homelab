@@ -60,6 +60,7 @@ pt*)
     M_SAVED="rede salva:"
     M_NETNAME="nome da sua rede (os apps ganham nomes nela) [casa]:"
     M_NETAPPLY="para aplicar (instala o que falta e liga):"
+    M_TSASK="O Tailscale não está instalado neste computador. Instalar agora (mostra os comandos e pede confirmação; usa sudo)? [s/N]"
     M_PASK="De onde você vai abrir o painel?"
     M_P1="  1) só desta máquina     (127.0.0.1; de outro computador, por ssh -L)  [padrão]"
     M_P2="  2) da rede local        (qualquer aparelho da LAN, com a sua conta)"
@@ -111,6 +112,7 @@ pt*)
     M_SAVED="network saved:"
     M_NETNAME="name of your network (the apps get names in it) [casa]:"
     M_NETAPPLY="to apply it (installs what is missing and turns it on):"
+    M_TSASK="Tailscale is not installed on this computer. Install it now (shows the commands and asks first; uses sudo)? [y/N]"
     M_PASK="Where will you open the panel from?"
     M_P1="  1) this machine only    (127.0.0.1; from another computer, over ssh -L)  [default]"
     M_P2="  2) the local network    (any device on the LAN, with your account)"
@@ -237,7 +239,8 @@ if [ ! -f "$ACCESS_FILE" ] && [ -r /dev/tty ]; then
     read -r escolha < /dev/tty || escolha=""
     # The network is part of the project: local only, Tailscale or Headscale. The choice is only recorded
     # here (network.json and the access rule); `qh --network` applies it, and the panel can change it later.
-    # Nothing is installed from this script.
+    # Nothing is installed without asking: Tailscale is offered below (install-tailscale.sh, which prints
+    # every command first); the rest is left to `qh --network` and the panel.
     case "$escolha" in
         1) rede=local;     modo=local ;;
         3) rede=headscale; modo=tailnet ;;
@@ -254,6 +257,14 @@ if [ ! -f "$ACCESS_FILE" ] && [ -r /dev/tty ]; then
     printf '%s\n' "$modo" > "$ACCESS_FILE"
     printf '{\n  "mode": "%s",\n  "server_url": "",\n  "tailnet": "%s"\n}\n' "$rede" "$nome" > "$(dirname "$ACCESS_FILE")/network.json"
     say "$M_SAVED $rede"
+    if [ "$rede" = tailscale ] && ! command -v tailscale >/dev/null 2>&1 && [ -r /dev/tty ] \
+       && [ "${PANEL_DRY:-}" != 1 ] && [ -f "$DEST/install-tailscale.sh" ]; then
+        printf '  %s ' "$M_TSASK"
+        read -r ts_ans < /dev/tty || ts_ans=""
+        case "$ts_ans" in
+            s|S|y|Y) bash "$DEST/install-tailscale.sh" --yes || true ;;
+        esac
+    fi
     if [ "$rede" != local ]; then
         say "$M_NETAPPLY"
         say "  qh --network $rede${nome:+ --tailnet $nome} --apply"

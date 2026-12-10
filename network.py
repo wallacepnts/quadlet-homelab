@@ -26,9 +26,9 @@ from pathlib import Path
 MODES = ("local", "tailscale", "headscale")
 HEADSCALE_URL_PORT = 8093            # the port apps/headscale publishes
 LABEL = re.compile(r"[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?")
+INSTALL_SCRIPT = Path(__file__).resolve().parent / "install-tailscale.sh"
 TS_COMMANDS = {
-    "install": ["sudo transactional-update pkg install tailscale   # then reboot (an immutable host)",
-                "# or, on a mutable one: your package manager, then `sudo systemctl enable --now tailscaled`"],
+    "install": ["bash '%s'   # shows each command and asks first; transactional-update + reboot on an immutable host" % INSTALL_SCRIPT],
     "service": ["sudo systemctl enable --now tailscaled"],
     "operator": ["sudo tailscale set --operator=$USER      # once: lets the store sign the host in, without root"],
 }
