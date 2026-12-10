@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Recyclarr",
+  "short_desc": {
+    "en": "TRaSH Guides profiles for Sonarr and Radarr.",
+    "pt": "Perfis do TRaSH Guides para o Sonarr e o Radarr."
+  },
+  "description": {
+    "en": "Applies the quality profiles and custom formats of the TRaSH Guides to Sonarr and Radarr once a day, from a YAML file; it has no web interface",
+    "pt": "Aplica os perfis de qualidade e os formatos personalizados dos TRaSH Guides ao Sonarr e ao Radarr uma vez por dia, a partir de um arquivo YAML; não tem interface web"
+  },
+  "author": "Recyclarr",
+  "source": "https://github.com/recyclarr/recyclarr",
+  "docs": "https://recyclarr.dev",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["video", "download"],
+  "secrets": { "recyclarr-api-key": "rand-hex 32" },
+  "config": { ".env.example": "%h/.config/containers/env/recyclarr.env" },
+  "icon": { "bg": "#2b4457", "bg2": "#16222c" }
+}

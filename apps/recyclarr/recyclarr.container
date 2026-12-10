@@ -1,0 +1,34 @@
+[Unit]
+Description=Recyclarr (TRaSH Guides profiles for Sonarr and Radarr)
+
+[Container]
+Image=ghcr.io/recyclarr/recyclarr
+ContainerName=recyclarr
+
+Network=tsdproxy-net.network
+
+EnvironmentFile=%h/.config/containers/env/recyclarr.env
+Secret=recyclarr-api-key,type=env,target=RECYCLARR_API_KEY
+
+Volume=%h/.config/containers/volumes/recyclarr/config:/config:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -qO- http://127.0.0.1:7983/livez | grep -q Healthy
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

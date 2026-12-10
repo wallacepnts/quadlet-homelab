@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-166 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+167 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (272 of the 276 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (273 of the 277 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -307,6 +307,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/radarr/icon.svg" width="48" height="48" alt=""> | [Radarr](./apps/radarr) | Movie collection manager. |
 | <img src="./apps/radicale/icon.svg" width="48" height="48" alt=""> | [Radicale](./apps/radicale) | A calendar and contacts server. |
 | <img src="./apps/rclone/icon.svg" width="48" height="48" alt=""> | [rclone](./apps/rclone) | Move files between your cloud accounts. |
+| <img src="./apps/recyclarr/icon.svg" width="48" height="48" alt=""> | [Recyclarr](./apps/recyclarr) | TRaSH Guides profiles for Sonarr and Radarr. |
 | <img src="./apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](./apps/retrom) | A library for your retro games. |
 | <img src="./apps/romm/icon.svg" width="48" height="48" alt=""> | [RomM](./apps/romm) | Your game ROM library, with a browser player. |
 | <img src="./apps/sabnzbd/icon.svg" width="48" height="48" alt=""> | [SABnzbd](./apps/sabnzbd) | A Usenet downloader. |

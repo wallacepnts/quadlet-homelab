@@ -206,6 +206,7 @@ motivo — e se mantém na mão.
 | `flatnotes` | no | **none** + `User=1000:1000` |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `recyclarr` | yes | **none** + `User=1000` |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `savapage` | no | 8 (`audit_write`, `chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `seerr` | yes | **none** + `UserNS=keep-id` |
@@ -1020,6 +1021,14 @@ O `PodmanArgs=--privileged` fica (`# check: ignore hardening` na unit): o entryp
 de propósito, porque o Proxmox roda o systemd como PID 1 e gerencia bridges, armazenamento e KVM por dentro; e o
 `NoNewPrivileges` contradiz o que o `--privileged` existe para conceder. O healthcheck usa `curl -k`: o Proxmox serve o próprio
 certificado autoassinado, e `http` simples responde `301`, o que não prova que a interface está no ar.
+
+### recyclarr
+
+Um servidor .NET (v9, `ghcr.io/recyclarr/recyclarr`, existem tags exatas como `9.0.0`; não há `latest`) que sincroniza os perfis do TRaSH Guides com o Sonarr e o Radarr no horário dele (todo dia à meia-noite; o `settings.yml` muda isso). Medido
+(2026-12-10, a imagem à mão com as flags da unit): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=64M`, `User=1000` (o padrão da própria imagem) e `NoNewPrivileges` foram todos aceitos; o servidor sobe, o `/livez` na 7983 responde
+`Healthy` por dentro (a sonda da unit, com o `wget` da imagem) e o `/config` recebe `logs`, `state` e `resources`. Recusa subir sem `RECYCLARR_API_KEY` de pelo menos 32 caracteres, que é um segredo próprio (`rand-hex 32`), não uma chave do Sonarr nem do Radarr.
+**Não exercitado:** uma sincronização de verdade contra um Sonarr ou Radarr (nenhum instalado no host de teste). A imagem v9 roda um servidor, não o cron das antigas (`CRON_SCHEDULE` e `RECYCLARR_CREATE_CONFIG` sumiram), e não cria configuração: quem escreve o `recyclarr.yml` é o usuário, como mostram as notas.
+Nenhuma porta é publicada (a API na 7982 é para scripts); ele entra na rede dos arr para alcançá-los pelo nome.
 
 ### rclone
 

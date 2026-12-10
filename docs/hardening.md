@@ -207,6 +207,7 @@ and is maintained by hand.
 | `flatnotes` | no | **none** + `User=1000:1000` |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `recyclarr` | yes | **none** + `User=1000` |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `savapage` | no | 8 (`audit_write`, `chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `seerr` | yes | **none** + `UserNS=keep-id` |
@@ -1021,6 +1022,14 @@ the backend never opened port 3000 in 2 of 9 starts, with nothing in any log.
 by design, because Proxmox runs systemd as PID 1 and manages bridges, storage and KVM from inside; and
 `NoNewPrivileges` contradicts what `--privileged` exists to grant. The health check uses `curl -k`: Proxmox serves its own
 self-signed certificate, and plain `http` answers `301`, which does not prove the interface is up.
+
+### recyclarr
+
+A .NET server (v9, `ghcr.io/recyclarr/recyclarr`, exact tags such as `9.0.0` exist; there is no `latest`) that syncs the TRaSH Guides profiles to Sonarr and Radarr on its own schedule (daily at midnight, `settings.yml` can change it). Measured
+(2026-12-10, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M`, `User=1000` (the image's own default) and `NoNewPrivileges` all accepted; the server starts, `/livez` on 7983 answers
+`Healthy` from inside (the unit's probe, with the image's `wget`), and `/config` receives `logs`, `state` and `resources`. It refuses to start without `RECYCLARR_API_KEY` of at least 32 characters, which is a secret of its own (`rand-hex 32`), not a Sonarr or Radarr key.
+**Not exercised:** a real sync against a Sonarr or Radarr (none installed on the test host). The v9 image runs a server, not the cron job of older ones (`CRON_SCHEDULE` and `RECYCLARR_CREATE_CONFIG` are gone), and creates no config: the user writes `recyclarr.yml`, which the notes show.
+No port is published (the API on 7982 is for scripts); it joins the network of the arr apps to reach them by name.
 
 ### rclone
 
