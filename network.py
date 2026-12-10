@@ -79,7 +79,7 @@ def tailscale_bin(env):
 
 def tailscale_state(ctx):
     """{installed, active, backend, ip, domain, operator} of the host's Tailscale client."""
-    saida = {"installed": False, "active": False, "backend": None, "ip": None, "domain": None, "operator": False, "tags": []}
+    saida = {"installed": False, "active": False, "backend": None, "ip": None, "domain": None, "operator": False, "tags": [], "node_id": None}
     binario = ctx["tailscale_bin"]()
     if not binario:
         return saida
@@ -94,6 +94,7 @@ def tailscale_state(ctx):
     ips = (d.get("Self") or {}).get("TailscaleIPs") or d.get("TailscaleIPs") or []
     saida["ip"] = next((i for i in ips if "." in i), None)
     saida["domain"] = (d.get("CurrentTailnet") or {}).get("MagicDNSSuffix") or None
+    saida["node_id"] = (d.get("Self") or {}).get("ID") or None
     saida["tags"] = [t for t in ((d.get("Self") or {}).get("Tags") or []) if isinstance(t, str)]
     # `tailscale set --operator` is what lets the user (the store) run `tailscale up` without root; it is
     # recorded in the prefs, and `tailscale debug prefs` shows it
@@ -180,6 +181,16 @@ def services_plan(on, apps, ctx):
         for e in entries:
             steps.append((f"clear svc:{e['name']}", lambda e=e: ctx["run"](serve_command(binario, e, off=True))))
         steps.append(("remember: Services off", lambda: save(home, {**cfg, "services": False})))
+    if on and ctx.get("approve"):
+        # The host approved through the API, for when autoApprovers does not match it (needs the services + devices:core scopes).
+        cliente = ctx["policy_client"]()
+        if cliente is None:
+            avisos.append("--approve needs QH_TS_CLIENT_ID and QH_TS_CLIENT_SECRET (a trust credential with the services and devices:core scopes).")
+        elif not ts.get("node_id"):
+            avisos.append("--approve: the node id of this host is not in `tailscale status`.")
+        else:
+            for e in entries:
+                steps.append((f"approve this host for svc:{e['name']} (API)", lambda e=e: tspolicy.approve(cliente, e["name"], ts["node_id"])))
     if ctx.get("policy"):
         # The policy file edited through the API (tspolicy): the diff is real (the file is read now), the write is a step.
         cliente = ctx["policy_client"]()
@@ -314,7 +325,7 @@ def selftest():
                "tsdproxy_setup": lambda u, k: chamadas.append(("tsd", u, k)), "tsdproxy_control": lambda u: chamadas.append(("control", u)),
                "write_tailnet": lambda n: chamadas.append(("tailnet", n)), "tailnet_from_host": lambda: "fromhost"}
         s = state(ctx)
-        assert s["tailscale"] == {"installed": True, "active": True, "backend": "Running", "ip": "100.64.0.1", "domain": DOM, "operator": True, "tags": []}, s["tailscale"]
+        assert s["tailscale"] == {"installed": True, "active": True, "backend": "Running", "ip": "100.64.0.1", "domain": DOM, "operator": True, "tags": [], "node_id": None}, s["tailscale"]
         assert s["tailnet"] == "casa" and s["tsdproxy"] == {"installed": True, "active": True, "authkey": True} and s["mode"] == "tailscale" and not s["chosen"]
         # local: the rule, the services that drift, tsdproxy stopped; nothing else is touched
         steps, av = plan("local", {}, ctx)
@@ -364,6 +375,20 @@ def selftest():
         assert ran == [["/bin/ts", "serve", "clear", "svc:memos"]] and load(tmp)["services"] is False
         ctx["run_read"] = lambda cmd: status if cmd[1] == "status" else '{"OperatorUser": "w"}'
         assert any("no tag" in a for a in services_plan(True, [], ctx)[1]), "a host with no tag is told so"
+        # --approve: one API step per Service, with this host's node id; no credential, only a warning
+        ctx["run_read"] = lambda cmd: tagged.replace('"Tags"', '"ID": "nXYZ", "Tags"') if cmd[1] == "status" else '{"OperatorUser": "w"}'
+        ctx["approve"], ctx["policy_client"] = True, lambda: None
+        steps, av, _ = services_plan(True, [], ctx)
+        assert len(steps) == 2 and any("QH_TS_CLIENT_ID" in a for a in av)
+        chamadas = []
+        ctx["policy_client"] = lambda: "cliente"
+        orig, tspolicy.approve = tspolicy.approve, lambda c, n, i: chamadas.append((c, n, i))
+        try:
+            for _, fn in services_plan(True, [], ctx)[0]:
+                fn()
+        finally:
+            tspolicy.approve = orig
+        assert chamadas == [("cliente", "memos", "nXYZ")], chamadas
     print("network selftest: ok")
 
 

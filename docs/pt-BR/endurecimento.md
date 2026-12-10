@@ -509,6 +509,13 @@ modos `external` a desligam no drop-in (`HealthCmd=none`, `Notify=false`) e espe
 espera pede uma conexão que fica aberta, não uma recusada; testado contra uma porta sem backend, que falha). E o modo MongoDB 4.4 mantém a pasta de dados própria
 (`volumes/any-sync-bundle/mongo44`, `/data/db`) e o shell antigo `mongo` na sonda: o MongoDB 5.0 em diante exige AVX.
 
+**Os modos `external` e `external44` rodam o bundle sem capabilities e como 1000 (2026-12-10, pelo systemd, cópias com outros nomes, MongoDB 8.0.4 e 4.4.30).** A unit do tudo em um guarda
+`DAC_OVERRIDE` e `FOWNER` por causa dos arquivos `0600` antigos do MongoDB embutido, e esses modos não os têm: o drop-in (`options/mode-external*.container.conf`) põe `User=1000` e um `AddCapability=` vazio, que zera a
+lista da unit principal (o comando gerado tem `--cap-drop all`, nenhum `--cap-add` e `--user 1000`). O `qh` faz o `chown` da pasta `data` para o 1000 numa **instalação** (ele lê o `User=` do drop-in), então a primeira
+subida já a encontra pronta. Resultado: `CapEff` vazio, `ReadOnly=true`, o `filenode` no ar contra o MongoDB e o Redis endurecidos, `listeners open`, a porta publicada segurando uma conexão aberta, o mesmo depois de um
+`restart`, nenhum `permission denied` no log. **Não vale para uma instância que já existe num desses modos:** a atualização não faz `chown`, então um `/data` deixado pela unit antiga (root) não seria gravável pelo 1000;
+reinstale (ou rode `podman unshare chown -R 1000:1000` na pasta `data` antes). A tabela acima conta o arquivo da unit principal, por isso continua dizendo 2.
+
 **Por que não há opção SQLite (regra 22).** O bundle não tem banco mais leve para escolher: o `start-bundle --help` (1.7.0-2026-10-12) lista uma URI de
 MongoDB, uma URI de Redis, um bucket S3 para os arquivos e um diretório de dados, e mais nada de armazenamento. O compose do projeto sobe o MongoDB como
 conjunto de réplicas (`--replSet rs0`) e o Redis com o módulo RedisBloom. A regra 22 faz do padrão o jeito como o projeto distribui, e a imagem tudo-em-um do próprio projeto, que traz os

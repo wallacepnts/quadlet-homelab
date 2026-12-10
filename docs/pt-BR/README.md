@@ -400,6 +400,8 @@ Services; o tsdproxy continua o padrão.
 
 `--policy` (com `--services`) também grava as linhas `grants` e `autoApprovers` no arquivo de política pela API, entre comentários `// qh:services … begin/end` (o resto do arquivo, comentários inclusos, fica como está; `off` tira as linhas). Ele lê a política antes, então o teste em seco mostra a diferença real, guarda uma cópia em `~/.local/share/quadlet-homelab/policy-backups/`, pede ao Tailscale que valide o texto e grava com `If-Match` (uma mudança feita no admin nesse meio tempo não é sobrescrita). Pede `QH_TS_CLIENT_ID` e `QH_TS_CLIENT_SECRET` de uma credencial com o escopo `policy_file`; até agora só testado contra um servidor falso.
 
+`--approve` (com `--services on`) aprova este host como hospedeiro de cada Service pela API (`POST /tailnet/-/services/svc:<app>/device/<id do nó>/approved`), para quando o `autoApprovers` da política não o casa; pede os escopos `services` e `devices:core` nas mesmas duas variáveis. A chamada em si foi feita à mão numa tailnet de verdade; a opção foi testada contra um servidor falso.
+
 ## Num servidor ARM
 
 Quase toda imagem aqui publica variante `arm64` e instala sem mudança. Três

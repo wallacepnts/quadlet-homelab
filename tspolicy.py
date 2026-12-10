@@ -212,6 +212,20 @@ class Client:
             raise PolicyError(f"writing the policy failed (HTTP {st}): {corpo.strip()[:300]}")
 
 
+def approve(cliente, nome, node_id):
+    """Approve this host as a host of `svc:<nome>` (the policy's autoApprovers did not match it): needs the `services` and
+    `devices:core` scopes. Approving an approved host changes nothing."""
+    cliente.token()
+    st, corpo, _ = cliente._req("POST", f"/api/v2/tailnet/-/services/svc:{nome}/device/{node_id}/approved",
+                                corpo=json.dumps({"approved": True}), cab={"Content-Type": "application/json"})
+    if st == 404:
+        raise PolicyError(f"svc:{nome}: the host is not listed for it yet (is the Service defined, and `tailscale serve` run?)")
+    if st == 403:
+        raise PolicyError("the credential cannot approve hosts (it needs the services and devices:core scopes)")
+    if st != 200:
+        raise PolicyError(f"approving svc:{nome} failed (HTTP {st}): {corpo.strip()[:200]}")
+
+
 def backup(texto, pasta):
     pasta = Path(pasta)
     pasta.mkdir(parents=True, exist_ok=True)
@@ -285,6 +299,9 @@ def selftest():
             if self.path.endswith("/acl/validate"):
                 estado["validou"] += 1
                 return self._r(400, '{"message": "bad"}') if estado["recusa"] else self._r(200, "{}")
+            if "/device/" in self.path and self.path.endswith("/approved"):
+                estado.setdefault("aprov", []).append((self.path, corpo))
+                return self._r(404) if "/svc:nope/" in self.path else self._r(200, "{}")
             if self.headers.get("If-Match") != estado["etag"]:
                 return self._r(412)
             estado["puts"].append(corpo)
@@ -325,6 +342,14 @@ def selftest():
         except PolicyError as e:
             assert "refused" in str(e)
         assert len(estado["puts"]) == 1
+        # approving the host: the path carries the Service and the node id, the body says approved
+        approve(cl, "memos", "nABC123CNTRL")
+        assert estado["aprov"][-1] == ("/api/v2/tailnet/-/services/svc:memos/device/nABC123CNTRL/approved", '{"approved": true}')
+        try:
+            approve(cl, "nope", "nABC123CNTRL")
+            raise AssertionError("an unknown Service has to fail")
+        except PolicyError as e:
+            assert "not listed" in str(e)
         # wrong secret
         try:
             Client("id1", "nope", base_url).get()

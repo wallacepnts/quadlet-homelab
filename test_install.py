@@ -547,6 +547,8 @@ def scenario_local(home):
     dropin = next(path(home, "systemd").rglob("any-sync-bundle.container.d/20-options.conf")).read_text()
     check("HealthCmd=none" in dropin and "Notify=false" in dropin and "ExecStartPost=" in dropin,
           "options: the -minimal image has no shell, so the mode turns the in-container probe off and waits for the port from the host")
+    check("User=1000" in dropin and "AddCapability=\n" in dropin,
+          "options: with no embedded MongoDB the external mode runs the bundle as 1000 and clears the capabilities the all-in-one unit keeps")
     check(next(path(home, "env").rglob("any-sync-bundle-redis.env")).read_text().count("REDIS_MAXMEMORY=256mb") == 1,
           "options: the redis container has an .env of its own (any-sync-bundle-redis.env), from its own example")
     envf = next(path(home, "env").rglob("any-sync-bundle.env"))

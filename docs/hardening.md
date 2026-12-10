@@ -512,6 +512,13 @@ cannot run on it; the `external` modes turn it off in the drop-in (`HealthCmd=no
 against a port with no backend, which fails). And the MongoDB 4.4 mode keeps its own data folder (`volumes/any-sync-bundle/mongo44`, `/data/db`) and the
 old `mongo` shell in its probe: MongoDB 5.0 and later need AVX.
 
+**The `external` and `external44` modes run the bundle with no capabilities and as 1000 (2026-12-10, through systemd, copies with other names, MongoDB 8.0.4 and 4.4.30).** The reason the all-in-one unit keeps
+`DAC_OVERRIDE` and `FOWNER` is the embedded MongoDB's old `0600` files, and these modes have none: their drop-in (`options/mode-external*.container.conf`) sets `User=1000` and an empty `AddCapability=`, which clears the
+list the main unit declares (the generated command has `--cap-drop all`, no `--cap-add`, `--user 1000`). `qh` chowns the `data` folder to 1000 on an **install** (the drop-in's `User=` is what it reads), so the first
+start finds it ready. Result: `CapEff` empty, `ReadOnly=true`, `filenode` up against the hardened MongoDB and Redis, `listeners open`, the published port holding a connection open, the same after a `restart`, no
+`permission denied` in the log. **Not for an instance that already exists in one of these modes:** an update does not chown, so a `/data` left by the older root unit would not be writable by 1000; reinstall it
+(or `podman unshare chown -R 1000:1000` on its `data` folder first). The table above counts the main unit file, which is why it still says 2.
+
 **Why there is no SQLite option (rule 22).** The bundle has no lighter database to choose: `start-bundle --help` (1.7.0-2026-10-12) lists a
 MongoDB URI, a Redis URI, an S3 bucket for the files and a data directory, and nothing else for storage. Upstream's compose starts MongoDB as a replica set
 (`--replSet rs0`) and Redis with the RedisBloom module. Rule 22 makes the default how the project distributes it, and the project's own all-in-one image, which carries both inside it, is that: so the

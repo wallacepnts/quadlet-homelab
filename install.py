@@ -6321,11 +6321,11 @@ def run_network(mode, opts, apply, prefix=None):
     return 0
 
 
-def run_services(on, apply, prefix=None, policy=False):
+def run_services(on, apply, prefix=None, policy=False, approve=False):
     """`qh --services [on|off]`: advertise the web apps as Tailscale Services (or clear them). Returns the exit code."""
     home = Path(prefix) if prefix else Path.home()
     ctx = network_ctx(home, prefix)
-    ctx["policy"] = policy
+    ctx["policy"], ctx["approve"] = policy, approve
     steps, avisos, texto = network.services_plan(on, None, ctx)
     if not steps:
         for w in avisos:
@@ -6422,6 +6422,9 @@ def main():
     ap.add_argument("--policy", action="store_true",
                     help=loc("with --services: also edit the tailnet policy file through the API (grants and autoApprovers between marker comments; "
                              "backup, validate, If-Match); needs QH_TS_CLIENT_ID and QH_TS_CLIENT_SECRET with the policy_file scope"))
+    ap.add_argument("--approve", action="store_true",
+                    help=loc("with --services on: approve this host as the host of each Service through the API, for when the policy's "
+                             "autoApprovers does not match it; needs QH_TS_CLIENT_ID and QH_TS_CLIENT_SECRET with the services and devices:core scopes"))
     ap.add_argument("--tailnet", metavar="NAME", help=loc("with --network: the tailnet's name (the apps' names on it)"))
     ap.add_argument("--login-server", metavar="URL", help=loc("with --network headscale: the address of the Headscale server"))
     ap.add_argument("--instance", metavar="NAME",
@@ -6466,7 +6469,7 @@ def main():
     _rede = network.load(casa_inst)
     NETWORK_MODE = _rede["mode"] if _rede["chosen"] else "tailscale"
     if a.services:
-        return run_services(a.services == "on", a.apply, a.prefix, a.policy)
+        return run_services(a.services == "on", a.apply, a.prefix, a.policy, a.approve)
     if a.network is not None:
         if a.network is not True and a.network not in network.MODES:
             ap.error(f"--network is one of: {', '.join(network.MODES)}")
