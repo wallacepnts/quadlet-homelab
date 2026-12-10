@@ -1,22 +1,15 @@
 [Unit]
 Description=Zabbix (monitoring web interface)
-After=zabbix-server.service
-Requires=zabbix-server.service
 
 [Container]
-Image=docker.io/zabbix/zabbix-web-nginx-pgsql
+Image=docker.io/zabbix/zabbix-web-nginx-mysql
 ContainerName=zabbix
 
 Network=tsdproxy-net.network
 Network=zabbix-net.network
 PublishPort=8098:8080
 
-Environment=DB_SERVER_HOST=zabbix-postgres
-Environment=POSTGRES_DB=zabbix
-Environment=POSTGRES_USER=zabbix
-Environment=ZBX_SERVER_HOST=zabbix-server
-Environment=PHP_TZ=America/Sao_Paulo
-Secret=zabbix-postgres-password,type=env,target=POSTGRES_PASSWORD
+EnvironmentFile=%h/.config/containers/env/zabbix.env
 
 Tmpfs=/tmp:size=64M
 DropCapability=ALL

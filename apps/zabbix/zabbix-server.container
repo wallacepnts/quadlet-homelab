@@ -1,9 +1,10 @@
 [Unit]
-Description=Zabbix server (collects, evaluates and stores the monitoring data)
+Description=Zabbix server on PostgreSQL (collects, evaluates and stores the monitoring data)
 After=zabbix-postgres.service
 Requires=zabbix-postgres.service
 
 [Container]
+# check: ignore ports — the same 10051 on purpose. The two servers are the two database choices of the install and never run together.
 Image=docker.io/zabbix/zabbix-server-pgsql
 ContainerName=zabbix-server
 RunInit=true

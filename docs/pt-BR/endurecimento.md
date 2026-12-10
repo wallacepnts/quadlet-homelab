@@ -295,8 +295,10 @@ motivo — e se mantém na mão.
 | `wger` | yes | **none** |
 | `wud` | yes | **none** |
 | `zabbix` | no | **none** + `User=1997` |
+| `zabbix-mysql` | yes | **none** + `User=999:999` |
 | `zabbix-postgres` | yes | **none** + `User=70` |
 | `zabbix-server` | yes | **none** + `User=1997` |
+| `zabbix-server-mysql` | yes | **none** + `User=1997` |
 | `zerobyte` | yes | 1 (`dac_read_search`) |
 | `zigbee2mqtt` | yes | **none** |
 | `zigbee2mqtt-mosquitto` | yes | **none** + `User=1883` |
@@ -1134,6 +1136,8 @@ todos, `NoNewPrivileges`, e o server e o Postgres somente leitura (o server
 precisa só de um `/tmp` de 64 MB). A interface web **não** é somente leitura: o
 entrypoint grava a configuração do nginx em `/etc/nginx` a cada start. As duas
 imagens do Zabbix já rodam como uid 1997.
+
+**O banco é uma opção de instalação** (regra 22). O `compose.yaml` do próprio projeto (8.0) sobe o MySQL e deixa o PostgreSQL no `compose_pgsql.yaml`; por isso o MySQL é o padrão: `zabbix-mysql` (`mysql:8.4.13`, iniciado com as flags do compose `--skip-mysqlx --character-set-server=utf8mb4 --collation-server=utf8mb4_bin --log_bin_trust_function_creators=1`), `zabbix-server-mysql` e a imagem web `zabbix-web-nginx-mysql`. O PostgreSQL 17 (`zabbix-postgres`, `zabbix-server`, `zabbix-web-nginx-pgsql`) é o outro valor, e o de quem instalou antes da opção: a loja lê isso das units no host, então nada se move. Medido em `alpine-8.0.0` pelo systemd, cada variante sozinha: a interface web responde à API (`user.login`), um grupo de hosts criado por ela sobrevive a um restart, zero capabilities, server e banco somente leitura. O MySQL roda como `User=999:999` com `/var/run/mysqld` em tmpfs do dono dele, como o `gitea-mysql`; a senha de root é aleatória e ninguém a guarda. O PostgreSQL do compose é o 18; este repositório fica no 17 porque a major do diretório de dados não é um bump, e uma instalação nova ainda poderá pedir o 18.
 
 O `RunInit=true` no server é obrigatório, não estético: sem ele o stop espera os
 10 s e termina em SIGKILL. Com ele, 1–2 s.

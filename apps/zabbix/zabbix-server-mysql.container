@@ -1,0 +1,41 @@
+[Unit]
+Description=Zabbix server on MySQL (collects, evaluates and stores the monitoring data)
+After=zabbix-mysql.service
+Requires=zabbix-mysql.service
+
+[Container]
+# check: ignore ports — the same 10051 on purpose. The two servers are the two database choices of the install and never run together.
+Image=docker.io/zabbix/zabbix-server-mysql
+ContainerName=zabbix-server-mysql
+RunInit=true
+
+Network=zabbix-net.network
+PublishPort=10051:10051
+
+Environment=DB_SERVER_HOST=zabbix-mysql
+Environment=MYSQL_DATABASE=zabbix
+Environment=MYSQL_USER=zabbix
+Secret=zabbix-mysql-password,type=env,target=MYSQL_PASSWORD
+
+StopTimeout=30
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=1997
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL nc -z 127.0.0.1 10051 || exit 1
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=120s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

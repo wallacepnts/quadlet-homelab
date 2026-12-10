@@ -297,8 +297,10 @@ and is maintained by hand.
 | `wger` | yes | **none** |
 | `wud` | yes | **none** |
 | `zabbix` | no | **none** + `User=1997` |
+| `zabbix-mysql` | yes | **none** + `User=999:999` |
 | `zabbix-postgres` | yes | **none** + `User=70` |
 | `zabbix-server` | yes | **none** + `User=1997` |
+| `zabbix-server-mysql` | yes | **none** + `User=1997` |
 | `zerobyte` | yes | 1 (`dac_read_search`) |
 | `zigbee2mqtt` | yes | **none** |
 | `zigbee2mqtt-mosquitto` | yes | **none** + `User=1883` |
@@ -1135,6 +1137,8 @@ anywhere, `NoNewPrivileges`, and the server and Postgres read-only (the server
 needs only a 64 MB `/tmp`). The web interface is **not** read-only: its
 entrypoint writes the nginx configuration into `/etc/nginx` on every start.
 Both Zabbix images already run as uid 1997.
+
+**The database is an install option** (rule 22). The project's own `compose.yaml` (8.0) starts MySQL and keeps PostgreSQL in `compose_pgsql.yaml`, so MySQL is the default: `zabbix-mysql` (`mysql:8.4.13`, started with the compose's flags `--skip-mysqlx --character-set-server=utf8mb4 --collation-server=utf8mb4_bin --log_bin_trust_function_creators=1`), `zabbix-server-mysql` and the web image `zabbix-web-nginx-mysql`. PostgreSQL 17 (`zabbix-postgres`, `zabbix-server`, `zabbix-web-nginx-pgsql`) is the other value, and the one an install made before the option has: the store reads it from the units on the host, so nothing moves. Measured on `alpine-8.0.0` through systemd, each variant on its own: the web interface answers the API (`user.login`), a host group created through it survives a restart, no capabilities, the server and the database read-only. MySQL runs as `User=999:999` with `/var/run/mysqld` as a tmpfs owned by that user, like `gitea-mysql`; its root password is random and kept by nobody. The compose's PostgreSQL is 18; this repository stays on 17 because a major of the data directory is not a bump, and a new install can still ask for it later.
 
 `RunInit=true` on the server is required, not cosmetic: without it a stop waits
 the 10 s and ends in SIGKILL. With it, 1–2 s.

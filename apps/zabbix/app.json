@@ -6,8 +6,8 @@
     "pt": "Monitora os seus servidores e a sua rede."
   },
   "description": {
-    "en": "Monitoring of servers, networks and services with agents, SNMP, triggers and alerts — server, web interface and PostgreSQL",
-    "pt": "Monitoramento de servidores, redes e serviços com agentes, SNMP, triggers e alertas — server, interface web e PostgreSQL"
+    "en": "Monitoring of servers, networks and services with agents, SNMP, triggers and alerts — server, web interface and a database (MySQL or PostgreSQL)",
+    "pt": "Monitoramento de servidores, redes e serviços com agentes, SNMP, triggers e alertas — server, interface web e um banco (MySQL ou PostgreSQL)"
   },
   "author": "zabbix",
   "source": "https://github.com/zabbix/zabbix",
@@ -16,7 +16,37 @@
   "architectures": ["amd64", "arm64", "riscv64", "ppc64le", "s390x"],
   "category": "Monitoring",
   "tags": ["monitoring", "network"],
-  "secrets": { "zabbix-postgres-password": "rand-hex 24" },
+  "secrets": { "zabbix-mysql-password": "rand-hex 24", "zabbix-postgres-password": "rand-hex 24" },
+  "config": {
+    ".env.example": "%h/.config/containers/env/zabbix.env",
+    "zabbix-mysql.env.example": "%h/.config/containers/env/zabbix-mysql.env"
+  },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco?" },
+      "default": "mysql",
+      "values": {
+        "mysql": {
+          "label": {
+            "en": "MySQL 8.4 (what the project's own compose starts, the default)",
+            "pt": "MySQL 8.4 (o que o compose do próprio projeto sobe, o padrão)"
+          },
+          "units": ["zabbix-server-mysql", "zabbix-mysql"],
+          "secrets": ["zabbix-mysql-password:MYSQL_PASSWORD"],
+          "image": { "repo": "docker.io/zabbix/zabbix-web-nginx-mysql", "tag": "alpine-{version}" }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 17 (the other database the project supports; what this repository used before)",
+            "pt": "PostgreSQL 17 (o outro banco que o projeto suporta; o que este repositório usava antes)"
+          },
+          "units": ["zabbix-server", "zabbix-postgres"],
+          "secrets": ["zabbix-postgres-password:POSTGRES_PASSWORD"],
+          "image": { "repo": "docker.io/zabbix/zabbix-web-nginx-pgsql", "tag": "alpine-{version}" }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#cb2415" },
   "units": {
     "zabbix": { "upstream": "zabbix/zabbix-docker", "image": "alpine-{version}" },
@@ -29,6 +59,11 @@
         "database": "zabbix",
         "password": "zabbix-postgres-password"
       }
+    },
+    "zabbix-server-mysql": { "upstream": "zabbix/zabbix-docker", "image": "alpine-{version}" },
+    "zabbix-mysql": {
+      "upstream": "registry:^8\\.4\\.[0-9]+$",
+      "db": { "kind": "mysql", "user": "zabbix", "database": "zabbix", "password": "zabbix-mysql-password" }
     }
   }
 }
