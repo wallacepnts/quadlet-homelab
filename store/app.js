@@ -10,6 +10,9 @@ const T = {
     noInstall: "Não dá para instalar este app daqui.",
     play: "Iniciar / retomar", pause: "Pausar", stopApp: "Parar", pausedBadge: "pausado",
     notes: "Notas",
+    account: "Conta", accSignedAs: (u) => `Você entrou como ${u}.`, accToken: "Você entrou com o token. Aqui você cria uma conta ou redefine a senha de uma existente.", accSignOut: "Sair",
+    accCurrent: "Senha atual", accNew: "Nova senha (8 ou mais caracteres)", accNew2: "Repita a nova senha", accSave: "Trocar a senha", accSaved: "Senha trocada.", accMismatch: "As senhas não são iguais.",
+    accUserName: "Usuário", accMake: "Criar ou redefinir a conta", accMade: "Conta salva. Saia e entre com ela.",
     settings: "Configurações", accessRule: "Como os apps são acessados", saveRule: "Salvar regra", applyRule: "Aplicar aos instalados",
     accessDesc: { local: "Sem tsdproxy: os apps abrem pela porta da rede local.", tailnet: "A porta da LAN fica fechada.", both: "As duas portas abertas; o Abrir oferece os dois caminhos." },
     power: "Servidor", powerDesc: "Reinicia ou desliga a máquina inteira, com todos os apps. Não funciona com uma tarefa em andamento.",
@@ -293,6 +296,9 @@ const T = {
     noInstall: "It cannot be installed from here.",
     play: "Start / resume", pause: "Pause", stopApp: "Stop", pausedBadge: "paused",
     notes: "Notes",
+    account: "Account", accSignedAs: (u) => `You are signed in as ${u}.`, accToken: "You signed in with the token. Here you make an account or reset the password of an existing one.", accSignOut: "Sign out",
+    accCurrent: "Current password", accNew: "New password (8 or more characters)", accNew2: "Repeat the new password", accSave: "Change the password", accSaved: "Password changed.", accMismatch: "The passwords differ.",
+    accUserName: "User name", accMake: "Make or reset the account", accMade: "Account saved. Sign out and sign in with it.",
     settings: "Settings", accessRule: "How apps are reached", saveRule: "Save rule", applyRule: "Apply to the installed",
     accessDesc: { local: "No tsdproxy: the apps open on the LAN port.", tailnet: "The LAN port stays closed.", both: "Both ports open; Open offers both ways." },
     power: "Server", powerDesc: "Restarts or shuts down the whole machine, with every app. It does not work while a task is running.",
@@ -4478,6 +4484,7 @@ async function renderSettings() {
       h("div", { class: "row" },
         h("button", { type: "button", onclick: () => rodar(false) }, t("saveRule")),
         h("button", { type: "button", class: "ghost", onclick: () => rodar(true) }, t("applyRule")))),
+    await accountSection(),
     await tzSection(),
     await appearanceSection(),
     await alertsSection(),
@@ -4499,6 +4506,34 @@ async function renderSettings() {
   });
   $("s-body").classList.add("set-layout");
   fill($("s-body"), indice, colunas);
+}
+
+// The account of the panel: your name, the password, and the way out. A session opened with the token (the way back in when the password is lost) makes or resets accounts instead.
+async function accountSection() {
+  let a;
+  try { a = await api("/api/account"); } catch (e) { return null; }
+  const msg = h("p", { class: "muted", role: "status" });
+  const campo = (rotulo, tipo, nome, auto) => [h("label", { for: `ac-${nome}` }, rotulo), h("input", { id: `ac-${nome}`, name: nome, type: tipo, autocomplete: auto, required: true })];
+  const val = (f, n) => f.elements[n].value;
+  const enviar = (caminho, corpo, ok) => async (ev) => {
+    ev.preventDefault();
+    const f = ev.target;
+    msg.className = "muted";
+    if (val(f, "p1") !== val(f, "p2")) { msg.className = "bad"; msg.textContent = t("accMismatch"); return; }
+    try { await api(caminho, corpo(f)); msg.textContent = t(ok); f.reset(); }
+    catch (e) { msg.className = "bad"; msg.textContent = String(e.message); }
+  };
+  const form = a.token_session
+    ? h("form", { class: "stack", onsubmit: enviar("/api/account/user", (f) => ({ username: val(f, "username"), password: val(f, "p1") }), "accMade") },
+        ...campo(t("accUserName"), "text", "username", "username"), ...campo(t("accNew"), "password", "p1", "new-password"), ...campo(t("accNew2"), "password", "p2", "new-password"),
+        h("div", { class: "row" }, h("button", { type: "submit" }, t("accMake"))))
+    : h("form", { class: "stack", onsubmit: enviar("/api/account/password", (f) => ({ current: val(f, "current"), new: val(f, "p1") }), "accSaved") },
+        ...campo(t("accCurrent"), "password", "current", "current-password"), ...campo(t("accNew"), "password", "p1", "new-password"), ...campo(t("accNew2"), "password", "p2", "new-password"),
+        h("div", { class: "row" }, h("button", { type: "submit" }, t("accSave"))));
+  return h("section", {}, h("h3", {}, t("account")),
+    h("p", { class: a.token_session ? "note" : "muted" }, a.token_session ? t("accToken") : t("accSignedAs")(a.user)),
+    form, msg,
+    h("div", { class: "row" }, h("a", { href: "/logout", class: "button ghost" }, t("accSignOut"))));
 }
 
 // Restart or shut down the machine: each button asks once more, and a restart waits for the panel to answer again.

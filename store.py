@@ -186,6 +186,20 @@ PT = {
     "use another home (to test without touching the real one)":
         "usar outro home (para testar sem tocar no real)",
     "test the store against a sandbox": "testar a loja contra um sandbox",
+    "the user name is 3 to 32 letters, digits, dots, dashes or underscores":
+        "o nome de usuário tem de 3 a 32 letras, números, pontos, traços ou sublinhados",
+    "the password needs at least 8 characters": "a senha precisa de pelo menos 8 caracteres",
+    "sign in with an account to change its password": "entre com uma conta para trocar a senha dela",
+    "the current password is wrong": "a senha atual está errada",
+    "only a session opened with the token can make or reset accounts":
+        "só uma sessão aberta com o token pode criar ou redefinir contas",
+    "invalid request": "pedido inválido",
+    "no account yet: open the address and make one (the token proves it is you)":
+        "ainda não há conta: abra o endereço e crie uma (o token prova que é você)",
+    "make an account, or reset its password (asks for it), and exit":
+        "criar uma conta, ou redefinir a senha dela (pergunta a senha), e sair",
+    "password": "senha", "again": "de novo", "the passwords differ": "as senhas não são iguais",
+    "account saved": "conta salva",
 }
 loc = qhui.translator(PT)
 
@@ -3806,6 +3820,121 @@ def cookie_for(token):
     return hashlib.sha256(f"qh-store:{token}".encode()).hexdigest()
 
 
+# -- accounts -------------------------------------------------------------------
+# A user name and a password, as in any panel. The token stays: it is what proves you are the person
+# who owns this host (it is a file only that person reads), so it creates the first account and it is
+# the way back in when the password is lost.
+
+USER_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,31}$")
+PASSWORD_MIN = 8
+SESSION_DAYS = 30
+TOKEN_USER = "@token"                      # a name no account can have: the session that came from the token
+
+
+def users_file():
+    return Path(PREFIX or Path.home()) / ".config/quadlet-homelab/store-users.json"
+
+
+def load_users():
+    try:
+        d = json.loads(users_file().read_text())
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_users(users):
+    f = users_file()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_name(f.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as fh:
+        json.dump(users, fh, indent=2)
+        fh.write("\n")
+    tmp.replace(f)
+
+
+def _scrypt(password, salt):
+    return hashlib.scrypt(password.encode(), salt=salt, n=2 ** 14, r=8, p=1, dklen=32)
+
+
+def hash_password(password):
+    salt = os.urandom(16)
+    return "scrypt$" + base64.b64encode(salt).decode() + "$" + base64.b64encode(_scrypt(password, salt)).decode()
+
+
+def verify_password(password, stored):
+    try:
+        alg, salt, digest = stored.split("$")
+        if alg != "scrypt":
+            return False
+        return hmac.compare_digest(_scrypt(password, base64.b64decode(salt)), base64.b64decode(digest))
+    except (ValueError, TypeError):
+        return False
+
+
+DUMMY_HASH = hash_password("not-a-real-password")     # an unknown name costs the same time as a wrong password
+
+
+def normalize_user(name):
+    return (name or "").strip().lower()
+
+
+def user_problem(name, password):
+    """Why this name and password cannot make an account ('' when they can)."""
+    if not USER_RE.match(name):
+        return loc("the user name is 3 to 32 letters, digits, dots, dashes or underscores")
+    if len(password) < PASSWORD_MIN:
+        return loc("the password needs at least 8 characters")
+    return ""
+
+
+def set_user(name, password):
+    """Make the account, or change its password (the sessions of the old one stop working)."""
+    users = load_users()
+    users[name] = {"hash": hash_password(password), "changed": datetime.datetime.now().isoformat(timespec="seconds")}
+    save_users(users)
+
+
+def check_login(name, password):
+    users = load_users()
+    stored = users.get(name, {}).get("hash", DUMMY_HASH)
+    ok = verify_password(password, stored)
+    return ok and name in users
+
+
+def _fingerprint(user, users, token):
+    """What a session is tied to: the password hash of the account (a new password ends its sessions), or the token (a new token does)."""
+    if user == TOKEN_USER:
+        return hashlib.sha256(f"token:{token}".encode()).hexdigest()[:16]
+    h = users.get(user, {}).get("hash")
+    return hashlib.sha256(f"{user}|{h}".encode()).hexdigest()[:16] if h else None
+
+
+def make_session(token, user):
+    """A signed cookie value: user, expiry and fingerprint. Stateless, so it survives a restart of the store."""
+    fp = _fingerprint(user, load_users(), token)
+    payload = f"{user}|{int(time.time()) + SESSION_DAYS * 86400}|{fp}"
+    key = hashlib.sha256(f"qh-store-session:{token}".encode()).digest()
+    sig = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
+    return base64.urlsafe_b64encode(f"{payload}|{sig}".encode()).decode().rstrip("=")
+
+
+def read_session(token, value):
+    """The user a cookie value proves, or None."""
+    try:
+        raw = base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)).decode()
+        user, exp, fp, sig = raw.rsplit("|", 3)
+        key = hashlib.sha256(f"qh-store-session:{token}".encode()).digest()
+        good = hmac.new(key, f"{user}|{exp}|{fp}".encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, good) or int(exp) < time.time():
+            return None
+        atual = _fingerprint(user, load_users(), token)
+        return user if atual and hmac.compare_digest(fp, atual) else None
+    except (ValueError, TypeError, UnicodeDecodeError):
+        return None
+
+
 # -- HTTP -----------------------------------------------------------------------
 
 class Handler(BaseHTTPRequestHandler):
@@ -3828,8 +3957,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _json(self, code, data):
-        self._send(code, json.dumps(data, ensure_ascii=False).encode())
+    def _json(self, code, data, headers=()):
+        self._send(code, json.dumps(data, ensure_ascii=False).encode(), headers=headers)
 
     def _shell(self, unit, shell="auto"):
         """A console in the unit's container: `podman exec -it` on a pty, over a WebSocket.
@@ -3944,10 +4073,19 @@ class Handler(BaseHTTPRequestHandler):
     def _redirect(self, where, headers=()):
         self._send(303, b"", "text/plain", [("Location", where), *headers])
 
-    def _logged(self):
+    def _session(self):
+        """The user of this request's cookie (TOKEN_USER for a session that came from the token), or None."""
         jar = cookies.SimpleCookie(self.headers.get("Cookie", ""))
-        valor = jar[COOKIE].value if COOKIE in jar else ""
-        return hmac.compare_digest(valor.encode(), cookie_for(self.token).encode())
+        return read_session(self.token, jar[COOKIE].value) if COOKIE in jar else None
+
+    def _logged(self):
+        return self._session() is not None
+
+    def _login_cookie(self, user):
+        """The Set-Cookie that signs `user` in; Secure when the proxy in front says it spoke https."""
+        https = self.headers.get("X-Forwarded-Proto", "").lower() == "https"
+        return ("Set-Cookie", f"{COOKIE}={make_session(self.token, user)}; Path=/; HttpOnly; SameSite=Strict; "
+                f"Max-Age={SESSION_DAYS * 86400}" + ("; Secure" if https else ""))
 
     def _body(self, limite=65536):
         n = int(self.headers.get("Content-Length") or 0)
@@ -4153,8 +4291,22 @@ class Handler(BaseHTTPRequestHandler):
             # query (no inline script, by the CSP), so the notice is put in the
             # HTML here — a fixed text, nothing from the request is echoed.
             html = (STATIC / ARQUIVOS["/login"]).read_text()
-            aviso = '<p class="erro" role="alert">Token inválido / Invalid token</p>' if q.get("e") == "1" else ""
+            avisos = {"1": "Usuário ou senha inválidos / Invalid user or password",
+                      "2": "Token inválido / Invalid token",
+                      "3": "As senhas não são iguais / The passwords differ",
+                      "4": "Nome de usuário inválido (3 a 32 letras, números, ponto, traço ou sublinhado) / Invalid user name (3 to 32 letters, digits, dots, dashes or underscores)",
+                      "5": "A senha precisa de pelo menos 8 caracteres / The password needs at least 8 characters",
+                      "6": "Já existe uma conta: entre com ela / An account already exists: sign in with it"}
+            aviso = f'<p class="erro" role="alert">{avisos[q["e"]]}</p>' if q.get("e") in avisos else ""
+            # The page has two forms and the server keeps one: making the first account (it needs the token), or signing in.
+            primeiro = not load_users()
+            for marca, fica in (("setup", primeiro), ("signin", not primeiro)):
+                a, b = f"<!--{marca}-->", f"<!--/{marca}-->"
+                i, j = html.index(a), html.index(b)
+                html = html[:i] + (html[i + len(a):j] if fica else "") + html[j + len(b):]
             return self._send(200, html.replace("<!--error-->", aviso).encode(), TIPOS[".html"])
+        if url.path == "/logout":
+            return self._redirect("/login", [("Set-Cookie", f"{COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0")])
         if url.path in ("/style.css", "/fonts/jakarta.woff2"):         # the login page draws with both
             return self._static(ARQUIVOS[url.path])
         if not self._logged():
@@ -4167,6 +4319,10 @@ class Handler(BaseHTTPRequestHandler):
         if m:
             return self._asset(m.group(1), m.group(2))
         lang = "pt" if q.get("lang") == "pt" else "en"
+        if url.path == "/api/account":
+            usuario = self._session()
+            return self._json(200, {"user": "" if usuario == TOKEN_USER else usuario, "token_session": usuario == TOKEN_USER,
+                                    "users": sorted(load_users())})
         if url.path == "/api/catalog":
             return self._json(200, catalog(lang))
         if url.path == "/api/updates":
@@ -4518,18 +4674,74 @@ class Handler(BaseHTTPRequestHandler):
                 corpo = self._body()
             except ValueError:
                 return self._json(413, {"error": "too large"})
-            dado = parse_qs(corpo.decode(errors="replace")).get("token", [""])[0].strip()
-            if dado and hmac.compare_digest(dado.encode(), self.token.encode()):
-                return self._redirect("/", [("Set-Cookie", f"{COOKIE}={cookie_for(self.token)}; "
-                                             "Path=/; HttpOnly; SameSite=Strict")])
-            time.sleep(1)                 # a guess per second, not thousands
+            campos = {k: v[0] for k, v in parse_qs(corpo.decode(errors="replace")).items()}
+            if "token" in campos:         # the way back in when the password is lost, and what scripts use
+                dado = campos["token"].strip()
+                if dado and hmac.compare_digest(dado.encode(), self.token.encode()):
+                    return self._redirect("/", [self._login_cookie(TOKEN_USER)])
+                time.sleep(1)             # a guess per second, not thousands
+                return self._redirect("/login?e=2")
+            nome = normalize_user(campos.get("username"))
+            if nome and check_login(nome, campos.get("password", "")):
+                return self._redirect("/", [self._login_cookie(nome)])
+            time.sleep(1)
             return self._redirect("/login?e=1")
+        if url.path == "/setup":
+            # The first account: only while there is none, and only for whoever can read the token on this host.
+            try:
+                corpo = self._body()
+            except ValueError:
+                return self._json(413, {"error": "too large"})
+            campos = {k: v[0] for k, v in parse_qs(corpo.decode(errors="replace")).items()}
+            if load_users():
+                return self._redirect("/login?e=6")
+            dado = campos.get("token", "").strip()
+            if not (dado and hmac.compare_digest(dado.encode(), self.token.encode())):
+                time.sleep(1)
+                return self._redirect("/login?e=2")
+            nome, senha = normalize_user(campos.get("username")), campos.get("password", "")
+            if not USER_RE.match(nome):
+                return self._redirect("/login?e=4")
+            if senha != campos.get("password2", ""):
+                return self._redirect("/login?e=3")
+            if len(senha) < PASSWORD_MIN:
+                return self._redirect("/login?e=5")
+            set_user(nome, senha)
+            return self._redirect("/", [self._login_cookie(nome)])
         if not self._logged():
             return self._json(401, {"error": "login"})
         # A header a plain <form> cannot send: a page elsewhere that posts here
         # with the cookie still fails, without a CSRF token to keep in sync.
         if self.headers.get("X-QH-Store") != "1":
             return self._json(403, {"error": "missing X-QH-Store"})
+        if url.path in ("/api/account/password", "/api/account/user"):
+            try:
+                d = json.loads(self._body() or b"{}")
+            except (ValueError, json.JSONDecodeError):
+                return self._json(400, {"error": loc("invalid request")})
+            usuario = self._session()
+            if url.path == "/api/account/password":
+                # Your own password: the old one is asked again, so a stolen cookie is not enough to take the account.
+                if usuario in (None, TOKEN_USER):
+                    return self._json(400, {"error": loc("sign in with an account to change its password")})
+                nova = str(d.get("new", ""))
+                if not check_login(usuario, str(d.get("current", ""))):
+                    time.sleep(1)
+                    return self._json(403, {"error": loc("the current password is wrong")})
+                problema = user_problem(usuario, nova)
+                if problema:
+                    return self._json(400, {"error": problema})
+                set_user(usuario, nova)
+                return self._json(200, {"ok": True}, [self._login_cookie(usuario)])
+            # An account made, or its password reset, by a session that came from the token (the owner of the host).
+            if usuario != TOKEN_USER:
+                return self._json(403, {"error": loc("only a session opened with the token can make or reset accounts")})
+            nome, senha = normalize_user(d.get("username")), str(d.get("password", ""))
+            problema = user_problem(nome, senha)
+            if problema:
+                return self._json(400, {"error": problema})
+            set_user(nome, senha)
+            return self._json(200, {"ok": True, "users": sorted(load_users())})
         if url.path == "/api/ui/background":
             try:
                 dados = self._body(BG_MAX)
@@ -5291,6 +5503,8 @@ def serve(listen):
         print(loc("the store is at") + f" http://{endereco}", flush=True)
     print((loc("token created in") if novo else loc("the token is in"))
           + f" {token_file()}  ({loc('read it with')}: cat {token_file()})", flush=True)
+    if not load_users():
+        print(loc("no account yet: open the address and make one (the token proves it is you)"), flush=True)
     return servidores
 
 
@@ -5330,13 +5544,45 @@ def selftest():
             st, _, _ = pedir("/api/catalog")
             assert st == 401, st
             st, h, _ = pedir("/login", b"token=wrong")
-            assert st == 303 and "e=1" in h["Location"], h["Location"]
-            _, _, pagina = pedir("/login?e=1")
+            assert st == 303 and "e=2" in h["Location"], h["Location"]
+            _, _, pagina = pedir("/login?e=2")
             assert b"Token inv\xc3\xa1lido" in pagina and b'role="alert"' in pagina, "a refused token says so"
             _, _, limpa = pedir("/login")
-            assert b"erro" not in limpa and b"<!--error-->" not in limpa, "and the plain page does not"
+            assert b"erro" not in limpa and b"<!--error-->" not in limpa and b"<!--setup-->" not in limpa, "and the plain page does not"
             _, _, tentativa = pedir("/login?e=1%3Cscript%3E")
             assert b"<script>" not in tentativa, "nothing from the query is echoed"
+            # No account yet: the page offers to make the first one, with the token; the sign-in form is not there
+            assert b'action="/setup"' in limpa and b'name="password2"' in limpa and b'action="/login"' not in limpa
+            forma = lambda **kw: urllib.parse.urlencode(kw).encode()
+            for ruim, esperado in ((dict(username="ana", password="long-enough-1", password2="long-enough-1", token="wrong"), "e=2"),
+                                   (dict(username="a b", password="long-enough-1", password2="long-enough-1", token=token), "e=4"),
+                                   (dict(username="ana", password="long-enough-1", password2="different-1", token=token), "e=3"),
+                                   (dict(username="ana", password="short", password2="short", token=token), "e=5")):
+                st, h, _ = pedir("/setup", forma(**ruim))
+                assert st == 303 and esperado in h["Location"] and "Set-Cookie" not in h, (ruim, h["Location"])
+            assert not users_file().exists(), "a refused setup makes no account"
+            st, h, _ = pedir("/setup", forma(username="Ana", password="long-enough-1", password2="long-enough-1", token=token))
+            assert st == 303 and h["Location"] == "/" and "HttpOnly" in h["Set-Cookie"], h
+            conta = h["Set-Cookie"].split(";")[0]
+            assert oct(users_file().stat().st_mode & 0o777) == "0o600" and "long-enough-1" not in users_file().read_text(), "hashed, 0600"
+            assert "ana" in load_users(), "the name is kept lowercase"
+            st, h, _ = pedir("/setup", forma(username="eve", password="long-enough-1", password2="long-enough-1", token=token))
+            assert st == 303 and "e=6" in h["Location"], "a second setup is refused once an account exists"
+            _, _, entrar = pedir("/login")
+            assert b'name="username"' in entrar and b'action="/setup"' not in entrar and b'name="token"' in entrar, "now: sign in, with the token as the way back"
+            st, h, _ = pedir("/login", forma(username="ana", password="wrong-password"))
+            assert st == 303 and "e=1" in h["Location"] and "Set-Cookie" not in h
+            st, h, _ = pedir("/login", forma(username="nobody", password="long-enough-1"))
+            assert st == 303 and "e=1" in h["Location"], "an unknown name is refused like a wrong password"
+            _, _, avisa = pedir("/login?e=1")
+            assert b"Usu\xc3\xa1rio ou senha inv\xc3\xa1lidos" in avisa
+            st, h, _ = pedir("/login", forma(username=" ANA ", password="long-enough-1"))
+            assert st == 303 and h["Location"] == "/", "name case and spaces do not matter"
+            conta = h["Set-Cookie"].split(";")[0]
+            assert pedir("/api/account", headers={"Cookie": conta})[0] == 200
+            assert json.loads(pedir("/api/account", headers={"Cookie": conta})[2])["user"] == "ana"
+            adulterado = conta[:-2] + ("AA" if not conta.endswith("AA") else "BB")
+            assert pedir("/api/account", headers={"Cookie": adulterado})[0] == 401, "a changed cookie is refused"
             st, h, _ = pedir("/login", f"token={token}".encode())
             assert st == 303 and h["Location"] == "/", h
             biscoito = h["Set-Cookie"].split(";")[0]
@@ -5344,6 +5590,28 @@ def selftest():
             assert "HttpOnly" in h["Set-Cookie"] and "SameSite=Strict" in h["Set-Cookie"]
             ok = {"Cookie": biscoito}
             api = {**ok, "X-QH-Store": "1", "Content-Type": "application/json"}
+
+            # The account area: the token session makes accounts, an account session changes its own password
+            assert json.loads(pedir("/api/account", headers=ok)[2]) == {"user": "", "token_session": True, "users": ["ana"]}
+            st, _, corpo = pedir("/api/account/user", json.dumps({"username": "bob", "password": "bobs-password-1"}).encode(), api)
+            assert st == 200 and json.loads(corpo)["users"] == ["ana", "bob"], corpo
+            assert pedir("/api/account/user", json.dumps({"username": "bob", "password": "x"}).encode(), api)[0] == 400, "a short password is refused"
+            conta_api = {"Cookie": conta, "X-QH-Store": "1", "Content-Type": "application/json"}
+            assert pedir("/api/account/user", json.dumps({"username": "eve", "password": "eves-password-1"}).encode(), conta_api)[0] == 403, "an account cannot make accounts"
+            assert pedir("/api/account/password", json.dumps({"current": "x", "new": "new-password-1"}).encode(), api)[0] == 400, "the token session has no password of its own"
+            st, _, _ = pedir("/api/account/password", json.dumps({"current": "wrong", "new": "new-password-1"}).encode(), conta_api)
+            assert st == 403, "the current password is asked again"
+            assert pedir("/api/account/password", json.dumps({"current": "long-enough-1", "new": "short"}).encode(), conta_api)[0] == 400
+            st, h, _ = pedir("/api/account/password", json.dumps({"current": "long-enough-1", "new": "new-password-1"}).encode(), conta_api)
+            assert st == 200 and "Set-Cookie" in h, "a new session comes back with the new password"
+            nova_conta = h["Set-Cookie"].split(";")[0]
+            assert pedir("/api/account", headers={"Cookie": conta})[0] == 401, "the old password's sessions stop working"
+            assert pedir("/api/account", headers={"Cookie": nova_conta})[0] == 200
+            assert pedir("/login", forma(username="ana", password="long-enough-1"))[1]["Location"].endswith("e=1"), "the old password no longer signs in"
+            assert pedir("/login", forma(username="bob", password="bobs-password-1"))[1]["Location"] == "/"
+            st, h, _ = pedir("/logout", headers={"Cookie": nova_conta})
+            assert st == 303 and h["Location"] == "/login" and "Max-Age=0" in h["Set-Cookie"], "signing out clears the cookie"
+            assert pedir("/login", b"token=" + token.encode(), headers={"X-Forwarded-Proto": "https"})[1]["Set-Cookie"].endswith("; Secure"), "behind an https proxy the cookie is Secure"
 
             st, h, corpo = pedir("/", headers=ok)
             assert st == 200 and b"app.js" in corpo and "script-src 'self'" in h["Content-Security-Policy"]
@@ -6913,6 +7181,7 @@ def main():
                     + " (QH_STORE_LISTEN)")
     ap.add_argument("--prefix", help=loc("use another home (to test without touching the real one)"))
     ap.add_argument("--selftest", action="store_true", help=loc("test the store against a sandbox"))
+    ap.add_argument("--set-user", metavar="NAME", help=loc("make an account, or reset its password (asks for it), and exit"))
     a = ap.parse_args()
     if a.selftest:
         selftest()
@@ -6920,6 +7189,20 @@ def main():
     global PREFIX
     PREFIX = a.prefix
     I.SANDBOX = bool(a.prefix)
+    if a.set_user:
+        import getpass
+        nome = normalize_user(a.set_user)
+        senha = getpass.getpass(loc("password") + ": ")
+        if senha != getpass.getpass(loc("again") + ": "):
+            print(loc("the passwords differ"), file=sys.stderr)
+            return 1
+        problema = user_problem(nome, senha)
+        if problema:
+            print(problema, file=sys.stderr)
+            return 1
+        set_user(nome, senha)
+        print(loc("account saved") + f": {nome}")
+        return 0
     if not PREFIX:
         threading.Thread(target=alerts_loop, daemon=True).start()
     *outros, ultimo = serve(a.listen)

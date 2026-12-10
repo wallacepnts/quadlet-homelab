@@ -259,14 +259,16 @@ podman rootless precisa do `newuidmap` com setuid.
 
 O `bootstrap.sh` a instala e a sobe: copia a unit para `~/.config/systemd/user/`, pergunta uma
 vez de onde o painel será aberto (gravando `QH_STORE_LISTEN` num drop-in para a rede local ou a
-tailnet), a inicia, e mostra o endereço e o token de login. Rodar de novo mantém a resposta,
+tailnet), a inicia, e mostra o endereço e o token da primeira visita. Rodar de novo mantém a resposta,
 reinicia o painel com o código novo e os mostra outra vez. `NO_PANEL=1` pula tudo isso. A unit
 chama `~/.local/bin/qh-store`, o link que o `bootstrap.sh` cria. Na mão:
 
 ```bash
 systemctl --user enable --now ~/quadlet-homelab/store/qh-store.service
-cat ~/.config/quadlet-homelab/store-token       # o login
+cat ~/.config/quadlet-homelab/store-token       # o token, para a primeira visita
 ```
+
+**O login é um usuário e uma senha.** A primeira visita pede para criar a conta, e o token prova que você é o dono do host (um arquivo que só você lê), então ninguém mais toma um painel vazio. Depois disso o painel entra com o nome e a senha, mantém você entrando por 30 dias (um cookie assinado, `HttpOnly`, `SameSite=Strict` e `Secure` atrás de um proxy https) e tem um cartão **Configurações → Conta** para trocar a senha ou sair. As senhas ficam com hash scrypt em `~/.config/quadlet-homelab/store-users.json` (modo 0600), e uma senha nova encerra as sessões da antiga. **O token continua como o caminho de volta**: *Esqueci a senha* na tela de login entra com ele, e Configurações → Conta redefine qualquer conta (é também o que os scripts usam). Sem tela, `qh-store --set-user NOME` cria a conta ou redefine a senha pelo terminal.
 
 Cada serviço instalado tem um seletor de **Acesso**: seguir a regra, rede
 local, tailnet ou os dois. Escolher um salva uma exceção
@@ -301,8 +303,7 @@ quanto durou e a saída. É uma linha de JSON por ação em
 fica só o último pedaço de 20 000 caracteres, as credenciais de login que o
 `qh` imprime depois de uma instalação são mascaradas como `***`, e o arquivo é
 cortado pela metade mais nova quando passa de 2 MB. O "de" é o endereço que a
-loja viu; atrás do tsdproxy é o do proxy, já que existe um token só e portanto
-um usuário só.
+loja viu; atrás do tsdproxy é o do proxy, seja qual for a conta que entrou.
 
 Cada painel também tem links para o projeto, a documentação e as issues dele, as
 releases, a página da imagem no registry e a receita deste repositório. O
@@ -465,8 +466,9 @@ o `real` só lê e pré-visualiza, o `sandbox` também aplica, então aponte-o s
 para uma loja iniciada com `--prefix`). Nenhum dos dois está no CI, que é só
 Python.
 
-Quem tiver o token instala e remove serviços como você. Trate-o como uma chave
-SSH. Para revogar, apague o arquivo e reinicie o serviço.
+Quem tiver o token, ou a senha de uma conta, instala e remove serviços como você. Trate o token como uma chave
+SSH. Para revogá-lo, apague o arquivo e reinicie o serviço (as sessões abertas com ele terminam); para
+revogar uma conta, apague-a de `store-users.json`.
 
 `qh-store --prefix /tmp/test` aponta a loja para um sandbox, como o
 `qh --prefix`. O `qh-store --selftest` cobre o login, as checagens das

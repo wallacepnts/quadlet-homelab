@@ -271,14 +271,16 @@ the setuid `newuidmap`.
 
 `bootstrap.sh` installs and starts it: it copies the unit to `~/.config/systemd/user/`, asks once
 where the panel will be opened from (writing `QH_STORE_LISTEN` into a drop-in for the local
-network or the tailnet), starts it, and prints the address and the login token. A re-run keeps
+network or the tailnet), starts it, and prints the address and the token for the first visit. A re-run keeps
 the answer, restarts the panel on the new code, and prints them again. `NO_PANEL=1` skips all of
 it. The unit starts `~/.local/bin/qh-store`, the link `bootstrap.sh` creates. By hand:
 
 ```bash
 systemctl --user enable --now ~/quadlet-homelab/store/qh-store.service
-cat ~/.config/quadlet-homelab/store-token       # the login
+cat ~/.config/quadlet-homelab/store-token       # the token, for the first visit
 ```
+
+**The login is a user name and a password.** The first visit asks you to make the account, and the token proves you own the host (a file only you read), so nobody else can claim an empty panel. After that the panel signs in with the name and the password, keeps you signed in for 30 days (a signed cookie, `HttpOnly`, `SameSite=Strict`, and `Secure` behind an https proxy) and has a **Settings → Account** card to change the password or sign out. The passwords are stored hashed with scrypt in `~/.config/quadlet-homelab/store-users.json` (mode 0600), and a new password ends the sessions of the old one. **The token stays as the way back in**: *Forgot the password* on the login page signs in with it, and Settings → Account then resets any account (it is also what scripts use). Without a screen, `qh-store --set-user NAME` makes the account or resets its password from the terminal.
 
 Each installed service has an **Access** picker: follow the rule, local
 network, tailnet, or both. Picking one saves an exception
@@ -313,7 +315,7 @@ It is one line of JSON per action in
 keeps only its last 20 000 characters, the login credentials `qh` prints after
 an install are masked as `***`, and the file is cut to its newest half when it
 passes 2 MB. "From" is the address the store saw; behind tsdproxy that is the
-proxy's, since there is one token and so one user. A click on a line opens its output in the same viewer the logs use
+proxy's, whichever account signed in. A click on a line opens its output in the same viewer the logs use
 (search, level filter, download).
 
 **Records** (the sidebar; it replaced the separate Logs page and the History window) is one page with four tabs: **Logs** (the
@@ -554,8 +556,9 @@ store/test/browser.js <url> <token-file> <out-dir> [real|sandbox]`; `real` only
 reads and previews, `sandbox` also applies, so point it only at a store started
 with `--prefix`). Neither is in the CI, which is Python only.
 
-Anyone holding the token can install and remove services as you. Treat it like
-an SSH key. To revoke it, delete the file and restart the service.
+Anyone holding the token, or the password of an account, can install and remove services as you. Treat the token
+like an SSH key. To revoke it, delete the file and restart the service (the sessions opened with it end); to
+revoke an account, delete it from `store-users.json`.
 
 `qh-store --prefix /tmp/test` points it at a sandbox, like `qh --prefix`.
 `qh-store --selftest` covers login, the request checks, and a full install

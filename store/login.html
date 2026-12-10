@@ -8,13 +8,45 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body class="login">
+<!--signin-->
+<div class="login-stack">
 <form method="post" action="/login" class="login-box">
   <div class="brand"><span class="mark" aria-hidden="true"></span><h1>qh store</h1></div>
   <!--error-->
-  <label for="token">Token</label>
-  <input id="token" name="token" type="password" autocomplete="current-password" autofocus required>
+  <label for="username">Usuário / User</label>
+  <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required>
+  <label for="password">Senha / Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
   <button type="submit">Entrar / Sign in</button>
+</form>
+<details class="login-recover">
+  <summary>Esqueci a senha / Forgot the password</summary>
+  <form method="post" action="/login">
+    <p class="hint">Entre com o token deste computador e redefina a senha em Configurações → Conta. / Sign in with this computer's token and reset the password in Settings → Account.</p>
+    <label for="token">Token</label>
+    <input id="token" name="token" type="password" autocomplete="off" required>
+    <button type="submit" class="ghost">Entrar com o token / Sign in with the token</button>
+    <p class="hint"><code>cat ~/.config/quadlet-homelab/store-token</code></p>
+  </form>
+</details>
+</div>
+<!--/signin-->
+<!--setup-->
+<form method="post" action="/setup" class="login-box">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><h1>qh store</h1></div>
+  <p class="hint">Crie a sua conta. O token prova que você é o dono deste computador. / Make your account. The token proves you own this computer.</p>
+  <!--error-->
+  <label for="username">Usuário / User</label>
+  <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required>
+  <label for="password">Senha (8 ou mais caracteres) / Password (8 or more characters)</label>
+  <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="password2">Repita a senha / Repeat the password</label>
+  <input id="password2" name="password2" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="token">Token</label>
+  <input id="token" name="token" type="password" autocomplete="off" required>
+  <button type="submit">Criar conta / Create account</button>
   <p class="hint"><code>cat ~/.config/quadlet-homelab/store-token</code></p>
 </form>
+<!--/setup-->
 </body>
 </html>
