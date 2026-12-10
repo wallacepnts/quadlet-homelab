@@ -13,10 +13,10 @@ const T = {
     tfaTitle: "Verificação em duas etapas", tfaOff: "Desligada. Com ela, depois da senha o painel pede um código de 6 dígitos do seu app autenticador.", tfaOn: (n) => `Ligada. Códigos de recuperação restantes: ${n}.`,
     tfaTurnOn: "Ligar", tfaScan: "Leia o QR code no app autenticador (Aegis, Google Authenticator, Bitwarden…) ou digite a chave:", tfaCode: "Código de 6 dígitos", tfaConfirm: "Confirmar e ligar",
     tfaCodesTitle: "Códigos de recuperação", tfaCodesNote: "Guarde estes códigos num lugar seguro: cada um entra uma vez, se você perder o celular. Eles não serão mostrados de novo.", tfaDone: "Pronto, guardei",
-    tfaDisable: "Desligar", tfaPassword: "Senha", tfaDisableBtn: "Desligar a verificação", tfaReset: "Tirar a verificação de uma conta (celular perdido)", tfaResetBtn: "Tirar a verificação", tfaResetDone: "Verificação removida.",
-    account: "Conta", accSignedAs: (u) => `Você entrou como ${u}.`, accToken: "Você entrou com o token. Aqui você cria uma conta ou redefine a senha de uma existente.", accSignOut: "Sair",
+    tfaDisable: "Desligar", tfaPassword: "Senha", tfaDisableBtn: "Desligar a verificação", tfaReset: "Tirar a verificação de OUTRA conta (celular perdido). A sua própria se desliga acima, com a senha e um código.", tfaResetBtn: "Tirar a verificação", tfaResetDone: "Verificação removida.",
+    account: "Conta", accSignedAs: (u) => `Você entrou como ${u}.`, accOthers: "Outras contas", accSignOut: "Sair",
     accCurrent: "Senha atual", accNew: "Nova senha (8 ou mais caracteres)", accNew2: "Repita a nova senha", accSave: "Trocar a senha", accSaved: "Senha trocada.", accMismatch: "As senhas não são iguais.",
-    accUserName: "Usuário", accMake: "Criar ou redefinir a conta", accMade: "Conta salva. Saia e entre com ela.",
+    accUserName: "Usuário", accMake: "Criar a conta ou redefinir a senha dela", accMade: "Conta salva.",
     settings: "Configurações", accessRule: "Como os apps são acessados", saveRule: "Salvar regra", applyRule: "Aplicar aos instalados",
     accessDesc: { local: "Sem tsdproxy: os apps abrem pela porta da rede local.", tailnet: "A porta da LAN fica fechada.", both: "As duas portas abertas; o Abrir oferece os dois caminhos." },
     power: "Servidor", powerDesc: "Reinicia ou desliga a máquina inteira, com todos os apps. Não funciona com uma tarefa em andamento.",
@@ -303,10 +303,10 @@ const T = {
     tfaTitle: "Two-factor sign-in", tfaOff: "Off. With it, after the password the panel asks for a 6-digit code from your authenticator app.", tfaOn: (n) => `On. Recovery codes left: ${n}.`,
     tfaTurnOn: "Turn on", tfaScan: "Scan the QR code with your authenticator app (Aegis, Google Authenticator, Bitwarden…) or type the key:", tfaCode: "6-digit code", tfaConfirm: "Confirm and turn on",
     tfaCodesTitle: "Recovery codes", tfaCodesNote: "Keep these codes somewhere safe: each one signs in once, if you lose your phone. They will not be shown again.", tfaDone: "Done, I saved them",
-    tfaDisable: "Turn off", tfaPassword: "Password", tfaDisableBtn: "Turn off two-factor", tfaReset: "Remove the two-factor of an account (lost phone)", tfaResetBtn: "Remove two-factor", tfaResetDone: "Two-factor removed.",
-    account: "Account", accSignedAs: (u) => `You are signed in as ${u}.`, accToken: "You signed in with the token. Here you make an account or reset the password of an existing one.", accSignOut: "Sign out",
+    tfaDisable: "Turn off", tfaPassword: "Password", tfaDisableBtn: "Turn off two-factor", tfaReset: "Remove the two-factor of ANOTHER account (lost phone). Yours is turned off above, with the password and a code.", tfaResetBtn: "Remove two-factor", tfaResetDone: "Two-factor removed.",
+    account: "Account", accSignedAs: (u) => `You are signed in as ${u}.`, accOthers: "Other accounts", accSignOut: "Sign out",
     accCurrent: "Current password", accNew: "New password (8 or more characters)", accNew2: "Repeat the new password", accSave: "Change the password", accSaved: "Password changed.", accMismatch: "The passwords differ.",
-    accUserName: "User name", accMake: "Make or reset the account", accMade: "Account saved. Sign out and sign in with it.",
+    accUserName: "User name", accMake: "Make the account or reset its password", accMade: "Account saved.",
     settings: "Settings", accessRule: "How apps are reached", saveRule: "Save rule", applyRule: "Apply to the installed",
     accessDesc: { local: "No tsdproxy: the apps open on the LAN port.", tailnet: "The LAN port stays closed.", both: "Both ports open; Open offers both ways." },
     power: "Server", powerDesc: "Restarts or shuts down the whole machine, with every app. It does not work while a task is running.",
@@ -4528,20 +4528,28 @@ async function accountSection() {
     const f = ev.target;
     msg.className = "muted";
     if (val(f, "p1") !== val(f, "p2")) { msg.className = "bad"; msg.textContent = t("accMismatch"); return; }
-    try { await api(caminho, corpo(f)); msg.textContent = t(ok); f.reset(); }
+    try { const r = await api(caminho, corpo(f)); msg.textContent = t(ok); f.reset(); return r; }
     catch (e) { msg.className = "bad"; msg.textContent = String(e.message); }
   };
-  const form = a.token_session
-    ? h("form", { class: "stack", onsubmit: enviar("/api/account/user", (f) => ({ username: val(f, "username"), password: val(f, "p1") }), "accMade") },
-        ...campo(t("accUserName"), "text", "username", "username"), ...campo(t("accNew"), "password", "p1", "new-password"), ...campo(t("accNew2"), "password", "p2", "new-password"),
-        h("div", { class: "row" }, h("button", { type: "submit" }, t("accMake"))))
-    : h("form", { class: "stack", onsubmit: enviar("/api/account/password", (f) => ({ current: val(f, "current"), new: val(f, "p1") }), "accSaved") },
-        ...campo(t("accCurrent"), "password", "current", "current-password"), ...campo(t("accNew"), "password", "p1", "new-password"), ...campo(t("accNew2"), "password", "p2", "new-password"),
-        h("div", { class: "row" }, h("button", { type: "submit" }, t("accSave"))));
+  const form = h("form", { class: "stack", onsubmit: enviar("/api/account/password", (f) => ({ current: val(f, "current"), new: val(f, "p1") }), "accSaved") },
+    ...campo(t("accCurrent"), "password", "current", "current-password"), ...campo(t("accNew"), "password", "p1", "new-password"), ...campo(t("accNew2"), "password", "p2", "new-password"),
+    h("div", { class: "row" }, h("button", { type: "submit" }, t("accSave"))));
+  // The other accounts of this panel: they are all equals (each one runs the panel), so a signed-in account makes them and resets their password or two-factor.
+  const outras = h("details", { class: "tfa" }, h("summary", {}, `${t("accOthers")} (${a.users.length})`),
+    h("p", { class: "muted" }, a.users.join(", ")),
+    h("form", { class: "stack", onsubmit: enviar("/api/account/user", (f) => ({ username: val(f, "username"), password: val(f, "p1") }), "accMade") },
+      ...campo(t("accUserName"), "text", "username", "off"), ...campo(t("accNew"), "password", "p1", "new-password"), ...campo(t("accNew2"), "password", "p2", "new-password"),
+      h("div", { class: "row" }, h("button", { type: "submit", class: "ghost" }, t("accMake")))),
+    h("form", { class: "stack", onsubmit: async (ev) => {
+      ev.preventDefault();
+      try { await api("/api/account/totp/reset", { username: ev.target.elements.who.value }); msg.className = "muted"; msg.textContent = t("tfaResetDone"); ev.target.reset(); }
+      catch (e) { msg.className = "bad"; msg.textContent = String(e.message); }
+    } }, h("p", { class: "muted" }, t("tfaReset")), h("label", { for: "ac-who" }, t("accUserName")), h("input", { id: "ac-who", name: "who", type: "text", autocomplete: "off", required: true }),
+      h("div", { class: "row" }, h("button", { type: "submit", class: "ghost" }, t("tfaResetBtn")))));
   return h("section", {}, h("h3", {}, t("account")),
-    h("p", { class: a.token_session ? "note" : "muted" }, a.token_session ? t("accToken") : t("accSignedAs")(a.user)),
+    h("p", { class: "muted" }, t("accSignedAs")(a.user)),
     form, msg,
-    twoFactorBlock(a),
+    twoFactorBlock(a), outras,
     h("div", { class: "row" }, h("a", { href: "/logout", class: "button ghost" }, t("accSignOut"))));
 }
 
@@ -4565,13 +4573,6 @@ function twoFactorBlock(a) {
   const campo = (rotulo, nome, tipo, auto) => [h("label", { for: `tf-${nome}` }, rotulo), h("input", { id: `tf-${nome}`, name: nome, type: tipo || "text", autocomplete: auto || "off", required: true })];
   const refaz = () => { api("/api/account").then((x) => fill(out, ...twoFactorParts(x))).catch(erro); };
   function twoFactorParts(x) {
-    if (x.token_session) {
-      return [h("h4", {}, t("tfaTitle")), h("p", { class: "muted" }, t("tfaReset")),
-        h("form", { class: "stack", onsubmit: async (ev) => {
-          ev.preventDefault();
-          try { await api("/api/account/totp/reset", { username: ev.target.elements.username.value }); msg.className = "muted"; msg.textContent = t("tfaResetDone"); ev.target.reset(); } catch (e) { erro(e); }
-        } }, ...campo(t("accUserName"), "username", "text", "off"), h("div", { class: "row" }, h("button", { type: "submit", class: "ghost" }, t("tfaResetBtn")))), msg];
-    }
     if (x.totp && x.totp.enabled) {
       return [h("h4", {}, t("tfaTitle")), h("p", { class: "muted" }, t("tfaOn")(x.totp.recovery_left)),
         h("form", { class: "stack", onsubmit: async (ev) => {

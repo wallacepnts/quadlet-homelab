@@ -24,11 +24,11 @@ Ele confere git/python3/podman e o `systemd --user`, cria as pastas do Podman,
 clona o repositório em `~/quadlet-homelab`, liga as ferramentas em `~/.local/bin` e
 **sobe o painel web** como um serviço `systemd --user` seu. Sem `sudo`, sem instalar
 pacote. Pergunta uma vez de onde você vai abrir o painel (só desta máquina, da rede local
-ou da tailnet) e termina mostrando o endereço e o token que cria a sua conta no primeiro acesso:
+ou da tailnet) e termina mostrando o endereço, onde você cria a sua conta no primeiro acesso:
 
 ```
   painel no ar: http://127.0.0.1:8484
-  primeiro acesso: crie a conta com o token: …
+  primeiro acesso: abra o endereço e crie a sua conta (usuário e senha) agora
 ```
 
 **Abra esse endereço num navegador: é assim que se usa isto.** O painel tem a Loja (os 83

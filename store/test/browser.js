@@ -1,7 +1,7 @@
 // Drives a real Chromium through the store over the DevTools protocol, takes screenshots and
 // reports anything the browser logged (errors, CSP violations). No dependencies: Node's own WebSocket.
 //
-//     node store/test/browser.js <base-url> <token-file> <out-dir> [real|sandbox]
+//     node store/test/browser.js <base-url> <credentials-file> <out-dir> [real|sandbox]   (the file: user name on line 1, password on line 2)
 //
 //   real     (default) reads and previews only — it never applies a customization, installs or removes.
 //   sandbox  also applies and reverts a customization; point it ONLY at a store started with --prefix.
@@ -49,13 +49,18 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   const clicaForm = (texto) => ev(`(() => { const b = [...document.querySelectorAll('#custom button')].find((x) => x.textContent === ${JSON.stringify(texto)}); if (!b) return false; b.click(); return true; })()`);
   const formTexto = () => ev("document.getElementById('custom').textContent");
 
-  // login: a wrong token first, through the real form, then the real one
+  // login: a wrong password first, through the real form, then the real one; a panel with no account yet asks to make it
   await ir(`${BASE}/login`);
-  await ev(`document.getElementById('token').value='errado'; document.querySelector('form').submit()`);
-  await esperar(1800); await ate("document.readyState === 'complete'");
-  console.log("após token errado:", await ev("location.pathname + location.search"), "| aviso:", await ev("(document.querySelector('.erro')||{}).textContent"));
-  const token = fs.readFileSync(TOKEN_FILE, "utf8").trim();
-  await ev(`document.getElementById('token').value=${JSON.stringify(token)}; document.querySelector('form').submit()`);
+  const [usuario, senha] = fs.readFileSync(TOKEN_FILE, "utf8").trim().split("\n");
+  const preenche = (campos) => ev(`(() => { const c = ${JSON.stringify(campos)}; for (const [k, v] of Object.entries(c)) document.getElementById(k).value = v; document.querySelector('form').submit(); })()`);
+  if (await ev("!!document.getElementById('password2')")) {
+    await preenche({ username: usuario, password: senha, password2: senha });
+  } else {
+    await preenche({ username: usuario, password: "errada-errada" });
+    await esperar(1800); await ate("document.readyState === 'complete'");
+    console.log("após senha errada:", await ev("location.pathname + location.search"), "| aviso:", await ev("(document.querySelector('.erro')||{}).textContent"));
+    await preenche({ username: usuario, password: senha });
+  }
   await esperar(800);
   console.log("grade carregou:", await ate("document.querySelectorAll('.card').length > 0"), "| azulejos:", await ev("document.querySelectorAll('.tile').length"));
   await esperar(2500);

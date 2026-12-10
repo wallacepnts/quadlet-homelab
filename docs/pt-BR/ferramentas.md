@@ -259,18 +259,31 @@ podman rootless precisa do `newuidmap` com setuid.
 
 O `bootstrap.sh` a instala e a sobe: copia a unit para `~/.config/systemd/user/`, pergunta uma
 vez de onde o painel será aberto (gravando `QH_STORE_LISTEN` num drop-in para a rede local ou a
-tailnet), a inicia, e mostra o endereço e o token da primeira visita. Rodar de novo mantém a resposta,
+tailnet), a inicia, e mostra o endereço, onde você cria a sua conta. Rodar de novo mantém a resposta,
 reinicia o painel com o código novo e os mostra outra vez. `NO_PANEL=1` pula tudo isso. A unit
 chama `~/.local/bin/qh-store`, o link que o `bootstrap.sh` cria. Na mão:
 
 ```bash
 systemctl --user enable --now ~/quadlet-homelab/store/qh-store.service
-cat ~/.config/quadlet-homelab/store-token       # o token, para a primeira visita
 ```
 
-**O login é um usuário e uma senha.** A primeira visita pede para criar a conta, e o token prova que você é o dono do host (um arquivo que só você lê), então ninguém mais toma um painel vazio. Depois disso o painel entra com o nome e a senha, mantém você entrando por 30 dias (um cookie assinado, `HttpOnly`, `SameSite=Strict` e `Secure` atrás de um proxy https) e tem um cartão **Configurações → Conta** para trocar a senha ou sair. As senhas ficam com hash scrypt em `~/.config/quadlet-homelab/store-users.json` (modo 0600), e uma senha nova encerra as sessões da antiga. **O token continua como o caminho de volta**: *Esqueci a senha* na tela de login entra com ele, e Configurações → Conta redefine qualquer conta (é também o que os scripts usam). Sem tela, `qh-store --set-user NOME` cria a conta ou redefine a senha pelo terminal.
+**O login é um usuário e uma senha.** A primeira visita pede para criar a conta (então faça isso logo depois de instalar: até lá,
+quem chegar primeiro ao endereço pode). Depois disso o painel entra com o nome e a senha, mantém você entrando por 30 dias (um
+cookie assinado, `HttpOnly`, `SameSite=Strict` e `Secure` atrás de um proxy https) e tem um cartão **Configurações → Conta** para
+trocar a senha, criar as outras contas (são todas iguais: cada uma comanda o painel), redefinir a senha de outra conta e sair. As
+senhas ficam com hash scrypt em `~/.config/quadlet-homelab/store-users.json` (modo 0600), e uma senha nova encerra as sessões da
+antiga. **Não há token para digitar.** O arquivo `store-token` é só o segredo com que os cookies de sessão são assinados: apagá-lo
+desconecta todo mundo. Uma senha perdida se redefine num terminal do host, que é a prova de que ele é seu: `qh-store --set-user NOME`
+cria a conta ou redefine a senha dela.
 
-**A verificação em duas etapas (TOTP)** é opcional, por conta, em **Configurações → Conta**: o painel mostra um QR code (feito pelo `qrmini.py`, um codificador pequeno só com a biblioteca padrão, conferido com o `qrencode`) e a chave para um app autenticador (Aegis, Google Authenticator, Bitwarden…), pede um código para provar que o app a tem, e então mostra **oito códigos de recuperação**, uma vez só. A partir daí a senha é só metade do login: o painel pede o código de 6 dígitos (RFC 6238, 30 s, com uma janela de tolerância de relógio, cada código vale uma vez) ou um código de recuperação, que também vale uma vez. Cinco tentativas erradas trancam a conta por cinco minutos. Ligar ou desligar encerra as outras sessões da conta, e desligar pede a senha e um código. Uma senha nova mantém a verificação da conta. **O token é o caminho de volta** se o celular se perder: uma sessão aberta com ele pula o código, e Configurações → Conta tira então a verificação de qualquer conta (`qh-store --reset-2fa NOME` faz o mesmo pelo terminal). Então o token, um arquivo que só o dono do host lê, continua sendo o único segredo a guardar.
+**A verificação em duas etapas (TOTP)** é opcional, por conta, em **Configurações → Conta**: o painel mostra um QR code (feito pelo
+`qrmini.py`, um codificador pequeno só com a biblioteca padrão, conferido com o `qrencode`) e a chave para um app autenticador (Aegis,
+Google Authenticator, Bitwarden…), pede um código para provar que o app a tem, e então mostra **oito códigos de recuperação**, uma vez
+só. A partir daí a senha é só metade do login: o painel pede o código de 6 dígitos (RFC 6238, 30 s, com uma janela de tolerância de
+relógio, cada código vale uma vez) ou um código de recuperação, que também vale uma vez. Cinco tentativas erradas trancam a conta por
+cinco minutos. Ligar ou desligar encerra as outras sessões da conta, e desligar pede a senha e um código. Uma senha nova mantém a
+verificação da conta. Se o celular se perder e os códigos de recuperação também, outra conta a remove (Configurações → Conta), ou um
+terminal do host: `qh-store --reset-2fa NOME`.
 
 Cada serviço instalado tem um seletor de **Acesso**: seguir a regra, rede
 local, tailnet ou os dois. Escolher um salva uma exceção
@@ -343,7 +356,7 @@ nada marca um serviço sozinho.
 
 **Console**: um botão Console numa unit rodando abre um shell dentro do container (`podman exec
 -it`, bash se a imagem tiver, senão sh) por WebSocket, escrito só com a biblioteca padrão
-(`wsterm.py`: o handshake, quadros de texto, ping/pong, fechamento e um pty). Quem tem o token já
+(`wsterm.py`: o handshake, quadros de texto, ping/pong, fechamento e um pty). Quem entra na loja já
 controla todos os serviços, então isto não dá poder novo, mas é um shell, então: o `Origin` do
 navegador tem de ser o do próprio servidor (um WebSocket não leva o cabeçalho `X-QH-Store`, e o
 cookie é `SameSite=Strict`), no máximo quatro consoles ficam abertos, um parado há 15 minutos é
@@ -442,7 +455,7 @@ estar a partir do piso sem privilégio e livre (não ser de outra unit nem estar
 em uso); uma capability tem de estar numa lista curta (as padrão do Podman mais
 `NET_RAW`, `SYS_NICE`, `MKNOD`, `AUDIT_WRITE`); um dispositivo tem de existir em
 `/dev`. Não há campo de imagem ou tag, porque a versão é do repositório (regra
-9), nem chave de privilégio: com o token da loja, qualquer das duas viraria um
+9), nem chave de privilégio: com uma conta da loja, qualquer das duas viraria um
 shell no seu host. Para isso, edite a unit à mão. O arquivo `.env` continua em
 **Configurar**; o formulário edita as linhas `Environment=`.
 
@@ -463,14 +476,13 @@ memory pids`, e depois sair e entrar de novo. Este caminho foi escrito e testado
 
 O `store/test/ui.js` roda a página no Node contra um DOM de mentira, e o
 `store/test/browser.js` a conduz num Chromium de verdade (`node
-store/test/browser.js <url> <arquivo-do-token> <pasta-de-saída> [real|sandbox]`;
+store/test/browser.js <url> <arquivo-de-credenciais> <pasta-de-saída> [real|sandbox]`;
 o `real` só lê e pré-visualiza, o `sandbox` também aplica, então aponte-o só
 para uma loja iniciada com `--prefix`). Nenhum dos dois está no CI, que é só
 Python.
 
-Quem tiver o token, ou a senha de uma conta, instala e remove serviços como você. Trate o token como uma chave
-SSH. Para revogá-lo, apague o arquivo e reinicie o serviço (as sessões abertas com ele terminam); para
-revogar uma conta, apague-a de `store-users.json`.
+Quem tiver a senha de uma conta instala e remove serviços como você. Para revogar uma conta, apague-a de
+`store-users.json`; para desconectar todo mundo de uma vez, apague `store-token` e reinicie o serviço.
 
 `qh-store --prefix /tmp/test` aponta a loja para um sandbox, como o
 `qh --prefix`. O `qh-store --selftest` cobre o login, as checagens das

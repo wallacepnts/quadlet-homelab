@@ -24,11 +24,11 @@ It checks git/python3/podman and `systemd --user`, creates Podman's folders,
 clones the repository into `~/quadlet-homelab`, links the tools into `~/.local/bin`, and
 **starts the web panel** as a `systemd --user` service of yours. No `sudo`, no packages
 installed. It asks once where you will open the panel from (this machine only, the local
-network, or the tailnet) and ends by printing the address and the token that makes your account on the first visit:
+network, or the tailnet) and ends by printing the address, where you make your account on the first visit:
 
 ```
   panel is up: http://127.0.0.1:8484
-  first access: make your account with the token: …
+  first access: open the address and make your account (user and password) now
 ```
 
 **Open that address in a browser: that is how you use this.** The panel has a Store (all

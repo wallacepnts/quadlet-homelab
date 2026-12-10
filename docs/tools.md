@@ -271,18 +271,30 @@ the setuid `newuidmap`.
 
 `bootstrap.sh` installs and starts it: it copies the unit to `~/.config/systemd/user/`, asks once
 where the panel will be opened from (writing `QH_STORE_LISTEN` into a drop-in for the local
-network or the tailnet), starts it, and prints the address and the token for the first visit. A re-run keeps
+network or the tailnet), starts it, and prints the address, where you make your account. A re-run keeps
 the answer, restarts the panel on the new code, and prints them again. `NO_PANEL=1` skips all of
 it. The unit starts `~/.local/bin/qh-store`, the link `bootstrap.sh` creates. By hand:
 
 ```bash
 systemctl --user enable --now ~/quadlet-homelab/store/qh-store.service
-cat ~/.config/quadlet-homelab/store-token       # the token, for the first visit
 ```
 
-**The login is a user name and a password.** The first visit asks you to make the account, and the token proves you own the host (a file only you read), so nobody else can claim an empty panel. After that the panel signs in with the name and the password, keeps you signed in for 30 days (a signed cookie, `HttpOnly`, `SameSite=Strict`, and `Secure` behind an https proxy) and has a **Settings → Account** card to change the password or sign out. The passwords are stored hashed with scrypt in `~/.config/quadlet-homelab/store-users.json` (mode 0600), and a new password ends the sessions of the old one. **The token stays as the way back in**: *Forgot the password* on the login page signs in with it, and Settings → Account then resets any account (it is also what scripts use). Without a screen, `qh-store --set-user NAME` makes the account or resets its password from the terminal.
+**The login is a user name and a password.** The first visit asks you to make the account (so do it right after installing: until
+then, whoever reaches the address first can). After that the panel signs in with the name and the password, keeps you signed in
+for 30 days (a signed cookie, `HttpOnly`, `SameSite=Strict`, and `Secure` behind an https proxy) and has a **Settings → Account**
+card to change the password, make the other accounts (they are all equals: each one runs the panel), reset another account's
+password and sign out. The passwords are stored hashed with scrypt in `~/.config/quadlet-homelab/store-users.json` (mode 0600), and
+a new password ends the sessions of the old one. **There is no token to type.** The file `store-token` is only the secret the
+session cookies are signed with: deleting it signs everyone out. A lost password is reset from a terminal on the host, which is
+the proof that you own it: `qh-store --set-user NAME` makes the account or resets its password.
 
-**Two-factor sign-in (TOTP)** is optional, per account, in **Settings → Account**: the panel shows a QR code (made by `qrmini.py`, a small stdlib encoder checked against `qrencode`) and the key for an authenticator app (Aegis, Google Authenticator, Bitwarden…), asks for a code to prove the app has it, and then shows **eight recovery codes**, once. From then on the password is only half of the sign-in: the panel asks for the 6-digit code (RFC 6238, 30 s, one step of clock drift allowed, each code works once) or a recovery code, which also works once. Five wrong attempts lock the account for five minutes. Turning it on or off ends the other sessions of the account, and turning it off asks for the password and a code. A new password keeps the two-factor of the account. **The token is the way back in** if the phone is lost: a session opened with it skips the code, and Settings → Account then removes the two-factor of any account (`qh-store --reset-2fa NAME` does the same from the terminal). So the token, a file only the owner of the host can read, stays the one secret to guard.
+**Two-factor sign-in (TOTP)** is optional, per account, in **Settings → Account**: the panel shows a QR code (made by `qrmini.py`, a
+small stdlib encoder checked against `qrencode`) and the key for an authenticator app (Aegis, Google Authenticator, Bitwarden…), asks for
+a code to prove the app has it, and then shows **eight recovery codes**, once. From then on the password is only half of the sign-in: the
+panel asks for the 6-digit code (RFC 6238, 30 s, one step of clock drift allowed, each code works once) or a recovery code, which also
+works once. Five wrong attempts lock the account for five minutes. Turning it on or off ends the other sessions of the account, and
+turning it off asks for the password and a code. A new password keeps the two-factor of the account. If the phone is lost and the
+recovery codes too, another account removes it (Settings → Account), or a terminal on the host does: `qh-store --reset-2fa NAME`.
 
 Each installed service has an **Access** picker: follow the rule, local
 network, tailnet, or both. Picking one saves an exception
@@ -362,7 +374,7 @@ It is a decision a person writes down: nothing marks a service by itself.
 
 **Console**: a Console button on a running unit opens a shell inside its container (`podman exec
 -it`, bash when the image has it, else sh) over a WebSocket, written with the standard library only
-(`wsterm.py`: the handshake, text frames, ping/pong, close, and a pty). Whoever holds the token
+(`wsterm.py`: the handshake, text frames, ping/pong, close, and a pty). Whoever signs in to the panel
 already controls every service, so this adds no power, but it is a shell, so: the browser's `Origin`
 must be this server's own (a WebSocket cannot carry the `X-QH-Store` header, and the cookie is
 `SameSite=Strict`), at most four consoles are open, one idle for 15 minutes is closed, and each
@@ -508,7 +520,7 @@ or above the unprivileged floor and free (not another unit's, not listening); a
 capability must be on a short list (Podman's defaults plus `NET_RAW`,
 `SYS_NICE`, `MKNOD`, `AUDIT_WRITE`); a device must exist under `/dev`. There is
 no image or tag field in the form, because the version belongs to the repository (rule 9),
-and no privileged switch: with the store's token, either would make it a shell
+and no privileged switch: with a signed-in account, either would make it a shell
 on your host. The `.env` file stays under **Configure**; the form edits the
 `Environment=` lines. For what the form cannot say, there is the code, below.
 
@@ -531,8 +543,8 @@ This is the power the form deliberately does not give, so the panel treats it wi
 - **If the service does not come up**, the previous `.container` is put back and the journal is printed, as in the form.
 - **The form is left out for a unit you rewrite**: its changes would be measured against a file that no longer is the
   unit. Edit the code, or use the form, not both at once.
-- Whoever holds the store's token can therefore make the host run any command as your user. That was already true of
-  the console and of installing apps, but this is the direct way: keep the token as you keep a shell.
+- Whoever signs in to the store can therefore make the host run any command as your user. That was already true of
+  the console and of installing apps, but this is the direct way: keep the password as you keep a shell.
 
 `qh --catalog` says which units are your own (`custom_unit`), and the action shows in the history as *own .container*.
 
@@ -554,13 +566,12 @@ memory pids`, then log out and in. This path was written and tested against a st
 
 `store/test/ui.js` runs the page in Node against a stand-in DOM, and
 `store/test/browser.js` drives a real Chromium through it (`node
-store/test/browser.js <url> <token-file> <out-dir> [real|sandbox]`; `real` only
+store/test/browser.js <url> <credentials-file> <out-dir> [real|sandbox]`; `real` only
 reads and previews, `sandbox` also applies, so point it only at a store started
 with `--prefix`). Neither is in the CI, which is Python only.
 
-Anyone holding the token, or the password of an account, can install and remove services as you. Treat the token
-like an SSH key. To revoke it, delete the file and restart the service (the sessions opened with it end); to
-revoke an account, delete it from `store-users.json`.
+Anyone with the password of an account can install and remove services as you. To revoke an account, delete it from
+`store-users.json`; to sign everyone out at once, delete `store-token` and restart the service.
 
 `qh-store --prefix /tmp/test` points it at a sandbox, like `qh --prefix`.
 `qh-store --selftest` covers login, the request checks, and a full install

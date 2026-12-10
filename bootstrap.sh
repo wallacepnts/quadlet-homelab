@@ -62,12 +62,12 @@ pt*)
     M_NETAPPLY="para aplicar (instala o que falta e liga):"
     M_PASK="De onde você vai abrir o painel?"
     M_P1="  1) só desta máquina     (127.0.0.1; de outro computador, por ssh -L)  [padrão]"
-    M_P2="  2) da rede local        (qualquer aparelho da LAN, com o token)"
+    M_P2="  2) da rede local        (qualquer aparelho da LAN, com a sua conta)"
     M_P3="  3) da tailnet           (precisa do Tailscale neste host)"
     M_PNOTS="o Tailscale não respondeu: o painel fica só nesta máquina."
     M_PUP="painel no ar:"
     M_PDOWN="o painel não subiu em 15 s — veja: journalctl --user -u qh-store -n 30"
-    M_PTOKEN="primeiro acesso: crie a conta com o token:"
+    M_PTOKEN="primeiro acesso: abra o endereço e crie a sua conta (usuário e senha) agora"
     M_PFW="se o firewall estiver ativo, libere a porta 8484 (ex.: sudo firewall-cmd --add-port=8484/tcp --permanent)"
     M_PLINGER="para o painel subir sozinho no boot: loginctl enable-linger $USER"
     M_PGPU="placa de vídeo: para os apps usarem a GPU (Jellyfin, Immich…), seu usuário precisa estar no grupo %s (e entrar de novo na sessão depois)."
@@ -113,12 +113,12 @@ pt*)
     M_NETAPPLY="to apply it (installs what is missing and turns it on):"
     M_PASK="Where will you open the panel from?"
     M_P1="  1) this machine only    (127.0.0.1; from another computer, over ssh -L)  [default]"
-    M_P2="  2) the local network    (any device on the LAN, with the token)"
+    M_P2="  2) the local network    (any device on the LAN, with your account)"
     M_P3="  3) the tailnet          (needs Tailscale on this host)"
     M_PNOTS="Tailscale did not answer: the panel stays on this machine only."
     M_PUP="panel is up:"
     M_PDOWN="the panel did not come up in 15 s — see: journalctl --user -u qh-store -n 30"
-    M_PTOKEN="first access: make your account with the token:"
+    M_PTOKEN="first access: open the address and make your account (user and password) now"
     M_PFW="if a firewall is active, open port 8484 (e.g. sudo firewall-cmd --add-port=8484/tcp --permanent)"
     M_PLINGER="so the panel starts at boot on its own: loginctl enable-linger $USER"
     M_PGPU="video card: for apps to use the GPU (Jellyfin, Immich…), your user has to be in the %s group (and log in again afterwards)."
@@ -308,7 +308,7 @@ setup_panel() {
     esac
     printf '\n'
     say "$M_PUP $PANEL_URL"
-    say "$M_PTOKEN $(cat "$token")"
+    say "$M_PTOKEN"
     loginctl enable-linger "$USER" >/dev/null 2>&1 || say "$M_PLINGER"
 }
 setup_panel

@@ -196,8 +196,10 @@ PT = {
     "only a session opened with the token can make or reset accounts":
         "só uma sessão aberta com o token pode criar ou redefinir contas",
     "invalid request": "pedido inválido",
-    "no account yet: open the address and make one (the token proves it is you)":
-        "ainda não há conta: abra o endereço e crie uma (o token prova que é você)",
+    "no account yet: open the address and make one":
+        "ainda não há conta: abra o endereço e crie uma",
+    "your own two-factor is turned off with the password and a code":
+        "a sua própria verificação em duas etapas se desliga com a senha e um código",
     "make an account, or reset its password (asks for it), and exit":
         "criar uma conta, ou redefinir a senha dela (pergunta a senha), e sair",
     "password": "senha", "again": "de novo", "the passwords differ": "as senhas não são iguais",
@@ -3829,14 +3831,14 @@ def cookie_for(token):
 
 
 # -- accounts -------------------------------------------------------------------
-# A user name and a password, as in any panel. The token stays: it is what proves you are the person
-# who owns this host (it is a file only that person reads), so it creates the first account and it is
-# the way back in when the password is lost.
+# A user name and a password, as in any panel. The first visit makes the first account; after that, a
+# signed-in account makes the others, and what was lost is recovered from a terminal on the host
+# (`qh-store --set-user NAME`, `qh-store --reset-2fa NAME`). The file `store-token` is no longer a login: it
+# is the secret the session cookies are signed with, and nobody types it.
 
 USER_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,31}$")
 PASSWORD_MIN = 8
 SESSION_DAYS = 30
-TOKEN_USER = "@token"                      # a name no account can have: the session that came from the token
 
 
 def users_file():
@@ -3915,9 +3917,7 @@ def check_login(name, password):
 
 def _fingerprint(user, users, token):
     """What a session is tied to: the password hash of the account and whether it has two-factor on (a new password,
-    or turning two-factor on or off, ends the sessions that came before), or the token (a new token does)."""
-    if user == TOKEN_USER:
-        return hashlib.sha256(f"token:{token}".encode()).hexdigest()[:16]
+    or turning two-factor on or off, ends the sessions that came before)."""
     rec = users.get(user, {})
     if not rec.get("hash"):
         return None
@@ -4186,7 +4186,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(303, b"", "text/plain", [("Location", where), *headers])
 
     def _session(self):
-        """The user of this request's cookie (TOKEN_USER for a session that came from the token), or None."""
+        """The account this request's cookie proves, or None."""
         jar = cookies.SimpleCookie(self.headers.get("Cookie", ""))
         return read_session(self.token, jar[COOKIE].value) if COOKIE in jar else None
 
@@ -4445,8 +4445,7 @@ class Handler(BaseHTTPRequestHandler):
         lang = "pt" if q.get("lang") == "pt" else "en"
         if url.path == "/api/account":
             usuario = self._session()
-            return self._json(200, {"user": "" if usuario == TOKEN_USER else usuario, "token_session": usuario == TOKEN_USER,
-                                    "users": sorted(load_users()), **({} if usuario == TOKEN_USER else {"totp": totp_state(usuario)})})
+            return self._json(200, {"user": usuario, "users": sorted(load_users()), "totp": totp_state(usuario)})
         if url.path == "/api/catalog":
             return self._json(200, catalog(lang))
         if url.path == "/api/updates":
@@ -4799,12 +4798,6 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 return self._json(413, {"error": "too large"})
             campos = {k: v[0] for k, v in parse_qs(corpo.decode(errors="replace")).items()}
-            if "token" in campos:         # the way back in when the password is lost, and what scripts use
-                dado = campos["token"].strip()
-                if dado and hmac.compare_digest(dado.encode(), self.token.encode()):
-                    return self._redirect("/", [self._login_cookie(TOKEN_USER)])
-                time.sleep(1)             # a guess per second, not thousands
-                return self._redirect("/login?e=2")
             nome = normalize_user(campos.get("username"))
             if fail_locked(nome):
                 return self._redirect("/login?e=8")
@@ -4835,7 +4828,7 @@ class Handler(BaseHTTPRequestHandler):
             time.sleep(1)
             return self._redirect("/login/2fa?e=7" if not fail_locked(nome) else "/login?e=8")
         if url.path == "/setup":
-            # The first account: only while there is none, and only for whoever can read the token on this host.
+            # The first account: only while there is none (whoever gets here first makes it, as in any panel: do it right after installing).
             try:
                 corpo = self._body()
             except ValueError:
@@ -4843,10 +4836,6 @@ class Handler(BaseHTTPRequestHandler):
             campos = {k: v[0] for k, v in parse_qs(corpo.decode(errors="replace")).items()}
             if load_users():
                 return self._redirect("/login?e=6")
-            dado = campos.get("token", "").strip()
-            if not (dado and hmac.compare_digest(dado.encode(), self.token.encode())):
-                time.sleep(1)
-                return self._redirect("/login?e=2")
             nome, senha = normalize_user(campos.get("username")), campos.get("password", "")
             if not USER_RE.match(nome):
                 return self._redirect("/login?e=4")
@@ -4871,18 +4860,16 @@ class Handler(BaseHTTPRequestHandler):
             acao = url.path.rsplit("/", 1)[1]
             users = load_users()
             if acao == "reset":
-                # Whoever holds the token can take two-factor off an account (the phone was lost).
-                if usuario != TOKEN_USER:
-                    return self._json(403, {"error": loc("only a session opened with the token can make or reset accounts")})
+                # A signed-in account takes two-factor off ANOTHER one (its phone was lost); its own asks for the password and a code.
                 alvo = normalize_user(d.get("username"))
+                if alvo == usuario:
+                    return self._json(400, {"error": loc("your own two-factor is turned off with the password and a code")})
                 if alvo not in users:
                     return self._json(404, {"error": loc("no such account")})
                 users[alvo].pop("totp", None)
                 users[alvo].pop("recovery", None)
                 save_users(users)
                 return self._json(200, {"ok": True})
-            if usuario in (None, TOKEN_USER):
-                return self._json(400, {"error": loc("sign in with an account to change its password")})
             rec = users[usuario]
             if acao == "begin":
                 if rec.get("totp", {}).get("enabled"):
@@ -4929,8 +4916,6 @@ class Handler(BaseHTTPRequestHandler):
             usuario = self._session()
             if url.path == "/api/account/password":
                 # Your own password: the old one is asked again, so a stolen cookie is not enough to take the account.
-                if usuario in (None, TOKEN_USER):
-                    return self._json(400, {"error": loc("sign in with an account to change its password")})
                 nova = str(d.get("new", ""))
                 if not check_login(usuario, str(d.get("current", ""))):
                     time.sleep(1)
@@ -4940,9 +4925,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(400, {"error": problema})
                 set_user(usuario, nova)
                 return self._json(200, {"ok": True}, [self._login_cookie(usuario)])
-            # An account made, or its password reset, by a session that came from the token (the owner of the host).
-            if usuario != TOKEN_USER:
-                return self._json(403, {"error": loc("only a session opened with the token can make or reset accounts")})
+            # An account made, or the password of another reset, by a signed-in one (they are all equals: each one runs the panel).
             nome, senha = normalize_user(d.get("username")), str(d.get("password", ""))
             problema = user_problem(nome, senha)
             if problema:
@@ -5708,10 +5691,8 @@ def serve(listen):
         host, _, porta = endereco.rpartition(":")
         servidores.append(ThreadingHTTPServer((host.strip("[]"), int(porta)), Handler))
         print(loc("the store is at") + f" http://{endereco}", flush=True)
-    print((loc("token created in") if novo else loc("the token is in"))
-          + f" {token_file()}  ({loc('read it with')}: cat {token_file()})", flush=True)
     if not load_users():
-        print(loc("no account yet: open the address and make one (the token proves it is you)"), flush=True)
+        print(loc("no account yet: open the address and make one"), flush=True)
     return servidores
 
 
@@ -5750,89 +5731,79 @@ def selftest():
             assert st == 303 and h["Location"] == "/login", (st, h)
             st, _, _ = pedir("/api/catalog")
             assert st == 401, st
-            st, h, _ = pedir("/login", b"token=wrong")
-            assert st == 303 and "e=2" in h["Location"], h["Location"]
-            _, _, pagina = pedir("/login?e=2")
-            assert b"Token inv\xc3\xa1lido" in pagina and b'role="alert"' in pagina, "a refused token says so"
             _, _, limpa = pedir("/login")
-            assert b"erro" not in limpa and b"<!--error-->" not in limpa and b"<!--setup-->" not in limpa, "and the plain page does not"
+            assert b"erro" not in limpa and b"<!--error-->" not in limpa and b"<!--setup-->" not in limpa, "the plain page has no notice"
             _, _, tentativa = pedir("/login?e=1%3Cscript%3E")
             assert b"<script>" not in tentativa, "nothing from the query is echoed"
-            # No account yet: the page offers to make the first one, with the token; the sign-in form is not there
-            assert b'action="/setup"' in limpa and b'name="password2"' in limpa and b'action="/login"' not in limpa
+            # No account yet: the page offers to make the first one; the sign-in form and any token field are not there
+            assert b'action="/setup"' in limpa and b'name="password2"' in limpa and b'action="/login"' not in limpa and b'name="token"' not in limpa
+            assert pedir("/login", b"token=" + token.encode())[1]["Location"].endswith("e=1"), "the token no longer signs in"
             forma = lambda **kw: urllib.parse.urlencode(kw).encode()
-            for ruim, esperado in ((dict(username="ana", password="long-enough-1", password2="long-enough-1", token="wrong"), "e=2"),
-                                   (dict(username="a b", password="long-enough-1", password2="long-enough-1", token=token), "e=4"),
-                                   (dict(username="ana", password="long-enough-1", password2="different-1", token=token), "e=3"),
-                                   (dict(username="ana", password="short", password2="short", token=token), "e=5")):
+            for ruim, esperado in ((dict(username="a b", password="long-enough-1", password2="long-enough-1"), "e=4"),
+                                   (dict(username="ana", password="long-enough-1", password2="different-1"), "e=3"),
+                                   (dict(username="ana", password="short", password2="short"), "e=5")):
                 st, h, _ = pedir("/setup", forma(**ruim))
                 assert st == 303 and esperado in h["Location"] and "Set-Cookie" not in h, (ruim, h["Location"])
             assert not users_file().exists(), "a refused setup makes no account"
-            st, h, _ = pedir("/setup", forma(username="Ana", password="long-enough-1", password2="long-enough-1", token=token))
-            assert st == 303 and h["Location"] == "/" and "HttpOnly" in h["Set-Cookie"], h
-            conta = h["Set-Cookie"].split(";")[0]
+            st, h, _ = pedir("/setup", forma(username="Ana", password="long-enough-1", password2="long-enough-1"))
+            assert st == 303 and h["Location"] == "/" and "HttpOnly" in h["Set-Cookie"] and "SameSite=Strict" in h["Set-Cookie"], h
+            biscoito = h["Set-Cookie"].split(";")[0]
+            assert token not in biscoito
             assert oct(users_file().stat().st_mode & 0o777) == "0o600" and "long-enough-1" not in users_file().read_text(), "hashed, 0600"
             assert "ana" in load_users(), "the name is kept lowercase"
-            st, h, _ = pedir("/setup", forma(username="eve", password="long-enough-1", password2="long-enough-1", token=token))
+            st, h, _ = pedir("/setup", forma(username="eve", password="long-enough-1", password2="long-enough-1"))
             assert st == 303 and "e=6" in h["Location"], "a second setup is refused once an account exists"
             _, _, entrar = pedir("/login")
-            assert b'name="username"' in entrar and b'action="/setup"' not in entrar and b'name="token"' in entrar, "now: sign in, with the token as the way back"
+            assert b'name="username"' in entrar and b'action="/setup"' not in entrar and b'name="token"' not in entrar, "now: sign in, and no token anywhere"
             st, h, _ = pedir("/login", forma(username="ana", password="wrong-password"))
             assert st == 303 and "e=1" in h["Location"] and "Set-Cookie" not in h
             st, h, _ = pedir("/login", forma(username="nobody", password="long-enough-1"))
             assert st == 303 and "e=1" in h["Location"], "an unknown name is refused like a wrong password"
             _, _, avisa = pedir("/login?e=1")
-            assert b"Usu\xc3\xa1rio ou senha inv\xc3\xa1lidos" in avisa
+            assert b"Usu\xc3\xa1rio ou senha inv\xc3\xa1lidos" in avisa and b'role="alert"' in avisa
             st, h, _ = pedir("/login", forma(username=" ANA ", password="long-enough-1"))
             assert st == 303 and h["Location"] == "/", "name case and spaces do not matter"
-            conta = h["Set-Cookie"].split(";")[0]
-            assert pedir("/api/account", headers={"Cookie": conta})[0] == 200
-            assert json.loads(pedir("/api/account", headers={"Cookie": conta})[2])["user"] == "ana"
-            adulterado = conta[:-2] + ("AA" if not conta.endswith("AA") else "BB")
-            assert pedir("/api/account", headers={"Cookie": adulterado})[0] == 401, "a changed cookie is refused"
-            st, h, _ = pedir("/login", f"token={token}".encode())
-            assert st == 303 and h["Location"] == "/", h
-            biscoito = h["Set-Cookie"].split(";")[0]
-            assert token not in biscoito
-            assert "HttpOnly" in h["Set-Cookie"] and "SameSite=Strict" in h["Set-Cookie"]
-            ok = {"Cookie": biscoito}
+            ok = {"Cookie": h["Set-Cookie"].split(";")[0]}
             api = {**ok, "X-QH-Store": "1", "Content-Type": "application/json"}
+            adulterado = ok["Cookie"][:-2] + ("AA" if not ok["Cookie"].endswith("AA") else "BB")
+            assert pedir("/api/account", headers={"Cookie": adulterado})[0] == 401, "a changed cookie is refused"
+            assert pedir("/login", forma(username="ana", password="long-enough-1"), {"X-Forwarded-Proto": "https"})[1]["Set-Cookie"].endswith("; Secure"), "behind an https proxy the cookie is Secure"
 
-            # The account area: the token session makes accounts, an account session changes its own password
-            assert json.loads(pedir("/api/account", headers=ok)[2]) == {"user": "", "token_session": True, "users": ["ana"]}
+            # The account area. Another account is made by a signed-in one, and its password and two-factor are tested on it,
+            # so the main session of this test is left alone.
+            assert json.loads(pedir("/api/account", headers=ok)[2]) == {"user": "ana", "users": ["ana"], "totp": {"enabled": False, "recovery_left": 0}}
             st, _, corpo = pedir("/api/account/user", json.dumps({"username": "bob", "password": "bobs-password-1"}).encode(), api)
             assert st == 200 and json.loads(corpo)["users"] == ["ana", "bob"], corpo
             assert pedir("/api/account/user", json.dumps({"username": "bob", "password": "x"}).encode(), api)[0] == 400, "a short password is refused"
-            conta_api = {"Cookie": conta, "X-QH-Store": "1", "Content-Type": "application/json"}
-            assert pedir("/api/account/user", json.dumps({"username": "eve", "password": "eves-password-1"}).encode(), conta_api)[0] == 403, "an account cannot make accounts"
-            assert pedir("/api/account/password", json.dumps({"current": "x", "new": "new-password-1"}).encode(), api)[0] == 400, "the token session has no password of its own"
-            st, _, _ = pedir("/api/account/password", json.dumps({"current": "wrong", "new": "new-password-1"}).encode(), conta_api)
+            assert pedir("/api/account/user", json.dumps({"username": "eve", "password": "eves-password-1"}).encode())[0] == 401, "and signing in comes first"
+            st, h, _ = pedir("/login", forma(username="bob", password="bobs-password-1"))
+            na = {"Cookie": h["Set-Cookie"].split(";")[0], "X-QH-Store": "1", "Content-Type": "application/json"}
+            st, _, _ = pedir("/api/account/password", json.dumps({"current": "wrong", "new": "new-password-1"}).encode(), na)
             assert st == 403, "the current password is asked again"
-            assert pedir("/api/account/password", json.dumps({"current": "long-enough-1", "new": "short"}).encode(), conta_api)[0] == 400
-            st, h, _ = pedir("/api/account/password", json.dumps({"current": "long-enough-1", "new": "new-password-1"}).encode(), conta_api)
+            assert pedir("/api/account/password", json.dumps({"current": "bobs-password-1", "new": "short"}).encode(), na)[0] == 400
+            antigo = na["Cookie"]
+            st, h, _ = pedir("/api/account/password", json.dumps({"current": "bobs-password-1", "new": "new-password-1"}).encode(), na)
             assert st == 200 and "Set-Cookie" in h, "a new session comes back with the new password"
-            nova_conta = h["Set-Cookie"].split(";")[0]
-            assert pedir("/api/account", headers={"Cookie": conta})[0] == 401, "the old password's sessions stop working"
-            assert pedir("/api/account", headers={"Cookie": nova_conta})[0] == 200
-            assert pedir("/login", forma(username="ana", password="long-enough-1"))[1]["Location"].endswith("e=1"), "the old password no longer signs in"
-            assert pedir("/login", forma(username="bob", password="bobs-password-1"))[1]["Location"] == "/"
+            na = {"Cookie": h["Set-Cookie"].split(";")[0], "X-QH-Store": "1", "Content-Type": "application/json"}
+            assert pedir("/api/account", headers={"Cookie": antigo})[0] == 401, "the old password's sessions stop working"
+            assert pedir("/api/account", headers={"Cookie": na["Cookie"]})[0] == 200
+            assert pedir("/login", forma(username="bob", password="bobs-password-1"))[1]["Location"].endswith("e=1"), "the old password no longer signs in"
+
             # Two-factor: a code from an authenticator app after the password
             assert totp_at("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", 59 // 30) == "287082", "RFC 6238's test vector"
-            na = {"Cookie": nova_conta, "X-QH-Store": "1", "Content-Type": "application/json"}
-            assert json.loads(pedir("/api/account", headers={"Cookie": nova_conta})[2])["totp"] == {"enabled": False, "recovery_left": 0}
             st, _, corpo = pedir("/api/account/totp/begin", b"{}", na)
             inicio = json.loads(corpo)
-            assert st == 200 and inicio["uri"].startswith("otpauth://totp/qh%20store:ana?secret=") and len(inicio["qr"]) >= 21, inicio
+            assert st == 200 and inicio["uri"].startswith("otpauth://totp/qh%20store:bob?secret=") and len(inicio["qr"]) >= 21, inicio
             assert all(set(r) <= {"0", "1"} and len(r) == len(inicio["qr"]) for r in inicio["qr"]), "a square QR of 0 and 1"
             assert pedir("/api/account/totp/enable", json.dumps({"code": "000000"}).encode(), na)[0] == 403, "a wrong code does not turn it on"
             agora = int(time.time() // 30)
             st, h, corpo = pedir("/api/account/totp/enable", json.dumps({"code": totp_at(inicio["secret"], agora)}).encode(), na)
             ligado = json.loads(corpo)
             assert st == 200 and len(ligado["codes"]) == 8 and "Set-Cookie" in h, ligado
-            assert "sha256" not in users_file().read_text() and ligado["codes"][0] not in users_file().read_text(), "the recovery codes are stored hashed"
-            assert pedir("/api/account", headers={"Cookie": nova_conta})[0] == 401, "turning two-factor on ends the other sessions"
+            assert ligado["codes"][0] not in users_file().read_text(), "the recovery codes are stored hashed"
+            assert pedir("/api/account", headers={"Cookie": na["Cookie"]})[0] == 401, "turning two-factor on ends the other sessions"
             na = {"Cookie": h["Set-Cookie"].split(";")[0], "X-QH-Store": "1", "Content-Type": "application/json"}
-            st, h, _ = pedir("/login", forma(username="ana", password="new-password-1"))
+            st, h, _ = pedir("/login", forma(username="bob", password="new-password-1"))
             assert st == 303 and h["Location"] == "/login/2fa" and COOKIE_2FA in h["Set-Cookie"] and COOKIE + "=" not in h["Set-Cookie"], "the password alone no longer signs in"
             meio = h["Set-Cookie"].split(";")[0]
             assert pedir("/api/account", headers={"Cookie": meio.replace(COOKIE_2FA, COOKIE)})[0] == 401, "the half-way cookie is not a session"
@@ -5842,42 +5813,41 @@ def selftest():
             st, h, _ = pedir("/login/2fa", forma(code="123456"), {"Cookie": meio})
             assert st == 303 and "e=7" in h["Location"] and "Set-Cookie" not in h, "a wrong code"
             st, h, _ = pedir("/login/2fa", forma(code=totp_at(inicio["secret"], agora + 1)), {"Cookie": meio})
-            assert st == 303 and h["Location"] == "/" and any(COOKIE + "=" in v for k, v in h.items() if k == "Set-Cookie") or "Set-Cookie" in h, h
-            dupla = h["Set-Cookie"].split(";")[0]
+            assert st == 303 and h["Location"] == "/", h
+            dupla = [v for k, v in h.items() if k == "Set-Cookie" and v.startswith(COOKIE + "=")][0].split(";")[0]
             assert pedir("/api/account", headers={"Cookie": dupla})[0] == 200, "the code opens the session"
-            st, h, _ = pedir("/login", forma(username="ana", password="new-password-1"))
+            st, h, _ = pedir("/login", forma(username="bob", password="new-password-1"))
             meio2 = h["Set-Cookie"].split(";")[0]
             st, h, _ = pedir("/login/2fa", forma(code=totp_at(inicio["secret"], agora + 1)), {"Cookie": meio2})
             assert "e=7" in h["Location"], "a code works once: the same step again is refused"
             codigo = ligado["codes"][0]
             st, h, _ = pedir("/login/2fa", forma(code=codigo), {"Cookie": meio2})
             assert st == 303 and h["Location"] == "/", "a recovery code signs in"
-            st, h, _ = pedir("/login", forma(username="ana", password="new-password-1"))
+            st, h, _ = pedir("/login", forma(username="bob", password="new-password-1"))
             meio3 = h["Set-Cookie"].split(";")[0]
             st, h, _ = pedir("/login/2fa", forma(code=codigo), {"Cookie": meio3})
             assert "e=7" in h["Location"], "and only once"
-            assert totp_state("ana") == {"enabled": True, "recovery_left": 7}
+            assert totp_state("bob") == {"enabled": True, "recovery_left": 7}
             for _ in range(4):
                 st, h, _ = pedir("/login/2fa", forma(code="999999"), {"Cookie": meio3})
             assert "e=8" in h["Location"], "five wrong codes lock the account for a while"
-            assert pedir("/login", forma(username="ana", password="new-password-1"))[1]["Location"] == "/login?e=8", "the password does not get past the lock either"
+            assert pedir("/login", forma(username="bob", password="new-password-1"))[1]["Location"] == "/login?e=8", "the password does not get past the lock either"
             FAILS.clear()
-            # Turning it off asks for the password and a code; the token session can take it off an account whose phone is lost
+            # Turning it off asks for the password and a code
             assert pedir("/api/account/totp/disable", json.dumps({"password": "wrong", "code": ligado["codes"][1]}).encode(), na)[0] == 403
             FAILS.clear()
             st, h, _ = pedir("/api/account/totp/disable", json.dumps({"password": "new-password-1", "code": ligado["codes"][1]}).encode(), na)
-            assert st == 200 and totp_state("ana")["enabled"] is False, "off, with the password and a recovery code"
-            na = {"Cookie": h["Set-Cookie"].split(";")[0], "X-QH-Store": "1", "Content-Type": "application/json"}
-            assert pedir("/login", forma(username="ana", password="new-password-1"))[1]["Location"] == "/", "and the password alone signs in again"
-            segredo = totp_new_secret()
-            users = load_users(); users["bob"]["totp"] = {"secret": segredo, "enabled": True, "last": 0}; users["bob"]["recovery"] = []; save_users(users)
-            assert pedir("/api/account/totp/reset", json.dumps({"username": "bob"}).encode(), na)[0] == 403, "an account cannot take it off another"
+            assert st == 200 and totp_state("bob")["enabled"] is False, "off, with the password and a recovery code"
+            assert pedir("/login", forma(username="bob", password="new-password-1"))[1]["Location"] == "/", "and the password alone signs in again"
+            # A signed-in account takes two-factor off ANOTHER one (the phone was lost), never off itself: that one asks for the code
+            users = load_users(); users["bob"]["totp"] = {"secret": totp_new_secret(), "enabled": True, "last": 0}; users["bob"]["recovery"] = []; save_users(users)
+            assert pedir("/api/account/totp/reset", json.dumps({"username": "ana"}).encode(), api)[0] == 400, "not its own"
+            assert pedir("/api/account/totp/reset", json.dumps({"username": "nobody"}).encode(), api)[0] == 404
             assert pedir("/api/account/totp/reset", json.dumps({"username": "bob"}).encode(), api)[0] == 200 and totp_state("bob")["enabled"] is False
-            set_user("bob", "bobs-password-2")
-            assert totp_state("bob") == {"enabled": False, "recovery_left": 0}
-            st, h, _ = pedir("/logout", headers={"Cookie": nova_conta})
+            st, _, _ = pedir("/api/account/user", json.dumps({"username": "bob", "password": "bobs-password-2"}).encode(), api)
+            assert st == 200 and pedir("/login", forma(username="bob", password="bobs-password-2"))[1]["Location"] == "/", "an account can reset another's password"
+            st, h, _ = pedir("/logout", headers=ok)
             assert st == 303 and h["Location"] == "/login" and "Max-Age=0" in h["Set-Cookie"], "signing out clears the cookie"
-            assert pedir("/login", b"token=" + token.encode(), headers={"X-Forwarded-Proto": "https"})[1]["Set-Cookie"].endswith("; Secure"), "behind an https proxy the cookie is Secure"
 
             st, h, corpo = pedir("/", headers=ok)
             assert st == 200 and b"app.js" in corpo and "script-src 'self'" in h["Content-Security-Policy"]

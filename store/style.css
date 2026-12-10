@@ -1417,13 +1417,8 @@ pre.logs.nowrap { white-space: pre; overflow-wrap: normal; overflow-x: auto; }
 #p-tabs .side-kind { margin-left: auto; font-size: .62rem; padding: 0 var(--s-1); background: var(--card); color: var(--muted); }
 
 /* login: the box with the sign-in form and, under it, the way back in with the token */
-.login-stack { display: grid; gap: var(--s-3); width: min(26rem, 92vw); }
-.login-stack .login-box { width: 100%; }
-.login-recover { background: var(--card); box-shadow: var(--shadow); padding: var(--s-3) var(--s-4); }
-.login-recover summary { cursor: pointer; color: var(--muted); }
-.login-recover form { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
-.login-recover label { font-weight: 600; }
-.login-recover .hint { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+.login-recover summary { cursor: pointer; color: var(--muted); font-size: var(--fs-sm); }
+.login-recover .hint { margin-top: var(--s-2); }
 form.stack { display: grid; gap: var(--s-2); max-width: 24rem; margin: var(--s-3) 0; }
 .tfa { margin: var(--s-4) 0; padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .tfa .qr { display: block; margin: var(--s-3) 0; border-radius: var(--r-sm); background: #fff; }
