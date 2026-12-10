@@ -13,7 +13,53 @@
   "architectures": ["amd64", "arm64"],
   "category": "Automation",
   "tags": ["automation"],
-  "secrets": { "n8n-encryption-key": "rand-hex 32" },
+  "secrets": { "n8n-encryption-key": "rand-hex 32", "n8n-db-password": "rand-hex 32" },
+  "config": {
+    ".env.example": "%h/.config/containers/env/n8n.env",
+    "n8n-postgres.env.example": "%h/.config/containers/env/n8n-postgres.env",
+    "n8n-worker.env.example": "%h/.config/containers/env/n8n-worker.env"
+  },
+  "options": {
+    "mode": {
+      "question": { "en": "How should it run?", "pt": "Como deve rodar?" },
+      "default": "simple",
+      "values": {
+        "simple": {
+          "label": {
+            "en": "SQLite, one container (what the project's docs start with, the default)",
+            "pt": "SQLite, um container (com o que a documentação do projeto começa, o padrão)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 18 (the database the docs recommend when SQLite stops being enough)",
+            "pt": "PostgreSQL 18 (o banco que a documentação recomenda quando o SQLite deixa de bastar)"
+          },
+          "units": ["n8n-postgres"],
+          "secrets": ["n8n-db-password:DB_POSTGRESDB_PASSWORD"]
+        },
+        "queue": {
+          "label": {
+            "en": "Queue mode: PostgreSQL, Redis and a worker (the docs' way to scale)",
+            "pt": "Modo fila: PostgreSQL, Redis e um worker (o jeito da documentação para escalar)"
+          },
+          "units": ["n8n-postgres", "n8n-redis", "n8n-worker"],
+          "secrets": ["n8n-db-password:DB_POSTGRESDB_PASSWORD"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#ffecf1", "bg2": "#ffcfdc" },
-  "units": { "n8n": { "upstream": "n8n-io/n8n" } }
+  "units": {
+    "n8n": { "upstream": "n8n-io/n8n" },
+    "n8n-worker": {
+      "upstream": "n8n-io/n8n",
+      "title": { "en": "Executions (worker)", "pt": "Execuções (worker)" }
+    },
+    "n8n-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "n8n", "database": "n8n", "password": "n8n-db-password" }
+    },
+    "n8n-redis": { "upstream": "-", "db": { "kind": "redis" } }
+  }
 }

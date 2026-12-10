@@ -220,6 +220,9 @@ and is maintained by hand.
 | `metube` | yes | **none** + `User=1000` |
 | `monica` | no | podman default |
 | `n8n` | no | **none** + `UserNS=keep-id` |
+| `n8n-postgres` | yes | **none** + `User=70` |
+| `n8n-redis` | yes | **none** + `User=999` |
+| `n8n-worker` | no | **none** + `UserNS=keep-id` |
 | `neko` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `netbootxyz` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `nextcloud` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
@@ -702,6 +705,15 @@ not pruned. The host publishes them on 5162 and 5514, since a rootless Podman ca
 
 Idle, the app takes ~155 MB (150 processes), the dispatcher ~71 MB (72), MariaDB ~207 MB and Redis ~9 MB. First start runs the migrations (a couple of minutes), hence
 `HealthStartPeriod=120s`. Tested: the web installer answers on the local port (302 to the installer). Not tested: the installer to the end, a device, a poll, an alert, the receivers.
+
+### n8n
+
+The default is the project's own start: SQLite, one container. The install option **mode** adds what the docs describe for growing: **PostgreSQL 18** (`n8n-postgres`; the docs list 17 and 18 as supported, 16 for compatibility; `DB_TYPE=postgresdb` and `DB_POSTGRESDB_*` in the `.env`, the password the secret `n8n-db-password`
+as `DB_POSTGRESDB_PASSWORD`, so no address has to be built), and the **queue mode** (`EXECUTIONS_MODE=queue`, `QUEUE_BULL_REDIS_HOST=redis`, a `redis:7.4-alpine` and an `n8n-worker` started as `n8nio/n8n worker`, sharing the encryption key and the database). The docs warn against queue mode on SQLite,
+so it comes with PostgreSQL. Gains: executions run outside the editor's process, and the database is one a backup tool can dump; loses: three containers more and the one-folder backup. Not offered: the webhook processors (`n8nio/n8n webhook`) and multi-main (Enterprise).
+Measured (2026-12-10, `qh` install in queue mode, through systemd): the owner set up through the REST API, a workflow with a webhook activated, `GET /webhook/qhqueue?x=1` answered `{"ok":"queue-1"}` and the worker's log says `Worker started execution 1 (job 1)` / `finished`, the execution a row in `execution_entity`
+with mode `webhook`. The database and Redis run with `ReadOnly=true`, `DropCapability=ALL`, `User=70` / `User=999`; the worker has the main unit's hardening (`DropCapability=ALL`, `UserNS=keep-id`, its own `.n8n` folder, the `/healthz` its probe asks for turned on with `QUEUE_HEALTH_CHECK_ACTIVE`). **Not run on its own:** the PostgreSQL-only mode (it differs from the queue one by the three queue lines and the two extra units).
+A thing `qh` showed: its post-install check ran before the worker had started (it waits for the main unit, `Requires=`) and reported the service as not working; the worker came up healthy half a minute later.
 
 ### nextcloud
 

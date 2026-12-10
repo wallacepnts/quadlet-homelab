@@ -219,6 +219,9 @@ motivo — e se mantém na mão.
 | `metube` | yes | **none** + `User=1000` |
 | `monica` | no | podman default |
 | `n8n` | no | **none** + `UserNS=keep-id` |
+| `n8n-postgres` | yes | **none** + `User=70` |
+| `n8n-redis` | yes | **none** + `User=999` |
+| `n8n-worker` | no | **none** + `UserNS=keep-id` |
 | `neko` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `netbootxyz` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `nextcloud` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
@@ -699,6 +702,15 @@ não foram reduzidos. O host os publica na 5162 e na 5514, pois o Podman sem roo
 
 Em repouso, o app ocupa ~155 MB (150 processos), o dispatcher ~71 MB (72), o MariaDB ~207 MB e o Redis ~9 MB. O primeiro início roda as migrações (uns dois minutos), daí o
 `HealthStartPeriod=120s`. Testado: o instalador web responde na porta local (302 para o instalador). Não testado: o instalador até o fim, um aparelho, uma consulta, um alerta, os receptores.
+
+### n8n
+
+O padrão é o começo do próprio projeto: SQLite, um container. A opção de instalação **modo** acrescenta o que a documentação descreve para crescer: **PostgreSQL 18** (`n8n-postgres`; a documentação lista 17 e 18 como suportados, 16 por compatibilidade; `DB_TYPE=postgresdb` e `DB_POSTGRESDB_*` no `.env`, a senha no secret `n8n-db-password`
+como `DB_POSTGRESDB_PASSWORD`, então nenhum endereço precisa ser montado), e o **modo fila** (`EXECUTIONS_MODE=queue`, `QUEUE_BULL_REDIS_HOST=redis`, um `redis:7.4-alpine` e um `n8n-worker` iniciado como `n8nio/n8n worker`, com a mesma chave de criptografia e o mesmo banco). A documentação desaconselha o modo fila no SQLite,
+então ele vem com o PostgreSQL. Ganha: as execuções rodam fora do processo do editor, e o banco é um que a ferramenta de backup pode despejar; perde: três containers a mais e o backup de uma pasta só. Não oferecidos: os processadores de webhook (`n8nio/n8n webhook`) e o multi-main (Enterprise).
+Medido (2026-12-10, instalação pelo `qh` em modo fila, pelo systemd): o dono criado pela API REST, um fluxo com webhook ativado, `GET /webhook/qhqueue?x=1` respondeu `{"ok":"queue-1"}` e o log do worker diz `Worker started execution 1 (job 1)` / `finished`, a execução uma linha em `execution_entity`
+com modo `webhook`. O banco e o Redis rodam com `ReadOnly=true`, `DropCapability=ALL`, `User=70` / `User=999`; o worker tem o endurecimento da unit principal (`DropCapability=ALL`, `UserNS=keep-id`, pasta `.n8n` própria, o `/healthz` que a sonda dele consulta ligado com `QUEUE_HEALTH_CHECK_ACTIVE`). **Não rodado sozinho:** o modo só com PostgreSQL (ele difere do modo fila pelas três linhas da fila e pelas duas units a mais).
+Uma coisa que o `qh` mostrou: a verificação depois da instalação rodou antes de o worker ter subido (ele espera a unit principal, `Requires=`) e declarou o serviço sem funcionar; o worker ficou saudável meio minuto depois.
 
 ### nextcloud
 
