@@ -79,6 +79,9 @@ pt*)
     M_PDLGASK="ligar agora (cria /etc/systemd/system/user@.service.d/delegate.conf, usa sudo)? [s/N]"
     M_PDLGOK="feito. Saia e entre de novo na sessão (ou reinicie) para valer."
     M_PDLGDONE="a delegação já está configurada: falta sair e entrar de novo na sessão (ou reiniciar)."
+    M_PRT="runtime dos containers: o Podman usa o %s, e o acesso à placa de vídeo sem ser root só funciona com o crun (que está instalado)."
+    M_PRTASK="usar o crun (cria ~/.config/containers/containers.conf.d/60-crun.conf, sem sudo)? [s/N]"
+    M_PRTOK="feito: o crun vale para os containers que subirem a partir de agora."
     M_POPEN="abra o painel no navegador e instale os apps por ele."
     ;;
 *)
@@ -130,6 +133,9 @@ pt*)
     M_PDLG="memory and CPU limits: your user's systemd does not delegate those controllers, so the sliders in Customize stay off (with a limit the container would not start)."
     M_PDLGASK="turn it on now (creates /etc/systemd/system/user@.service.d/delegate.conf, uses sudo)? [y/N]"
     M_PDLGOK="done. Log out and back in (or reboot) for it to apply."
+    M_PRT="container runtime: Podman uses %s, and video card access without root only works with crun (which is installed)."
+    M_PRTASK="use crun (creates ~/.config/containers/containers.conf.d/60-crun.conf, no sudo)? [y/N]"
+    M_PRTOK="done: crun applies to containers started from now on."
     M_PDLGDONE="delegation is already set up: log out and back in (or reboot) for it to apply."
     M_POPEN="open the panel in a browser and install apps from there."
     ;;
@@ -381,6 +387,35 @@ setup_delegate() {
     say "  $cmd"
 }
 setup_delegate
+
+# 6d. Rootless GPU access (the video card's groups, `keep-groups`) only works with the crun runtime; the SUSE drop-in pins runc,
+#     and a drop-in in containers.conf.d wins over it. A file in the user's home, no root: asked, never done on its own.
+#     NO_RUNTIME_CHECK=1 skips.
+setup_runtime() {
+    [ "${NO_RUNTIME_CHECK:-}" = 1 ] && return 0
+    local rt resp="" dir="$HOME/.config/containers/containers.conf.d"
+    command -v crun >/dev/null 2>&1 || return 0
+    rt=$(podman info --format '{{.Host.OCIRuntime.Name}}' 2>/dev/null) || return 0
+    [ -n "$rt" ] && [ "$rt" != crun ] || return 0
+    printf '\n'
+    # shellcheck disable=SC2059
+    say "$(printf "$M_PRT" "$rt")"
+    if [ "${PANEL_DRY:-}" != 1 ] && { : < /dev/tty; } 2>/dev/null; then
+        printf '  %s ' "$M_PRTASK"
+        { read -r resp < /dev/tty; } 2>/dev/null || resp=""
+        case "$resp" in
+            s|S|y|Y|sim|yes)
+                if mkdir -p "$dir" && printf '[engine]\nruntime = "crun"\n' > "$dir/60-crun.conf"; then
+                    say "$M_PRTOK"
+                else
+                    say "$M_PGPUFAIL  printf '[engine]\\nruntime = \"crun\"\\n' > $dir/60-crun.conf"
+                fi
+                return 0 ;;
+        esac
+    fi
+    say "  mkdir -p $dir && printf '[engine]\\nruntime = \"crun\"\\n' > $dir/60-crun.conf"
+}
+setup_runtime
 
 # 7. Hand over. With the panel up, that is where to go; with an argument, a service's plan (a dry-run).
 printf '\n'
