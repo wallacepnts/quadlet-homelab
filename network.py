@@ -47,13 +47,14 @@ def load(home):
     d = d if isinstance(d, dict) else {}
     return {"mode": d.get("mode") if d.get("mode") in MODES else "tailscale",
             "server_url": d.get("server_url") or "", "tailnet": d.get("tailnet") or "",
+            "services": d.get("services") is True and d.get("mode", "tailscale") == "tailscale",
             "chosen": d.get("mode") in MODES}
 
 
 def save(home, cfg):
     f = config_file(home)
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps({k: cfg[k] for k in ("mode", "server_url", "tailnet") if k in cfg}, indent=2) + "\n")
+    f.write_text(json.dumps({k: cfg[k] for k in ("mode", "server_url", "tailnet", "services") if k in cfg}, indent=2) + "\n")
 
 
 def check(mode, server_url="", tailnet=""):
@@ -76,7 +77,7 @@ def tailscale_bin(env):
 
 def tailscale_state(ctx):
     """{installed, active, backend, ip, domain, operator} of the host's Tailscale client."""
-    saida = {"installed": False, "active": False, "backend": None, "ip": None, "domain": None, "operator": False}
+    saida = {"installed": False, "active": False, "backend": None, "ip": None, "domain": None, "operator": False, "tags": []}
     binario = ctx["tailscale_bin"]()
     if not binario:
         return saida
@@ -91,6 +92,7 @@ def tailscale_state(ctx):
     ips = (d.get("Self") or {}).get("TailscaleIPs") or d.get("TailscaleIPs") or []
     saida["ip"] = next((i for i in ips if "." in i), None)
     saida["domain"] = (d.get("CurrentTailnet") or {}).get("MagicDNSSuffix") or None
+    saida["tags"] = [t for t in ((d.get("Self") or {}).get("Tags") or []) if isinstance(t, str)]
     # `tailscale set --operator` is what lets the user (the store) run `tailscale up` without root; it is
     # recorded in the prefs, and `tailscale debug prefs` shows it
     prefs = ctx["run_read"]([binario, "debug", "prefs"])
@@ -108,7 +110,77 @@ def state(ctx):
             "headscale": {"installed": ctx["app_installed"]("headscale"), "active": ctx["unit_active"]("headscale")},
             "tsdproxy": {"installed": ctx["app_installed"]("tsdproxy"), "active": ctx["unit_active"]("tsdproxy"),
                          "authkey": ctx["secret_exists"]("authkey")},
-            "access": ctx["saved_access"](), "commands": TS_COMMANDS}
+            "services": cfg["services"], "access": ctx["saved_access"](), "commands": TS_COMMANDS}
+
+
+SERVICE_NAME = re.compile(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?")
+
+
+def service_entries(apps):
+    """[{name, port}] from [(name, host_port)]: one Tailscale Service per web app (the node name it has under tsdproxy,
+    the host port its web interface is published on). A name that is not a valid Service name, a repeated one and
+    an app with no port are left out, and reported in `skipped`."""
+    saida, vistos, ignorados = [], set(), []
+    for nome, porta in apps:
+        if not (nome and SERVICE_NAME.fullmatch(nome) and str(porta).isdigit() and nome not in vistos):
+            ignorados.append(nome or "?")
+            continue
+        vistos.add(nome)
+        saida.append({"name": nome, "port": int(porta)})
+    return saida, ignorados
+
+
+def serve_command(binario, entry, off=False):
+    """The `tailscale serve` command that advertises (or clears) the Service of an entry: a Service is `svc:<name>`,
+    answered over HTTPS on 443, and forwarded to the port the app publishes on this host."""
+    if off:
+        return [binario, "serve", "clear", f"svc:{entry['name']}"]
+    return [binario, "serve", f"--service=svc:{entry['name']}", "--https=443", f"127.0.0.1:{entry['port']}"]
+
+
+def policy_snippet(entries, tag):
+    """The lines for the tailnet policy file (grants and autoApprovers), once: Services are defined and approved there."""
+    tag = tag or "tag:<your-tag>"
+    grants = ",\n".join('    {"src": ["autogroup:member"], "dst": ["svc:%s"], "ip": ["tcp:443"]}' % e["name"] for e in entries)
+    aprov = ", ".join('"svc:%s": ["%s"]' % (e["name"], tag) for e in entries)
+    return '"grants": [\n%s\n],\n"autoApprovers": {"services": {%s}}' % (grants, aprov)
+
+
+def services_plan(on, apps, ctx):
+    """([(description, callable)], [warning], text) to advertise the web apps as Tailscale Services (on) or clear them.
+
+    One node for the host (it carries a tag) instead of one per app; Tailscale only, since Headscale has no Services.
+    Defining each Service (name, tcp:443) is a step in the admin page for now: the API call is not validated."""
+    home, cfg = ctx["home"], load(ctx["home"])
+    if cfg["mode"] != "tailscale":
+        return [], ["Services are a Tailscale feature: choose the Tailscale network first (Headscale and local-only have none)."], ""
+    ts = tailscale_state(ctx)
+    entries, ignorados = service_entries(ctx["service_apps"]())
+    binario = ctx["tailscale_bin"]()
+    steps, avisos, texto = [], [], ""
+    if not ts["installed"] or not ts["active"]:
+        return [], ["Tailscale is not running on this host: install it and sign in first."], ""
+    if not entries:
+        avisos.append("No installed app has a web interface on the tailnet to advertise.")
+    if on:
+        if not ts["tags"]:
+            avisos.append("This host has no tag: a Service host must be a tagged node (`sudo tailscale up --advertise-tags=tag:NAME`, "
+                          "with the tag in tagOwners of the policy).")
+        if not ts["operator"]:
+            avisos += ["Let the store run `tailscale serve` without root (once):"] + TS_COMMANDS["operator"]
+        for e in entries:
+            steps.append((f"advertise svc:{e['name']} -> 127.0.0.1:{e['port']}", lambda e=e: ctx["run"](serve_command(binario, e))))
+        steps.append(("remember: Services on", lambda: save(home, {**cfg, "services": True})))
+        texto = policy_snippet(entries, ts["tags"][0] if ts["tags"] else "")
+        avisos.append("Define each Service in the admin (Services -> Define Service: name as listed, port tcp:443) and add the lines "
+                      "below to the policy file. An app already served by tsdproxy under the same name keeps both: stop tsdproxy, or its node, once the Service answers.")
+    else:
+        for e in entries:
+            steps.append((f"clear svc:{e['name']}", lambda e=e: ctx["run"](serve_command(binario, e, off=True))))
+        steps.append(("remember: Services off", lambda: save(home, {**cfg, "services": False})))
+    if ignorados:
+        avisos.append("Left out (no valid name or port): " + ", ".join(ignorados))
+    return steps, avisos, texto
 
 
 def edit_yaml_value(text, path, value):
@@ -223,7 +295,7 @@ def selftest():
                "tsdproxy_setup": lambda u, k: chamadas.append(("tsd", u, k)), "tsdproxy_control": lambda u: chamadas.append(("control", u)),
                "write_tailnet": lambda n: chamadas.append(("tailnet", n)), "tailnet_from_host": lambda: "fromhost"}
         s = state(ctx)
-        assert s["tailscale"] == {"installed": True, "active": True, "backend": "Running", "ip": "100.64.0.1", "domain": DOM, "operator": True}, s["tailscale"]
+        assert s["tailscale"] == {"installed": True, "active": True, "backend": "Running", "ip": "100.64.0.1", "domain": DOM, "operator": True, "tags": []}, s["tailscale"]
         assert s["tailnet"] == "casa" and s["tsdproxy"] == {"installed": True, "active": True, "authkey": True} and s["mode"] == "tailscale" and not s["chosen"]
         # local: the rule, the services that drift, tsdproxy stopped; nothing else is touched
         steps, av = plan("local", {}, ctx)
@@ -241,13 +313,38 @@ def selftest():
         assert ordem == ["qh", "hs-config", "hs-restart", "hs-key", "login", "tsd", "qh", "tailnet"], ordem
         assert ("login", "http://192.168.1.10:8093", "KEY") in chamadas and ("tailnet", "casa") in chamadas
         assert any("vaultwarden" in a and "HTTPS" in a for a in av), av
-        assert load(tmp) == {"mode": "headscale", "server_url": "http://192.168.1.10:8093", "tailnet": "casa", "chosen": True}
+        assert load(tmp) == {"mode": "headscale", "server_url": "http://192.168.1.10:8093", "tailnet": "casa", "services": False, "chosen": True}
         # tailscale on a host that is not ready: it says what to run, and does the part that does not need it
         ctx["tailscale_bin"] = lambda: None
         steps, av = plan("tailscale", {"tailnet": "casa"}, ctx)
         assert any("transactional-update" in a for a in av) and not any(d.startswith("sign the host in") for d, _ in steps)
         save(tmp, {"mode": "tailscale", "server_url": "", "tailnet": ""})
         assert plan("headscale", {"server_url": "http://x:1"}, ctx)[0] == [], "a Headscale network needs a name"
+        # Services: names and ports from the apps, the commands, the policy lines, and what is refused
+        e, ign = service_entries([("memos", "5230"), ("Bad Name", "1"), ("memos", "9"), ("sem-porta", ""), ("grafana", 3000)])
+        assert e == [{"name": "memos", "port": 5230}, {"name": "grafana", "port": 3000}] and len(ign) == 3, (e, ign)
+        assert serve_command("/bin/ts", e[0]) == ["/bin/ts", "serve", "--service=svc:memos", "--https=443", "127.0.0.1:5230"]
+        assert serve_command("/bin/ts", e[0], off=True) == ["/bin/ts", "serve", "clear", "svc:memos"]
+        assert '"svc:memos": ["tag:x"]' in policy_snippet(e, "tag:x") and "tag:<your-tag>" in policy_snippet(e, "")
+        ran = []
+        tagged = json.dumps({"BackendState": "Running", "Self": {"TailscaleIPs": ["100.64.0.1"], "Tags": ["tag:srv"]}, "CurrentTailnet": {"MagicDNSSuffix": DOM}})
+        ctx.update({"tailscale_bin": lambda: "/bin/ts", "run": lambda cmd: ran.append(cmd), "service_apps": lambda: [("memos", "5230")],
+                    "run_read": lambda cmd: tagged if cmd[1] == "status" else '{"OperatorUser": "w"}'})
+        save(tmp, {"mode": "headscale", "server_url": "", "tailnet": "casa"})
+        assert services_plan(True, [], ctx)[0] == [], "Headscale has no Services"
+        save(tmp, {"mode": "tailscale", "server_url": "", "tailnet": "casa"})
+        steps, av, txt = services_plan(True, [], ctx)
+        for _, fn in steps:
+            fn()
+        assert ran == [["/bin/ts", "serve", "--service=svc:memos", "--https=443", "127.0.0.1:5230"]] and load(tmp)["services"] is True
+        assert '"svc:memos": ["tag:srv"]' in txt and not any("no tag" in a for a in av), av
+        assert state(ctx)["services"] is True
+        ran.clear()
+        for _, fn in services_plan(False, [], ctx)[0]:
+            fn()
+        assert ran == [["/bin/ts", "serve", "clear", "svc:memos"]] and load(tmp)["services"] is False
+        ctx["run_read"] = lambda cmd: status if cmd[1] == "status" else '{"OperatorUser": "w"}'
+        assert any("no tag" in a for a in services_plan(True, [], ctx)[1]), "a host with no tag is told so"
     print("network selftest: ok")
 
 

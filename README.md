@@ -366,8 +366,10 @@ qh --network tailscale --apply
 qh --network headscale --tailnet <your-tailnet> --apply     # --login-server URL if not the LAN address
 ```
 
-The part that needs root on the host is only shown, never run: Tailscale is a host package (it has to *be* the
-host on the network), so the plan prints what is missing, once —
+The part that needs root on the host is never run behind your back: Tailscale is a host package (it has to *be* the
+host on the network), so it is installed by `install-tailscale.sh`, which prints every command and asks before using
+`sudo` (the bootstrap offers it, and **Settings → Network** has an **Install Tailscale** button that opens the server console with it):
+the distro's package manager, or `transactional-update` on an immutable host (you reboot it yourself). By hand it is —
 
 ```bash
 sudo transactional-update pkg install tailscale     # an immutable host; then reboot
@@ -383,6 +385,17 @@ back.
 
 Without a tailnet, `qh --network local` sets the rule and stops tsdproxy; the lower-level rule alone is still
 `qh --set-access local`, which comments the `tsdproxy.*` labels out instead of deleting them.
+
+**Tailscale Services (experimental, Tailscale only).** Instead of one node per app (tsdproxy), the host carries a
+tag and advertises each web app as a [Tailscale Service](https://tailscale.com/kb/1552/tailscale-services) of the same name
+(`https://<app>.<your-tailnet>.ts.net`): one node, no leftovers in the admin when an app is removed. `qh --services` prints
+the plan (the Services to define and the `grants`/`autoApprovers` lines for the policy), `--apply` runs
+`tailscale serve --service=svc:<app> --https=443 127.0.0.1:<port>` for each, `qh --services off --apply` clears them; the
+panel has the same two buttons under **Settings → Network**. Needed once: the host tagged (`tagOwners` in the policy,
+`sudo tailscale up --advertise-tags=tag:NAME`), `tailscale set --operator`, and each Service defined in the admin
+(Services → Define Service, port `tcp:443`) — creating it through the API is not done yet. Tested on a real host
+(Free plan, client 1.106): the Service is approved by `autoApprovers` and opens over HTTPS from another device. Headscale
+has no Services; tsdproxy stays the default.
 
 ## On an ARM server
 

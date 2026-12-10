@@ -6189,8 +6189,19 @@ def network_ctx(home, prefix=None):
         run(["systemctl", "--user", "unmask", u])
         run(["systemctl", "--user", "start", u])
 
+    def service_apps():
+        """[(node name, host port)] of the installed apps with a web interface on the tailnet (what tsdproxy serves today)."""
+        saida = []
+        for d in tailnet_apps():
+            for _unit, local, href in addresses(Service(d, home), "x"):
+                nome = (href or "").partition("//")[2].partition(".")[0]
+                porta = (local or "").rpartition(":")[2]
+                if nome and porta.isdigit():
+                    saida.append((nome, porta))
+        return saida
+
     leitura = lambda cmd: run_read(cmd) if (not SANDBOX or os.environ.get("QH_TAILSCALE")) else None
-    return {"home": home, "tailscale_bin": ts, "run_read": leitura,
+    return {"home": home, "service_apps": service_apps, "run": run, "tailscale_bin": ts, "run_read": leitura,
             "default_server_url": lambda: f"http://{local_ip()}:{network.HEADSCALE_URL_PORT}",
             "app_installed": app_installed, "unit_active": unit_active, "secret_exists": lambda n: False if SANDBOX else secret_exists(n),
             "saved_access": lambda: saved_access(home), "save_access": lambda m: save_access(m, home),
@@ -6285,6 +6296,33 @@ def run_network(mode, opts, apply, prefix=None):
     return 0
 
 
+def run_services(on, apply, prefix=None):
+    """`qh --services [on|off]`: advertise the web apps as Tailscale Services (or clear them). Returns the exit code."""
+    home = Path(prefix) if prefix else Path.home()
+    steps, avisos, texto = network.services_plan(on, None, network_ctx(home, prefix))
+    if not steps:
+        for w in avisos:
+            say(f"  !  {w}")
+        return 1
+    say(f"services {'on' if on else 'off'}, {len(steps)} steps" + ("" if apply else "  (dry-run)"))
+    for desc, _ in steps:
+        say(f"  {'->' if apply else '  '} {desc}")
+    for w in avisos:
+        say(f"  {yellow('!')}  {w}")
+    if texto:
+        say("\n" + texto)
+    if not apply:
+        return 0
+    for desc, fn in steps:
+        try:
+            fn()
+        except (subprocess.CalledProcessError, OSError, ValueError) as e:
+            say(f"\n{red('FAILED at:')} {desc}\n{(getattr(e, 'stderr', None) or str(e) or type(e).__name__).strip()}", file=sys.stderr)
+            return 1
+    say(f"\nservices: {green('done.')} {'on' if on else 'off'}")
+    return 0
+
+
 def main():
     # The examples in the docstring have to match how you actually invoked it:
     # installed as a `qh` symlink, telling you to type `python3 install.py`
@@ -6352,6 +6390,8 @@ def main():
                     help=loc("with --update: seconds the new version has to be healthy before it is rolled back (default 120, 0 = never roll back)"))
     ap.add_argument("--network", nargs="?", const=True, metavar="MODE",
                     help=loc("the tailnet: local, tailscale or headscale (alone: where things stand). Use with --tailnet NAME and --login-server URL"))
+    ap.add_argument("--services", nargs="?", const="on", choices=("on", "off"), metavar="on|off",
+                    help=loc("Tailscale only: advertise each web app as a Tailscale Service (one tag-ed node for the host, no node per app) or clear them; use with --apply"))
     ap.add_argument("--tailnet", metavar="NAME", help=loc("with --network: the tailnet's name (the apps' names on it)"))
     ap.add_argument("--login-server", metavar="URL", help=loc("with --network headscale: the address of the Headscale server"))
     ap.add_argument("--instance", metavar="NAME",
@@ -6395,6 +6435,8 @@ def main():
     global NETWORK_MODE
     _rede = network.load(casa_inst)
     NETWORK_MODE = _rede["mode"] if _rede["chosen"] else "tailscale"
+    if a.services:
+        return run_services(a.services == "on", a.apply, a.prefix)
     if a.network is not None:
         if a.network is not True and a.network not in network.MODES:
             ap.error(f"--network is one of: {', '.join(network.MODES)}")

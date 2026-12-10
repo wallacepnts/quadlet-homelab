@@ -161,7 +161,7 @@ const T = {
     netState: "Como está", netTs: "Tailscale no host", netHs: "Servidor Headscale", netTsd: "tsdproxy",
     netNotInstalled: "não instalado", netNotRunning: "parado", netRunning: "rodando", netInstalledOnly: "instalado, parado", netNoKey: "sem a chave (authkey) ainda",
     netTailnet: "Nome da rede", netTailnetHint: "os apps ganham nomes nela", netServer: "Endereço do servidor Headscale", netServerHint: "um endereço que seus aparelhos alcancem (a LAN serve em casa)",
-    netInstallTs: "Instalar o Tailscale", netInstallTsHint: "Abre o console do servidor e roda o instalador: ele mostra os comandos e pergunta antes (pede a senha do sudo ali).", netApply: "Aplicar", netNeed: "Falta no host (uma vez, com sudo):", netNowTs: "O Tailscale vai fazer o login: se aparecer um link abaixo, abra-o.", netDone: "Rede aplicada.",
+    netSvc: "Tailscale Services (experimental)", netSvcDesc: "Um nó só para o servidor (com tag), em vez de um por app: cada app web vira um Service com o mesmo nome. Só no Tailscale (o Headscale não tem Services). Cada Service é definido uma vez no admin do Tailscale (Services → Define Service, porta tcp:443); o plano abaixo lista os nomes e as linhas da política.", netSvcOn: "Ativar Services", netSvcOff: "Desativar Services", netSvcState: (on) => on ? "Ligado: os apps são anunciados como Services." : "Desligado: o tsdproxy continua servindo os apps.", netInstallTs: "Instalar o Tailscale", netInstallTsHint: "Abre o console do servidor e roda o instalador: ele mostra os comandos e pergunta antes (pede a senha do sudo ali).", netApply: "Aplicar", netNeed: "Falta no host (uma vez, com sudo):", netNowTs: "O Tailscale vai fazer o login: se aparecer um link abaixo, abra-o.", netDone: "Rede aplicada.",
     netHttps: "Os apps que exigem HTTPS não funcionam com Headscale:",
     pageApps: "Meus apps",
     sort_installed: "Instalados primeiro", sort_notinstalled: "Não instalados primeiro", sort_category: "Por categoria", newCustomInstall: "Nova instalação personalizada…", moreLabel: "Mais opções", menuDetails: "Ver detalhes",
@@ -451,7 +451,7 @@ const T = {
     netState: "Where it stands", netTs: "Tailscale on the host", netHs: "Headscale server", netTsd: "tsdproxy",
     netNotInstalled: "not installed", netNotRunning: "stopped", netRunning: "running", netInstalledOnly: "installed, stopped", netNoKey: "no authkey yet",
     netTailnet: "Network name", netTailnetHint: "the apps get names in it", netServer: "Headscale server address", netServerHint: "an address your devices can reach (the LAN does at home)",
-    netInstallTs: "Install Tailscale", netInstallTsHint: "Opens the server console and runs the installer: it shows the commands and asks first (the sudo password is typed there).", netApply: "Apply", netNeed: "What the host still needs (once, with sudo):", netNowTs: "Tailscale will sign in: if a link shows up below, open it.", netDone: "Network applied.",
+    netSvc: "Tailscale Services (experimental)", netSvcDesc: "One tagged node for the server instead of one per app: each web app becomes a Service of the same name. Tailscale only (Headscale has no Services). Each Service is defined once in the Tailscale admin (Services → Define Service, port tcp:443); the plan below lists the names and the policy lines.", netSvcOn: "Turn Services on", netSvcOff: "Turn Services off", netSvcState: (on) => on ? "On: the apps are advertised as Services." : "Off: tsdproxy keeps serving the apps.", netInstallTs: "Install Tailscale", netInstallTsHint: "Opens the server console and runs the installer: it shows the commands and asks first (the sudo password is typed there).", netApply: "Apply", netNeed: "What the host still needs (once, with sudo):", netNowTs: "Tailscale will sign in: if a link shows up below, open it.", netDone: "Network applied.",
     netHttps: "Apps that insist on HTTPS do not work with Headscale:",
     pageApps: "My apps",
     sort_installed: "Installed first", sort_notinstalled: "Not installed first", sort_category: "By category", newCustomInstall: "New custom install…", moreLabel: "More options", menuDetails: "View details",
@@ -6009,6 +6009,31 @@ async function networkSection(aoMudar) {
   // On Tailscale the name is the one the account's tailnet already has (read from the host's client): nothing to type, so the field is locked.
   // Headscale is the opposite: the name is the person's choice.
   const detectado = ((ts.domain || "").replace(/\.ts\.net$/, ""));
+  const servicos = () => {
+    if (!(n.mode === "tailscale" && modo === "tailscale" && ts.installed && ts.active)) return null;
+    const pre = h("pre", { class: "log", hidden: true });
+    const estado = h("p", { class: "muted" }, t("netSvcState")(!!n.services));
+    const rodar = async (ligar, btn) => {
+      btn.disabled = true; pre.hidden = false; pre.textContent = "";
+      try {
+        const { job } = await api("/api/network/services", { on: ligar });
+        let next = 0, st;
+        do {
+          await new Promise((r) => setTimeout(r, 900));
+          st = await api(`/api/job/${job}?from=${next}`);
+          next = st.next;
+          if (st.output) pre.textContent += st.output;
+        } while (st.rc === null);
+        if (st.rc === 0) { n.services = ligar; estado.textContent = t("netSvcState")(ligar); }
+        else pre.textContent += `\n${t("failed")} (${st.rc}).\n`;
+      } catch (e) { pre.textContent += e.status === 409 ? t("busy") : String(e.message); }
+      btn.disabled = false;
+    };
+    const ligar = h("button", { type: "button", onclick: () => rodar(true, ligar) }, t("netSvcOn"));
+    const desligar = h("button", { type: "button", class: "ghost", onclick: () => rodar(false, desligar) }, t("netSvcOff"));
+    return h("div", { class: "note" }, h("strong", {}, t("netSvc")), h("p", { class: "muted" }, t("netSvcDesc")), estado,
+      h("div", { class: "row" }, ligar, desligar), pre);
+  };
   const desenha = () => {
     const travado = modo === "tailscale" && !!detectado;
     nome.readOnly = travado; nome.classList.toggle("locked", travado);
@@ -6024,7 +6049,8 @@ async function networkSection(aoMudar) {
       faltaHost ? h("div", { class: "note" }, h("strong", {}, t("netNeed")), h("pre", {}, cmds.join("\n")),
         !ts.installed ? h("div", { class: "row" }, h("button", { type: "button", onclick: () => {
           S.termPreload = n.commands.install[0].split("   #")[0]; S.logTab = "console"; S.logMounted = null; setView("logs"); } }, t("netInstallTs")),
-          h("small", { class: "muted" }, t("netInstallTsHint"))) : null) : null);
+          h("small", { class: "muted" }, t("netInstallTsHint"))) : null) : null,
+      servicos());
   };
   const botoes = ["local", "tailscale", "headscale"].map((m) => {
     const b = h("button", { type: "button", "aria-pressed": String(modo === m), onclick: () => {

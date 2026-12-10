@@ -367,8 +367,10 @@ qh --network tailscale --apply
 qh --network headscale --tailnet <your-tailnet> --apply     # --login-server URL se não for o endereço da LAN
 ```
 
-O que pede root no host só é mostrado, nunca executado: o Tailscale é pacote do host (ele precisa *ser* o host na
-rede), então o plano imprime o que falta, uma vez —
+O que pede root no host nunca roda às suas costas: o Tailscale é pacote do host (ele precisa *ser* o host na
+rede), então é instalado pelo `install-tailscale.sh`, que mostra cada comando e pergunta antes de usar o `sudo` (o
+bootstrap o oferece, e **Configurações → Rede** tem o botão **Instalar o Tailscale**, que abre o console do servidor com ele):
+o gerenciador de pacotes da distro, ou `transactional-update` num host imutável (o reboot é seu). À mão é —
 
 ```bash
 sudo transactional-update pkg install tailscale     # host imutável; depois reinicie
@@ -384,6 +386,17 @@ de volta.
 
 Sem tailnet, `qh --network local` grava a regra e para o tsdproxy; a regra de mais baixo nível sozinha continua
 sendo `qh --set-access local`, que comenta as labels `tsdproxy.*` em vez de apagá-las.
+
+**Tailscale Services (experimental, só Tailscale).** Em vez de um nó por app (tsdproxy), o host leva uma tag e anuncia cada
+app web como um [Tailscale Service](https://tailscale.com/kb/1552/tailscale-services) de mesmo nome
+(`https://<app>.<your-tailnet>.ts.net`): um nó só, sem sobras no admin quando um app é removido. `qh --services` imprime o
+plano (os Services a definir e as linhas `grants`/`autoApprovers` da política), `--apply` roda
+`tailscale serve --service=svc:<app> --https=443 127.0.0.1:<porta>` para cada um, `qh --services off --apply` os limpa; o
+painel tem os mesmos dois botões em **Configurações → Rede**. Pede uma vez: o host com tag (`tagOwners` na política,
+`sudo tailscale up --advertise-tags=tag:NOME`), `tailscale set --operator` e cada Service definido no admin
+(Services → Define Service, porta `tcp:443`); criá-lo pela API ainda não está feito. Testado num host de verdade (plano
+Free, cliente 1.106): o Service é aprovado pelo `autoApprovers` e abre por HTTPS de outro aparelho. O Headscale não tem
+Services; o tsdproxy continua o padrão.
 
 ## Num servidor ARM
 
