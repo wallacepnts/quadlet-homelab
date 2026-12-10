@@ -18,7 +18,13 @@
   "tags": ["passwords", "security"],
   "requires_https": true,
   "secrets": {
-    "vaultwarden-admin-token": "manual generate it with `podman run --rm vaultwarden/server:alpine /vaultwarden hash` and paste the hash"
+    "vaultwarden-admin-token": "manual generate it with `podman run --rm vaultwarden/server:alpine /vaultwarden hash` and paste the hash",
+    "vaultwarden-db-password": "rand-hex 32"
+  },
+  "config": {
+    ".env.example": "%h/.config/containers/env/vaultwarden.env",
+    "vaultwarden-postgres.env.example": "%h/.config/containers/env/vaultwarden-postgres.env",
+    "vaultwarden-mariadb.env.example": "%h/.config/containers/env/vaultwarden-mariadb.env"
   },
   "ask": {
     "vaultwarden-admin-token": {
@@ -36,6 +42,56 @@
       "required": true
     }
   },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite (the project's default: one container, a backup is a copy of a folder)",
+            "pt": "SQLite (o padrão do projeto: um container, o backup é a cópia de uma pasta)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 18 (one of the two the project's wiki documents)",
+            "pt": "PostgreSQL 18 (um dos dois que a wiki do projeto documenta)"
+          },
+          "units": ["vaultwarden-postgres"],
+          "secrets": ["vaultwarden-db-password:DB_PASSWORD"]
+        },
+        "mariadb": {
+          "label": {
+            "en": "MariaDB 11.8 (the other the project's wiki documents, as MySQL)",
+            "pt": "MariaDB 11.8 (o outro que a wiki do projeto documenta, como MySQL)"
+          },
+          "units": ["vaultwarden-mariadb"],
+          "secrets": ["vaultwarden-db-password:DB_PASSWORD"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#f3f5f7", "bg2": "#dde1e7" },
-  "units": { "vaultwarden": { "upstream": "dani-garcia/vaultwarden", "image": "{version}-alpine" } }
+  "units": {
+    "vaultwarden": { "upstream": "dani-garcia/vaultwarden", "image": "{version}-alpine" },
+    "vaultwarden-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "vaultwarden",
+        "database": "vaultwarden",
+        "password": "vaultwarden-db-password"
+      }
+    },
+    "vaultwarden-mariadb": {
+      "upstream": "-",
+      "db": {
+        "kind": "mariadb",
+        "user": "vaultwarden",
+        "database": "vaultwarden",
+        "password": "vaultwarden-db-password"
+      }
+    }
+  }
 }

@@ -278,6 +278,8 @@ and is maintained by hand.
 | `tsdproxy` | no | **none** |
 | `uptime-kuma` | yes | **none** + `User=1000` |
 | `vaultwarden` | yes | 1 (`net_bind_service`) |
+| `vaultwarden-mariadb` | yes | **none** + `User=999` |
+| `vaultwarden-postgres` | yes | **none** + `User=70` |
 | `vaultzap` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
 | `vikunja` | yes | **none** + `User=1000` |
 | `chromeos` | no | podman default + 1 add |
@@ -785,6 +787,15 @@ A Python (FastAPI/uvicorn) server with a Vue front end, the notes as plain `.md`
 ### trilium
 
 Node (Express) with a bundled front end, SQLite in `/home/node/trilium-data`. Its start script runs `usermod`/`groupmod`/`chown -R /home/node` and `su`s to `node` only when it starts as root; started with `--user 1000` it `exec`s node as it is. It took every flag, tested running with podman and installed through `qh` (the first-run `new-document` and `set-password` steps, the password login over the tailnet address with the session then authenticating `/api/options` and a note created through the ETAPI with its token): `ReadOnly=true` with a 128 MB `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000` (the engine does the `podman unshare chown` of the data folder). 4 processes at rest; it stops in under a second. The probe is its `/api/health-check`.
+
+### vaultwarden
+
+The default is the project's own: SQLite in `/data`. The install option **database** adds the two other backends the wiki documents, PostgreSQL (`vaultwarden-postgres`, `postgres:18.7-alpine`) and MariaDB as MySQL (`vaultwarden-mariadb`, `mariadb:11.8.9`; the wiki's compose example leaves the image unpinned),
+selected by `DATABASE_URL`. The address carries the password, and an environment file cannot put a secret inside a value, so the option's drop-in starts the image with `Exec=/bin/sh -c 'export DATABASE_URL=… $$DB_PASSWORD … && exec /start.sh'` (the image's own command is `/start.sh`, which it keeps). The units are on a network of their own
+(`vaultwarden-net`, alias `db`), the password a generated secret both sides read. It gains a database the backup tool can dump while the vault runs; it loses a container and the one-folder backup. The hardening of the main unit is the same on all three.
+Measured (2026-12-10, through systemd, in renamed copies: **the real vault of this host was not touched**): both databases run with `ReadOnly=true`, `DropCapability=ALL`, `User=70` / `User=999`; the app reaches them, an account made through the registration API of 1.37.5
+(`/identity/accounts/register/send-verification-email`, then `/register/finish`: the old `/accounts/register` is gone) is a row in `users`, and after a restart of the app the same e-mail is refused as already registered. An existing SQLite instance is not converted: changing the database later moves the data, so `qh` refuses and asks to remove and install again.
+`DOMAIN` in the example `.env` gives "invalid international domain name" in the log while it holds the `<your-tailnet>` placeholder; it is harmless there and goes away with the real name.
 
 ### wealthfolio
 

@@ -6,6 +6,7 @@ Image=docker.io/vaultwarden/server
 ContainerName=vaultwarden
 
 Network=tsdproxy-net.network
+Network=vaultwarden-net.network
 # PublishPort ships COMMENTED OUT: vaultwarden answers over tsdproxy on the
 # tailnet, and publishing the port puts the vault on the LAN as well.
 # Uncomment it only if you want to reach it by host IP.

@@ -276,6 +276,8 @@ motivo — e se mantém na mão.
 | `tsdproxy` | no | **none** |
 | `uptime-kuma` | yes | **none** + `User=1000` |
 | `vaultwarden` | yes | 1 (`net_bind_service`) |
+| `vaultwarden-mariadb` | yes | **none** + `User=999` |
+| `vaultwarden-postgres` | yes | **none** + `User=70` |
 | `vaultzap` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
 | `vikunja` | yes | **none** + `User=1000` |
 | `chromeos` | no | podman default + 1 add |
@@ -782,6 +784,15 @@ Um servidor Python (FastAPI/uvicorn) com front-end em Vue, as notas em arquivos 
 ### trilium
 
 Node (Express) com o front-end embutido, SQLite em `/home/node/trilium-data`. O script de início faz `usermod`/`groupmod`/`chown -R /home/node` e `su` para o `node` só quando começa como root; iniciado com `--user 1000`, ele dá `exec` no node como está. Aceitou todas as flags, testado rodando pelo podman e instalado pelo `qh` (os passos de primeiro uso `new-document` e `set-password`, o login por senha pelo endereço da tailnet com a sessão depois autenticando o `/api/options` e uma nota criada pela ETAPI com o token dela): `ReadOnly=true` com um `/tmp` de 128 MB, `DropCapability=ALL`, `NoNewPrivileges` e `User=1000:1000` (o motor faz o `podman unshare chown` da pasta de dados). 4 processos em repouso; para em menos de um segundo. A sonda é o `/api/health-check` dele.
+
+### vaultwarden
+
+O padrão é o do próprio projeto: SQLite em `/data`. A opção de instalação **banco de dados** acrescenta os outros dois backends que a wiki documenta, PostgreSQL (`vaultwarden-postgres`, `postgres:18.7-alpine`) e MariaDB como MySQL (`vaultwarden-mariadb`, `mariadb:11.8.9`; o exemplo de compose da wiki deixa a imagem sem versão),
+escolhidos por `DATABASE_URL`. O endereço leva a senha, e um arquivo de ambiente não consegue pôr um secret dentro de um valor, então o drop-in da opção inicia a imagem com `Exec=/bin/sh -c 'export DATABASE_URL=… $$DB_PASSWORD … && exec /start.sh'` (o comando da própria imagem é `/start.sh`, que ele mantém). As units ficam numa rede própria
+(`vaultwarden-net`, alias `db`), com a senha num secret gerado que os dois lados leem. Ganha um banco que a ferramenta de backup pode despejar com o cofre rodando; perde um container e o backup de uma pasta só. O endurecimento da unit principal é o mesmo nas três.
+Medido (2026-12-10, pelo systemd, em cópias com outro nome: **o cofre de verdade deste host não foi tocado**): os dois bancos rodam com `ReadOnly=true`, `DropCapability=ALL`, `User=70` / `User=999`; o app os alcança, uma conta criada pela API de cadastro da 1.37.5
+(`/identity/accounts/register/send-verification-email` e depois `/register/finish`: o antigo `/accounts/register` não existe mais) é uma linha em `users`, e depois de reiniciar o app o mesmo e-mail é recusado como já cadastrado. Uma instância SQLite existente não é convertida: mudar o banco depois move os dados, então o `qh` recusa e pede para remover e instalar de novo.
+O `DOMAIN` do `.env` de exemplo dá "invalid international domain name" no log enquanto tem o marcador `<your-tailnet>`; é inofensivo ali e some com o nome de verdade.
 
 ### wealthfolio
 
