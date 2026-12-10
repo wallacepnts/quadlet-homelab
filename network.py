@@ -23,6 +23,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import tspolicy
+
 MODES = ("local", "tailscale", "headscale")
 HEADSCALE_URL_PORT = 8093            # the port apps/headscale publishes
 LABEL = re.compile(r"[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?")
@@ -178,6 +180,23 @@ def services_plan(on, apps, ctx):
         for e in entries:
             steps.append((f"clear svc:{e['name']}", lambda e=e: ctx["run"](serve_command(binario, e, off=True))))
         steps.append(("remember: Services off", lambda: save(home, {**cfg, "services": False})))
+    if ctx.get("policy"):
+        # The policy file edited through the API (tspolicy): the diff is real (the file is read now), the write is a step.
+        cliente = ctx["policy_client"]()
+        if cliente is None:
+            avisos.append("--policy needs QH_TS_CLIENT_ID and QH_TS_CLIENT_SECRET (a trust credential with the policy_file scope).")
+        else:
+            try:
+                dif, aplicar = tspolicy.plan(entries, ts["tags"][0] if ts["tags"] else "", cliente, ctx["backup_dir"], on)
+            except tspolicy.PolicyError as e:
+                avisos.append(f"policy file: {e}")
+            else:
+                texto = dif or "policy file: nothing to change."
+                if on:
+                    avisos = [a for a in avisos if not a.startswith("Define each Service")]
+                    avisos.append("Define each Service in the admin (Services -> Define Service: name as listed, port tcp:443): "
+                                  "the policy lines below are written by this command.")
+                steps.append(("write the policy file (backup, validate, If-Match)", lambda: ctx["run_policy"](aplicar)))
     if ignorados:
         avisos.append("Left out (no valid name or port): " + ", ".join(ignorados))
     return steps, avisos, texto

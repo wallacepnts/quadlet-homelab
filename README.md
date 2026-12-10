@@ -397,6 +397,8 @@ panel has the same two buttons under **Settings → Network**. Needed once: the 
 (Free plan, client 1.106): the Service is approved by `autoApprovers` and opens over HTTPS from another device. Headscale
 has no Services; tsdproxy stays the default.
 
+`--policy` (with `--services`) also writes the `grants` and `autoApprovers` lines into the policy file through the API, between `// qh:services … begin/end` comments (the rest of the file, comments included, is kept; `off` takes the lines out again). It reads the policy first, so the dry-run shows the real difference, saves a backup in `~/.local/share/quadlet-homelab/policy-backups/`, has Tailscale validate the text and writes with `If-Match` (a change made in the admin meanwhile is not overwritten). It needs `QH_TS_CLIENT_ID` and `QH_TS_CLIENT_SECRET` of a trust credential with the `policy_file` scope; only tested against a fake server so far.
+
 ## On an ARM server
 
 Nearly every image here publishes an `arm64` variant and installs unchanged.

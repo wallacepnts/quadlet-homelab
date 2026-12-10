@@ -41,6 +41,7 @@ import manifest
 import migrate
 import network
 import overrides
+import tspolicy
 import qhui
 import trials
 
@@ -6220,7 +6221,12 @@ def network_ctx(home, prefix=None):
         return saida
 
     leitura = lambda cmd: run_read(cmd) if (not SANDBOX or os.environ.get("QH_TAILSCALE")) else None
+    def run_policy(aplicar):
+        say(f"  policy backup: {aplicar()}")
+
     return {"home": home, "service_apps": service_apps, "run": run, "tailscale_bin": ts, "run_read": leitura,
+            "policy": False, "policy_client": tspolicy.Client.from_env, "run_policy": run_policy,
+            "backup_dir": home / ".local" / "share" / "quadlet-homelab" / "policy-backups",
             "default_server_url": lambda: f"http://{local_ip()}:{network.HEADSCALE_URL_PORT}",
             "app_installed": app_installed, "unit_active": unit_active, "secret_exists": lambda n: False if SANDBOX else secret_exists(n),
             "saved_access": lambda: saved_access(home), "save_access": lambda m: save_access(m, home),
@@ -6315,10 +6321,12 @@ def run_network(mode, opts, apply, prefix=None):
     return 0
 
 
-def run_services(on, apply, prefix=None):
+def run_services(on, apply, prefix=None, policy=False):
     """`qh --services [on|off]`: advertise the web apps as Tailscale Services (or clear them). Returns the exit code."""
     home = Path(prefix) if prefix else Path.home()
-    steps, avisos, texto = network.services_plan(on, None, network_ctx(home, prefix))
+    ctx = network_ctx(home, prefix)
+    ctx["policy"] = policy
+    steps, avisos, texto = network.services_plan(on, None, ctx)
     if not steps:
         for w in avisos:
             say(f"  !  {w}")
@@ -6411,6 +6419,9 @@ def main():
                     help=loc("the tailnet: local, tailscale or headscale (alone: where things stand). Use with --tailnet NAME and --login-server URL"))
     ap.add_argument("--services", nargs="?", const="on", choices=("on", "off"), metavar="on|off",
                     help=loc("Tailscale only: advertise each web app as a Tailscale Service (one tag-ed node for the host, no node per app) or clear them; use with --apply"))
+    ap.add_argument("--policy", action="store_true",
+                    help=loc("with --services: also edit the tailnet policy file through the API (grants and autoApprovers between marker comments; "
+                             "backup, validate, If-Match); needs QH_TS_CLIENT_ID and QH_TS_CLIENT_SECRET with the policy_file scope"))
     ap.add_argument("--tailnet", metavar="NAME", help=loc("with --network: the tailnet's name (the apps' names on it)"))
     ap.add_argument("--login-server", metavar="URL", help=loc("with --network headscale: the address of the Headscale server"))
     ap.add_argument("--instance", metavar="NAME",
@@ -6455,7 +6466,7 @@ def main():
     _rede = network.load(casa_inst)
     NETWORK_MODE = _rede["mode"] if _rede["chosen"] else "tailscale"
     if a.services:
-        return run_services(a.services == "on", a.apply, a.prefix)
+        return run_services(a.services == "on", a.apply, a.prefix, a.policy)
     if a.network is not None:
         if a.network is not True and a.network not in network.MODES:
             ap.error(f"--network is one of: {', '.join(network.MODES)}")

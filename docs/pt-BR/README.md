@@ -398,6 +398,8 @@ painel tem os mesmos dois botões em **Configurações → Rede**. Pede uma vez:
 Free, cliente 1.106): o Service é aprovado pelo `autoApprovers` e abre por HTTPS de outro aparelho. O Headscale não tem
 Services; o tsdproxy continua o padrão.
 
+`--policy` (com `--services`) também grava as linhas `grants` e `autoApprovers` no arquivo de política pela API, entre comentários `// qh:services … begin/end` (o resto do arquivo, comentários inclusos, fica como está; `off` tira as linhas). Ele lê a política antes, então o teste em seco mostra a diferença real, guarda uma cópia em `~/.local/share/quadlet-homelab/policy-backups/`, pede ao Tailscale que valide o texto e grava com `If-Match` (uma mudança feita no admin nesse meio tempo não é sobrescrita). Pede `QH_TS_CLIENT_ID` e `QH_TS_CLIENT_SECRET` de uma credencial com o escopo `policy_file`; até agora só testado contra um servidor falso.
+
 ## Num servidor ARM
 
 Quase toda imagem aqui publica variante `arm64` e instala sem mudança. Três
