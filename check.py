@@ -319,7 +319,7 @@ def check_podman_args(text, ref):
 # Rule 9: every image is pinned. A tag with no `x.y` in it — `latest`, `main`, a
 # bare major like `16` or `17-alpine` — is rebuilt under the same name, so the
 # host runs whatever was pushed last. A digest pins the content even on such a
-# tag, which is how images that publish no version stay fixed (monica-next, the
+# tag, which is how images that publish no version stay fixed (monica, the
 # Fedora toolbox).
 PINNED_TAG = re.compile(r"\d+\.\d+")
 
@@ -1262,7 +1262,7 @@ def selftest():
     assert floating_tag("localhost:5000/y") == "latest", "a registry port is not a tag"
     assert floating_tag("docker.io/library/postgres:16.15") is None
     assert floating_tag("lscr.io/linuxserver/sabnzbd:version-5.1.3") is None
-    assert floating_tag("ghcr.io/monicahq/monica-next:main@sha256:" + "a" * 64) is None
+    assert floating_tag("ghcr.io/monicahq/monica:main-apache@sha256:" + "a" * 64) is None
     assert floating_tag("quay.io/toolbx/arch-toolbox@sha256:" + "b" * 64) is None
     assert floating_tag("docker.io/jeankhawand/anki-sync-server:26.08-distroless") is None
 

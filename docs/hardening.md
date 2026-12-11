@@ -220,7 +220,7 @@ and is maintained by hand.
 | `sonarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `memos` | yes | **none** + `User=1000` |
 | `metube` | yes | **none** + `User=1000` |
-| `monica` | no | podman default |
+| `monica` | no | podman default + `User=1000:1000` |
 | `n8n` | no | **none** + `UserNS=keep-id` |
 | `n8n-postgres` | yes | **none** + `User=70` |
 | `n8n-redis` | yes | **none** + `User=999` |
@@ -715,6 +715,10 @@ not pruned. The host publishes them on 5162 and 5514, since a rootless Podman ca
 
 Idle, the app takes ~155 MB (150 processes), the dispatcher ~71 MB (72), MariaDB ~207 MB and Redis ~9 MB. First start runs the migrations (a couple of minutes), hence
 `HealthStartPeriod=120s`. Tested: the web installer answers on the local port (302 to the installer). Not tested: the installer to the end, a device, a poll, an alert, the receivers.
+
+### monica
+
+The project's image moved: `ghcr.io/monicahq/monica-next` no longer answers (the registry denies it), and the repository's `main` is now the v6 preview, built as **`ghcr.io/monicahq/monica`** with only branch tags (`main-apache`, `main-fpm`, `main-fpm-alpine`) and `latest-apache`: no version tag exists for it (the releases, `v6.0.0-preview.2` among them, publish none), so the unit keeps the digest pin (rule 9) on `main-apache`, amd64 only. The pinned digest is the index's, taken from the registry (`Docker-Content-Digest`), not the one `podman inspect` shows (that is the amd64 manifest's). **The image now runs as `monica` (1000)** and Apache has to bind port 80: the unit says `User=1000:1000` (so `qh` gives the data folder to that uid; without it the entrypoint dies at `mkdir: cannot create directory 'storage/logs'`) and `Sysctl=net.ipv4.ip_unprivileged_port_start=0` (as seafile, wordpress and octoprint do). Measured through systemd: migrations and seeders run on the first start, `/login`, `/register` and `/up` answer 200, the SQLite file is written by uid 1000, healthy. Sign-up goes through the page's own script, so it was not exercised from the command line. `ReadOnly` and `DropCapability=ALL` were not tried on the preview.
 
 ### n8n
 

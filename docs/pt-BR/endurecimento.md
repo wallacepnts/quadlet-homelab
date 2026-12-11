@@ -219,7 +219,7 @@ motivo — e se mantém na mão.
 | `sonarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `memos` | yes | **none** + `User=1000` |
 | `metube` | yes | **none** + `User=1000` |
-| `monica` | no | podman default |
+| `monica` | no | podman default + `User=1000:1000` |
 | `n8n` | no | **none** + `UserNS=keep-id` |
 | `n8n-postgres` | yes | **none** + `User=70` |
 | `n8n-redis` | yes | **none** + `User=999` |
@@ -712,6 +712,10 @@ não foram reduzidos. O host os publica na 5162 e na 5514, pois o Podman sem roo
 
 Em repouso, o app ocupa ~155 MB (150 processos), o dispatcher ~71 MB (72), o MariaDB ~207 MB e o Redis ~9 MB. O primeiro início roda as migrações (uns dois minutos), daí o
 `HealthStartPeriod=120s`. Testado: o instalador web responde na porta local (302 para o instalador). Não testado: o instalador até o fim, um aparelho, uma consulta, um alerta, os receptores.
+
+### monica
+
+A imagem do projeto mudou: `ghcr.io/monicahq/monica-next` não responde mais (o registry nega), e a `main` do repositório agora é a prévia da v6, publicada como **`ghcr.io/monicahq/monica`** só com tags de branch (`main-apache`, `main-fpm`, `main-fpm-alpine`) e `latest-apache`: não há tag de versão (as releases, `v6.0.0-preview.2` entre elas, não publicam nenhuma), então a unit mantém o digest fixado (regra 9) na `main-apache`, só amd64. O digest fixado é o do índice, tirado do registry (`Docker-Content-Digest`), não o que o `podman inspect` mostra (esse é o do manifesto amd64). **A imagem agora roda como `monica` (1000)** e o Apache precisa abrir a porta 80: a unit diz `User=1000:1000` (assim o `qh` entrega a pasta de dados a esse uid; sem isso o entrypoint morre em `mkdir: cannot create directory 'storage/logs'`) e `Sysctl=net.ipv4.ip_unprivileged_port_start=0` (como fazem seafile, wordpress e octoprint). Medido pelo systemd: as migrações e os seeders rodam no primeiro start, `/login`, `/register` e `/up` respondem 200, o arquivo SQLite é gravado pelo uid 1000, saudável. O cadastro passa pelo script da própria página, então não foi exercitado pela linha de comando. `ReadOnly` e `DropCapability=ALL` não foram tentados na prévia.
 
 ### n8n
 

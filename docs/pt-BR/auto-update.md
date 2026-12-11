@@ -1,7 +1,7 @@
 # Auto-update
 
 Nada neste repositório atualiza sozinho. Toda imagem é fixada — numa tag de
-versão, ou num digest onde o projeto não publica versão (monica-next, os
+versão, ou num digest onde o projeto não publica versão (monica, os
 toolboxes do Arch e do Fedora, mdrop, duas do immich) — e o `check.py` recusa
 unit com `AutoUpdate=` ou com tag flutuante (`latest`, `main`, um major sozinho
 como `16` ou `17-alpine`). Regra 9 das [convenções](./convencoes.md).

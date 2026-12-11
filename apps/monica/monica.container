@@ -2,7 +2,7 @@
 Description=Monica (personal CRM)
 
 [Container]
-Image=ghcr.io/monicahq/monica-next:main@sha256:8a02508cbdcfcc44d5bb3b456ba30cdc9fe9c0a17b2702043a4dbbd0c55300ed
+Image=ghcr.io/monicahq/monica:main-apache@sha256:c40b69c0dd0d25ed29d667dc2175659e682ca349e4b89a10f3b623d00112585b
 ContainerName=monica
 
 Network=tsdproxy-net.network
@@ -14,6 +14,9 @@ Secret=monica-app-key,type=env,target=APP_KEY
 
 Volume=%h/.config/containers/volumes/monica/storage:/var/www/html/storage:Z
 
+Sysctl=net.ipv4.ip_unprivileged_port_start=0
+
+User=1000:1000
 PidsLimit=256
 NoNewPrivileges=true
 

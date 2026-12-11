@@ -439,7 +439,7 @@ def moved(image, tag):
     if not remoto:
         return None
     # Pinned by digest, the unit names the build it wants: compare with that,
-    # not with whatever happens to be pulled. Without this, monica-next and
+    # not with whatever happens to be pulled. Without this, monica and
     # mdrop read as "floating tag" on any machine that had never pulled them.
     fixado = ref_parts(image)[1]
     if fixado:
