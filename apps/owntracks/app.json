@@ -32,6 +32,27 @@
     }
   },
   "login": { "user": "owntracks", "password": "owntracks-mqtt-password" },
+  "options": {
+    "frontend": {
+      "question": { "en": "The map page?", "pt": "A página do mapa?" },
+      "default": "with",
+      "values": {
+        "with": {
+          "label": {
+            "en": "With the web map (the OwnTracks frontend; the default)",
+            "pt": "Com o mapa na web (o frontend do OwnTracks; o padrão)"
+          },
+          "units": ["owntracks-frontend"]
+        },
+        "without": {
+          "label": {
+            "en": "Without it: the recorder's own simple pages, the phones and the API only",
+            "pt": "Sem ele: só as páginas simples do próprio recorder, os celulares e a API"
+          }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#3f72b5" },
   "units": { "owntracks-mosquitto": { "upstream": "registry" } }
 }

@@ -6,6 +6,7 @@ Image=docker.io/vikunja/vikunja
 ContainerName=vikunja
 
 Network=tsdproxy-net.network
+Network=vikunja-net.network
 PublishPort=8121:3456
 
 EnvironmentFile=%h/.config/containers/env/vikunja.env

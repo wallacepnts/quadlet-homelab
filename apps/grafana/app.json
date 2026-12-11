@@ -16,7 +16,45 @@
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Monitoring",
   "tags": ["monitoring", "dashboard"],
-  "secrets": { "grafana-admin-password": "rand-alnum 20" },
+  "secrets": { "grafana-admin-password": "rand-alnum 20", "grafana-db-password": "rand-hex 32" },
+  "config": {
+    ".env.example": "%h/.config/containers/env/grafana.env",
+    "grafana-postgres.env.example": "%h/.config/containers/env/grafana-postgres.env"
+  },
   "login": { "user": "admin", "password": "grafana-admin-password" },
-  "icon": { "bg": "#fff1e4", "bg2": "#ffdab3" }
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite (Grafana's default: one container, a backup is a copy of a folder)",
+            "pt": "SQLite (o padrão do Grafana: um container, o backup é a cópia de uma pasta)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 17 (what Grafana's docs recommend for more than one user or a heavy load)",
+            "pt": "PostgreSQL 17 (o que a documentação do Grafana recomenda para mais de um usuário ou carga pesada)"
+          },
+          "units": ["grafana-postgres"],
+          "secrets": ["grafana-db-password:GF_DATABASE_PASSWORD"]
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#fff1e4", "bg2": "#ffdab3" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "grafana-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "grafana",
+        "database": "grafana",
+        "password": "grafana-db-password"
+      }
+    }
+  }
 }

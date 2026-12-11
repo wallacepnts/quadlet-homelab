@@ -1,7 +1,7 @@
 [Unit]
 Description=Penpot (the open source design and prototyping platform): the web front end
-After=penpot-backend.service penpot-exporter.service penpot-admin-console.service penpot-mcp.service
-Requires=penpot-backend.service penpot-exporter.service penpot-admin-console.service penpot-mcp.service
+After=penpot-backend.service penpot-exporter.service penpot-mcp.service
+Requires=penpot-backend.service penpot-exporter.service penpot-mcp.service
 
 [Container]
 Image=docker.io/penpotapp/frontend

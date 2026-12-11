@@ -16,6 +16,46 @@
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Productivity",
   "tags": ["reading"],
+  "secrets": { "freshrss-db-password": "rand-hex 32", "freshrss-admin-password": "rand-alnum 24" },
+  "config": {
+    ".env.example": "%h/.config/containers/env/freshrss.env",
+    "freshrss-postgres.env.example": "%h/.config/containers/env/freshrss-postgres.env"
+  },
+  "login": { "user": "admin", "password": "freshrss-admin-password" },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite (the project's default: one container, you make the account in the setup screen)",
+            "pt": "SQLite (o padrão do projeto: um container, você cria a conta na tela de configuração)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 17 (the project's compose for it; the account is made for you, the password is shown at the install)",
+            "pt": "PostgreSQL 17 (o compose do projeto para ele; a conta é criada para você, a senha é mostrada na instalação)"
+          },
+          "units": ["freshrss-postgres"],
+          "secrets": ["freshrss-db-password:DB_PASSWORD"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#e7f1fa", "bg2": "#cde3f4" },
-  "units": { "freshrss": { "image": "{version}-alpine" } }
+  "backup": { "mode": "stop" },
+  "units": {
+    "freshrss": { "image": "{version}-alpine" },
+    "freshrss-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "freshrss",
+        "database": "freshrss",
+        "password": "freshrss-db-password"
+      }
+    }
+  }
 }

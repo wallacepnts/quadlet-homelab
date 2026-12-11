@@ -1,7 +1,5 @@
 [Unit]
 Description=Zigbee2MQTT (Zigbee -> MQTT bridge)
-After=zigbee2mqtt-mosquitto.service
-Requires=zigbee2mqtt-mosquitto.service
 
 [Container]
 Image=ghcr.io/koenkk/zigbee2mqtt

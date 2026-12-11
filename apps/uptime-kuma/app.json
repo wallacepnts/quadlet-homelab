@@ -13,6 +13,40 @@
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Monitoring",
   "tags": ["monitoring", "notifications"],
+  "secrets": { "uptime-kuma-db-password": "rand-hex 32" },
+  "config": {
+    ".env.example": "%h/.config/containers/env/uptime-kuma.env",
+    "uptime-kuma-mariadb.env.example": "%h/.config/containers/env/uptime-kuma-mariadb.env"
+  },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite (the project's default: one container, a backup is a copy of a folder)",
+            "pt": "SQLite (o padrão do projeto: um container, o backup é a cópia de uma pasta)"
+          }
+        },
+        "mariadb": {
+          "label": {
+            "en": "MariaDB 11 (the 2.x option for many monitors; its own container)",
+            "pt": "MariaDB 11 (a opção da 2.x para muitos monitores; num container próprio)"
+          },
+          "units": ["uptime-kuma-mariadb"],
+          "secrets": ["uptime-kuma-db-password:UPTIME_KUMA_DB_PASSWORD"]
+        }
+      }
+    }
+  },
   "widgets": [{ "type": "uptime-kuma" }],
-  "icon": { "bg": "#12352a" }
+  "icon": { "bg": "#12352a" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "uptime-kuma-mariadb": {
+      "upstream": "-",
+      "db": { "kind": "mariadb", "user": "kuma", "database": "kuma", "password": "uptime-kuma-db-password" }
+    }
+  }
 }

@@ -20,6 +20,27 @@
     "configuration.yaml": "%h/.config/containers/volumes/zigbee2mqtt/data/configuration.yaml",
     "mosquitto.conf": "%h/.config/containers/volumes/zigbee2mqtt/mosquitto/config/mosquitto.conf"
   },
+  "options": {
+    "broker": {
+      "question": { "en": "Which MQTT broker?", "pt": "Qual broker MQTT?" },
+      "default": "bundled",
+      "values": {
+        "bundled": {
+          "label": {
+            "en": "The Mosquitto of this stack, already wired in (the default)",
+            "pt": "O Mosquitto desta instalação, já ligado (o padrão)"
+          },
+          "units": ["zigbee2mqtt-mosquitto"]
+        },
+        "external": {
+          "label": {
+            "en": "A broker you already run: no Mosquitto here (set its address in the app's Settings → MQTT, or `mqtt.server` in configuration.yaml)",
+            "pt": "Um broker que você já roda: sem Mosquitto aqui (informe o endereço em Configurações → MQTT do app, ou `mqtt.server` no configuration.yaml)"
+          }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#fdbe36" },
   "units": { "zigbee2mqtt-mosquitto": { "upstream": "registry" } }
 }

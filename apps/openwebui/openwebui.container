@@ -1,7 +1,5 @@
 [Unit]
 Description=Open WebUI (chat interface for LLMs)
-After=openwebui-ollama.service
-Requires=openwebui-ollama.service
 
 [Container]
 Image=ghcr.io/open-webui/open-webui

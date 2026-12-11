@@ -16,6 +16,45 @@
   "architectures": ["amd64", "arm64", "arm"],
   "category": "Productivity",
   "tags": ["tasks"],
+  "secrets": { "vikunja-db-password": "rand-hex 32" },
+  "config": {
+    ".env.example": "%h/.config/containers/env/vikunja.env",
+    "vikunja-postgres.env.example": "%h/.config/containers/env/vikunja-postgres.env"
+  },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite (the project's default: one container, a backup is a copy of a folder)",
+            "pt": "SQLite (o padrão do projeto: um container, o backup é a cópia de uma pasta)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 17 (the project's docs show it for larger setups)",
+            "pt": "PostgreSQL 17 (a documentação do projeto o mostra para uso maior)"
+          },
+          "units": ["vikunja-postgres"],
+          "secrets": ["vikunja-db-password:VIKUNJA_DATABASE_PASSWORD"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#e5effe", "bg2": "#cadcfc", "fit": 1.08 },
-  "units": { "vikunja": { "upstream": "go-vikunja/vikunja" } }
+  "backup": { "mode": "stop" },
+  "units": {
+    "vikunja": { "upstream": "go-vikunja/vikunja" },
+    "vikunja-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "vikunja",
+        "database": "vikunja",
+        "password": "vikunja-db-password"
+      }
+    }
+  }
 }

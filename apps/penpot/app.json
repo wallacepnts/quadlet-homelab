@@ -25,6 +25,43 @@
     "penpot-postgres.env.example": "%h/.config/containers/env/penpot-postgres.env",
     "penpot-valkey.env.example": "%h/.config/containers/env/penpot-valkey.env"
   },
+  "options": {
+    "mail": {
+      "question": { "en": "Outgoing e-mail?", "pt": "E-mail de saída?" },
+      "default": "mailpit",
+      "values": {
+        "mailpit": {
+          "label": {
+            "en": "Mailpit, the project's catcher: nothing leaves the machine (the default)",
+            "pt": "Mailpit, o capturador do projeto: nada sai da máquina (o padrão)"
+          },
+          "units": ["penpot-mailpit"]
+        },
+        "smtp": {
+          "label": {
+            "en": "Your own SMTP server: no Mailpit here (fill PENPOT_SMTP_* in the back end's variables)",
+            "pt": "O seu servidor SMTP: sem Mailpit (preencha PENPOT_SMTP_* nas variáveis do back end)"
+          }
+        }
+      }
+    },
+    "admin": {
+      "question": { "en": "The admin console?", "pt": "O console de administração?" },
+      "default": "with",
+      "values": {
+        "with": {
+          "label": {
+            "en": "With it (/admin-console on the same address; the default)",
+            "pt": "Com ele (/admin-console no mesmo endereço; o padrão)"
+          },
+          "units": ["penpot-admin-console"]
+        },
+        "without": {
+          "label": { "en": "Without it: one container less", "pt": "Sem ele: um container a menos" }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
   "backup": { "mode": "stop" },
   "units": {

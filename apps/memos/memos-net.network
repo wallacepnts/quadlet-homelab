@@ -1,0 +1,5 @@
+[Unit]
+Description=Memos network
+
+[Network]
+NetworkName=memos-net

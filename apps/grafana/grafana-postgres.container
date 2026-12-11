@@ -1,0 +1,36 @@
+[Unit]
+Description=Grafana PostgreSQL
+
+[Container]
+Image=docker.io/library/postgres:17.11-alpine
+ContainerName=grafana-postgres
+
+Network=grafana-net.network
+NetworkAlias=db
+
+EnvironmentFile=%h/.config/containers/env/grafana-postgres.env
+Secret=grafana-db-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/grafana/postgres:/var/lib/postgresql/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=70
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -d grafana -U grafana
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=15s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

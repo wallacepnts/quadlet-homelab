@@ -6,6 +6,7 @@ Image=docker.io/grafana/grafana
 ContainerName=grafana
 
 Network=tsdproxy-net.network
+Network=grafana-net.network
 PublishPort=3004:3000
 
 EnvironmentFile=%h/.config/containers/env/grafana.env

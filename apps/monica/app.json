@@ -13,6 +13,41 @@
   "architectures": ["amd64"],
   "category": "Personal",
   "tags": ["notes"],
-  "secrets": { "monica-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"" },
-  "icon": { "bg": "#eef0f3", "bg2": "#d6dbe1" }
+  "secrets": {
+    "monica-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"",
+    "monica-db-password": "rand-hex 32"
+  },
+  "config": {
+    ".env.example": "%h/.config/containers/env/monica.env",
+    "monica-postgres.env.example": "%h/.config/containers/env/monica-postgres.env"
+  },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite (the project's default: one container, a backup is a copy of a folder)",
+            "pt": "SQLite (o padrão do projeto: um container, o backup é a cópia de uma pasta)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 17 (the preview also supports MySQL, MariaDB and PostgreSQL)",
+            "pt": "PostgreSQL 17 (a prévia suporta também MySQL, MariaDB e PostgreSQL)"
+          },
+          "units": ["monica-postgres"],
+          "secrets": ["monica-db-password:DB_PASSWORD"]
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#eef0f3", "bg2": "#d6dbe1" },
+  "units": {
+    "monica-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "monica", "database": "monica", "password": "monica-db-password" }
+    }
+  }
 }

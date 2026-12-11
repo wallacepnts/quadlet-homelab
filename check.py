@@ -795,6 +795,11 @@ def check_manifest(folders):
             for key, value in directives_of(f):
                 if key == "Secret":
                     declared.add(value.split(",")[0])
+        # A Secret= an install option adds to the app in its drop-in (options/<key>-<value>.container.conf) is declared by the choice
+        for conf in sorted((folder / "options").glob("*.container.conf")):
+            for linha in conf.read_text().splitlines():
+                if linha.startswith("Secret="):
+                    declared.add(linha[len("Secret="):].split(",")[0])
         for unit, msg in image_template_problemas(folder):
             error("manifest", f"apps/{folder.name}: app.json [image] {unit} {msg}")
         for exemplo in sorted(folder.glob("*.env.example")):

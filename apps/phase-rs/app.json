@@ -18,6 +18,31 @@
   "category": "Personal",
   "tags": ["games"],
   "requires_https": true,
+  "config": {
+    "phase-rs.env.example": "%h/.config/containers/env/phase-rs.env",
+    "phase-rs-server.env.example": "%h/.config/containers/env/phase-rs-server.env"
+  },
+  "options": {
+    "multiplayer": {
+      "question": { "en": "Multiplayer?", "pt": "Multijogador?" },
+      "default": "with",
+      "values": {
+        "with": {
+          "label": {
+            "en": "With the multiplayer server (the card data is downloaded on its first start; the default)",
+            "pt": "Com o servidor multijogador (os dados das cartas são baixados na primeira subida; o padrão)"
+          },
+          "units": ["phase-rs-server"]
+        },
+        "without": {
+          "label": {
+            "en": "Web client only: solo play, no server to run",
+            "pt": "Só o cliente web: jogo solo, sem servidor para rodar"
+          }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#0b1020" },
   "backup": { "mode": "stop" },
   "units": {

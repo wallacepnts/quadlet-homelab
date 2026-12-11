@@ -14,6 +14,27 @@
   "category": "AI",
   "tags": ["ai", "chat"],
   "secrets": { "openwebui-secret-key": "rand-hex 32" },
+  "options": {
+    "ollama": {
+      "question": { "en": "Which Ollama?", "pt": "Qual Ollama?" },
+      "default": "bundled",
+      "values": {
+        "bundled": {
+          "label": {
+            "en": "The Ollama of this stack, local models on this host (the default)",
+            "pt": "O Ollama desta instalação, modelos locais neste host (o padrão)"
+          },
+          "units": ["openwebui-ollama"]
+        },
+        "external": {
+          "label": {
+            "en": "No Ollama here: only the interface (connect an Ollama you already run, or an OpenAI-compatible API, in Settings → Connections)",
+            "pt": "Sem Ollama aqui: só a interface (conecte um Ollama que você já roda, ou uma API compatível com a da OpenAI, em Configurações → Conexões)"
+          }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#f3f4f6", "bg2": "#dde0e6" },
   "units": { "openwebui": { "image": "v{version}" } }
 }

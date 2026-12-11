@@ -1,0 +1,5 @@
+[Unit]
+Description=Monica network
+
+[Network]
+NetworkName=monica-net

@@ -1,6 +1,5 @@
 [Unit]
 Description=phase.rs (an open-source Magic: The Gathering rules engine and game client), the web client
-Wants=phase-rs-server.service
 
 [Container]
 Image=ghcr.io/phase-rs/phase-web:v0.137.0

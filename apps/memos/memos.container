@@ -6,6 +6,7 @@ Image=docker.io/neosmemo/memos
 ContainerName=memos
 
 Network=tsdproxy-net.network
+Network=memos-net.network
 PublishPort=5230:5230
 
 EnvironmentFile=%h/.config/containers/env/memos.env

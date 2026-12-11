@@ -1,7 +1,7 @@
 [Unit]
 Description=Penpot back end (the API, the database and the file storage)
-After=penpot-postgres.service penpot-valkey.service penpot-mailpit.service
-Requires=penpot-postgres.service penpot-valkey.service penpot-mailpit.service
+After=penpot-postgres.service penpot-valkey.service
+Requires=penpot-postgres.service penpot-valkey.service
 
 [Container]
 Image=docker.io/penpotapp/backend

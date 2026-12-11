@@ -6,6 +6,7 @@ Image=ghcr.io/freshrss/freshrss
 ContainerName=freshrss
 
 Network=tsdproxy-net.network
+Network=freshrss-net.network
 PublishPort=8104:80
 
 EnvironmentFile=%h/.config/containers/env/freshrss.env

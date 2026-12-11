@@ -1,0 +1,5 @@
+[Unit]
+Description=Uptime Kuma network
+
+[Network]
+NetworkName=uptime-kuma-net
