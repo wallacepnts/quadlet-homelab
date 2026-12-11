@@ -216,6 +216,7 @@ PT = {
     'installs again, OVERWRITING env, config and secrets': 'instala de novo, SOBRESCREVENDO env, config e secrets',
     'stops and removes the units, keeping the data': 'para e remove as units, mantendo os dados',
     'cold backup of the data (stop, pack, bring back)': 'backup a frio dos dados (para, empacota, religa)',
+    'with --update: cold backup of the data first (to DIR, default ~/.local/share/qh-backups; skipped above 1 GB)': 'com --update: backup a frio dos dados antes (em DIR, padrão ~/.local/share/qh-backups; pulado acima de 1 GB)',
     'restores a .tar.gz from --backup OVER the current data': 'restaura um .tar.gz do --backup POR CIMA dos dados atuais',
     'with --remove: also delete volumes, secrets and env': 'com --remove: apaga também volumes, secrets e env',
     'with --backup: where to write the .tar.gz (default: here)': 'com --backup: onde gravar o .tar.gz (padrão: aqui)',
@@ -2707,6 +2708,29 @@ def plan_backup(s, destination):
                                run_lenient(["systemctl", "--user", "start", unit]))))
     warnings.append(f"to restore: tar xzf {archive.name} -C {base}")
     return steps, warnings
+
+
+BACKUP_FIRST_DIR = "~/.local/share/qh-backups"
+BACKUP_FIRST_MAX = 1 << 30      # an update that has to copy more than this first is asked for by hand (--backup)
+
+
+def plan_backup_first(s, destination):
+    """The cold backup `--update --backup-first` takes before touching anything, as (steps, warnings).
+
+    A rollback puts the units and the version back, not the data: a new version that migrates the database and then
+    fails leaves a database the old one cannot read. This is the copy that covers that. Above BACKUP_FIRST_MAX it is
+    skipped with a warning, so a weekly update of a photo library does not pack a terabyte each time.
+    """
+    proprios = s.exclusive_volumes()
+    raizes = proprios if proprios is not None else s.volume_roots()
+    total = sum((tree_bytes(Path(r)) or 0) for r in raizes if Path(r).exists())
+    if not total:
+        return [], []
+    if total > BACKUP_FIRST_MAX:
+        return [], [f"no backup before the update: the data is {human_bytes(total)} (over {human_bytes(BACKUP_FIRST_MAX)}); "
+                    f"take one with --backup if you want it"]
+    steps, warnings = plan_backup(s, destination)
+    return steps, ([f"backup before the update ({human_bytes(total)}), in {Path(destination).expanduser()}"] + warnings) if steps else warnings
 
 
 def swap_in(origem, destino):
@@ -6005,6 +6029,9 @@ def run_one(a, ap, app, access, href_local, feitos=None, verbos=None):
         say(f"  !  {problem}")
     if a.update:
         verb, (steps, warnings) = "update", plan_update(s, access, href_local, a.latest, a.major, a.rollback_wait)
+        if a.backup_first and steps:
+            salvo, avisos = plan_backup_first(s, a.backup_first)
+            steps, warnings = salvo + steps, avisos + warnings
     elif a.backup:
         verb, (steps, warnings) = "backup", plan_backup(s, a.out)
     elif a.restore:
@@ -6655,6 +6682,8 @@ def main():
                                  "if not (runs on its own after every --apply)"))
     ap.add_argument("--rollback-wait", type=int, default=None, metavar="SECONDS",
                     help=loc("with --update: seconds the new version has to be healthy before it is rolled back (default 120, 0 = never roll back)"))
+    ap.add_argument("--backup-first", nargs="?", const=BACKUP_FIRST_DIR, metavar="DIR",
+                    help=loc("with --update: cold backup of the data first (to DIR, default ~/.local/share/qh-backups; skipped above 1 GB)"))
     ap.add_argument("--network", nargs="?", const=True, metavar="MODE",
                     help=loc("the tailnet: local, tailscale or headscale (alone: where things stand). Use with --tailnet NAME and --login-server URL"))
     ap.add_argument("--services", nargs="?", const="on", choices=("on", "off"), metavar="on|off",

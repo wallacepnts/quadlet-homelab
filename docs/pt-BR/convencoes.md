@@ -188,8 +188,8 @@ SecurityLabelType=container_runtime_t
 
 Prefira-o ao `SecurityLabelDisable=true` aqui: este é um container que, por
 definição, tem a API que controla todos os outros — tirar o confinamento
-inteiro é o caminho errado. Seis units montam o socket e levam a diretiva:
-`authentik-worker`, `beszel-agent`, `dozzle`, `homepage`, `tsdproxy` e `wud`.
+inteiro é o caminho errado. Sete units montam o socket e levam a diretiva:
+`authentik-worker`, `beszel-agent`, `beszel-agent-nvidia`, `dozzle`, `homepage`, `tsdproxy` e `wud`.
 Em host sem SELinux a diretiva é inócua, e em host cuja política já rotula o
 socket como `container_file_t:s0` sem categorias a falha nem aparece — que é
 justamente por que vale registrar: encontrá-la depende da distribuição.

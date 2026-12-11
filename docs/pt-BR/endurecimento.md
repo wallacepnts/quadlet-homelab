@@ -157,7 +157,7 @@ motivo — e se mantém na mão.
 | `deluge` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `dispatcharr` | no | podman default |
 | `downtify` | no | podman default |
-| `gluetun` | no | podman default |
+| `gluetun` | no | 6 (`chown`, `net_admin`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
 | `jellyfin` | no | podman default + `UserNS=keep-id` |
 | `jellyglance` | no | **none** |
 | `jellyglance-postgres` | yes | **none** + `User=70` |
@@ -643,7 +643,7 @@ de 130 s num banco novo, porque o worker roda as migrações no primeiro início
 
 ### beszel
 
-**O agente é uma opção de instalação** (`agent`, regra 22): `plain` (o compose do projeto roda `henrygd/beszel-agent`, o padrão) ou `nvidia` (a imagem `-nvidia` que o projeto publica para leituras de GPU, com o `nvidia-smi` dentro). A Intel (`-intel`) não é oferecida: este host não tem GPU Intel para testar. Uma instalação anterior à opção é lida das units no host como `plain` (conferido num update em seco). A unit do agente é desejada pelo hub (o `Requires=beszel.service` na própria unit faz a instalação escrevê-la como `Wants=`, como antes), e os dois agentes dividem a pasta de dados com `:z`. **O agente NVIDIA roda com `SecurityLabelDisable=true`, não com `container_runtime_t`**: com esse tipo o `nvidia-smi` que o dispositivo CDI injeta não executa (`exec container process /usr/bin/nvidia-smi: Permission denied`, tentado à mão com os três rótulos), e esse é o rótulo de que o agente comum precisa para o `podman.sock`. Sem a separação de rótulo o socket funciona e a GPU é vista; é uma troca consciente só para esta variante, e o agente comum mantém o `container_runtime_t`. Medido pelo systemd numa GTX 1050 Ti: o agente fica saudável, o `nvidia-smi -L` enxerga a GPU dentro dele e o servidor SSH sobe no socket que o hub lê. O que o hub mostra da GPU não foi exercitado (precisa do sistema registrado no hub com a chave do agente).
+**O agente é uma opção de instalação** (`agent`, regra 22): `plain` (o compose do projeto roda `henrygd/beszel-agent`, o padrão) ou `nvidia` (a imagem `-nvidia` que o projeto publica para leituras de GPU, com o `nvidia-smi` dentro). A Intel (`-intel`) não é oferecida: este host não tem GPU Intel para testar. Uma instalação anterior à opção é lida das units no host como `plain` (conferido num update em seco). A unit do agente é desejada pelo hub (o `Requires=beszel.service` na própria unit faz a instalação escrevê-la como `Wants=`, como antes), e os dois agentes dividem a pasta de dados com `:z`. **O agente NVIDIA roda com `SecurityLabelType=container_runtime_t`, como o comum** (2026-12-11; era `SecurityLabelDisable=true`). O motivo antigo era `exec container process /usr/bin/nvidia-smi: Permission denied`, mas isso só acontece quando o `nvidia-smi` é o *entrypoint* do container: iniciado por um processo que já roda dentro, como o agente faz, funciona. Medido numa GTX 1050 Ti com o dispositivo CDI: com o rótulo padrão a GPU aparece mas o socket é recusado (`connect: Permission denied`); com `label=disable` os dois funcionam; com `container_runtime_t` o socket responde (`/_ping` → `OK`), o binário do agente roda e a consulta exata que o agente usa (`nvidia-smi --query-gpu=index,name,temperature.gpu,memory.used,memory.total,utilization.gpu,power.draw`) devolve as leituras da placa. Depois exercitado de ponta a ponta, isolado (2026-12-11): um hub descartável (`henrygd/beszel`) e o agente com `container_runtime_t`, `no-new-privileges` e `--cap-drop=ALL` numa rede privada, o sistema registrado pela API do hub com a chave do agente: status `up`, e as estatísticas do hub trazem a GPU (`GeForce GTX 1050 Ti`, memória usada/total, utilização) e os containers.
 
 ### collabora
 
@@ -743,6 +743,16 @@ chown` por você porque a unit declara `User=`.
   Read-only file system`.
 - `User=1000` — ele instala o pnpm global a cada start:
   `EACCES: permission denied, mkdir '/usr/local/lib/node_modules/pnpm'`.
+
+### gluetun
+
+O `--privileged` saiu (2026-12-11): a imagem precisa do dispositivo TUN e de `NET_ADMIN`, não do host inteiro. Medido com uma configuração WireGuard
+descartável apontando para um endereço que não responde (o túnel não sobe, mas tudo o que o gluetun prepara antes sobe): com `--privileged` e com
+`--cap-add=NET_ADMIN` o log é o mesmo, firewall e rotas incluídos, menos `socket open not permitted ... try adding NET_RAW`. Com `DropCapability=ALL`
+ele pediu, um erro por vez, `NET_RAW` (descoberta de MTU), `NET_BIND_SERVICE` (`listen tcp :53: bind: permission denied`, o servidor de DNS) e
+`CHOWN` (`chown /tmp/gluetun/ip: operation not permitted, CAP_CHOWN is required`); com essas quatro e `NoNewPrivileges=true` o log não tem mais aviso.
+`SETUID` e `SETGID` não fazem falta no WireGuard: ficam porque o gluetun roda o OpenVPN com um usuário sem privilégios que ele cria, caminho **não
+testado** aqui (sem conta de provedor); tire se só usa WireGuard. Depois exercitado isolado (2026-12-11, um servidor WireGuard descartável num container numa rede privada; o módulo do kernel está disponível sem root): com as seis capabilities, `no-new-privileges` e limite de PIDs o túnel sobe (handshake no servidor, tráfego nos dois sentidos), o servidor de DNS do gluetun roda na porta 53, e um segundo container no mesmo namespace de rede (como o Deluge usa) alcança um serviço no endereço do túnel do servidor; `CapEff` `0x34c1`, nenhum `not permitted` no log. A mesma rodada achou o `HealthCmd` da unit errado: `wget --spider` manda um HEAD e o servidor de saúde do gluetun responde com erro (saída 8, também com `--privileged`), então a checagem nunca passaria; agora é um GET (`wget -q -O /dev/null`, saída 0). Ainda não testado: OpenVPN e a internet pelo túnel (o servidor descartável não faz NAT).
 
 ### gitea
 

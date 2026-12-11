@@ -320,6 +320,52 @@ def scenario_answers(tmp):
     check("not found" in r.stdout, "and a typo is reported, not answered")
 
 
+def scenario_keepid_reown(tmp):
+    """A keep-id unit's folders belong to the host user; an old install left them to a subordinate uid.
+
+    `reown_steps` plans the `podman unshare chown` only where the folder exists and is somebody else's, so an update
+    does not list a chown for every keep-id app each time. A different owner is simulated by changing what the process
+    thinks its uid is (no root here to chown to a real subuid).
+    """
+    home = str(Path(tmp, "reown"))
+    s = I.Service("ntfy", home)
+    dirs = s.keepid_dirs()
+    check(dirs and all(d.startswith(home) for d in dirs), "keepid_dirs lists the folders of a keep-id unit under the home")
+    check(I.reown_steps(s) == [], "a folder that does not exist yet has nothing to hand back")
+    for d in dirs:
+        os.makedirs(d)
+    check(I.reown_steps(s) == [], "folders already owned by the host user plan no chown")
+    real = os.getuid
+    try:
+        os.getuid = lambda: real() + 1
+        passos = I.reown_steps(s)
+        check(len(passos) == len(dirs) and all("podman unshare chown -R 0:0" in t for t, _ in passos),
+              "a folder owned by someone else plans `podman unshare chown -R 0:0`")
+        check(I.reown_steps(s, ["/nowhere"]) == [], "a restore only hands back the folders it carried")
+        check(len(I.reown_steps(s, [dirs[0]])) == 1, "and does hand back the one it did carry")
+    finally:
+        os.getuid = real
+    check(I.Service("homebox", home).keepid_dirs() == [] or "keep-id" in Path(ROOT, "apps/homebox/homebox.container").read_text(),
+          "a unit without keep-id contributes no folders")
+
+
+def scenario_backup_first(tmp):
+    """`--update --backup-first` packs the data before the update touches anything."""
+    home = str(Path(tmp, "bf"))
+    dest = str(Path(tmp, "bf-out"))
+    run(APP, "--apply", "--prefix", home)
+    dados = [Path(v) for v, eh_arquivo in I.Service(APP, home).volumes() if not eh_arquivo]
+    dados[0].mkdir(parents=True, exist_ok=True)
+    (dados[0] / "dado.txt").write_text("importante")
+    for f in path(home, "systemd").rglob("*.container"):
+        os.utime(f, (0, 0))
+    r = run(APP, "--update", "--backup-first", dest, "--prefix", home)
+    check("tar czf" in r.stdout and "backup before the update" in r.stdout, "an update with something to do plans the backup first")
+    check(r.stdout.index("tar czf") < r.stdout.index("cp "), "and the backup comes before the units are copied")
+    r = run(APP, "--update", "--prefix", home)
+    check("tar czf" not in r.stdout, "without the flag no backup is planned")
+
+
 def scenario_update_gaps(tmp):
     """An update is the weekly command, and it did less than an install.
 
@@ -1183,6 +1229,8 @@ def main():
         print("access mode:");        scenario_access(tmp)
         print("answers:");            scenario_answers(tmp)
         print("update gaps:");        scenario_update_gaps(tmp)
+        print("keep-id reown:");       scenario_keepid_reown(tmp)
+        print("backup first:");        scenario_backup_first(tmp)
         print("shared variables:");   scenario_set_var(tmp)
         print("variant migration:");   scenario_migrate_variant(tmp)
         print("sandbox:");            scenario_sandbox(tmp)

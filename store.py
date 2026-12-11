@@ -265,6 +265,9 @@ MUDA_VERSAO = {"install", "update", "upgrade", "update-all", "remove"}
 def qh(*args):
     """argv for install.py, carrying --prefix when there is one."""
     cmd = [sys.executable, str(ROOT / "install.py"), *args]
+    # An update from the panel takes the data backup first (the rollback puts the version back, not the database).
+    if not PREFIX and "--update" in args and "--apply" in args:
+        cmd.append("--backup-first")
     return cmd + (["--prefix", PREFIX] if PREFIX else [])
 
 

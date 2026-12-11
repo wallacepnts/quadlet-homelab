@@ -418,6 +418,11 @@ failure with a `[rolled back]` line, which the history shows as "rolled back to 
 image stays pulled. `--rollback-wait SECONDS` changes the wait, and `0` turns the rollback off. An install, a
 restore and a unit that was stopped on purpose are not part of it.
 
+The rollback puts the units and the version back, not the data: a new version that migrates the database and then fails leaves
+a database the old one cannot read. `--update --backup-first [DIR]` takes the cold backup of the data first (default
+`~/.local/share/qh-backups`; skipped with a warning above 1 GB, take one by hand with `--backup`). The panel passes it on every
+update. Old archives are not removed.
+
 ## Instances
 
 The same app can be installed more than once: **New instance** in the app's panel, or

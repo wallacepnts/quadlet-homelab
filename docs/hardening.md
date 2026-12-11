@@ -158,7 +158,7 @@ and is maintained by hand.
 | `deluge` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `dispatcharr` | no | podman default |
 | `downtify` | no | podman default |
-| `gluetun` | no | podman default |
+| `gluetun` | no | 6 (`chown`, `net_admin`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
 | `jellyfin` | no | podman default + `UserNS=keep-id` |
 | `jellyglance` | no | **none** |
 | `jellyglance-postgres` | yes | **none** + `User=70` |
@@ -646,7 +646,7 @@ does not wait for it (`Wants=`, no `After=`).
 
 ### beszel
 
-**The agent is an install option** (`agent`, rule 22): `plain` (the project's compose runs `henrygd/beszel-agent`, the default) or `nvidia` (the `-nvidia` image the project publishes for GPU readings, which has `nvidia-smi` in it). Intel (`-intel`) is not offered: this host has no Intel GPU to test it on. An install made before the option is read from the units on the host as `plain` (checked in a dry-run update). The agent unit is wanted by the hub (`Requires=beszel.service` in its own unit makes the install write it as a `Wants=`, as before), and the two agents share the data folder with `:z`. **The NVIDIA agent runs with `SecurityLabelDisable=true`, not `container_runtime_t`**: with that type the `nvidia-smi` the CDI device injects cannot be executed (`exec container process /usr/bin/nvidia-smi: Permission denied`, tried by hand with the three labels), and it is the label the plain agent needs for `podman.sock`. Without the label separation the socket works and the GPU is seen; it is a conscious trade-off for this variant only, and the plain agent keeps `container_runtime_t`. Measured through systemd on a GTX 1050 Ti: the agent is healthy, `nvidia-smi -L` sees the GPU inside it, and the SSH server starts on the socket the hub reads. What the hub shows for the GPU was not exercised (it needs the system registered in the hub with the agent's key).
+**The agent is an install option** (`agent`, rule 22): `plain` (the project's compose runs `henrygd/beszel-agent`, the default) or `nvidia` (the `-nvidia` image the project publishes for GPU readings, which has `nvidia-smi` in it). Intel (`-intel`) is not offered: this host has no Intel GPU to test it on. An install made before the option is read from the units on the host as `plain` (checked in a dry-run update). The agent unit is wanted by the hub (`Requires=beszel.service` in its own unit makes the install write it as a `Wants=`, as before), and the two agents share the data folder with `:z`. **The NVIDIA agent runs with `SecurityLabelType=container_runtime_t`, like the plain one** (2026-12-11; it was `SecurityLabelDisable=true`). The earlier reason was `exec container process /usr/bin/nvidia-smi: Permission denied`, but that only happens when `nvidia-smi` is the container's *entrypoint*: started by a process already running in the container, as the agent does, it works. Measured on a GTX 1050 Ti with the CDI device: with the default label the GPU is seen but the socket is refused (`connect: Permission denied`); with `label=disable` both work; with `container_runtime_t` the socket answers (`/_ping` → `OK`), the agent binary runs, and the exact query the agent uses (`nvidia-smi --query-gpu=index,name,temperature.gpu,memory.used,memory.total,utilization.gpu,power.draw`) returns the card's readings. Then exercised end to end in isolation (2026-12-11): a throwaway hub (`henrygd/beszel`) and the agent with `container_runtime_t`, `no-new-privileges` and `--cap-drop=ALL` on a private network, the system registered through the hub's API with the agent's key: status `up`, and the hub's stats carry the GPU (`GeForce GTX 1050 Ti`, memory used/total, utilisation) and the containers.
 
 ### collabora
 
@@ -746,6 +746,16 @@ chown` for you because the unit declares `User=`.
   Read-only file system`.
 - `User=1000` — it installs pnpm globally on every start:
   `EACCES: permission denied, mkdir '/usr/local/lib/node_modules/pnpm'`.
+
+### gluetun
+
+`--privileged` is gone (2026-12-11): the image needs a TUN device and `NET_ADMIN`, not the whole host. Measured with a throwaway WireGuard
+configuration pointing at an address that answers nothing (so the tunnel never comes up, but everything gluetun sets up before it does): with
+`--privileged` and with `--cap-add=NET_ADMIN` the log is the same, firewall and routing included, except `socket open not permitted ... try adding
+NET_RAW`. `DropCapability=ALL` then asked, one error at a time, for `NET_RAW` (path MTU discovery), `NET_BIND_SERVICE` (`listen tcp :53: bind:
+permission denied`, the DNS server) and `CHOWN` (`chown /tmp/gluetun/ip: operation not permitted, CAP_CHOWN is required`); with those four and
+`NoNewPrivileges=true` the log has no warning left. `SETUID` and `SETGID` are not needed for WireGuard: they stay because gluetun runs OpenVPN as an
+unprivileged user it creates, a path **not tested** here (no provider account); take them out if you only use WireGuard. Then exercised in isolation (2026-12-11, a throwaway WireGuard server in a container on a private network, the kernel module is available rootless): with the six capabilities, `no-new-privileges` and a PID limit the tunnel comes up (handshake on the server, traffic both ways), gluetun's DNS server runs on port 53, and a second container sharing its network namespace (the way Deluge uses it) reaches a service on the server's tunnel address; `CapEff` `0x34c1`, no `not permitted` in the log. The same run found the unit's `HealthCmd` was wrong: `wget --spider` sends a HEAD and gluetun's health server answers it with an error (exit 8, with `--privileged` too), so the check would never have passed; it is a GET now (`wget -q -O /dev/null`, exit 0). Still not tested: OpenVPN, and the internet through the tunnel (the throwaway server does not NAT).
 
 ### gitea
 

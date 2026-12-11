@@ -411,6 +411,11 @@ com uma linha `[rolled back]`, que o histórico mostra como "voltou à versão a
 baixada. `--rollback-wait SEGUNDOS` muda a espera, e `0` desliga a volta. Instalação, restauração e unit parada
 de propósito ficam de fora.
 
+A volta recoloca as units e a versão, não os dados: uma versão nova que migra o banco e depois falha deixa um banco que a antiga
+não lê. `--update --backup-first [PASTA]` faz antes o backup a frio dos dados (padrão `~/.local/share/qh-backups`; pulado com
+aviso acima de 1 GB, faça um à mão com `--backup`). O painel passa essa opção em toda atualização. Os arquivos antigos não são
+apagados.
+
 ## Instâncias
 
 O mesmo app pode ser instalado mais de uma vez: **Nova instância** no painel do app, ou

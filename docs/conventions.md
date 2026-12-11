@@ -186,9 +186,9 @@ SecurityLabelType=container_runtime_t
 
 Prefer it to `SecurityLabelDisable=true` here: this is a container that, by
 definition, holds the API controlling every other container — unconfining it
-entirely is the wrong direction. Six units mount the socket and carry the
-directive: `authentik-worker`, `beszel-agent`, `dozzle`, `homepage`,
-`tsdproxy` and `wud`. On a host without SELinux the directive is inert, and on
+entirely is the wrong direction. Seven units mount the socket and carry the
+directive: `authentik-worker`, `beszel-agent`, `beszel-agent-nvidia`, `dozzle`,
+`homepage`, `tsdproxy` and `wud`. On a host without SELinux the directive is inert, and on
 a host whose policy already labels the socket `container_file_t:s0` without
 categories the failure does not appear at all — which is exactly why it is
 worth writing down: whether you meet it depends on the distribution.
