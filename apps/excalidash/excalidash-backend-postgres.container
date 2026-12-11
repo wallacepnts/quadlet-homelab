@@ -1,0 +1,43 @@
+[Unit]
+Description=ExcaliDash backend on PostgreSQL (API)
+After=excalidash-postgres.service
+Requires=excalidash-postgres.service
+
+[Container]
+Image=docker.io/zimengxiong/excalidash-backend
+ContainerName=excalidash-backend-postgres
+Exec=-c 'export DATABASE_PROVIDER=postgresql DATABASE_URL="postgresql://excalidash:$$DB_PASSWORD@excalidash-postgres:5432/excalidash" && exec ./docker-entrypoint.sh'
+Entrypoint=/bin/sh
+
+Network=excalidash-net.network
+NetworkAlias=excalidash-backend
+
+EnvironmentFile=%h/.config/containers/env/excalidash.env
+Secret=excalidash-jwt-secret,type=env,target=JWT_SECRET
+Secret=excalidash-csrf-secret,type=env,target=CSRF_SECRET
+Secret=excalidash-db-password,type=env,target=DB_PASSWORD
+
+Volume=%h/.config/containers/volumes/excalidash/data:/app/prisma:z
+
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=SETGID
+AddCapability=SETUID
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL node -e "require('http').get('http://127.0.0.1:8000/health', r => process.exit(r.statusCode === 200 ? 0 : 1))" || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=40s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

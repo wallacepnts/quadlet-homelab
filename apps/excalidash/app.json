@@ -16,10 +16,51 @@
   "architectures": ["amd64", "arm64"],
   "category": "Productivity",
   "tags": ["design", "notes"],
-  "secrets": { "excalidash-jwt-secret": "rand-hex 32", "excalidash-csrf-secret": "rand-hex 32" },
+  "secrets": {
+    "excalidash-jwt-secret": "rand-hex 32",
+    "excalidash-csrf-secret": "rand-hex 32",
+    "excalidash-db-password": "rand-hex 32"
+  },
+  "config": {
+    ".env.example": "%h/.config/containers/env/excalidash.env",
+    "excalidash-postgres.env.example": "%h/.config/containers/env/excalidash-postgres.env"
+  },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite, in the backend's own folder (what the project's compose runs, the default)",
+            "pt": "SQLite, na pasta do próprio backend (o que o compose do projeto roda, o padrão)"
+          },
+          "units": ["excalidash-backend"]
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 16 (the other database the project supports)",
+            "pt": "PostgreSQL 16 (o outro banco que o projeto suporta)"
+          },
+          "units": ["excalidash-backend-postgres", "excalidash-postgres"],
+          "secrets": ["excalidash-db-password"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#edecfb", "bg2": "#dad8f6" },
   "units": {
     "excalidash": { "upstream": "ZimengXiong/ExcaliDash" },
-    "excalidash-backend": { "upstream": "ZimengXiong/ExcaliDash" }
+    "excalidash-backend": { "upstream": "ZimengXiong/ExcaliDash" },
+    "excalidash-backend-postgres": { "upstream": "ZimengXiong/ExcaliDash" },
+    "excalidash-postgres": {
+      "upstream": "registry:^16\\.[0-9]+-alpine$",
+      "db": {
+        "kind": "postgres",
+        "user": "excalidash",
+        "database": "excalidash",
+        "password": "excalidash-db-password"
+      }
+    }
   }
 }

@@ -1,6 +1,5 @@
 [Unit]
 Description=Beszel Hub (monitoring dashboard)
-Wants=beszel-agent.service
 
 [Container]
 Image=docker.io/henrygd/beszel

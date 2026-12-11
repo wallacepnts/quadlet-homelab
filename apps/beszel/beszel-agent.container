@@ -1,7 +1,7 @@
 [Unit]
 Description=Beszel Agent (collects this host's metrics)
-Requires=podman.socket
-After=podman.socket
+Requires=podman.socket beszel.service
+After=podman.socket beszel.service
 
 [Container]
 Image=docker.io/henrygd/beszel-agent
@@ -14,7 +14,7 @@ Secret=beszel-agent-key,target=/run/secrets/beszel-key
 Secret=beszel-agent-token,target=/run/secrets/beszel-token
 
 SecurityLabelType=container_runtime_t
-Volume=%h/.config/containers/volumes/beszel/agent-data:/var/lib/beszel-agent:Z
+Volume=%h/.config/containers/volumes/beszel/agent-data:/var/lib/beszel-agent:z
 Volume=%h/.config/containers/volumes/beszel/socket:/beszel_socket:z
 Volume=%t/podman/podman.sock:/var/run/docker.sock:ro,z
 

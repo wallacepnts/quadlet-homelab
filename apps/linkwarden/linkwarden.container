@@ -1,7 +1,7 @@
 [Unit]
 Description=Linkwarden (collaborative bookmark manager that archives the pages)
-After=linkwarden-postgres.service linkwarden-meilisearch.service
-Requires=linkwarden-postgres.service linkwarden-meilisearch.service
+After=linkwarden-postgres.service
+Requires=linkwarden-postgres.service
 
 [Container]
 Image=ghcr.io/linkwarden/linkwarden
@@ -16,7 +16,6 @@ PublishPort=8179:3000
 EnvironmentFile=%h/.config/containers/env/linkwarden.env
 Secret=linkwarden-postgres-password,type=env,target=LW_DB_PASSWORD
 Secret=linkwarden-nextauth-secret,type=env,target=NEXTAUTH_SECRET
-Secret=linkwarden-meili-key,type=env,target=MEILI_MASTER_KEY
 
 Volume=%h/.config/containers/volumes/linkwarden/data:/data/data:Z
 

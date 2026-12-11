@@ -1,0 +1,38 @@
+[Unit]
+Description=Beszel Agent on an NVIDIA GPU (collects this host's metrics, and the GPU's)
+Requires=podman.socket beszel.service
+After=podman.socket beszel.service
+
+[Container]
+Image=docker.io/henrygd/beszel-agent-nvidia
+ContainerName=beszel-agent-nvidia
+
+Network=host
+
+EnvironmentFile=%h/.config/containers/env/beszel.env
+Secret=beszel-agent-key,target=/run/secrets/beszel-key
+Secret=beszel-agent-token,target=/run/secrets/beszel-token
+
+SecurityLabelDisable=true
+Volume=%h/.config/containers/volumes/beszel/agent-data:/var/lib/beszel-agent:z
+Volume=%h/.config/containers/volumes/beszel/socket:/beszel_socket:z
+Volume=%t/podman/podman.sock:/var/run/docker.sock:ro,z
+
+AddDevice=nvidia.com/gpu=all
+
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD /agent health
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=10s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

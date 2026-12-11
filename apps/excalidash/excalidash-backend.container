@@ -11,7 +11,7 @@ EnvironmentFile=%h/.config/containers/env/excalidash.env
 Secret=excalidash-jwt-secret,type=env,target=JWT_SECRET
 Secret=excalidash-csrf-secret,type=env,target=CSRF_SECRET
 
-Volume=%h/.config/containers/volumes/excalidash/data:/app/prisma:Z
+Volume=%h/.config/containers/volumes/excalidash/data:/app/prisma:z
 
 DropCapability=ALL
 AddCapability=CHOWN

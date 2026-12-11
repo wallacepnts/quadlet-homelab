@@ -38,6 +38,31 @@
       "required": true
     }
   },
+  "options": {
+    "agent": {
+      "question": { "en": "Which agent for this host?", "pt": "Qual agente para este host?" },
+      "default": "plain",
+      "values": {
+        "plain": {
+          "label": {
+            "en": "The plain agent (what the project's compose runs, the default)",
+            "pt": "O agente comum (o que o compose do projeto roda, o padrão)"
+          },
+          "units": ["beszel-agent"]
+        },
+        "nvidia": {
+          "label": {
+            "en": "The agent that also reads an NVIDIA GPU (the -nvidia image; needs the NVIDIA Container Toolkit on the host)",
+            "pt": "O agente que também lê uma GPU NVIDIA (a imagem -nvidia; precisa do NVIDIA Container Toolkit no host)"
+          },
+          "units": ["beszel-agent-nvidia"]
+        }
+      }
+    }
+  },
   "icon": { "bg": "#eff4fb", "bg2": "#dfe9f7" },
-  "units": { "beszel-agent": { "upstream": "henrygd/beszel" } }
+  "units": {
+    "beszel-agent": { "upstream": "henrygd/beszel" },
+    "beszel-agent-nvidia": { "upstream": "henrygd/beszel" }
+  }
 }

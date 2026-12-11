@@ -26,6 +26,28 @@
     "linkwarden-postgres.env.example": "%h/.config/containers/env/linkwarden-postgres.env",
     "linkwarden-meilisearch.env.example": "%h/.config/containers/env/linkwarden-meilisearch.env"
   },
+  "options": {
+    "search": {
+      "question": { "en": "Search through what?", "pt": "Busca por quê?" },
+      "default": "meilisearch",
+      "values": {
+        "meilisearch": {
+          "label": {
+            "en": "Meilisearch (what the project's compose starts, the default)",
+            "pt": "Meilisearch (o que o compose do projeto sobe, o padrão)"
+          },
+          "units": ["linkwarden-meilisearch"],
+          "secrets": ["linkwarden-meili-key:MEILI_MASTER_KEY"]
+        },
+        "database": {
+          "label": {
+            "en": "The database only (one container fewer; without Meilisearch the app searches in PostgreSQL, which is slower and less forgiving)",
+            "pt": "Só o banco (um container a menos; sem o Meilisearch o app busca no PostgreSQL, que é mais lento e menos tolerante a erros de digitação)"
+          }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
   "backup": { "mode": "stop" },
   "units": {
