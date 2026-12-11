@@ -2863,7 +2863,7 @@ def plan_remove(s, purge):
     # from them — reported as a clean removal.
     for velha in s.strays():
         steps.append((f"rm {velha}  (old copy, same unit)",
-                      rotulado("units removed", lambda velha=velha: velha.unlink())))
+                      rotulado("units removed", lambda velha=velha: (velha.unlink(), shutil.rmtree(velha.with_name(velha.name + ".d"), ignore_errors=True)))))
     steps.append(("systemctl --user daemon-reload",
                   lambda: run(["systemctl", "--user", "daemon-reload"])))
     if trials.read(s.home, s.name) is not None:

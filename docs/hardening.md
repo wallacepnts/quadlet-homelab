@@ -86,6 +86,7 @@ and is maintained by hand.
 | `instagram-monitor` | yes | **none** + `User=10001` |
 | `immich` | yes | **none** + `UserNS=keep-id` |
 | `immich-machine-learning` | yes | **none** + `UserNS=keep-id` |
+| `immich-machine-learning-cuda` | yes | **none** + `User=0:0` |
 | `immich-postgres` | no | **none** + `User=999` |
 | `immich-redis` | yes | **none** + `UserNS=keep-id` |
 | `invio` | no | **none** |
@@ -661,6 +662,12 @@ Measured (2026-12-10, through systemd; the PostgreSQL one installed with `qh`, t
 (`db_type` `postgres` / `mysql`, host `db:5432` / `db:3306`) creates its tables, a repository made through the API is a row in the database, and it is still there after a restart of Gitea and, for PostgreSQL, of the database (restarting the database also stops Gitea, rule 8: start it again).
 Two traps found: the wizard wants `app_data_path=/data/gitea`, and the secret must have no trailing newline (the database user is created with the secret as it is, and the app sent it without the newline, which gave `Access denied`). Docker Hub's `gitea/gitea` still gets the releases (28.4.0 there as on `docker.gitea.com/gitea`).
 The `.env` of a database option is turned on in the same file (`GITEA__database__*`); changing the database later moves the data, so `qh` refuses and asks to remove and install again.
+
+### immich
+
+The project's compose has four containers: the server, the machine learning (faces, smart search, OCR), Valkey and PostgreSQL with VectorChord. All four are here, with the images the compose names; **PostgreSQL is not a choice** (the extension is mandatory). **The machine learning is the install option** (`ml`, rule 22): `local` (a container on the CPU, the default, what the compose starts), `cuda` (the `-cuda` image of the same release on an NVIDIA GPU) and `remote` (no container here: the server asks another machine, whose address is set in the admin settings, *Machine Learning*). The other acceleration images (`-rocm`, `-openvino`, `-armnn`, `-rknn`) are not offered: none could be tested here. The machine learning unit is on only for the value that names it, and it is **wanted by** the server (`Requires=immich.service` in its own unit makes the install write it as a `Wants=`), so a crash of the machine learning does not take the server down. An install made before the option is read from the units on the host as `local` (checked in a dry-run update).
+
+**The CUDA unit runs as the container's root** (`User=0:0`, the host user itself in rootless, with `DropCapability=ALL` and a read-only root), not with `UserNS=keep-id`: with `keep-id` crun fails to start it with `mount_setattr /run/nvidia-persistenced/socket: Operation not permitted`, and the NVIDIA device files are `root:video 0660` anyway (see ollama). Measured through systemd on a GTX 1050 Ti with `v3.4.2-cuda`: `nvidia-smi` sees the GPU inside, ONNX Runtime lists `CUDAExecutionProvider`, the server reaches `http://immich-machine-learning:3003/ping`, and a photo uploaded through the API made the models load and show up in the GPU's memory. The log warns about the missing TensorRT-RTX libraries: harmless, the CUDA provider is the one used. The CPU and CUDA units share the three cache folders, so they mount them with `:z`, and both answer to the network alias `immich-machine-learning`. The `remote` mode was measured too: the server, Valkey and PostgreSQL start healthy and answer `/api/server/ping` with no machine learning container.
 
 ### instagram-monitor
 

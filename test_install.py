@@ -343,6 +343,9 @@ def scenario_update_gaps(tmp):
     r = run(STACK, "--update", "--prefix", ordenado)
     reinicios = [l.split("restart ")[1].split()[0]
                  for l in r.stdout.splitlines() if "systemctl --user restart" in l]
+    # a unit that itself requires the main one (immich's machine learning, which the main unit only wants) is restarted after it
+    dependentes = {"immich-machine-learning"}
+    reinicios = [u for u in reinicios if u not in dependentes]
     check(reinicios and reinicios[-1] == STACK,
           f"the plan restarts the main unit last ({reinicios})")
 

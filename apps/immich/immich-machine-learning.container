@@ -1,5 +1,6 @@
 [Unit]
 Description=Immich Machine Learning (face recognition, smart search)
+Requires=immich.service
 
 [Container]
 Image=ghcr.io/immich-app/immich-machine-learning
@@ -10,9 +11,9 @@ NetworkAlias=immich-machine-learning
 
 EnvironmentFile=%h/.config/containers/env/immich.env
 
-Volume=%h/.config/containers/volumes/immich/ml-cache:/cache:Z
-Volume=%h/.config/containers/volumes/immich/ml-dotcache:/.cache:Z
-Volume=%h/.config/containers/volumes/immich/ml-config:/.config:Z
+Volume=%h/.config/containers/volumes/immich/ml-cache:/cache:z
+Volume=%h/.config/containers/volumes/immich/ml-dotcache:/.cache:z
+Volume=%h/.config/containers/volumes/immich/ml-config:/.config:z
 
 ReadOnly=true
 Tmpfs=/tmp:size=64M

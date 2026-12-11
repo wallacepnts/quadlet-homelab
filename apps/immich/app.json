@@ -17,6 +17,37 @@
   "category": "Media",
   "tags": ["photos", "backup"],
   "secrets": { "immich-db-password": "rand-base64 24" },
+  "options": {
+    "ml": {
+      "question": {
+        "en": "Where should the machine learning run?",
+        "pt": "Onde deve rodar o aprendizado de máquina?"
+      },
+      "default": "local",
+      "values": {
+        "local": {
+          "label": {
+            "en": "In a container here, on the CPU (what the project's compose starts, the default)",
+            "pt": "Num container aqui, na CPU (o que o compose do projeto sobe, o padrão)"
+          },
+          "units": ["immich-machine-learning"]
+        },
+        "cuda": {
+          "label": {
+            "en": "In a container here, on an NVIDIA GPU (the -cuda image; needs the NVIDIA Container Toolkit on the host)",
+            "pt": "Num container aqui, numa GPU NVIDIA (a imagem -cuda; precisa do NVIDIA Container Toolkit no host)"
+          },
+          "units": ["immich-machine-learning-cuda"]
+        },
+        "remote": {
+          "label": {
+            "en": "On another machine (no container here; set its address in the admin settings, Machine Learning)",
+            "pt": "Em outra máquina (sem container aqui; informe o endereço nas configurações de administração, Aprendizado de Máquina)"
+          }
+        }
+      }
+    }
+  },
   "widgets": [{ "type": "immich" }],
   "icon": { "bg": "#f7f5fc", "bg2": "#e5e1f3" },
   "backup": { "exclude": ["upload/thumbs", "upload/encoded-video", "ml-cache", "ml-dotcache", "redis"] },
@@ -30,6 +61,7 @@
     "immich-redis": {
       "upstream": "compose:immich-app/immich:docker/docker-compose.yml",
       "db": { "kind": "valkey" }
-    }
+    },
+    "immich-machine-learning-cuda": { "upstream": "immich-app/immich", "image": "v{version}-cuda" }
   }
 }

@@ -2,7 +2,6 @@
 Description=Immich
 After=immich-redis.service immich-postgres.service
 Requires=immich-redis.service immich-postgres.service
-Wants=immich-machine-learning.service
 
 [Container]
 Image=ghcr.io/immich-app/immich-server
