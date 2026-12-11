@@ -1,0 +1,12 @@
+[Unit]
+Description=Docusaurus image (built the way the project's Docker page describes)
+
+[Build]
+ImageTag=localhost/docusaurus:1.14.7
+File=%h/.config/containers/volumes/docusaurus/build/Containerfile
+SetWorkingDirectory=%h/.config/containers/volumes/docusaurus/build
+BuildArg=DOCUSAURUS_VERSION=1.14.7
+
+[Service]
+ExecStartPre=/bin/sh -c 'n=0; until curl -s -o /dev/null --max-time 5 https://registry-1.docker.io/v2/ && curl -s -o /dev/null --max-time 5 https://registry.npmjs.org/; do n=$$((n+1)); [ $$n -lt 100 ] || exit 0; sleep 3; done'
+TimeoutStartSec=1200

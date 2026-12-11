@@ -184,6 +184,7 @@ motivo — e se mantém na mão.
 | `docmost` | yes | **none** + `User=1000:1000` |
 | `docmost-postgres` | yes | **none** + `User=70` |
 | `docmost-redis` | yes | **none** + `User=999` |
+| `docusaurus` | no | **none** + `User=1000:1000` |
 | `octoprint` | no | 3 (`kill`, `setgid`, `setuid`) |
 | `ododash` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `odoo` | yes | **none** + `User=100:101` |
@@ -1189,6 +1190,10 @@ O app aceita `ReadOnly=true` com `/tmp` de 128M, `DropCapability=ALL` e `User=10
 ### obsidian
 
 A build da linuxserver.io (o projeto não publica imagem), um desktop Selkies transmitido ao navegador: s6 como root e depois a sessão como o usuário `abc`. O `DropCapability=ALL` deixa `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID` e `SETUID`; sem `DAC_OVERRIDE` e `FOWNER` a sessão não mexe no próprio `/config` (`Permission denied`, `chmod: Operation not permitted`) e o Obsidian nunca abre, embora o container fique healthy. `ReadOnly=true` e `User=` estão fora (o s6 e o desktop gravam por toda a raiz e precisam de root para começar). O `ShmSize=1g` é exigência da própria imagem para o Chromium; o `seccomp=unconfined` não foi preciso, porque o wrapper abre o Obsidian com `--no-sandbox`. A página pede HTTP Basic (`CUSTOM_USER` e o secret `PASSWORD`): sem ele 401, com senha errada 401. Um erro inofensivo de `mknod /dev/input/js0` aparece no log. Medido: healthy, a senha gerada recebe 200, o processo `/opt/obsidian/obsidian` roda como `abc` depois da primeira requisição e sobrevive a um restart. Abrir de fato o desktop num navegador (o stream por websocket) não foi exercitado.
+
+### docusaurus
+
+Montado como a página de Docker do projeto descreve (o Dockerfile e o `docker-compose.yml` que ele gera): um `Containerfile` sobre `node:20.20.2-bookworm-slim` fixo roda o `docusaurus-init` (versão 1.14.7; o Node 16 falha numa dependência sem versão fixa que pede 20.18 ou mais) e o container roda `yarn start --host 0.0.0.0`, a opção `--host` que a página pede. As pastas que a página monta (`docs`, `blog`, `core`, `pages`, `static`, `i18n`) vêm do host e são preenchidas com o exemplo na primeira subida; `siteConfig.js` e `sidebars.json` ficam numa pasta `config`, ligada por link. São pastas e não links porque o JSX de `core/` e `pages/` só é compilado dentro do caminho do próprio projeto (um link para `/site` falhou com `SyntaxError: Unexpected token '<'`). Roda como `User=1000:1000` (o usuário `node`) com `DropCapability=ALL`; `ReadOnly=true` não foi tentado (o servidor de desenvolvimento e o yarn gravam em `/tmp` e na pasta do projeto). A imagem base não tem curl, então o health check é um `fetch` do `node -e`. Medido: healthy, o site de exemplo e `/docs/doc1.html` respondem, editar um documento pelo host aparece na página sem reiniciar e sobrevive a um restart. A porta de recarga ao vivo 35729 não é publicada; o `yarn build` para publicar não foi exercitado.
 
 ### wikijs
 
