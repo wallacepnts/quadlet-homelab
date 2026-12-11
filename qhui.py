@@ -340,7 +340,7 @@ LAYOUT = (
     ("hardening", ("ReadOnly", "Tmpfs", "DropCapability", "AddCapability", "User",
                    "Group", "UserNS", "PidsLimit", "NoNewPrivileges")),
     ("health", ("HealthCmd", "HealthInterval", "HealthTimeout", "HealthRetries",
-                "HealthStartPeriod", "Notify")),
+                "HealthStartPeriod", "HealthOnFailure", "Notify")),
     ("labels", ("Label",)),
 )
 _LAYOUT_POS = {k: (g, i) for g, (_, ks) in enumerate(LAYOUT) for i, k in enumerate(ks)}

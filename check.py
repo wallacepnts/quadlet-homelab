@@ -674,7 +674,8 @@ def skeleton_problems(texto, nome):
     The skeleton is what every unit says the same way, whatever the app: a Description, the container named after the
     unit, always restarted and wanted by the user's default target, a health block that makes systemd wait for the app
     (`Notify=healthy`) and a start timeout that outlasts the health start period. An app that cannot have one of them says why in the unit
-    (`# check: ignore health <reason>`, `# check: ignore container-name <reason>`)."""
+    (`# check: ignore health <reason>`, `# check: ignore container-name <reason>`); a probe is acted on, `HealthOnFailure=kill`
+    (`# check: ignore health-on-failure <reason>` for a guest that must not be cut)."""
     sec, ign = unit_sections(texto), exemptions(texto)
     stem, suffix = Path(nome).stem, Path(nome).suffix
     erros = []
@@ -700,6 +701,10 @@ def skeleton_problems(texto, nome):
         if faltam:
             erros.append(f"no complete health block, missing {', '.join(faltam)}: a service that cannot have one "
                          "says why with `# check: ignore health <reason>`")
+    if "health" not in ign and "health-on-failure" not in ign and c.get("HealthCmd") and c.get("HealthOnFailure") != "kill":
+        erros.append("has a health probe but no HealthOnFailure=kill: without it an app that turns unhealthy after the start keeps running "
+                     "dead; with it Podman kills the container and `Restart=always` brings it back. A guest that must not be cut "
+                     "says why with `# check: ignore health-on-failure <reason>`")
     hp, ts = _seconds(c.get("HealthStartPeriod")), _seconds(srv.get("TimeoutStartSec"))
     iv, to = _seconds(c.get("HealthInterval")), _seconds(c.get("HealthTimeout"))
     if hp is not None and ts is not None and ts < hp + START_MARGIN:
@@ -1204,7 +1209,7 @@ def selftest():
 
     # rule 24: the skeleton of a unit
     ok = ("[Unit]\nDescription=x\n\n[Container]\nImage=x\nContainerName=a\nHealthCmd=CMD true\nHealthInterval=30s\nHealthTimeout=5s\n"
-          "HealthRetries=3\nHealthStartPeriod=20s\nNotify=healthy\n\n[Service]\nRestart=always\nTimeoutStartSec=60\n\n[Install]\nWantedBy=default.target\n")
+          "HealthRetries=3\nHealthStartPeriod=20s\nHealthOnFailure=kill\nNotify=healthy\n\n[Service]\nRestart=always\nTimeoutStartSec=60\n\n[Install]\nWantedBy=default.target\n")
     assert skeleton_problems(ok, "a.container") == [], skeleton_problems(ok, "a.container")
     assert skeleton_problems("[Network]\nNetworkName=n\n", "n.network") and not skeleton_problems("[Unit]\nDescription=n\n\n[Network]\nNetworkName=n\n", "n.network")
     for ruim, trecho in ((ok.replace("Description=x\n", ""), "Description"), (ok.replace("ContainerName=a", "ContainerName=b"), "ContainerName"),
@@ -1220,6 +1225,9 @@ def selftest():
     assert len(baseline_problems("[Container]\nImage=x\n", "a.container")) == 3
     assert len(baseline_problems(base.replace("DropCapability=ALL\n", ""), "a.container")) == 1
     assert baseline_problems("# check: ignore drop-capability needs root\n" + base.replace("DropCapability=ALL\n", ""), "a.container") == []
+    sem_acao = ok.replace("HealthOnFailure=kill\n", "")
+    assert any("HealthOnFailure=kill" in e for e in skeleton_problems(sem_acao, "a.container")), "a probe nobody acts on is an error"
+    assert skeleton_problems("# check: ignore health-on-failure a guest\n" + sem_acao, "a.container") == [], "and a stated exemption waives it"
     assert skeleton_problems("# check: ignore health a shell\n" + sem_saude, "a.container") == [], "a stated exemption waives only the health block"
     assert skeleton_problems(ok.replace("TimeoutStartSec=60\n", "TimeoutStartSec=3min\n").replace("HealthStartPeriod=20s", "HealthStartPeriod=1min"), "a.container") == []
     assert skeleton_problems(ok.replace("TimeoutStartSec=60", "TimeoutStartSec=50"), "a.container") == [], "interval 30 + timeout 5 + 15: exactly enough"

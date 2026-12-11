@@ -1,5 +1,6 @@
 [Unit]
 Description=Windows on ARM in a container (QEMU/KVM)
+# check: ignore health-on-failure a long-lived guest or nested engine whose probe can fail while it still works inside (a VM update, an engine starting); killing it would cut what it is doing.
 # check: ignore no-new-privileges VM container (qemu/KVM): it adds NET_ADMIN for its network and is kept on Podman's default set; the baseline is not measured for it.
 # check: ignore drop-capability VM container (qemu/KVM): it adds NET_ADMIN for its network and is kept on Podman's default set; the baseline is not measured for it.
 

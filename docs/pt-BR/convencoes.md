@@ -481,6 +481,11 @@ torna os outros confiáveis. O `check.py` reprova a unit que não tem algo disso
   mais `Notify=healthy`, que faz o systemd só dar o início por feito quando o app responde (regra 14). Um serviço que não
   pode ter um (um shell interativo, uma imagem sem o que sondar) diz por quê com `# check: ignore health <motivo>`; uma
   sonda que falta é uma dívida escrita, não silenciosa.
+- **`HealthOnFailure=kill`** com toda sonda: um app que fica não saudável depois do início é morto pelo Podman e o
+  `Restart=always` o traz de volta, em vez de ficar de pé e morto (medido com uma unit descartável: não saudável, saída 137,
+  contador de reinícios 1, ativa de novo). Um convidado que não pode ser cortado por uma sonda que falha enquanto ele ainda
+  trabalha por dentro (uma VM atualizando, um motor aninhado subindo) diz por quê com
+  `# check: ignore health-on-failure <motivo>`: hoje as sete VMs, `proxmox`, `proxmox-dm`, `umbrel` e `casa`.
 - **`TimeoutStartSec=` é escrito**, nunca deixado nos 90 s do systemd, e fica **pelo menos 15 s acima do `HealthStartPeriod` e de
   `HealthInterval + HealthTimeout`**. O período de início é a janela em que o app pode ainda estar subindo, e o systemd não pode
   desistir dentro dela. O segundo limite é o que pega: **a primeira sonda roda um intervalo depois do início, não na hora**, e o

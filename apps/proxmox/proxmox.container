@@ -1,5 +1,6 @@
 [Unit]
 Description=Proxmox VE (hypervisor management, in a container)
+# check: ignore health-on-failure a long-lived guest or nested engine whose probe can fail while it still works inside (a VM update, an engine starting); killing it would cut what it is doing.
 # check: ignore no-new-privileges the image needs --privileged (see PodmanArgs=), which the baseline contradicts.
 # check: ignore drop-capability the image needs --privileged (see PodmanArgs=), which the baseline contradicts.
 # check: ignore pids-limit the image needs --privileged (see PodmanArgs=), which the baseline contradicts.

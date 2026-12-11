@@ -480,6 +480,11 @@ forget the part that makes the others reliable. `check.py` fails a unit that lac
   `HealthStartPeriod`, plus `Notify=healthy`, which makes systemd report the start only when the app answers (rule 14).
   A service that cannot have one (an interactive shell, an image with nothing to probe) says why with
   `# check: ignore health <reason>`; a missing probe is a debt that is written down, not a silent one.
+- **`HealthOnFailure=kill`** with every probe: an app that turns unhealthy after the start is killed by Podman and
+  `Restart=always` brings it back, instead of staying up and dead (measured with a throwaway unit: unhealthy, exit 137,
+  restart counter 1, active again). A guest that must not be cut off by a probe that can fail while it still works
+  inside (a VM updating, a nested engine starting) says why with `# check: ignore health-on-failure <reason>`: today the
+  seven VM apps, `proxmox`, `proxmox-dm`, `umbrel` and `casa`.
 - **`TimeoutStartSec=` is written**, never left at systemd's 90 s, and is **at least 15 s above both `HealthStartPeriod` and
   `HealthInterval + HealthTimeout`**. The start period is the window in which the app is allowed to still be starting, and
   systemd must not give up inside it. The second bound is the one that bites: **the first probe runs one interval after the

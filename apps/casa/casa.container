@@ -1,5 +1,6 @@
 [Unit]
 Description=CasaOS (a home server dashboard), in a Podman engine of its own
+# check: ignore health-on-failure a long-lived guest or nested engine whose probe can fail while it still works inside (a VM update, an engine starting); killing it would cut what it is doing.
 After=casa-engine.service
 Requires=casa-engine.service
 

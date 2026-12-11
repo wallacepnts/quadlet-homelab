@@ -29,6 +29,7 @@ HealthInterval=30s
 HealthTimeout=10s
 HealthRetries=5
 HealthStartPeriod=120s
+HealthOnFailure=kill
 Notify=healthy
 
 Label=tsdproxy.enable=true

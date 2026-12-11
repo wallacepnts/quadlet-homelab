@@ -31,6 +31,7 @@ HealthInterval=10s
 HealthTimeout=5s
 HealthRetries=3
 HealthStartPeriod=240s
+HealthOnFailure=kill
 Notify=healthy
 
 [Service]
