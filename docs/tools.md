@@ -849,6 +849,14 @@ masked.** Until it is done, installing one of the new apps is refused, saying to
 jobs that name the old units (`media-stack-*`) are not rewritten. The table of old names is `MIGRATIONS` in
 [`migrate.py`](../migrate.py).
 
+**A `windows` installed before the `variants`** is a second case of the same command: Windows used to be one app, and each
+edition is now a system of its own, installed as the instance `windows-<name>` (`windows-xp`, `windows-11`...).
+`qh --migrate windows` reads the edition from the install's own `.env` (`VERSION`), creates that instance, **renames** the data
+folder `volumes/windows` to `volumes/windows-<name>`, moves the `.env` and the drop-ins, copies the password secret under the
+instance's name (the old one stays), writes the unit with the access rule it had and removes the old one; what was running is
+started again. Installing an edition while the plain `windows` is still there is refused, saying to migrate first (both would
+want the same ports). Measured in a sandbox with a copy of such an install; a real Windows disk was not moved.
+
 ## What counts as an update
 
 An installed app has an update when **either** a newer release than the one it runs exists **or** the repository's

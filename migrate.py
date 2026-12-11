@@ -183,6 +183,88 @@ def plan(home, old_app, *, I, active=None, masked=None, run=None):
     return passos
 
 
+def variant_legacy(home, app, manifest_mod, apps_dir):
+    """The plain install of an app whose `variants` came after it (a `windows` made when Windows was one app), or None.
+
+    Since then each value of the question is a system of its own, installed as the instance `<app>-<name>`; the plain unit has the
+    base name, which no install makes any more. Returns {"app", "path", "value", "inst", "title"} (the value is read from the
+    install's own `.env`, the first option when it has none), or {"error": text} when that value is not one of the variants."""
+    base = Path(apps_dir) / app
+    if not base.is_dir():
+        return None
+    dados = manifest_mod.load(base)
+    v = dados.get("variants")
+    p = find_unit(home, app)
+    if not isinstance(v, dict) or p is None:
+        return None
+    chave, valor = v.get("choice", ""), None
+    env = Path(home) / ".config/containers/env" / f"{app}.env"
+    if env.is_file():
+        for linha in env.read_text().splitlines():
+            if linha.strip().startswith(f"{chave}="):
+                valor = linha.partition("=")[2].strip().strip("\"'")
+    var = manifest_mod.variant_of(dados, {chave: valor} if valor else None)
+    if not var:
+        return {"error": f"{app}: {chave}={valor} is not one of its variants"}
+    return {"app": app, "path": str(p), "value": var["value"], "inst": var["name"], "title": var.get("title", var["name"])}
+
+
+def variant_plan(home, found, *, I, manifest_mod, apps_dir, active=None, masked=None, run=None):
+    """[(description, callable)] to turn a plain install into the instance of its variant: the same data, settings, secrets and
+    drop-ins under the instance's names, the unit written from the instance's folder with the access rule it had, and what was
+    running started again. Nothing is deleted: the old secret stays, the data folder is renamed."""
+    executa = run is not None
+    active, masked, run = active or (lambda u: False), masked or (lambda u: False), run or (lambda cmd: None)
+    home, app, inst = Path(home), found["app"], found["inst"]
+    novo = f"{app}-{inst}"
+    caminho = Path(found["path"])
+    cfg = home / ".config/containers"
+    dados = manifest_mod.load(Path(apps_dir) / app)
+    passos = []
+    esta_ativo = active(app)
+    if esta_ativo:
+        passos.append((f"systemctl --user stop {app}", lambda: run(["systemctl", "--user", "stop", f"{app}.service"])))
+    estado = {}
+    passos.append((f"create the instance {novo}  ({found['title']})", lambda: estado.setdefault("nome", I.create_instance(app, inst, home, True))))
+    velho_dado, novo_dado = cfg / "volumes" / app, cfg / "volumes" / novo
+    if velho_dado.exists():
+        if novo_dado.exists() and any(novo_dado.iterdir()):
+            passos.append((f"!  {novo_dado} already has data: {velho_dado} is left where it is", lambda: None))
+        else:
+            passos.append((f"mv {velho_dado} -> {novo_dado}", lambda a=velho_dado, b=novo_dado: (b.parent.mkdir(parents=True, exist_ok=True),
+                                                                                                shutil.rmtree(b, ignore_errors=True) if b.exists() else None, os.rename(a, b))))
+    env_velho, env_novo = cfg / "env" / f"{app}.env", cfg / "env" / f"{novo}.env"
+    if env_velho.is_file() and not env_novo.exists():
+        passos.append((f"mv {env_velho} -> {env_novo}", lambda: shutil.move(env_velho, env_novo)))
+    for seg in dados.get("secrets", {}):
+        passos.append((f"podman secret: {seg} -> {seg}-{inst}  (the same value; the old one stays)",
+                       lambda a=seg, b=f"{seg}-{inst}": copiar_segredo(a, b) if executa else None))
+    drop_velho, drop_novo = caminho.parent / f"{app}.container.d", caminho.parent / f"{novo}.container.d"
+
+    def escrever():
+        s = I.Service(novo, str(home) if home != Path.home() else None)
+        fonte = s.source(f"{novo}.container")
+        alvo = s.unit_dest / f"{novo}.container"
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t, f"{novo}.container")
+            tmp.write_text(caminho.read_text().replace(f"volumes/{app}/", f"volumes/{novo}/").replace(f"env/{app}.env", f"env/{novo}.env"))
+            lido = I.installed_access(tmp, fonte)
+        modo = lido[0] if lido and lido[0] else "tailnet"
+        href = lido[1] if lido and lido[1] is not None else modo == "local"
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        I.write_unit(fonte, alvo, modo, href)
+    passos.append((f"write the unit {novo}  (from the instance's folder, with the access rule {app} was installed with)", escrever))
+    if drop_velho.is_dir():
+        passos.append((f"mv {drop_velho} -> {drop_novo}", lambda: shutil.move(drop_velho, drop_novo)))
+    passos.append((f"rm {caminho}", lambda: caminho.unlink(missing_ok=True)))
+    passos.append(("systemctl --user daemon-reload", lambda: run(["systemctl", "--user", "daemon-reload"])))
+    if masked(app):
+        passos.append((f"systemctl --user unmask {app}; mask {novo}", lambda: (run(["systemctl", "--user", "unmask", f"{app}.service"]), run(["systemctl", "--user", "mask", f"{novo}.service"]))))
+    if esta_ativo:
+        passos.append((f"systemctl --user start {novo}", lambda: run(["systemctl", "--user", "start", f"{novo}.service"])))
+    return passos
+
+
 # -- selftest ---------------------------------------------------------------------------------------------
 
 def selftest():

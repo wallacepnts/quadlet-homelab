@@ -1111,6 +1111,36 @@ def scenario_network(tmp):
         del os.environ["QH_TAILSCALE"]
 
 
+def scenario_migrate_variant(tmp):
+    """A `windows` installed before the `variants` is the instance of the system it runs: data, settings and drop-in follow, nothing is lost."""
+    home = Path(tmp, "mv")
+    c = home / ".config/containers"
+    (c / "systemd").mkdir(parents=True)
+    (c / "env").mkdir()
+    (c / "volumes/windows/storage").mkdir(parents=True)
+    (c / "volumes/windows/storage/data.img").write_text("disk")
+    (c / "env/windows.env").write_text("VERSION=xp\nRAM_SIZE=4G\n")
+    (c / "systemd/windows.container").write_text("[Unit]\nDescription=old\n\n[Container]\nImage=x\nContainerName=windows\n"
+                                                 "EnvironmentFile=%h/.config/containers/env/windows.env\n")
+    (c / "systemd/windows.container.d").mkdir()
+    (c / "systemd/windows.container.d/10-image.conf").write_text("[Container]\nImage=dockurr/windows:5.0\n")
+    seco = run("--migrate", "windows", "--prefix", str(home))
+    check("windows-xp" in seco.stdout and (c / "systemd/windows.container").exists(), "--migrate without --apply only says what it would do")
+    try:
+        run("--migrate", "windows", "--apply", "--prefix", str(home))
+        check((c / "volumes/windows-xp/storage/data.img").read_text() == "disk" and not (c / "volumes/windows").exists(),
+              "the data folder is renamed to the instance's")
+        check((c / "env/windows-xp.env").read_text() == "VERSION=xp\nRAM_SIZE=4G\n", "the settings follow, as they were")
+        check((c / "systemd/windows-xp.container").is_file() and not (c / "systemd/windows.container").exists(),
+              "the unit is written under the instance's name and the old one goes")
+        check((c / "systemd/windows-xp.container.d/10-image.conf").is_file(), "the image pin moves beside it")
+        check("windows-xp" in (home / ".config/quadlet-homelab/instances.json").read_text(), "the instance is recorded")
+        again = run("--migrate", "windows", "--prefix", str(home))
+        check("windows-xp" not in again.stdout, "a second run finds nothing to move")
+    finally:
+        shutil.rmtree(Path(ROOT, "apps", "windows-xp"), ignore_errors=True)
+
+
 def scenario_set_var(tmp):
     """One value of a path variable for every app that uses it: written once, the per-app lines taken out, a name nobody uses refused."""
     home = str(Path(tmp, "sv"))
@@ -1154,6 +1184,7 @@ def main():
         print("answers:");            scenario_answers(tmp)
         print("update gaps:");        scenario_update_gaps(tmp)
         print("shared variables:");   scenario_set_var(tmp)
+        print("variant migration:");   scenario_migrate_variant(tmp)
         print("sandbox:");            scenario_sandbox(tmp)
         print("backup and restore:"); tgz = scenario_backup_restore(home, out)
         if tgz:

@@ -309,6 +309,8 @@ PT = {
     'done: the apps are independent now; open the store and look at them': 'pronto: os apps são independentes agora; abra a loja e veja',
     'move an install made under an app the repository split (media-stack) to the apps that replaced it': 'move uma instalação feita sob um app que o repositório dividiu (media-stack) para os apps que o substituíram',
     'is installed from the old app it came from: run': 'está instalado pelo app antigo de onde saiu: rode',
+    'is installed from before its variants: run': 'foi instalado antes das variantes: rode',
+    'first, so it becomes': 'antes, para que ele vire',
     'first, which moves its data and settings here': 'antes, que traz os dados e as configurações para cá',
     'this service is marked deprecated:': 'este serviço está marcado como descontinuado:',
     'skipped, marked deprecated:': 'ignorado, marcado como descontinuado:',
@@ -5544,11 +5546,19 @@ def run_migration(old_app, apply, prefix=None):
     """`qh --migrate OLD`: move an install made under an app the repository split to the apps that replaced it.
 
     The plan is printed first and nothing is touched without --apply. What was running is started again."""
-    if old_app not in migrate.MIGRATIONS:
+    home = Path(prefix) if prefix else Path.home()
+    # an app whose `variants` came after its install (a plain `windows`): it becomes the instance of the system it runs
+    achado = migrate.variant_legacy(home, old_app, manifest, APPS) if old_app not in migrate.MIGRATIONS else None
+    if old_app not in migrate.MIGRATIONS and not achado and (APPS / old_app / manifest.FILE).is_file() and isinstance(manifest.load(APPS / old_app).get("variants"), dict):
+        say(loc("no install of") + f" {old_app} " + loc("found: nothing to do"))
+        return 0
+    if old_app not in migrate.MIGRATIONS and not achado:
         say(loc("nothing to migrate for") + f" {old_app}: " + ", ".join(sorted(migrate.MIGRATIONS)))
         return 1
-    home = Path(prefix) if prefix else Path.home()
-    if not any(x["from"] == old_app for x in migrate.legacy(home)):
+    if achado and "error" in achado:
+        say(red(achado["error"]))
+        return 1
+    if not achado and not any(x["from"] == old_app for x in migrate.legacy(home)):
         say(loc("no install of") + f" {old_app} " + loc("found: nothing to do"))
         return 0
 
@@ -5557,7 +5567,11 @@ def run_migration(old_app, apply, prefix=None):
             return False
         r = subprocess.run(["systemctl", "--user", "is-active", f"{unit}.service"], capture_output=True, text=True)
         return r.stdout.strip() == "active"
-    passos = migrate.plan(home, old_app, I=sys.modules[__name__], active=ativo, masked=lambda u: unit_masked(home, u), run=run)
+    if achado:
+        passos = migrate.variant_plan(home, achado, I=sys.modules[__name__], manifest_mod=manifest, apps_dir=APPS, active=ativo,
+                                      masked=lambda u: unit_masked(home, u), run=run)
+    else:
+        passos = migrate.plan(home, old_app, I=sys.modules[__name__], active=ativo, masked=lambda u: unit_masked(home, u), run=run)
     say(loc("moving the install of") + f" {old_app}:")
     for descricao, _ in passos:
         say(f"  -> {descricao}")
@@ -6621,6 +6635,11 @@ def main():
         if _pasta and not _so and (APPS / _pasta).is_dir() and not instances.is_instance(APPS / _pasta):
             variante = manifest.variant_of(manifest.load(APPS / _pasta), {k: v for (_u, k), v in parse_choices(a.choice).items()})
             if variante:
+                _velho = migrate.variant_legacy(Path(a.prefix) if a.prefix else Path.home(), _pasta, manifest, APPS)
+                if _velho and "error" not in _velho:
+                    # a plain `windows` installed before the variants holds the same ports and the same kind of data: it is moved, not duplicated
+                    say(red(f"{_pasta} " + loc("is installed from before its variants: run") + f" `qh --migrate {_pasta} --apply` " + loc("first, so it becomes") + f" {_pasta}-{_velho['inst']}"))
+                    return 1
                 a.instance = variante["name"]
     if a.instance:
         if len(a.app) != 1 or a.all:
