@@ -351,6 +351,7 @@ uso real antes de aumentar.
 `type=env`.
 
 `UserNS=` não é hardening. Ele só decide o dono dos arquivos em bind mount.
+A documentação do Podman indica `--userns=keep-id:uid=U,gid=G` para isso: o usuário do host é mapeado para `U:G` lá dentro, então os arquivos que o app grava nas pastas dele são desse usuário e podem ser lidos e editados sem `podman unshare`. Um app que roda como usuário fixo não-root numa pasta com a qual a pessoa trabalha usa `UserNS=keep-id:uid=U,gid=G` *no lugar de* `User=U:G` (o motor não faz `chown` numa pasta assim). Bancos de dados e units que rodam como root mantêm o uid próprio, já que ninguém edita as pastas deles.
 
 **Ao testar via systemd**: rodar `systemctl --user reset-failed <app>` antes de
 cada tentativa. Cinco falhas seguidas batem no rate limit, e daí todo start

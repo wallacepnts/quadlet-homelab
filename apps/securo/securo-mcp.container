@@ -25,7 +25,7 @@ Volume=%h/.config/containers/volumes/securo/embedding-models:/app/data/embedding
 ReadOnly=true
 Tmpfs=/tmp:size=256M
 DropCapability=ALL
-User=1000:1000
+UserNS=keep-id:uid=1000,gid=1000
 PidsLimit=512
 NoNewPrivileges=true
 

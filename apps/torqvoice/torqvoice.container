@@ -23,7 +23,7 @@ Volume=%h/.config/containers/volumes/torqvoice/restic-cache:/app/data/restic-cac
 ReadOnly=true
 Tmpfs=/tmp:size=128M
 DropCapability=ALL
-User=1001:65533
+UserNS=keep-id:uid=1001,gid=65533
 PidsLimit=256
 NoNewPrivileges=true
 

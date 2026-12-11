@@ -15,7 +15,7 @@ Volume=%h/.config/containers/volumes/bield/data:/data:Z
 ReadOnly=true
 Tmpfs=/tmp:size=64M
 DropCapability=ALL
-User=65532:65532
+UserNS=keep-id:uid=65532,gid=65532
 PidsLimit=256
 NoNewPrivileges=true
 

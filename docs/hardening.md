@@ -43,7 +43,7 @@ and is maintained by hand.
 | `beszel` | yes | **none** |
 | `beszel-agent` | no | podman default |
 | `beszel-agent-nvidia` | no | podman default |
-| `bield` | yes | **none** + `User=65532:65532` |
+| `bield` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
 | `bookorbit` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `bookorbit-kokoro` | no | **none** |
 | `bookorbit-postgres` | yes | **none** + `User=999` |
@@ -62,13 +62,13 @@ and is maintained by hand.
 | `cookcli` | yes | **none** + `UserNS=keep-id` |
 | `copyparty` | yes | **none** + `User=1000` |
 | `cups` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
-| `dashbrr` | yes | **none** + `User=1000:1000` |
+| `dashbrr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `dashbrr-postgres` | yes | **none** + `User=70` |
 | `deck-lotus` | yes | **none** + `User=1000` |
 | `edentext` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `edentext-relay` | yes | **none** + `User=1000:1000` |
-| `favicons` | yes | **none** + `User=65534:65534` |
-| `favicons-renderer` | yes | **none** + `User=65534:65534` |
+| `favicons` | yes | **none** + `UserNS=keep-id:uid=65534,gid=65534` |
+| `favicons-renderer` | yes | **none** + `UserNS=keep-id:uid=65534,gid=65534` |
 | `docuseal` | yes | **none** + `User=1000` |
 | `doory` | yes | **none** |
 | `doory-ai` | yes | **none** |
@@ -87,7 +87,7 @@ and is maintained by hand.
 | `faved` | yes | 1 (`net_bind_service`) + `User=33` |
 | `ferdium-server` | no | **none** |
 | `filebrowser` | yes | **none** + `UserNS=keep-id` |
-| `financial-dashboard` | yes | **none** + `User=1000:1000` |
+| `financial-dashboard` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `fmd-server` | yes | **none** + `User=1000` |
 | `freshrss` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `freshrss-postgres` | yes | **none** + `User=70` |
@@ -105,7 +105,7 @@ and is maintained by hand.
 | `hi-events` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `hi-events-postgres` | yes | **none** + `User=70` |
 | `hi-events-redis` | yes | **none** + `User=999` |
-| `holyarrs` | yes | **none** + `User=1000:1000` |
+| `holyarrs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `home-assistant` | yes | **none** |
 | `homebox` | yes | **none** + `User=1000` |
 | `homebridge` | no | 5 (`chown`, `dac_override`, `kill`, `setgid`, `setuid`) |
@@ -115,7 +115,7 @@ and is maintained by hand.
 | `immich-machine-learning` | yes | **none** + `UserNS=keep-id` |
 | `immich-machine-learning-cuda` | yes | **none** + `User=0:0` |
 | `immich-postgres` | no | **none** + `User=999` |
-| `inkvoice` | yes | **none** + `User=1000:1000` |
+| `inkvoice` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `inkvoice-gotenberg` | yes | **none** |
 | `immich-redis` | yes | **none** + `UserNS=keep-id` |
 | `invio` | no | **none** |
@@ -163,7 +163,7 @@ and is maintained by hand.
 | `jellyglance` | no | **none** |
 | `jellyglance-postgres` | yes | **none** + `User=70` |
 | `lidarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
-| `linkbreeze` | yes | **none** + `User=1000:1000` |
+| `linkbreeze` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `navidrome` | yes | **none** + `User=1000` |
 | `nuvio` | yes | 1 (`net_bind_service`) |
 | `nuvio-auth` | no | **none** |
@@ -185,7 +185,7 @@ and is maintained by hand.
 | `docmost` | yes | **none** + `User=1000:1000` |
 | `docmost-postgres` | yes | **none** + `User=70` |
 | `docmost-redis` | yes | **none** + `User=999` |
-| `docusaurus` | no | **none** + `User=1000:1000` |
+| `docusaurus` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `octoprint` | no | 3 (`kill`, `setgid`, `setuid`) |
 | `ododash` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `odoo` | yes | **none** + `User=100:101` |
@@ -206,7 +206,7 @@ and is maintained by hand.
 | `rsshub` | yes | **none** + `User=1000:1000` |
 | `rsshub-browserless` | no | **none** |
 | `rsshub-redis` | yes | **none** + `User=999` |
-| `rsspub` | yes | **none** + `User=1000:1000` |
+| `rsspub` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `seafile` | no | 4 (`chown`, `dac_override`, `setgid`, `setuid`) |
 | `seafile-mariadb` | yes | **none** + `User=999` |
 | `seafile-redis` | yes | **none** + `User=999` |
@@ -233,7 +233,7 @@ and is maintained by hand.
 | `manavault` | yes | **none** + `User=999` |
 | `opentodo` | yes | **none** + `User=65532` |
 | `photoprism` | yes | **none** |
-| `phylum` | yes | **none** + `User=1000:1000` |
+| `phylum` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `phylum-postgres` | yes | **none** + `User=70` |
 | `phase-rs` | yes | **none** |
 | `phase-rs-server` | yes | **none** + `User=999` |
@@ -249,7 +249,7 @@ and is maintained by hand.
 | `grocy` | no | 6 (`chown`, `dac_override`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `haproxy-manager` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `archivebox` | no | **none** + `User=911:911` |
-| `attic` | yes | **none** + `User=1000:1000` |
+| `attic` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `attic-postgres` | yes | **none** + `User=70` |
 | `mealie` | yes | **none** + `User=911:911` |
 | `mealie-postgres` | yes | **none** + `User=70` |
@@ -269,9 +269,9 @@ and is maintained by hand.
 | `savapage` | no | 8 (`audit_write`, `chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `seerr` | yes | **none** + `UserNS=keep-id` |
 | `sonarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
-| `staaash` | yes | **none** + `User=1000:1000` |
+| `staaash` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `staaash-postgres` | yes | **none** + `User=70` |
-| `staaash-worker` | yes | **none** + `User=1000:1000` |
+| `staaash-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `memos` | yes | **none** + `User=1000` |
 | `memos-postgres` | yes | **none** + `User=70` |
 | `metube` | yes | **none** + `User=1000` |
@@ -304,7 +304,7 @@ and is maintained by hand.
 | `opnform-client` | yes | **none** |
 | `opnform-postgres` | yes | **none** + `User=70` |
 | `opnform-redis` | yes | **none** + `User=999` |
-| `optistack` | yes | **none** + `User=1000:1000` |
+| `optistack` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `owncloud` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `owntracks-frontend` | no | podman default |
 | `owntracks-mosquitto` | yes | **none** + `User=1883` |
@@ -342,16 +342,16 @@ and is maintained by hand.
 | `romarr` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `searxng` | yes | **none** + `User=977` |
 | `securo` | yes | **none** + `User=101:101` |
-| `securo-backend` | yes | **none** + `User=1000:1000` |
-| `securo-beat` | yes | **none** + `User=1000:1000` |
-| `securo-mcp` | yes | **none** + `User=1000:1000` |
+| `securo-backend` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `securo-beat` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `securo-mcp` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `securo-postgres` | yes | **none** + `User=999` |
 | `securo-redis` | yes | **none** + `User=999` |
-| `securo-worker` | yes | **none** + `User=1000:1000` |
+| `securo-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `stirling-pdf` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `syncthing` | yes | **none** + `User=1000` |
 | `tor` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
-| `torqvoice` | yes | **none** + `User=1001:65533` |
+| `torqvoice` | yes | **none** + `UserNS=keep-id:uid=1001,gid=65533` |
 | `torqvoice-postgres` | yes | **none** + `User=70` |
 | `toolbx-arch` | no | podman default + `UserNS=keep-id` |
 | `toolbx-fedora` | no | podman default + `UserNS=keep-id` |
@@ -370,7 +370,7 @@ and is maintained by hand.
 | `chromeos` | no | podman default + 1 add |
 | `macos` | no | podman default + 1 add |
 | `qemu` | no | podman default + 1 add |
-| `rackpad` | yes | **none** + `User=10001:999` |
+| `rackpad` | yes | **none** + `UserNS=keep-id:uid=10001,gid=999` |
 | `windows` | no | podman default + 1 add |
 | `windows-arm` | no | podman default + 1 add |
 | `wordpress` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
@@ -1144,11 +1144,11 @@ One image runs supervisord with the manager, HAProxy, Keepalived and acme.sh, as
 
 ### linkbreeze
 
-Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `User=1000:1000` (the image already runs as `node`, and only `/app/data` is written, which the store hands to that uid). Measured: healthy, `/api/health` reports the secret key as set, the first visit redirects to `/setup` and the SQLite file is created, and the app comes back after a restart.
+Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `UserNS=keep-id:uid=1000,gid=1000` (the image already runs as `node`, and only `/app/data` is written, which the store hands to that uid). Measured: healthy, `/api/health` reports the secret key as set, the first visit redirects to `/setup` and the SQLite file is created, and the app comes back after a restart.
 
 ### financial-dashboard
 
-Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `User=1000:1000` (the image runs as its own `nextjs` user; only `/app/data` is written, which holds the dashboard password). Measured: healthy, `/` redirects to `/login` showing the create-password form, the data folder is writable, and it survives a restart. The only error in the log is the fetch to Firefly III, which is expected until the address is set in the UI; the Firefly III side was not exercised.
+Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `UserNS=keep-id:uid=1000,gid=1000` (the image runs as its own `nextjs` user; only `/app/data` is written, which holds the dashboard password). Measured: healthy, `/` redirects to `/login` showing the create-password form, the data folder is writable, and it survives a restart. The only error in the log is the fetch to Firefly III, which is expected until the address is set in the UI; the Firefly III side was not exercised.
 
 ### jellyglance
 
@@ -1164,7 +1164,7 @@ Five units from the project's server compose (PostgreSQL 16, Silo for attachment
 
 ### rackpad
 
-Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `User=10001:999` (the image's own `rackpad` user; only `/data` is written). The image's health check is a `node -e` one-liner, repeated here as `CMD-SHELL` because the quotes would be split by Quadlet's `CMD` form. In production the app only answers to the hosts and origins it is told (`TRUSTED_HOSTS`, `TRUSTED_ORIGINS`), so those carry the tailnet name and the local port. Measured: healthy, `/api/auth/status` says `needsBootstrap`, creating the first admin through `/api/auth/bootstrap` and logging in 200 (wrong password 401), the SQLite file written, and it survives a restart. Discovery, Proxmox/Hyper-V import and OIDC were not exercised.
+Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `UserNS=keep-id:uid=10001,gid=999` (the image's own `rackpad` user; only `/data` is written). The image's health check is a `node -e` one-liner, repeated here as `CMD-SHELL` because the quotes would be split by Quadlet's `CMD` form. In production the app only answers to the hosts and origins it is told (`TRUSTED_HOSTS`, `TRUSTED_ORIGINS`), so those carry the tailnet name and the local port. Measured: healthy, `/api/auth/status` says `needsBootstrap`, creating the first admin through `/api/auth/bootstrap` and logging in 200 (wrong password 401), the SQLite file written, and it survives a restart. Discovery, Proxmox/Hyper-V import and OIDC were not exercised.
 
 ### zublo
 
@@ -1176,11 +1176,11 @@ The app takes `ReadOnly=true`, `DropCapability=ALL` and the image's own user (`1
 
 ### optistack
 
-Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `User=1000:1000` (the `node` user of the base image, which has no `wget` or `curl`, so the health check is a `node -e` fetch repeated as `CMD-SHELL`). The image runs as root by default and creates `/app/uploads` at start, so `ReadOnly=true` first failed with `EROFS ... mkdir '/app/uploads'` until that folder became a volume. Measured: healthy, the default admin is seeded from the secret (`POST /api/login` 200, a wrong password 401), `supplements.db` is created, and it survives a restart. The AI analysis (OpenRouter or Ollama) and OIDC were not exercised.
+Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `UserNS=keep-id:uid=1000,gid=1000` (the `node` user of the base image, which has no `wget` or `curl`, so the health check is a `node -e` fetch repeated as `CMD-SHELL`). The image runs as root by default and creates `/app/uploads` at start, so `ReadOnly=true` first failed with `EROFS ... mkdir '/app/uploads'` until that folder became a volume. Measured: healthy, the default admin is seeded from the secret (`POST /api/login` 200, a wrong password 401), `supplements.db` is created, and it survives a restart. The AI analysis (OpenRouter or Ollama) and OIDC were not exercised.
 
 ### rsspub
 
-Accepted everything: `ReadOnly=true` with a 128M `/tmp`, `DropCapability=ALL` and `User=1000:1000` (the image is a Rust binary on Debian slim, root by default; only `/app/db` is written). The image has no curl, wget or interpreter, so there is no health check: `ExecStartPost` asks the published port from the host. Authentication is HTTP Basic from `RPUB_USERNAME` and the secret `RPUB_PASSWORD`; the single page at `/` is served without it, the rest (the OPDS feed with `SECURE_OPDS=true`) asks for it. Measured: the service starts and answers, `/opds` 200 with the generated password and 401 without it or with a wrong one, `rpub.db` created, and it survives a restart. Fetching feeds and building an EPUB were not exercised.
+Accepted everything: `ReadOnly=true` with a 128M `/tmp`, `DropCapability=ALL` and `UserNS=keep-id:uid=1000,gid=1000` (the image is a Rust binary on Debian slim, root by default; only `/app/db` is written). The image has no curl, wget or interpreter, so there is no health check: `ExecStartPost` asks the published port from the host. Authentication is HTTP Basic from `RPUB_USERNAME` and the secret `RPUB_PASSWORD`; the single page at `/` is served without it, the rest (the OPDS feed with `SECURE_OPDS=true`) asks for it. Measured: the service starts and answers, `/opds` 200 with the generated password and 401 without it or with a wrong one, `rpub.db` created, and it survives a restart. Fetching feeds and building an EPUB were not exercised.
 
 ### rsshub
 
@@ -1188,7 +1188,7 @@ The app takes `ReadOnly=true` with a 128M `/tmp`, `DropCapability=ALL` and `User
 
 ### phylum
 
-The app takes `ReadOnly=true` with a 128M `/tmp`, `DropCapability=ALL` and `User=1000:1000` (the image is Alpine and root by default; only `/var/lib/phylum` is written). The database password reaches it as `PHYLUM_DB__PASSWORD` from a secret, with the other connection fields in the env file. PostgreSQL 17 follows the project's compose (`postgres:17`, here the alpine variant) with the usual hardening. The project publishes on Codeberg, which the store's release check does not read, so the tag is fixed in the unit and moved by hand. Measured: both healthy, `/api/v1/info` answers with the instance-setup state and the page loads, and it survives a restart. The setup itself (it creates the first user) and the native clients were not exercised.
+The app takes `ReadOnly=true` with a 128M `/tmp`, `DropCapability=ALL` and `UserNS=keep-id:uid=1000,gid=1000` (the image is Alpine and root by default; only `/var/lib/phylum` is written). The database password reaches it as `PHYLUM_DB__PASSWORD` from a secret, with the other connection fields in the env file. PostgreSQL 17 follows the project's compose (`postgres:17`, here the alpine variant) with the usual hardening. The project publishes on Codeberg, which the store's release check does not read, so the tag is fixed in the unit and moved by hand. Measured: both healthy, `/api/v1/info` answers with the instance-setup state and the page loads, and it survives a restart. The setup itself (it creates the first user) and the native clients were not exercised.
 
 ### obsidian
 
@@ -1196,7 +1196,7 @@ The linuxserver.io build (the project publishes none), a Selkies desktop streame
 
 ### docusaurus
 
-The current Docusaurus (3.10.2), run the way the version 1 Docker page lays it out (the project has no Docker page for version 3): a `Containerfile` on the pinned `node:20.20.2-bookworm-slim` runs `create-docusaurus` (the classic template in JavaScript) and the container runs `npm start -- --host 0.0.0.0`, the development server with hot reload. `docs`, `blog`, `src`, `static` and `i18n` are mounted from the host and filled from the example on the first start, and `docusaurus.config.js` and `sidebars.js` go in a `config` folder linked into place, with `/site/node_modules` linked to the app's, because the config imports `prism-react-renderer` and failed with `MODULE_NOT_FOUND` from the real path `/site/config`. Folders and not links for `src/`, because the JSX is compiled only under the project's path (a link failed with `SyntaxError: Unexpected token '<'`). It runs as `User=1000:1000` with `DropCapability=ALL`; `ReadOnly=true` was not tried (the dev server writes caches under the project and `/tmp`). The base image has no curl, so the health check is a `node -e` fetch. Measured: healthy, the page and `/docs/intro` answer, editing a document from the host recompiles the site (Rspack logs `compiled successfully` again), and it survives a restart. The edit showing in a browser (the dev page is rendered by the client) and `npm run build` were not exercised.
+The current Docusaurus (3.10.2), run the way the version 1 Docker page lays it out (the project has no Docker page for version 3): a `Containerfile` on the pinned `node:20.20.2-bookworm-slim` runs `create-docusaurus` (the classic template in JavaScript) and the container runs `npm start -- --host 0.0.0.0`, the development server with hot reload. `docs`, `blog`, `src`, `static` and `i18n` are mounted from the host and filled from the example on the first start, and `docusaurus.config.js` and `sidebars.js` go in a `config` folder linked into place, with `/site/node_modules` linked to the app's, because the config imports `prism-react-renderer` and failed with `MODULE_NOT_FOUND` from the real path `/site/config`. Folders and not links for `src/`, because the JSX is compiled only under the project's path (a link failed with `SyntaxError: Unexpected token '<'`). It runs with `UserNS=keep-id:uid=1000,gid=1000` (the host user is the `node` user inside, so the person edits the site folders with a normal file manager instead of `podman unshare`) and `DropCapability=ALL`; `ReadOnly=true` was not tried (the dev server writes caches under the project and `/tmp`). The base image has no curl, so the health check is a `node -e` fetch. Measured: healthy, the page and `/docs/intro` answer, editing a document from the host recompiles the site (Rspack logs `compiled successfully` again), and it survives a restart. The edit showing in a browser (the dev page is rendered by the client) and `npm run build` were not exercised.
 
 ### wikijs
 

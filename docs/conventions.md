@@ -348,6 +348,7 @@ A file-mounted `Secret=` does not coexist with `ReadOnly=true` — use
 `type=env`.
 
 `UserNS=` is not hardening. It only decides who owns bind-mounted files.
+Podman's documentation gives `--userns=keep-id:uid=U,gid=G` for this: the host user is mapped to `U:G` inside, so the files the app writes in its folders belong to that user and can be read and edited without `podman unshare`. An app that runs as a fixed non-root user on a folder the person works with takes `UserNS=keep-id:uid=U,gid=G` *instead of* `User=U:G` (the engine does not `chown` such a folder). Databases and units that run as root keep their own uid, since nobody edits their folders.
 
 **Testing through systemd**: run `systemctl --user reset-failed <app>` before
 each attempt. Five failures in a row hit the rate limit, and then every start
