@@ -27,6 +27,7 @@ import json
 import os
 import re
 import secrets
+import shlex
 import shutil
 import string
 import subprocess
@@ -2196,6 +2197,32 @@ class UpdateRolledBack(OSError):
     """The new version did not come up and the previous one was put back: the run must still end in failure."""
 
 
+def podman_engines():
+    """The Podman engines the units of this user run in: the default one and each `GlobalArgs=` set an installed .container names
+    (umbrel's engine of its own), as lists of arguments to put right after `podman`. A container is only in the engine it was made in."""
+    achados = [[]]
+    base = Path.home() / ".config/containers/systemd"
+    runtime = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    for f in sorted(base.rglob("*.container")) if base.is_dir() else []:
+        for linha in f.read_text().splitlines():
+            if linha.startswith("GlobalArgs="):
+                args = shlex.split(linha.partition("=")[2].replace("%h", str(Path.home())).replace("%t", runtime))
+                if args not in achados:
+                    achados.append(args)
+    return achados
+
+
+def podman_ps(*extra):
+    """`podman ps` in every engine of the user, the lines together (None when the default engine is not there to answer)."""
+    saidas = []
+    for args in podman_engines():
+        r = run_read(["podman", *args, "ps", *extra])
+        if r is None and not args:
+            return None
+        saidas.append(r or "")
+    return "".join(s if s.endswith("\n") or not s else s + "\n" for s in saidas)
+
+
 def unit_health(unit, cname):
     """'healthy', 'unhealthy', 'running' (no healthcheck), 'starting', or 'down', for a unit and its container."""
     ativo = subprocess.run(["systemctl", "--user", "is-active", unit], capture_output=True, text=True).stdout.strip()
@@ -2208,8 +2235,7 @@ def unit_health(unit, cname):
         return "down" if sub == "auto-restart" else "starting"
     if not cname:
         return "running"
-    st = subprocess.run(["podman", "ps", "--filter", f"name=^{cname}$", "--format", "{{.Status}}"],
-                        capture_output=True, text=True).stdout.strip()
+    st = (podman_ps("--filter", f"name=^{cname}$", "--format", "{{.Status}}") or "").strip()
     if "(starting)" in st:
         return "starting"
     return estado_do_container(st) if st else "down"
@@ -2866,6 +2892,12 @@ def plan_remove(s, purge):
     for velha in s.strays():
         steps.append((f"rm {velha}  (old copy, same unit)",
                       rotulado("units removed", lambda velha=velha: (velha.unlink(), shutil.rmtree(velha.with_name(velha.name + ".d"), ignore_errors=True)))))
+    # A systemd unit the app brought along (`managed`, as umbrel's engine service): the repository's own file, not the person's, so it goes with the app
+    for _, destino in s.managed_files():
+        destino = Path(destino)
+        if destino.suffix == ".service" and destino.parent == s.home / ".config/systemd/user" and destino.exists():
+            steps.append((f"rm {destino}  (the service the app brought)",
+                          rotulado("units removed", lambda d=destino: d.unlink())))
     steps.append(("systemctl --user daemon-reload",
                   lambda: run(["systemctl", "--user", "daemon-reload"])))
     if trials.read(s.home, s.name) is not None:
@@ -5006,8 +5038,7 @@ def verify_service(s, tailnet, modo="tailnet"):
                     "missing — a bind mount of a nonexistent path fails at start"))
 
     saude = {}
-    for linha in (run_read(["podman", "ps", "-a", "--format",
-                            "{{.Names}}|{{.Status}}"]) or "").splitlines():
+    for linha in (podman_ps("-a", "--format", "{{.Names}}|{{.Status}}") or "").splitlines():
         nome, _, estado = linha.partition("|")
         saude[nome] = estado
     for u in conts:
@@ -5244,7 +5275,7 @@ def host_state():
         campos = linha.split()
         if len(campos) >= 4 and campos[0].endswith(".service"):
             ativos[campos[0][:-8]] = campos[2]
-    r = run_read(["podman", "ps", "-a", "--format", "{{.Names}}|{{.Status}}"])
+    r = podman_ps("-a", "--format", "{{.Names}}|{{.Status}}")
     for linha in (r or "").splitlines():
         nome, _, estado = linha.partition("|")
         saude[nome] = estado

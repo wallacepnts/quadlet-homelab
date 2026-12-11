@@ -1,0 +1,38 @@
+[Unit]
+Description=umbrelOS (a home server OS and its app store, EXPERIMENTAL), in a Podman engine of its own
+After=umbrel-engine.service
+Requires=umbrel-engine.service
+
+[Container]
+Image=docker.io/dockurr/umbrel
+ContainerName=umbrel
+
+Network=bridge
+PublishPort=8114:80
+PublishPort=8115:443
+PublishPort=2000:2000
+
+SecurityLabelDisable=true
+Volume=%h/.config/containers/volumes/umbrel/data:/data:Z
+Volume=%t/umbrel-engine/podman.sock:/var/run/docker.sock
+
+PodmanArgs=--privileged --pid=host --cgroupns=host
+
+GlobalArgs=--root=%h/.local/share/umbrel-engine/storage --runroot=%t/umbrel-engine/run --tmpdir=%t/umbrel-engine/tmp --events-backend=file
+
+PidsLimit=2048
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/ || exit 1
+HealthInterval=60s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=120s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+TimeoutStopSec=120
+
+[Install]
+WantedBy=default.target

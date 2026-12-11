@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Umbrel",
+  "short_desc": {
+    "en": "umbrelOS and its app store, in an engine of its own.",
+    "pt": "O umbrelOS e a loja de apps dele, num motor próprio."
+  },
+  "description": {
+    "en": "umbrelOS in a container, with its own app store, whose apps run in a Podman engine of their own, apart from the rest of this server. Experimental: it needs a privileged container",
+    "pt": "O umbrelOS num container, com a loja de apps dele, cujos apps rodam num motor Podman próprio, separado do resto deste servidor. Experimental: exige um container privilegiado"
+  },
+  "author": "dockur",
+  "website": "https://umbrel.com/umbrelos",
+  "source": "https://github.com/dockur/umbrel",
+  "docs": "https://github.com/dockur/umbrel#readme",
+  "license": "MIT",
+  "architectures": ["amd64"],
+  "category": "Virtual Machines",
+  "tags": ["dashboard"],
+  "managed": { "engine/umbrel-engine.service": "%h/.config/systemd/user/umbrel-engine.service" },
+  "icon": { "bg": "#6b4fe0" },
+  "backup": { "mode": "stop" },
+  "units": { "umbrel": { "upstream": "dockur/umbrel", "image": "{version}" } }
+}

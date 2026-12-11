@@ -173,6 +173,7 @@ and is maintained by hand.
 | `seafile-mariadb` | yes | **none** + `User=999` |
 | `seafile-redis` | yes | **none** + `User=999` |
 | `umami` | yes | **none** |
+| `umbrel` | no | podman default |
 | `umami-postgres` | yes | **none** + `User=70` |
 | `unpackerr` | yes | **none** + `User=1000:1000` |
 | `wikijs` | yes | **none** + `User=1000:1000` |
@@ -946,6 +947,10 @@ One Go binary with its web app, `User=1000`, read-only with `/tmp`, every capabi
 ### grafana
 
 **The database is the install option** (`database`): `sqlite` (the default, Grafana's own: `grafana.db` in the data folder) or `postgres`, PostgreSQL 17 in its own container (`grafana-postgres`, `User=70`) on a private network, the one Grafana's docs recommend for more than one user or a heavy load. MySQL is not offered: PostgreSQL covers the same need. Grafana reads its `[database]` section from `GF_DATABASE_*` variables, so the option's `.env` lines carry type, host, database and user, and the password is the generated secret `grafana-db-password` handed in as `GF_DATABASE_PASSWORD`. Measured through `qh` with PostgreSQL (Grafana 13): `/api/health` said `database: ok`, the admin user is in the database's `user` table, and a folder made through the API was still listed after a restart; with SQLite `grafana.db` is in the data folder as before. As with other options, the `.env` is kept when a service is removed, so switching databases on a machine that had the other means clearing the `GF_DATABASE_*` lines by hand.
+
+### umbrel
+
+**Experimental, and the exception to the rest of this table.** umbrelOS starts the apps of its store through a container engine, and it needs `--privileged --pid=host --cgroupns=host` (the project's own run command; it exits with `Host PID mode is required` without them, and without `privileged` it cannot read the host's LAN address). That is no hardening at all, so nothing in the ladder was tried: the unit has `SecurityLabelDisable=true` (a privileged container is not confined by SELinux anyway) and `PidsLimit=2048`. What was done instead is to keep it away from everything else: the **engine socket it receives is not this user's**, it is the one of `umbrel-engine.service`, a `podman system service` with its own `--root`/`--runroot`, and **the unit itself runs in that engine** (`GlobalArgs=--root=...` on the Quadlet), because umbrelOS inspects its own container through the engine it is given (with the user's engine as the socket and itself in another: `Failed to identify the current container`). Measured: umbrelOS starts healthy there (`--network bridge` is required, the rootless default `pasta` is refused with `invalid network mode`); an account is made and the owner logs in through the API (tRPC, with the `Authorization: Bearer` token **and** the browser-session cookie it also sets); an app (Excalidraw) installs from its store and answers 200 on its own port (4422), its containers (`excalidraw_app_1`, `umbrel_ingress_excalidraw`, `umbrel_tor_proxy`) appear in the engine of its own and **not** in this user's `podman ps`; the stack survives a restart of umbrelOS and of the engine; the panel's backup stops the service, packs the data folder and brings it back; removing the app stops the engine (`StopWhenUnneeded`) and deletes its service file. Engine and storage are in `~/.local/share/umbrel-engine` (about 2.6 GB with umbrelOS's image). The engine and the status code of `qh` needed three changes for this: a unit with `GlobalArgs=` is looked up in its own engine (`podman_engines()`), the panel's resource sampling reads every engine, and `--remove` deletes a `.service` an app brought through `managed`.
 
 ### wikijs
 

@@ -1,0 +1,7 @@
+**Experimental, and read this first.** umbrelOS needs a **privileged container with the host's process namespace** (`--privileged --pid=host --cgroupns=host`) and control of a container engine, to start the apps of its store. Giving it this user's own Podman socket would give it control of every container here, so the install runs it **in a Podman engine of its own** (`umbrel-engine.service`, its own storage in `~/.local/share/umbrel-engine`, its socket in `/run/user/<uid>`): Umbrel and its apps are only visible there (`podman --root ~/.local/share/umbrel-engine/storage ps`), and the rest of the server's containers are out of its reach. It is still a privileged container of your user, so install only what you trust, and do not leave it on a machine that holds anything you cannot lose.
+
+**First access.** Open the address, create the account (the first one is the owner) and use the store inside. The apps it installs run in that engine and **publish their own ports on the host** (for example 4422), outside this repository's port table and the tailnet: check that they do not clash with another service.
+
+**Disk and time.** The first start downloads about 2.6 GB (umbrelOS itself) and each app brings its images; they live in the engine's storage, not in the data folder. The panel's backup copies the data folder (accounts, apps' data) and stops the service for it; the images are downloaded again when needed.
+
+**Removing** stops and deletes the engine service too; the engine's images stay in `~/.local/share/umbrel-engine` until you delete that folder.

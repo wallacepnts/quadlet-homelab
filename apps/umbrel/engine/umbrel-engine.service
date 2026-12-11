@@ -1,0 +1,16 @@
+[Unit]
+StopWhenUnneeded=yes
+Description=Podman engine of its own for Umbrel: its apps live here, apart from every other container of this user
+
+[Service]
+Type=simple
+RuntimeDirectory=umbrel-engine
+ExecStartPre=/usr/bin/mkdir -p %h/.local/share/umbrel-engine/storage
+ExecStart=/usr/bin/podman --root=%h/.local/share/umbrel-engine/storage --runroot=%t/umbrel-engine/run --tmpdir=%t/umbrel-engine/tmp --events-backend=file system service --time=0 unix://%t/umbrel-engine/podman.sock
+ExecStopPost=-/usr/bin/podman --root=%h/.local/share/umbrel-engine/storage --runroot=%t/umbrel-engine/run --tmpdir=%t/umbrel-engine/tmp --events-backend=file stop --all --time 60
+Restart=always
+RestartSec=5
+TimeoutStopSec=180
+
+[Install]
+WantedBy=default.target

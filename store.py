@@ -2724,12 +2724,14 @@ def net_bytes(pid):
 
 def sample():
     """{container name: (resident bytes, cpu usec, received bytes, sent bytes)} for the containers running now."""
-    lido = I.run_read(["podman", "ps", "--format", "json"])
     saida = {}
-    try:
-        containers = json.loads(lido or "[]")
-    except ValueError:
-        return saida
+    containers = []
+    for args in I.podman_engines():                 # the default engine and any engine of its own an app runs in (umbrel)
+        try:
+            containers += json.loads(I.run_read(["podman", *args, "ps", "--format", "json"]) or "[]")
+        except ValueError:
+            if not args:
+                return saida
     for c in containers:
         try:
             cg = parse_cgroup(Path(f"/proc/{c['Pid']}/cgroup").read_text())
