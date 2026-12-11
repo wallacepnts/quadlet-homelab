@@ -8,8 +8,7 @@ ContainerName=karakeep-meilisearch
 Network=karakeep-net.network
 NetworkAlias=meilisearch
 
-Environment=MEILI_NO_ANALYTICS=true
-Environment=MEILI_UPGRADE_DB=true
+EnvironmentFile=%h/.config/containers/env/karakeep-meilisearch.env
 Secret=karakeep-meili-key,type=env,target=MEILI_MASTER_KEY
 
 Volume=%h/.config/containers/volumes/karakeep/meilisearch:/meili_data:Z

@@ -18,7 +18,7 @@
   "tags": ["monitoring", "network"],
   "secrets": { "zabbix-mysql-password": "rand-hex 24", "zabbix-postgres-password": "rand-hex 24" },
   "config": {
-    ".env.example": "%h/.config/containers/env/zabbix.env",
+    "zabbix.env.example": "%h/.config/containers/env/zabbix.env",
     "zabbix-mysql.env.example": "%h/.config/containers/env/zabbix-mysql.env"
   },
   "options": {

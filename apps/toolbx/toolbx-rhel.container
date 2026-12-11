@@ -9,7 +9,7 @@ Exec=sleep infinity
 WorkingDir=/work
 RunInit=true
 
-Environment=HOME=/work
+EnvironmentFile=%h/.config/containers/env/toolbx-rhel.env
 
 Volume=%h/.config/containers/volumes/toolbx/rhel:/work:Z
 

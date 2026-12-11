@@ -11,12 +11,6 @@ Network=tsdproxy-net.network
 PublishPort=8642:8642
 PublishPort=9119:9119
 
-Environment=API_SERVER_ENABLED=true
-Environment=API_SERVER_HOST=0.0.0.0
-Environment=API_SERVER_PORT=8642
-Environment=HERMES_DASHBOARD=1
-Environment=HERMES_DASHBOARD_HOST=0.0.0.0
-Environment=HERMES_DASHBOARD_PORT=9119
 EnvironmentFile=%h/.config/containers/env/hermes-agent.env
 Secret=hermes-agent-api-key,type=env,target=API_SERVER_KEY
 Secret=hermes-agent-dashboard-password,type=env,target=HERMES_DASHBOARD_BASIC_AUTH_PASSWORD

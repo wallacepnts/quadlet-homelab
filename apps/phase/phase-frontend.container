@@ -10,7 +10,6 @@ ContainerName=phase-frontend
 Network=phase-net.network
 NetworkAlias=frontend
 
-Environment=BACKEND_API_BASE=http://backend:8000
 EnvironmentFile=%h/.config/containers/env/phase-frontend.env
 
 ReadOnly=true

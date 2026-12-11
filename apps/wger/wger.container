@@ -8,10 +8,6 @@ ContainerName=wger
 Network=tsdproxy-net.network
 PublishPort=8102:8000
 
-Environment=USE_CELERY=False
-Environment=DJANGO_CACHE_BACKEND=django.core.cache.backends.locmem.LocMemCache
-Environment=DJANGO_CACHE_LOCATION=wger-cache
-Environment=DJANGO_DEBUG=False
 EnvironmentFile=%h/.config/containers/env/wger.env
 Secret=wger-secret-key,type=env,target=SECRET_KEY
 

@@ -10,10 +10,6 @@ Exec=python manage.py rqworker default
 
 Network=phase-net.network
 
-Environment=DATABASE_HOST=postgres
-Environment=DATABASE_NAME=phase
-Environment=DATABASE_USER=phase
-Environment=REDIS_HOST=redis
 EnvironmentFile=%h/.config/containers/env/phase-backend.env
 Secret=phase-postgres-password,type=env,target=DATABASE_PASSWORD
 Secret=phase-secret-key,type=env,target=SECRET_KEY

@@ -12,8 +12,7 @@ Network=tsdproxy-net.network
 Network=owntracks-net.network
 PublishPort=8087:80
 
-Environment=SERVER_HOST=owntracks-recorder
-Environment=SERVER_PORT=8083
+EnvironmentFile=%h/.config/containers/env/owntracks-frontend.env
 
 Volume=%h/.config/containers/volumes/owntracks/frontend-config.js:/usr/share/nginx/html/config/config.js:Z
 

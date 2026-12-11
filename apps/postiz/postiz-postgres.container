@@ -7,8 +7,7 @@ ContainerName=postiz-postgres
 
 Network=postiz-net.network
 
-Environment=POSTGRES_USER=postiz-user
-Environment=POSTGRES_DB=postiz
+EnvironmentFile=%h/.config/containers/env/postiz-postgres.env
 Secret=postiz-db-password,type=env,target=POSTGRES_PASSWORD
 
 Volume=%h/.config/containers/volumes/postiz/postgres:/var/lib/postgresql/data:Z

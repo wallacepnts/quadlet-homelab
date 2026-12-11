@@ -11,10 +11,6 @@ Network=tsdproxy-net.network
 Network=paperless-ngx-net.network
 PublishPort=8091:8000
 
-Environment=PAPERLESS_REDIS=redis://broker:6379
-Environment=PAPERLESS_TIKA_ENABLED=1
-Environment=PAPERLESS_TIKA_GOTENBERG_ENDPOINT=http://gotenberg:3000
-Environment=PAPERLESS_TIKA_ENDPOINT=http://tika:9998
 EnvironmentFile=%h/.config/containers/env/paperless-ngx.env
 Secret=paperless-ngx-secret-key,type=env,target=PAPERLESS_SECRET_KEY
 

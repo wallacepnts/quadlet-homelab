@@ -12,9 +12,7 @@ RunInit=true
 Network=zabbix-net.network
 PublishPort=10051:10051
 
-Environment=DB_SERVER_HOST=zabbix-mysql
-Environment=MYSQL_DATABASE=zabbix
-Environment=MYSQL_USER=zabbix
+EnvironmentFile=%h/.config/containers/env/zabbix-server-mysql.env
 Secret=zabbix-mysql-password,type=env,target=MYSQL_PASSWORD
 
 StopTimeout=30

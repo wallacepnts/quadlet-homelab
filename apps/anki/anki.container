@@ -9,7 +9,7 @@ StopSignal=SIGINT
 Network=tsdproxy-net.network
 PublishPort=8125:8080
 
-Environment=SYNC_HOST=0.0.0.0
+EnvironmentFile=%h/.config/containers/env/anki.env
 Secret=anki-user,type=env,target=SYNC_USER1
 
 Volume=%h/.config/containers/volumes/anki/data:/anki_data:Z

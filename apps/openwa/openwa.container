@@ -8,12 +8,6 @@ ContainerName=openwa
 Network=tsdproxy-net.network
 PublishPort=2785:2785
 
-Environment=HOME=/tmp
-Environment=XDG_CONFIG_HOME=/tmp/.config
-Environment=XDG_CACHE_HOME=/tmp/.cache
-Environment=DATABASE_TYPE=sqlite
-Environment=STORAGE_TYPE=local
-Environment=PLUGINS_DIR=/app/data/plugins
 EnvironmentFile=%h/.config/containers/env/openwa.env
 Secret=openwa-master-key,type=env,target=API_MASTER_KEY
 Secret=openwa-key-pepper,type=env,target=API_KEY_PEPPER

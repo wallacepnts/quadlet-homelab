@@ -9,7 +9,7 @@ Network=excalidash-net.network
 Network=tsdproxy-net.network
 PublishPort=8016:80
 
-Environment=BACKEND_URL=excalidash-backend:8000
+EnvironmentFile=%h/.config/containers/env/excalidash-frontend.env
 
 DropCapability=ALL
 AddCapability=CHOWN

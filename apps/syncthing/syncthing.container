@@ -11,7 +11,6 @@ PublishPort=22000:22000
 PublishPort=22000:22000/udp
 PublishPort=21027:21027/udp
 
-Environment=STGUIADDRESS=0.0.0.0:8384
 EnvironmentFile=%h/.config/containers/env/syncthing.env
 
 Volume=%h/.config/containers/volumes/syncthing/data:/var/syncthing:Z

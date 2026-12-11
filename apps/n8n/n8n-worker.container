@@ -10,8 +10,6 @@ Exec=worker
 
 Network=n8n-net.network
 
-Environment=N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
-Environment=N8N_RUNNERS_ENABLED=true
 EnvironmentFile=%h/.config/containers/env/n8n.env
 EnvironmentFile=%h/.config/containers/env/n8n-worker.env
 Secret=n8n-encryption-key,type=env,target=N8N_ENCRYPTION_KEY

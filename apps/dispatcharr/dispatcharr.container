@@ -9,8 +9,7 @@ ContainerName=dispatcharr
 Network=tsdproxy-net.network
 PublishPort=9191:9191
 
-Environment=DISPATCHARR_ENV=aio
-Environment=DISPATCHARR_LOG_LEVEL=info
+EnvironmentFile=%h/.config/containers/env/dispatcharr.env
 
 Volume=%h/.config/containers/volumes/dispatcharr/data:/data:Z
 

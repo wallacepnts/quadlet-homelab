@@ -9,7 +9,6 @@ RunInit=true
 Network=tsdproxy-net.network
 PublishPort=5232:5232
 
-Environment=PYTHONPATH=/data/python-libs
 EnvironmentFile=%h/.config/containers/env/radicale.env
 
 Volume=%h/.config/containers/volumes/radicale/data:/data:Z

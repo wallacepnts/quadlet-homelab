@@ -393,6 +393,39 @@ def scenario_image_digest(tmp):
           and I.imagepin.image_repo(lido["image"]) == "docker.io/x/y", "the drop-in keeps tag and digest, and both are still readable")
 
 
+def scenario_env_moved(tmp):
+    """What a unit used to say as `Environment=` now lives in its env file; an update carries it over to the file the host already has."""
+    home = str(Path(tmp, "envm"))
+    run("ntfy", "--apply", "--prefix", home)
+    unit = path(home, "systemd", "ntfy.container")
+    env = path(home, "env", "ntfy.env")
+    check("Environment=" not in unit.read_text() and "NTFY_BEHIND_PROXY=true" in env.read_text(),
+          "a fresh install has the variables in the env file and none inline")
+    # the host as an earlier version left it: the lines inline, the env file without them (and edited by the person)
+    unit.write_text(unit.read_text().replace("EnvironmentFile=", "Environment=NTFY_BEHIND_PROXY=true\nEnvironment=NTFY_AUTH_DEFAULT_ACCESS=deny-all\nEnvironment=NTFY_LISTEN_HTTP=:2586\nEnvironmentFile=", 1))
+    kept = "".join(l + "\n" for l in env.read_text().splitlines() if not l.startswith(("NTFY_BEHIND_PROXY", "NTFY_AUTH_DEFAULT_ACCESS", "NTFY_LISTEN_HTTP")))
+    env.write_text(kept + "NTFY_LISTEN_HTTP=:9999\n")
+    r = run("ntfy", "--update", "--prefix", home)
+    check("Environment= moved to the env file" in r.stdout, "the update plans to carry the variables over")
+    run("ntfy", "--update", "--apply", "--prefix", home)
+    texto = env.read_text()
+    check("NTFY_BEHIND_PROXY=true" in texto and "NTFY_AUTH_DEFAULT_ACCESS=deny-all" in texto, "the variables the file lacked are appended")
+    check("NTFY_LISTEN_HTTP=:9999" in texto and texto.count("NTFY_LISTEN_HTTP=") == 1, "one the person already set is left as they set it")
+    check("Environment=" not in unit.read_text(), "and the unit no longer carries them")
+    # an app removed and installed again: the env file the removal kept lacks what the example says now
+    run("ntfy", "--remove", "--apply", "--prefix", home)
+    env.write_text("".join(l + "\n" for l in env.read_text().splitlines() if not l.startswith("NTFY_BEHIND_PROXY")))
+    run("ntfy", "--apply", "--prefix", home)
+    check("NTFY_BEHIND_PROXY=true" in env.read_text(), "an install over the env file a removal kept appends the lines it lacks")
+    # a unit that had no env file at all
+    run("anki", "--apply", "--prefix", home)
+    u2, e2 = path(home, "systemd", "anki.container"), path(home, "env", "anki.env")
+    u2.write_text(u2.read_text().replace("EnvironmentFile=%h/.config/containers/env/anki.env\n", "Environment=SYNC_HOST=0.0.0.0\n"))
+    e2.unlink()
+    run("anki", "--update", "--apply", "--prefix", home)
+    check(e2.exists() and "SYNC_HOST=0.0.0.0" in e2.read_text(), "a host whose unit had no env file gets it written from the example")
+
+
 def scenario_update_gaps(tmp):
     """An update is the weekly command, and it did less than an install.
 
@@ -1238,6 +1271,7 @@ def main():
         print("keep-id reown:");       scenario_keepid_reown(tmp)
         print("backup first:");        scenario_backup_first(tmp)
         print("image digest:");        scenario_image_digest(tmp)
+        print("env moved:");           scenario_env_moved(tmp)
         print("shared variables:");   scenario_set_var(tmp)
         print("variant migration:");   scenario_migrate_variant(tmp)
         print("sandbox:");            scenario_sandbox(tmp)

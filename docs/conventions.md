@@ -480,6 +480,11 @@ forget the part that makes the others reliable. `check.py` fails a unit that lac
   `HealthStartPeriod`, plus `Notify=healthy`, which makes systemd report the start only when the app answers (rule 14).
   A service that cannot have one (an interactive shell, an image with nothing to probe) says why with
   `# check: ignore health <reason>`; a missing probe is a debt that is written down, not a silent one.
+- **No `Environment=` in a unit.** What an app is configured with is in its `<unit>.env.example` (written once to
+  `~/.config/containers/env/<unit>.env` and never overwritten, so it is the person's to edit), and the unit says
+  `EnvironmentFile=`. The one exception is a value systemd has to expand (`${TAILNET}` in a URL, rule 19), which an env file
+  would carry as text; `# check: ignore environment <reason>` waives it. An update carries a variable the host's older unit
+  had inline into the env file (appended, or the file written when there was none), so nothing is lost on the way.
 - **`HealthOnFailure=kill`** with every probe: an app that turns unhealthy after the start is killed by Podman and
   `Restart=always` brings it back, instead of staying up and dead (measured with a throwaway unit: unhealthy, exit 137,
   restart counter 1, active again). A guest that must not be cut off by a probe that can fail while it still works

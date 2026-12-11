@@ -8,7 +8,7 @@ ContainerName=pkvault
 Network=tsdproxy-net.network
 PublishPort=8126:3000
 
-Environment=BACKUP_FILE_COUNT_LIMIT=30
+EnvironmentFile=%h/.config/containers/env/pkvault.env
 
 Volume=%h/.config/containers/volumes/pkvault/data:/pkvault:Z
 

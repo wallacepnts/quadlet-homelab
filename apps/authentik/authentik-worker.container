@@ -10,9 +10,7 @@ Exec=worker
 
 Network=authentik-net.network
 
-Environment=AUTHENTIK_POSTGRESQL__HOST=postgresql
-Environment=AUTHENTIK_POSTGRESQL__NAME=authentik
-Environment=AUTHENTIK_POSTGRESQL__USER=authentik
+EnvironmentFile=%h/.config/containers/env/authentik-worker.env
 Secret=authentik-postgres-password,type=env,target=AUTHENTIK_POSTGRESQL__PASSWORD
 Secret=authentik-secret-key,type=env,target=AUTHENTIK_SECRET_KEY
 

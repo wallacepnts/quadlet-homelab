@@ -722,6 +722,17 @@ BASELINE = (("NoNewPrivileges", "true", "no-new-privileges"),
             ("PidsLimit", None, "pids-limit"))
 
 
+def environment_problems(texto, nome):
+    """`Environment=` in a `.container`, as a list of messages: configuration lives in the app's `.env.example` (`<unit>.env.example`,
+    written to `~/.config/containers/env/` and never overwritten), not in the unit. A line that needs systemd to expand a variable
+    (`${TAILNET}`, which an env file would carry as text) stays, and so does one the unit waives with
+    `# check: ignore environment <reason>`."""
+    if Path(nome).suffix != ".container" or "environment" in exemptions(texto):
+        return []
+    return [f"has `Environment={v.split('=', 1)[0]}=...`: put it in {Path(nome).stem}.env.example (`EnvironmentFile=` in the unit)"
+            for k, v in unit_sections(texto).get("Container", []) if k == "Environment" and "${" not in v]
+
+
 def baseline_problems(texto, nome):
     """The hardening every container gets without testing (rule 20), as a list of messages: `NoNewPrivileges=true`,
     `DropCapability=ALL` (what the app needs is added back with `AddCapability=`) and a `PidsLimit=`. A unit that cannot
@@ -749,6 +760,8 @@ def check_skeleton(folders):
                     error("rule 24", f"apps/{folder.name}/{f.name} {problema}")
                 for problema in baseline_problems(f.read_text(), f.name):
                     error("rule 20", f"apps/{folder.name}/{f.name} {problema}")
+                for problema in environment_problems(f.read_text(), f.name):
+                    error("rule 22", f"apps/{folder.name}/{f.name} {problema}")
 
 
 def check_manifest_format(folders):
@@ -1220,6 +1233,9 @@ def selftest():
         assert len(achado) == 1 and trecho in achado[0], (trecho, achado)
     assert skeleton_problems(ok.replace("ContainerName=a", "# check: ignore container-name other containers resolve it\nContainerName=b"), "a.container") == []
     sem_saude = ok.replace("Notify=healthy\n", "").replace("HealthCmd=CMD true\n", "")
+    assert environment_problems("[Container]\nEnvironment=A=1\n", "a.container") and environment_problems("[Container]\nEnvironment=A=1\n", "a.network") == []
+    assert environment_problems("[Container]\nEnvironment=A=https://x.${TAILNET}.ts.net\n", "a.container") == [], "systemd's own expansion stays inline"
+    assert environment_problems("# check: ignore environment why\n[Container]\nEnvironment=A=1\n", "a.container") == []
     base = "[Container]\nNoNewPrivileges=true\nDropCapability=ALL\nPidsLimit=256\n"
     assert baseline_problems(base, "a.container") == []
     assert len(baseline_problems("[Container]\nImage=x\n", "a.container")) == 3

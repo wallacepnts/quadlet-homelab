@@ -10,7 +10,6 @@ ContainerName=wud
 Network=tsdproxy-net.network
 PublishPort=8085:3000
 
-Environment=WUD_AUTH_ADMIN_USER=admin
 EnvironmentFile=%h/.config/containers/env/wud.env
 Secret=wud-admin-password,type=env,target=WUD_AUTH_ADMIN_PASSWORD
 

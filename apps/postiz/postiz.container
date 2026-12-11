@@ -14,13 +14,6 @@ PublishPort=8127:5000
 Environment=MAIN_URL=https://postiz.${TAILNET}.ts.net
 Environment=FRONTEND_URL=https://postiz.${TAILNET}.ts.net
 Environment=NEXT_PUBLIC_BACKEND_URL=https://postiz.${TAILNET}.ts.net/api
-Environment=BACKEND_INTERNAL_URL=http://localhost:3000
-Environment=REDIS_URL=redis://postiz-redis:6379
-Environment=TEMPORAL_ADDRESS=postiz-temporal:7233
-Environment=IS_GENERAL=true
-Environment=UPLOAD_DIRECTORY=/uploads
-Environment=NEXT_PUBLIC_UPLOAD_DIRECTORY=/uploads
-Environment=HOME=/home/postiz
 EnvironmentFile=%h/.config/containers/env/postiz.env
 Secret=postiz-database-url,type=env,target=DATABASE_URL
 Secret=postiz-jwt-secret,type=env,target=JWT_SECRET

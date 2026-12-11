@@ -9,12 +9,7 @@ ContainerName=postiz-temporal
 
 Network=postiz-net.network
 
-Environment=DB=postgres12
-Environment=DB_PORT=5432
-Environment=POSTGRES_USER=temporal
-Environment=POSTGRES_SEEDS=postiz-temporal-postgres
-Environment=TEMPORAL_NAMESPACE=default
-Environment=SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES=true
+EnvironmentFile=%h/.config/containers/env/postiz-temporal.env
 Secret=postiz-temporal-db-password,type=env,target=POSTGRES_PWD
 
 DropCapability=ALL

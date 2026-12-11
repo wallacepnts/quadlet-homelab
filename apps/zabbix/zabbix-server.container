@@ -12,9 +12,7 @@ RunInit=true
 Network=zabbix-net.network
 PublishPort=10051:10051
 
-Environment=DB_SERVER_HOST=zabbix-postgres
-Environment=POSTGRES_DB=zabbix
-Environment=POSTGRES_USER=zabbix
+EnvironmentFile=%h/.config/containers/env/zabbix-server.env
 Secret=zabbix-postgres-password,type=env,target=POSTGRES_PASSWORD
 
 StopTimeout=30

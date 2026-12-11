@@ -8,10 +8,6 @@ ContainerName=ghost
 Network=tsdproxy-net.network
 PublishPort=2368:2368
 
-Environment=NODE_ENV=development
-Environment=database__client=sqlite3
-Environment=database__connection__filename=/var/lib/ghost/content/data/ghost.db
-Environment=database__useNullAsDefault=true
 EnvironmentFile=%h/.config/containers/env/ghost.env
 
 Volume=%h/.config/containers/volumes/ghost/content:/var/lib/ghost/content:Z

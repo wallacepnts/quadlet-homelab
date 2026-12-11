@@ -13,9 +13,7 @@ Network=tsdproxy-net.network
 Network=authentik-net.network
 PublishPort=9000:9000
 
-Environment=AUTHENTIK_POSTGRESQL__HOST=postgresql
-Environment=AUTHENTIK_POSTGRESQL__NAME=authentik
-Environment=AUTHENTIK_POSTGRESQL__USER=authentik
+EnvironmentFile=%h/.config/containers/env/authentik.env
 Secret=authentik-postgres-password,type=env,target=AUTHENTIK_POSTGRESQL__PASSWORD
 Secret=authentik-secret-key,type=env,target=AUTHENTIK_SECRET_KEY
 

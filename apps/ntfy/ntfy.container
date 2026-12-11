@@ -9,12 +9,6 @@ Exec=serve
 Network=tsdproxy-net.network
 PublishPort=2586:2586
 
-Environment=NTFY_LISTEN_HTTP=:2586
-Environment=NTFY_BEHIND_PROXY=true
-Environment=NTFY_CACHE_FILE=/var/cache/ntfy/cache.db
-Environment=NTFY_ATTACHMENT_CACHE_DIR=/var/cache/ntfy/attachments
-Environment=NTFY_AUTH_FILE=/var/lib/ntfy/user.db
-Environment=NTFY_AUTH_DEFAULT_ACCESS=deny-all
 EnvironmentFile=%h/.config/containers/env/ntfy.env
 
 Volume=%h/.config/containers/volumes/ntfy/cache:/var/cache/ntfy:Z

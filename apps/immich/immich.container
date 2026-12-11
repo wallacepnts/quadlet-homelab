@@ -11,8 +11,7 @@ Network=tsdproxy-net.network
 Network=immich-net.network
 PublishPort=2283:2283
 
-Environment=DB_USERNAME=postgres
-Environment=DB_DATABASE_NAME=immich
+EnvironmentFile=%h/.config/containers/env/immich-server.env
 EnvironmentFile=%h/.config/containers/env/immich.env
 Secret=immich-db-password,type=env,target=DB_PASSWORD
 

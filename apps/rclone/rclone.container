@@ -10,9 +10,7 @@ Network=tsdproxy-net.network
 PublishPort=5572:5572
 PublishPort=5573:5573
 
-Environment=XDG_CONFIG_HOME=/config
-Environment=XDG_CACHE_HOME=/cache
-Environment=RCLONE_RC_USER=admin
+EnvironmentFile=%h/.config/containers/env/rclone.env
 Secret=rclone-password,type=env,target=RCLONE_RC_PASS
 
 Volume=%h/.config/rclone:/config/rclone:z

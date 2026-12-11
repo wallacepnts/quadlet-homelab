@@ -8,8 +8,7 @@ ContainerName=paperless-ngx-postgres
 Network=paperless-ngx-net.network
 NetworkAlias=db
 
-Environment=POSTGRES_DB=paperless
-Environment=POSTGRES_USER=paperless
+EnvironmentFile=%h/.config/containers/env/paperless-ngx-postgres.env
 Secret=paperless-ngx-db-password,type=env,target=POSTGRES_PASSWORD
 
 Volume=%h/.config/containers/volumes/paperless-ngx/postgres:/var/lib/postgresql:Z

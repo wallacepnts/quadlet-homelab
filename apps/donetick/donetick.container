@@ -8,8 +8,7 @@ ContainerName=donetick
 Network=tsdproxy-net.network
 PublishPort=2021:2021
 
-Environment=DT_ENV=selfhosted
-Environment=DT_SQLITE_PATH=/donetick-data/donetick.db
+EnvironmentFile=%h/.config/containers/env/donetick.env
 
 Volume=%h/.config/containers/volumes/donetick/config:/config:Z
 Volume=%h/.config/containers/volumes/donetick/data:/donetick-data:Z

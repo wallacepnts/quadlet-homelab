@@ -9,7 +9,7 @@ Exec=sleep infinity
 WorkingDir=/work
 RunInit=true
 
-Environment=HOME=/work
+EnvironmentFile=%h/.config/containers/env/toolbx-fedora.env
 
 Volume=%h/.config/containers/volumes/toolbx/fedora:/work:Z
 

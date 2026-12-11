@@ -481,6 +481,11 @@ torna os outros confiáveis. O `check.py` reprova a unit que não tem algo disso
   mais `Notify=healthy`, que faz o systemd só dar o início por feito quando o app responde (regra 14). Um serviço que não
   pode ter um (um shell interativo, uma imagem sem o que sondar) diz por quê com `# check: ignore health <motivo>`; uma
   sonda que falta é uma dívida escrita, não silenciosa.
+- **Nenhum `Environment=` numa unit.** O que configura um app fica no `<unit>.env.example` dele (gravado uma vez em
+  `~/.config/containers/env/<unit>.env` e nunca sobrescrito, então é da pessoa para editar), e a unit diz
+  `EnvironmentFile=`. A única exceção é um valor que o systemd precisa expandir (`${TAILNET}` numa URL, regra 19), que um
+  arquivo de env levaria como texto; `# check: ignore environment <motivo>` dispensa. Uma atualização leva para o arquivo de env
+  a variável que a unit antiga do host tinha inline (acrescentada, ou o arquivo escrito quando não havia), então nada se perde.
 - **`HealthOnFailure=kill`** com toda sonda: um app que fica não saudável depois do início é morto pelo Podman e o
   `Restart=always` o traz de volta, em vez de ficar de pé e morto (medido com uma unit descartável: não saudável, saída 137,
   contador de reinícios 1, ativa de novo). Um convidado que não pode ser cortado por uma sonda que falha enquanto ele ainda

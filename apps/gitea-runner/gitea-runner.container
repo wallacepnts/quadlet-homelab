@@ -7,7 +7,6 @@ ContainerName=gitea-runner
 
 Network=tsdproxy-net.network
 
-Environment=CONFIG_FILE=/data/config.yaml
 EnvironmentFile=%h/.config/containers/env/gitea-runner.env
 Secret=gitea-runner-token,type=env,target=GITEA_RUNNER_REGISTRATION_TOKEN
 

@@ -15,7 +15,7 @@
   "tags": ["automation"],
   "secrets": { "n8n-encryption-key": "rand-hex 32", "n8n-db-password": "rand-hex 32" },
   "config": {
-    ".env.example": "%h/.config/containers/env/n8n.env",
+    "n8n.env.example": "%h/.config/containers/env/n8n.env",
     "n8n-postgres.env.example": "%h/.config/containers/env/n8n-postgres.env",
     "n8n-worker.env.example": "%h/.config/containers/env/n8n-worker.env"
   },

@@ -9,7 +9,6 @@ Network=tsdproxy-net.network
 Network=karakeep-net.network
 PublishPort=8092:3000
 
-Environment=DATA_DIR=/data
 EnvironmentFile=%h/.config/containers/env/karakeep.env
 Secret=karakeep-nextauth-secret,type=env,target=NEXTAUTH_SECRET
 

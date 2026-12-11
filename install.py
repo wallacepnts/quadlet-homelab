@@ -1691,6 +1691,13 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
             # These files become the user's after the first install: they hold
             # passwords, tokens and the already-closed signup.
             warnings.append(f"{target} already exists — kept (use --reinstall to overwrite)")
+            # An env file left by an earlier install (a removal keeps it) lacks what the unit used to say inline and the example says now:
+            # the lines it has no value for are appended, the ones it has are the person's.
+            if str(target) in {str(e) for e in s.env_files()}:
+                faltam = missing_env_lines(ex, Path(target))
+                if faltam:
+                    steps.append((f"append {', '.join(k for k, _ in faltam)} to {target}  (the example has them, the file does not)",
+                                  lambda target=Path(target), faltam=faltam: append_env(target, faltam)))
             continue
         steps.append((f"cp {rel_root(ex)} -> {target}"
                       + ("  (substituting ${TAILNET})" if tailnet else ""),
@@ -2376,7 +2383,7 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
     pulls = pull_steps(s, pins)
     gravar = pin_steps(s, pins)
     sobras = [n for n in sorted(manifest.option_units(s.manifest) - {u.stem for u in s.units if u.suffix == ".container"}) if (dest / f"{n}.container").exists()]
-    if not pulls and not gravar and not s.strays() and not managed_changed(s) and not sobras and all(
+    if not pulls and not gravar and not s.strays() and not managed_changed(s) and not sobras and not env_moved_steps(s) and all(
             unit_current(u, dest / u.name, modos[u.name], href_local) for u in s.units):
         return [], [EM_DIA] + pin_warnings(pins)
 
@@ -2462,6 +2469,8 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
                                                           "-R", f"{x}:{x}", d])))
     # the other way: a unit that went from User=N to UserNS=keep-id takes its folders back from the subordinate uid
     steps.extend(reown_steps(s))
+    # a variable the unit used to carry inline and the env file carries now
+    steps.extend(env_moved_steps(s))
 
     # Before writing: a copy left at the old address would go on defining the
     # same unit, and copying over one of the two does not settle which wins.
@@ -3146,6 +3155,65 @@ def reown_steps(s, only=None):
             continue
         steps.append((f"podman unshare chown -R 0:0 {d}  (UserNS=keep-id: the folder is yours, as Podman's documentation describes)",
                       lambda d=d: run(["podman", "unshare", "chown", "-R", "0:0", d])))
+    return steps
+
+
+def missing_env_lines(example, target):
+    """[(KEY, value)] the example sets as a real line (not a comment, not a placeholder to fill in) and the env file has no line for."""
+    tem = {m.group(1) for m in re.finditer(r"(?m)^#?\s*([A-Za-z_][A-Za-z0-9_]*)=", Path(target).read_text())}
+    out = []
+    for m in re.finditer(r"(?m)^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", Path(example).read_text()):
+        k, v = m.group(1), m.group(2)
+        if k not in tem and not re.search(r"CHANGEME|<your-|\$\{", v):
+            out.append((k, v))
+    return out
+
+
+def append_env(target, pairs):
+    """Appends the (KEY, value) pairs the file still has no line for (checked when the step runs, so two steps never write one twice)."""
+    texto = Path(target).read_text()
+    novas = [(k, v) for k, v in pairs if not re.search(rf"(?m)^#?\s*{re.escape(k)}=", texto)]
+    if novas:
+        Path(target).write_text(texto.rstrip("\n") + "\n" + "".join(f"{k}={v}\n" for k, v in novas))
+
+
+def env_moved_steps(s):
+    """Steps that bring an app's env file up to what its example says now, on an update.
+
+    The variables moved from the unit to the app's `.env.example` (nothing configurable lives in a `.container`), and an env file already
+    on the host is the person's and is never rewritten: without this the update would take the line out of the unit and the app would
+    lose it. Per env file: written from the example when the host has none (a unit that had no env file); else the lines it has no value
+    for are appended: the value the host's installed unit carried inline when there is one (what the app really ran with), else the
+    example's. A line the file already has, or has commented out, is the person's and is left alone.
+    """
+    steps = []
+    dest = s.unit_dest
+    por_destino = {str(d): ex for ex, d in s.examples() if d}
+    for u in s.units:
+        if u.suffix != ".container":
+            continue
+        def inline(texto):
+            return {v.split("=", 1)[0]: v.split("=", 1)[1] for k, v in directives(texto) if k == "Environment" and "=" in v}
+        antigo = dest / u.name
+        antes = inline(antigo.read_text()) if antigo.exists() else {}
+        agora = inline(u.read_text())
+        for alvo in (Path(s._expand(v)) for k, v in directives_of(u) if k == "EnvironmentFile"):
+            ex = por_destino.get(str(alvo))
+            if ex is None:
+                continue
+            if not alvo.exists():
+                if any(k in antes and k not in agora for k in re.findall(r"(?m)^([A-Za-z_][A-Za-z0-9_]*)=", ex.read_text())):
+                    steps.append((f"cp {rel_root(ex)} -> {alvo}  (the unit's Environment= moved to the env file)",
+                                  lambda ex=ex, alvo=alvo: write_example(ex, alvo, find_tailnet())))
+                continue
+            pares = {k: antes[k] for k in antes if k not in agora}
+            for k, v in missing_env_lines(ex, alvo):
+                pares.setdefault(k, v)
+            pares = {k: v for k, v in pares.items() if re.search(rf"(?m)^{re.escape(k)}=", ex.read_text())}
+            faltam = [(k, v) for k, v in pares.items() if not re.search(rf"(?m)^#?\s*{re.escape(k)}=", alvo.read_text())]
+            if faltam:
+                steps.append((f"append {', '.join(k for k, _ in faltam)} to {alvo}  (the unit's Environment= moved to the env file)",
+                              lambda alvo=alvo, faltam=faltam: append_env(alvo, faltam)))
     return steps
 
 
