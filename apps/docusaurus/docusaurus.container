@@ -6,14 +6,13 @@ Image=docusaurus.build
 ContainerName=docusaurus
 
 Network=tsdproxy-net.network
-PublishPort=8223:3000
+PublishPort=8224:3000
 
 Volume=%h/.config/containers/volumes/docusaurus/site/docs:/app/docs:Z
-Volume=%h/.config/containers/volumes/docusaurus/site/blog:/app/website/blog:Z
-Volume=%h/.config/containers/volumes/docusaurus/site/core:/app/website/core:Z
-Volume=%h/.config/containers/volumes/docusaurus/site/i18n:/app/website/i18n:Z
-Volume=%h/.config/containers/volumes/docusaurus/site/pages:/app/website/pages:Z
-Volume=%h/.config/containers/volumes/docusaurus/site/static:/app/website/static:Z
+Volume=%h/.config/containers/volumes/docusaurus/site/blog:/app/blog:Z
+Volume=%h/.config/containers/volumes/docusaurus/site/src:/app/src:Z
+Volume=%h/.config/containers/volumes/docusaurus/site/static:/app/static:Z
+Volume=%h/.config/containers/volumes/docusaurus/site/i18n:/app/i18n:Z
 Volume=%h/.config/containers/volumes/docusaurus/site/config:/site/config:Z
 
 Tmpfs=/tmp:size=256M
@@ -26,7 +25,7 @@ HealthCmd=CMD-SHELL node -e "fetch('http://127.0.0.1:3000/').then(r=>process.exi
 HealthInterval=30s
 HealthTimeout=10s
 HealthRetries=3
-HealthStartPeriod=90s
+HealthStartPeriod=120s
 Notify=healthy
 
 Label=tsdproxy.enable=true
@@ -37,7 +36,7 @@ Label=tsdproxy.dash.icon=mdi/book-open-page-variant
 
 [Service]
 Restart=always
-TimeoutStartSec=180
+TimeoutStartSec=210
 
 [Install]
 WantedBy=default.target

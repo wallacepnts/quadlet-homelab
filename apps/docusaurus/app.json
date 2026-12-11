@@ -6,13 +6,13 @@
     "pt": "Escreva um site de documentação e veja ao vivo."
   },
   "description": {
-    "en": "The static-site generator for documentation (version 1, the one the project's Docker page describes), run the way that page does: the image installs Docusaurus with its example site and serves it with live reload, while the docs, blog, pages, static files and settings live in a folder you edit. It is a writing and preview server, not a host for the finished site: to publish, build it (`yarn build`) and serve the result with a web server",
-    "pt": "O gerador de sites estáticos para documentação (a versão 1, a que a página de Docker do projeto descreve), rodado como essa página faz: a imagem instala o Docusaurus com o site de exemplo e serve com recarga ao vivo, enquanto os documentos, o blog, as páginas, os arquivos estáticos e as configurações ficam numa pasta que você edita. É um servidor para escrever e visualizar, não uma hospedagem do site pronto: para publicar, gere o build (`yarn build`) e sirva o resultado com um servidor web"
+    "en": "The current Docusaurus, the static-site generator for documentation, blogs and landing pages built on React and MDX, run as a development server: the image installs the classic site that `create-docusaurus` writes, and the docs, blog, pages, static files and settings live in a folder you edit, with hot reload. It is a writing and preview server, not a host for the finished site: to publish, build it (`npm run build`) and serve the result with a web server.",
+    "pt": "O Docusaurus atual, o gerador de sites estáticos para documentação, blogs e páginas, feito em React e MDX, rodado como servidor de desenvolvimento: a imagem instala o site clássico que o `create-docusaurus` escreve, e os documentos, o blog, as páginas, os arquivos estáticos e as configurações ficam numa pasta que você edita, com recarga a quente. É um servidor para escrever e visualizar, não uma hospedagem do site pronto: para publicar, gere o build (`npm run build`) e sirva o resultado com um servidor web."
   },
-  "author": "Facebook (archived)",
-  "website": "https://v1.docusaurus.io",
-  "source": "https://github.com/facebookarchive/docusaurus",
-  "docs": "https://v1.docusaurus.io/docs/en/docker",
+  "author": "Meta Open Source",
+  "website": "https://docusaurus.io",
+  "source": "https://github.com/facebook/docusaurus",
+  "docs": "https://docusaurus.io/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Tools",

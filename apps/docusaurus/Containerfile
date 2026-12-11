@@ -2,26 +2,28 @@ FROM docker.io/library/node:20.20.2-bookworm-slim
 
 ARG DOCUSAURUS_VERSION
 
-# The project's own Docker setup (its docker-compose.yml bind-mounts docs/ and website/{blog,core,i18n,pages,static} into /app): `docusaurus-init`
-# writes the example site and installs the generator; those folders are mounted over the image's from the host, and the entrypoint fills a
-# mounted folder from the example the first time it is empty. The two single files (siteConfig.js, sidebars.json) live in a mounted /site/config.
-# (Folders, not links, because the JSX in core/ and pages/ is only compiled when it sits under the project's own path.)
-WORKDIR /app
-RUN npx --yes docusaurus-init@${DOCUSAURUS_VERSION} </dev/null \
-    && rm -f Dockerfile docker-compose.yml .dockerignore .gitignore \
-    && mkdir -p /usr/share/docusaurus-seed/website /app/website/i18n \
-    && cp -a docs /usr/share/docusaurus-seed/docs \
-    && for p in blog core pages static sidebars.json siteConfig.js; do cp -a website/$p /usr/share/docusaurus-seed/website/$p; done \
-    && rm website/sidebars.json website/siteConfig.js \
-    && ln -s /site/config/sidebars.json website/sidebars.json \
-    && ln -s /site/config/siteConfig.js website/siteConfig.js \
+# `create-docusaurus` writes the classic site (JavaScript) and installs the generator. The folders the person edits (docs, blog, src, static, i18n)
+# are mounted over the image's from the host, and the entrypoint fills a mounted folder from the example the first time it is empty. The two
+# single files (docusaurus.config.js, sidebars.js) live in a mounted /site/config. (Folders, not links, because the JSX in src/ is only compiled
+# when it sits under the project's own path; /site/node_modules lets the config, which sits there, import the theme packages.)
+WORKDIR /
+RUN npx --yes create-docusaurus@${DOCUSAURUS_VERSION} app classic --javascript </dev/null \
+    && cd /app \
+    && mkdir -p /usr/share/docusaurus-seed /app/i18n \
+    && for p in docs blog src static docusaurus.config.js sidebars.js; do cp -a $p /usr/share/docusaurus-seed/$p; done \
+    && rm docusaurus.config.js sidebars.js \
+    && ln -s /site/config/docusaurus.config.js docusaurus.config.js \
+    && ln -s /site/config/sidebars.js sidebars.js \
+    && mkdir -p /site && ln -s /app/node_modules /site/node_modules \
     && chown -R node:node /app
 
 COPY docusaurus-start.sh /usr/local/bin/docusaurus-start.sh
 RUN chmod 755 /usr/local/bin/docusaurus-start.sh
 
 ENV HOME=/tmp
-WORKDIR /app/website
-EXPOSE 3000 35729
+ENV DO_NOT_TRACK=1
+ENV DOCUSAURUS_TELEMETRY_DISABLED=1
+WORKDIR /app
+EXPOSE 3000
 USER node
 ENTRYPOINT ["/usr/local/bin/docusaurus-start.sh"]
