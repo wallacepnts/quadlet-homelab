@@ -422,21 +422,6 @@ back.
 Without a tailnet, `qh --network local` sets the rule and stops tsdproxy; the lower-level rule alone is still
 `qh --set-access local`, which comments the `tsdproxy.*` labels out instead of deleting them.
 
-**Tailscale Services (experimental, Tailscale only).** Instead of one node per app (tsdproxy), the host carries a
-tag and advertises each web app as a [Tailscale Service](https://tailscale.com/kb/1552/tailscale-services) of the same name
-(`https://<app>.<your-tailnet>.ts.net`): one node, no leftovers in the admin when an app is removed. `qh --services` prints
-the plan (the Services to define and the `grants`/`autoApprovers` lines for the policy), `--apply` runs
-`tailscale serve --service=svc:<app> --https=443 127.0.0.1:<port>` for each, `qh --services off --apply` clears them; the
-panel has the same two buttons under **Settings → Network**. Needed once: the host tagged (`tagOwners` in the policy,
-`sudo tailscale up --advertise-tags=tag:NAME`), `tailscale set --operator`, and each Service defined in the admin
-(Services → Define Service, port `tcp:443`) — creating it through the API is not done yet. Tested on a real host
-(Free plan, client 1.106): the Service is approved by `autoApprovers` and opens over HTTPS from another device. Headscale
-has no Services; tsdproxy stays the default.
-
-`--policy` (with `--services`) also writes the `grants` and `autoApprovers` lines into the policy file through the API, between `// qh:services … begin/end` comments (the rest of the file, comments included, is kept; `off` takes the lines out again). It reads the policy first, so the dry-run shows the real difference, saves a backup in `~/.local/share/quadlet-homelab/policy-backups/`, has Tailscale validate the text and writes with `If-Match` (a change made in the admin meanwhile is not overwritten). It needs `QH_TS_CLIENT_ID` and `QH_TS_CLIENT_SECRET` of a trust credential with the `policy_file` scope; only tested against a fake server so far.
-
-`--approve` (with `--services on`) approves this host as the host of each Service through the API (`POST /tailnet/-/services/svc:<app>/device/<node id>/approved`), for when the policy's `autoApprovers` does not match it; it needs the `services` and `devices:core` scopes in the same two variables. The call itself was run by hand on a real tailnet; the flag is tested against a fake server.
-
 ## Linking the arr apps
 
 With Sonarr, Radarr, Lidarr, Prowlarr and qBittorrent installed, `qh --arr-link` (dry-run; `--apply` to do it, or **Settings → Network → Link the arr apps** in the panel) introduces them to each other through their own APIs and **only adds what is missing**:

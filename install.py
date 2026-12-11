@@ -43,7 +43,6 @@ import migrate
 import arrlink
 import network
 import overrides
-import tspolicy
 import qhui
 import trials
 
@@ -6389,24 +6388,8 @@ def network_ctx(home, prefix=None):
         run(["systemctl", "--user", "unmask", u])
         run(["systemctl", "--user", "start", u])
 
-    def service_apps():
-        """[(node name, host port)] of the installed apps with a web interface on the tailnet (what tsdproxy serves today)."""
-        saida = []
-        for d in tailnet_apps():
-            for _unit, local, href in addresses(Service(d, home), "x"):
-                nome = (href or "").partition("//")[2].partition(".")[0]
-                porta = (local or "").rpartition(":")[2]
-                if nome and porta.isdigit():
-                    saida.append((nome, porta))
-        return saida
-
     leitura = lambda cmd: run_read(cmd) if (not SANDBOX or os.environ.get("QH_TAILSCALE")) else None
-    def run_policy(aplicar):
-        say(f"  policy backup: {aplicar()}")
-
-    return {"home": home, "service_apps": service_apps, "run": run, "tailscale_bin": ts, "run_read": leitura,
-            "policy": False, "policy_client": tspolicy.Client.from_env, "run_policy": run_policy,
-            "backup_dir": home / ".local" / "share" / "quadlet-homelab" / "policy-backups",
+    return {"home": home, "run": run, "tailscale_bin": ts, "run_read": leitura,
             "default_server_url": lambda: f"http://{local_ip()}:{network.HEADSCALE_URL_PORT}",
             "app_installed": app_installed, "unit_active": unit_active, "secret_exists": lambda n: False if SANDBOX else secret_exists(n),
             "saved_access": lambda: saved_access(home), "save_access": lambda m: save_access(m, home),
@@ -6624,35 +6607,6 @@ def run_arr_link(apply, prefix=None, qbit_stdin=False):
     return 0
 
 
-def run_services(on, apply, prefix=None, policy=False, approve=False):
-    """`qh --services [on|off]`: advertise the web apps as Tailscale Services (or clear them). Returns the exit code."""
-    home = Path(prefix) if prefix else Path.home()
-    ctx = network_ctx(home, prefix)
-    ctx["policy"], ctx["approve"] = policy, approve
-    steps, avisos, texto = network.services_plan(on, None, ctx)
-    if not steps:
-        for w in avisos:
-            say(f"  !  {w}")
-        return 1
-    say(f"services {'on' if on else 'off'}, {len(steps)} steps" + ("" if apply else "  (dry-run)"))
-    for desc, _ in steps:
-        say(f"  {'->' if apply else '  '} {desc}")
-    for w in avisos:
-        say(f"  {yellow('!')}  {w}")
-    if texto:
-        say("\n" + texto)
-    if not apply:
-        return 0
-    for desc, fn in steps:
-        try:
-            fn()
-        except (subprocess.CalledProcessError, OSError, ValueError) as e:
-            say(f"\n{red('FAILED at:')} {desc}\n{(getattr(e, 'stderr', None) or str(e) or type(e).__name__).strip()}", file=sys.stderr)
-            return 1
-    say(f"\nservices: {green('done.')} {'on' if on else 'off'}")
-    return 0
-
-
 def main():
     # The examples in the docstring have to match how you actually invoked it:
     # installed as a `qh` symlink, telling you to type `python3 install.py`
@@ -6722,14 +6676,6 @@ def main():
                     help=loc("with --update: cold backup of the data first (to DIR, default ~/.local/share/qh-backups; skipped above 1 GB)"))
     ap.add_argument("--network", nargs="?", const=True, metavar="MODE",
                     help=loc("the tailnet: local, tailscale or headscale (alone: where things stand). Use with --tailnet NAME and --login-server URL"))
-    ap.add_argument("--services", nargs="?", const="on", choices=("on", "off"), metavar="on|off",
-                    help=loc("Tailscale only: advertise each web app as a Tailscale Service (one tag-ed node for the host, no node per app) or clear them; use with --apply"))
-    ap.add_argument("--policy", action="store_true",
-                    help=loc("with --services: also edit the tailnet policy file through the API (grants and autoApprovers between marker comments; "
-                             "backup, validate, If-Match); needs QH_TS_CLIENT_ID and QH_TS_CLIENT_SECRET with the policy_file scope"))
-    ap.add_argument("--approve", action="store_true",
-                    help=loc("with --services on: approve this host as the host of each Service through the API, for when the policy's "
-                             "autoApprovers does not match it; needs QH_TS_CLIENT_ID and QH_TS_CLIENT_SECRET with the services and devices:core scopes"))
     ap.add_argument("--arr-link", action="store_true",
                     help=loc("link the installed arr apps through their APIs (Prowlarr applications, root folders, qBittorrent as the download client "
                              "when QH_QBIT_USER and QH_QBIT_PASS are set); only adds what is missing; use with --apply"))
@@ -6785,8 +6731,6 @@ def main():
         return run_set_var(a.set_var, a.apply, a.prefix, a.copy_data)
     if a.arr_link:
         return run_arr_link(a.apply, a.prefix, a.qbit_stdin)
-    if a.services:
-        return run_services(a.services == "on", a.apply, a.prefix, a.policy, a.approve)
     if a.network is not None:
         if a.network is not True and a.network not in network.MODES:
             ap.error(f"--network is one of: {', '.join(network.MODES)}")

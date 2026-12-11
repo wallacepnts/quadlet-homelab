@@ -782,7 +782,7 @@ def scenario_deprecated(tmp):
     import json
     raiz = Path(tmp, "dep-repo")
     raiz.mkdir()
-    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "tspolicy.py", "arrlink.py", "migrate.py"):
+    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "arrlink.py", "migrate.py"):
         shutil.copy(ROOT / f, raiz / f)
     shutil.copytree(ROOT / "apps", raiz / "apps", ignore_dangling_symlinks=True)   # apps/durockrj may point nowhere
     import manifest as MF
@@ -852,7 +852,7 @@ def scenario_backup_exclude(tmp):
     """`[backup] exclude` leaves rebuildable folders out of the archive, says how much, and the restore brings the folders back."""
     raiz = Path(tmp, "bx-repo")
     raiz.mkdir()
-    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "tspolicy.py", "arrlink.py", "migrate.py"):
+    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "arrlink.py", "migrate.py"):
         shutil.copy(ROOT / f, raiz / f)
     shutil.copytree(ROOT / "apps", raiz / "apps", ignore_dangling_symlinks=True)
     import manifest as MF
@@ -1161,27 +1161,6 @@ def scenario_network(tmp):
     run("--network", "tailscale", "--apply", "--prefix", home)
     run("paperless-ngx", "--update", "--apply", "--prefix", home)
     check("443/https:8000/http" in path(home, "systemd", "paperless-ngx", "paperless-ngx.container").read_text(), "network: back on Tailscale, an update restores the HTTPS port")
-    # Tailscale Services: a fake client that answers `status` with a tagged host and `debug prefs` with an operator
-    fake = Path(tmp) / "fake-tailscale"
-    fake.write_text('#!/bin/sh\ncase "$1" in status) echo \'{"BackendState":"Running","Self":{"TailscaleIPs":["100.64.0.1"],"Tags":["tag:srv"]},'
-                    '"CurrentTailnet":{"MagicDNSSuffix":"' + ".".join(("casa", "ts", "net")) + '"}}\';; debug) echo \'{"OperatorUser":"w"}\';; esac\n')
-    fake.chmod(0o755)
-    os.environ["QH_TAILSCALE"] = str(fake)
-    try:
-        r = run("--services", "--prefix", home)
-        check("svc:paperless" in r.stdout and "(dry-run)" in r.stdout and '"autoApprovers"' in r.stdout and "tag:srv" in r.stdout,
-              "services: the plan names each web app's Service and the policy lines, with the host's tag, and changes nothing")
-        check('"services"' not in Path(home, ".config/quadlet-homelab/network.json").read_text() or '"services": false' in Path(home, ".config/quadlet-homelab/network.json").read_text(),
-              "services: a dry run does not remember anything")
-        run("--services", "--apply", "--prefix", home)
-        check('"services": true' in Path(home, ".config/quadlet-homelab/network.json").read_text(), "services: on is remembered")
-        run("--services", "off", "--apply", "--prefix", home)
-        check('"services": false' in Path(home, ".config/quadlet-homelab/network.json").read_text(), "services: off is remembered")
-        run("--network", "local", "--apply", "--prefix", home)
-        r = run("--services", "--prefix", home, expected=1)
-        check("Tailscale feature" in r.stdout + r.stderr, "services: refused unless the network is Tailscale")
-    finally:
-        del os.environ["QH_TAILSCALE"]
 
 
 def scenario_migrate_variant(tmp):

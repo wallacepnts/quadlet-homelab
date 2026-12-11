@@ -5219,12 +5219,6 @@ class Handler(BaseHTTPRequestHandler):
             if job is None:
                 return self._json(409, {"error": loc("another job is running")})
             return self._json(202, {"job": job.id})
-        if url.path == "/api/network/services":
-            args = ["--services", "off" if d.get("on") is False else "on", "--apply"]
-            job = start_job("_host", "network", [qh(*args)], lang, origem=self.client_address[0], continuar=True)
-            if job is None:
-                return self._json(409, {"error": loc("another job is running")})
-            return self._json(202, {"job": job.id})
         if url.path == "/api/network":
             modo = d.get("mode", "")
             url_h, nome = str(d.get("server_url") or "").strip(), str(d.get("tailnet") or "").strip()
@@ -6554,21 +6548,6 @@ def selftest():
             assert N.load(Path(tmp))["mode"] == "local" and json.loads(pedir("/api/network", headers=ok)[2])["mode"] == "local"
             N.save(Path(tmp), {"mode": "tailscale", "server_url": "", "tailnet": ""})
             pedir("/api/settings", json.dumps({"access": "tailnet"}).encode(), api)
-            # Services: the job runs `qh --services`; with no Tailscale client on the test host it refuses and says why
-            for _ in range(50):
-                st, _, c = pedir("/api/network/services", json.dumps({"on": True}).encode(), api)
-                if st != 409:
-                    break
-                time.sleep(0.2)
-            assert st == 202, c
-            jn = json.loads(c)["job"]
-            for _ in range(200):
-                est = json.loads(pedir(f"/api/job/{jn}", headers=ok)[2])
-                if est["rc"] is not None:
-                    break
-                time.sleep(0.2)
-            assert est["rc"] == 1 and "Tailscale" in est["output"], est["output"][-300:]
-            assert pedir("/api/network/services", json.dumps({"on": True}).encode(), {})[0] in (401, 403), "services need the account"
             # shared path variables: listed for the account, set through a job that refuses a name no installed app uses
             assert pedir("/api/vars", headers={})[0] in (401, 403), "the variables need the account"
             assert isinstance(json.loads(pedir("/api/vars", headers=ok)[2])["vars"], list)
