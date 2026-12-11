@@ -1,5 +1,7 @@
 [Unit]
 Description=Windows on ARM in a container (QEMU/KVM)
+# check: ignore no-new-privileges VM container (qemu/KVM): it adds NET_ADMIN for its network and is kept on Podman's default set; the baseline is not measured for it.
+# check: ignore drop-capability VM container (qemu/KVM): it adds NET_ADMIN for its network and is kept on Podman's default set; the baseline is not measured for it.
 
 [Container]
 # check: ignore ports — the same 8006/3389 as windows on purpose. The two

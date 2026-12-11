@@ -1,5 +1,7 @@
 [Unit]
 Description=Gluetun (optional VPN tunnel for Deluge)
+# check: ignore no-new-privileges the image needs --privileged (see PodmanArgs=), which the baseline contradicts.
+# check: ignore drop-capability the image needs --privileged (see PodmanArgs=), which the baseline contradicts.
 
 [Container]
 Image=docker.io/qmcgaw/gluetun

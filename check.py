@@ -422,15 +422,6 @@ def check_container(path, folder):
                 error("rule 12", f"{ref}: Label with an unquoted space, truncates at the "
                                  f"first one ({value[:40]}…)")
 
-    # Rule 20 applies this one without testing, and nothing tracked it: 54 of
-    # the 110 units had drifted without it, 16 already carrying ReadOnly and
-    # DropCapability=ALL — the cheapest lock missing from the tightest units.
-    # A warning, not an error: what is left needs a test on the machine those
-    # containers run on, and a waiver written blind would only hide that.
-    if "NoNewPrivileges" not in keys and "hardening" not in exemptions(text):
-        warn("rule 20", f"{ref} has no NoNewPrivileges=true — rule 20 applies it "
-                        f"without testing")
-
 
 def check_ports(folders):
     uses = defaultdict(list)
@@ -721,6 +712,29 @@ def skeleton_problems(texto, nome):
     return erros
 
 
+BASELINE = (("NoNewPrivileges", "true", "no-new-privileges"),
+            ("DropCapability", "ALL", "drop-capability"),
+            ("PidsLimit", None, "pids-limit"))
+
+
+def baseline_problems(texto, nome):
+    """The hardening every container gets without testing (rule 20), as a list of messages: `NoNewPrivileges=true`,
+    `DropCapability=ALL` (what the app needs is added back with `AddCapability=`) and a `PidsLimit=`. A unit that cannot
+    take one says why next to it with `# check: ignore no-new-privileges|drop-capability|pids-limit <reason>`."""
+    if Path(nome).suffix != ".container":
+        return []
+    ign, c = exemptions(texto), {}
+    for k, v in unit_sections(texto).get("Container", []):
+        c.setdefault(k, v)
+    erros = []
+    for chave, valor, regra in BASELINE:
+        ok = c.get(chave, "").upper() == valor.upper() if valor else bool(c.get(chave))
+        if not ok and regra not in ign:
+            erros.append(f"has no {chave}={valor or '<n>'}: the baseline of rule 20; if the app cannot take it, "
+                         f"say why with `# check: ignore {regra} <reason>`")
+    return erros
+
+
 def check_skeleton(folders):
     """Every Quadlet file in the standard skeleton (rule 24)."""
     for folder in folders:
@@ -728,6 +742,8 @@ def check_skeleton(folders):
             if f.is_file() and f.suffix in QUADLET_SUFFIXES:
                 for problema in skeleton_problems(f.read_text(), f.name):
                     error("rule 24", f"apps/{folder.name}/{f.name} {problema}")
+                for problema in baseline_problems(f.read_text(), f.name):
+                    error("rule 20", f"apps/{folder.name}/{f.name} {problema}")
 
 
 def check_manifest_format(folders):
@@ -1199,6 +1215,11 @@ def selftest():
         assert len(achado) == 1 and trecho in achado[0], (trecho, achado)
     assert skeleton_problems(ok.replace("ContainerName=a", "# check: ignore container-name other containers resolve it\nContainerName=b"), "a.container") == []
     sem_saude = ok.replace("Notify=healthy\n", "").replace("HealthCmd=CMD true\n", "")
+    base = "[Container]\nNoNewPrivileges=true\nDropCapability=ALL\nPidsLimit=256\n"
+    assert baseline_problems(base, "a.container") == []
+    assert len(baseline_problems("[Container]\nImage=x\n", "a.container")) == 3
+    assert len(baseline_problems(base.replace("DropCapability=ALL\n", ""), "a.container")) == 1
+    assert baseline_problems("# check: ignore drop-capability needs root\n" + base.replace("DropCapability=ALL\n", ""), "a.container") == []
     assert skeleton_problems("# check: ignore health a shell\n" + sem_saude, "a.container") == [], "a stated exemption waives only the health block"
     assert skeleton_problems(ok.replace("TimeoutStartSec=60\n", "TimeoutStartSec=3min\n").replace("HealthStartPeriod=20s", "HealthStartPeriod=1min"), "a.container") == []
     assert skeleton_problems(ok.replace("TimeoutStartSec=60", "TimeoutStartSec=50"), "a.container") == [], "interval 30 + timeout 5 + 15: exactly enough"

@@ -1,5 +1,6 @@
 [Unit]
 Description=Beszel Agent on an NVIDIA GPU (collects this host's metrics, and the GPU's)
+# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 Requires=podman.socket beszel.service
 After=podman.socket beszel.service
 

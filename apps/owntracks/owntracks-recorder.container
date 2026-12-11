@@ -1,5 +1,6 @@
 [Unit]
 Description=OwnTracks Recorder
+# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 After=owntracks-mosquitto.service
 Requires=owntracks-mosquitto.service
 

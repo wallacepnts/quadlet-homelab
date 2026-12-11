@@ -1,5 +1,6 @@
 [Unit]
 Description=Nuvio PostgreSQL (the Supabase image)
+# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=docker.io/supabase/postgres:17.6.1.084

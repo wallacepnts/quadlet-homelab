@@ -1,5 +1,6 @@
 [Unit]
 Description=OwnTracks Frontend (Vue.js web interface)
+# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 After=owntracks-recorder.service
 Requires=owntracks-recorder.service
 

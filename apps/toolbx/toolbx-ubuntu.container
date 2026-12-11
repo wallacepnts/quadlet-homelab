@@ -1,5 +1,6 @@
 [Unit]
 Description=Toolbx Ubuntu 26.04 (interactive shell)
+# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=quay.io/toolbx/ubuntu-toolbox:26.04

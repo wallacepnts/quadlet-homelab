@@ -309,6 +309,10 @@ PidsLimit=256
 NoNewPrivileges=true
 ```
 
+The `check.py` enforces these two and `DropCapability=ALL` as errors; a unit that cannot take one says why with
+`# check: ignore no-new-privileges|drop-capability|pids-limit <reason>` (the VM apps, `--privileged` images, and units
+not measured yet).
+
 256 leaves room for everything here except Postiz, which idles at 197 threads
 (peak 202) and uses 512. For a Node app with several workers, read `pids.current`
 before copying the number.

@@ -1,5 +1,6 @@
 [Unit]
 Description=Nuvio API gateway (Kong)
+# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=docker.io/kong/kong:3.9.1

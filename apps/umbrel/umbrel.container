@@ -1,5 +1,7 @@
 [Unit]
 Description=umbrelOS (a home server OS and its app store, EXPERIMENTAL), in a Podman engine of its own
+# check: ignore no-new-privileges the image needs --privileged (see PodmanArgs=), which the baseline contradicts.
+# check: ignore drop-capability the image needs --privileged (see PodmanArgs=), which the baseline contradicts.
 After=umbrel-engine.service
 Requires=umbrel-engine.service
 

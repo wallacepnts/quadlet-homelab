@@ -1,5 +1,6 @@
 [Unit]
 Description=Toolbx Fedora 45 (interactive shell)
+# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=registry.fedoraproject.org/fedora-toolbox:45@sha256:02f060742fbba14ca1bf3359e1788e96ddebca48128bcb22b27ef94f89d50db8

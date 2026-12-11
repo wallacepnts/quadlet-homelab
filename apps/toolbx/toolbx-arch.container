@@ -1,5 +1,6 @@
 [Unit]
 Description=Toolbx Arch Linux (interactive shell)
+# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=quay.io/toolbx/arch-toolbox@sha256:b71b4446ac8aa3a334f34a2d24ae1a681f3559e59f20878d0f128681d3254d4f

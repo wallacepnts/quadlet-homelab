@@ -1,5 +1,6 @@
 [Unit]
 Description=Beszel Agent (collects this host's metrics)
+# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 Requires=podman.socket beszel.service
 After=podman.socket beszel.service
 

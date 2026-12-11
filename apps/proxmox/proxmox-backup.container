@@ -1,5 +1,6 @@
 [Unit]
 Description=Proxmox Backup Server (deduplicating backups, in a container)
+# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=docker.io/dockurr/proxmox-backup

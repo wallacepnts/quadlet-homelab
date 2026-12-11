@@ -1,5 +1,6 @@
 [Unit]
 Description=Frigate (NVR with AI object detection)
+# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=ghcr.io/blakeblackshear/frigate
