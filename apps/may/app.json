@@ -1,0 +1,26 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "May",
+  "short_desc": {
+    "en": "Fuel, costs and maintenance for your vehicles.",
+    "pt": "Combustível, custos e manutenção dos seus veículos."
+  },
+  "description": {
+    "en": "A vehicle management app for your whole fleet: fuel consumption, expenses, reminders and maintenance, with charts, receipts and PDF reports, in the browser or installed as an app. Sign-in can also go through any OpenID Connect provider. The data is one SQLite file",
+    "pt": "Um app de gestão de veículos para toda a frota: consumo de combustível, despesas, lembretes e manutenção, com gráficos, comprovantes e relatórios em PDF, no navegador ou instalado como app. O login também pode passar por qualquer provedor OpenID Connect. Os dados ficam num único arquivo SQLite"
+  },
+  "author": "dannymcc",
+  "website": "https://github.com/dannymcc/may",
+  "source": "https://github.com/dannymcc/may",
+  "docs": "https://github.com/dannymcc/may#readme",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["tracking", "finance"],
+  "secrets": { "may-secret-key": "rand-hex 32", "may-admin-password": "rand-alnum 24" },
+  "config": { "may.env.example": "%h/.config/containers/env/may.env" },
+  "login": { "user": "admin", "password": "may-admin-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "may": { "upstream": "dannymcc/may", "image": "{version}" } }
+}

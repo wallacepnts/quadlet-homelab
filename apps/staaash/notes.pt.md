@@ -1,0 +1,1 @@
+A primeira pessoa que abre a página cria a conta de dono, então faça isso logo após a instalação. Os cookies são marcados como seguros: entre pelo endereço da tailnet (`https://staaash.<your-tailnet>.ts.net`), não pelo `http` local. Os arquivos ficam na pasta `library` do app e o banco ao lado dela; o backup leva os dois juntos.

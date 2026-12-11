@@ -1,0 +1,29 @@
+[Unit]
+Description=BookOrbit Kokoro (text-to-speech, CPU)
+
+[Container]
+Image=ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0
+ContainerName=bookorbit-kokoro
+
+Network=bookorbit-net.network
+NetworkAlias=kokoro
+
+Volume=%h/.config/containers/volumes/bookorbit/kokoro:/root/.cache:Z
+
+DropCapability=ALL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8880/v1/audio/voices')"
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=90s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=150
+
+[Install]
+WantedBy=default.target

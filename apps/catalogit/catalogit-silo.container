@@ -1,0 +1,35 @@
+[Unit]
+Description=CatalogIT Silo (S3 storage for attachments)
+
+[Container]
+Image=docker.io/pgsty/silo@sha256:635197cb9f36d01bee221d34d1c7d7960f6a95c48b0b6c01d99cd13bdae51a46
+ContainerName=catalogit-silo
+Exec=server /data --console-address :9001
+
+Network=catalogit-net.network
+
+EnvironmentFile=%h/.config/containers/env/catalogit-silo.env
+Secret=catalogit-s3-secret,type=env,target=MINIO_ROOT_PASSWORD
+
+Volume=%h/.config/containers/volumes/catalogit/silo:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS http://127.0.0.1:9000/minio/health/ready
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=20s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,1 @@
+Open the tailnet address (`https://opnform.<your-tailnet>.ts.net`) and register the first account; the addresses in the env files are the tailnet ones, so the local `http` address does not work. Add your e-mail to `ADMIN_EMAILS` in `opnform-api.env` to make it an admin. Mail goes to the log until a mail server is set in the same file.

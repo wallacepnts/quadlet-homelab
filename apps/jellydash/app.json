@@ -1,0 +1,61 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Jellydash",
+  "short_desc": {
+    "en": "A dashboard for Jellyfin: sessions, history and stats.",
+    "pt": "Um painel para o Jellyfin: sessões, histórico e estatísticas."
+  },
+  "description": {
+    "en": "A dashboard for one or more Jellyfin servers: who is watching now, play history recorded in the background with posters, statistics, trending titles, push notifications (Web Push, Telegram, ntfy, Gotify, Discord), request tracking from Seerr and the SABnzbd queue, and CSV export. It installs as an app on a phone. The data lives in MariaDB by default, as the project's compose has it; SQLite is one container less",
+    "pt": "Um painel para um ou mais servidores Jellyfin: quem está assistindo agora, histórico de reprodução gravado em segundo plano com pôsteres, estatísticas, títulos em alta, notificações (Web Push, Telegram, ntfy, Gotify, Discord), acompanhamento de pedidos do Seerr e da fila do SABnzbd, e exportação em CSV. Instala como app no celular. Os dados ficam no MariaDB por padrão, como no compose do projeto; o SQLite é um container a menos"
+  },
+  "author": "themartz90",
+  "website": "https://github.com/themartz90/jellydash",
+  "source": "https://github.com/themartz90/jellydash",
+  "docs": "https://github.com/themartz90/jellydash/tree/main/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "tags": ["monitoring", "streaming"],
+  "secrets": { "jellydash-db-password": "rand-hex 32" },
+  "config": {
+    "jellydash.env.example": "%h/.config/containers/env/jellydash.env",
+    "jellydash-mariadb.env.example": "%h/.config/containers/env/jellydash-mariadb.env"
+  },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "mariadb",
+      "values": {
+        "mariadb": {
+          "label": {
+            "en": "MariaDB 11 (what the project's compose runs, the default)",
+            "pt": "MariaDB 11 (o que o compose do projeto roda, o padrão)"
+          },
+          "units": ["jellydash-mariadb"],
+          "secrets": ["jellydash-db-password:DB_PASS"]
+        },
+        "sqlite": {
+          "label": {
+            "en": "SQLite (the project's lighter variant: one container less, a backup is a copy of a folder)",
+            "pt": "SQLite (a variante mais leve do projeto: um container a menos, o backup é a cópia de uma pasta)"
+          }
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "jellydash": { "upstream": "themartz90/jellydash", "image": "{version}" },
+    "jellydash-mariadb": {
+      "upstream": "-",
+      "db": {
+        "kind": "mariadb",
+        "user": "jellydash",
+        "database": "jellydash",
+        "password": "jellydash-db-password"
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+[Unit]
+Description=EdenText relay (shared editing sessions)
+
+[Container]
+Image=ghcr.io/stffnb/edentext-relay
+ContainerName=edentext-relay
+
+Network=edentext-net.network
+
+EnvironmentFile=%h/.config/containers/env/edentext-relay.env
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL node -e "require('net').connect(4390,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=10s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

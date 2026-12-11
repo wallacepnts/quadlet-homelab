@@ -1,0 +1,3 @@
+**Usa a rede do host**, como o container do projeto, então o proxy da tailnet de sempre não o encontra: abra `http://<endereço desta máquina>:8209` e entre como `admin` com a senha que a loja mostra. Para acessá-lo pela tailnet, coloque-o no `lists.yaml` do tsdproxy com o endereço tailscale desta máquina.
+
+**Portas abaixo de 1024**: o container roda rootless, então o HAProxy não consegue abrir a 80 e a 443 a menos que o host permita (`sysctl net.ipv4.ip_unprivileged_port_start=80`, que é uma configuração do host). O Keepalived e o IP virtual compartilhado precisam de privilégios reais de rede e não funcionam rootless.

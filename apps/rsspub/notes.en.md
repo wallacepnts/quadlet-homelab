@@ -1,0 +1,1 @@
+Sign in with `admin` and the password the store shows (HTTP Basic: the browser asks for it). The OPDS catalog for your e-reader is at `/opds` on the same address and, with `SECURE_OPDS=true`, uses the same login. Where the EPUBs and the feed list live is the `db` folder, which the store's backup covers.

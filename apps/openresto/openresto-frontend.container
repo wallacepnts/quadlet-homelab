@@ -1,0 +1,32 @@
+[Unit]
+Description=OpenResto booking page
+
+[Container]
+Image=ghcr.io/karanshukla/openresto-frontend
+ContainerName=openresto-frontend
+
+Network=openresto-net.network
+NetworkAlias=frontend
+
+EnvironmentFile=%h/.config/containers/env/openresto-frontend.env
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -f http://127.0.0.1:8081/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=75
+
+[Install]
+WantedBy=default.target

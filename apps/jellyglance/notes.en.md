@@ -1,0 +1,1 @@
+The first visit opens a setup wizard: enter the Jellyfin address and an API key (Jellyfin → Dashboard → API Keys) and create the administrator. Do it right after installing, before anyone else reaches the address. If Jellyfin runs here, use the address the store shows for it. Backups the app makes itself go to the `backups` folder.

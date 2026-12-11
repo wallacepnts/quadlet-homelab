@@ -1,0 +1,1 @@
+Entre com `admin` e a senha que a loja mostra (HTTP Basic: o navegador pede). O catálogo OPDS para o seu e-reader fica em `/opds` no mesmo endereço e, com `SECURE_OPDS=true`, usa o mesmo login. Onde ficam os EPUBs e a lista de feeds é a pasta `db`, que o backup da loja cobre.

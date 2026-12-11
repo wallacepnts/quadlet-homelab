@@ -1,0 +1,41 @@
+[Unit]
+Description=CatalogIT API
+After=catalogit-postgres.service catalogit-silo.service
+Requires=catalogit-postgres.service catalogit-silo.service
+
+[Container]
+Image=docker.io/jonymaster/catalogit-api
+ContainerName=catalogit-api
+Exec=-c 'export DATABASE_URL="postgresql+asyncpg://catalogit:$$DB_PASSWORD@catalogit-postgres:5432/catalogit" && exec uvicorn app.main:app --host 0.0.0.0 --port 8000'
+Entrypoint=/bin/sh
+
+Network=catalogit-net.network
+
+EnvironmentFile=%h/.config/containers/env/catalogit-api.env
+Secret=catalogit-db-password,type=env,target=DB_PASSWORD
+Secret=catalogit-jwt-secret,type=env,target=JWT_SECRET
+Secret=catalogit-integration-key,type=env,target=INTEGRATION_SECRET_KEY
+Secret=catalogit-scim-token,type=env,target=SCIM_TOKEN
+Secret=catalogit-cron-secret,type=env,target=CRON_SECRET
+Secret=catalogit-admin-password,type=env,target=ADMIN_DEFAULT_PASSWORD
+Secret=catalogit-s3-secret,type=env,target=MINIO_SECRET_KEY
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL python3 -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

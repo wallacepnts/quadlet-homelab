@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Financial Dashboard",
+  "short_desc": {
+    "en": "A phone-friendly dashboard for Firefly III.",
+    "pt": "Um painel para celular do Firefly III."
+  },
+  "description": {
+    "en": "A responsive dashboard that sits in front of your Firefly III: how much is safe to spend until the next cycle, upcoming outgoings, credit-card statement and due dates, and a queue of uncategorised transactions you can sort with one tap. It keeps nothing of yours except its own password; the rules live in Firefly III",
+    "pt": "Um painel responsivo que fica na frente do seu Firefly III: quanto dá para gastar com segurança até o próximo ciclo, saídas previstas, fechamento e vencimento de cartões e uma fila de transações sem categoria que você classifica com um toque. Não guarda nada seu além da própria senha; as regras ficam no Firefly III"
+  },
+  "author": "giorobert88",
+  "source": "https://github.com/giorobert88/financial-dashboard",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["finance"],
+  "config": { "financial-dashboard.env.example": "%h/.config/containers/env/financial-dashboard.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "financial-dashboard": { "upstream": "giorobert88/financial-dashboard", "image": "{version}" } }
+}

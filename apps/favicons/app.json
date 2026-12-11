@@ -1,0 +1,52 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Favicons",
+  "short_desc": {
+    "en": "Returns the logo of any website as a small SVG.",
+    "pt": "Devolve o logo de qualquer site como um SVG pequeno."
+  },
+  "description": {
+    "en": "An icon service for your own dashboards and apps: ask for a domain and get its logo as a clean, small SVG (or a PNG), with the colour, a fallback letter and the sizes as options. Each image is decoded in a sandbox, so a hostile site cannot reach the server through its icon, and the answers are cached. By default the decoding runs in a second container with no network at all, as the project's own compose does",
+    "pt": "Um serviço de ícones para os seus painéis e apps: peça um domínio e receba o logo dele num SVG limpo e pequeno (ou PNG), com a cor, uma letra de reserva e os tamanhos como opções. Cada imagem é decodificada num sandbox, então um site hostil não chega ao servidor pelo ícone, e as respostas ficam em cache. Por padrão a decodificação roda num segundo container sem rede nenhuma, como no compose do próprio projeto"
+  },
+  "author": "peleda-app",
+  "website": "https://github.com/peleda-app/favicons",
+  "source": "https://github.com/peleda-app/favicons",
+  "docs": "https://github.com/peleda-app/favicons/tree/main/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["design", "developer"],
+  "config": { "favicons.env.example": "%h/.config/containers/env/favicons.env" },
+  "options": {
+    "renderer": {
+      "question": { "en": "Where are the images decoded?", "pt": "Onde as imagens são decodificadas?" },
+      "default": "separate",
+      "values": {
+        "separate": {
+          "label": {
+            "en": "In a second container with no network (the project's own compose, the default)",
+            "pt": "Num segundo container sem rede (o compose do próprio projeto, o padrão)"
+          },
+          "units": ["favicons-renderer"]
+        },
+        "inline": {
+          "label": {
+            "en": "In a sandboxed child process of the same container (one container less)",
+            "pt": "Num processo filho isolado do mesmo container (um container a menos)"
+          }
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "favicons": { "upstream": "peleda-app/favicons", "image": "{version}" },
+    "favicons-renderer": {
+      "upstream": "peleda-app/favicons",
+      "image": "{version}",
+      "title": { "en": "Renderer (no network)", "pt": "Renderer (sem rede)" }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "EdenText",
+  "short_desc": {
+    "en": "A word processor in the browser, for docx and odt.",
+    "pt": "Um editor de texto no navegador, para docx e odt."
+  },
+  "description": {
+    "en": "A powerful word processor for everything from quick notes to full-length books: it opens and saves docx and odt, exports PDF, has templates, spell and grammar check, an AI assistant and dictation you can point at your own servers, and works offline once installed as an app. The work runs in the browser, so documents never reach the server, which only hands out the page. Shared sessions are optional, with a small relay of their own",
+    "pt": "Um editor de texto poderoso, de notas rápidas a livros inteiros: abre e salva docx e odt, exporta PDF, tem modelos, corretor ortográfico e gramatical, um assistente de IA e ditado que você pode apontar para os seus servidores, e funciona offline depois de instalado como app. O trabalho roda no navegador, então os documentos nunca chegam ao servidor, que só entrega a página. As sessões compartilhadas são opcionais, com um relay pequeno só delas"
+  },
+  "author": "stffnb",
+  "website": "https://edentext.app/",
+  "source": "https://github.com/stffnb/edentext",
+  "docs": "https://github.com/stffnb/edentext/blob/main/docs/self-hosting.md",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["documents", "notes"],
+  "config": {
+    "edentext-relay.env.example": "%h/.config/containers/env/edentext-relay.env",
+    "edentext.env.example": "%h/.config/containers/env/edentext.env"
+  },
+  "options": {
+    "collaboration": {
+      "question": { "en": "Shared editing?", "pt": "Edição compartilhada?" },
+      "default": "without",
+      "values": {
+        "without": {
+          "label": {
+            "en": "Only the editor (the project's own image, the default)",
+            "pt": "Só o editor (a imagem do próprio projeto, o padrão)"
+          }
+        },
+        "relay": {
+          "label": {
+            "en": "With the relay, so people can edit a document together (a second small container)",
+            "pt": "Com o relay, para as pessoas editarem um documento juntas (um segundo container pequeno)"
+          },
+          "units": ["edentext-relay"]
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "units": {
+    "edentext": { "upstream": "stffnb/edentext", "image": "v{version}" },
+    "edentext-relay": {
+      "upstream": "stffnb/edentext",
+      "image": "v{version}",
+      "title": { "en": "Relay (shared sessions)", "pt": "Relay (sessões compartilhadas)" }
+    }
+  }
+}

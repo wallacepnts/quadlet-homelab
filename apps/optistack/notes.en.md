@@ -1,0 +1,1 @@
+Sign in as `admin` with the password the store shows. The AI analysis needs a key from OpenRouter (the `OPENROUTER_API_KEY` line in `optistack.env`) or a reachable Ollama (`AI_PROVIDER=ollama` and its address). The project declares no license in its repository. What the analysis says is not medical advice.

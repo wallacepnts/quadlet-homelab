@@ -1,0 +1,1 @@
+Abra o endereço da tailnet (`https://securo.<your-tailnet>.ts.net`) e cadastre a primeira conta (os cookies de login e as passkeys ficam presos a esse endereço, então o `http` local não funciona). Conexões bancárias, e-mail e OIDC se preenchem no `securo-backend.env`. O perfil `plugins` do projeto (um executor isolado com proxy de saída) não é oferecido.

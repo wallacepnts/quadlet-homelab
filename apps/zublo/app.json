@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Zublo",
+  "short_desc": {
+    "en": "Track your subscriptions and what they cost.",
+    "pt": "Controle suas assinaturas e quanto custam."
+  },
+  "description": {
+    "en": "A personal subscription tracker: what you pay, when it renews, in which currency and by which card, with reminders before a renewal, monthly and yearly totals, categories and a calendar. It is built on PocketBase, so it is one small container with its data in one folder, and the data is encrypted at rest with a key the store generates",
+    "pt": "Um controle pessoal de assinaturas: quanto você paga, quando renova, em que moeda e em qual cartão, com lembretes antes de uma renovação, totais mensais e anuais, categorias e um calendário. É feito sobre o PocketBase, então é um container pequeno com os dados numa pasta só, e os dados são criptografados em repouso com uma chave que a loja gera"
+  },
+  "author": "Daniel Luiz Alves",
+  "source": "https://github.com/danielalves96/zublo",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["finance"],
+  "secrets": { "zublo-encryption-key": "rand-hex 32" },
+  "config": { "zublo.env.example": "%h/.config/containers/env/zublo.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "zublo": { "upstream": "danielalves96/zublo", "image": "{version}" } }
+}

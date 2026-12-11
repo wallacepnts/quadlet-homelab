@@ -1,0 +1,1 @@
+OdoDash started as a fork of [May](https://github.com/dannymcc/may), which is also in the catalog; they keep the same data layout but are separate projects with separate releases, so pick one. Sign in as `admin` with the password the store shows.

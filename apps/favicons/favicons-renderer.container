@@ -1,0 +1,27 @@
+[Unit]
+Description=Favicons renderer (decodes the images it is sent, with no network at all)
+
+[Container]
+Image=ghcr.io/peleda-app/favicons
+ContainerName=favicons-renderer
+Exec=render-server
+
+Network=none
+
+Volume=%h/.config/containers/volumes/favicons/run:/run/favicons:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=65534:65534
+PidsLimit=32
+NoNewPrivileges=true
+
+# check: ignore health the image is one static binary with no shell and the container has no network, so nothing can probe it; the main unit fails to start without its socket.
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

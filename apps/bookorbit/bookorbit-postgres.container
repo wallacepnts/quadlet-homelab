@@ -1,0 +1,36 @@
+[Unit]
+Description=BookOrbit PostgreSQL (with pgvector)
+
+[Container]
+Image=docker.io/pgvector/pgvector:1.0.0-pg18
+ContainerName=bookorbit-postgres
+
+Network=bookorbit-net.network
+NetworkAlias=postgres
+
+EnvironmentFile=%h/.config/containers/env/bookorbit-postgres.env
+Secret=bookorbit-db-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/bookorbit/postgres:/var/lib/postgresql/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -d bookorbit -U bookorbit
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=10
+HealthStartPeriod=20s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

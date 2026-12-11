@@ -1,0 +1,1 @@
+Na primeira visita, informe o endereço do seu servidor Jellyfin (ele precisa ser alcançável deste container: se for outro app do catálogo na rede da tailnet, use o nome do container, como `http://jellyfin:8096`) e uma chave de API do Painel → Chaves de API do Jellyfin. O login vem desligado: a tailnet é o controle de acesso; ligue-o no arquivo de ambiente se quiser um.

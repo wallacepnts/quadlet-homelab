@@ -1,0 +1,5 @@
+[Unit]
+Description=JellyGlance network
+
+[Network]
+NetworkName=jellyglance-net

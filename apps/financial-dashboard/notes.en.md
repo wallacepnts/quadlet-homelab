@@ -1,0 +1,1 @@
+The first visit asks you to create the dashboard password: do it right after installing, before anyone else reaches the address. Then open Settings → API Connection and enter your Firefly III address and a personal access token (Firefly III: Options → Profile → OAuth). If Firefly III runs here, its address from inside this container is the one the store shows for it.

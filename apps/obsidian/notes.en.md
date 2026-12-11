@@ -1,0 +1,1 @@
+Sign in with `admin` and the password the store shows (HTTP Basic), then open or create a vault: it lives in the `config` folder, which the store's backup covers. The page is a whole desktop session, so it takes about 1 GB of shared memory (`ShmSize=1g`) and a good amount of RAM while open. Obsidian is closed-source and free for personal use; a commercial use needs its license.

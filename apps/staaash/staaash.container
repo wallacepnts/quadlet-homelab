@@ -1,0 +1,47 @@
+[Unit]
+Description=Staaash (a drive for your homelab: files, sync and share links)
+After=staaash-postgres.service
+Requires=staaash-postgres.service
+Wants=staaash-worker.service
+
+[Container]
+Image=ghcr.io/itsmeares/staaash
+ContainerName=staaash
+Exec=-c 'export DATABASE_URL="postgresql://staaash:$$DB_PASSWORD@db:5432/staaash" && prisma migrate deploy && exec node dist/server/main.mjs'
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+Network=staaash-net.network
+PublishPort=2113:2113
+
+EnvironmentFile=%h/.config/containers/env/staaash.env
+Secret=staaash-db-password,type=env,target=DB_PASSWORD
+
+Volume=%h/.config/containers/volumes/staaash/library:/data/files:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q --spider http://127.0.0.1:2113/api/health/live || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=45s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=staaash
+Label=tsdproxy.port.web=443/https:2113/http
+Label=tsdproxy.dash.icon=mdi/folder-network
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

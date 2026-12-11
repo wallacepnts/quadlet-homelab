@@ -1,0 +1,30 @@
+[Unit]
+Description=RSSHub browser (Chromium for the routes that need a real page)
+
+[Container]
+Image=ghcr.io/browserless/chromium:v2.38.2
+ContainerName=rsshub-browserless
+
+Network=rsshub-net.network
+
+EnvironmentFile=%h/.config/containers/env/rsshub-browserless.env
+
+Tmpfs=/tmp:size=512M
+Tmpfs=/dev/shm:size=512M
+DropCapability=ALL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fs "http://127.0.0.1:3000/pressure?token=$$TOKEN"
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=75
+
+[Install]
+WantedBy=default.target

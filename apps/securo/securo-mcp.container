@@ -1,0 +1,44 @@
+[Unit]
+Description=Securo MCP server (the assistant's tools)
+After=securo-postgres.service securo-redis.service securo-backend.service
+Requires=securo-postgres.service securo-redis.service securo-backend.service
+
+[Container]
+Image=ghcr.io/securo-finance/securo-backend
+ContainerName=securo-mcp
+Exec=-c 'export DATABASE_URL="postgresql+asyncpg://securo:$$DB_PASSWORD@db:5432/securo" && exec uvicorn mcp_server.main:app --host 0.0.0.0 --port 8765'
+Entrypoint=/bin/sh
+
+Network=securo-net.network
+NetworkAlias=mcp-server
+
+EnvironmentFile=%h/.config/containers/env/securo.env
+EnvironmentFile=%h/.config/containers/env/securo-backend.env
+Secret=securo-db-password,type=env,target=DB_PASSWORD
+Secret=securo-secret-key,type=env,target=SECRET_KEY
+
+Volume=%h/.config/containers/volumes/securo/attachments:/app/data/attachments:z
+Volume=%h/.config/containers/volumes/securo/backups:/app/data/backups:z
+Volume=%h/.config/containers/volumes/securo/agent-knowledge:/app/data/agent_knowledge:z
+Volume=%h/.config/containers/volumes/securo/embedding-models:/app/data/embedding_models:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL python -c "import socket; socket.create_connection(('127.0.0.1', 8765), 3)"
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

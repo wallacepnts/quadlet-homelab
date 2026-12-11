@@ -1,0 +1,30 @@
+[Unit]
+Description=Inkvoice Gotenberg (prints invoice and quote PDFs for e-mail attachments)
+
+[Container]
+Image=docker.io/gotenberg/gotenberg:8.37
+ContainerName=inkvoice-gotenberg
+Exec=gotenberg --chromium-allow-list=^file:///tmp/ --chromium-deny-private-ips --chromium-deny-public-ips --chromium-disable-javascript
+
+Network=inkvoice-net.network
+NetworkAlias=gotenberg
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fs http://127.0.0.1:3000/health || exit 1
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=15s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

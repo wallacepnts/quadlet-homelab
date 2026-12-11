@@ -1,0 +1,36 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "CompDesk",
+  "short_desc": {
+    "en": "A light help desk and ticketing system.",
+    "pt": "Um help desk e sistema de chamados leve."
+  },
+  "description": {
+    "en": "A privacy-first help desk for small organizations: tickets routed by department, searchable queues, templates, custom fields, SLA policies and escalation, internal notes, attachments with signature checks and four roles. Branding, e-mail notifications and signed webhooks are set in the app. It is a public beta. It runs as the project's stack: the app, PostgreSQL and a one-time init step",
+    "pt": "Um help desk que respeita a privacidade, para pequenas organizações: chamados roteados por departamento, filas pesquisáveis, modelos, campos próprios, políticas de SLA e escalonamento, notas internas, anexos com checagem de assinatura e quatro papéis. A identidade visual, as notificações por e-mail e os webhooks assinados se ajustam no app. Está em beta público. Roda como a pilha do projeto: o app, o PostgreSQL e um passo de init"
+  },
+  "author": "TahaHydra",
+  "website": "https://xhydra.fr",
+  "source": "https://github.com/TahaHydra/CompDesk",
+  "docs": "https://github.com/TahaHydra/CompDesk/tree/main/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["tasks"],
+  "config": {
+    "compdesk-init.env.example": "%h/.config/containers/env/compdesk-init.env",
+    "compdesk-postgres.env.example": "%h/.config/containers/env/compdesk-postgres.env",
+    "compdesk.env.example": "%h/.config/containers/env/compdesk.env"
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "compdesk": { "upstream": "TahaHydra/CompDesk", "image": "{version}" },
+    "compdesk-init": {
+      "upstream": "TahaHydra/CompDesk",
+      "image": "{version}",
+      "title": { "en": "Init (owner and database secret)", "pt": "Init (dono e secret do banco)" }
+    },
+    "compdesk-postgres": { "upstream": "-" }
+  }
+}

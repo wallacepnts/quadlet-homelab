@@ -1116,6 +1116,8 @@ class Service:
         `volumes/immich` left the server unable to write its own uploads.
         """
         out = []
+        # the app's own managed files are the repository's, rewritten at every update by the person's user: a chown to the unit's uid would lock them out
+        managed = {str(d) for _, d in self.managed_files()}
         for u in self.units:
             if u.suffix != ".container":
                 continue
@@ -1129,7 +1131,7 @@ class Service:
                 continue
             for valor in (v for k, v in dirs if k == "Volume"):
                 origem = self._expand(valor.split(":")[0])
-                if origem.startswith(str(self.home)) and "$" not in origem:
+                if origem.startswith(str(self.home)) and "$" not in origem and origem not in managed:
                     out.append((origem, uid))
         return out
 

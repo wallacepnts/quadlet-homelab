@@ -43,15 +43,32 @@ and is maintained by hand.
 | `beszel` | yes | **none** |
 | `beszel-agent` | no | podman default |
 | `beszel-agent-nvidia` | no | podman default |
+| `bield` | yes | **none** + `User=65532:65532` |
+| `bookorbit` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `bookorbit-kokoro` | no | **none** |
+| `bookorbit-postgres` | yes | **none** + `User=999` |
 | `calibre-web-automated` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `casa` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
+| `catalogit` | yes | **none** + `User=101:101` |
+| `catalogit-api` | yes | **none** |
+| `catalogit-mcp` | yes | **none** |
+| `catalogit-postgres` | yes | **none** + `User=70` |
+| `catalogit-silo` | yes | **none** + `User=1000:1000` |
 | `changedetection` | yes | **none** + `User=1000` |
+| `chaptarr` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `chaptarr-postgres` | yes | **none** + `User=70` |
 | `collabora` | no | 1 (`sys_chroot`) |
 | `convertx` | yes | **none** + `User=1000` |
 | `cookcli` | yes | **none** + `UserNS=keep-id` |
 | `copyparty` | yes | **none** + `User=1000` |
 | `cups` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
+| `dashbrr` | yes | **none** + `User=1000:1000` |
+| `dashbrr-postgres` | yes | **none** + `User=70` |
 | `deck-lotus` | yes | **none** + `User=1000` |
+| `edentext` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `edentext-relay` | yes | **none** + `User=1000:1000` |
+| `favicons` | yes | **none** + `User=65534:65534` |
+| `favicons-renderer` | yes | **none** + `User=65534:65534` |
 | `docuseal` | yes | **none** + `User=1000` |
 | `doory` | yes | **none** |
 | `doory-ai` | yes | **none** |
@@ -70,6 +87,7 @@ and is maintained by hand.
 | `faved` | yes | 1 (`net_bind_service`) + `User=33` |
 | `ferdium-server` | no | **none** |
 | `filebrowser` | yes | **none** + `UserNS=keep-id` |
+| `financial-dashboard` | yes | **none** + `User=1000:1000` |
 | `fmd-server` | yes | **none** + `User=1000` |
 | `freshrss` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `freshrss-postgres` | yes | **none** + `User=70` |
@@ -84,6 +102,10 @@ and is maintained by hand.
 | `grimorio` | yes | **none** + `User=1000` |
 | `headscale` | yes | **none** |
 | `hermes-agent` | no | podman default |
+| `hi-events` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
+| `hi-events-postgres` | yes | **none** + `User=70` |
+| `hi-events-redis` | yes | **none** + `User=999` |
+| `holyarrs` | yes | **none** + `User=1000:1000` |
 | `home-assistant` | yes | **none** |
 | `homebox` | yes | **none** + `User=1000` |
 | `homebridge` | no | 5 (`chown`, `dac_override`, `kill`, `setgid`, `setuid`) |
@@ -93,6 +115,8 @@ and is maintained by hand.
 | `immich-machine-learning` | yes | **none** + `UserNS=keep-id` |
 | `immich-machine-learning-cuda` | yes | **none** + `User=0:0` |
 | `immich-postgres` | no | **none** + `User=999` |
+| `inkvoice` | yes | **none** + `User=1000:1000` |
+| `inkvoice-gotenberg` | yes | **none** |
 | `immich-redis` | yes | **none** + `UserNS=keep-id` |
 | `invio` | no | **none** |
 | `invoiceninja` | yes | **none** + `User=101:101` |
@@ -100,6 +124,8 @@ and is maintained by hand.
 | `invoiceninja-mysql` | yes | **none** + `User=999:999` |
 | `invoiceninja-redis` | yes | **none** + `User=999` |
 | `it-tools` | yes | 1 (`net_bind_service`) + `User=101` |
+| `jellydash` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
+| `jellydash-mariadb` | yes | **none** + `User=999` |
 | `karakeep` | yes | **none** |
 | `karakeep-chrome` | yes | **none** |
 | `karakeep-meilisearch` | yes | **none** |
@@ -126,6 +152,7 @@ and is maintained by hand.
 | `mailpit` | yes | **none** + `User=1000` |
 | `mattermost` | no | **none** + `User=2000:2000` |
 | `mattermost-postgres` | yes | **none** + `User=70` |
+| `may` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `mdrop` | yes | **none** |
 | `bazarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `deluge` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -133,7 +160,10 @@ and is maintained by hand.
 | `downtify` | no | podman default |
 | `gluetun` | no | podman default |
 | `jellyfin` | no | podman default + `UserNS=keep-id` |
+| `jellyglance` | no | **none** |
+| `jellyglance-postgres` | yes | **none** + `User=70` |
 | `lidarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `linkbreeze` | yes | **none** + `User=1000:1000` |
 | `navidrome` | yes | **none** + `User=1000` |
 | `nuvio` | yes | 1 (`net_bind_service`) |
 | `nuvio-auth` | no | **none** |
@@ -146,6 +176,7 @@ and is maintained by hand.
 | `nuvio-rest` | no | **none** |
 | `nuvio-setup` | yes | **none** |
 | `nuvio-storage` | no | **none** |
+| `obsidian` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `linkwarden` | yes | **none** + `User=1000:1000` |
 | `linkwarden-meilisearch` | yes | **none** |
 | `linkwarden-postgres` | yes | **none** + `User=70` |
@@ -155,6 +186,7 @@ and is maintained by hand.
 | `docmost-postgres` | yes | **none** + `User=70` |
 | `docmost-redis` | yes | **none** + `User=999` |
 | `octoprint` | no | 3 (`kill`, `setgid`, `setuid`) |
+| `ododash` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `odoo` | yes | **none** + `User=100:101` |
 | `odoo-postgres` | yes | **none** + `User=70` |
 | `ollama` | yes | **none** + `User=1000:1000` |
@@ -170,6 +202,10 @@ and is maintained by hand.
 | `planka-postgres` | yes | **none** + `User=70` |
 | `romm` | yes | **none** + `UserNS=keep-id` |
 | `romm-mariadb` | yes | **none** + `User=999` |
+| `rsshub` | yes | **none** + `User=1000:1000` |
+| `rsshub-browserless` | no | **none** |
+| `rsshub-redis` | yes | **none** + `User=999` |
+| `rsspub` | yes | **none** + `User=1000:1000` |
 | `seafile` | no | 4 (`chown`, `dac_override`, `setgid`, `setuid`) |
 | `seafile-mariadb` | yes | **none** + `User=999` |
 | `seafile-redis` | yes | **none** + `User=999` |
@@ -196,16 +232,24 @@ and is maintained by hand.
 | `manavault` | yes | **none** + `User=999` |
 | `opentodo` | yes | **none** + `User=65532` |
 | `photoprism` | yes | **none** |
+| `phylum` | yes | **none** + `User=1000:1000` |
+| `phylum-postgres` | yes | **none** + `User=70` |
 | `phase-rs` | yes | **none** |
 | `phase-rs-server` | yes | **none** + `User=999` |
 | `pihole` | no | 6 (`chown`, `dac_override`, `kill`, `setfcap`, `setgid`, `setuid`) |
 | `privatebin` | yes | **none** + `User=65534` |
 | `librespeed` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `comfyui` | no | **none** |
+| `compdesk` | yes | **none** + `User=1001:1001` |
+| `compdesk-init` | yes | 3 (`chown`, `dac_override`, `fowner`) + `User=0:0` |
+| `compdesk-postgres` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `code-server` | yes | **none** + `User=1000:1000` |
 | `pairdrop` | yes | **none** + `User=65534` |
 | `grocy` | no | 6 (`chown`, `dac_override`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
+| `haproxy-manager` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `archivebox` | no | **none** + `User=911:911` |
+| `attic` | yes | **none** + `User=1000:1000` |
+| `attic-postgres` | yes | **none** + `User=70` |
 | `mealie` | yes | **none** + `User=911:911` |
 | `mealie-postgres` | yes | **none** + `User=70` |
 | `pinchflat` | no | **none** |
@@ -224,6 +268,9 @@ and is maintained by hand.
 | `savapage` | no | 8 (`audit_write`, `chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `seerr` | yes | **none** + `UserNS=keep-id` |
 | `sonarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `staaash` | yes | **none** + `User=1000:1000` |
+| `staaash-postgres` | yes | **none** + `User=70` |
+| `staaash-worker` | yes | **none** + `User=1000:1000` |
 | `memos` | yes | **none** + `User=1000` |
 | `memos-postgres` | yes | **none** + `User=70` |
 | `metube` | yes | **none** + `User=1000` |
@@ -248,12 +295,24 @@ and is maintained by hand.
 | `openwa` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `openwebui` | no | **none** |
 | `openwebui-ollama` | no | **none** |
+| `opnform` | yes | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
+| `opnform-api` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `opnform-api-country-worker` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `opnform-api-scheduler` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `opnform-api-worker` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `opnform-client` | yes | **none** |
+| `opnform-postgres` | yes | **none** + `User=70` |
+| `opnform-redis` | yes | **none** + `User=999` |
+| `optistack` | yes | **none** + `User=1000:1000` |
 | `owncloud` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `owntracks-frontend` | no | podman default |
 | `owntracks-mosquitto` | yes | **none** + `User=1883` |
 | `owntracks-recorder` | no | podman default |
 | `opengym` | no | 3 (`net_bind_service`, `setgid`, `setuid`) |
 | `opengym-api` | yes | **none** + `User=1000` |
+| `openresto` | yes | **none** + `User=101:101` |
+| `openresto-backend` | yes | 4 (`chown`, `fowner`, `setgid`, `setuid`) |
+| `openresto-frontend` | yes | **none** + `User=1000:1000` |
 | `paperless-ngx` | yes | **none** |
 | `paperless-ngx-broker` | yes | **none** + `User=999` |
 | `paperless-ngx-gotenberg` | yes | **none** |
@@ -279,10 +338,20 @@ and is maintained by hand.
 | `radicale` | yes | 4 (`chown`, `kill`, `setgid`, `setuid`) |
 | `rclone` | yes | **none** + `UserNS=keep-id` |
 | `retrom` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `romarr` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `searxng` | yes | **none** + `User=977` |
+| `securo` | yes | **none** + `User=101:101` |
+| `securo-backend` | yes | **none** + `User=1000:1000` |
+| `securo-beat` | yes | **none** + `User=1000:1000` |
+| `securo-mcp` | yes | **none** + `User=1000:1000` |
+| `securo-postgres` | yes | **none** + `User=999` |
+| `securo-redis` | yes | **none** + `User=999` |
+| `securo-worker` | yes | **none** + `User=1000:1000` |
 | `stirling-pdf` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `syncthing` | yes | **none** + `User=1000` |
 | `tor` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `torqvoice` | yes | **none** + `User=1001:65533` |
+| `torqvoice-postgres` | yes | **none** + `User=70` |
 | `toolbx-arch` | no | podman default + `UserNS=keep-id` |
 | `toolbx-fedora` | no | podman default + `UserNS=keep-id` |
 | `toolbx-rhel` | no | podman default + `UserNS=keep-id` |
@@ -300,11 +369,13 @@ and is maintained by hand.
 | `chromeos` | no | podman default + 1 add |
 | `macos` | no | podman default + 1 add |
 | `qemu` | no | podman default + 1 add |
+| `rackpad` | yes | **none** + `User=10001:999` |
 | `windows` | no | podman default + 1 add |
 | `windows-arm` | no | podman default + 1 add |
 | `wordpress` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `wordpress-mysql` | yes | **none** + `User=999:999` |
 | `zima` | no | podman default + 1 add |
+| `zublo` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `dsm` | no | podman default + 1 add |
 | `wger` | yes | **none** |
 | `wud` | yes | **none** |
@@ -961,6 +1032,166 @@ One Go binary with its web app, `User=1000`, read-only with `/tmp`, every capabi
 ### casa
 
 The six capabilities and the refusals in the tables above are measured on the image; what changed later is **where it runs**. The unit used to mount this user's `podman.sock`, which gives the dashboard (and anyone logged in to it) control of every container; it now runs in the Podman engine of `casa-engine.service` (`GlobalArgs=--root=...`, as umbrel), with that engine's socket as `/var/run/docker.sock`, so the apps it installs are in an engine of their own. Four things were found by testing it that way: **(1)** the entrypoint looks up its own container through the engine it is given, so the unit has to run in that engine (the same `Failed to identify the current container!` as umbrel). **(2)** The socket is `0600` of the user, which inside the container is root, but the app drops to uid 1000: `permission denied while trying to connect to the Docker daemon socket`; the engine service sets the socket to `0666` (`ExecStartPost`), safe because its folder in `/run/user/<uid>` is `0700` and the socket is only reachable through the mount. **(3)** A `Secret=` belongs to the engine that made it, so `casa-user` is created in the engine of its own (`secret_podman()` in `install.py`) and not in the user's. **(4)** The data folder with a private label (`:Z`) kept the apps out: `stat .: permission denied` in Memos, as the old `mkdir /DATA: permission denied`; with the shared label (`:z`) the apps write to it. Measured: a compose app (Whoami) and an app of the store (Memos) installed through the API and ran in the engine of their own (nothing of them in the user's `podman ps`), both survived a restart of CasaOS, backup and removal work and the removal stops the engine with the apps. The store's Excalidraw does not start (its compose says `user: 1000:1000` on an image that wants root).
+
+### edentext
+
+A static app (the editor runs in the browser) on `nginx:alpine`, plus an optional relay for shared sessions. It took `ReadOnly=true` with `/tmp`, `/var/cache/nginx` and `/var/run` on tmpfs, `NoNewPrivileges` and `DropCapability=ALL` with four back, each found by taking it out of a working set: `CHOWN` (without it nginx exits at the cache folders), `SETUID` and `SETGID` (the workers drop to `nginx`) and `NET_BIND_SERVICE` (port 80); with none of them the page never answers (exit with 2 errors). `User=` stays the image's root: nginx needs it to bind port 80 and drops by itself. Tested running with podman and then through `qh`: the page answering 200 and healthy, the image's `wget --spider` as the probe. **The relay is the install option** (`collaboration`: `without` by default, the project's own image alone, or `relay`): `EDENTEXT_RELAY_UPSTREAM` makes the image's entrypoint write an nginx include and edit `default.conf` at start, so `/etc/nginx` is a tmpfs with `tmpcopyup` (the first try with a plain read-only root failed to start, with no message in the journal: the container was gone before it could say). Measured with it: a WebSocket handshake on `/relay` answered `101 Switching Protocols` with the origin the relay allows (`ALLOWED_ORIGINS`) and `403` with another one. The relay (`edentext-relay`, Node) runs as `User=1000:1000` with every capability dropped and a read-only root. The `EDENTEXT_*` presets for AI, dictation and templates need the root to be writable (the entrypoint writes `edentext.config.json` into the web root), which is why they are not set here and the notes say how to turn `ReadOnly` off.
+
+### favicons
+
+The project's own compose runs two containers: the API and a renderer with no network that decodes images over a socket in a shared folder; that is the default here (`renderer=separate`). `renderer=inline` is the project's documented single-container form, where each image is decoded in a seccomp child process. Both run read-only with every capability dropped and as `nobody` (65534); the image is one static binary with no shell, so there is no `HealthCmd` and the unit asks `/healthz` from the host in `ExecStartPost`. Measured: both modes answer `/color/<domain>` with `image/svg+xml`. The socket folder uses `:z` because two units mount it.
+
+### bield
+
+### bield
+
+Embedded mode of the project's compose: Bield joins the tailnet as its own node (the image is distroless, one binary, user 65532). Read-only root, `Tmpfs=/tmp`, every capability dropped, no Docker socket (the project itself warns it is root on the host). The image has no shell, so the health probe is its own `bield healthcheck` as `HealthCmd=CMD …` (the plain form becomes `CMD-SHELL` and fails). The setup page is published on the host's loopback only (`BIELD_SETUP_LISTEN=0.0.0.0:4700` inside), since until Bield is logged in anyone who reaches it can add it to their own tailnet. Measured: healthy, setup page 200, restart keeps the data; the Tailscale login itself was not exercised (it would add a node to a real tailnet). Host mode (`network_mode: host` and tailscaled's socket) is not offered.
+
+### inkvoice
+
+### inkvoice
+
+The project's compose is the app plus an optional Gotenberg (profile `pdf`). The default install is the app alone; `pdf=gotenberg` adds the printer for e-mail attachments, with the project's flags (no scripts, no requests to any address: `--chromium-allow-list=^file:///tmp/`, both IP denies, `--chromium-disable-javascript`) on the same `gotenberg:8.37` as paperless-ngx. The app runs as the image's `bun` user (`User=1000:1000`, so its root-only entrypoint chown is skipped), read-only root, every capability dropped. `COOKIE_SECURE=true`: sign in at the tailnet address. Measured: `/health` 200, `POST /api/v1/auth/login` with the generated password 200, the app reaches `gotenberg:3000`, restart keeps the data.
+
+### may
+
+### may
+
+The image's entrypoint starts as root and drops to the `may` user with `gosu`, so `User=` does not work (`failed switching to "may": operation not permitted`, measured). The most it takes: `ReadOnly`, `DropCapability=ALL` plus `CHOWN` (fixes the data folder's owner), `SETUID` and `SETGID` (gosu). `Tmpfs=/home/may` is for gunicorn's control socket, which otherwise logs a read-only error on every start. Measured: `/health` 200 and the generated admin password logs in (302 to the dashboard); restart keeps the data. A fixed `ADMIN_PASSWORD` comes from a secret, so there is nothing to fish out of the logs.
+
+### ododash
+
+### ododash
+
+The image's entrypoint starts as root and drops to the `may` user with `gosu`, so `User=` does not work (`failed switching to "may": operation not permitted`, measured). The most it takes: `ReadOnly`, `DropCapability=ALL` plus `CHOWN` (fixes the data folder's owner), `SETUID` and `SETGID` (gosu). `Tmpfs=/home/may` is for gunicorn's control socket, which otherwise logs a read-only error on every start. Measured: `/health` 200 and the generated admin password logs in (302 to the dashboard); restart keeps the data. A fixed `ADMIN_PASSWORD` comes from a secret, so there is nothing to fish out of the logs.
+
+### romarr
+
+### romarr
+
+The entrypoint starts as root and drops to `PUID:PGID` with `su-exec`, so `User=` is not used. Measured: read-only root, `DropCapability=ALL` plus `CHOWN`, `SETUID` and `SETGID` is enough (the only warning is that the read-only `/etc/passwd` cannot name uid 1000, which matters only for cloud-folder mounts). The library is the plain-folder kind (`LIBRARY_KIND=folder`, `LIBRARY_PATH=/data/roms`) so that nothing else is required; RomM, Gaseous and the download client are set in the app, with the same `/data` mount as the other *arr apps so the paths agree. The password comes from a secret (`ROMARR_PASSWORD`), which closes the window in which the first visitor claims the install. Measured: `/api/health` 200 and `POST /api/v1/login` with the generated password 200; restart keeps the data.
+
+### chaptarr
+
+### chaptarr
+
+The entrypoint creates the `abc` user and chowns, so `ReadOnly=true` fails at once (`useradd: cannot lock /etc/passwd`, measured); the root stays writable. `DropCapability=ALL` plus `CHOWN`, `SETUID` and `SETGID` is enough. The default is SQLite, as the project's compose has it; `database=postgres` adds a PostgreSQL 17 with the three databases the app wants (`chaptarr-main`, `-log`, `-cache`; the first is `POSTGRES_DB`, the other two come from `initdb.sql`, a managed file) and the `Chaptarr__Postgres__*` variables, with the password from a secret. The image has no `curl`: the probe is `wget --spider /ping`. Measured in both modes: healthy, `/ping` 200; with PostgreSQL the app created 67 tables in `chaptarr-main`. Switching the database after an install means remove and reinstall (the `.env` and the `config` folder stay).
+
+### holyarrs
+
+### holyarrs
+
+One static Go binary on `scratch`, with no shell: it accepts the full set at once (`ReadOnly`, `DropCapability=ALL`, `User=1000:1000`, no-new-privileges) and starts as the user it is given, ignoring `PUID`. The probe is the binary's own `/holyarrs -healthcheck` (`HealthCmd=CMD …`, not `CMD-SHELL`). The owner is created on the first start from `HOLYARRS_OWNER_NAME` and the secret `HOLYARRS__AUTH__INITIALPASSWORD`, so the first visitor cannot claim the install; `HOLYARRS_ALLOWED_HOSTS` has to carry the tailnet name. The app refuses a `/config` on a tmpfs (`config folder is in memory`), which matters when testing on `/tmp`. The media folder is one `/data` mount, as in the other *arr apps. Measured: healthy, `POST /api/v1/auth/login` with `{name, password}` 200, restart keeps the data.
+
+### dashbrr
+
+### dashbrr
+
+The project's compose runs the app with PostgreSQL 15 (SQLite is the commented alternative), so that is the default here (`postgres:15.20-alpine`); `database=sqlite` drops the container. The app takes the full set, including `User=1000:1000` (the image's own `USER` is not set in the published tag, which runs as root; measured): `ReadOnly`, `DropCapability=ALL`, with `/config` as the only writable folder (`DASHBRR__CONFIG_PATH` there stops a read-only warning). The probe is `wget --spider /health`. The password reaches the app as `DASHBRR__DB_PASSWORD` from a secret. Measured in both modes: healthy, `/health` 200, PostgreSQL connected and its tables created. Switching the database after an install means remove and reinstall (the `.env` stays).
+
+### staaash
+
+### staaash
+
+The project's compose is the server, a worker and PostgreSQL 18 (no SQLite, so no database option). The database URL carries the password, so both app units build it at start from the secret with a `/bin/sh -c` wrapper (`Entrypoint=/bin/sh`) and the server keeps the image's own command (`prisma migrate deploy` then the server). The compose runs them as root unless `STAAASH_USER` is set; here they take the full set: `User=1000:1000`, `ReadOnly`, `DropCapability=ALL`, `Tmpfs=/tmp`. The library folder is shared by the two units, so `:z`. The worker has no port and no probe (`# check: ignore health`); the server's `/api/health/live` is the probe, and `/api/health/ready` answers 503 until the first-run setup is done. PostgreSQL 18 mounts `/var/lib/postgresql` (not `…/data`). Measured: server healthy, 31 tables created by the migrations, restart keeps the data.
+
+### attic
+
+### attic
+
+The project's compose is the app, PostgreSQL 16 and a Keycloak for single sign-on. The app also has local password sign-in (`ATTIC_ADMIN_EMAIL`/`ATTIC_ADMIN_PASSWORD`, whose default is `admin`/`admin`, so the password comes from a secret), which is what is installed; Keycloak is left out because it needs its own public hostname and a realm set up by hand, and a provider already in the catalog (Authentik, Pocket ID) can be pointed at with the commented `ATTIC_OIDC_*` lines of the `.env`. The compose starts the image as root and the entrypoint drops privileges; the image's own `USER` is already 1000, so here it takes the full set: `User=1000:1000`, `ReadOnly`, `DropCapability=ALL`. The database URL carries the password, so a `/bin/sh -c` wrapper builds it from the secret and then runs the image's entrypoint. S3 is not configured, so uploads go to `/data/uploads`. Measured: healthy, `/health` 200, `POST /auth/login` with the generated password 200, restart keeps the data.
+
+### compdesk
+
+### compdesk
+
+A public beta whose compose is three services: a one-shot `config-init` (root, fixes the owner of the folders to uid 1001 and writes the database secret into `/config`), PostgreSQL 16 reading that secret as a file, and the app. Quadlet has no clean one-shot under rule 24 (`Restart=always`), so the init runs the same script and then `sleep infinity`, with `test -s /config/secrets/postgres_password` as the probe, which is what makes the other two wait for it. The config folder is `0700`, so PostgreSQL cannot run as `User=70`: it stays root with `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETUID`, `SETGID` (the compose says it breaks with `cap_drop: ALL`). The app takes `User=1001:1001`, `ReadOnly`, `DropCapability=ALL`, with `/app/.next/cache` as a tmpfs (podman's `--tmpfs` has no `uid=` option: `unknown mount option`). The folders shared by two or three units use `:z`. Measured: all three healthy, `/api/health/live` and `/setup` 200, the database answers, the one-time token appears in the log, restart keeps the data; the wizard itself was not completed.
+
+### hi-events
+
+### hi-events
+
+The project documents two shapes: the page and the API as separate images (its recommendation for production) or the all-in-one image (page, API, queue worker and scheduler under supervisord in one container); this is the all-in-one one, with PostgreSQL 17 and Redis 7, the services of the project's own all-in-one compose. The image starts as root, runs migrations and `chown`s `/app/backend`, then supervisord runs nginx, php-fpm, the Node frontend and the workers, so `ReadOnly=true` and `User=` are out; `DropCapability=ALL` plus the seven above is what it runs with (not trimmed further). Only `storage/app` (uploads) is a volume: mounting the whole `storage` hides the `framework/` folders the image made and `cache:clear` fails (`Failed to clear cache`, measured). The database URL carries the password, so a `/bin/sh -c` wrapper builds `DATABASE_URL` from the secret and runs the image's `/startup.sh`. `APP_KEY` and `JWT_SECRET` are secrets. The addresses (`VITE_*`, `APP_*_URL`) are the tailnet ones. Measured: all three healthy, `/` 200, `POST /api/auth/register` and `/api/auth/login` work, restart keeps the data.
+
+### opnform
+
+### opnform
+
+The project's compose is eight containers; all are here. The nginx in front keeps the project's `nginx.conf` as a managed file (it names `opnform-client` and `opnform-api`, so those units carry exactly those names) and runs read-only with tmpfs for `conf.d`, its cache and `/var/run`. The API image (php-fpm, and the same image for the three workers) runs its entrypoint as root: it writes the PHP config, creates and `chown`s the storage folders and generates the OAuth keys, so `ReadOnly=true` and `User=` are out and it keeps five capabilities; the storage folder is shared by the four units (`:z`). The web client (Node) takes `ReadOnly` and no capabilities. Passwords and keys are secrets (`APP_KEY`, `JWT_SECRET`, the front secret shared by the API and the client, the database password). Measured: all eight healthy, `POST /api/register` and `/api/login` through nginx work, restart keeps the data.
+
+### bookorbit
+
+### bookorbit
+
+The project's compose is the app and PostgreSQL with pgvector (`pgvector/pgvector:1.0.0-pg18`, run as 999), plus two optional profiles. The app is already hardened in that compose (read-only, all capabilities dropped except the five above, no-new-privileges) and its entrypoint drops to `PUID:PGID` with `su-exec`, so it is copied as is; the password, the JWT secret and the first-run token are secrets, and the database address needs no wrapper because the app builds it from `POSTGRES_*`. The `tts` profile is the `tts` install option (`kokoro`: `ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0`, 3.3 GB, reached at `http://kokoro:8880`; capabilities dropped, root filesystem writable because it writes its model cache). The `read-aloud` profile (a worker with a speech-alignment model) is not offered. Measured: healthy, `/api/v1/health` 200, `POST /api/v1/auth/setup` with the token and a login work, the app reaches Kokoro's `/v1/audio/voices`.
+
+### jellydash
+
+### jellydash
+
+The project's compose is the app plus MariaDB 11 (default here) and a SQLite variant (`database=sqlite`, one container less). The image is PHP-Apache: its entrypoint, as root, creates and `chown`s the cache, session and upload folders, starts the workers beside Apache and drops to `www-data`, so `ReadOnly=true` and `User=` are out; it keeps six capabilities (the six above are what it runs with, not trimmed further). The six folders of the compose's named volumes are host folders here. `TRUSTED_PROXIES` must hold addresses or ranges or stay empty: `*` makes every request answer 503 `Jellydash request configuration is invalid` (measured). Measured in both modes: healthy, `/` answers 302 to the first-run setup, the MariaDB database got its tables (the SQLite file is created under `var/data`), restart keeps the data.
+
+### securo
+
+### securo
+
+The production compose is the page (nginx), the API, a Celery worker, a Celery beat, PostgreSQL with pgvector (`pgvector/pgvector:1.0.0-pg16`) and Redis 8, with a one-shot `migrate`. Everything takes the full set: read-only root, `DropCapability=ALL`, a non-root user (`1000` for the Python images, `101` for nginx). The one-shot is folded into the API start (`alembic upgrade head && uvicorn …`, the 150-odd migrations take about a minute on the first start, so the probe's start period is 90 s). The database URL carries the password, so a `/bin/sh -c` wrapper builds it from the secret. The nginx page needs `/etc/nginx/conf.d` writable to render its template: a `Mount=type=tmpfs` there with mode 1777 and no copy-up (`Tmpfs=` copies the stock `default.conf` in as root-owned and the template never replaces it, so `/api` answers 404 — measured). The probes: the API's own `/api/health`; the worker's `celery inspect ping`; the scheduler has none (no `ps`/`pgrep` in the image: `# check: ignore health`). `HealthCmd=CMD python -c "…"` is split on its quotes by Quadlet and fails with a syntax error: `CMD-SHELL` is used. The install option `assistant=agents` is the project's `agents` profile (the MCP server); its `AGENTS_ENABLED=true` goes into `securo.env`, which the Python units read after their own file. The `plugins` profile is not offered. Measured: all units healthy, register and login through nginx 200, the worker answers a ping, the MCP server is healthy.
+
+### haproxy-manager
+
+One image runs supervisord with the manager, HAProxy, Keepalived and acme.sh, as root, and its entrypoint writes into `/etc/haproxy`, `/etc/keepalived` and the acme home, so `ReadOnly=true` and `User=` are out. The project's compose adds `NET_ADMIN`, `NET_BROADCAST` and `NET_RAW` for Keepalived; rootless they would have no effect on the host's network, so they are dropped and the image runs with six capabilities (not trimmed further). It uses `Network=host` like the project's compose (the same as homebridge here), so there is no tsdproxy name; HAProxy cannot bind ports below 1024 unless the host's `ip_unprivileged_port_start` allows it, and Keepalived's virtual IP does not work rootless (the log shows `PermissionError … 'arping'` from the watchdog, harmless without Keepalived). The administrator is seeded from the secret (`HAM_ADMIN_PASSWORD`), so the first visitor cannot claim the UI. Measured: healthy, `POST /api/login` with the generated password 200 and a wrong one 401, HAProxy started.
+
+### linkbreeze
+
+Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `User=1000:1000` (the image already runs as `node`, and only `/app/data` is written, which the store hands to that uid). Measured: healthy, `/api/health` reports the secret key as set, the first visit redirects to `/setup` and the SQLite file is created, and the app comes back after a restart.
+
+### financial-dashboard
+
+Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `User=1000:1000` (the image runs as its own `nextjs` user; only `/app/data` is written, which holds the dashboard password). Measured: healthy, `/` redirects to `/login` showing the create-password form, the data folder is writable, and it survives a restart. The only error in the log is the fetch to Firefly III, which is expected until the address is set in the UI; the Firefly III side was not exercised.
+
+### jellyglance
+
+The app: `DropCapability=ALL`, `NoNewPrivileges` and `PidsLimit`, but it runs as the container's root with a writable root filesystem. On start it writes `/app/apps/web/dist/env.js` (the browser's runtime settings, in a root-owned folder), so `ReadOnly=true` fails with `EROFS` and `User=1000:1000` could not write it either; no capability is needed (root owns the files). Its upload folders (`backup-data`) are created inside the image and are lost on recreation, which only matters for importing Tautulli/Jellystat files. PostgreSQL 19.0 (the project's compose runs `postgres:19-alpine`) takes the usual hardening: `ReadOnly`, `User=70`, and `/var/lib/postgresql` as the data mount. Measured: both healthy, migrations applied, `/auth/isConfigured` answers (`state: 0`, not configured), the page loads, and it survives a restart. The Jellyfin side was not exercised.
+
+### openresto
+
+Three project images (API, booking page, nginx), all at the same release. The API's entrypoint creates the data folders, `chown`s them to its `app` user and drops to it with `runuser`, so it stays root with `CHOWN`, `FOWNER`, `SETGID` and `SETUID` (nothing else was needed, `ReadOnly=true` works because only `/data` and the media folder are written). The booking page (`serve`) runs as `User=1000:1000` read-only. The nginx renders its config at start into `/etc/nginx/conf.d`, so it runs as `User=101:101` on port 8080 (the project's compose uses 80) with `Tmpfs=` at `mode=1777` for `conf.d`, `/var/run` and `/var/cache/nginx` (a tmpfs is root-owned by default, and `Tmpfs=` copies up the stock `security-headers.conf`). The media folder is mounted `:z` because the API writes it and the nginx reads it. Measured: all three healthy, `/api/health` 200 through the nginx, admin login with the generated password 200 and a wrong one 401, the SQLite file created, and it survives a restart. E-mail, push and wallet passes were not exercised.
+
+### catalogit
+
+Five units from the project's server compose (PostgreSQL 16, Silo for attachments, API, MCP server, the UI's nginx); the small `cron` container that calls the renewal endpoint is left out (see the notes). The API runs as the image's `appuser` with `ReadOnly=true` and no capabilities; its `DATABASE_URL` is built at start from the secret (`Entrypoint=/bin/sh`). The MCP image keeps its code in a root-only folder (mode 750), so `User=1000:1000` fails with `No module named 'catalogit_mcp.server'`: it runs as root, which needs no capability to read its own files. Silo (a MinIO-compatible store, pinned by the project's digest) accepts `User=1000:1000` and `ReadOnly=true`. The UI's nginx has `resolver 127.0.0.11` (Docker's DNS) hard-coded, which Podman does not offer, so the app ships its own `default.conf` (managed file) with plain `proxy_pass` to the container names and port 8080, run as `User=101:101` with `Tmpfs=` at `mode=1777` for `/var/run` and `/var/cache/nginx`. Measured: five healthy, `/health` through the nginx, admin login with the generated password 200 and a wrong one 401, `/mcp` reaches the server (406 without the event-stream header), and the stack comes back after a restart. Restarting the API or the MCP stops the nginx (`Requires=`), so start the main unit after.
+
+### rackpad
+
+Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `User=10001:999` (the image's own `rackpad` user; only `/data` is written). The image's health check is a `node -e` one-liner, repeated here as `CMD-SHELL` because the quotes would be split by Quadlet's `CMD` form. In production the app only answers to the hosts and origins it is told (`TRUSTED_HOSTS`, `TRUSTED_ORIGINS`), so those carry the tailnet name and the local port. Measured: healthy, `/api/auth/status` says `needsBootstrap`, creating the first admin through `/api/auth/bootstrap` and logging in 200 (wrong password 401), the SQLite file written, and it survives a restart. Discovery, Proxmox/Hyper-V import and OIDC were not exercised.
+
+### zublo
+
+A PocketBase image whose entrypoint runs as root, `chown`s `/pb/pb_data` and drops to the `zublo` user with `su-exec`, so `User=` is out (`su-exec` needs root) but `ReadOnly=true` with `DropCapability=ALL` and only `CHOWN`, `SETGID` and `SETUID` works (`DAC_OVERRIDE` was tested and is not needed, also on a restart over a folder already owned by the app user). `PB_ENCRYPTION_KEY` is the secret `zublo-encryption-key`. Measured: healthy, `/api/health` 200, the page loads, the collections API answers and the data files are created, and it survives a restart. The first-run setup in the page was not exercised.
+
+### torqvoice
+
+The app takes `ReadOnly=true`, `DropCapability=ALL` and the image's own user (`1001:65533`). Its entrypoint (`init-db.sh`) builds the connection from `POSTGRES_*` when `DATABASE_URL` is not set, so no shell wrapper is needed, then runs the Prisma migrations; the writable folders are the uploads, the backups and the restic cache (a folder each, since a tmpfs would be root-owned). PostgreSQL 16 follows the project's compose (`postgres:16-alpine`) with the usual hardening. The app refuses sign-in from any origin other than `NEXT_PUBLIC_APP_URL` (`INVALID_ORIGIN`). Measured: both healthy, `/api/v1/health` reports database, storage and jobs ok, migrations applied, registering and signing in through `/api/public/auth` work, and it survives a restart. E-mail, backups to restic and the calendar integrations were not exercised.
+
+### optistack
+
+Accepted everything: `ReadOnly=true` with a 64M `/tmp`, `DropCapability=ALL` and `User=1000:1000` (the `node` user of the base image, which has no `wget` or `curl`, so the health check is a `node -e` fetch repeated as `CMD-SHELL`). The image runs as root by default and creates `/app/uploads` at start, so `ReadOnly=true` first failed with `EROFS ... mkdir '/app/uploads'` until that folder became a volume. Measured: healthy, the default admin is seeded from the secret (`POST /api/login` 200, a wrong password 401), `supplements.db` is created, and it survives a restart. The AI analysis (OpenRouter or Ollama) and OIDC were not exercised.
+
+### rsspub
+
+Accepted everything: `ReadOnly=true` with a 128M `/tmp`, `DropCapability=ALL` and `User=1000:1000` (the image is a Rust binary on Debian slim, root by default; only `/app/db` is written). The image has no curl, wget or interpreter, so there is no health check: `ExecStartPost` asks the published port from the host. Authentication is HTTP Basic from `RPUB_USERNAME` and the secret `RPUB_PASSWORD`; the single page at `/` is served without it, the rest (the OPDS feed with `SECURE_OPDS=true`) asks for it. Measured: the service starts and answers, `/opds` 200 with the generated password and 401 without it or with a wrong one, `rpub.db` created, and it survives a restart. Fetching feeds and building an EPUB were not exercised.
+
+### rsshub
+
+The app takes `ReadOnly=true` with a 128M `/tmp`, `DropCapability=ALL` and `User=1000:1000` (the `node` user of the image), with the cache in Redis. The image is rebuilt every day from `master` and has no version number (the release tags look like `v2026.12.11-8834.ga137766` but the registry tags are dates and commits), so it is pinned by the multi-arch index digest instead of a tag; the store does not move it, bump the digest by hand. The project's compose has the browser (`browserless/chromium`) next to it, marked as optional: it is the install option `browser` (default off, about 1.5 GB), which adds `PLAYWRIGHT_CDP_ENDPOINT` to the app's env file and the container `rsshub-browserless`, kept on the private network with the project's default token. The browser runs as its own uid 999 with all capabilities dropped but a writable root and no `ReadOnly=true` (Chromium writes profiles and caches). Measured: three healthy, `/healthz` 200, the `/github/issue/DIYgod/RSSHub` route returns a feed and Redis holds the cache keys; with the option, the app reaches the browser's `/pressure` endpoint. No browser-only route was exercised.
+
+### phylum
+
+The app takes `ReadOnly=true` with a 128M `/tmp`, `DropCapability=ALL` and `User=1000:1000` (the image is Alpine and root by default; only `/var/lib/phylum` is written). The database password reaches it as `PHYLUM_DB__PASSWORD` from a secret, with the other connection fields in the env file. PostgreSQL 17 follows the project's compose (`postgres:17`, here the alpine variant) with the usual hardening. The project publishes on Codeberg, which the store's release check does not read, so the tag is fixed in the unit and moved by hand. Measured: both healthy, `/api/v1/info` answers with the instance-setup state and the page loads, and it survives a restart. The setup itself (it creates the first user) and the native clients were not exercised.
+
+### obsidian
+
+The linuxserver.io build (the project publishes none), a Selkies desktop streamed to the browser: s6 as root, then the session as the `abc` user. `DropCapability=ALL` leaves `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID` and `SETUID`; without `DAC_OVERRIDE` and `FOWNER` the session cannot touch its own `/config` (`Permission denied`, `chmod: Operation not permitted`) and Obsidian never starts, although the container is healthy. `ReadOnly=true` and `User=` are out (s6 and the desktop write all over the root and need root to start). `ShmSize=1g` is the image's own requirement for Chromium; `seccomp=unconfined` was not needed, because the wrapper starts Obsidian with `--no-sandbox`. The page asks for HTTP Basic (`CUSTOM_USER` and the secret `PASSWORD`): without it 401, a wrong one 401. A harmless `mknod /dev/input/js0` error appears in the log. Measured: healthy, the generated password gets 200, the `/opt/obsidian/obsidian` process runs as `abc` after the first request, and it survives a restart. Actually opening the desktop in a browser (the websocket stream) was not exercised.
 
 ### wikijs
 

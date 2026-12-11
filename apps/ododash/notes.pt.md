@@ -1,0 +1,1 @@
+O OdoDash nasceu como um fork do [May](https://github.com/dannymcc/may), que também está no catálogo; mantêm o mesmo formato de dados, mas são projetos separados, com releases separadas, então escolha um. Entre como `admin` com a senha que a loja mostra.

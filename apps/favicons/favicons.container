@@ -1,0 +1,36 @@
+[Unit]
+Description=Favicons (an icon service that returns any site's logo as a small SVG)
+
+[Container]
+Image=ghcr.io/peleda-app/favicons
+ContainerName=favicons
+
+Network=tsdproxy-net.network
+PublishPort=8136:8080
+
+EnvironmentFile=%h/.config/containers/env/favicons.env
+
+Volume=%h/.config/containers/volumes/favicons/cache:/var/cache/favicons:Z
+Volume=%h/.config/containers/volumes/favicons/run:/run/favicons:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=65534:65534
+PidsLimit=256
+NoNewPrivileges=true
+
+# check: ignore health the image is one static binary with no shell, so no probe can run inside it; ExecStartPost asks /healthz on the published port from the host.
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=favicons
+Label=tsdproxy.port.web=443/https:8080/http
+Label=tsdproxy.dash.icon=mdi/image-search
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+ExecStartPost=/usr/bin/bash -c 'for i in $$(seq 1 40); do /usr/bin/curl -sf -o /dev/null http://127.0.0.1:8136/healthz && exit 0; sleep 1; done; exit 1'
+
+[Install]
+WantedBy=default.target

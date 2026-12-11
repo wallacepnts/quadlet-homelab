@@ -1,0 +1,32 @@
+[Unit]
+Description=CatalogIT MCP server (for AI assistants)
+After=catalogit-api.service
+Requires=catalogit-api.service
+
+[Container]
+Image=docker.io/jonymaster/catalogit-mcp
+ContainerName=catalogit-mcp
+
+Network=catalogit-net.network
+
+EnvironmentFile=%h/.config/containers/env/catalogit-mcp.env
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL python3 -c "import socket; socket.create_connection(('127.0.0.1', 8000), 5)"
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=75
+
+[Install]
+WantedBy=default.target

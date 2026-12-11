@@ -1,0 +1,76 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "BookOrbit",
+  "short_desc": {
+    "en": "A reading space for ebooks and audiobooks.",
+    "pt": "Um espaço de leitura para ebooks e audiolivros."
+  },
+  "description": {
+    "en": "A self-hosted library for ebooks, audiobooks and comics, with a web reader, reading progress and stats, shelves and collections, metadata from many providers, e-reader sync (KOReader, Kobo) and an OPDS feed. It keeps its data in PostgreSQL with pgvector. A text-to-speech engine (Kokoro, on the CPU) is an optional extra",
+    "pt": "Uma biblioteca própria de ebooks, audiolivros e quadrinhos, com leitor web, progresso e estatísticas de leitura, estantes e coleções, metadados de vários provedores, sincronização com leitores (KOReader, Kobo) e um feed OPDS. Guarda os dados no PostgreSQL com pgvector. Um motor de texto para voz (Kokoro, na CPU) é um extra opcional"
+  },
+  "author": "bookorbit",
+  "website": "https://github.com/bookorbit/bookorbit",
+  "source": "https://github.com/bookorbit/bookorbit",
+  "docs": "https://github.com/bookorbit/bookorbit/tree/main/docs",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["books", "reading"],
+  "secrets": {
+    "bookorbit-db-password": "rand-hex 32",
+    "bookorbit-jwt-secret": "rand-base64 48",
+    "bookorbit-setup-token": "rand-hex 24"
+  },
+  "config": {
+    "bookorbit.env.example": "%h/.config/containers/env/bookorbit.env",
+    "bookorbit-postgres.env.example": "%h/.config/containers/env/bookorbit-postgres.env"
+  },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "login": { "password": "bookorbit-setup-token" },
+  "options": {
+    "tts": {
+      "question": { "en": "Add a text-to-speech engine?", "pt": "Acrescentar um motor de texto para voz?" },
+      "default": "without",
+      "values": {
+        "without": { "label": { "en": "No (the project's default)", "pt": "Não (o padrão do projeto)" } },
+        "kokoro": {
+          "label": {
+            "en": "Yes, Kokoro on the CPU (a second, large container; set its address in the app: http://kokoro:8880)",
+            "pt": "Sim, o Kokoro na CPU (um segundo container, grande; defina o endereço dele no app: http://kokoro:8880)"
+          },
+          "units": ["bookorbit-kokoro"]
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "bookorbit": { "upstream": "bookorbit/bookorbit", "image": "{version}" },
+    "bookorbit-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "bookorbit",
+        "database": "bookorbit",
+        "password": "bookorbit-db-password"
+      }
+    },
+    "bookorbit-kokoro": {
+      "upstream": "-",
+      "title": { "en": "Kokoro (text to speech)", "pt": "Kokoro (texto para voz)" }
+    }
+  }
+}

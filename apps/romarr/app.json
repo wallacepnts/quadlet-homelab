@@ -1,0 +1,38 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ROMarr",
+  "short_desc": {
+    "en": "The *arr for games: finds and files ROMs.",
+    "pt": "O *arr dos jogos: acha e organiza ROMs."
+  },
+  "description": {
+    "en": "Request a game and ROMarr finds the release through Prowlarr, sends it to your download client and files the finished ROM into your library, checking it against the No-Intro and Redump DATs. The library can be a plain folder (the default here, `roms` inside the media folder), RomM, Gaseous or Retrom, chosen in the app. Prowlarr and the download client are the ones already in the catalog",
+    "pt": "Peça um jogo e o ROMarr acha a release pelo Prowlarr, manda para o seu cliente de download e arquiva a ROM pronta na sua biblioteca, conferindo-a com os DATs do No-Intro e do Redump. A biblioteca pode ser uma pasta simples (o padrão aqui, `roms` dentro da pasta de mídia), RomM, Gaseous ou Retrom, escolhidos no app. O Prowlarr e o cliente de download são os que já estão no catálogo"
+  },
+  "author": "BlizzHacker",
+  "website": "https://github.com/BlizzHacker/romarr",
+  "source": "https://github.com/BlizzHacker/romarr",
+  "docs": "https://github.com/BlizzHacker/romarr#readme",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["games", "download"],
+  "secrets": { "romarr-password": "rand-alnum 24" },
+  "config": { "romarr.env.example": "%h/.config/containers/env/romarr.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "login": { "password": "romarr-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "romarr": { "upstream": "BlizzHacker/romarr", "image": "{version}" } }
+}

@@ -1,0 +1,5 @@
+[Unit]
+Description=Attic network
+
+[Network]
+NetworkName=attic-net

@@ -1,0 +1,21 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "LinkBreeze",
+  "short_desc": { "en": "Link-in-bio pages you host yourself.", "pt": "Páginas de links que você hospeda." },
+  "description": {
+    "en": "A self-hosted replacement for Linktree and similar services: any number of public pages, each with its own address, theme, links and analytics, plus email capture, link thumbnails, share cards and a wizard to import from other services. It is one small container with a SQLite file and no external services",
+    "pt": "Um substituto hospedado por você para o Linktree e serviços parecidos: quantas páginas públicas quiser, cada uma com endereço, tema, links e estatísticas próprios, mais coleta de e-mails, miniaturas, cartões de compartilhamento e um assistente para importar de outros serviços. É um container pequeno com um arquivo SQLite e nenhum serviço externo"
+  },
+  "author": "OmniRise",
+  "source": "https://github.com/OmniRise/linkbreeze",
+  "docs": "https://github.com/OmniRise/linkbreeze/tree/main/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["social"],
+  "secrets": { "linkbreeze-secret-key": "rand-hex 32" },
+  "config": { "linkbreeze.env.example": "%h/.config/containers/env/linkbreeze.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "linkbreeze": { "upstream": "OmniRise/linkbreeze", "image": "v{version}" } }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Attic",
+  "short_desc": {
+    "en": "Home inventory: track everything, lose nothing.",
+    "pt": "Inventário da casa: acompanhe tudo, perca nada."
+  },
+  "description": {
+    "en": "A home inventory: catalogue what you own with categories, custom attributes, locations, collections and attachments, search it, and look things up from book, movie, board-game, LEGO and video-game databases when you add them. It has a REST API and an MCP server for AI agents. Sign-in is local passwords, with optional single sign-on from a provider of your own",
+    "pt": "Um inventário da casa: cadastre o que você tem com categorias, atributos próprios, locais, coleções e anexos, busque, e consulte bases de livros, filmes, jogos de tabuleiro, LEGO e videogames ao adicionar. Tem uma API REST e um servidor MCP para agentes de IA. O login é por senha local, com login único opcional de um provedor seu"
+  },
+  "author": "lmmendes",
+  "website": "https://getattic.dev",
+  "source": "https://github.com/lmmendes/attic",
+  "docs": "https://getattic.dev",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["storage", "tracking"],
+  "secrets": {
+    "attic-db-password": "rand-hex 32",
+    "attic-admin-password": "rand-alnum 24",
+    "attic-session-secret": "rand-base64 48"
+  },
+  "config": {
+    "attic.env.example": "%h/.config/containers/env/attic.env",
+    "attic-postgres.env.example": "%h/.config/containers/env/attic-postgres.env"
+  },
+  "login": { "user": "admin", "password": "attic-admin-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "attic": { "upstream": "lmmendes/attic", "image": "{version}" },
+    "attic-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "attic", "database": "attic", "password": "attic-db-password" }
+    }
+  }
+}

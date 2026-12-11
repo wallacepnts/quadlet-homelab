@@ -1,0 +1,33 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Phylum",
+  "short_desc": {
+    "en": "Cloud file storage with offline-first clients.",
+    "pt": "Nuvem de arquivos com clientes que funcionam offline."
+  },
+  "description": {
+    "en": "A self-hosted cloud for your files: a web app and native clients for Android, iOS and desktop that keep a copy offline and sync when they can, users and permissions, version history, public links with passwords, WebDAV and other storage back ends (S3-compatible). Sign-in can use the app's own passwords, LDAP or OpenID Connect. Data is kept in PostgreSQL and a folder",
+    "pt": "Uma nuvem hospedada por você para os seus arquivos: um app web e clientes nativos para Android, iOS e desktop que guardam uma cópia offline e sincronizam quando podem, usuários e permissões, histórico de versões, links públicos com senha, WebDAV e outros destinos de armazenamento (compatíveis com S3). O login pode usar as senhas do próprio app, LDAP ou OpenID Connect. Os dados ficam no PostgreSQL e numa pasta"
+  },
+  "author": "shroff",
+  "source": "https://codeberg.org/shroff/phylum",
+  "docs": "https://codeberg.org/shroff/phylum/wiki",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "tags": ["storage", "sync"],
+  "secrets": { "phylum-db-password": "rand-hex 24" },
+  "config": {
+    "phylum.env.example": "%h/.config/containers/env/phylum.env",
+    "phylum-postgres.env.example": "%h/.config/containers/env/phylum-postgres.env"
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "phylum": { "upstream": "-" },
+    "phylum-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "phylum", "database": "phylum", "password": "phylum-db-password" }
+    }
+  }
+}

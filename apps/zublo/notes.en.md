@@ -1,0 +1,1 @@
+The first visit asks you to create the administrator account: do it right after installing, before anyone else reaches the address. The data is encrypted with the secret `zublo-encryption-key`; a backup of the folder is useless without it, so keep the store's backup of the secrets too when you move to another machine.

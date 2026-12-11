@@ -1,0 +1,1 @@
+The media folder is mounted at `/data`: choose the library and download folders under it (`/data/...`) when HolyArrs asks for them. The first sign-in is `admin` with the password the store shows. The app talks to the project's metadata server (`api.holyarrs.com`) for titles and posters; under Settings → Metadata you can switch that off or use your own keys.

@@ -1,0 +1,51 @@
+[Unit]
+Description=Hi.Events (event management and ticket selling)
+After=hi-events-postgres.service hi-events-redis.service
+Requires=hi-events-postgres.service hi-events-redis.service
+
+[Container]
+Image=docker.io/daveearley/hi.events-all-in-one
+ContainerName=hi-events
+Exec=/bin/sh -c 'export DATABASE_URL="postgresql://hievents:$$DB_PASSWORD@postgres:5432/hi-events" && exec /startup.sh'
+
+Network=tsdproxy-net.network
+Network=hi-events-net.network
+PublishPort=8204:80
+
+EnvironmentFile=%h/.config/containers/env/hi-events.env
+Secret=hi-events-app-key,type=env,target=APP_KEY
+Secret=hi-events-jwt-secret,type=env,target=JWT_SECRET
+Secret=hi-events-db-password,type=env,target=DB_PASSWORD
+
+Volume=%h/.config/containers/volumes/hi-events/storage:/app/backend/storage/app:Z
+
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=NET_BIND_SERVICE
+AddCapability=SETGID
+AddCapability=SETUID
+AddCapability=KILL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q --spider http://127.0.0.1:80/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=90s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=hi-events
+Label=tsdproxy.port.web=443/https:80/http
+Label=tsdproxy.dash.icon=mdi/ticket-confirmation
+
+[Service]
+Restart=always
+TimeoutStartSec=150
+
+[Install]
+WantedBy=default.target

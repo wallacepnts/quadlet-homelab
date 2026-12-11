@@ -1,0 +1,46 @@
+[Unit]
+Description=Securo (personal finance manager; the web page)
+After=securo-backend.service
+Requires=securo-backend.service
+Wants=securo-worker.service securo-beat.service
+
+[Container]
+Image=ghcr.io/securo-finance/securo-frontend
+ContainerName=securo
+
+Network=tsdproxy-net.network
+Network=securo-net.network
+PublishPort=8208:8080
+
+EnvironmentFile=%h/.config/containers/env/securo.env
+
+Mount=type=tmpfs,destination=/etc/nginx/conf.d,tmpfs-size=1M,tmpfs-mode=1777
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/cache/nginx:size=64M
+Tmpfs=/var/run:size=8M
+DropCapability=ALL
+User=101:101
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q --spider http://127.0.0.1:8080/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=20s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=securo
+Label=tsdproxy.port.web=443/https:8080/http
+Label=tsdproxy.dash.icon=mdi/cash-multiple
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

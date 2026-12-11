@@ -1,0 +1,58 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "RSSHub",
+  "short_desc": {
+    "en": "RSS feeds for sites that do not have one.",
+    "pt": "Feeds RSS para sites que não têm."
+  },
+  "description": {
+    "en": "Generates RSS feeds from thousands of sites and services that do not offer them — social networks, video and music sites, news, forums, shops — with a route for each one, and keeps a cache so a busy reader does not hammer the source. You point your feed reader at `/<route>` on your own instance. The routes that need a real browser can use an optional Chromium container",
+    "pt": "Gera feeds RSS de milhares de sites e serviços que não os oferecem — redes sociais, sites de vídeo e música, notícias, fóruns, lojas — com uma rota para cada um, e guarda um cache para que um leitor ocupado não sobrecarregue a origem. Você aponta o leitor de feeds para `/<rota>` na sua instância. As rotas que precisam de um navegador de verdade podem usar um container opcional com Chromium"
+  },
+  "author": "DIYgod",
+  "website": "https://docs.rsshub.app",
+  "source": "https://github.com/DIYgod/RSSHub",
+  "docs": "https://docs.rsshub.app/deploy/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["reading"],
+  "config": {
+    "rsshub.env.example": "%h/.config/containers/env/rsshub.env",
+    "rsshub-browserless.env.example": "%h/.config/containers/env/rsshub-browserless.env"
+  },
+  "options": {
+    "browser": {
+      "question": {
+        "en": "Add a browser for the routes that need one?",
+        "pt": "Acrescentar um navegador para as rotas que precisam?"
+      },
+      "default": "without",
+      "values": {
+        "without": {
+          "label": {
+            "en": "No (lighter; most routes work)",
+            "pt": "Não (mais leve; a maioria das rotas funciona)"
+          }
+        },
+        "browserless": {
+          "label": {
+            "en": "Yes, a Chromium container (the project's compose has it, about 1.5 GB and more memory)",
+            "pt": "Sim, um container com Chromium (o compose do projeto tem, cerca de 1,5 GB e mais memória)"
+          },
+          "units": ["rsshub-browserless"]
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "rsshub": { "upstream": "-" },
+    "rsshub-redis": { "upstream": "-", "title": { "en": "Redis (cache)", "pt": "Redis (cache)" } },
+    "rsshub-browserless": {
+      "upstream": "-",
+      "title": { "en": "Browser (Chromium)", "pt": "Navegador (Chromium)" }
+    }
+  }
+}

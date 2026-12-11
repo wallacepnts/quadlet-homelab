@@ -1,0 +1,1 @@
+Entre como `admin` com a senha que a loja mostra. A análise por IA precisa de uma chave do OpenRouter (a linha `OPENROUTER_API_KEY` de `optistack.env`) ou de um Ollama alcançável (`AI_PROVIDER=ollama` e o endereço dele). O projeto não declara licença no repositório. O que a análise diz não é aconselhamento médico.

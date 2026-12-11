@@ -1,0 +1,34 @@
+[Unit]
+Description=Bield (a control plane for the machines on your tailnet)
+
+[Container]
+Image=ghcr.io/manasseh-fikadu/bield
+ContainerName=bield
+Exec=serve
+
+PublishPort=127.0.0.1:8122:4700
+
+EnvironmentFile=%h/.config/containers/env/bield.env
+
+Volume=%h/.config/containers/volumes/bield/data:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=65532:65532
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD /usr/local/bin/bield healthcheck
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=20s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

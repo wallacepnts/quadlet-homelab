@@ -1,0 +1,42 @@
+[Unit]
+Description=OpnForm queue worker
+After=opnform-api.service
+Requires=opnform-api.service
+
+[Container]
+Image=docker.io/jhumanj/opnform-api
+ContainerName=opnform-api-worker
+Exec=php artisan queue:work
+
+Network=opnform-net.network
+
+EnvironmentFile=%h/.config/containers/env/opnform-api.env
+Secret=opnform-app-key,type=env,target=APP_KEY
+Secret=opnform-jwt-secret,type=env,target=JWT_SECRET
+Secret=opnform-front-secret,type=env,target=FRONT_API_SECRET
+Secret=opnform-db-password,type=env,target=DB_PASSWORD
+
+Volume=%h/.config/containers/volumes/opnform/storage:/usr/share/nginx/html/storage:z
+
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=SETGID
+AddCapability=SETUID
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD pgrep -f "^php artisan queue:work"
+HealthInterval=60s
+HealthTimeout=30s
+HealthRetries=3
+HealthStartPeriod=120s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target

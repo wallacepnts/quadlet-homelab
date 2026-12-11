@@ -1,0 +1,36 @@
+[Unit]
+Description=OpnForm PostgreSQL
+
+[Container]
+Image=docker.io/library/postgres:16.16-alpine
+ContainerName=opnform-postgres
+
+Network=opnform-net.network
+NetworkAlias=db
+
+EnvironmentFile=%h/.config/containers/env/opnform-postgres.env
+Secret=opnform-db-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/opnform/postgres:/var/lib/postgresql/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=70
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -d forge -U forge
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=15s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

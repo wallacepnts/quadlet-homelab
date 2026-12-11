@@ -1,0 +1,1 @@
+The first person to open the page creates the owner account, so do it right after the install. Cookies are marked secure: sign in at the tailnet address (`https://staaash.<your-tailnet>.ts.net`), not the local `http` one. Files live in the app's `library` folder and the database next to it; they are backed up together.

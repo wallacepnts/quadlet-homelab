@@ -1,0 +1,5 @@
+[Unit]
+Description=RSSHub network
+
+[Network]
+NetworkName=rsshub-net

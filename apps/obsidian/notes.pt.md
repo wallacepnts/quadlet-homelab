@@ -1,0 +1,1 @@
+Entre com `admin` e a senha que a loja mostra (HTTP Basic), depois abra ou crie um cofre: ele fica na pasta `config`, que o backup da loja cobre. A página é uma sessão de desktop inteira, então usa cerca de 1 GB de memória compartilhada (`ShmSize=1g`) e bastante RAM enquanto aberta. O Obsidian é código fechado e gratuito para uso pessoal; o uso comercial precisa da licença dele.

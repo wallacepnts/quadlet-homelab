@@ -1,0 +1,65 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "CatalogIT",
+  "short_desc": {
+    "en": "Track an IT team's hardware and software.",
+    "pt": "Controle o hardware e o software de uma equipe de TI."
+  },
+  "description": {
+    "en": "A catalog for the hardware and software an IT team looks after: assets, licences and contracts with renewal dates, owners, attachments and an audit log, with roles that decide who sees financial and hardware data, SCIM provisioning and an MCP server so AI assistants can query it. It keeps its data in PostgreSQL and its attachments in Silo, an S3-compatible store that comes with it",
+    "pt": "Um catálogo do hardware e do software que uma equipe de TI cuida: ativos, licenças e contratos com datas de renovação, responsáveis, anexos e registro de auditoria, com papéis que decidem quem vê os dados financeiros e de hardware, provisionamento SCIM e um servidor MCP para assistentes de IA consultarem. Guarda os dados no PostgreSQL e os anexos no Silo, um armazenamento compatível com S3 que vem junto"
+  },
+  "author": "jonymaster",
+  "source": "https://github.com/jonymaster/catalogit",
+  "docs": "https://github.com/jonymaster/catalogit/tree/main/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["tasks"],
+  "secrets": {
+    "catalogit-db-password": "rand-hex 24",
+    "catalogit-s3-secret": "rand-hex 24",
+    "catalogit-jwt-secret": "rand-hex 64",
+    "catalogit-integration-key": "shell openssl rand -base64 32 | tr '+/' '-_'",
+    "catalogit-scim-token": "rand-hex 32",
+    "catalogit-cron-secret": "rand-hex 32",
+    "catalogit-admin-password": "rand-alnum 24"
+  },
+  "config": {
+    "catalogit-api.env.example": "%h/.config/containers/env/catalogit-api.env",
+    "catalogit-mcp.env.example": "%h/.config/containers/env/catalogit-mcp.env",
+    "catalogit-silo.env.example": "%h/.config/containers/env/catalogit-silo.env",
+    "catalogit-postgres.env.example": "%h/.config/containers/env/catalogit-postgres.env"
+  },
+  "managed": { "files/default.conf": "%h/.config/containers/volumes/catalogit/default.conf" },
+  "login": { "user": "admin@catalogit.local", "password": "catalogit-admin-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "catalogit": {
+      "upstream": "jonymaster/catalogit",
+      "image": "{version}",
+      "title": { "en": "Page (nginx)", "pt": "Página (nginx)" }
+    },
+    "catalogit-api": {
+      "upstream": "jonymaster/catalogit",
+      "image": "{version}",
+      "title": { "en": "API", "pt": "API" }
+    },
+    "catalogit-mcp": {
+      "upstream": "jonymaster/catalogit",
+      "image": "{version}",
+      "title": { "en": "MCP server", "pt": "Servidor MCP" }
+    },
+    "catalogit-silo": { "upstream": "-", "title": { "en": "Silo (attachments)", "pt": "Silo (anexos)" } },
+    "catalogit-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "catalogit",
+        "database": "catalogit",
+        "password": "catalogit-db-password"
+      }
+    }
+  }
+}

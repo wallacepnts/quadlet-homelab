@@ -1,0 +1,26 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Obsidian",
+  "short_desc": {
+    "en": "The Obsidian note app, in your browser.",
+    "pt": "O app de notas Obsidian, no navegador."
+  },
+  "description": {
+    "en": "The Obsidian desktop app running in a container and streamed to your browser, so your vaults and plugins are the same from any device. It is the full app, not a web clone: you open or create a vault in the container's `config` folder. Obsidian itself is free for personal use, and this image is the linuxserver.io build, which has a desktop session of its own that uses more memory than a normal service",
+    "pt": "O app de desktop Obsidian rodando num container e transmitido para o navegador, então seus cofres e plugins são os mesmos em qualquer dispositivo. É o app completo, não um clone web: você abre ou cria um cofre na pasta `config` do container. O Obsidian é gratuito para uso pessoal, e esta imagem é a build da linuxserver.io, que tem uma sessão de desktop própria e usa mais memória que um serviço comum"
+  },
+  "author": "Obsidian",
+  "website": "https://obsidian.md",
+  "source": "https://github.com/obsidianmd/obsidian-releases",
+  "docs": "https://github.com/linuxserver/docker-obsidian",
+  "license": "Proprietary",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["notes"],
+  "secrets": { "obsidian-password": "rand-alnum 24" },
+  "config": { "obsidian.env.example": "%h/.config/containers/env/obsidian.env" },
+  "login": { "user": "admin", "password": "obsidian-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "obsidian": { "upstream": "obsidianmd/obsidian-releases", "image": "version-v{version}" } }
+}

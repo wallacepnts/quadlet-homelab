@@ -1,0 +1,46 @@
+[Unit]
+Description=OpenResto (table booking for restaurants; the nginx that fronts the page and the API)
+After=openresto-backend.service openresto-frontend.service
+Requires=openresto-backend.service openresto-frontend.service
+
+[Container]
+Image=ghcr.io/karanshukla/openresto-nginx
+ContainerName=openresto
+
+Network=tsdproxy-net.network
+Network=openresto-net.network
+PublishPort=8213:8080
+
+EnvironmentFile=%h/.config/containers/env/openresto.env
+
+Volume=%h/.config/containers/volumes/openresto/media:/usr/share/nginx/html/media:ro,z
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+Tmpfs=/etc/nginx/conf.d:size=1M,mode=1777
+Tmpfs=/var/cache/nginx:size=64M,mode=1777
+Tmpfs=/var/run:size=8M,mode=1777
+DropCapability=ALL
+User=101:101
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -f http://127.0.0.1:8080/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=openresto
+Label=tsdproxy.port.web=443/https:8080/http
+Label=tsdproxy.dash.icon=mdi/silverware-fork-knife
+
+[Service]
+Restart=always
+TimeoutStartSec=75
+
+[Install]
+WantedBy=default.target

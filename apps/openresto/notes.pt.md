@@ -1,0 +1,1 @@
+Entre na área de administração com `admin@openresto.com` e a senha que a loja mostra (a conta é criada na primeira subida; troque os dois no app depois). Para enviar e-mails aos clientes, preencha as linhas de SMTP no arquivo de ambiente do backend (`openresto-backend.env`) e reinicie. A página que o cliente vê é o mesmo endereço; a área de administração fica dentro dele.

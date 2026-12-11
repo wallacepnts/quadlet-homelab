@@ -1,0 +1,74 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Chaptarr",
+  "short_desc": {
+    "en": "Audiobooks and ebooks, the *arr way.",
+    "pt": "Audiolivros e ebooks, no estilo *arr."
+  },
+  "description": {
+    "en": "A collection manager for audiobooks and ebooks in the style of Sonarr and Radarr: follow authors and series, search through Prowlarr, send to your download client and file what arrives into the library, with metadata and cover art. It uses the same media folder as the other *arr apps. The database is SQLite by default; a PostgreSQL one is optional",
+    "pt": "Um gerenciador de coleção de audiolivros e ebooks no estilo do Sonarr e do Radarr: acompanhe autores e séries, busque pelo Prowlarr, envie ao seu cliente de download e arquive o que chega na biblioteca, com metadados e capas. Usa a mesma pasta de mídia dos outros apps *arr. O banco é SQLite por padrão; um PostgreSQL é opcional"
+  },
+  "author": "Chaptarr",
+  "website": "https://github.com/Chaptarr/chaptarr",
+  "source": "https://github.com/Chaptarr/chaptarr",
+  "docs": "https://github.com/Chaptarr/chaptarr#readme",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["books", "download"],
+  "secrets": { "chaptarr-db-password": "rand-hex 32" },
+  "config": {
+    "chaptarr.env.example": "%h/.config/containers/env/chaptarr.env",
+    "chaptarr-postgres.env.example": "%h/.config/containers/env/chaptarr-postgres.env"
+  },
+  "managed": { "files/initdb.sql": "%h/.config/containers/volumes/chaptarr/initdb.sql" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite (the project's default: one container, a backup is a copy of a folder)",
+            "pt": "SQLite (o padrão do projeto: um container, o backup é a cópia de uma pasta)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 17 (the project's optional external database: three databases, main, log and cache)",
+            "pt": "PostgreSQL 17 (o banco externo opcional do projeto: três bancos, main, log e cache)"
+          },
+          "units": ["chaptarr-postgres"],
+          "secrets": ["chaptarr-db-password:Chaptarr__Postgres__Password"]
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "chaptarr": { "upstream": "Chaptarr/chaptarr", "image": "{version}" },
+    "chaptarr-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "chaptarr",
+        "database": "chaptarr-main",
+        "password": "chaptarr-db-password"
+      }
+    }
+  }
+}

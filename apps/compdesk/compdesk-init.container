@@ -1,0 +1,38 @@
+[Unit]
+Description=CompDesk init (fixes the folders' owner and makes the database secret on the first start)
+
+[Container]
+Image=ghcr.io/tahahydra/compdesk
+ContainerName=compdesk-init
+Exec=sh -c 'node scripts/config-init.mjs && exec sleep infinity'
+
+EnvironmentFile=%h/.config/containers/env/compdesk-init.env
+
+Volume=%h/.config/containers/volumes/compdesk/config:/config:z
+Volume=%h/.config/containers/volumes/compdesk/postgres:/pgdata-check:ro,z
+Volume=%h/.config/containers/volumes/compdesk/uploads:/app/public/uploads:z
+Volume=%h/.config/containers/volumes/compdesk/attachments:/app/storage/attachments:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+User=0:0
+PidsLimit=64
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL test -s /config/secrets/postgres_password
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

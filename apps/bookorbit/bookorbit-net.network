@@ -1,0 +1,5 @@
+[Unit]
+Description=BookOrbit network
+
+[Network]
+NetworkName=bookorbit-net

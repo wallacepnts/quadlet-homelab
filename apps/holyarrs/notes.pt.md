@@ -1,0 +1,1 @@
+A pasta de mídia é montada em `/data`: escolha as pastas da biblioteca e dos downloads dentro dela (`/data/...`) quando o HolyArrs pedir. O primeiro login é `admin` com a senha que a loja mostra. O app consulta o servidor de metadados do projeto (`api.holyarrs.com`) para títulos e pôsteres; em Ajustes → Metadados dá para desligar isso ou usar as suas próprias chaves.

@@ -1,0 +1,2 @@
+A primeira visita pede para criar a primeira conta (ela vira o administrador): faça isso logo depois de instalar, antes que outra pessoa chegue ao endereço. O e-mail passa pelo Resend: preencha as duas linhas comentadas de `torqvoice.env` para ligar. A licença é a Elastic License 2.0: livre para rodar para você, mas não para revender como serviço hospedado.
+O app só aceita o login pelo endereço de `NEXT_PUBLIC_APP_URL` (`torqvoice.env`); se você abre por outro nome ou por IP, mude essa linha e reinicie.

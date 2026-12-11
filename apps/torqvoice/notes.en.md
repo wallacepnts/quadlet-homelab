@@ -1,0 +1,2 @@
+The first visit asks you to create the first account (it becomes the administrator): do it right after installing, before anyone else reaches the address. E-mail goes through Resend: fill in the two commented lines in `torqvoice.env` to enable it. The license is the Elastic License 2.0: free to run for yourself, but not to resell as a hosted service.
+The app only accepts sign-in from the address in `NEXT_PUBLIC_APP_URL` (`torqvoice.env`); if you open it by another name or by IP, change that line and restart.

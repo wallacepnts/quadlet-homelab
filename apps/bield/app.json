@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Bield",
+  "short_desc": {
+    "en": "A control plane for every machine on your tailnet.",
+    "pt": "Um painel de controle para todas as máquinas da sua tailnet."
+  },
+  "description": {
+    "en": "Joins your tailnet as a machine of its own and shows every other machine in one place: how healthy it is, what is wrong with it, what runs on it. From the same page you can open a terminal, browse files and restart containers; there are website, port and DNS checks, alerts to ntfy, Telegram, email or Discord, and usage of AI coding tools. There is no password: the tailnet is the login, with admin and read-only roles. It works with Tailscale or Headscale",
+    "pt": "Entra na sua tailnet como uma máquina própria e mostra todas as outras num lugar só: a saúde de cada uma, o que há de errado, o que roda nela. Na mesma página dá para abrir um terminal, navegar nos arquivos e reiniciar containers; há checagens de site, porta e DNS, alertas para ntfy, Telegram, e-mail ou Discord e o uso de ferramentas de código com IA. Não há senha: a tailnet é o login, com papéis de administrador e só leitura. Funciona com Tailscale ou Headscale"
+  },
+  "author": "manasseh-fikadu",
+  "website": "https://manasseh-fikadu.github.io/bield/",
+  "source": "https://github.com/manasseh-fikadu/bield",
+  "docs": "https://manasseh-fikadu.github.io/bield/docs/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["vpn", "monitoring"],
+  "config": { "bield.env.example": "%h/.config/containers/env/bield.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "bield": { "upstream": "manasseh-fikadu/bield", "image": "{version}" } }
+}

@@ -1,0 +1,1 @@
+Abra o endereço da tailnet (`https://opnform.<your-tailnet>.ts.net`) e cadastre a primeira conta; os endereços dos arquivos de ambiente são os da tailnet, então o endereço `http` local não funciona. Coloque o seu e-mail em `ADMIN_EMAILS`, no `opnform-api.env`, para torná-lo administrador. O e-mail vai para o log até um servidor de e-mail ser definido no mesmo arquivo.

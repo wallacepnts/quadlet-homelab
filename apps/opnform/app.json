@@ -1,0 +1,68 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "OpnForm",
+  "short_desc": {
+    "en": "A form builder: surveys, quizzes and sign-ups.",
+    "pt": "Um construtor de formulários: pesquisas, quizzes e inscrições."
+  },
+  "description": {
+    "en": "A form builder in the style of Typeform and Tally: build forms with conditional logic, file uploads, payments, signatures and custom domains, collect answers into a table and send them on by e-mail, webhooks or integrations. It runs as the project's own stack: the web page, the API with its queue workers and scheduler, PostgreSQL, Redis and the nginx in front",
+    "pt": "Um construtor de formulários no estilo do Typeform e do Tally: monte formulários com lógica condicional, envio de arquivos, pagamentos, assinaturas e domínios próprios, junte as respostas numa tabela e repasse por e-mail, webhooks ou integrações. Roda como a pilha do próprio projeto: a página web, a API com seus workers de fila e agendador, o PostgreSQL, o Redis e o nginx à frente"
+  },
+  "author": "OpnForm",
+  "website": "https://opnform.com",
+  "source": "https://github.com/OpnForm/OpnForm",
+  "docs": "https://docs.opnform.com",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["documents"],
+  "secrets": {
+    "opnform-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"",
+    "opnform-jwt-secret": "rand-base64 32",
+    "opnform-front-secret": "rand-hex 24",
+    "opnform-db-password": "rand-hex 32"
+  },
+  "config": {
+    "opnform.env.example": "%h/.config/containers/env/opnform.env",
+    "opnform-api.env.example": "%h/.config/containers/env/opnform-api.env",
+    "opnform-client.env.example": "%h/.config/containers/env/opnform-client.env",
+    "opnform-postgres.env.example": "%h/.config/containers/env/opnform-postgres.env"
+  },
+  "managed": { "files/nginx.conf": "%h/.config/containers/volumes/opnform/nginx.conf" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "opnform": { "upstream": "-", "title": { "en": "nginx (front)", "pt": "nginx (frente)" } },
+    "opnform-api": {
+      "upstream": "OpnForm/OpnForm",
+      "image": "{version}",
+      "title": { "en": "API", "pt": "API" }
+    },
+    "opnform-api-worker": {
+      "upstream": "OpnForm/OpnForm",
+      "image": "{version}",
+      "title": { "en": "Queue worker", "pt": "Worker de fila" }
+    },
+    "opnform-api-country-worker": {
+      "upstream": "OpnForm/OpnForm",
+      "image": "{version}",
+      "title": { "en": "Country worker", "pt": "Worker de países" }
+    },
+    "opnform-api-scheduler": {
+      "upstream": "OpnForm/OpnForm",
+      "image": "{version}",
+      "title": { "en": "Scheduler", "pt": "Agendador" }
+    },
+    "opnform-client": {
+      "upstream": "OpnForm/OpnForm",
+      "image": "{version}",
+      "title": { "en": "Web page", "pt": "Página web" }
+    },
+    "opnform-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "forge", "database": "forge", "password": "opnform-db-password" }
+    },
+    "opnform-redis": { "upstream": "-", "title": { "en": "Redis (queues)", "pt": "Redis (filas)" } }
+  }
+}

@@ -1,0 +1,1 @@
+Sign in to the admin area with `admin@openresto.com` and the password the store shows (the account is created on the first start; change both in the app afterwards). To send e-mails to customers, fill in the SMTP lines in the backend's env file (`openresto-backend.env`) and restart. The page customers see is the same address; the admin area is under it.

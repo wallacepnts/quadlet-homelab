@@ -1,0 +1,1 @@
+A primeira visita pede para criar a conta do administrador: faça isso logo depois de instalar, antes que outra pessoa chegue ao endereço. Os dados são criptografados com o secret `zublo-encryption-key`; o backup da pasta não serve sem ele, então guarde também o backup dos secrets da loja ao mudar de máquina.

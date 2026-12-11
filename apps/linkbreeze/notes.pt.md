@@ -1,0 +1,1 @@
+A primeira visita abre um assistente que cria o administrador: faça isso logo depois de instalar, antes que outra pessoa chegue ao endereço. Os dados (SQLite e backups) ficam numa pasta só, então o backup da loja para o app, copia e sobe de novo. Se você também serve páginas públicas em domínios próprios, veja o guia de domínios personalizados do projeto.

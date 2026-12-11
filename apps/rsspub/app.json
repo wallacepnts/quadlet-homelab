@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "rsspub",
+  "short_desc": {
+    "en": "Your feeds as a daily newspaper for your e-reader.",
+    "pt": "Seus feeds como um jornal diário para o e-reader."
+  },
+  "description": {
+    "en": "Turns your RSS and Atom feeds and your read-later articles into a personal daily newspaper in EPUB: it fetches the articles, shrinks and greys the images for an e-ink screen and bundles everything into one book on a schedule, with an OPDS catalog so KOReader, Moon+ Reader and similar apps can download it. One small Rust container with its data in a folder",
+    "pt": "Transforma seus feeds RSS e Atom e seus artigos para ler depois num jornal diário pessoal em EPUB: busca os artigos, reduz e deixa em tons de cinza as imagens para tela e-ink e junta tudo num livro só, no horário que você definir, com um catálogo OPDS para o KOReader, o Moon+ Reader e apps parecidos baixarem. Um container Rust pequeno com os dados numa pasta"
+  },
+  "author": "harshit181",
+  "source": "https://github.com/harshit181/rsspub",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["reading", "books"],
+  "secrets": { "rsspub-password": "rand-alnum 24" },
+  "config": { "rsspub.env.example": "%h/.config/containers/env/rsspub.env" },
+  "login": { "user": "admin", "password": "rsspub-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "rsspub": { "upstream": "harshit181/rsspub", "image": "{version}" } }
+}

@@ -1,0 +1,1 @@
+The first visit opens a setup wizard that creates the administrator: do it right after installing, before anyone else reaches the address. The data (SQLite and backups) is in one folder, so the store's backup stops the app, copies it and starts it again. If you also serve public pages on your own domains, see the project's custom-domains guide.

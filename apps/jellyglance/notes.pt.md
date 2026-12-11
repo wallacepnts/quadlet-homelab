@@ -1,0 +1,1 @@
+A primeira visita abre um assistente: informe o endereço do Jellyfin e uma chave de API (Jellyfin → Painel → Chaves de API) e crie o administrador. Faça isso logo depois de instalar, antes que outra pessoa chegue ao endereço. Se o Jellyfin roda aqui, use o endereço que a loja mostra para ele. Os backups que o próprio app faz vão para a pasta `backups`.

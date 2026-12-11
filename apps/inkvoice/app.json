@@ -1,0 +1,50 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Inkvoice",
+  "short_desc": {
+    "en": "Invoices, quotes and online payments for freelancers.",
+    "pt": "Faturas, orçamentos e pagamentos online para autônomos."
+  },
+  "description": {
+    "en": "Open-source invoicing for freelancers and small teams: invoices and quotes with your own template, a client portal, online payments, recurring invoices, e-mailed documents and e-invoicing over Peppol. The data is one SQLite file. Attaching the invoice PDF to e-mails is optional and uses a small Gotenberg container that can print only the page Inkvoice sends",
+    "pt": "Faturamento de código aberto para autônomos e pequenas equipes: faturas e orçamentos com modelo próprio, portal do cliente, pagamentos online, faturas recorrentes, documentos por e-mail e nota eletrônica via Peppol. Os dados ficam num único arquivo SQLite. Anexar o PDF da fatura aos e-mails é opcional e usa um Gotenberg pequeno que só imprime a página que o Inkvoice envia"
+  },
+  "author": "pigontech",
+  "website": "https://github.com/pigontech/inkvoice",
+  "source": "https://github.com/pigontech/inkvoice",
+  "docs": "https://github.com/pigontech/inkvoice/tree/main/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["finance"],
+  "secrets": { "inkvoice-jwt-secret": "rand-base64 48", "inkvoice-admin-password": "rand-alnum 24" },
+  "config": { "inkvoice.env.example": "%h/.config/containers/env/inkvoice.env" },
+  "login": { "user": "admin", "password": "inkvoice-admin-password" },
+  "options": {
+    "pdf": {
+      "question": { "en": "Attach the invoice PDF to e-mails?", "pt": "Anexar o PDF da fatura aos e-mails?" },
+      "default": "without",
+      "values": {
+        "without": {
+          "label": {
+            "en": "No, the e-mail carries a link (the project's default)",
+            "pt": "Não, o e-mail leva um link (o padrão do projeto)"
+          }
+        },
+        "gotenberg": {
+          "label": {
+            "en": "Yes, with Gotenberg printing the PDF (a second container)",
+            "pt": "Sim, com o Gotenberg imprimindo o PDF (um segundo container)"
+          },
+          "units": ["inkvoice-gotenberg"]
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "inkvoice": { "upstream": "pigontech/inkvoice", "image": "{version}" },
+    "inkvoice-gotenberg": { "title": { "en": "Gotenberg (PDF)", "pt": "Gotenberg (PDF)" } }
+  }
+}

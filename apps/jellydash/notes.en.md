@@ -1,0 +1,1 @@
+On the first visit, enter the address of your Jellyfin server (it must be reachable from this container: if it is another app of the catalog on the tailnet network, use its container name, such as `http://jellyfin:8096`) and an API key from Jellyfin's Dashboard → API Keys. Login is off: the tailnet is the access control; turn it on in the env file if you want one.

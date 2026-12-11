@@ -1,0 +1,1 @@
+A primeira pessoa que abre a página cria a conta, então abra logo após a instalação. Os serviços a acompanhar (Sonarr, Radarr, Plex…) são adicionados no app pelo endereço e pela chave de API; na rede da tailnet eles respondem pelo nome do container, como `http://sonarr:8989`.

@@ -1,0 +1,51 @@
+[Unit]
+Description=OpnForm (form builder; the nginx that fronts the page and the API)
+After=opnform-api.service opnform-client.service
+Requires=opnform-api.service opnform-client.service
+Wants=opnform-api-worker.service opnform-api-country-worker.service opnform-api-scheduler.service
+
+[Container]
+Image=docker.io/library/nginx:1.30.7
+ContainerName=opnform
+
+Network=tsdproxy-net.network
+Network=opnform-net.network
+PublishPort=8205:80
+
+EnvironmentFile=%h/.config/containers/env/opnform.env
+
+Volume=%h/.config/containers/volumes/opnform/nginx.conf:/etc/nginx/templates/default.conf.template:ro,Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/etc/nginx/conf.d:size=1M
+Tmpfs=/var/cache/nginx:size=64M
+Tmpfs=/var/run:size=8M
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=NET_BIND_SERVICE
+AddCapability=SETGID
+AddCapability=SETUID
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -f http://127.0.0.1/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=opnform
+Label=tsdproxy.port.web=443/https:80/http
+Label=tsdproxy.dash.icon=mdi/form-select
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Rackpad",
+  "short_desc": {
+    "en": "Inventory of racks, devices and networks.",
+    "pt": "Inventário de racks, dispositivos e redes."
+  },
+  "description": {
+    "en": "A self-hosted inventory for a homelab or a lab: racks and the devices in them, ports and cables, IP addresses (IPAM), VLANs, Wi-Fi, virtual machines and containers, network discovery, monitoring, reports and a topology map. Accounts have admin, editor and viewer roles, with optional OIDC sign-in. One container with a SQLite file",
+    "pt": "Um inventário hospedado por você para um homelab ou laboratório: racks e os dispositivos neles, portas e cabos, endereços IP (IPAM), VLANs, Wi-Fi, máquinas virtuais e containers, descoberta de rede, monitoramento, relatórios e um mapa de topologia. As contas têm papéis de administrador, editor e leitor, com login OIDC opcional. Um container com um arquivo SQLite"
+  },
+  "author": "Kobii-git",
+  "source": "https://github.com/Kobii-git/rackpad",
+  "docs": "https://github.com/Kobii-git/rackpad/tree/main/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network", "monitoring"],
+  "config": { "rackpad.env.example": "%h/.config/containers/env/rackpad.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "rackpad": { "upstream": "Kobii-git/rackpad", "image": "{version}" } }
+}

@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-169 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+201 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (295 das 300 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (361 das 371 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -185,6 +185,7 @@ aqui.
 | <img src="../../apps/anki/icon.svg" width="48" height="48" alt=""> | [Anki](../../apps/anki) | Um servidor de sincronização para os seus cartões do Anki. |
 | <img src="../../apps/any-sync-bundle/icon.svg" width="48" height="48" alt=""> | [any-sync-bundle](../../apps/any-sync-bundle) | Um servidor de sincronização para o app Anytype. |
 | <img src="../../apps/archivebox/icon.svg" width="48" height="48" alt=""> | [ArchiveBox](../../apps/archivebox) | Guarde páginas da web de vez, em formatos que duram. |
+| <img src="../../apps/attic/icon.svg" width="48" height="48" alt=""> | [Attic](../../apps/attic) | Inventário da casa: acompanhe tudo, perca nada. |
 | <img src="../../apps/audiobookshelf/icon.svg" width="48" height="48" alt=""> | [Audiobookshelf](../../apps/audiobookshelf) | Um servidor para seus audiolivros e podcasts. |
 | <img src="../../apps/authentik/icon.svg" width="48" height="48" alt=""> | [Authentik](../../apps/authentik) | Um servidor de login e de login único. |
 | <img src="../../apps/autobrr/icon.svg" width="48" height="48" alt=""> | [autobrr](../../apps/autobrr) | Pega lançamentos de torrent no momento em que são anunciados. |
@@ -192,18 +193,24 @@ aqui.
 | <img src="../../apps/beaverhabits/icon.svg" width="48" height="48" alt=""> | [Beaver Habits](../../apps/beaverhabits) | Um acompanhador de hábitos simples. |
 | <img src="../../apps/bentopdf/icon.svg" width="48" height="48" alt=""> | [BentoPDF](../../apps/bentopdf) | Um kit de PDF que roda no seu navegador. |
 | <img src="../../apps/beszel/icon.svg" width="48" height="48" alt=""> | [Beszel](../../apps/beszel) | Mostra o quanto o seu servidor está ocupado. |
+| <img src="../../apps/bield/icon.svg" width="48" height="48" alt=""> | [Bield](../../apps/bield) | Um painel de controle para todas as máquinas da sua tailnet. |
+| <img src="../../apps/bookorbit/icon.png" width="48" height="48" alt=""> | [BookOrbit](../../apps/bookorbit) | Um espaço de leitura para ebooks e audiolivros. |
 | <img src="../../apps/bookstack/icon.svg" width="48" height="48" alt=""> | [BookStack](../../apps/bookstack) | Uma wiki organizada como uma biblioteca de livros. |
 | <img src="../../apps/calibre-web-automated/icon.svg" width="48" height="48" alt=""> | [Calibre-Web-Automated](../../apps/calibre-web-automated) | Leia e gerencie sua biblioteca de ebooks no navegador. |
 | <img src="../../apps/casa/icon.svg" width="48" height="48" alt=""> | [CasaOS](../../apps/casa) | Um painel para o servidor doméstico. |
+| <img src="../../apps/catalogit/icon.svg" width="48" height="48" alt=""> | [CatalogIT](../../apps/catalogit) | Controle o hardware e o software de uma equipe de TI. |
 | <img src="../../apps/changedetection/icon.svg" width="48" height="48" alt=""> | [changedetection.io](../../apps/changedetection) | Avisa quando uma página da web muda. |
+| <img src="../../apps/chaptarr/icon.png" width="48" height="48" alt=""> | [Chaptarr](../../apps/chaptarr) | Audiolivros e ebooks, no estilo *arr. |
 | <img src="../../apps/chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](../../apps/chromeos) | ChromeOS Flex num container. |
 | <img src="../../apps/code-server/icon.png" width="48" height="48" alt=""> | [code-server](../../apps/code-server) | VS Code no navegador, no seu próprio servidor. |
 | <img src="../../apps/collabora/icon.svg" width="48" height="48" alt=""> | [Collabora](../../apps/collabora) | Edite documentos no navegador. |
 | <img src="../../apps/comfyui/icon.svg" width="48" height="48" alt=""> | [ComfyUI](../../apps/comfyui) | Gere imagens e vídeo a partir de um grafo de nós. |
+| <img src="../../apps/compdesk/icon.png" width="48" height="48" alt=""> | [CompDesk](../../apps/compdesk) | Um help desk e sistema de chamados leve. |
 | <img src="../../apps/convertx/icon.svg" width="48" height="48" alt=""> | [ConvertX](../../apps/convertx) | Converta arquivos entre mais de mil formatos. |
 | <img src="../../apps/cookcli/icon.svg" width="48" height="48" alt=""> | [CookCLI](../../apps/cookcli) | Guarde suas receitas como arquivos de texto simples. |
 | <img src="../../apps/copyparty/icon.svg" width="48" height="48" alt=""> | [CopyParty](../../apps/copyparty) | Um servidor de arquivos que aceita envios de qualquer aparelho. |
 | <img src="../../apps/cups/icon.svg" width="48" height="48" alt=""> | [CUPS](../../apps/cups) | Um servidor de impressão para as impressoras da sua rede. |
+| <img src="../../apps/dashbrr/icon.svg" width="48" height="48" alt=""> | [Dashbrr](../../apps/dashbrr) | Um painel para os seus apps *arr e servidores de mídia. |
 | <img src="../../apps/deck-lotus/icon.png" width="48" height="48" alt=""> | [Deck Lotus](../../apps/deck-lotus) | Monte, teste e dê preço aos seus decks de Magic: The Gathering. |
 | <img src="../../apps/deluge/icon.svg" width="48" height="48" alt=""> | [Deluge](../../apps/deluge) | Um cliente de torrent com interface web. |
 | <img src="../../apps/dispatcharr/icon.svg" width="48" height="48" alt=""> | [Dispatcharr](../../apps/dispatcharr) | Gerencie e redirecione seus streams de IPTV. |
@@ -213,11 +220,14 @@ aqui.
 | <img src="../../apps/doory/icon.png" width="48" height="48" alt=""> | [Doory](../../apps/doory) | Um editor de design de código aberto, alternativa ao Canva. |
 | <img src="../../apps/downtify/icon.svg" width="48" height="48" alt=""> | [Downtify](../../apps/downtify) | Baixe músicas e playlists do Spotify. |
 | <img src="../../apps/dozzle/icon.svg" width="48" height="48" alt=""> | [Dozzle](../../apps/dozzle) | Leia os logs dos seus containers no navegador. |
+| <img src="../../apps/edentext/icon.svg" width="48" height="48" alt=""> | [EdenText](../../apps/edentext) | Um editor de texto no navegador, para docx e odt. |
 | <img src="../../apps/esphome/icon.svg" width="48" height="48" alt=""> | [ESPHome](../../apps/esphome) | Crie firmware para dispositivos ESP32 e ESP8266. |
 | <img src="../../apps/excalidash/icon.svg" width="48" height="48" alt=""> | [ExcaliDash](../../apps/excalidash) | Um lugar para organizar e compartilhar desenhos do Excalidraw. |
 | <img src="../../apps/faved/icon.svg" width="48" height="48" alt=""> | [Faved](../../apps/faved) | Um lugar simples para guardar favoritos. |
+| <img src="../../apps/favicons/icon.svg" width="48" height="48" alt=""> | [Favicons](../../apps/favicons) | Devolve o logo de qualquer site como um SVG pequeno. |
 | <img src="../../apps/ferdium-server/icon.svg" width="48" height="48" alt=""> | [Ferdium Server](../../apps/ferdium-server) | Um servidor de sincronização para o app Ferdium. |
 | <img src="../../apps/filebrowser/icon.svg" width="48" height="48" alt=""> | [FileBrowser Quantum](../../apps/filebrowser) | Um gerenciador de arquivos no navegador. |
+| <img src="../../apps/financial-dashboard/icon.svg" width="48" height="48" alt=""> | [Financial Dashboard](../../apps/financial-dashboard) | Um painel para celular do Firefly III. |
 | <img src="../../apps/firefly-iii/icon.svg" width="48" height="48" alt=""> | [Firefly III](../../apps/firefly-iii) | Acompanhe seu dinheiro, orçamentos e contas por conta própria. |
 | <img src="../../apps/flaresolverr/icon.svg" width="48" height="48" alt=""> | [FlareSolverr](../../apps/flaresolverr) | Faz o Prowlarr passar pelo Cloudflare de alguns indexadores. |
 | <img src="../../apps/flatnotes/icon.svg" width="48" height="48" alt=""> | [flatnotes](../../apps/flatnotes) | Notas em arquivos Markdown simples, sem banco de dados. |
@@ -232,18 +242,24 @@ aqui.
 | <img src="../../apps/grafana/icon.svg" width="48" height="48" alt=""> | [Grafana](../../apps/grafana) | Gráficos e painéis para os seus dados. |
 | <img src="../../apps/grimorio/icon.svg" width="48" height="48" alt=""> | [Grimório](../../apps/grimorio) | Monte, teste e jogue os seus decks de Magic: The Gathering. |
 | <img src="../../apps/grocy/icon.svg" width="48" height="48" alt=""> | [Grocy](../../apps/grocy) | Mercado, estoque e tarefas da casa. |
+| <img src="../../apps/haproxy-manager/icon.svg" width="48" height="48" alt=""> | [HAProxy Manager](../../apps/haproxy-manager) | Uma interface web para o HAProxy e seus certificados. |
 | <img src="../../apps/headscale/icon.svg" width="48" height="48" alt=""> | [Headscale](../../apps/headscale) | O seu próprio servidor para uma rede privada. |
 | <img src="../../apps/hermes-agent/icon.png" width="48" height="48" alt=""> | [Hermes Agent](../../apps/hermes-agent) | Um assistente de IA pessoal. |
+| <img src="../../apps/hi-events/icon.svg" width="48" height="48" alt=""> | [Hi.Events](../../apps/hi-events) | Gestão de eventos e venda de ingressos. |
+| <img src="../../apps/holyarrs/icon.svg" width="48" height="48" alt=""> | [HolyArrs](../../apps/holyarrs) | Séries, filmes e música num só app. |
 | <img src="../../apps/home-assistant/icon.svg" width="48" height="48" alt=""> | [Home Assistant](../../apps/home-assistant) | Controle todos os seus dispositivos de casa inteligente num só lugar. |
 | <img src="../../apps/homebox/icon.svg" width="48" height="48" alt=""> | [HomeBox](../../apps/homebox) | Mantenha um inventário de tudo o que você tem. |
 | <img src="../../apps/homebridge/icon.svg" width="48" height="48" alt=""> | [Homebridge](../../apps/homebridge) | Leva dispositivos inteligentes para o Apple HomeKit. |
 | <img src="../../apps/homepage/icon.png" width="48" height="48" alt=""> | [homepage](../../apps/homepage) | Uma página inicial para o seu servidor doméstico. |
 | <img src="../../apps/immich/icon.svg" width="48" height="48" alt=""> | [Immich](../../apps/immich) | Faça backup e navegue pelas suas fotos e vídeos. |
+| <img src="../../apps/inkvoice/icon.svg" width="48" height="48" alt=""> | [Inkvoice](../../apps/inkvoice) | Faturas, orçamentos e pagamentos online para autônomos. |
 | <img src="../../apps/instagram-monitor/icon.svg" width="48" height="48" alt=""> | [Instagram Monitor](../../apps/instagram-monitor) | Acompanha perfis do Instagram e mostra a atividade deles. |
 | <img src="../../apps/invio/icon.svg" width="48" height="48" alt=""> | [Invio](../../apps/invio) | Crie e acompanhe faturas. |
 | <img src="../../apps/invoiceninja/icon.svg" width="48" height="48" alt=""> | [Invoice Ninja](../../apps/invoiceninja) | Faturas, orçamentos e despesas para autônomos e pequenas empresas. |
 | <img src="../../apps/it-tools/icon.png" width="48" height="48" alt=""> | [IT Tools](../../apps/it-tools) | Ferramentas úteis para desenvolvedores, no navegador. |
+| <img src="../../apps/jellydash/icon.svg" width="48" height="48" alt=""> | [Jellydash](../../apps/jellydash) | Um painel para o Jellyfin: sessões, histórico e estatísticas. |
 | <img src="../../apps/jellyfin/icon.svg" width="48" height="48" alt=""> | [Jellyfin](../../apps/jellyfin) | Um servidor de mídia para a sua coleção. |
+| <img src="../../apps/jellyglance/icon.svg" width="48" height="48" alt=""> | [JellyGlance](../../apps/jellyglance) | Um painel para o seu servidor Jellyfin. |
 | <img src="../../apps/karakeep/icon.svg" width="48" height="48" alt=""> | [Karakeep](../../apps/karakeep) | Guarde e pesquise seus favoritos. |
 | <img src="../../apps/karaoke-eternal/icon.png" width="48" height="48" alt=""> | [Karaoke Eternal](../../apps/karaoke-eternal) | Faça festas de karaokê com as suas próprias músicas. |
 | <img src="../../apps/kimai/icon.svg" width="48" height="48" alt=""> | [Kimai](../../apps/kimai) | Controle de horas para autônomos e equipes. |
@@ -255,12 +271,14 @@ aqui.
 | <img src="../../apps/librespeed/icon.svg" width="48" height="48" alt=""> | [LibreSpeed](../../apps/librespeed) | Um teste de velocidade da sua própria rede. |
 | <img src="../../apps/libretranslate/icon.svg" width="48" height="48" alt=""> | [LibreTranslate](../../apps/libretranslate) | Um serviço de tradução que roda no seu próprio servidor. |
 | <img src="../../apps/lidarr/icon.svg" width="48" height="48" alt=""> | [Lidarr](../../apps/lidarr) | Gerenciador de coleção de música. |
+| <img src="../../apps/linkbreeze/icon.svg" width="48" height="48" alt=""> | [LinkBreeze](../../apps/linkbreeze) | Páginas de links que você hospeda. |
 | <img src="../../apps/linkwarden/icon.svg" width="48" height="48" alt=""> | [Linkwarden](../../apps/linkwarden) | Guarde links e uma cópia de cada página. |
 | <img src="../../apps/lubelogger/icon.svg" width="48" height="48" alt=""> | [LubeLogger](../../apps/lubelogger) | Acompanhe a manutenção dos seus veículos. |
 | <img src="../../apps/macos/icon.svg" width="48" height="48" alt=""> | [macOS](../../apps/macos) | macOS num container, visto pelo navegador. |
 | <img src="../../apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](../../apps/mailpit) | Captura os e-mails que seus apps enviam para você lê-los. |
 | <img src="../../apps/manavault/icon.svg" width="48" height="48" alt=""> | [ManaVault](../../apps/manavault) | Sua coleção e seus decks de Magic, no seu servidor. |
 | <img src="../../apps/mattermost/icon.svg" width="48" height="48" alt=""> | [Mattermost](../../apps/mattermost) | Chat de equipe para colaboração segura. |
+| <img src="../../apps/may/icon.svg" width="48" height="48" alt=""> | [May](../../apps/may) | Combustível, custos e manutenção dos seus veículos. |
 | <img src="../../apps/mdrop/icon.svg" width="48" height="48" alt=""> | [mdrop](../../apps/mdrop) | Transforme documentos em Markdown. |
 | <img src="../../apps/mealie/icon.svg" width="48" height="48" alt=""> | [Mealie](../../apps/mealie) | Receitas, cardápio e lista de compras para a casa. |
 | <img src="../../apps/memos/icon.svg" width="48" height="48" alt=""> | [Memos](../../apps/memos) | Um lugar simples para notas rápidas. |
@@ -276,14 +294,19 @@ aqui.
 | <img src="../../apps/node-red/icon.svg" width="48" height="48" alt=""> | [Node-RED](../../apps/node-red) | Automatize coisas ligando blocos. |
 | <img src="../../apps/ntfy/icon.svg" width="48" height="48" alt=""> | [ntfy](../../apps/ntfy) | Envie notificações para o seu celular. |
 | <img src="../../apps/nuvio/icon.png" width="48" height="48" alt=""> | [Nuvio](../../apps/nuvio) | O servidor dos apps Nuvio: contas, biblioteca e sincronização. |
+| <img src="../../apps/obsidian/icon.svg" width="48" height="48" alt=""> | [Obsidian](../../apps/obsidian) | O app de notas Obsidian, no navegador. |
 | <img src="../../apps/octoprint/icon.svg" width="48" height="48" alt=""> | [OctoPrint](../../apps/octoprint) | A interface web da sua impressora 3D. |
+| <img src="../../apps/ododash/icon.svg" width="48" height="48" alt=""> | [OdoDash](../../apps/ododash) | Um painel de veículos: combustível, custos e viagens. |
 | <img src="../../apps/odoo/icon.svg" width="48" height="48" alt=""> | [Odoo](../../apps/odoo) | A suíte de gestão empresarial de código aberto. |
 | <img src="../../apps/ollama/icon.svg" width="48" height="48" alt=""> | [Ollama](../../apps/ollama) | Rode grandes modelos de linguagem na sua própria máquina. |
 | <img src="../../apps/omni-tools/icon.png" width="48" height="48" alt=""> | [Omni Tools](../../apps/omni-tools) | Ferramentas úteis que rodam no seu navegador. |
 | <img src="../../apps/openwebui/icon.svg" width="48" height="48" alt=""> | [Open WebUI](../../apps/openwebui) | Uma interface de chat para modelos de IA. |
 | <img src="../../apps/opengym/icon.svg" width="48" height="48" alt=""> | [openGym](../../apps/opengym) | Um registro de treinos e de peso: rotinas e exercícios. |
+| <img src="../../apps/openresto/icon.svg" width="48" height="48" alt=""> | [OpenResto](../../apps/openresto) | Reservas de mesa para restaurantes, bares e cafés. |
 | <img src="../../apps/opentodo/icon.png" width="48" height="48" alt=""> | [OpenTodo](../../apps/opentodo) | Suas tarefas, no seu próprio servidor. |
 | <img src="../../apps/openwa/icon.svg" width="48" height="48" alt=""> | [OpenWA](../../apps/openwa) | Envie mensagens de WhatsApp a partir dos seus outros apps. |
+| <img src="../../apps/opnform/icon.svg" width="48" height="48" alt=""> | [OpnForm](../../apps/opnform) | Um construtor de formulários: pesquisas, quizzes e inscrições. |
+| <img src="../../apps/optistack/icon.svg" width="48" height="48" alt=""> | [OptiStack](../../apps/optistack) | Controle suplementos e confira interações. |
 | <img src="../../apps/outline/icon.svg" width="48" height="48" alt=""> | [Outline](../../apps/outline) | Uma base de conhecimento rápida e colaborativa para a equipe. |
 | <img src="../../apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](../../apps/owncloud) | A sua própria nuvem de arquivos. |
 | <img src="../../apps/owntracks/icon.svg" width="48" height="48" alt=""> | [OwnTracks](../../apps/owntracks) | Registre a sua localização pelo celular. |
@@ -293,6 +316,7 @@ aqui.
 | <img src="../../apps/phase/icon.svg" width="48" height="48" alt=""> | [Phase](../../apps/phase) | Segredos e chaves de API dos seus apps, no seu servidor. |
 | <img src="../../apps/phase-rs/icon.png" width="48" height="48" alt=""> | [phase.rs](../../apps/phase-rs) | Jogue Magic: The Gathering no navegador, com amigos. |
 | <img src="../../apps/photoprism/icon.svg" width="48" height="48" alt=""> | [PhotoPrism](../../apps/photoprism) | Sua biblioteca de fotos, organizada sozinha. |
+| <img src="../../apps/phylum/icon.svg" width="48" height="48" alt=""> | [Phylum](../../apps/phylum) | Nuvem de arquivos com clientes que funcionam offline. |
 | <img src="../../apps/pihole/icon.svg" width="48" height="48" alt=""> | [Pi-hole](../../apps/pihole) | Bloqueia anúncios e rastreadores na rede toda. |
 | <img src="../../apps/pinchflat/icon.png" width="48" height="48" alt=""> | [Pinchflat](../../apps/pinchflat) | Espelhe canais e playlists do YouTube na sua biblioteca. |
 | <img src="../../apps/pkvault/icon.svg" width="48" height="48" alt=""> | [PKVault](../../apps/pkvault) | Gerencie os seus arquivos de save de Pokémon. |
@@ -305,23 +329,30 @@ aqui.
 | <img src="../../apps/proxmox/icon.svg" width="48" height="48" alt=""> | [Proxmox VE](../../apps/proxmox) | Experimente o sistema de virtualização Proxmox. |
 | <img src="../../apps/qbittorrent/icon.svg" width="48" height="48" alt=""> | [qBittorrent](../../apps/qbittorrent) | Um cliente de torrent com interface web. |
 | <img src="../../apps/qemu/icon.svg" width="48" height="48" alt=""> | [QEMU](../../apps/qemu) | Linux ou qualquer ISO num container, visto pelo navegador. |
+| <img src="../../apps/rackpad/icon.svg" width="48" height="48" alt=""> | [Rackpad](../../apps/rackpad) | Inventário de racks, dispositivos e redes. |
 | <img src="../../apps/radarr/icon.svg" width="48" height="48" alt=""> | [Radarr](../../apps/radarr) | Gerenciador de coleção de filmes. |
 | <img src="../../apps/radicale/icon.svg" width="48" height="48" alt=""> | [Radicale](../../apps/radicale) | Um servidor de calendários e contatos. |
 | <img src="../../apps/rclone/icon.svg" width="48" height="48" alt=""> | [rclone](../../apps/rclone) | Mova arquivos entre as suas contas na nuvem. |
 | <img src="../../apps/recyclarr/icon.svg" width="48" height="48" alt=""> | [Recyclarr](../../apps/recyclarr) | Perfis do TRaSH Guides para o Sonarr e o Radarr. |
 | <img src="../../apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](../../apps/retrom) | Uma biblioteca para os seus jogos retrô. |
+| <img src="../../apps/romarr/icon.svg" width="48" height="48" alt=""> | [ROMarr](../../apps/romarr) | O *arr dos jogos: acha e organiza ROMs. |
 | <img src="../../apps/romm/icon.svg" width="48" height="48" alt=""> | [RomM](../../apps/romm) | Sua biblioteca de ROMs de jogos, com um player no navegador. |
+| <img src="../../apps/rsshub/icon.svg" width="48" height="48" alt=""> | [RSSHub](../../apps/rsshub) | Feeds RSS para sites que não têm. |
+| <img src="../../apps/rsspub/icon.svg" width="48" height="48" alt=""> | [rsspub](../../apps/rsspub) | Seus feeds como um jornal diário para o e-reader. |
 | <img src="../../apps/sabnzbd/icon.svg" width="48" height="48" alt=""> | [SABnzbd](../../apps/sabnzbd) | Um baixador de Usenet. |
 | <img src="../../apps/savapage/icon.png" width="48" height="48" alt=""> | [SavaPage](../../apps/savapage) | Um portal de impressão: fila web, cotas e contabilidade. |
 | <img src="../../apps/seafile/icon.svg" width="48" height="48" alt=""> | [Seafile](../../apps/seafile) | Sincronização e compartilhamento de arquivos em bibliotecas. |
 | <img src="../../apps/searxng/icon.png" width="48" height="48" alt=""> | [SearXNG](../../apps/searxng) | Pesquise na web sem ser rastreado. |
+| <img src="../../apps/securo/icon.png" width="48" height="48" alt=""> | [Securo](../../apps/securo) | Um gerenciador de finanças pessoais com sincronização bancária. |
 | <img src="../../apps/seerr/icon.svg" width="48" height="48" alt=""> | [Seerr](../../apps/seerr) | Peça filmes e séries para o seu servidor de mídia. |
 | <img src="../../apps/sonarr/icon.svg" width="48" height="48" alt=""> | [Sonarr](../../apps/sonarr) | Gerenciador de coleção de séries. |
+| <img src="../../apps/staaash/icon.svg" width="48" height="48" alt=""> | [Staaash](../../apps/staaash) | Um drive para o seu homelab: arquivos, sincronização e links. |
 | <img src="../../apps/stirling-pdf/icon.svg" width="48" height="48" alt=""> | [Stirling-PDF](../../apps/stirling-pdf) | Edite e converta arquivos PDF. |
 | <img src="../../apps/syncthing/icon.svg" width="48" height="48" alt=""> | [Syncthing](../../apps/syncthing) | Sincronize arquivos entre os seus dispositivos. |
 | <img src="../../apps/dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](../../apps/dsm) | Synology DSM num container. |
 | <img src="../../apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](../../apps/toolbx) | Shells Linux descartáveis para experimentar coisas. |
 | <img src="../../apps/tor/icon.svg" width="48" height="48" alt=""> | [Tor](../../apps/tor) | Um proxy que passa o seu tráfego pela rede Tor. |
+| <img src="../../apps/torqvoice/icon.svg" width="48" height="48" alt=""> | [Torqvoice](../../apps/torqvoice) | Gestão de oficina para serviços automotivos. |
 | <img src="../../apps/traccar/icon.svg" width="48" height="48" alt=""> | [Traccar](../../apps/traccar) | Rastreie veículos e dispositivos por GPS. |
 | <img src="../../apps/trilium/icon.svg" width="48" height="48" alt=""> | [Trilium Notes](../../apps/trilium) | Uma árvore de notas para montar a sua base de conhecimento. |
 | <img src="../../apps/tsdproxy/icon.svg" width="48" height="48" alt=""> | [tsdproxy](../../apps/tsdproxy) | Coloca os seus apps na sua tailnet automaticamente. |
@@ -345,6 +376,7 @@ aqui.
 | <img src="../../apps/zerobyte/icon.png" width="48" height="48" alt=""> | [Zerobyte](../../apps/zerobyte) | Faz backup dos dados dos seus apps. |
 | <img src="../../apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](../../apps/zigbee2mqtt) | Use dispositivos Zigbee sem o hub do fabricante. |
 | <img src="../../apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](../../apps/zima) | ZimaOS, um sistema de servidor doméstico, num container. |
+| <img src="../../apps/zublo/icon.svg" width="48" height="48" alt=""> | [Zublo](../../apps/zublo) | Controle suas assinaturas e quanto custam. |
 
 <!-- services:end -->
 

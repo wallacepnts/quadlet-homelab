@@ -1,0 +1,1 @@
+The first person to open the page creates the account, so open it right after the install. The services to watch (Sonarr, Radarr, Plex…) are added in the app by their address and API key; on the tailnet network they answer by container name, such as `http://sonarr:8989`.

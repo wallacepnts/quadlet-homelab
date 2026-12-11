@@ -1,0 +1,46 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "OpenResto",
+  "short_desc": {
+    "en": "Table booking for restaurants, bars and cafes.",
+    "pt": "Reservas de mesa para restaurantes, bares e cafés."
+  },
+  "description": {
+    "en": "A booking system for places that take reservations: several restaurants in one install, tables and opening hours, a simple mobile-friendly page where customers book, and an admin area for the staff. Customers are written to from your own e-mail address (SMTP), and there are optional push notifications, wallet passes and an API for plugins. Data is one SQLite file",
+    "pt": "Um sistema de reservas para quem aceita reservas: vários restaurantes numa instalação, mesas e horários de funcionamento, uma página simples para celular onde o cliente reserva e uma área de administração para a equipe. Os clientes recebem e-mails do seu próprio endereço (SMTP), e há notificações push, passes de carteira e uma API para plugins, tudo opcional. Os dados ficam num arquivo SQLite"
+  },
+  "author": "karanshukla",
+  "website": "https://openres.to",
+  "source": "https://github.com/karanshukla/openresto",
+  "docs": "https://docs.openres.to",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["calendar"],
+  "secrets": { "openresto-jwt-key": "rand-base64 48", "openresto-admin-password": "rand-alnum 24" },
+  "config": {
+    "openresto.env.example": "%h/.config/containers/env/openresto.env",
+    "openresto-backend.env.example": "%h/.config/containers/env/openresto-backend.env",
+    "openresto-frontend.env.example": "%h/.config/containers/env/openresto-frontend.env"
+  },
+  "login": { "user": "admin@openresto.com", "password": "openresto-admin-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "openresto": {
+      "upstream": "karanshukla/openresto",
+      "image": "{version}",
+      "title": { "en": "nginx (front)", "pt": "nginx (frente)" }
+    },
+    "openresto-backend": {
+      "upstream": "karanshukla/openresto",
+      "image": "{version}",
+      "title": { "en": "API", "pt": "API" }
+    },
+    "openresto-frontend": {
+      "upstream": "karanshukla/openresto",
+      "image": "{version}",
+      "title": { "en": "Booking page", "pt": "Página de reservas" }
+    }
+  }
+}

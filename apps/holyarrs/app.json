@@ -1,0 +1,35 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "HolyArrs",
+  "short_desc": { "en": "Shows, movies and music in one app.", "pt": "Séries, filmes e música num só app." },
+  "description": {
+    "en": "One app that does the work of the whole *arr stack: browse like a streaming service, ask for a show, movie or album, and it searches your sources, sends the download to your client and files the result into the library. It is one small static binary with no shell, replaces Sonarr, Radarr, Lidarr, Prowlarr and request apps, and imports from them. It reads titles, posters and ratings from the project's metadata server (which can be switched off or replaced by your own keys)",
+    "pt": "Um app que faz o trabalho da pilha *arr inteira: navegue como num serviço de streaming, peça uma série, filme ou álbum, e ele busca nas suas fontes, manda o download ao seu cliente e arquiva o resultado na biblioteca. É um binário estático pequeno, sem shell, que substitui Sonarr, Radarr, Lidarr, Prowlarr e apps de pedidos, e importa deles. Lê títulos, pôsteres e notas do servidor de metadados do projeto (que dá para desligar ou trocar pelas suas chaves)"
+  },
+  "author": "HolyArrs",
+  "website": "https://holyarrs.com",
+  "source": "https://github.com/HolyArrs/HolyArrs",
+  "docs": "https://docs.holyarrs.com",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["streaming", "download"],
+  "secrets": { "holyarrs-owner-password": "rand-alnum 24" },
+  "config": { "holyarrs.env.example": "%h/.config/containers/env/holyarrs.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "login": { "user": "admin", "password": "holyarrs-owner-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "holyarrs": { "upstream": "HolyArrs/HolyArrs", "image": "{version}" } }
+}

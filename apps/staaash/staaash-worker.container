@@ -1,0 +1,33 @@
+[Unit]
+Description=Staaash worker (background jobs: thumbnails, previews, cleanup)
+After=staaash-postgres.service
+Requires=staaash-postgres.service
+
+[Container]
+Image=ghcr.io/itsmeares/staaash
+ContainerName=staaash-worker
+Exec=-c 'export DATABASE_URL="postgresql://staaash:$$DB_PASSWORD@db:5432/staaash" && exec node /worker/dist/index.js'
+Entrypoint=/bin/sh
+
+Network=staaash-net.network
+
+EnvironmentFile=%h/.config/containers/env/staaash-worker.env
+Secret=staaash-db-password,type=env,target=DB_PASSWORD
+
+Volume=%h/.config/containers/volumes/staaash/library:/data/files:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+# check: ignore health the worker serves no port and has no probe of its own; it exits and is restarted if the database is unreachable.
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,26 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "OdoDash",
+  "short_desc": {
+    "en": "A vehicle dashboard for fuel, costs and trips.",
+    "pt": "Um painel de veículos: combustível, custos e viagens."
+  },
+  "description": {
+    "en": "A vehicle dashboard for fuel, expenses, reminders, maintenance and trips, with a modern, responsive interface, an accent colour of your choice and light and dark themes. It started as a fork of May and keeps the same data layout, with its own releases. The data is one SQLite file",
+    "pt": "Um painel de veículos para combustível, despesas, lembretes, manutenção e viagens, com interface moderna e responsiva, cor de destaque à sua escolha e temas claro e escuro. Nasceu como um fork do May e mantém o mesmo formato de dados, com releases próprias. Os dados ficam num único arquivo SQLite"
+  },
+  "author": "moshiur-hridoy",
+  "website": "https://github.com/moshiur-hridoy/OdoDash",
+  "source": "https://github.com/moshiur-hridoy/OdoDash",
+  "docs": "https://github.com/moshiur-hridoy/OdoDash#readme",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["tracking", "finance"],
+  "secrets": { "ododash-secret-key": "rand-hex 32", "ododash-admin-password": "rand-alnum 24" },
+  "config": { "ododash.env.example": "%h/.config/containers/env/ododash.env" },
+  "login": { "user": "admin", "password": "ododash-admin-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "ododash": { "upstream": "moshiur-hridoy/OdoDash", "image": "{version}" } }
+}

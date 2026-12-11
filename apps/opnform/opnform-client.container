@@ -1,0 +1,33 @@
+[Unit]
+Description=OpnForm client (the web page)
+After=opnform-api.service
+Requires=opnform-api.service
+
+[Container]
+Image=docker.io/jhumanj/opnform-client
+ContainerName=opnform-client
+
+Network=opnform-net.network
+
+EnvironmentFile=%h/.config/containers/env/opnform-client.env
+Secret=opnform-front-secret,type=env,target=NUXT_API_SECRET
+
+ReadOnly=true
+Tmpfs=/tmp:size=128M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget --spider -q http://127.0.0.1:3000/login || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

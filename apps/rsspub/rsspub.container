@@ -1,0 +1,36 @@
+[Unit]
+Description=rsspub (your feeds and read-later articles as a daily EPUB)
+
+[Container]
+Image=docker.io/harshit181/rsspub
+ContainerName=rsspub
+
+Network=tsdproxy-net.network
+PublishPort=8219:3000
+
+EnvironmentFile=%h/.config/containers/env/rsspub.env
+Secret=rsspub-password,type=env,target=RPUB_PASSWORD
+
+Volume=%h/.config/containers/volumes/rsspub/db:/app/db:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=128M
+DropCapability=ALL
+User=1000:1000
+PidsLimit=256
+NoNewPrivileges=true
+
+# check: ignore health the image has no curl, wget or interpreter, so no probe can run inside it; ExecStartPost asks the published port from the host.
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=rsspub
+Label=tsdproxy.port.web=443/https:3000/http
+Label=tsdproxy.dash.icon=mdi/rss
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+ExecStartPost=/usr/bin/bash -c 'for i in $$(seq 1 40); do /usr/bin/curl -s -o /dev/null http://127.0.0.1:8219/ && exit 0; sleep 1; done; exit 1'
+
+[Install]
+WantedBy=default.target

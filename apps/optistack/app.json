@@ -1,0 +1,28 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "OptiStack",
+  "short_desc": {
+    "en": "Track supplements and check for interactions.",
+    "pt": "Controle suplementos e confira interações."
+  },
+  "description": {
+    "en": "A tracker for the supplements and medicines you take: dosages and schedules, a daily check-off, and an AI analysis that looks for contraindications and interactions between them, through OpenRouter or a local Ollama. Several users, with optional OIDC sign-in. One container with a SQLite file. It is not medical advice",
+    "pt": "Um controle dos suplementos e remédios que você toma: doses e horários, um check diário e uma análise por IA que procura contraindicações e interações entre eles, pelo OpenRouter ou por um Ollama local. Vários usuários, com login OIDC opcional. Um container com um arquivo SQLite. Não é aconselhamento médico"
+  },
+  "author": "tylermiranda",
+  "source": "https://github.com/tylermiranda/optistack",
+  "license": "No license declared",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["health", "ai"],
+  "secrets": {
+    "optistack-jwt-secret": "rand-hex 32",
+    "optistack-session-secret": "rand-hex 32",
+    "optistack-admin-password": "rand-alnum 24"
+  },
+  "config": { "optistack.env.example": "%h/.config/containers/env/optistack.env" },
+  "login": { "user": "admin", "password": "optistack-admin-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "optistack": { "upstream": "tylermiranda/optistack", "image": "{version}" } }
+}

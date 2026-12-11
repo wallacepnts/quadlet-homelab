@@ -1,0 +1,26 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "HAProxy Manager",
+  "short_desc": {
+    "en": "A web UI for HAProxy and its certificates.",
+    "pt": "Uma interface web para o HAProxy e seus certificados."
+  },
+  "description": {
+    "en": "A small web UI to manage an HAProxy configuration: frontends, backends and routes without editing the file, Let's Encrypt certificates issued and renewed with acme.sh (HTTP or DNS challenge), live stats, and optionally an active-passive pair with Keepalived on a shared virtual IP. HAProxy, Keepalived and acme.sh are in the same image. It uses the host's network, so HAProxy listens on the host's own ports",
+    "pt": "Uma interface web pequena para gerenciar a configuração do HAProxy: frontends, backends e rotas sem editar o arquivo, certificados Let's Encrypt emitidos e renovados com o acme.sh (desafio HTTP ou DNS), estatísticas ao vivo e, opcionalmente, um par ativo-passivo com Keepalived num IP virtual compartilhado. HAProxy, Keepalived e acme.sh estão na mesma imagem. Usa a rede do host, então o HAProxy escuta nas portas do próprio host"
+  },
+  "author": "avandeputte",
+  "website": "https://ham.iothing.net",
+  "source": "https://github.com/avandeputte/haproxy-manager",
+  "docs": "https://ham.iothing.net/docs/install-docker/",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network"],
+  "secrets": { "haproxy-manager-password": "rand-alnum 24" },
+  "config": { "haproxy-manager.env.example": "%h/.config/containers/env/haproxy-manager.env" },
+  "login": { "user": "admin", "password": "haproxy-manager-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "haproxy-manager": { "upstream": "avandeputte/haproxy-manager", "image": "{version}" } }
+}

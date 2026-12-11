@@ -1,0 +1,5 @@
+[Unit]
+Description=Jellydash network
+
+[Network]
+NetworkName=jellydash-net

@@ -1,0 +1,5 @@
+[Unit]
+Description=Inkvoice network
+
+[Network]
+NetworkName=inkvoice-net

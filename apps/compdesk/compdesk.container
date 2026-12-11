@@ -1,0 +1,46 @@
+[Unit]
+Description=CompDesk (a help desk and ticketing system)
+After=compdesk-init.service compdesk-postgres.service
+Requires=compdesk-init.service compdesk-postgres.service
+
+[Container]
+Image=ghcr.io/tahahydra/compdesk
+ContainerName=compdesk
+
+Network=tsdproxy-net.network
+Network=compdesk-net.network
+PublishPort=8171:3000
+
+EnvironmentFile=%h/.config/containers/env/compdesk.env
+
+Volume=%h/.config/containers/volumes/compdesk/config:/config:z
+Volume=%h/.config/containers/volumes/compdesk/uploads:/app/public/uploads:z
+Volume=%h/.config/containers/volumes/compdesk/attachments:/app/storage/attachments:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/app/.next/cache:size=256M,mode=0700
+DropCapability=ALL
+User=1001:1001
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD node -e "fetch('http://127.0.0.1:3000/api/health/live').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=120s
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=compdesk
+Label=tsdproxy.port.web=443/https:3000/http
+Label=tsdproxy.dash.icon=mdi/lifebuoy
+
+[Service]
+Restart=always
+TimeoutStartSec=150
+
+[Install]
+WantedBy=default.target
