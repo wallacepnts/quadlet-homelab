@@ -1797,9 +1797,31 @@ def run_lenient(cmd):
     subprocess.run(cmd, capture_output=True)
 
 
+_SEGREDOS_MOTOR = None
+
+
+def secret_podman(name):
+    """`podman` plus the engine arguments a secret lives under. A secret belongs to the engine it was made in, and a unit that runs in an
+    engine of its own (`GlobalArgs=`, as umbrel and casa) only sees the secrets of that one: the secrets such a unit declares are made there."""
+    global _SEGREDOS_MOTOR
+    if _SEGREDOS_MOTOR is None:
+        _SEGREDOS_MOTOR = {}
+        runtime = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+        for f in sorted(APPS.glob("*/*.container")):
+            linhas = f.read_text().splitlines()
+            globais = next((l.partition("=")[2] for l in linhas if l.startswith("GlobalArgs=")), None)
+            if globais is None:
+                continue
+            args = shlex.split(globais.replace("%h", str(Path.home())).replace("%t", runtime))
+            for l in linhas:
+                if l.startswith("Secret="):
+                    _SEGREDOS_MOTOR[l.partition("=")[2].split(",")[0]] = args
+    return ["podman", *_SEGREDOS_MOTOR.get(name, [])]
+
+
 def read_secret(name):
     """The stored value, or a fallback line when podman will not give it back."""
-    r = subprocess.run(["podman", "secret", "inspect", "--showsecret",
+    r = subprocess.run([*secret_podman(name), "secret", "inspect", "--showsecret",
                         "--format", "{{.SecretData}}", name],
                        capture_output=True, text=True)
     return r.stdout.strip("\n") if r.returncode == 0 else f"<run: podman secret inspect --showsecret {name}>"
@@ -1808,7 +1830,7 @@ def read_secret(name):
 def secret_exists(name):
     if SANDBOX:
         return False
-    r = subprocess.run(["podman", "secret", "exists", name], capture_output=True)
+    r = subprocess.run([*secret_podman(name), "secret", "exists", name], capture_output=True)
     return r.returncode == 0
 
 
@@ -2836,8 +2858,8 @@ def plan_restore(s, archive):
 
 def recreate_secret(name, source):
     if secret_exists(name):
-        run(["podman", "secret", "rm", name])
-    run(["podman", "secret", "create", name, str(source)])
+        run([*secret_podman(name), "secret", "rm", name])
+    run([*secret_podman(name), "secret", "create", name, str(source)])
 
 
 def plan_remove(s, purge):
@@ -2917,7 +2939,7 @@ def plan_remove(s, purge):
             for name in s.secrets():
                 if secret_exists(name):
                     steps.append((f"podman secret rm {name}",
-                                  lambda name=name: run(["podman", "secret", "rm", name])))
+                                  lambda name=name: run([*secret_podman(name), "secret", "rm", name])))
             source = s.home / ".config/containers/secrets" / s.name
             if source.exists():
                 steps.append((f"rm -rf {source}", lambda: _rmtree(source)))
@@ -3391,8 +3413,8 @@ def store_secret(s, name, value):
         fh.write(value)
     f.chmod(0o600)                 # an existing file keeps its old mode
     if secret_exists(name):
-        run(["podman", "secret", "rm", name])
-    run(["podman", "secret", "create", name, str(f)])
+        run([*secret_podman(name), "secret", "rm", name])
+    run([*secret_podman(name), "secret", "create", name, str(f)])
 
 
 EXPIRY_WARN_DAYS = 14      # how far ahead of `expires.<secret>.days` the store starts warning
@@ -3423,7 +3445,7 @@ def secret_alerts(s, now=None):
         dias, recusa = manifest.expiry(s.manifest, nome)
         if not (dias or recusa):
             continue
-        gravado = _epoch(["podman", "secret", "inspect", "--format", "{{.UpdatedAt.Unix}}", nome])
+        gravado = _epoch([*secret_podman(nome), "secret", "inspect", "--format", "{{.UpdatedAt.Unix}}", nome])
         if gravado is None:
             continue
         agora = now or time.time()

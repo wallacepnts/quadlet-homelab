@@ -1,0 +1,17 @@
+[Unit]
+StopWhenUnneeded=yes
+Description=Podman engine of its own for CasaOS: its apps live here, apart from every other container of this user
+
+[Service]
+Type=simple
+RuntimeDirectory=casa-engine
+ExecStartPre=/usr/bin/mkdir -p %h/.local/share/casa-engine/storage
+ExecStart=/usr/bin/podman --root=%h/.local/share/casa-engine/storage --runroot=%t/casa-engine/run --tmpdir=%t/casa-engine/tmp --events-backend=file system service --time=0 unix://%t/casa-engine/podman.sock
+ExecStartPost=/bin/sh -c 'for i in $(seq 50); do [ -S %t/casa-engine/podman.sock ] && chmod 0666 %t/casa-engine/podman.sock && exit 0; sleep 0.2; done; exit 1'
+ExecStopPost=-/usr/bin/podman --root=%h/.local/share/casa-engine/storage --runroot=%t/casa-engine/run --tmpdir=%t/casa-engine/tmp --events-backend=file stop --all --time 60
+Restart=always
+RestartSec=5
+TimeoutStopSec=180
+
+[Install]
+WantedBy=default.target

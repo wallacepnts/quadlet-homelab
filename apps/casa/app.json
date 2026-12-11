@@ -1,0 +1,20 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "CasaOS",
+  "short_desc": { "en": "A home server dashboard.", "pt": "Um painel para o servidor doméstico." },
+  "description": {
+    "en": "A home server dashboard and app store, in a Podman engine of its own: the apps it installs run there, apart from the rest of this server",
+    "pt": "Painel de servidor doméstico com loja de apps, num motor Podman próprio: os apps que ele instala rodam ali, separados do resto deste servidor"
+  },
+  "author": "IceWhaleTech",
+  "source": "https://github.com/IceWhaleTech/CasaOS",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["dashboard", "containers"],
+  "secrets": { "casa-user": "shell printf 'admin:%s' \"$(openssl rand -hex 16)\"" },
+  "managed": { "engine/casa-engine.service": "%h/.config/systemd/user/casa-engine.service" },
+  "login": { "credentials": "casa-user" },
+  "icon": { "bg": "#e8f2fd", "bg2": "#cfe4fa" },
+  "backup": { "mode": "stop" }
+}
