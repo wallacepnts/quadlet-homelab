@@ -417,6 +417,12 @@ def scenario_env_moved(tmp):
     env.write_text("".join(l + "\n" for l in env.read_text().splitlines() if not l.startswith("NTFY_BEHIND_PROXY")))
     run("ntfy", "--apply", "--prefix", home)
     check("NTFY_BEHIND_PROXY=true" in env.read_text(), "an install over the env file a removal kept appends the lines it lacks")
+    # an env file left readable by others is brought back to the user alone, by an update and by an install
+    os.chmod(env, 0o644)
+    r = run("ntfy", "--update", "--prefix", home)
+    check("chmod 600" in r.stdout, "an update plans to close an env file that others can read")
+    run("ntfy", "--update", "--apply", "--prefix", home)
+    check(oct(env.stat().st_mode & 0o777) == "0o600", "and does")
     # a unit that had no env file at all
     run("anki", "--apply", "--prefix", home)
     u2, e2 = path(home, "systemd", "anki.container"), path(home, "env", "anki.env")

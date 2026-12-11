@@ -1709,6 +1709,7 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
             nomes = ", ".join(f"{k}={vals[k]}" for k in GLOBAL_VARS if f"${{{k}}}" in ex.read_text())
             steps[-1] = (steps[-1][0] + f"  ({loc('global variables')}: {nomes})", steps[-1][1])
 
+    steps.extend(tighten_env_steps(s))        # an env file an earlier install left readable by others
     steps.extend(option_env_steps(s))         # the install mode's variables, on in the `.env` just written (or already there)
 
     steps.extend(managed_steps(s))
@@ -2383,7 +2384,7 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
     pulls = pull_steps(s, pins)
     gravar = pin_steps(s, pins)
     sobras = [n for n in sorted(manifest.option_units(s.manifest) - {u.stem for u in s.units if u.suffix == ".container"}) if (dest / f"{n}.container").exists()]
-    if not pulls and not gravar and not s.strays() and not managed_changed(s) and not sobras and not env_moved_steps(s) and all(
+    if not pulls and not gravar and not s.strays() and not managed_changed(s) and not sobras and not env_moved_steps(s) and not tighten_env_steps(s) and all(
             unit_current(u, dest / u.name, modos[u.name], href_local) for u in s.units):
         return [], [EM_DIA] + pin_warnings(pins)
 
@@ -2471,6 +2472,7 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
     steps.extend(reown_steps(s))
     # a variable the unit used to carry inline and the env file carries now
     steps.extend(env_moved_steps(s))
+    steps.extend(tighten_env_steps(s))
 
     # Before writing: a copy left at the old address would go on defining the
     # same unit, and copying over one of the two does not settle which wins.
@@ -3167,6 +3169,20 @@ def missing_env_lines(example, target):
         if k not in tem and not re.search(r"CHANGEME|<your-|\$\{", v):
             out.append((k, v))
     return out
+
+
+def tighten_env_steps(s):
+    """A step per env file of this app that others can read: `chmod 600`. An env file holds what the app is configured with and often a
+    credential, and `write_example` creates it 0600; one an older version or a hand-made copy left looser is brought back to that."""
+    steps = []
+    for e in s.env_files():
+        try:
+            modo = os.stat(e).st_mode & 0o777
+        except OSError:
+            continue
+        if modo & 0o077:
+            steps.append((f"chmod 600 {e}  (it was {modo:o}: the env file is for this user only)", lambda e=e: os.chmod(e, 0o600)))
+    return steps
 
 
 def append_env(target, pairs):
