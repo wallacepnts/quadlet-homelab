@@ -18,7 +18,7 @@ Tmpfs=/tmp:size=16M
 Tmpfs=/run:size=1M,mode=1777
 Tmpfs=/var/cache/nginx:size=64M,mode=1777
 DropCapability=ALL
-User=101
+UserNS=keep-id:uid=101,gid=101
 PidsLimit=256
 NoNewPrivileges=true
 

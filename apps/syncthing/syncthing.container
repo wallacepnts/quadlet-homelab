@@ -19,7 +19,7 @@ Volume=%h/.config/containers/volumes/syncthing/data:/var/syncthing:Z
 ReadOnly=true
 Tmpfs=/tmp:size=64M
 DropCapability=ALL
-User=1000
+UserNS=keep-id:uid=1000,gid=1000
 PidsLimit=256
 NoNewPrivileges=true
 

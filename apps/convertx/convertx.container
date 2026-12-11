@@ -17,7 +17,7 @@ ReadOnly=true
 Tmpfs=/tmp:size=512M
 Tmpfs=/home/convertx:size=256M,mode=1777
 DropCapability=ALL
-User=1000
+UserNS=keep-id:uid=1000,gid=1000
 PidsLimit=512
 NoNewPrivileges=true
 

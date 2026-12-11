@@ -20,7 +20,7 @@ Mount=type=tmpfs,destination=/var/www/app/js,tmpfs-size=160M,tmpfs-mode=0775,tmp
 
 ReadOnly=true
 DropCapability=ALL
-User=1001:1001
+UserNS=keep-id:uid=1001,gid=1001
 PidsLimit=256
 NoNewPrivileges=true
 

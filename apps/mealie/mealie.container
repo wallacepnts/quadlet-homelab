@@ -16,7 +16,7 @@ Volume=%h/.config/containers/volumes/mealie/data:/app/data:Z
 ReadOnly=true
 Tmpfs=/tmp:size=64M
 DropCapability=ALL
-User=911:911
+UserNS=keep-id:uid=911,gid=911
 PidsLimit=256
 NoNewPrivileges=true
 

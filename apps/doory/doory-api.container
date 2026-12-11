@@ -29,7 +29,7 @@ Tmpfs=/tmp:mode=1777,size=128M
 Tmpfs=/app/staticfiles:mode=1777,size=64M
 Tmpfs=/app/.gunicorn:mode=1777,size=1M
 DropCapability=ALL
-User=10001
+UserNS=keep-id:uid=10001,gid=10001
 PidsLimit=512
 NoNewPrivileges=true
 

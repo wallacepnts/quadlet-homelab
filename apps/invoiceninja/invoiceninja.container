@@ -20,7 +20,7 @@ Mount=type=tmpfs,destination=/run,tmpfs-size=8M,tmpfs-mode=0755,U=true
 ReadOnly=true
 Tmpfs=/tmp:size=64M
 DropCapability=ALL
-User=101:101
+UserNS=keep-id:uid=101,gid=101
 PidsLimit=256
 NoNewPrivileges=true
 

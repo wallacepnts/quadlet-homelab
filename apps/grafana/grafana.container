@@ -17,7 +17,7 @@ Volume=%h/.config/containers/volumes/grafana/data:/var/lib/grafana:Z
 ReadOnly=true
 Tmpfs=/tmp:size=64M
 DropCapability=ALL
-User=472
+UserNS=keep-id:uid=472,gid=472
 PidsLimit=256
 NoNewPrivileges=true
 

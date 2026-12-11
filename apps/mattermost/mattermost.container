@@ -22,7 +22,7 @@ Volume=%h/.config/containers/volumes/mattermost/client-plugins:/mattermost/clien
 
 Tmpfs=/tmp:size=1024M
 DropCapability=ALL
-User=2000:2000
+UserNS=keep-id:uid=2000,gid=2000
 PidsLimit=512
 NoNewPrivileges=true
 

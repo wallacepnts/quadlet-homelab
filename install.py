@@ -1135,6 +1135,29 @@ class Service:
                     out.append((origem, uid))
         return out
 
+    def keepid_dirs(self):
+        """[directory] — the folders of the units that run under `UserNS=keep-id`, which are meant to belong to the host user.
+
+        Podman's documentation: with keep-id the user's own uid is mapped to the one in the container, so the files the app writes are the
+        person's and can be read and edited without `podman unshare`. A folder left by an earlier version of the unit (`User=1000` without
+        keep-id) belongs to a subordinate uid instead, and the container could no longer write it.
+        """
+        out = []
+        for u in self.units:
+            if u.suffix != ".container":
+                continue
+            dirs = list(directives(u.read_text()))
+            principal = self.main_unit()
+            if self.manifest.get("options") and principal is not None and u.stem == principal.stem:
+                dirs = apply_container_conf(dirs, manifest.option_unit_conf(self.manifest, self.options, self.dir))
+            if not any(k == "UserNS" and v.startswith("keep-id") for k, v in dirs):
+                continue
+            for valor in (v for k, v in dirs if k == "Volume"):
+                origem = self._expand(valor.split(":")[0])
+                if origem.startswith(str(self.home)) and "$" not in origem and origem not in out:
+                    out.append(origem)
+        return out
+
     def images(self):
         """The `Image=` values, deduplicated, in declaration order.
 
@@ -1748,6 +1771,7 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
         steps.append((f"podman unshare chown -R {uid}:{uid} {diretorio}",
                       lambda d=diretorio, u=uid: run(["podman", "unshare", "chown", "-R",
                                                       f"{u}:{u}", d])))
+    steps.extend(reown_steps(s))
 
     # Before the start, not during it: systemd would pull the image too, but
     # into the journal, leaving the terminal silent for gigabytes at a time.
@@ -2436,6 +2460,8 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
                           f"(User= changed in this version)",
                           lambda d=diretorio, x=uid: run(["podman", "unshare", "chown",
                                                           "-R", f"{x}:{x}", d])))
+    # the other way: a unit that went from User=N to UserNS=keep-id takes its folders back from the subordinate uid
+    steps.extend(reown_steps(s))
 
     # Before writing: a copy left at the old address would go on defining the
     # same unit, and copying over one of the two does not settle which wins.
@@ -2823,6 +2849,7 @@ def plan_restore(s, archive):
                           f"(a backup from another machine carries another subuid)",
                           lambda d=diretorio, u=uid: run(["podman", "unshare", "chown",
                                                           "-R", f"{u}:{u}", d])))
+    steps.extend(reown_steps(s, restored))
     # The tar carries the secret's FILE, but what the service reads is the
     # podman secret — and that one disappears on --remove --purge, or never
     # existed on a fresh machine. Without recreating it, Quadlet cannot resolve
@@ -3077,6 +3104,26 @@ def unit_bytes(source, access, href_local):
 
 def write_unit(source, destination, access, href_local):
     destination.write_bytes(unit_bytes(source, access, href_local))
+
+
+def reown_steps(s, only=None):
+    """Steps that hand a keep-id unit's existing folders back to the host user (`podman unshare chown -R 0:0`: namespace root is the user).
+
+    Planned only where the folder exists and is somebody else's, so an update does not list a chown for every keep-id app each time.
+    `only` limits it to the folders a restore carried.
+    """
+    steps = []
+    for d in s.keepid_dirs():
+        if only is not None and not any(str(d).startswith(str(r)) for r in only):
+            continue
+        try:
+            if not os.path.isdir(d) or os.stat(d).st_uid == os.getuid():
+                continue
+        except OSError:
+            continue
+        steps.append((f"podman unshare chown -R 0:0 {d}  (UserNS=keep-id: the folder is yours, as Podman's documentation describes)",
+                      lambda d=d: run(["podman", "unshare", "chown", "-R", "0:0", d])))
+    return steps
 
 
 def managed_changed(s):

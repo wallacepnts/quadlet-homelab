@@ -16,7 +16,7 @@ Volume=%h/.config/containers/volumes/archivebox/data:/data:Z
 ShmSize=1g
 
 DropCapability=ALL
-User=911:911
+UserNS=keep-id:uid=911,gid=911
 PidsLimit=2048
 NoNewPrivileges=true
 

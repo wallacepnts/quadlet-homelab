@@ -19,7 +19,7 @@ Volume=%h/.config/containers/volumes/penpot/assets:/opt/data/assets:z
 ReadOnly=true
 Tmpfs=/tmp:rw,exec,size=256M
 DropCapability=ALL
-User=1001:1001
+UserNS=keep-id:uid=1001,gid=1001
 PidsLimit=512
 NoNewPrivileges=true
 

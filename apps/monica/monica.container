@@ -16,7 +16,7 @@ Volume=%h/.config/containers/volumes/monica/storage:/var/www/html/storage:Z
 
 Sysctl=net.ipv4.ip_unprivileged_port_start=0
 
-User=1000:1000
+UserNS=keep-id:uid=1000,gid=1000
 PidsLimit=256
 NoNewPrivileges=true
 

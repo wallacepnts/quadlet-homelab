@@ -16,7 +16,7 @@ Volume=%h/.config/containers/volumes/kiwix/data:/data:Z
 ReadOnly=true
 Tmpfs=/tmp:size=32M
 DropCapability=ALL
-User=1001
+UserNS=keep-id:uid=1001,gid=1001
 PidsLimit=256
 NoNewPrivileges=true
 

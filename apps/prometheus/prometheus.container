@@ -14,7 +14,7 @@ Volume=%h/.config/containers/volumes/prometheus/data:/prometheus:Z
 ReadOnly=true
 Tmpfs=/tmp:size=64M
 DropCapability=ALL
-User=65534
+UserNS=keep-id:uid=65534,gid=65534
 PidsLimit=256
 NoNewPrivileges=true
 

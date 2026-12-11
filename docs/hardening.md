@@ -20,7 +20,7 @@ and is maintained by hand.
 | `activepieces-postgres` | yes | **none** + `User=999` |
 | `activepieces-redis` | yes | **none** + `User=999` |
 | `activepieces-worker` | no | 1 (`net_bind_service`) |
-| `actual` | yes | **none** + `User=1000` |
+| `actual` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `adguardhome` | yes | 1 (`net_bind_service`) |
 | `adventurelog` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
 | `adventurelog-db` | yes | **none** + `User=999` |
@@ -28,17 +28,17 @@ and is maintained by hand.
 | `affine-postgres` | yes | **none** + `User=999` |
 | `affine-redis` | yes | **none** + `User=999` |
 | `agent-zero` | no | 3 (`net_bind_service`, `setgid`, `setuid`) |
-| `anki` | yes | **none** + `User=65532` |
+| `anki` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
 | `any-sync-bundle` | yes | 2 (`dac_override`, `fowner`) |
 | `any-sync-bundle-minio` | yes | **none** + `User=1000` |
 | `any-sync-bundle-mongo` | yes | **none** + `User=999` |
 | `any-sync-bundle-mongo44` | yes | **none** + `User=999` |
 | `any-sync-bundle-redis` | yes | **none** + `User=999` |
 | `audiobookshelf` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
-| `authentik` | yes | **none** + `User=1000` |
+| `authentik` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `authentik-postgres` | yes | **none** + `User=70` |
 | `authentik-worker` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) + `User=0` |
-| `beaverhabits` | yes | **none** + `User=1000` |
+| `beaverhabits` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `bentopdf` | yes | **none** |
 | `beszel` | yes | **none** |
 | `beszel-agent` | no | podman default |
@@ -54,52 +54,52 @@ and is maintained by hand.
 | `catalogit-mcp` | yes | **none** |
 | `catalogit-postgres` | yes | **none** + `User=70` |
 | `catalogit-silo` | yes | **none** + `User=1000:1000` |
-| `changedetection` | yes | **none** + `User=1000` |
+| `changedetection` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `chaptarr` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `chaptarr-postgres` | yes | **none** + `User=70` |
 | `collabora` | no | 1 (`sys_chroot`) |
-| `convertx` | yes | **none** + `User=1000` |
+| `convertx` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `cookcli` | yes | **none** + `UserNS=keep-id` |
-| `copyparty` | yes | **none** + `User=1000` |
+| `copyparty` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `cups` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `dashbrr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `dashbrr-postgres` | yes | **none** + `User=70` |
-| `deck-lotus` | yes | **none** + `User=1000` |
+| `deck-lotus` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `edentext` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `edentext-relay` | yes | **none** + `User=1000:1000` |
 | `favicons` | yes | **none** + `UserNS=keep-id:uid=65534,gid=65534` |
 | `favicons-renderer` | yes | **none** + `UserNS=keep-id:uid=65534,gid=65534` |
-| `docuseal` | yes | **none** + `User=1000` |
+| `docuseal` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `doory` | yes | **none** |
 | `doory-ai` | yes | **none** |
-| `doory-api` | yes | **none** + `User=10001` |
-| `doory-mcp` | yes | **none** + `User=10001` |
+| `doory-api` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
+| `doory-mcp` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
 | `doory-postgres` | yes | **none** + `User=70` |
 | `doory-redis` | yes | **none** + `User=999` |
-| `doory-realtime` | yes | **none** + `User=10001` |
-| `donetick` | yes | **none** + `User=1000` |
+| `doory-realtime` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
+| `donetick` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `dozzle` | yes | **none** + `User=1000` |
 | `esphome` | yes | **none** + `UserNS=keep-id` |
 | `excalidash` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `excalidash-backend` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `excalidash-backend-postgres` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `excalidash-postgres` | yes | **none** + `User=70` |
-| `faved` | yes | 1 (`net_bind_service`) + `User=33` |
+| `faved` | yes | 1 (`net_bind_service`) + `UserNS=keep-id:uid=33,gid=33` |
 | `ferdium-server` | no | **none** |
 | `filebrowser` | yes | **none** + `UserNS=keep-id` |
 | `financial-dashboard` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
-| `fmd-server` | yes | **none** + `User=1000` |
+| `fmd-server` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `freshrss` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `freshrss-postgres` | yes | **none** + `User=70` |
 | `frigate` | no | podman default |
-| `ghost` | yes | **none** + `User=1000` |
+| `ghost` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `gitea` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `gitea-mysql` | yes | **none** + `User=999:999` |
 | `gitea-postgres` | yes | **none** + `User=70` |
 | `gitea-runner` | yes | **none** |
-| `grafana` | yes | **none** + `User=472` |
+| `grafana` | yes | **none** + `UserNS=keep-id:uid=472,gid=472` |
 | `grafana-postgres` | yes | **none** + `User=70` |
-| `grimorio` | yes | **none** + `User=1000` |
+| `grimorio` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `headscale` | yes | **none** |
 | `hermes-agent` | no | podman default |
 | `hi-events` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
@@ -107,10 +107,10 @@ and is maintained by hand.
 | `hi-events-redis` | yes | **none** + `User=999` |
 | `holyarrs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `home-assistant` | yes | **none** |
-| `homebox` | yes | **none** + `User=1000` |
+| `homebox` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `homebridge` | no | 5 (`chown`, `dac_override`, `kill`, `setgid`, `setuid`) |
 | `homepage` | yes | **none** |
-| `instagram-monitor` | yes | **none** + `User=10001` |
+| `instagram-monitor` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
 | `immich` | yes | **none** + `UserNS=keep-id` |
 | `immich-machine-learning` | yes | **none** + `UserNS=keep-id` |
 | `immich-machine-learning-cuda` | yes | **none** + `User=0:0` |
@@ -119,7 +119,7 @@ and is maintained by hand.
 | `inkvoice-gotenberg` | yes | **none** |
 | `immich-redis` | yes | **none** + `UserNS=keep-id` |
 | `invio` | no | **none** |
-| `invoiceninja` | yes | **none** + `User=101:101` |
+| `invoiceninja` | yes | **none** + `UserNS=keep-id:uid=101,gid=101` |
 | `invoiceninja-app` | yes | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `invoiceninja-mysql` | yes | **none** + `User=999:999` |
 | `invoiceninja-redis` | yes | **none** + `User=999` |
@@ -129,13 +129,13 @@ and is maintained by hand.
 | `karakeep` | yes | **none** |
 | `karakeep-chrome` | yes | **none** |
 | `karakeep-meilisearch` | yes | **none** |
-| `karaoke-eternal` | yes | **none** + `User=1000` |
+| `karaoke-eternal` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `kimai` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `kimai-mysql` | yes | **none** + `User=999:999` |
-| `kiwix` | yes | **none** + `User=1001` |
-| `koffan` | yes | **none** + `User=1000` |
-| `komga` | yes | **none** + `User=1000` |
-| `librechat` | yes | **none** + `User=1000:1000` |
+| `kiwix` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
+| `koffan` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `komga` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `librechat` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `librechat-admin-panel` | yes | **none** |
 | `librechat-meilisearch` | yes | **none** + `User=1000:1000` |
 | `librechat-mongodb` | yes | **none** + `User=999:999` |
@@ -149,8 +149,8 @@ and is maintained by hand.
 | `librenms-snmptrapd` | no | 7 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
 | `librenms-syslogng` | no | 7 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
 | `lubelogger` | no | **none** |
-| `mailpit` | yes | **none** + `User=1000` |
-| `mattermost` | no | **none** + `User=2000:2000` |
+| `mailpit` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `mattermost` | no | **none** + `UserNS=keep-id:uid=2000,gid=2000` |
 | `mattermost-postgres` | yes | **none** + `User=70` |
 | `may` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `mdrop` | yes | **none** |
@@ -164,7 +164,7 @@ and is maintained by hand.
 | `jellyglance-postgres` | yes | **none** + `User=70` |
 | `lidarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `linkbreeze` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
-| `navidrome` | yes | **none** + `User=1000` |
+| `navidrome` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `nuvio` | yes | 1 (`net_bind_service`) |
 | `nuvio-auth` | no | **none** |
 | `nuvio-dashboard` | no | **none** |
@@ -177,29 +177,29 @@ and is maintained by hand.
 | `nuvio-setup` | yes | **none** |
 | `nuvio-storage` | no | **none** |
 | `obsidian` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
-| `linkwarden` | yes | **none** + `User=1000:1000` |
+| `linkwarden` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `linkwarden-meilisearch` | yes | **none** |
 | `linkwarden-postgres` | yes | **none** + `User=70` |
 | `bookstack` | yes | 6 (`chown`, `dac_override`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `bookstack-mariadb` | yes | **none** + `User=999` |
-| `docmost` | yes | **none** + `User=1000:1000` |
+| `docmost` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `docmost-postgres` | yes | **none** + `User=70` |
 | `docmost-redis` | yes | **none** + `User=999` |
 | `docusaurus` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `octoprint` | no | 3 (`kill`, `setgid`, `setuid`) |
 | `ododash` | yes | 3 (`chown`, `setgid`, `setuid`) |
-| `odoo` | yes | **none** + `User=100:101` |
+| `odoo` | yes | **none** + `UserNS=keep-id:uid=100,gid=101` |
 | `odoo-postgres` | yes | **none** + `User=70` |
-| `ollama` | yes | **none** + `User=1000:1000` |
-| `penpot` | yes | **none** + `User=1001:1001` |
+| `ollama` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `penpot` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
 | `penpot-admin-console` | yes | **none** + `User=65532:65532` |
-| `penpot-backend` | yes | **none** + `User=1001:1001` |
+| `penpot-backend` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
 | `penpot-exporter` | yes | **none** + `User=1001:1001` |
 | `penpot-mailpit` | yes | **none** + `User=1001:1001` |
 | `penpot-mcp` | yes | **none** + `User=node` |
 | `penpot-postgres` | yes | **none** + `User=70` |
 | `penpot-valkey` | yes | **none** + `User=999` |
-| `planka` | yes | **none** + `User=1000:1000` |
+| `planka` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `planka-postgres` | yes | **none** + `User=70` |
 | `romm` | yes | **none** + `UserNS=keep-id` |
 | `romm-mariadb` | yes | **none** + `User=999` |
@@ -213,58 +213,58 @@ and is maintained by hand.
 | `umami` | yes | **none** |
 | `umbrel` | no | podman default |
 | `umami-postgres` | yes | **none** + `User=70` |
-| `unpackerr` | yes | **none** + `User=1000:1000` |
-| `wikijs` | yes | **none** + `User=1000:1000` |
+| `unpackerr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
-| `outline` | yes | **none** + `User=1001:1001` |
+| `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
 | `outline-postgres` | yes | **none** + `User=70` |
 | `outline-redis` | yes | **none** + `User=999` |
-| `firefly-iii` | yes | **none** + `User=33:33` |
+| `firefly-iii` | yes | **none** + `UserNS=keep-id:uid=33,gid=33` |
 | `firefly-iii-cron` | yes | 2 (`setgid`, `setuid`) |
 | `firefly-iii-mariadb` | yes | **none** + `User=999` |
 | `ghostfolio` | yes | **none** + `User=1000:1000` |
 | `ghostfolio-postgres` | yes | **none** + `User=70` |
 | `ghostfolio-redis` | yes | **none** + `User=999` |
-| `libretranslate` | yes | **none** + `User=1032:65534` |
-| `nocodb` | yes | **none** + `User=1000:1000` |
+| `libretranslate` | yes | **none** + `UserNS=keep-id:uid=1032,gid=65534` |
+| `nocodb` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `nocodb-postgres` | yes | **none** + `User=70` |
 | `nocodb-redis` | yes | **none** + `User=999` |
-| `nocodb-worker` | yes | **none** + `User=1000:1000` |
-| `manavault` | yes | **none** + `User=999` |
-| `opentodo` | yes | **none** + `User=65532` |
+| `nocodb-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `manavault` | yes | **none** + `UserNS=keep-id:uid=999,gid=999` |
+| `opentodo` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
 | `photoprism` | yes | **none** |
 | `phylum` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `phylum-postgres` | yes | **none** + `User=70` |
 | `phase-rs` | yes | **none** |
-| `phase-rs-server` | yes | **none** + `User=999` |
+| `phase-rs-server` | yes | **none** + `UserNS=keep-id:uid=999,gid=999` |
 | `pihole` | no | 6 (`chown`, `dac_override`, `kill`, `setfcap`, `setgid`, `setuid`) |
-| `privatebin` | yes | **none** + `User=65534` |
+| `privatebin` | yes | **none** + `UserNS=keep-id:uid=65534,gid=65534` |
 | `librespeed` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `comfyui` | no | **none** |
 | `compdesk` | yes | **none** + `User=1001:1001` |
 | `compdesk-init` | yes | 3 (`chown`, `dac_override`, `fowner`) + `User=0:0` |
 | `compdesk-postgres` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
-| `code-server` | yes | **none** + `User=1000:1000` |
+| `code-server` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `pairdrop` | yes | **none** + `User=65534` |
 | `grocy` | no | 6 (`chown`, `dac_override`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `haproxy-manager` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
-| `archivebox` | no | **none** + `User=911:911` |
+| `archivebox` | no | **none** + `UserNS=keep-id:uid=911,gid=911` |
 | `attic` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `attic-postgres` | yes | **none** + `User=70` |
-| `mealie` | yes | **none** + `User=911:911` |
+| `mealie` | yes | **none** + `UserNS=keep-id:uid=911,gid=911` |
 | `mealie-postgres` | yes | **none** + `User=70` |
 | `pinchflat` | no | **none** |
-| `wizarr` | yes | **none** + `User=1000:1000` |
-| `qbittorrent` | yes | **none** + `User=1000:1000` |
+| `wizarr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `qbittorrent` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `flaresolverr` | no | **none** |
-| `autobrr` | yes | **none** + `User=1000:1000` |
+| `autobrr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wallos` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
-| `wealthfolio` | yes | **none** + `User=1000:1000` |
-| `trilium` | yes | **none** + `User=1000:1000` |
-| `flatnotes` | no | **none** + `User=1000:1000` |
+| `wealthfolio` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `trilium` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `flatnotes` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
-| `recyclarr` | yes | **none** + `User=1000` |
+| `recyclarr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `savapage` | no | 8 (`audit_write`, `chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `seerr` | yes | **none** + `UserNS=keep-id` |
@@ -272,10 +272,10 @@ and is maintained by hand.
 | `staaash` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `staaash-postgres` | yes | **none** + `User=70` |
 | `staaash-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
-| `memos` | yes | **none** + `User=1000` |
+| `memos` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `memos-postgres` | yes | **none** + `User=70` |
-| `metube` | yes | **none** + `User=1000` |
-| `monica` | no | podman default + `User=1000:1000` |
+| `metube` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `monica` | no | podman default + `UserNS=keep-id:uid=1000,gid=1000` |
 | `monica-postgres` | yes | **none** + `User=70` |
 | `n8n` | no | **none** + `UserNS=keep-id` |
 | `n8n-postgres` | yes | **none** + `User=70` |
@@ -291,7 +291,7 @@ and is maintained by hand.
 | `nextcloud-web` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `nginx` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `node-red` | no | **none** + `UserNS=keep-id` |
-| `ntfy` | yes | **none** + `User=1000` |
+| `ntfy` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `omni-tools` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `openwa` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `openwebui` | no | **none** |
@@ -310,7 +310,7 @@ and is maintained by hand.
 | `owntracks-mosquitto` | yes | **none** + `User=1883` |
 | `owntracks-recorder` | no | podman default |
 | `opengym` | no | 3 (`net_bind_service`, `setgid`, `setuid`) |
-| `opengym-api` | yes | **none** + `User=1000` |
+| `opengym-api` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `openresto` | yes | **none** + `User=101:101` |
 | `openresto-backend` | yes | 4 (`chown`, `fowner`, `setgid`, `setuid`) |
 | `openresto-frontend` | yes | **none** + `User=1000:1000` |
@@ -319,7 +319,7 @@ and is maintained by hand.
 | `paperless-ngx-gotenberg` | yes | **none** |
 | `paperless-ngx-postgres` | yes | **none** + `User=70` |
 | `paperless-ngx-tika` | yes | **none** |
-| `phase` | yes | **none** + `User=101` |
+| `phase` | yes | **none** + `UserNS=keep-id:uid=101,gid=101` |
 | `phase-backend` | yes | **none** |
 | `phase-frontend` | yes | **none** |
 | `phase-postgres` | yes | **none** + `User=70` |
@@ -327,12 +327,12 @@ and is maintained by hand.
 | `phase-worker` | yes | **none** |
 | `pkvault` | yes | 4 (`chown`, `dac_override`, `setgid`, `setuid`) |
 | `postfix` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
-| `postiz` | yes | **none** + `User=33` |
+| `postiz` | yes | **none** + `UserNS=keep-id:uid=33,gid=33` |
 | `postiz-postgres` | yes | **none** + `User=70` |
 | `postiz-redis` | yes | **none** + `User=999` |
 | `postiz-temporal` | no | **none** |
 | `postiz-temporal-postgres` | yes | **none** + `User=999` |
-| `prometheus` | yes | **none** + `User=65534` |
+| `prometheus` | yes | **none** + `UserNS=keep-id:uid=65534,gid=65534` |
 | `proxmox` | no | podman default |
 | `proxmox-backup` | no | podman default |
 | `proxmox-dm` | no | podman default |
@@ -340,7 +340,7 @@ and is maintained by hand.
 | `rclone` | yes | **none** + `UserNS=keep-id` |
 | `retrom` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `romarr` | yes | 3 (`chown`, `setgid`, `setuid`) |
-| `searxng` | yes | **none** + `User=977` |
+| `searxng` | yes | **none** + `UserNS=keep-id:uid=977,gid=977` |
 | `securo` | yes | **none** + `User=101:101` |
 | `securo-backend` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `securo-beat` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -349,7 +349,7 @@ and is maintained by hand.
 | `securo-redis` | yes | **none** + `User=999` |
 | `securo-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `stirling-pdf` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
-| `syncthing` | yes | **none** + `User=1000` |
+| `syncthing` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `tor` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `torqvoice` | yes | **none** + `UserNS=keep-id:uid=1001,gid=65533` |
 | `torqvoice-postgres` | yes | **none** + `User=70` |
@@ -357,15 +357,15 @@ and is maintained by hand.
 | `toolbx-fedora` | no | podman default + `UserNS=keep-id` |
 | `toolbx-rhel` | no | podman default + `UserNS=keep-id` |
 | `toolbx-ubuntu` | no | podman default + `UserNS=keep-id` |
-| `traccar` | yes | **none** + `User=1000` |
+| `traccar` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `tsdproxy` | no | **none** |
-| `uptime-kuma` | yes | **none** + `User=1000` |
+| `uptime-kuma` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `uptime-kuma-mariadb` | yes | **none** + `User=999` |
 | `vaultwarden` | yes | 1 (`net_bind_service`) |
 | `vaultwarden-mariadb` | yes | **none** + `User=999` |
 | `vaultwarden-postgres` | yes | **none** + `User=70` |
 | `vaultzap` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
-| `vikunja` | yes | **none** + `User=1000` |
+| `vikunja` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `vikunja-postgres` | yes | **none** + `User=70` |
 | `chromeos` | no | podman default + 1 add |
 | `macos` | no | podman default + 1 add |
@@ -446,8 +446,8 @@ works, and only the message proves why it cannot go further.
 | `pkvault` | `Tmpfs=/var/lib/nginx/tmp` without `mode=1777` | uploading a save answers 500: `open() "/var/lib/nginx/tmp/client_body/0000000001" failed (13: Permission denied)` — nginx spools any body over 16 KB there, and the tmpfs comes up owned by root. Podman's `--tmpfs` has no `uid=`; the subfolders nginx creates inside are still `0700 nginx` |
 | `pkvault` | `User=100` | `Error: Can't drop privilege as nonroot user` — the image's `supervisord.conf` declares `user=root` |
 | `postiz-temporal` | `ReadOnly=true` | `unable to create open /etc/temporal/config/docker.yaml: read-only file system` — the entrypoint renders its configuration there on every start |
-| `postiz` | `DropCapability=ALL` while root | the container stays `Up` with the app dead: nginx exits on `mkdir() "/var/lib/nginx/body" failed (13: Permission denied)`. Root needs four to run nginx, and each one missing fails differently: no `CHOWN` → `chown("/var/lib/nginx/body", 100) failed (1)`; no `DAC_OVERRIDE` → the same `mkdir`; no `SETGID` or `SETUID` → `worker process exited with fatal code 2`. `User=33` needs none of them |
-| `postiz` | `User=1000` | `open() "/var/log/nginx/access.log" failed (13: Permission denied)` — a tmpfs over `/var/log/nginx` is filled with a copy of the image's `access.log`, owned by `www-data` with mode 0640. Use `User=33` |
+| `postiz` | `DropCapability=ALL` while root | the container stays `Up` with the app dead: nginx exits on `mkdir() "/var/lib/nginx/body" failed (13: Permission denied)`. Root needs four to run nginx, and each one missing fails differently: no `CHOWN` → `chown("/var/lib/nginx/body", 100) failed (1)`; no `DAC_OVERRIDE` → the same `mkdir`; no `SETGID` or `SETUID` → `worker process exited with fatal code 2`. `UserNS=keep-id:uid=33,gid=33` needs none of them |
+| `postiz` | `User=1000` | `open() "/var/log/nginx/access.log" failed (13: Permission denied)` — a tmpfs over `/var/log/nginx` is filled with a copy of the image's `access.log`, owned by `www-data` with mode 0640. Use `UserNS=keep-id:uid=33,gid=33` |
 | `postiz` | `HOME=/root` as a non-root user | `EACCES: permission denied, mkdir '/root/.pm2/logs'` — `/root` is 0700, so no tmpfs under it is reachable. The unit points `HOME` at its own tmpfs |
 | `postiz` | `ReadOnly=true` with `/root/.cache` as a volume | the backend sometimes never opens port 3000, with no error in any log: 2 of 9 starts, against 0 of 18 with the cache on a tmpfs in the lab — and 1 of 4 in the installed unit, which has the tmpfs, so it is not the whole cause. `pm2 restart backend` brings it up. The cache is 244 MB that `pnpm dlx prisma` downloads on every start |
 | `postiz` | `PidsLimit=256` | the repository's default is too tight here: 197 at rest, peak 202. The unit uses 512 |
@@ -558,7 +558,7 @@ that was not measured under load. A start takes a couple of minutes, hence `Heal
 ### anki
 
 Everything, measured on `26.08-distroless`: read-only root with no `/tmp`
-(a 3 MB media file synced without one), no capabilities, `User=65532`. Tested
+(a 3 MB media file synced without one), no capabilities, `UserNS=keep-id:uid=65532,gid=65532`. Tested
 with a real client — login, a wrong password refused, a note and a media file
 uploaded from one collection and downloaded into another.
 
@@ -702,7 +702,7 @@ was added and a job spooled to it, and the printer survived a restart. Not teste
 
 ### docuseal
 
-The whole ladder: `ReadOnly=true`, every capability dropped, `User=1000`.
+The whole ladder: `ReadOnly=true`, every capability dropped, `UserNS=keep-id:uid=1000,gid=1000`.
 Measured with the application serving — Puma listening and the interface
 answering — not just with the container up.
 
@@ -728,10 +728,10 @@ form: the image ships no shell, so `CMD-SHELL` would fail.
 
 The whole ladder, measured: `ReadOnly=true` with tmpfs on `/tmp`, `/var/run`
 and `/var/log/apache2`, every capability dropped except `NET_BIND_SERVICE`, and
-`User=33`.
+`UserNS=keep-id:uid=33,gid=33`.
 
 The capability is there because Apache listens on port 80 **inside** the
-container, which is privileged. The `User=33` is www-data, the user the image
+container, which is privileged. The `UserNS=keep-id:uid=33,gid=33` is www-data, the user the image
 itself drops to — without it the volume belongs to root and the app answers
 with an empty page after silently failing to write: `touch: cannot touch
 '/var/www/html/storage/...': Permission denied`. `qh` does the `podman unshare
@@ -766,13 +766,13 @@ The project's compose has four containers: the server, the machine learning (fac
 ### instagram-monitor
 
 Everything, measured on `v4.0.2`: read-only root with `/tmp`, no capabilities,
-`User=10001` (the image's built-in `instagram` user). `PodmanArgs=--init`
+`UserNS=keep-id:uid=10001,gid=10001` (the image's built-in `instagram` user). `PodmanArgs=--init`
 because the Python process spawns children (instaloader sessions) that need
 proper zombie reaping — the upstream compose sets `init: true`.
 
 ### kiwix
 
-The whole ladder: `ReadOnly=true`, every capability dropped, `User=1001` — the
+The whole ladder: `ReadOnly=true`, every capability dropped, `UserNS=keep-id:uid=1001,gid=1001` — the
 `user` the image itself runs as. Measured with a real library downloaded and
 served, not just with the container up.
 
@@ -785,7 +785,7 @@ needs a restart.
 
 ### komga
 
-The whole ladder: `ReadOnly=true`, every capability dropped, `User=1000`.
+The whole ladder: `ReadOnly=true`, every capability dropped, `UserNS=keep-id:uid=1000,gid=1000`.
 Measured with the application actually up — `Started ApplicationKt` in the log
 and `/actuator/health` answering 200 — not just with the container running.
 
@@ -812,7 +812,7 @@ Idle, the app takes ~155 MB (150 processes), the dispatcher ~71 MB (72), MariaDB
 
 ### monica
 
-The project's image moved: `ghcr.io/monicahq/monica-next` no longer answers (the registry denies it), and the repository's `main` is now the v6 preview, built as **`ghcr.io/monicahq/monica`** with only branch tags (`main-apache`, `main-fpm`, `main-fpm-alpine`) and `latest-apache`: no version tag exists for it (the releases, `v6.0.0-preview.2` among them, publish none), so the unit keeps the digest pin (rule 9) on `main-apache`, amd64 only. The pinned digest is the index's, taken from the registry (`Docker-Content-Digest`), not the one `podman inspect` shows (that is the amd64 manifest's). **The image now runs as `monica` (1000)** and Apache has to bind port 80: the unit says `User=1000:1000` (so `qh` gives the data folder to that uid; without it the entrypoint dies at `mkdir: cannot create directory 'storage/logs'`) and `Sysctl=net.ipv4.ip_unprivileged_port_start=0` (as seafile, wordpress and octoprint do). Measured through systemd: migrations and seeders run on the first start, `/login`, `/register` and `/up` answer 200, the SQLite file is written by uid 1000, healthy. Sign-up goes through the page's own script, so it was not exercised from the command line. `ReadOnly` and `DropCapability=ALL` were not tried on the preview.
+The project's image moved: `ghcr.io/monicahq/monica-next` no longer answers (the registry denies it), and the repository's `main` is now the v6 preview, built as **`ghcr.io/monicahq/monica`** with only branch tags (`main-apache`, `main-fpm`, `main-fpm-alpine`) and `latest-apache`: no version tag exists for it (the releases, `v6.0.0-preview.2` among them, publish none), so the unit keeps the digest pin (rule 9) on `main-apache`, amd64 only. The pinned digest is the index's, taken from the registry (`Docker-Content-Digest`), not the one `podman inspect` shows (that is the amd64 manifest's). **The image now runs as `monica` (1000)** and Apache has to bind port 80: the unit says `UserNS=keep-id:uid=1000,gid=1000` (so `qh` gives the data folder to that uid; without it the entrypoint dies at `mkdir: cannot create directory 'storage/logs'`) and `Sysctl=net.ipv4.ip_unprivileged_port_start=0` (as seafile, wordpress and octoprint do). Measured through systemd: migrations and seeders run on the first start, `/login`, `/register` and `/up` answer 200, the SQLite file is written by uid 1000, healthy. Sign-up goes through the page's own script, so it was not exercised from the command line. `ReadOnly` and `DropCapability=ALL` were not tried on the preview.
 
 **The database is the install option** (`database`): `sqlite` (the default, the project's own) or `postgres`, PostgreSQL 17 in its own container (`monica-postgres`, `User=70`) on a private network. The preview's `config/database.php` lists `sqlite`, `mysql`, `mariadb`, `pgsql` and `sqlsrv`; PostgreSQL is the one offered next to SQLite. The `DB_DATABASE` that used to sit in the unit moved to the option's `.env` lines (the unit's `Environment=` would have beaten the `.env`), with `DB_CONNECTION`. Measured through `qh` with PostgreSQL: the migrations created 126 tables in the `monica` database and `/register` answered 200; with SQLite the page answered as before. As with other options, the `.env` is kept when a service is removed, so switching databases on a machine that had the other means clearing the `DB_*` lines by hand.
 
@@ -859,7 +859,7 @@ Healthy takes a few seconds and ~60 MB for the two. Tested through the tailnet a
 
 ### deck-lotus
 
-One Node container with SQLite. It took every flag, tested with the app running (sign-in through the API, the card data imported, the health check): `ReadOnly=true` with a 64 MB `/tmp` on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000` (the image's own `node` user; the engine does the `podman unshare chown` of the data folder). The image runs as root if `User=` is left out. The first start imports the MTGJSON card data into `/app/data` (about 550 MB, three to four minutes), so the health check waits 300 s before it counts.
+One Node container with SQLite. It took every flag, tested with the app running (sign-in through the API, the card data imported, the health check): `ReadOnly=true` with a 64 MB `/tmp` on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the image's own `node` user; the engine does the `podman unshare chown` of the data folder). The image runs as root if `User=` is left out. The first start imports the MTGJSON card data into `/app/data` (about 550 MB, three to four minutes), so the health check waits 300 s before it counts.
 
 ### doory
 
@@ -906,11 +906,11 @@ The self-hosted build (`bentopdf-simple`; the project's plain `bentopdf` image i
 
 ### flatnotes
 
-A Python (FastAPI/uvicorn) server with a Vue front end, the notes as plain `.md` files in `/data` and a search index beside them. Its start script runs `chown -R` and `gosu` only when it starts as root; with `--user` it `exec`s uvicorn as it is. It took `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000`, tested running with podman and installed through `qh` (the token login over the tailnet address with the generated password, a wrong one answering 401, the API answering 401 without the token, a note created through the API and found by the search, saved as `QH test.md`): the engine does the `podman unshare chown` of the data folder. `ReadOnly=true` was refused: at each start it rewrites `client/dist/index.html` inside the image (`OSError: [Errno 30] Read-only file system: 'client/dist/index.html'`), and a single file of the code folder cannot be a tmpfs. 4 processes at rest; it stops in under a second.
+A Python (FastAPI/uvicorn) server with a Vue front end, the notes as plain `.md` files in `/data` and a search index beside them. Its start script runs `chown -R` and `gosu` only when it starts as root; with `--user` it `exec`s uvicorn as it is. It took `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000`, tested running with podman and installed through `qh` (the token login over the tailnet address with the generated password, a wrong one answering 401, the API answering 401 without the token, a note created through the API and found by the search, saved as `QH test.md`): the engine does the `podman unshare chown` of the data folder. `ReadOnly=true` was refused: at each start it rewrites `client/dist/index.html` inside the image (`OSError: [Errno 30] Read-only file system: 'client/dist/index.html'`), and a single file of the code folder cannot be a tmpfs. 4 processes at rest; it stops in under a second.
 
 ### trilium
 
-Node (Express) with a bundled front end, SQLite in `/home/node/trilium-data`. Its start script runs `usermod`/`groupmod`/`chown -R /home/node` and `su`s to `node` only when it starts as root; started with `--user 1000` it `exec`s node as it is. It took every flag, tested running with podman and installed through `qh` (the first-run `new-document` and `set-password` steps, the password login over the tailnet address with the session then authenticating `/api/options` and a note created through the ETAPI with its token): `ReadOnly=true` with a 128 MB `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000` (the engine does the `podman unshare chown` of the data folder). 4 processes at rest; it stops in under a second. The probe is its `/api/health-check`.
+Node (Express) with a bundled front end, SQLite in `/home/node/trilium-data`. Its start script runs `usermod`/`groupmod`/`chown -R /home/node` and `su`s to `node` only when it starts as root; started with `--user 1000` it `exec`s node as it is. It took every flag, tested running with podman and installed through `qh` (the first-run `new-document` and `set-password` steps, the password login over the tailnet address with the session then authenticating `/api/options` and a note created through the ETAPI with its token): `ReadOnly=true` with a 128 MB `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the engine does the `podman unshare chown` of the data folder). 4 processes at rest; it stops in under a second. The probe is its `/api/health-check`.
 
 ### vaultwarden
 
@@ -923,7 +923,7 @@ Measured (2026-12-10, through systemd, in renamed copies: **the real vault of th
 
 ### wealthfolio
 
-One Rust server (Axum) with a React front end, SQLite in `/data`. The image already runs as its own user (`wealthfolio`, 1000) and ships only busybox, with no `curl`. It took every flag, tested running with podman and installed through `qh` (the password login over the tailnet address: the right password answers `authenticated: true`, a wrong one 401, and the API answers 401 without the session cookie): `ReadOnly=true` with a 64 MB `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000` (the engine does the `podman unshare chown` of the data folder; without `User=` in the unit it did not, and the server stopped with `PROFILE_UNAVAILABLE: Permission denied`). Three things come from the server itself. It refuses to start on a non-loopback address with no authentication (`WF_AUTH_PASSWORD_HASH`, an Argon2id PHC string, with no `_FILE` variant, so it has to be an environment secret), and refuses `WF_CORS_ALLOW_ORIGINS=*` once there is a password, so the tailnet origin is set in the `.env`. The hash is made by the secret recipe from the generated password with the host's OpenSSL (`openssl kdf … ARGON2ID`, 3.2 or newer), and the password itself is mounted as a root-only `0400` file in `/tmp` that the app (uid 1000) cannot read: a mount in `/run/secrets` fails on a read-only root (`make mountpoint "/run/secrets/password": read-only file system`). The password reaches `openssl` on its command line for a moment, as it has no way to read it from stdin. As PID 1 the server ignores SIGTERM and SIGINT (`podman stop` waited out the whole timeout and killed it, 137, at any point after the start), so the unit runs it under `RunInit=true`, where it stops in under half a second by the signal (143); `SuccessExitStatus=143` makes that a clean stop. The probe is the image's own `busybox wget` against `/api/v1/healthz`.
+One Rust server (Axum) with a React front end, SQLite in `/data`. The image already runs as its own user (`wealthfolio`, 1000) and ships only busybox, with no `curl`. It took every flag, tested running with podman and installed through `qh` (the password login over the tailnet address: the right password answers `authenticated: true`, a wrong one 401, and the API answers 401 without the session cookie): `ReadOnly=true` with a 64 MB `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the engine does the `podman unshare chown` of the data folder; without `User=` in the unit it did not, and the server stopped with `PROFILE_UNAVAILABLE: Permission denied`). Three things come from the server itself. It refuses to start on a non-loopback address with no authentication (`WF_AUTH_PASSWORD_HASH`, an Argon2id PHC string, with no `_FILE` variant, so it has to be an environment secret), and refuses `WF_CORS_ALLOW_ORIGINS=*` once there is a password, so the tailnet origin is set in the `.env`. The hash is made by the secret recipe from the generated password with the host's OpenSSL (`openssl kdf … ARGON2ID`, 3.2 or newer), and the password itself is mounted as a root-only `0400` file in `/tmp` that the app (uid 1000) cannot read: a mount in `/run/secrets` fails on a read-only root (`make mountpoint "/run/secrets/password": read-only file system`). The password reaches `openssl` on its command line for a moment, as it has no way to read it from stdin. As PID 1 the server ignores SIGTERM and SIGINT (`podman stop` waited out the whole timeout and killed it, 137, at any point after the start), so the unit runs it under `RunInit=true`, where it stops in under half a second by the signal (143); `SuccessExitStatus=143` makes that a clean stop. The probe is the image's own `busybox wget` against `/api/v1/healthz`.
 
 ### wallos
 
@@ -931,7 +931,7 @@ PHP-FPM behind nginx on Alpine, SQLite in `db/`, with crond for the reminders. I
 
 ### autobrr
 
-One Go binary, SQLite in `/config`. It took every flag, tested running (the onboarding of the first account through `/api/auth/onboard`, the login, the settings answering and a filter written to the database through the API): `ReadOnly=true` with a 32 MB `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000` (the engine does the `podman unshare chown` of the config folder). The probe is its `/api/healthz/liveness`. It stops in under half a second.
+One Go binary, SQLite in `/config`. It took every flag, tested running (the onboarding of the first account through `/api/auth/onboard`, the login, the settings answering and a filter written to the database through the API): `ReadOnly=true` with a 32 MB `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the engine does the `podman unshare chown` of the config folder). The probe is its `/api/healthz/liveness`. It stops in under half a second.
 
 ### flaresolverr
 
@@ -939,13 +939,13 @@ Python driving a real headless Chrome through undetected-chromedriver. The image
 
 ### qbittorrent
 
-**The default image is the project's own** (`qbittorrentofficial/qbittorrent-nox`, which the project documents and maintains; its tags are `5.3.1-1`, so the shape is `{version}-1`). It was exercised running: the WebUI, the login with the temporary password (204), a magnet added through the API (the default save path `/downloads`, which is why the unit also mounts it), the probe (the image's `curl`) and the stop (3 s, exit 0, under its `tini`). It runs with `ReadOnly=true`, `DropCapability=ALL` and `User=1000:1000` (the image starts as root and drops to `qbtUser` with `doas`; started as 1000 it skips that): `podman diff` showed only the volumes, so no tmpfs besides `/tmp` was needed and **no capability**, unlike the linuxserver image. The project asks for `--stop-timeout 1800` so qBittorrent has time to save its state, and the unit has `TimeoutStopSec=1800`. The profile is at `/config/qBittorrent/config/qBittorrent.conf` (in the linuxserver image it is `/config/qBittorrent/qBittorrent.conf`), so **changing the image later means starting another configuration**: the choice is made at the custom install and kept. The variables are `QBT_LEGAL_NOTICE=confirm`, `QBT_WEBUI_PORT` and `QBT_TORRENTING_PORT`; the linuxserver option turns on `WEBUI_PORT` and `TORRENTING_PORT` and a drop-in (`options/image-linuxserver.container.conf`) gives back what that image needs: `ReadOnly=false`, `User=0:0` and the five capabilities below. The pinned version follows the chosen image's repository (`5.3.1` in the linuxserver one).
+**The default image is the project's own** (`qbittorrentofficial/qbittorrent-nox`, which the project documents and maintains; its tags are `5.3.1-1`, so the shape is `{version}-1`). It was exercised running: the WebUI, the login with the temporary password (204), a magnet added through the API (the default save path `/downloads`, which is why the unit also mounts it), the probe (the image's `curl`) and the stop (3 s, exit 0, under its `tini`). It runs with `ReadOnly=true`, `DropCapability=ALL` and `UserNS=keep-id:uid=1000,gid=1000` (the image starts as root and drops to `qbtUser` with `doas`; started as 1000 it skips that): `podman diff` showed only the volumes, so no tmpfs besides `/tmp` was needed and **no capability**, unlike the linuxserver image. The project asks for `--stop-timeout 1800` so qBittorrent has time to save its state, and the unit has `TimeoutStopSec=1800`. The profile is at `/config/qBittorrent/config/qBittorrent.conf` (in the linuxserver image it is `/config/qBittorrent/qBittorrent.conf`), so **changing the image later means starting another configuration**: the choice is made at the custom install and kept. The variables are `QBT_LEGAL_NOTICE=confirm`, `QBT_WEBUI_PORT` and `QBT_TORRENTING_PORT`; the linuxserver option turns on `WEBUI_PORT` and `TORRENTING_PORT` and a drop-in (`options/image-linuxserver.container.conf`) gives back what that image needs: `ReadOnly=false`, `User=0:0` and the five capabilities below. The pinned version follows the chosen image's repository (`5.3.1` in the linuxserver one).
 
 **The linuxserver.io image (the `image=linuxserver` install option).** It is the s6-overlay `qbittorrent-nox`. It runs as root at the start, so it took `DropCapability=ALL` with five back, each found by taking it out of a working set and tested running (the WebUI, the login with the temporary password, a magnet added through the API into `/data`): `CHOWN` (`chown: changing ownership of '/app': Operation not permitted`), `DAC_OVERRIDE` (without it the WebUI still answers but the settings are never saved: `mkdir: cannot create directory '/config/qBittorrent': Permission denied`), `SETUID` and `SETGID` (`s6-applyuidgid: fatal: unable to setuid` / `unable to set supplementary group list`) and `KILL` (the stop: 30 s without it, 7 s with it, as with grocy). The WebUI port is 8169 on both sides of `PublishPort`, with `WEBUI_PORT=8169`: qBittorrent compares the port of a request with its own and answers 401 to everything when they differ (a host port of 18169 in front of 8080 refused even `GET /`); through tsdproxy, the login answered 204 at the tailnet address. Torrents use 6882, since 6881 is Deluge's.
 
 ### wizarr
 
-Flask under gunicorn, run through `uv`, SQLite in `/data/database`. Its start script adds a user, `chown`s and `su-exec`s only when it starts as root; started as 1000 it just applies the migrations and runs. It took every flag, tested running (the redirect to the first-run setup, the admin account created through that form with its CSRF token, the login and the admin pages answering, the database written): `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000` (the engine does the `podman unshare chown` of the data folder), with three tmpfs. Each was found by an error: `/tmp`; `/app/.cache` (`uv run` makes its cache there: `failed to create directory '/app/.cache/uv': Read-only file system (os error 30)`, and the container exits); and `/app/.gunicorn` (gunicorn's control socket: without it the app runs but logs `Control server error: [Errno 30] Read-only file system: '/app/.gunicorn'`). It stops in under a second.
+Flask under gunicorn, run through `uv`, SQLite in `/data/database`. Its start script adds a user, `chown`s and `su-exec`s only when it starts as root; started as 1000 it just applies the migrations and runs. It took every flag, tested running (the redirect to the first-run setup, the admin account created through that form with its CSRF token, the login and the admin pages answering, the database written): `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the engine does the `podman unshare chown` of the data folder), with three tmpfs. Each was found by an error: `/tmp`; `/app/.cache` (`uv run` makes its cache there: `failed to create directory '/app/.cache/uv': Read-only file system (os error 30)`, and the container exits); and `/app/.gunicorn` (gunicorn's control socket: without it the app runs but logs `Control server error: [Errno 30] Read-only file system: '/app/.gunicorn'`). It stops in under a second.
 
 ### pinchflat
 
@@ -953,7 +953,7 @@ An Elixir release with yt-dlp, FFmpeg and Deno, SQLite in `/config`, the videos 
 
 ### mealie
 
-FastAPI with a Nuxt front end, SQLite in `/app/data`. Its start script switches user with `gosu` only when it starts as root; started as the `PUID` it expects (911), it runs as it is. It took every flag, tested running with podman and installed through `qh` (the migrations on the first start, the default login over the tailnet address with the `mealie.access_token` cookie then authenticating `/api/users/self`, a recipe created through the API, and a recipe imported from a URL, which makes the server fetch an outside page): `ReadOnly=true` with a 64 MB `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `User=911:911` (the engine does the `podman unshare chown` of the data folder). 4 processes at rest; it stops in under 2 s. The probe is the image's own `healthcheck.sh`. Right after the start, an `Exception in ASGI application … RuntimeError: No response returned.` can show up once or twice: Starlette's middleware when a client hangs up mid-request (the first probes), not a failure.
+FastAPI with a Nuxt front end, SQLite in `/app/data`. Its start script switches user with `gosu` only when it starts as root; started as the `PUID` it expects (911), it runs as it is. It took every flag, tested running with podman and installed through `qh` (the migrations on the first start, the default login over the tailnet address with the `mealie.access_token` cookie then authenticating `/api/users/self`, a recipe created through the API, and a recipe imported from a URL, which makes the server fetch an outside page): `ReadOnly=true` with a 64 MB `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=911,gid=911` (the engine does the `podman unshare chown` of the data folder). 4 processes at rest; it stops in under 2 s. The probe is the image's own `healthcheck.sh`. Right after the start, an `Exception in ASGI application … RuntimeError: No response returned.` can show up once or twice: Starlette's middleware when a client hangs up mid-request (the first probes), not a failure.
 
 The default is the project's own: SQLite (`DB_ENGINE` defaults to `sqlite`, and its install page shows it first). The install option **database** adds **PostgreSQL 17**, the project's second page (`DB_ENGINE=postgres`, `POSTGRES_SERVER=db`, `POSTGRES_PORT`,
 `POSTGRES_DB`, `POSTGRES_USER`, and the password from the secret `mealie-db-password`), in `mealie-postgres` (`postgres:17.11-alpine`, `ReadOnly`, `DropCapability=ALL`, `User=70`) on a network of its own. It gains what the project itself says it is for (data on network storage, where SQLite is
@@ -988,7 +988,7 @@ Three units that **follow the project's compose** (`docker/docker-compose.yml`, 
 
 ### linkwarden
 
-Next.js with a worker (tsx) that archives each page in a headless Chromium (Playwright), run together by `concurrently`, plus PostgreSQL and Meilisearch on a private network. **PostgreSQL is not a choice here**: `packages/prisma/schema.prisma` fixes `provider = "postgresql"` (Prisma), so there is no SQLite mode to prefer. It took every flag on the app, tested running with podman and installed through `qh` (the account registered, the credentials login, a collection and a link saved, and the worker producing the screenshot, the PDF, the single-file HTML and the readability JSON in `archives/`, found afterwards by the search; on the tailnet address NextAuth builds its URLs on the https name, issues its `__Host-` and `__Secure-` cookies and refuses a wrong password with 401): `ReadOnly=true` with a 256 MB `/tmp` (the browser's scratch space, 1 MB used after an archive), `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000` (the engine does the `podman unshare chown` of the data folder), 15 processes at rest. The image's command runs `prisma migrate deploy` before the server, and Prisma needs the connection address in the environment while the password is a secret, so `Entrypoint=/bin/sh` rebuilds the original command with `DATABASE_URL` made from the secret, as AFFiNE does. The Chromium is the app's own (no separate `chrome` container as in Karakeep). When stopped, `concurrently -k` exits 1 and Meilisearch exits 143 (SIGTERM), which systemd read as `failed`: `SuccessExitStatus=1` and `SuccessExitStatus=143` make those stops clean. PostgreSQL (`postgres:16-alpine`, `User=70`, read-only with `/tmp` and `/var/run/postgresql` on tmpfs) and Meilisearch (`v1.13.3`) stay on the versions the project's compose validates. **Search is the install option** (`search`): `meilisearch` (the default, what the project's compose runs) or `database`, which leaves out the Meilisearch container and its key. The app builds its Meilisearch client only when `MEILI_MASTER_KEY` is set and otherwise searches through Prisma, so the lean mode was measured to register, log in, save a link and find it by name, and to survive a restart; the full mode found the same link again over the same data, and an install made before the option reads as `meilisearch`.
+Next.js with a worker (tsx) that archives each page in a headless Chromium (Playwright), run together by `concurrently`, plus PostgreSQL and Meilisearch on a private network. **PostgreSQL is not a choice here**: `packages/prisma/schema.prisma` fixes `provider = "postgresql"` (Prisma), so there is no SQLite mode to prefer. It took every flag on the app, tested running with podman and installed through `qh` (the account registered, the credentials login, a collection and a link saved, and the worker producing the screenshot, the PDF, the single-file HTML and the readability JSON in `archives/`, found afterwards by the search; on the tailnet address NextAuth builds its URLs on the https name, issues its `__Host-` and `__Secure-` cookies and refuses a wrong password with 401): `ReadOnly=true` with a 256 MB `/tmp` (the browser's scratch space, 1 MB used after an archive), `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the engine does the `podman unshare chown` of the data folder), 15 processes at rest. The image's command runs `prisma migrate deploy` before the server, and Prisma needs the connection address in the environment while the password is a secret, so `Entrypoint=/bin/sh` rebuilds the original command with `DATABASE_URL` made from the secret, as AFFiNE does. The Chromium is the app's own (no separate `chrome` container as in Karakeep). When stopped, `concurrently -k` exits 1 and Meilisearch exits 143 (SIGTERM), which systemd read as `failed`: `SuccessExitStatus=1` and `SuccessExitStatus=143` make those stops clean. PostgreSQL (`postgres:16-alpine`, `User=70`, read-only with `/tmp` and `/var/run/postgresql` on tmpfs) and Meilisearch (`v1.13.3`) stay on the versions the project's compose validates. **Search is the install option** (`search`): `meilisearch` (the default, what the project's compose runs) or `database`, which leaves out the Meilisearch container and its key. The app builds its Meilisearch client only when `MEILI_MASTER_KEY` is set and otherwise searches through Prisma, so the lean mode was measured to register, log in, save a link and find it by name, and to survive a restart; the full mode found the same link again over the same data, and an install made before the option reads as `meilisearch`.
 
 ### bookstack
 
@@ -996,7 +996,7 @@ The linuxserver image (s6-overlay, nginx and PHP-FPM, Laravel), with MariaDB on 
 
 ### docmost
 
-NestJS with a React front end (the image has `node` but no shell, `curl` or `wget`), PostgreSQL 18 and Redis 8 on a private network, as the project's compose. It took every flag on the app, tested running with podman and installed through `qh` (the first-run `setup` of a workspace and its owner, the login, a space and a page created through the API, a file uploaded to the page and written to the storage folder, the search finding it, the front end served with its 1 MB script; and, over the tailnet address, the page, the assets and the health route answering): `ReadOnly=true` with `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000` (the image's own; the engine does the `podman unshare chown` of the storage folder), 2 processes at rest. Three things are particular. At each start the server rewrites `index.html` and makes an `index-template.html` inside `/app/apps/client/dist` (`podman diff` shows them), so that folder cannot stay in the read-only image and a plain tmpfs would hide the 518 files of the client: `Mount=type=tmpfs,…,tmpcopyup,U=true` copies the original content into the tmpfs and hands it to the container's user (18.5 MB; 64 MB is set). Without `ReadOnly` it starts as it is, and with a plain tmpfs there it dies with only `Application failed to start` and no reason in the log. The database password is not in `DATABASE_URL`: with the image having no shell to build the address from the secret, the Node `pg` driver reads it from `PGPASSWORD` when the address has none (the same start worked with the password in the address, as the control), so the secret goes in `PGPASSWORD` and the address stays in the `.env`. And the probe is `HealthCmd=CMD node -e fetch(...)`: with no shell, the `CMD` form; the script has no spaces, so it is written without quotes (written with them, Quadlet kept them as part of the argument, `node -e` then evaluated a bare string and the check passed whatever the app did: it was caught by reading `podman inspect`, and by running it against a wrong port, which now fails with exit 1). PostgreSQL (`postgres:18-alpine`, `User=70`, the volume mounted at `/var/lib/postgresql` as PostgreSQL 18 expects) and Redis (`redis:8-alpine`, `--appendonly yes --maxmemory-policy noeviction`, `User=999`) stay on the majors the compose validates. All three stop in under a second, exit 0.
+NestJS with a React front end (the image has `node` but no shell, `curl` or `wget`), PostgreSQL 18 and Redis 8 on a private network, as the project's compose. It took every flag on the app, tested running with podman and installed through `qh` (the first-run `setup` of a workspace and its owner, the login, a space and a page created through the API, a file uploaded to the page and written to the storage folder, the search finding it, the front end served with its 1 MB script; and, over the tailnet address, the page, the assets and the health route answering): `ReadOnly=true` with `/tmp`, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the image's own; the engine does the `podman unshare chown` of the storage folder), 2 processes at rest. Three things are particular. At each start the server rewrites `index.html` and makes an `index-template.html` inside `/app/apps/client/dist` (`podman diff` shows them), so that folder cannot stay in the read-only image and a plain tmpfs would hide the 518 files of the client: `Mount=type=tmpfs,…,tmpcopyup,U=true` copies the original content into the tmpfs and hands it to the container's user (18.5 MB; 64 MB is set). Without `ReadOnly` it starts as it is, and with a plain tmpfs there it dies with only `Application failed to start` and no reason in the log. The database password is not in `DATABASE_URL`: with the image having no shell to build the address from the secret, the Node `pg` driver reads it from `PGPASSWORD` when the address has none (the same start worked with the password in the address, as the control), so the secret goes in `PGPASSWORD` and the address stays in the `.env`. And the probe is `HealthCmd=CMD node -e fetch(...)`: with no shell, the `CMD` form; the script has no spaces, so it is written without quotes (written with them, Quadlet kept them as part of the argument, `node -e` then evaluated a bare string and the check passed whatever the app did: it was caught by reading `podman inspect`, and by running it against a wrong port, which now fails with exit 1). PostgreSQL (`postgres:18-alpine`, `User=70`, the volume mounted at `/var/lib/postgresql` as PostgreSQL 18 expects) and Redis (`redis:8-alpine`, `--appendonly yes --maxmemory-policy noeviction`, `User=999`) stay on the majors the compose validates. All three stop in under a second, exit 0.
 
 ### owntracks
 
@@ -1012,7 +1012,7 @@ The interface and, by default, an Ollama on the same private network (`openwebui
 
 ### memos
 
-One Go binary with its web app, `User=1000`, read-only with `/tmp`, every capability dropped. **The database is the install option** (`database`): `sqlite` (the default, the project's own: a file in the data folder) or `postgres`, PostgreSQL 17 in its own container (`memos-postgres`, `User=70`, the unit modelled on Mealie's) on a private network. The project also documents MySQL; it is not offered, since PostgreSQL covers the same need. The app takes the connection as `MEMOS_DRIVER` and `MEMOS_DSN`, and the DSN carries the password: the option's drop-in sets `Entrypoint=/bin/sh` and builds it from the secret (`DB_PASSWORD`) when it starts, then runs the image's own entrypoint. Measured through `qh` with PostgreSQL: the schema was created in the database (`attachment`, `idp`, `inbox`, ...), an admin was created and signed in and a memo saved (the API is now Connect/REST, `/memos.api.<Service>/<Method>`, the old `/api/v1` answers 410), and the memo was still in the `memo` table after a restart; with SQLite the app answered `/healthz` as before. An install made before the option moves to the folder layout (the private network is new) and is read as `sqlite`. The engine appends the option's variables to the app's `.env` and keeps that file when the service is removed, so going from one database to the other on a machine that had the first means removing the `MEMOS_DRIVER` line by hand.
+One Go binary with its web app, `UserNS=keep-id:uid=1000,gid=1000`, read-only with `/tmp`, every capability dropped. **The database is the install option** (`database`): `sqlite` (the default, the project's own: a file in the data folder) or `postgres`, PostgreSQL 17 in its own container (`memos-postgres`, `User=70`, the unit modelled on Mealie's) on a private network. The project also documents MySQL; it is not offered, since PostgreSQL covers the same need. The app takes the connection as `MEMOS_DRIVER` and `MEMOS_DSN`, and the DSN carries the password: the option's drop-in sets `Entrypoint=/bin/sh` and builds it from the secret (`DB_PASSWORD`) when it starts, then runs the image's own entrypoint. Measured through `qh` with PostgreSQL: the schema was created in the database (`attachment`, `idp`, `inbox`, ...), an admin was created and signed in and a memo saved (the API is now Connect/REST, `/memos.api.<Service>/<Method>`, the old `/api/v1` answers 410), and the memo was still in the `memo` table after a restart; with SQLite the app answered `/healthz` as before. An install made before the option moves to the folder layout (the private network is new) and is read as `sqlite`. The engine appends the option's variables to the app's `.env` and keeps that file when the service is removed, so going from one database to the other on a machine that had the first means removing the `MEMOS_DRIVER` line by hand.
 
 ### uptime-kuma
 
@@ -1200,15 +1200,15 @@ The current Docusaurus (3.10.2), run the way the version 1 Docker page lays it o
 
 ### wikijs
 
-Version 3 of Wiki.js, a rewrite (Fastify on Node 26, Drizzle on PostgreSQL), with PostgreSQL 18 on a private network. **PostgreSQL is not a choice, and not the SQLite the plan had assumed**: the 2.x line took SQLite, but 3.x documents "Node.js 26+ and PostgreSQL 17+" and declares only `pg` as a driver. It took every flag, tested running with podman and installed through `qh` (the default administrator created on the first start, its login answering `changePassword` with a continuation token, the new password set and the session valid, a wrong password refused with 400, a page created through the API and found by the search, an image uploaded as an asset (stored in the database, so the data folder only holds empty `cache`, `content` and `repo` folders), the `/_live` and `/_ready` routes; and, over the tailnet address, the readiness and a refused login): `ReadOnly=true` with a 128 MB `/tmp` (2.7 MB used), `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000` (the image's own `node`; the engine does the `podman unshare chown` of the data folder), 3 processes at rest. `podman diff` showed nothing written to the image but `/etc/localtime`, so no tmpfs besides `/tmp` was needed. The database settings come from `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `DB_SCHEMA` and `DB_SSL` (the image's `config.yml` interpolates them), so the password goes straight in as a secret with no wrapper. The route for the probe is `/_live`, the one the project's own Helm chart uses; every other unknown path (`/healthz`, `/api/health`) answers 200 with the application's page, so a probe on one of those would pass whatever the app did. The image's `tini` forwards the stop signal and the app dies on it with exit 15, which systemd read as `failed`: `SuccessExitStatus=15` makes the stop clean. The installed instance starts with the default administrator `admin@example.com` / `12345678`, which the app forces to be changed at the first login.
+Version 3 of Wiki.js, a rewrite (Fastify on Node 26, Drizzle on PostgreSQL), with PostgreSQL 18 on a private network. **PostgreSQL is not a choice, and not the SQLite the plan had assumed**: the 2.x line took SQLite, but 3.x documents "Node.js 26+ and PostgreSQL 17+" and declares only `pg` as a driver. It took every flag, tested running with podman and installed through `qh` (the default administrator created on the first start, its login answering `changePassword` with a continuation token, the new password set and the session valid, a wrong password refused with 400, a page created through the API and found by the search, an image uploaded as an asset (stored in the database, so the data folder only holds empty `cache`, `content` and `repo` folders), the `/_live` and `/_ready` routes; and, over the tailnet address, the readiness and a refused login): `ReadOnly=true` with a 128 MB `/tmp` (2.7 MB used), `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the image's own `node`; the engine does the `podman unshare chown` of the data folder), 3 processes at rest. `podman diff` showed nothing written to the image but `/etc/localtime`, so no tmpfs besides `/tmp` was needed. The database settings come from `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `DB_SCHEMA` and `DB_SSL` (the image's `config.yml` interpolates them), so the password goes straight in as a secret with no wrapper. The route for the probe is `/_live`, the one the project's own Helm chart uses; every other unknown path (`/healthz`, `/api/health`) answers 200 with the application's page, so a probe on one of those would pass whatever the app did. The image's `tini` forwards the stop signal and the app dies on it with exit 15, which systemd read as `failed`: `SuccessExitStatus=15` makes the stop clean. The installed instance starts with the default administrator `admin@example.com` / `12345678`, which the app forces to be changed at the first login.
 
 ### outline
 
-Node (Koa) with a React front end, PostgreSQL 18 and Redis 8 on a private network. It took every flag on the app, tested running with podman, with the Dex OIDC provider standing in for a real one, and installed through `qh`: the OIDC sign-in end to end (the redirect to the provider, its login with a static account, the return to the app, which created the workspace and made that user its administrator and landed on the welcome collection), then a document created and found by the search, and an attachment uploaded and written under `uploads/` in the data folder, all with `ReadOnly=true`, a 128 MB `/tmp` (nothing used: `podman diff` shows only `/etc/localtime`), `DropCapability=ALL`, `NoNewPrivileges` and `User=1001:1001` (the image's own `nodejs`; the engine does the `podman unshare chown` of the data folder), 6 processes at rest. The app migrates its own database at the start. **It cannot be used without an external sign-in, and that decided how it is tested.** On a new install the e-mail provider does not even appear (`providers: []`, and `auth.email` answers 404): only a sign-in through a provider can create the first workspace. So the sign-in is OIDC, set in the `.env` (`OIDC_CLIENT_ID` and the three addresses), with the client secret as a manual secret, `outline-oidc-client-secret`: the install asks for it and takes a placeholder (`later`) for someone who has no provider yet, to be replaced with `qh outline --secret outline-oidc-client-secret --apply`. Writes made with the session cookie need the `csrfToken` cookie's value in an `x-csrf-token` header (without it `csrf_error`, 403), which a script has to do and a browser does by itself. The image has a shell but no `curl`, and the entrypoint only `exec`s, so `Entrypoint=/bin/sh` rebuilds the command with `DATABASE_URL` made from the password secret, as AFFiNE does. The probe is `/_health` through `node` in the `CMD` form, written with no quotes (the script has no spaces; with quotes Quadlet keeps them as part of the argument and the check passes whatever the app does), and run against a wrong port it fails with exit 1. The licence is the Business Source License 1.1. PostgreSQL and Redis follow the majors of Docmost's compose (18 and 8): Outline's own compose is for development and pins no versions.
+Node (Koa) with a React front end, PostgreSQL 18 and Redis 8 on a private network. It took every flag on the app, tested running with podman, with the Dex OIDC provider standing in for a real one, and installed through `qh`: the OIDC sign-in end to end (the redirect to the provider, its login with a static account, the return to the app, which created the workspace and made that user its administrator and landed on the welcome collection), then a document created and found by the search, and an attachment uploaded and written under `uploads/` in the data folder, all with `ReadOnly=true`, a 128 MB `/tmp` (nothing used: `podman diff` shows only `/etc/localtime`), `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1001,gid=1001` (the image's own `nodejs`; the engine does the `podman unshare chown` of the data folder), 6 processes at rest. The app migrates its own database at the start. **It cannot be used without an external sign-in, and that decided how it is tested.** On a new install the e-mail provider does not even appear (`providers: []`, and `auth.email` answers 404): only a sign-in through a provider can create the first workspace. So the sign-in is OIDC, set in the `.env` (`OIDC_CLIENT_ID` and the three addresses), with the client secret as a manual secret, `outline-oidc-client-secret`: the install asks for it and takes a placeholder (`later`) for someone who has no provider yet, to be replaced with `qh outline --secret outline-oidc-client-secret --apply`. Writes made with the session cookie need the `csrfToken` cookie's value in an `x-csrf-token` header (without it `csrf_error`, 403), which a script has to do and a browser does by itself. The image has a shell but no `curl`, and the entrypoint only `exec`s, so `Entrypoint=/bin/sh` rebuilds the command with `DATABASE_URL` made from the password secret, as AFFiNE does. The probe is `/_health` through `node` in the `CMD` form, written with no quotes (the script has no spaces; with quotes Quadlet keeps them as part of the argument and the check passes whatever the app does), and run against a wrong port it fails with exit 1. The licence is the Business Source License 1.1. PostgreSQL and Redis follow the majors of Docmost's compose (18 and 8): Outline's own compose is for development and pins no versions.
 
 ### firefly-iii
 
-PHP (Laravel) on nginx and PHP-FPM under s6-overlay (the serversideup base), run as `www-data` (33), with MariaDB and a cron container on a private network, as the project's compose. **By the rule that the default is how the project distributes it, the database is MariaDB** (`mariadb:lts`, here the `11.8` the repository already uses), and **SQLite is an install option**: the app supports `DB_CONNECTION=sqlite`, which keeps one file, `database.sqlite`, in `storage/database`, and drops one container. Both were tested the same way, running with podman and the MariaDB one installed through `qh`: the first registration, a personal access token, an account, a transaction (the balance 100.00 − 12.34 = 87.66), the search finding it, and the cron route; on the tailnet address the forms and links come out on the https name, the session cookies are set and a wrong login goes back to the login with 0 users made. `ReadOnly=true` with `DropCapability=ALL`, `NoNewPrivileges` and `User=33:33` (the image's own; the engine does the `podman unshare chown` of the upload and database folders) needs tmpfs for what the app writes at each start, found with `podman diff`: `/tmp`, `/run` (s6 and `nginx.pid`, with `U=true` so it belongs to the user), `/etc/nginx` (the configuration the entrypoint generates), `/var/cache/nginx`, `/var/log/nginx`, `bootstrap/cache` and `storage`, the last six with `tmpcopyup` to keep the image's own files. The upload and database folders are volumes mounted inside the `storage` tmpfs, which Podman accepts. The OAuth keys are written into `storage` at the start and the app restores them from its database after a recreate, so nothing is lost. The image's stop signal is `SIGQUIT`, which makes `podman stop` wait out the whole timeout and kill it (30 s, 137); the compose's `SIGINT` stops it in 4 s but with exit 111, which systemd reads as `failed`; `StopSignal=SIGTERM` stops it in 3.6 s with exit 0. The `.env` takes `APP_KEY` and `STATIC_CRON_TOKEN` as secrets, both of exactly 32 characters (`rand-alnum 32`: a key of 29 made every page answer 500, `Unsupported cipher or incorrect key length`). The first personal access token needs a Passport client that the app does not create (`Personal access client not found`); `php artisan passport:client --personal` makes it. The probe is `/health`. The cron container runs busybox `crond` (the compose installs `tzdata` at each start; the host's time zone is already set for every container, so that step is dropped) read-only with `/etc/crontabs` on tmpfs and two capabilities, `SETGID` and `SETUID`: without them every job fails with `crond: can't set groups: Operation not permitted`. It was tested firing against the app (a `* * * * *` schedule, the app's log showing the call and the answer), and the unit keeps the project's `0 3 * * *`. It exits 143 on the stop, so `SuccessExitStatus=143`. 19 processes at rest.
+PHP (Laravel) on nginx and PHP-FPM under s6-overlay (the serversideup base), run as `www-data` (33), with MariaDB and a cron container on a private network, as the project's compose. **By the rule that the default is how the project distributes it, the database is MariaDB** (`mariadb:lts`, here the `11.8` the repository already uses), and **SQLite is an install option**: the app supports `DB_CONNECTION=sqlite`, which keeps one file, `database.sqlite`, in `storage/database`, and drops one container. Both were tested the same way, running with podman and the MariaDB one installed through `qh`: the first registration, a personal access token, an account, a transaction (the balance 100.00 − 12.34 = 87.66), the search finding it, and the cron route; on the tailnet address the forms and links come out on the https name, the session cookies are set and a wrong login goes back to the login with 0 users made. `ReadOnly=true` with `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=33,gid=33` (the image's own; the engine does the `podman unshare chown` of the upload and database folders) needs tmpfs for what the app writes at each start, found with `podman diff`: `/tmp`, `/run` (s6 and `nginx.pid`, with `U=true` so it belongs to the user), `/etc/nginx` (the configuration the entrypoint generates), `/var/cache/nginx`, `/var/log/nginx`, `bootstrap/cache` and `storage`, the last six with `tmpcopyup` to keep the image's own files. The upload and database folders are volumes mounted inside the `storage` tmpfs, which Podman accepts. The OAuth keys are written into `storage` at the start and the app restores them from its database after a recreate, so nothing is lost. The image's stop signal is `SIGQUIT`, which makes `podman stop` wait out the whole timeout and kill it (30 s, 137); the compose's `SIGINT` stops it in 4 s but with exit 111, which systemd reads as `failed`; `StopSignal=SIGTERM` stops it in 3.6 s with exit 0. The `.env` takes `APP_KEY` and `STATIC_CRON_TOKEN` as secrets, both of exactly 32 characters (`rand-alnum 32`: a key of 29 made every page answer 500, `Unsupported cipher or incorrect key length`). The first personal access token needs a Passport client that the app does not create (`Personal access client not found`); `php artisan passport:client --personal` makes it. The probe is `/health`. The cron container runs busybox `crond` (the compose installs `tzdata` at each start; the host's time zone is already set for every container, so that step is dropped) read-only with `/etc/crontabs` on tmpfs and two capabilities, `SETGID` and `SETUID`: without them every job fails with `crond: can't set groups: Operation not permitted`. It was tested firing against the app (a `* * * * *` schedule, the app's log showing the call and the answer), and the unit keeps the project's `0 3 * * *`. It exits 143 on the stop, so `SuccessExitStatus=143`. 19 processes at rest.
 
 ### ghostfolio
 
@@ -1218,11 +1218,11 @@ Rechecked against the `docker/docker-compose.yml` of `3.104.0`: the same three c
 
 ### libretranslate
 
-Python (Flask under gunicorn) with the Argos Translate models. The image already runs as its own user (`libretranslate`, uid 1032, gid 65534) and has no `curl`. It took every flag, tested running with podman and installed through `qh`: the models downloaded on the first start (English, Portuguese and Spanish, 693 MB: the packages are 71 to 302 MB each), translations English to Portuguese, Portuguese to English and Spanish to Portuguese, the language detection, the `auto` source, the web page, and a restart that is ready in 4 s with the models on the volume: `ReadOnly=true` with a 64 MB `/tmp` (the boot flag and the workers' scratch space, 4 KB used), `DropCapability=ALL`, `NoNewPrivileges` and `User=1032:65534` (the engine does the `podman unshare chown` of the volumes), 10 processes at rest. Two writable places are needed besides `/tmp`: the user's whole home folder (`/home/libretranslate`, where the models go under `.local` and where the app also makes `.config`: mounting only `.local` fails with `Read-only file system: '/home/libretranslate/.config'`) and `/app/db` (the Prometheus metrics files and the API keys database). **The default is how the project distributes it, which is loading every language** (about fifty, around 10 GB), and loading only a few is an install option (`LT_LOAD_ONLY`); the full set was not downloaded here for lack of room, only the mechanism tested with three. The probe is the project's own `scripts/healthcheck.py` in the `CMD` form: it succeeds while `/tmp/booting.flag` exists, so the container reads healthy during the model download, and it fails with exit 1 when the server does not answer (run against a wrong port). The entrypoint is a `bash` script that ends in gunicorn, and as PID 1 it ignores `SIGTERM`: `podman stop` waited out the whole timeout and killed it (30 s, 137, twice). `RunInit=true` makes it stop in 0.4 s, by the signal (exit 143), which systemd reads as `failed`: `SuccessExitStatus=143` makes the stop clean.
+Python (Flask under gunicorn) with the Argos Translate models. The image already runs as its own user (`libretranslate`, uid 1032, gid 65534) and has no `curl`. It took every flag, tested running with podman and installed through `qh`: the models downloaded on the first start (English, Portuguese and Spanish, 693 MB: the packages are 71 to 302 MB each), translations English to Portuguese, Portuguese to English and Spanish to Portuguese, the language detection, the `auto` source, the web page, and a restart that is ready in 4 s with the models on the volume: `ReadOnly=true` with a 64 MB `/tmp` (the boot flag and the workers' scratch space, 4 KB used), `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1032,gid=65534` (the engine does the `podman unshare chown` of the volumes), 10 processes at rest. Two writable places are needed besides `/tmp`: the user's whole home folder (`/home/libretranslate`, where the models go under `.local` and where the app also makes `.config`: mounting only `.local` fails with `Read-only file system: '/home/libretranslate/.config'`) and `/app/db` (the Prometheus metrics files and the API keys database). **The default is how the project distributes it, which is loading every language** (about fifty, around 10 GB), and loading only a few is an install option (`LT_LOAD_ONLY`); the full set was not downloaded here for lack of room, only the mechanism tested with three. The probe is the project's own `scripts/healthcheck.py` in the `CMD` form: it succeeds while `/tmp/booting.flag` exists, so the container reads healthy during the model download, and it fails with exit 1 when the server does not answer (run against a wrong port). The entrypoint is a `bash` script that ends in gunicorn, and as PID 1 it ignores `SIGTERM`: `podman stop` waited out the whole timeout and killed it (30 s, 137, twice). `RunInit=true` makes it stop in 0.4 s, by the signal (exit 143), which systemd reads as `failed`: `SuccessExitStatus=143` makes the stop clean.
 
 ### nocodb
 
-A Node server (one 63 MB bundle) with its Vue front end, under `dumb-init`. **By the rule that the default is how the project distributes it**, and since its README shows "Docker with SQLite" first, the default is **SQLite in one container**, with two install modes for the rest of what the project ships: **PostgreSQL** (the README's second way) and **PostgreSQL, Redis and a worker** (the production compose of its auto-upstall, which also runs Traefik and MinIO, left out). All three were tested running with podman, with the same flow: the first sign-up (a `super` user), a base, a table with two columns, two records, a filter (`Age > 29`), 401 without a token; in PostgreSQL mode the app made 195 tables, and in production mode Redis held 111 keys. The default was also installed through `qh` and exercised over the tailnet address (health, the interface, an API refusing without a token and a wrong sign-in answering 400, with no account made). `ReadOnly=true` with a 128 MB `/tmp` (nothing used), `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000`: `podman diff` showed the image writes only `/usr/app/data`, the volume, so nothing else needed a tmpfs; the image's own user is root (which in rootless Podman is the host user), and as 1000 it runs just the same (the engine does the `podman unshare chown` of the data folder). 7 processes at rest, and the data survives restarts (`noco.db`, 4.4 MB). It exits 143 on the stop, by the signal: `SuccessExitStatus=143`. The probe is `/api/v1/health`. **The connection address needs the password**, and the image has a shell, so in the PostgreSQL modes a drop-in sets `Exec=` to make `NC_DB` from the password secret (`pg://db:5432?u=nocodb&p=$NC_DB_PASSWORD&d=nocodb`) and `exec` the image's start script, which keeps the image's own `dumb-init` entry. The worker is the same image with `NC_WORKER_CONTAINER=true` and also answers `/api/v1/health`. **The worker must start after the app**: started together, both tried to create the same tables and the worker died on an insert into `nc_plugins_v2` (exit 1); the project's compose starts it only when the app is healthy, and here `Requires=`/`After=` on the app (which waits for `Notify=healthy`) does the same. That made a dependency the engine did not handle: it makes the main unit `Require` every unit an option switches on, and the worker requires the app, so the two would wait for each other. The engine now puts a unit that requires the app in `Wants=` of it instead (the way the nextcloud cron is tied), checked with the Quadlet generator and `systemd-analyze verify` on the production install: no ordering cycle. The app and the worker share one data folder, so both mount it with `:z`, as rule 16 asks. The variables are the ones the project's compose uses (`NC_SITE_URL`, `NC_REDIS_URL`, `NC_DISABLE_MUX`, `NC_WORKER_CONTAINER`, `NC_AUTH_JWT_SECRET`, here a secret so the tokens survive a recreate); the bundle is obfuscated, so no other name could be confirmed in the code and none is set. PostgreSQL (17, `17.11-alpine`) and Redis (7, `7.4-alpine`) stay on the majors that compose validates.
+A Node server (one 63 MB bundle) with its Vue front end, under `dumb-init`. **By the rule that the default is how the project distributes it**, and since its README shows "Docker with SQLite" first, the default is **SQLite in one container**, with two install modes for the rest of what the project ships: **PostgreSQL** (the README's second way) and **PostgreSQL, Redis and a worker** (the production compose of its auto-upstall, which also runs Traefik and MinIO, left out). All three were tested running with podman, with the same flow: the first sign-up (a `super` user), a base, a table with two columns, two records, a filter (`Age > 29`), 401 without a token; in PostgreSQL mode the app made 195 tables, and in production mode Redis held 111 keys. The default was also installed through `qh` and exercised over the tailnet address (health, the interface, an API refusing without a token and a wrong sign-in answering 400, with no account made). `ReadOnly=true` with a 128 MB `/tmp` (nothing used), `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000`: `podman diff` showed the image writes only `/usr/app/data`, the volume, so nothing else needed a tmpfs; the image's own user is root (which in rootless Podman is the host user), and as 1000 it runs just the same (the engine does the `podman unshare chown` of the data folder). 7 processes at rest, and the data survives restarts (`noco.db`, 4.4 MB). It exits 143 on the stop, by the signal: `SuccessExitStatus=143`. The probe is `/api/v1/health`. **The connection address needs the password**, and the image has a shell, so in the PostgreSQL modes a drop-in sets `Exec=` to make `NC_DB` from the password secret (`pg://db:5432?u=nocodb&p=$NC_DB_PASSWORD&d=nocodb`) and `exec` the image's start script, which keeps the image's own `dumb-init` entry. The worker is the same image with `NC_WORKER_CONTAINER=true` and also answers `/api/v1/health`. **The worker must start after the app**: started together, both tried to create the same tables and the worker died on an insert into `nc_plugins_v2` (exit 1); the project's compose starts it only when the app is healthy, and here `Requires=`/`After=` on the app (which waits for `Notify=healthy`) does the same. That made a dependency the engine did not handle: it makes the main unit `Require` every unit an option switches on, and the worker requires the app, so the two would wait for each other. The engine now puts a unit that requires the app in `Wants=` of it instead (the way the nextcloud cron is tied), checked with the Quadlet generator and `systemd-analyze verify` on the production install: no ordering cycle. The app and the worker share one data folder, so both mount it with `:z`, as rule 16 asks. The variables are the ones the project's compose uses (`NC_SITE_URL`, `NC_REDIS_URL`, `NC_DISABLE_MUX`, `NC_WORKER_CONTAINER`, `NC_AUTH_JWT_SECRET`, here a secret so the tokens survive a recreate); the bundle is obfuscated, so no other name could be confirmed in the code and none is set. PostgreSQL (17, `17.11-alpine`) and Redis (7, `7.4-alpine`) stay on the majors that compose validates.
 
 ### penpot
 
@@ -1232,7 +1232,7 @@ The design tool, as a stack of eight units that **follows the project's own comp
 
 ### librechat
 
-A chat interface in front of many AI providers, as a stack of six units that **follows the project's compose** (`docker-compose.yml`, read at the release it ships): the app (Node), MongoDB 8.0, Meilisearch, a PostgreSQL with pgvector, the RAG API (the `-dev-lite` image, which embeds through a provider instead of on this machine) and the new admin panel (Bun). One difference, forced by rule 9: **the compose runs `librechat-dev:latest`, `librechat-admin-panel:latest` and `librechat-rag-api-dev-lite:latest`, which float**, so the units pin the release image (`ghcr.io/librechat-ai/librechat:v0.8.9`, the same one the registry's `librechat` repository publishes) and the tags of the other two (`1.1.0` and `v0.9.1`). The project moved to the `LibreChat-AI` organization (the old address redirects), and its `releases/latest` redirects to the list instead of to a tag, so the latest release is found from the tags of the package. Not bound to the compose's choices: the database and user of the vector database are `librechat`, not `mydatabase`/`myuser`, and the passwords and keys are secrets instead of `.env` values. The whole stack was tested running with podman: sign-up (the first account is `ADMIN`), sign-in, the conversation list, the search switch (`/api/search/enable` true, Meilisearch indexing the collections), an upload that the app sent to the RAG API (`POST /text` answered 200) and came back as a processed file, and the admin API (`/api/admin/verify` and `/users` answering for the administrator; the panel itself signs in through `admin/login/local`). Embedding was not exercised: it needs a provider key, and **the RAG API refuses to start with no key at all** (`openai.OpenAIError: Missing credentials`), so its variables ship `RAG_OPENAI_API_KEY=user_provided`, the placeholder the project's `.env` gives it, which starts it without being able to embed. **Every container runs with `DropCapability=ALL`, `NoNewPrivileges` and `ReadOnly=true`, with no capability added**, MongoDB, PostgreSQL and Meilisearch as non-root users on their own folders. **What each image writes** (`podman diff`): the app only the volumes the compose mounts (images, uploads, logs, skill, data) plus `~/.npm/_logs` (a tmpfs); the RAG API wrote Python bytecode (`PYTHONDONTWRITEBYTECODE=1` in its variables) and needs `./uploads` to exist and be writable, so it is a tmpfs of 512 MB (without it the container died with `Read-only file system: './uploads/'`), and it runs as `User=1000:1000` although the image is root; the admin panel writes nothing; MongoDB a socket in `/tmp`; PostgreSQL its socket in `/run/postgresql`. **A message in the log is not a failure**: the app says `Config file YAML format is invalid: ENOENT ... librechat.yaml` (the file is optional and the compose does not mount one). **`SCHEDULES_SINGLE_PROCESS=true` is needed**: without it the scheduler says it cannot prove it is the only replica and its write routes stay unavailable until a restart; the variables set it. **Stops**: the admin panel and Meilisearch exit 143 (`SuccessExitStatus=143`); the others exit 0. **Probes**: the app and the admin panel have `wget`; Meilisearch has `curl`; the RAG API has only Python (`urllib`); MongoDB has `mongosh` (its ping); PostgreSQL `pg_isready`. **The app rejects a client without a browser User-Agent** (`middleware/uaParser.js`, "Illegal request"), which is why `curl` against its API needs one. About 640 MB for the app, 480 MB for MongoDB (114 processes, so `PidsLimit=512`). The three secrets that must not change after the first start are `librechat-creds-key` and `librechat-creds-iv` (they encrypt the keys people save in the chat) and the JWT pair. **The only install option is the MongoDB** (rule 22): 8.0 is the compose's and the default; 4.4 (`mongo:4.4.30`, unit `librechat-mongodb44`, the same container alias, its own data folder) is for a CPU without AVX, which MongoDB 5 and later refuse. An install made before the option is read from the units on the host as 8.0 (checked in a dry-run update). Measured through systemd on 4.4: sign-up and sign-in through the API, and sign-in again after a restart of the database; no capabilities, read-only. The app logs two `Index build failed ... already exists with different options` errors on 4.4 (two indexes that share a key and differ in their partial filter, which MongoDB 4.4 refuses and later versions accept): sign-in and the conversation list are unaffected, but search on those collections may be. The data of 8.0 and 4.4 are not interchangeable, so the choice is kept after the first install. **No option turns the other pieces off**: the project's compose has no way to run without Meilisearch, the vector database or the RAG API, so they stay.
+A chat interface in front of many AI providers, as a stack of six units that **follows the project's compose** (`docker-compose.yml`, read at the release it ships): the app (Node), MongoDB 8.0, Meilisearch, a PostgreSQL with pgvector, the RAG API (the `-dev-lite` image, which embeds through a provider instead of on this machine) and the new admin panel (Bun). One difference, forced by rule 9: **the compose runs `librechat-dev:latest`, `librechat-admin-panel:latest` and `librechat-rag-api-dev-lite:latest`, which float**, so the units pin the release image (`ghcr.io/librechat-ai/librechat:v0.8.9`, the same one the registry's `librechat` repository publishes) and the tags of the other two (`1.1.0` and `v0.9.1`). The project moved to the `LibreChat-AI` organization (the old address redirects), and its `releases/latest` redirects to the list instead of to a tag, so the latest release is found from the tags of the package. Not bound to the compose's choices: the database and user of the vector database are `librechat`, not `mydatabase`/`myuser`, and the passwords and keys are secrets instead of `.env` values. The whole stack was tested running with podman: sign-up (the first account is `ADMIN`), sign-in, the conversation list, the search switch (`/api/search/enable` true, Meilisearch indexing the collections), an upload that the app sent to the RAG API (`POST /text` answered 200) and came back as a processed file, and the admin API (`/api/admin/verify` and `/users` answering for the administrator; the panel itself signs in through `admin/login/local`). Embedding was not exercised: it needs a provider key, and **the RAG API refuses to start with no key at all** (`openai.OpenAIError: Missing credentials`), so its variables ship `RAG_OPENAI_API_KEY=user_provided`, the placeholder the project's `.env` gives it, which starts it without being able to embed. **Every container runs with `DropCapability=ALL`, `NoNewPrivileges` and `ReadOnly=true`, with no capability added**, MongoDB, PostgreSQL and Meilisearch as non-root users on their own folders. **What each image writes** (`podman diff`): the app only the volumes the compose mounts (images, uploads, logs, skill, data) plus `~/.npm/_logs` (a tmpfs); the RAG API wrote Python bytecode (`PYTHONDONTWRITEBYTECODE=1` in its variables) and needs `./uploads` to exist and be writable, so it is a tmpfs of 512 MB (without it the container died with `Read-only file system: './uploads/'`), and it runs as `UserNS=keep-id:uid=1000,gid=1000` although the image is root; the admin panel writes nothing; MongoDB a socket in `/tmp`; PostgreSQL its socket in `/run/postgresql`. **A message in the log is not a failure**: the app says `Config file YAML format is invalid: ENOENT ... librechat.yaml` (the file is optional and the compose does not mount one). **`SCHEDULES_SINGLE_PROCESS=true` is needed**: without it the scheduler says it cannot prove it is the only replica and its write routes stay unavailable until a restart; the variables set it. **Stops**: the admin panel and Meilisearch exit 143 (`SuccessExitStatus=143`); the others exit 0. **Probes**: the app and the admin panel have `wget`; Meilisearch has `curl`; the RAG API has only Python (`urllib`); MongoDB has `mongosh` (its ping); PostgreSQL `pg_isready`. **The app rejects a client without a browser User-Agent** (`middleware/uaParser.js`, "Illegal request"), which is why `curl` against its API needs one. About 640 MB for the app, 480 MB for MongoDB (114 processes, so `PidsLimit=512`). The three secrets that must not change after the first start are `librechat-creds-key` and `librechat-creds-iv` (they encrypt the keys people save in the chat) and the JWT pair. **The only install option is the MongoDB** (rule 22): 8.0 is the compose's and the default; 4.4 (`mongo:4.4.30`, unit `librechat-mongodb44`, the same container alias, its own data folder) is for a CPU without AVX, which MongoDB 5 and later refuse. An install made before the option is read from the units on the host as 8.0 (checked in a dry-run update). Measured through systemd on 4.4: sign-up and sign-in through the API, and sign-in again after a restart of the database; no capabilities, read-only. The app logs two `Index build failed ... already exists with different options` errors on 4.4 (two indexes that share a key and differ in their partial filter, which MongoDB 4.4 refuses and later versions accept): sign-in and the conversation list are unaffected, but search on those collections may be. The data of 8.0 and 4.4 are not interchangeable, so the choice is kept after the first install. **No option turns the other pieces off**: the project's compose has no way to run without Meilisearch, the vector database or the RAG API, so they stay.
 
 ### invoiceninja
 
@@ -1246,7 +1246,7 @@ Two units that **follow the project's documentation** (`docker.html` and `docker
 
 ### ollama
 
-One unit, the image the project publishes (`ollama/ollama`, the plain run on the CPU being the one it documents first, so **the default is CPU** and **`gpu=nvidia` is the install option**; the ROCm image (AMD) is not offered because it could not be tested here). `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000`: the image is root and keeps everything in `$HOME/.ollama`, which `HOME=/data` (in its variables) points at the data folder, so `podman diff` showed only `/data` written and no tmpfs besides `/tmp` was needed. Tested running with podman and then through `qh`: a model was pulled (`qwen2.5:0.5b`), answered `/api/chat` and the OpenAI-compatible `/v1/models`, and was deleted afterwards. **The GPU needs the container to be root**: the NVIDIA device files are `root:video 0660` with an ACL for the logged-in user, which only the container's root (the same host user) has, so as uid 1000 the CUDA initialization fails with `no CUDA-capable device is detected` (and `nvidia-smi` with `Insufficient Permissions`) while the container looks healthy and quietly answers on the CPU. The option's drop-in sets `User=0:0` and `AddDevice=nvidia.com/gpu=all` (CDI, as comfyui does): with it, a GTX 1050 Ti (compute 6.1) loaded the 0.5B model 100% on the GPU, 10 tokens in 0.1 s against 8 in 0.3 s on the CPU, still with `DropCapability=ALL` and a read-only root. That also made the engine learn that an option's drop-in can change the user: the volume is `chown`ed to the user the option sets (here root, so not at all), and the data folder of a first attempt, which the engine had made for 1000, had to be given back to root by hand. **Probe**: the image has no `curl`, so it is `ollama list`, which asks the server. It stops in under a second, exit 0. About 1.4 GB in use with a model loaded. **It clashes with Open WebUI's bundled Ollama** (`openwebui-ollama`, which also calls itself `ollama` on the network and in the tailnet): this one maps host port 11435 so the two do not fight over the port, but only one of them can run at a time under the name `ollama`.
+One unit, the image the project publishes (`ollama/ollama`, the plain run on the CPU being the one it documents first, so **the default is CPU** and **`gpu=nvidia` is the install option**; the ROCm image (AMD) is not offered because it could not be tested here). `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000`: the image is root and keeps everything in `$HOME/.ollama`, which `HOME=/data` (in its variables) points at the data folder, so `podman diff` showed only `/data` written and no tmpfs besides `/tmp` was needed. Tested running with podman and then through `qh`: a model was pulled (`qwen2.5:0.5b`), answered `/api/chat` and the OpenAI-compatible `/v1/models`, and was deleted afterwards. **The GPU needs the container to be root**: the NVIDIA device files are `root:video 0660` with an ACL for the logged-in user, which only the container's root (the same host user) has, so as uid 1000 the CUDA initialization fails with `no CUDA-capable device is detected` (and `nvidia-smi` with `Insufficient Permissions`) while the container looks healthy and quietly answers on the CPU. The option's drop-in sets `User=0:0` and `AddDevice=nvidia.com/gpu=all` (CDI, as comfyui does): with it, a GTX 1050 Ti (compute 6.1) loaded the 0.5B model 100% on the GPU, 10 tokens in 0.1 s against 8 in 0.3 s on the CPU, still with `DropCapability=ALL` and a read-only root. That also made the engine learn that an option's drop-in can change the user: the volume is `chown`ed to the user the option sets (here root, so not at all), and the data folder of a first attempt, which the engine had made for 1000, had to be given back to root by hand. **Probe**: the image has no `curl`, so it is `ollama list`, which asks the server. It stops in under a second, exit 0. About 1.4 GB in use with a model loaded. **It clashes with Open WebUI's bundled Ollama** (`openwebui-ollama`, which also calls itself `ollama` on the network and in the tailnet): this one maps host port 11435 so the two do not fight over the port, but only one of them can run at a time under the name `ollama`.
 
 ### romm
 
@@ -1290,7 +1290,7 @@ One unit, the image the project publishes (`octoprint/octoprint`, with its `dock
 
 ### code-server
 
-VS Code's server (Node) with its web front end, the whole home folder (`/home/coder`: settings, extensions, projects) as the volume. It took every flag, tested running with podman and installed through `qh` (the password login over the tailnet address, a wrong password answering the login page again and the right one a 302 into the workbench, which then loads at `/?folder=/home/coder`, and the home folder written): `ReadOnly=true` with a 256 MB `/tmp` (the extension host and the IPC sockets), `DropCapability=ALL`, `NoNewPrivileges` and `User=1000:1000` (the image's own `coder`; the engine does the `podman unshare chown` of the home folder). The entrypoint starts with `fixuid`, which wants to be setuid root and, under `NoNewPrivileges` and no capabilities, prints `fixuid is not running as root` and does nothing: harmless, since the uid is already the one it would set. `PidsLimit=512` rather than 256: the editor runs an extension host, file watchers and one process per terminal and language server (6 at rest). It stops in under a second. The image ships `git` but no Node, Python, compiler or `sudo`; with a read-only root and no capabilities, nothing outside the home folder can be installed.
+VS Code's server (Node) with its web front end, the whole home folder (`/home/coder`: settings, extensions, projects) as the volume. It took every flag, tested running with podman and installed through `qh` (the password login over the tailnet address, a wrong password answering the login page again and the right one a 302 into the workbench, which then loads at `/?folder=/home/coder`, and the home folder written): `ReadOnly=true` with a 256 MB `/tmp` (the extension host and the IPC sockets), `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the image's own `coder`; the engine does the `podman unshare chown` of the home folder). The entrypoint starts with `fixuid`, which wants to be setuid root and, under `NoNewPrivileges` and no capabilities, prints `fixuid is not running as root` and does nothing: harmless, since the uid is already the one it would set. `PidsLimit=512` rather than 256: the editor runs an extension host, file watchers and one process per terminal and language server (6 at rest). It stops in under a second. The image ships `git` but no Node, Python, compiler or `sudo`; with a read-only root and no capabilities, nothing outside the home folder can be installed.
 
 ### comfyui
 
@@ -1298,7 +1298,7 @@ The `lecode-official/comfyui-docker` image (ComfyUI with PyTorch in a conda envi
 
 ### convertx
 
-A Bun server on Debian that runs many converters (FFmpeg, ImageMagick, Pandoc with XeLaTeX, LibreOffice, Calibre, Inkscape). It took every flag, tested running with real conversions (an account made and signed in, an upload written to `/app/data/uploads`, then PNG to JPG with ImageMagick, Markdown to PDF with Pandoc and XeLaTeX, text to PDF and to DOCX with LibreOffice): `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000` (the image's own `convertx`; with `PUID` unset the entrypoint just `exec`s the server, and the engine does the `podman unshare chown` of the data folder). Two tmpfs are needed besides the data volume: `/tmp` (512 MB, where the converters work) and `/home/convertx` (256 MB, `mode=1777`): without the second, LibreOffice stops with `dconf-CRITICAL ... unable to create directory '/home/convertx/.cache/dconf': Read-only file system` and `Fatal Error: The application cannot be started`. The first LibreOffice conversion after a start can still fail once while it makes its profile in that tmpfs; the next one works. Pandoc's refusal of `.txt` (`Unknown input format 'txt'`) is the project's, also in an unhardened container.
+A Bun server on Debian that runs many converters (FFmpeg, ImageMagick, Pandoc with XeLaTeX, LibreOffice, Calibre, Inkscape). It took every flag, tested running with real conversions (an account made and signed in, an upload written to `/app/data/uploads`, then PNG to JPG with ImageMagick, Markdown to PDF with Pandoc and XeLaTeX, text to PDF and to DOCX with LibreOffice): `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the image's own `convertx`; with `PUID` unset the entrypoint just `exec`s the server, and the engine does the `podman unshare chown` of the data folder). Two tmpfs are needed besides the data volume: `/tmp` (512 MB, where the converters work) and `/home/convertx` (256 MB, `mode=1777`): without the second, LibreOffice stops with `dconf-CRITICAL ... unable to create directory '/home/convertx/.cache/dconf': Read-only file system` and `Fatal Error: The application cannot be started`. The first LibreOffice conversion after a start can still fail once while it makes its profile in that tmpfs; the next one works. Pandoc's refusal of `.txt` (`Unknown input format 'txt'`) is the project's, also in an unhardened container.
 
 ### it-tools
 
@@ -1316,19 +1316,19 @@ PHP on Apache (Debian), with the results, when kept, in SQLite. It took `DropCap
 
 ### privatebin
 
-PHP-FPM behind nginx on Alpine, with the pastes as plain files (the `Filesystem` store, no database). The image documents read-only support, and it took every flag, tested running with a real paste (the home page answering 200, a paste created through the API with status 0 and the salt and traffic-limiter files written to `/srv/data`): `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` and `User=65534` (`nobody`, the owner the data folder must have; the engine does the `podman unshare chown`), with `/tmp` and `/run` on tmpfs at `mode=1777`. The image's own docs run `/tmp` with `noexec`; the unit leaves that out, as the tmpfs mode is all the image needs here. The probe is `wget --spider`: the image has no `curl`. The version comes from the GitHub release (`2.1.1`), which is also the image's tag.
+PHP-FPM behind nginx on Alpine, with the pastes as plain files (the `Filesystem` store, no database). The image documents read-only support, and it took every flag, tested running with a real paste (the home page answering 200, a paste created through the API with status 0 and the salt and traffic-limiter files written to `/srv/data`): `ReadOnly=true`, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=65534,gid=65534` (`nobody`, the owner the data folder must have; the engine does the `podman unshare chown`), with `/tmp` and `/run` on tmpfs at `mode=1777`. The image's own docs run `/tmp` with `noexec`; the unit leaves that out, as the tmpfs mode is all the image needs here. The probe is `wget --spider`: the image has no `curl`. The version comes from the GitHub release (`2.1.1`), which is also the image's tag.
 
 ### manavault
 
-One Rust binary on Debian slim, with SQLite. It took every flag, tested running (the catalog sync writing to `/data`, the image's own `manavault-healthcheck` answering, the login redirect and an anonymous GraphQL call refused with 401, `manavault backup` writing its zip): `ReadOnly=true` with a 64 MB `/tmp` on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `User=999` (the image's own `app`; its entrypoint only changes ownership when started as root, and the engine does the `podman unshare chown` of the data folder). The entrypoint is replaced by a shell that makes the password hash from the `manavault-password` secret at each start and then `exec`s the server, so there is no second secret to keep in step; `unset` drops the plain password from the server's environment.
+One Rust binary on Debian slim, with SQLite. It took every flag, tested running (the catalog sync writing to `/data`, the image's own `manavault-healthcheck` answering, the login redirect and an anonymous GraphQL call refused with 401, `manavault backup` writing its zip): `ReadOnly=true` with a 64 MB `/tmp` on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=999,gid=999` (the image's own `app`; its entrypoint only changes ownership when started as root, and the engine does the `podman unshare chown` of the data folder). The entrypoint is replaced by a shell that makes the password hash from the `manavault-password` secret at each start and then `exec`s the server, so there is no second secret to keep in step; `unset` drops the plain password from the server's environment.
 
 ### opentodo
 
-One Go binary in a distroless image, with SQLite. It took every flag, tested running (the server up, `/healthz` and the image's own `/opentodo healthcheck` answering, the database files written to `/data`): `ReadOnly=true` with a 32 MB `/tmp` on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `User=65532` (the image's own `nonroot`; the engine does the `podman unshare chown` of the data folder). The image has no shell, so the health check is the `CMD` form of its own `healthcheck` subcommand.
+One Go binary in a distroless image, with SQLite. It took every flag, tested running (the server up, `/healthz` and the image's own `/opentodo healthcheck` answering, the database files written to `/data`): `ReadOnly=true` with a 32 MB `/tmp` on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=65532,gid=65532` (the image's own `nonroot`; the engine does the `podman unshare chown` of the data folder). The image has no shell, so the health check is the `CMD` form of its own `healthcheck` subcommand.
 
 ### phase
 
-Seven pieces, tested together on one network with the hardening applied (the web app up and answering `/login`, `/service/health/` answering through the proxy, the worker pool started, the migrations applied by the API on its first start, all with `ReadOnly=true`, a 64 MB `/tmp` and `DropCapability=ALL`). `User=` is left to the images where they already drop root (`phase-backend` and `phase-frontend` run as their own `app`); the proxy (`nginx:alpine-slim`, `User=101` listening on 8080, with `/run` and `/var/cache/nginx` on tmpfs `mode=1777`), PostgreSQL (`User=70`) and Redis (`User=999`) take a fixed uid. Two differences from the project's compose: its nginx terminates TLS with a self-signed certificate, here it is plain HTTP behind tsdproxy; and the `migrations` one-shot is dropped, because the API applies them itself when `EXTERNAL_MIGRATION` is not set, which keeps one unit fewer (the worker waits for the API to be healthy). The worker runs `python manage.py rqworker default`, which in this image starts the default, scheduled-jobs, maintenance and log-streams queues by itself; naming more queues is refused (`unrecognized arguments`). The proxy's health probe uses `wget`: the image has no `curl`. Redis keeps nothing on disk (`--save "" --appendonly no`): it holds only the job queues.
+Seven pieces, tested together on one network with the hardening applied (the web app up and answering `/login`, `/service/health/` answering through the proxy, the worker pool started, the migrations applied by the API on its first start, all with `ReadOnly=true`, a 64 MB `/tmp` and `DropCapability=ALL`). `User=` is left to the images where they already drop root (`phase-backend` and `phase-frontend` run as their own `app`); the proxy (`nginx:alpine-slim`, `UserNS=keep-id:uid=101,gid=101` listening on 8080, with `/run` and `/var/cache/nginx` on tmpfs `mode=1777`), PostgreSQL (`User=70`) and Redis (`User=999`) take a fixed uid. Two differences from the project's compose: its nginx terminates TLS with a self-signed certificate, here it is plain HTTP behind tsdproxy; and the `migrations` one-shot is dropped, because the API applies them itself when `EXTERNAL_MIGRATION` is not set, which keeps one unit fewer (the worker waits for the API to be healthy). The worker runs `python manage.py rqworker default`, which in this image starts the default, scheduled-jobs, maintenance and log-streams queues by itself; naming more queues is refused (`unrecognized arguments`). The proxy's health probe uses `wget`: the image has no `curl`. Redis keeps nothing on disk (`--save "" --appendonly no`): it holds only the job queues.
 
 **No install option.** The project's compose (`phasehq/console`: `nginx`, `frontend`, a one-shot `migrations`, `backend`, `worker`, `postgres`, `redis`) has these same pieces and none behind a profile; the migration runs in the back end's start here, so nothing is left to leave out.
 
@@ -1359,7 +1359,7 @@ one runs as a user other than root. Tested by exercising the app: sign-up, login
 a 9 MB image upload through the nginx buffer, a post scheduled on a channel and
 run by the Temporal worker, on a fresh database and on one already in use.
 
-- **Postiz runs as `www-data` (`User=33`)**, which needs no capability at all.
+- **Postiz runs as `www-data` (`UserNS=keep-id:uid=33,gid=33`)**, which needs no capability at all.
   As root it needs four (`CHOWN`, `DAC_OVERRIDE`, `SETGID`, `SETUID`) just for
   nginx to start.
 - **`HOME` points at a tmpfs**, `/home/postiz`, which holds pm2's files and the
@@ -1398,14 +1398,14 @@ self-signed certificate, and plain `http` answers `301`, which does not prove th
 ### recyclarr
 
 A .NET server (v9, `ghcr.io/recyclarr/recyclarr`, exact tags such as `9.0.0` exist; there is no `latest`) that syncs the TRaSH Guides profiles to Sonarr and Radarr on its own schedule (daily at midnight, `settings.yml` can change it). Measured
-(2026-12-10, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M`, `User=1000` (the image's own default) and `NoNewPrivileges` all accepted; the server starts, `/livez` on 7983 answers
+(2026-12-10, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M`, `UserNS=keep-id:uid=1000,gid=1000` (the image's own default) and `NoNewPrivileges` all accepted; the server starts, `/livez` on 7983 answers
 `Healthy` from inside (the unit's probe, with the image's `wget`), and `/config` receives `logs`, `state` and `resources`. It refuses to start without `RECYCLARR_API_KEY` of at least 32 characters, which is a secret of its own (`rand-hex 32`), not a Sonarr or Radarr key.
 **Exercised against the real apps (2026-12-10, Sonarr and Radarr installed here):** `recyclarr sync` ended `Succeeded` for both with `quality_definition` (14 changes each) under the hardened unit; instance names must be unique across `radarr:` and `sonarr:` (`Duplicate instance: main` otherwise, and the old config stays in use), which the notes now say. The config is re-read after about a minute. The v9 image runs a server, not the cron job of older ones (`CRON_SCHEDULE` and `RECYCLARR_CREATE_CONFIG` are gone), and creates no config: the user writes `recyclarr.yml`, which the notes show.
 No port is published (the API on 7982 is for scripts); it joins the network of the arr apps to reach them by name.
 
 ### unpackerr
 
-A static Go binary in a `FROM scratch` image (no shell), `ghcr.io/unpackerr/unpackerr` (tags `1.1.0` and `v1.1.0`, the same image). Measured (2026-12-10, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true`, `User=1000:1000` and `NoNewPrivileges`
+A static Go binary in a `FROM scratch` image (no shell), `ghcr.io/unpackerr/unpackerr` (tags `1.1.0` and `v1.1.0`, the same image). Measured (2026-12-10, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true`, `UserNS=keep-id:uid=1000,gid=1000` and `NoNewPrivileges`
 all accepted, although the project's docs say `no-new-privileges` breaks it (it did not here). Exercised, not only started: with its folder watcher (`UN_FOLDER_0_PATH`, `UN_FOLDER_0_INTERVAL=1s`) a `.zip` dropped in the folder was extracted
 (`Extraction Finished ... files extracted`) by the hardened container, and the web page on 5656 answered 200. The image has no shell, so there is no `HEALTHCHECK` to write: the unit says so with `# check: ignore health` and `ExecStartPost` waits for the published port to answer.
 **Against the real apps (2026-12-10, Sonarr, Radarr and Lidarr installed here):** with their keys in the `.env` it connected to all three and read their queues (`Updated: 0 Items Queued`, no error); an import of a real download was not exercised (it needs an indexer and a download). It runs as 1000 like qbittorrent, so the media folder (`${MEDIA_DATA_DIR}`, mounted `:z` at `/data`) belongs to the same user for both.
@@ -1445,7 +1445,7 @@ the currency, the mail and the organization still need to be set. Healthy takes 
 
 ### vikunja
 
-The whole ladder: `ReadOnly=true`, every capability dropped, `User=1000` — the
+The whole ladder: `ReadOnly=true`, every capability dropped, `UserNS=keep-id:uid=1000,gid=1000` — the
 uid the image itself declares. Measured with the migrations run and the API
 answering, not just with the container up.
 
@@ -1458,7 +1458,7 @@ HealthCmd=["CMD", "/app/vikunja/vikunja", "healthcheck"]
 The image is distroless — `/app/vikunja/vikunja` and a CA bundle are the whole
 of it — so `CMD-SHELL` would have no shell to run in.
 
-One Go binary with the web app, `User=1000`, read-only with `/tmp`, every capability dropped. **The database is the install option** (`database`): `sqlite` (the default, the project's own) or `postgres`, PostgreSQL 17 in its own container (`vikunja-postgres`, `User=70`) on a private network. MySQL, which the project also supports, is not offered: PostgreSQL covers the same need. The app reads the whole connection from `VIKUNJA_DATABASE_*` variables, so the option's `.env` lines carry the host, database and user and the password is the secret `vikunja-db-password`, handed in as `VIKUNJA_DATABASE_PASSWORD`; the `sqlite` lines (type and path) moved from the base `.env` to the option so the two never both sit in the file. Measured through `qh` with PostgreSQL: an account registered, signed in and a project created through the API, both found in the `projects` table after a restart; with SQLite the API answered `/api/v1/info` as before. An install made before the option moves to the folder layout and is read as `sqlite`. As with Memos, the `.env` is kept when a service is removed, so switching databases on a machine that had the other means clearing the `VIKUNJA_DATABASE_*` lines by hand.
+One Go binary with the web app, `UserNS=keep-id:uid=1000,gid=1000`, read-only with `/tmp`, every capability dropped. **The database is the install option** (`database`): `sqlite` (the default, the project's own) or `postgres`, PostgreSQL 17 in its own container (`vikunja-postgres`, `User=70`) on a private network. MySQL, which the project also supports, is not offered: PostgreSQL covers the same need. The app reads the whole connection from `VIKUNJA_DATABASE_*` variables, so the option's `.env` lines carry the host, database and user and the password is the secret `vikunja-db-password`, handed in as `VIKUNJA_DATABASE_PASSWORD`; the `sqlite` lines (type and path) moved from the base `.env` to the option so the two never both sit in the file. Measured through `qh` with PostgreSQL: an account registered, signed in and a project created through the API, both found in the `projects` table after a restart; with SQLite the API answered `/api/v1/info` as before. An install made before the option moves to the folder layout and is read as `sqlite`. As with Memos, the `.env` is kept when a service is removed, so switching databases on a machine that had the other means clearing the `VIKUNJA_DATABASE_*` lines by hand.
 
 ### zabbix
 
@@ -1479,4 +1479,4 @@ open. Not tested: a real agent, or the browser through tsdproxy.
 
 ### grimorio
 
-One container with Python, Java and the Forge rules engine. It took every flag, tested with the app running and a real Forge game played in it (a 1 against 1 with the "Laboratório" run, which finished without a crash): `ReadOnly=true` with `/tmp` at 256 MB on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `User=1000` (the image's own `ubuntu` user, which owns `/data`). `RunInit=true` because the server is PID 1 and ignores SIGTERM: without an init, stopping the container waited the ten seconds and killed it. `Memory=4g`: a Forge game reached 937 MB at its peak here, and the project's own compose limits the container to 4 GB. The image is 471 MB.
+One container with Python, Java and the Forge rules engine. It took every flag, tested with the app running and a real Forge game played in it (a 1 against 1 with the "Laboratório" run, which finished without a crash): `ReadOnly=true` with `/tmp` at 256 MB on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the image's own `ubuntu` user, which owns `/data`). `RunInit=true` because the server is PID 1 and ignores SIGTERM: without an init, stopping the container waited the ten seconds and killed it. `Memory=4g`: a Forge game reached 937 MB at its peak here, and the project's own compose limits the container to 4 GB. The image is 471 MB.

@@ -16,7 +16,7 @@ Volume=%h/.config/containers/volumes/phase-rs/data:/var/lib/phase-server:Z
 ReadOnly=true
 Tmpfs=/tmp:size=64M
 DropCapability=ALL
-User=999
+UserNS=keep-id:uid=999,gid=999
 PidsLimit=256
 NoNewPrivileges=true
 

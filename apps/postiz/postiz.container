@@ -35,7 +35,7 @@ Tmpfs=/var/lib/nginx:size=1024M,mode=1777
 Tmpfs=/var/log/nginx:size=16M,mode=1777
 Tmpfs=/home/postiz:size=640M,mode=1777
 DropCapability=ALL
-User=33
+UserNS=keep-id:uid=33,gid=33
 PidsLimit=512
 NoNewPrivileges=true
 

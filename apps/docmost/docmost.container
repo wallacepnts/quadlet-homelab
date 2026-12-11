@@ -21,7 +21,7 @@ Mount=type=tmpfs,destination=/app/apps/client/dist,tmpfs-size=64M,tmpfs-mode=075
 ReadOnly=true
 Tmpfs=/tmp:size=128M
 DropCapability=ALL
-User=1000:1000
+UserNS=keep-id:uid=1000,gid=1000
 PidsLimit=256
 NoNewPrivileges=true
 

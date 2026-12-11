@@ -16,7 +16,7 @@ Volume=%h/.config/containers/volumes/anki/data:/anki_data:Z
 
 ReadOnly=true
 DropCapability=ALL
-User=65532
+UserNS=keep-id:uid=65532,gid=65532
 PidsLimit=256
 NoNewPrivileges=true
 

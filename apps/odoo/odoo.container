@@ -22,7 +22,7 @@ Volume=%h/.config/containers/volumes/odoo/addons:/mnt/extra-addons:Z
 ReadOnly=true
 Tmpfs=/tmp:size=256M
 DropCapability=ALL
-User=100:101
+UserNS=keep-id:uid=100,gid=101
 PidsLimit=256
 NoNewPrivileges=true
 

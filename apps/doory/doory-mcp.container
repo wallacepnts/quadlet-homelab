@@ -29,7 +29,7 @@ ShmSize=512m
 ReadOnly=true
 Tmpfs=/tmp:mode=1777,size=64M
 DropCapability=ALL
-User=10001
+UserNS=keep-id:uid=10001,gid=10001
 PidsLimit=256
 NoNewPrivileges=true
 

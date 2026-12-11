@@ -24,7 +24,7 @@ Volume=%h/.config/containers/volumes/outline/data:/var/lib/outline/data:Z
 ReadOnly=true
 Tmpfs=/tmp:size=128M
 DropCapability=ALL
-User=1001:1001
+UserNS=keep-id:uid=1001,gid=1001
 PidsLimit=256
 NoNewPrivileges=true
 

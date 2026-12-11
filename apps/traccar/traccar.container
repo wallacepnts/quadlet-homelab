@@ -18,7 +18,7 @@ ReadOnly=true
 Tmpfs=/tmp:size=64M
 Tmpfs=/opt/traccar/override:size=8M
 DropCapability=ALL
-User=1000
+UserNS=keep-id:uid=1000,gid=1000
 PidsLimit=256
 NoNewPrivileges=true
 

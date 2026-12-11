@@ -16,7 +16,7 @@ ReadOnly=true
 Tmpfs=/tmp:size=64M
 Tmpfs=/var/cache/searxng:size=64M
 DropCapability=ALL
-User=977
+UserNS=keep-id:uid=977,gid=977
 PidsLimit=256
 NoNewPrivileges=true
 
