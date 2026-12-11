@@ -366,6 +366,33 @@ def scenario_backup_first(tmp):
     check("tar czf" not in r.stdout, "without the flag no backup is planned")
 
 
+def scenario_image_digest(tmp):
+    """The version pin carries the digest of what was pulled: the tag can be rewritten in the registry, the digest cannot."""
+    d1, d2 = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+    real = I.run_read
+    try:
+        I.run_read = lambda cmd: json.dumps([f"docker.io/x/y@{d1}"]) if "inspect" in cmd and "image" in cmd else None
+        check(I.image_digest("docker.io/x/y:1.2") == d1, "the digest comes from the local copy's RepoDigests")
+        I.run_read = lambda cmd: json.dumps(["docker.io/other/z@" + d2]) if "image" in cmd else None
+        check(I.image_digest("docker.io/x/y:1.2") is None, "a digest of another repository is not taken")
+        def duas(cmd):
+            if "image" in cmd:
+                return json.dumps([f"docker.io/x/y@{d1}", f"docker.io/x/y@{d2}"])
+            return '{"manifests": []}' if cmd[-1].endswith(d2) else '{"layers": []}'
+        I.run_read = duas
+        check(I.image_digest("docker.io/x/y:1.2") == d2, "with two digests, the multi-arch index wins over a single manifest")
+        I.run_read = lambda cmd: "not json"
+        check(I.image_digest("docker.io/x/y:1.2") is None, "an unreadable answer is no digest, not a crash")
+    finally:
+        I.run_read = real
+    check(I.with_digest(f"docker.io/x/y:1.2@{d1}") == f"docker.io/x/y:1.2@{d1}", "an image that already has a digest is left alone")
+    pin = Path(tmp, "pin.container")
+    I.imagepin.write_pin(pin, f"docker.io/x/y:1.2@{d1}", "1.1")
+    lido = I.imagepin.read_pin(pin)
+    check(lido["image"] == f"docker.io/x/y:1.2@{d1}" and I.imagepin.tag_of(lido["image"]) == "1.2"
+          and I.imagepin.image_repo(lido["image"]) == "docker.io/x/y", "the drop-in keeps tag and digest, and both are still readable")
+
+
 def scenario_update_gaps(tmp):
     """An update is the weekly command, and it did less than an install.
 
@@ -1231,6 +1258,7 @@ def main():
         print("update gaps:");        scenario_update_gaps(tmp)
         print("keep-id reown:");       scenario_keepid_reown(tmp)
         print("backup first:");        scenario_backup_first(tmp)
+        print("image digest:");        scenario_image_digest(tmp)
         print("shared variables:");   scenario_set_var(tmp)
         print("variant migration:");   scenario_migrate_variant(tmp)
         print("sandbox:");            scenario_sandbox(tmp)

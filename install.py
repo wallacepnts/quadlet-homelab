@@ -3820,15 +3820,51 @@ def image_pins(s, latest=False, major=False):
     return pins, problemas
 
 
+def image_digest(image):
+    """The `sha256:...` of the image as the registry serves it (the multi-arch index, not one architecture), or None.
+
+    Read from the local copy's RepoDigests after a pull. Several can be there (an older pull of the same tag, an
+    index and a per-arch manifest): the one that is an index wins, because a per-arch digest pins the machine too.
+    """
+    repo = imagepin.image_repo(image)
+    bruto = run_read(["podman", "image", "inspect", "--format", "{{json .RepoDigests}}", image])
+    try:
+        candidatos = [d.partition("@")[2] for d in json.loads(bruto or "[]") if d.partition("@")[0] == repo]
+    except ValueError:
+        return None
+    candidatos = [d for d in candidatos if re.fullmatch(r"sha256:[0-9a-f]{64}", d)]
+    if len(candidatos) > 1:
+        for d in candidatos:
+            if '"manifests"' in (run_read(["podman", "manifest", "inspect", f"{repo}@{d}"]) or ""):
+                return d
+    return candidatos[0] if candidatos else None
+
+
+def with_digest(image):
+    """`repo:tag` -> `repo:tag@sha256:...` once the image is on the host (pulled here if it is not); unchanged when it
+    already has a digest, in a sandbox, or when the digest cannot be read: the tag alone is the pin that always worked."""
+    if "@" in image or SANDBOX or not imagepin.tag_of(image):
+        return image
+    digest = image_digest(image)
+    if not digest and not image_exists(image):
+        run(["podman", "pull", "-q", image])
+        digest = image_digest(image)
+    return f"{image}@{digest}" if digest else image
+
+
 def pin_steps(s, pins):
-    """The steps that write each unit's pin (the drop-in) on the host."""
+    """The steps that write each unit's pin (the drop-in) on the host.
+
+    The pin is the tag **and** the digest of what was pulled: a tag can be rewritten in the registry, the digest cannot.
+    The tag stays in front of it so the version is still readable, and Podman pulls by the digest."""
     saida = []
     for stem, p in pins.items():
         if not p.get("write") or not p.get("image"):
             continue
         alvo = s.unit_dest / f"{stem}.container"
-        saida.append((f"pin {stem}: Image={p['image']}" + (f"  (was {p['was']})" if p.get("was") else ""),
-                      lambda alvo=alvo, p=p: imagepin.write_pin(alvo, p["image"], p.get("was"))))
+        desc = f"pin {stem}: Image={p['image']}" + ("@sha256:…" if "@" not in p["image"] and not SANDBOX else "")
+        saida.append((desc + (f"  (was {p['was']})" if p.get("was") else ""),
+                      lambda alvo=alvo, p=p: imagepin.write_pin(alvo, with_digest(p["image"]), p.get("was"))))
     return saida
 
 

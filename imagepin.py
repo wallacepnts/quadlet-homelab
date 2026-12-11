@@ -117,7 +117,8 @@ def write_pin(unit_path, image, was=None):
     p = dropin_path(unit_path)
     p.parent.mkdir(parents=True, exist_ok=True)
     corpo = ("# Written by qh: the version this host runs. `qh <app> --update --latest` moves it;\n"
-             "# to go back, put the tag you want in Image= below.\n"
+             "# The tag is the version; the @sha256 after it is the exact image that was pulled. To go back, put the tag you want\n"
+             "# in Image= below (without the digest, or with that version's).\n"
              f"[Container]\nImage={image}\n" + (f"# was: {was}\n" if was else ""))
     tmp = p.with_name(p.name + ".tmp")
     tmp.write_text(corpo)

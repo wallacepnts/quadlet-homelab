@@ -19,8 +19,10 @@ Image=docker.io/neosmemo/memos
 
 O `qh` preenche o formato com a última release quando instala, e grava o resultado onde só
 aquele host enxerga — um drop-in do Quadlet, `memos.container.d/10-image.conf`, com um
-`Image=repo:tag` e uma linha `# was:` com a que ele trocou. O host continua rodando uma tag
-fixa e conhecida, e o `systemctl cat memos` a mostra; o repositório nunca precisa de bump por ela.
+`Image=repo:tag@sha256:...` e uma linha `# was:` com a que ele trocou. O host continua rodando uma versão
+fixa e conhecida, e o `systemctl cat memos` a mostra; o repositório nunca precisa de bump por ela. O digest é o do que foi
+baixado (o índice multi-arquitetura): uma tag pode ser reescrita no registry, o digest não, então um reinício em outro dia
+roda os mesmos bytes. Um pin escrito antes disso tem só a tag, até a próxima mudança de versão.
 
 ```bash
 qh <app> --update --apply            # recopia a unit; mantém a versão fixada no host

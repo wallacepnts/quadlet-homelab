@@ -19,8 +19,10 @@ Image=docker.io/neosmemo/memos
 
 `qh` fills the template with the latest release when it installs, and writes the result where
 only that host sees it — a Quadlet drop-in, `memos.container.d/10-image.conf`, with an
-`Image=repo:tag` and a `# was:` line for the one it replaced. The host still runs a pinned,
-known tag, and `systemctl cat memos` shows it; the repository never needs a bump for it.
+`Image=repo:tag@sha256:...` and a `# was:` line for the one it replaced. The host still runs a pinned,
+known version, and `systemctl cat memos` shows it; the repository never needs a bump for it. The digest is the one
+of what was pulled (the multi-arch index): a tag can be rewritten in the registry, the digest cannot, so a restart
+on another day runs the same bytes. A pin written before this has the tag only, until the next version change.
 
 ```bash
 qh <app> --update --apply            # re-copies the unit; keeps the version pinned on the host
