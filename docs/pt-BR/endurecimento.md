@@ -43,7 +43,6 @@ motivo — e se mantém na mão.
 | `beszel` | yes | **none** |
 | `beszel-agent` | no | podman default |
 | `calibre-web-automated` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
-| `casa` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `changedetection` | yes | **none** + `User=1000` |
 | `collabora` | no | 1 (`sys_chroot`) |
 | `convertx` | yes | **none** + `User=1000` |
@@ -384,11 +383,6 @@ mensagem prova por que ele não vai além.
 | `neko` | `ReadOnly=true` | sobe mas não serve: o supervisord escreve o socket em `/var/run` |
 | uma pasta de várias units (`toolbx`, `proxmox`) | um job de backup por unit | o gancho para as units pelo prefixo, numa chamada só; parar muitas leva mais que os 60s padrão, daí o `WEBHOOK_TIMEOUT=180` |
 | `windows` | `DISK_TYPE=sata` no Windows XP | ignorado — `writeState "type" "blk"` é fixo para `winxpx*`, e não existe driver virtio para XP |
-| `casa` | `User=1000` | `Script must be executed with root privileges.` (saída 12) — o entrypoint se recusa a rodar sem privilégio e baixa para o uid 1000 sozinho, com `gosu` |
-| `casa` | `ReadOnly=true` | `groupadd: cannot lock /etc/group` — o entrypoint cria o grupo e o usuário a cada start e ainda faz chown em `/var/lib/casaos`, onde mora a UI, então um tmpfs por cima esconderia a UI |
-| `casa` | `DropCapability=ALL` sozinho | sai com 10 em `groupadd: failure while writing changes to /etc/gshadow`. As seis são necessárias, cada uma com seu erro: `chown` (`groupadd`), `dac_override` e `fowner` (`install -d -o` em `/DATA/AppData`, saída 1), `setuid` e `setgid` (`gosu`: `failed switching to "1000:1000"`) e `kill` — sem ela a parada leva 11 s e termina em `SIGKILL` (saída 137), porque o shutdown do entrypoint dá `pkill` nos processos do uid 1000 |
-| `casa` | sem `--cgroupns=host` | `Failed to identify the current container!` — o entrypoint procura o próprio id em `/proc/self/cgroup`, e um cgroup namespace privado não mostra nenhum. O plano B dele, um `sed` sobre o `mountinfo`, devolve `storage` (de `.../containers/storage/...`) no lugar do id e nunca chega à busca por hostname |
-| `casa` | `SAMBA=N` | nenhum efeito medido: com as seis capabilities o `smbd` não fica de pé de qualquer jeito, e as portas dele não são publicadas |
 
 ## Notas por app
 
