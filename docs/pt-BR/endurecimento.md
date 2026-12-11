@@ -431,6 +431,8 @@ O primeiro início leva uns 90 s (migrações); um seguinte, 15–20 s, daí `He
 O login confere a origem da página com o `SITE_URL`: aberto por outro endereço (o IP local e a porta) responde 403, então o endereço da unit é o da
 tailnet. Testado pelo navegador: o login com a conta de administrador gerada chega ao painel. Não testado: armazenamento S3, as integrações, uma viagem de verdade.
 
+**Sem opção de instalação** (regra 22): o `docker-compose.yml` do projeto na `v0.14.0` tem exatamente estes dois containers, o app tudo-em-um e o `postgis/postgis:16-3.5`, e os dois estão aqui com a mesma imagem e o mesmo usuário, banco e healthcheck. O banco não é uma escolha: o `settings.py` fixa `django.contrib.gis.db.backends.postgis` (GeoDjango), então não há modo SQLite nem MySQL, e a extensão é obrigatória. Também não há peça opcional (nenhum container de cache, busca ou worker: o memcached e o worker de jobs rodam dentro da imagem do app).
+
 ### affine
 
 Medido na `0.27.4` com `pgvector/pgvector:0.8.0-pg16` e `redis:7.4-alpine`, rodados à mão numa rede de teste com as flags das units.

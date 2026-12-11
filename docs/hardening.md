@@ -433,6 +433,8 @@ for the database. The sign-in checks the page's origin against `SITE_URL`: opene
 403, so the unit's address is the tailnet one. Tested through the browser: the sign-in with the generated admin account lands on the
 dashboard. Not tested: S3 storage, the integrations, a real trip.
 
+**No install option** (rule 22): the project's `docker-compose.yml` of `v0.14.0` has exactly these two containers, the all-in-one app and `postgis/postgis:16-3.5`, and both are here with the same image and the same user, database and healthcheck. The database is not a choice: `settings.py` fixes `django.contrib.gis.db.backends.postgis` (GeoDjango), so there is no SQLite or MySQL mode, and the extension is mandatory. There is no optional piece either (no cache, search or worker container: memcached and the job worker run inside the app image).
+
 ### affine
 
 Measured on `0.27.4` with `pgvector/pgvector:0.8.0-pg16` and `redis:7.4-alpine`, run by hand in a scratch network with the flags of the units.
