@@ -209,6 +209,17 @@ def variant_legacy(home, app, manifest_mod, apps_dir):
     return {"app": app, "path": str(p), "value": var["value"], "inst": var["name"], "title": var.get("title", var["name"])}
 
 
+def modo_pelo_texto(texto):
+    """The access rule an old unit was installed with, read from its own text, for a unit written by an older version of the repository
+    (which `installed_access` cannot recognise: it renders the CURRENT source and compares bytes). The marks the installer leaves are what
+    tell: the labels commented out by `--access local`, or the proxied port commented out by the tailnet rule; neither means both."""
+    if "# disabled by --access local: Label=tsdproxy." in texto:
+        return "local"
+    if "# reached over tsdproxy-net, not the LAN: PublishPort=" in texto:
+        return "tailnet"
+    return "both" if "Label=tsdproxy.enable=true" in texto else "tailnet"
+
+
 def variant_plan(home, found, *, I, manifest_mod, apps_dir, active=None, masked=None, run=None):
     """[(description, callable)] to turn a plain install into the instance of its variant: the same data, settings, secrets and
     drop-ins under the instance's names, the unit written from the instance's folder with the access rule it had, and what was
@@ -249,7 +260,7 @@ def variant_plan(home, found, *, I, manifest_mod, apps_dir, active=None, masked=
             tmp = Path(t, f"{novo}.container")
             tmp.write_text(caminho.read_text().replace(f"volumes/{app}/", f"volumes/{novo}/").replace(f"env/{app}.env", f"env/{novo}.env"))
             lido = I.installed_access(tmp, fonte)
-        modo = lido[0] if lido and lido[0] else "tailnet"
+        modo = lido[0] if lido and lido[0] else modo_pelo_texto(caminho.read_text())
         href = lido[1] if lido and lido[1] is not None else modo == "local"
         alvo.parent.mkdir(parents=True, exist_ok=True)
         I.write_unit(fonte, alvo, modo, href)
@@ -270,6 +281,10 @@ def variant_plan(home, found, *, I, manifest_mod, apps_dir, active=None, masked=
 def selftest():
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import install as I
+    # An unit written by an older version of the repository is read by its own marks
+    assert modo_pelo_texto("# disabled by --access local: Label=tsdproxy.enable=true\nPublishPort=8006:8006\n") == "local"
+    assert modo_pelo_texto("# reached over tsdproxy-net, not the LAN: PublishPort=8006:8006\nLabel=tsdproxy.enable=true\n") == "tailnet"
+    assert modo_pelo_texto("Label=tsdproxy.enable=true\nPublishPort=8006:8006\n") == "both"
     with tempfile.TemporaryDirectory() as tmp:
         home = Path(tmp)
         sd = home / ".config/containers/systemd/media-stack"
