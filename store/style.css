@@ -650,7 +650,8 @@ dialog.install { width: min(640px, 94vw); }
 .install .progress { margin-top: .4rem; }
 .bar-row { display: flex; align-items: center; gap: var(--s-3); } .bar-row .bar { flex: 1; margin-bottom: .6rem; }
 .pr-pct { font-variant-numeric: tabular-nums; font-weight: 650; min-width: 2.6rem; text-align: right; margin-bottom: .6rem; }
-.install #i-out { height: 11rem; max-height: 30vh; overflow: auto; margin: .6rem 0; }
+.install #i-out { margin: .6rem 0; } .install #i-out pre.logs { height: 11rem; max-height: 30vh; }
+.out-view pre.logs { margin-top: .3rem; }
 .install-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-2); }
 .install-foot #i-result { margin-right: auto; font-weight: 650; } #i-result.ok { color: var(--ok); } #i-result.bad { color: var(--bad); }
 .dots { display: flex; gap: var(--s-2); justify-content: center; padding: var(--s-4) 0; }

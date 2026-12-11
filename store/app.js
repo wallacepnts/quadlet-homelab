@@ -129,7 +129,7 @@ const T = {
                   update: "Versão nova do projeto", disk: "Disco cheio" },
     alertSave: "Salvar alertas", alertTest: "Enviar teste", alertSaved: "Alertas salvos.", alertTested: "Teste enviado.",
     optionsTitle: "Opções de instalação", optionLocked: "escolhido na instalação; mudar move os dados (remova o app com os dados e instale de novo)",
-    newInstance: "Nova instância", instanceName: "Nome da instância (letras minúsculas, números e -)", instanceCreate: "Criar instância", instanceCreateCustom: "Criar e personalizar", instanceFinal: (n) => `Vai se chamar ${n}.`, customizeInstance: "Personalizar a instância", instanceCustomHint: "Depois de criada, a instância abre na personalização (portas, volumes, .container).",
+    newInstance: "Nova instância", customizeInstance: "Personalizar a instância",
     instanceOf: (b) => `instância de ${b}`,
     readyToInstall: (n) => `Pronto para instalar ${n}. Leva cerca de um minuto.`,
     planTitle: "O que vai acontecer",
@@ -171,7 +171,7 @@ const T = {
     fInstalled: "Instalados", fNot: "Não instalados", filterLabel: "Filtrar a lista", colsGroup: "Apps por linha", colsLabel: (n) => `${n} por linha`, sort_added: "Adicionados recentemente",
     instNameHint: (p) => `O nome começa por "${p}"; o que vem depois é o nome da instância.`, instNameBad: "Depois do nome base, use letras minúsculas, números e - (até 31 caracteres).",
     onlyHere: "Só nesta máquina", onlyHereHint: "Publica as portas só em 127.0.0.1: o app só abre aqui (e pela tailnet, se houver).", usingNow: (m, c) => `Em uso agora: ${m} de memória, ${c}% de CPU.`, suggestLimit: "Sugerir um limite (o dobro)",
-    expBtn: "Exportar", impBtn: "Importar", expFile: "personalizacao", expUnit: "container", expHint: "Salva as escolhas desta tela num arquivo .json (sem as senhas do Obrigatório). Valores do .env que você alterou vão no arquivo.", impHint: "Preenche a tela com um arquivo exportado antes; você confere e instala.",
+    expBtn: "Exportar", impBtn: "Importar", expFile: "personalizacao", expUnit: "container", expHint: "Salva as escolhas desta tela num arquivo .json (sem as senhas do Obrigatório), com o .container e as linhas que você escreveu à mão. Valores do .env que você alterou vão no arquivo.", impHint: "Preenche a tela com um arquivo exportado antes; você confere e instala.",
     expDone: "Exportado. O arquivo pode levar valores do .env que você alterou: não o compartilhe se tiver senhas.", impBad: "Arquivo inválido: use um .json exportado por esta tela.",
     impWrongApp: (x, y) => `Este arquivo é de ${x}, não de ${y}.`, impOk: (n) => `Importado (${n} container(s)). Confira e instale.`, impPartial: (n, l) => `Importado (${n} container(s)), mas não coube: ${l}.`,
     roleApp: "App", roleHelper: "Auxiliar", role_db: "Banco de dados", role_cache: "Cache", role_queue: "Fila", role_search: "Busca", unitsLabel: "Containers:",
@@ -222,7 +222,7 @@ const T = {
     trialIn: (s) => `termina em ${s}`, trialAtReboot: "termina no próximo reinício",
     trialUnits: { h: "h", d: "dias" },
     tabSummary: "Resumo", tabConfig: "Configurar", removeHint: "Remover o app e, se você quiser, os dados dele",
-    cfgEnvHint: "Variáveis e opções do app", cfgLoginHint: "Usuário e senha de entrada", cfgCustomHint: "Portas, volumes e o .container", cfgInstanceHint: "Outra cópia do app, com dados próprios",
+    cfgEnvHint: "Variáveis e opções do app", cfgLoginHint: "Usuário e senha de entrada", cfgCustomHint: "Portas, volumes e o .container", cfgExportHint: "Salva a personalização deste app num arquivo, para outra máquina ou outra instância", cfgInstanceHint: "Outra cópia do app, com dados próprios",
     customize: "Personalizar", customizedBadge: "personalizado", cPorts: "Portas", cVolumes: "Volumes",
     cEnv: "Variáveis de ambiente", restartOpt: { always: "Sempre", "on-failure": "Só se falhar", "on-abnormal": "Só se terminar de forma anormal", "on-abort": "Só se for interrompido", "on-success": "Só se terminar com sucesso", no: "Nunca" },
     typeValue: "Clique para digitar um valor (ex.: 1536m, 3g, 2.5)", cDevices: "Dispositivos", cGroups: "Grupos do container", groupName: "keep-groups, render, 105…", gpuRuntime: (r) => `Este servidor roda os containers com o ${r}, e só o crun respeita "keep-groups": um app que não é root recebe "permission denied" no dispositivo mesmo com o seu usuário nos grupos. Instale o crun (sudo zypper install crun) e ponha runtime = "crun" em [engine] num arquivo de ~/.config/containers/containers.conf.d/ (o drop-in da SUSE fixa o runc e vence o containers.conf), ou rode o app como root.`, addGpu: "+ Usar a placa de vídeo (GPU)", devicesHint: "Um dispositivo do host que o app precisa enxergar: placa de vídeo, adaptador USB. O caminho é o mesmo dentro do container.", groupsHint: "Para um dispositivo funcionar sem root, o container precisa dos grupos do seu usuário: escreva keep-groups. Também aceita o nome ou o número de um grupo.", cCaps: "Permissões extras do container",
@@ -421,7 +421,7 @@ const T = {
                   update: "New upstream release", disk: "Disk almost full" },
     alertSave: "Save alerts", alertTest: "Send a test", alertSaved: "Alerts saved.", alertTested: "Test sent.",
     optionsTitle: "Install options", optionLocked: "chosen at the install; changing it moves the data (remove the app with its data and install again)",
-    newInstance: "New instance", instanceName: "Instance name (lowercase letters, digits and -)", instanceCreate: "Create instance", instanceCreateCustom: "Create and customize", instanceFinal: (n) => `It will be called ${n}.`, customizeInstance: "Customize the instance", instanceCustomHint: "Once created, the instance opens in its customization (ports, volumes, .container).",
+    newInstance: "New instance", customizeInstance: "Customize the instance",
     instanceOf: (b) => `instance of ${b}`,
     readyToInstall: (n) => `Ready to install ${n}. It takes about a minute.`,
     planTitle: "What will happen",
@@ -463,7 +463,7 @@ const T = {
     fInstalled: "Installed", fNot: "Not installed", filterLabel: "Filter the list", colsGroup: "Apps per row", colsLabel: (n) => `${n} per row`, sort_added: "Recently added",
     instNameHint: (p) => `The name starts with "${p}"; what follows is the instance's name.`, instNameBad: "After the base name use lowercase letters, digits and - (up to 31 characters).",
     onlyHere: "Only on this machine", onlyHereHint: "Publishes the ports on 127.0.0.1 only: the app opens here (and over the tailnet, if any).", usingNow: (m, c) => `In use now: ${m} of memory, ${c}% of CPU.`, suggestLimit: "Suggest a limit (twice that)",
-    expBtn: "Export", impBtn: "Import", expFile: "customization", expUnit: "container", expHint: "Saves this sheet's choices in a .json file (without the Required passwords). .env values you changed go in the file.", impHint: "Fills the sheet from a file exported before; you check it and install.",
+    expBtn: "Export", impBtn: "Import", expFile: "customization", expUnit: "container", expHint: "Saves this sheet's choices in a .json file (without the Required passwords), with the .container and the lines you wrote by hand. .env values you changed go in the file.", impHint: "Fills the sheet from a file exported before; you check it and install.",
     expDone: "Exported. The file may carry .env values you changed: do not share it if they hold passwords.", impBad: "Invalid file: use a .json exported by this sheet.",
     impWrongApp: (x, y) => `This file is from ${x}, not ${y}.`, impOk: (n) => `Imported (${n} container(s)). Check it and install.`, impPartial: (n, l) => `Imported (${n} container(s)), but did not fit: ${l}.`,
     roleApp: "App", roleHelper: "Helper", role_db: "Database", role_cache: "Cache", role_queue: "Queue", role_search: "Search", unitsLabel: "Containers:",
@@ -514,7 +514,7 @@ const T = {
     trialIn: (s) => `ends in ${s}`, trialAtReboot: "ends at the next reboot",
     trialUnits: { h: "h", d: "days" },
     tabSummary: "Summary", tabConfig: "Configure", removeHint: "Remove the app and, if you want, its data",
-    cfgEnvHint: "The app's variables and options", cfgLoginHint: "Username and password to sign in", cfgCustomHint: "Ports, volumes and the .container", cfgInstanceHint: "Another copy of the app, with its own data",
+    cfgEnvHint: "The app's variables and options", cfgLoginHint: "Username and password to sign in", cfgCustomHint: "Ports, volumes and the .container", cfgExportHint: "Saves this app's customization in a file, for another machine or another instance", cfgInstanceHint: "Another copy of the app, with its own data",
     customize: "Customize", customizedBadge: "customized", cPorts: "Ports", cVolumes: "Volumes",
     cEnv: "Environment variables", restartOpt: { always: "Always", "on-failure": "Only on failure", "on-abnormal": "Only on an abnormal exit", "on-abort": "Only if interrupted", "on-success": "Only on a clean exit", no: "Never" },
     typeValue: "Click to type a value (e.g. 1536m, 3g, 2.5)", cDevices: "Devices", cGroups: "Container groups", groupName: "keep-groups, render, 105…", gpuRuntime: (r) => `This server runs containers with ${r}, and only crun honours "keep-groups": a non-root app gets "permission denied" on the device even with your user in the groups. Install crun (sudo zypper install crun) and set runtime = "crun" under [engine] in a file of ~/.config/containers/containers.conf.d/ (the SUSE drop-in pins runc and wins over containers.conf), or run the app as root.`, addGpu: "+ Use the video card (GPU)", devicesHint: "A host device the app has to see: a video card, a USB adapter. The path is the same inside the container.", groupsHint: "For a device to work without root, the container needs your user's groups: write keep-groups. A group name or number works too.", cCaps: "Extra container permissions",
@@ -1943,6 +1943,7 @@ function openPanel(id, mostrar = true, modo = "manage") {
   loadInfo(id);
   $("p-form").hidden = true;
   $("p-out").hidden = true;
+  if ($("p-out")._visor) visorSaida("p-out").set("");
   $("p-log").hidden = true;
   $("p-log").open = false;
   $("p-progress").hidden = true;             // the previous app's steps must not show on this one
@@ -2226,12 +2227,13 @@ function showConfigTab(a) {
     ...(a.has_env ? [linha(t("configure"), t("cfgEnvHint"), () => showEnv(a))] : []),
     ...(a.has_login ? [linha(t("login"), t("cfgLoginHint"), () => showLogin(a))] : []),
     linha(t("customize"), t("cfgCustomHint"), () => showCustom(a)),
+    linha(t("expBtn"), t("cfgExportHint"), () => showCustom(a, null, false, null, null, true)),
     ...a.units.filter((u) => u.installed && u.pending).map((u) => h("div", { class: "cfg-row pending-row" },
       h("button", { type: "button", onclick: () => follow(() => api("/api/custom/commit", { unit: u.unit })) }, `${t("pendingApply")} · ${u.unit}`),
       h("button", { type: "button", class: "ghost", onclick: () => follow(() => api("/api/custom/discard", { unit: u.unit })) }, t("pendingDiscard")),
       h("span", { class: "muted" }, t("cfgPendingHint")))),
     ...(!a.instance_of && !a.deprecated && !a.units.some((u) => u.only_unit)
-      ? [linha(t("newInstance"), t("cfgInstanceHint"), () => showInstance(a))] : []),
+      ? [linha(t("newInstance"), t("cfgInstanceHint"), () => { S.current = a.id; showInstanceSheet(a); })] : []),
     h("h4", { class: "cfg-bk-title" }, t("backups")), caixaBk);
   api(`/api/backups?app=${encodeURIComponent(a.id)}`).then((b) => {
     const poucos = b.backups.slice(0, 5);
@@ -2501,11 +2503,10 @@ function setStatus(kind, texto) {
 }
 
 function out(text, append = false) {
-  const pre = $("p-out");
-  pre.hidden = false;
+  $("p-out").hidden = false;
   $("p-log").hidden = false;
-  pre.textContent = append ? pre.textContent + text : text;
-  pre.scrollTop = pre.scrollHeight;
+  const v = visorSaida("p-out");
+  if (append) v.add(text); else v.set(text);
 }
 
 function busy(on) {
@@ -3246,7 +3247,7 @@ function rawUnit(a, unit, d, pre) {
     saida, ackLinha,
     d.installed_text ? h("details", {}, h("summary", {}, t("rawRunning")),
       h("pre", {}, d.installed_text + (d.text ? `\n# ---- ${d.file} ----\n${d.text}` : ""))) : null);
-  return { el, value: atual, difere, editado, revisar, ack: () => ack.checked, open: () => { el.open = true; } };
+  return { el, value: atual, difere, editado, revisar, ack: () => ack.checked, open: () => { el.open = true; }, colocar: (texto) => { area.value = texto; marca(); el.open = true; } };
 }
 
 // The person's own lines for a unit, as a Quadlet drop-in (`60-custom.conf`) beside the generated ones: they win over the mode's and the form's, and
@@ -3280,7 +3281,7 @@ function dropinUnit(a, unit, d, pre) {
       h("button", { type: "button", class: "ghost", onclick: revisar }, t("rawCheck")),
       h("button", { type: "button", class: "ghost", onclick: () => { area.value = guardado; saida.textContent = ""; } }, t("dpUndo"))),
     saida, ackLinha);
-  return { el, value: () => area.value, difere, revisar, ack: () => ack.checked, open: () => { el.open = true; } };
+  return { el, value: () => area.value, difere, revisar, ack: () => ack.checked, open: () => { el.open = true; }, colocar: (texto) => { area.value = texto; el.open = true; } };
 }
 
 // A unit the repository changed after the install counts as an update; this says what changed, before it is applied.
@@ -3463,7 +3464,7 @@ function formAparencia(a) {
   return { el, look, web, campos, salvar, exportar, importar };
 }
 
-async function showCustom(a, unit, pre = false, inst = null, estado = null) {
+async function showCustom(a, unit, pre = false, inst = null, estado = null, soExportar = false) {
   // A new instance's container name is the main unit's: what the install mode picks (Toolbx: toolbx-<system>-<name>) changes its prefix.
   if (inst && inst.nome && a.main_unit && a.main_unit.endsWith(`-${inst.nome}`)) inst.prefixo = a.main_unit.slice(0, a.main_unit.length - inst.nome.length);
   const todas = pre ? a.units : a.units.filter((u) => u.installed);
@@ -3535,7 +3536,16 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   const baseId = inst ? inst.base.id : a.id;
   const chave = chaveDe;
   const exportar = () => {
-    const dados = { qh_custom: 1, app: baseId, name: a.name_default || a.name, look: aparencia.exportar(), units: Object.fromEntries(formas.map((f) => [chave(f), f.config()])) };
+    // What was written by hand goes too: the `.container` kept as the person's own, and the drop-in lines, per unit (only when they differ from the repository's).
+    const proprio = {};
+    for (const f of formas) {
+      const x = {};
+      if (f.raw && f.raw.difere()) x.container = f.raw.value();
+      if (f.drop && f.drop.difere()) x.dropin = f.drop.value();
+      if (Object.keys(x).length) proprio[chave(f)] = x;
+    }
+    const dados = { qh_custom: 1, app: baseId, name: a.name_default || a.name, look: aparencia.exportar(), units: Object.fromEntries(formas.map((f) => [chave(f), f.config()])),
+      ...(Object.keys(proprio).length ? { own: proprio } : {}) };
     baixar(`${baseId}-${t("expFile")}.json`, JSON.stringify(dados, null, 2));
     toast(t("expDone"));
   };
@@ -3552,6 +3562,13 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
     aparencia.importar(dados.look);
     for (const fo of formas) { const c = dados.units[chave(fo)]; if (c) { ignorados.push(...fo.importar(c)); n++; } }
     for (const k of Object.keys(dados.units)) if (!formas.some((fo) => chave(fo) === k)) ignorados.push(`${t("expUnit")} ${k}`);
+    // the hand-written parts come into the editors of the sheet, to be checked there like anything typed
+    for (const [k, x] of Object.entries(dados.own && typeof dados.own === "object" ? dados.own : {})) {
+      const fo = formas.find((q) => chave(q) === k);
+      if (!fo || !x || typeof x !== "object") { ignorados.push(`${t("expUnit")} ${k}`); continue; }
+      if (typeof x.container === "string" && fo.raw) fo.raw.colocar(x.container);
+      if (typeof x.dropin === "string" && fo.drop) fo.drop.colocar(x.dropin);
+    }
     atualiza();
     toast(ignorados.length ? t("impPartial")(n, ignorados.join(", ")) : t("impOk")(n));
     try { arquivo.value = ""; } catch (e) { /* the same file can be chosen again */ }
@@ -3745,6 +3762,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null) {
   atualiza();
   $("custom").onkeydown = (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter" && !principalBtn.disabled) { ev.preventDefault(); principalBtn.click(); } };
   mostrar(ativa);
+  if (soExportar) { exportar(); return; }           // the file of an installed app straight from Settings, without the sheet
   if (!$("custom").open) $("custom").showModal();
 }
 
@@ -4266,16 +4284,16 @@ const sizeOf = (b) => b >= 2 ** 30 ? `${(b / 2 ** 30).toFixed(1)} GB` : `${Math.
 // runs on the server, so closing the window does not stop it: the chip in the top bar brings it back.
 async function jobWindow(titulo, start) {
   $("b-title").textContent = titulo;
-  $("b-out").textContent = `${t("working")}\n`;
+  visorSaida("b-out").set(`${t("working")}\n`);
   $("bulk").showModal();
   try { await watchJob(titulo, (await start()).job); }
-  catch (e) { $("b-out").textContent += e.status === 409 ? t("busy") : String(e.message); await load(); }
+  catch (e) { visorSaida("b-out").add(e.status === 409 ? t("busy") : String(e.message)); await load(); }
 }
 
 async function watchJob(titulo, job) {
   const eu = (S.watch = Symbol("watch"));          // reopening starts a new loop and ends the old one
   $("b-title").textContent = titulo;
-  $("b-out").textContent = "";
+  visorSaida("b-out").set("");
   if (!$("bulk").open) $("bulk").showModal();
   const prog = jobProgress($("b-progress"));
   prog.reset();
@@ -4285,13 +4303,12 @@ async function watchJob(titulo, job) {
       st = await api(`/api/job/${job}?from=${next}`);
       next = st.next;
       if (S.watch !== eu) { prog.reset(); return; }
-      if (st.output) { $("b-out").textContent += st.output; $("b-out").scrollTop = $("b-out").scrollHeight; prog.feed(st.output); }
+      if (st.output) { visorSaida("b-out").add(st.output); prog.feed(st.output); }
       if (st.rc === null) await new Promise((r) => setTimeout(r, 700));
     } while (st.rc === null);
     prog.finish(st.rc);
-    $("b-out").textContent += `\n${st.rc === 0 ? t("done") : `${t("failed")} (${st.rc}).`}\n`;
-    $("b-out").scrollTop = $("b-out").scrollHeight;
-  } catch (e) { if (S.watch === eu) $("b-out").textContent += String(e.message); }
+    visorSaida("b-out").add(`\n${st.rc === 0 ? t("done") : `${t("failed")} (${st.rc}).`}\n`);
+  } catch (e) { if (S.watch === eu) visorSaida("b-out").add(String(e.message)); }
   await load();
 }
 
@@ -4829,24 +4846,6 @@ async function showInstanceSheet(a) {
   await showCustom(d, null, true, est);
 }
 
-function showInstance(a, personalizar = false) {
-  const nome = h("input", { type: "text", placeholder: t("instanceName"), autocomplete: "off", "aria-label": t("instanceName") });
-  nome.value = suggestInstanceName(a);
-  const final = h("p", { class: "help" });
-  const mostra = () => { final.textContent = nome.value.trim() ? t("instanceFinal")(`${a.id}-${nome.value.trim()}`) : ""; };
-  nome.addEventListener("input", mostra);
-  mostra();
-  const criar = async () => {
-    const v = nome.value.trim();
-    if (!v) return;
-    await installFlow(a, () => api("/api/run", { app: a.id, action: "install", instance: v }), personalizar ? { personalizar: `${a.id}-${v}` } : {});
-  };
-  section(h("h3", {}, t(personalizar ? "installCustom" : "newInstance")), h("div", { class: "row" }, nome,
-    h("button", { type: "button", onclick: criar }, t(personalizar ? "instanceCreateCustom" : "instanceCreate"))), final,
-    ...(personalizar ? [h("p", { class: "help" }, t("instanceCustomHint"))] : []));
-  if (nome.focus) { nome.focus(); if (nome.select) nome.select(); }
-}
-
 // -- the progress of a job: the plan, which step is under way and for how long ---------------------------------
 // qh prints its plan (`  -> step`), then `[n/N] step` just before it runs each one. This reads that as it arrives and draws the
 // steps (done, under way with a clock, waiting, failed) and a bar, so an install or an update is not a spinner and a log.
@@ -4963,7 +4962,7 @@ function jobProgress(host, opcoes = {}) {
 async function installFlow(a, start, opcoes = {}) {
   const pronto = $("i-bg");
   $("i-title").textContent = t("installing")(a.name);
-  $("i-out").textContent = "";
+  visorSaida("i-out").set("");
   $("i-result").textContent = "";
   $("i-open").hidden = true;
   $("i-custom").hidden = true;
@@ -5001,7 +5000,7 @@ async function installFlow(a, start, opcoes = {}) {
       st = await api(`/api/job/${job}?from=${next}`);
       next = st.next;
       if (st.output) {
-        $("i-out").textContent += st.output; $("i-out").scrollTop = $("i-out").scrollHeight;
+        visorSaida("i-out").add(st.output);
         prog.feed(st.output);
         $("i-spin").hidden = !$("i-progress").hidden;
       }
@@ -5020,7 +5019,7 @@ async function installFlow(a, start, opcoes = {}) {
   } catch (e) {
     prog.finish(1);
     const msg = e.status === 409 ? t("busy") : String(e.message);
-    $("i-out").textContent += msg;
+    visorSaida("i-out").add(msg);
     fim(1, msg);
   }
 }
@@ -5110,15 +5109,16 @@ if (typeof document !== "undefined") document.addEventListener("click", (ev) => 
 // The log of one source (an app's unit, "qh-store" or "system") as a toolbar, the lines and a footer.
 function logPane(unit, opcoes = {}) {
   const estatico = typeof opcoes.texto === "string";
+  const manual = opcoes.manual === true;      // no source: whoever opened it feeds it (a job running on the server)
   // A journal source of an app comes with the priority of each line (stderr is kept as 3): that is what the streams menu filters.
-  const comMeta = !estatico && !String(unit).startsWith("ctr:");
+  const comMeta = !estatico && !manual && !String(unit).startsWith("ctr:");
   const linhas = [];                 // {t: the line, p: its priority, when the journal gave one}
   let pausado = false;
   const niveis = new Set(NIVEIS), fluxos = new Set(["stdout", "stderr"]);
   const filtro = h("input", { type: "search", placeholder: t("logFilter"), "aria-label": t("logFilter") });
   const seguir = h("input", { type: "checkbox", checked: !estatico });
   const quebra = h("input", { type: "checkbox", checked: true });
-  const estado = h("span", { class: "muted" }, estatico ? "" : t("logConnecting"));
+  const estado = h("span", { class: "muted" }, estatico || manual ? "" : t("logConnecting"));
   const total = h("span", { class: "muted" }, "");
   const area = h("pre", { class: "logs" });
   const fluxoDe = (l) => (l.p !== undefined && l.p <= 3 ? "stderr" : "stdout");
@@ -5162,7 +5162,7 @@ function logPane(unit, opcoes = {}) {
     if (ev.key === "Escape" && painel.classList.contains("log-full")) { painel.classList.remove("log-full"); cheia.title = cheia.ariaLabel = t("consoleFull"); }
   });
   if (estatico) { opcoes.texto.split("\n").forEach((l) => linhas.push({ t: l })); pintar(); }
-  else {
+  else if (!manual) {
     const es = new EventSource(`/api/logs/stream?unit=${encodeURIComponent(unit)}${comMeta ? "&meta=1" : ""}`);
     S.logSource = es;
     es.onopen = () => { estado.textContent = t("logLive"); };
@@ -5183,7 +5183,34 @@ function logPane(unit, opcoes = {}) {
     h("div", { class: "row logbar" }, filtro, menuFluxos, menuNiveis, engrenagem,
       h("label", { class: "check" }, seguir, ` ${t("logFollow")}`), pausa, limpar, baixar, cheia, estado),
     area, h("div", { class: "logfoot" }, total));
+  // What a job prints arrives in chunks that cut lines anywhere: the open line waits for the rest, and a carriage return (a
+  // progress line rewriting itself) keeps only what comes after it, as a terminal would show it.
+  let aberta = "";
+  painel.feed = (texto) => {
+    const partes = (aberta + texto).split("\n");
+    aberta = partes.pop();
+    for (const p of partes) linhas.push({ t: p.slice(p.lastIndexOf("\r") + 1) });
+    if (linhas.length > LOG_MAX) linhas.splice(0, linhas.length - LOG_MAX);
+    agendar();
+  };
+  painel.finish = () => { if (aberta) { linhas.push({ t: aberta.slice(aberta.lastIndexOf("\r") + 1) }); aberta = ""; } pintar(); };
+  painel.reset = () => { linhas.length = 0; aberta = ""; pintar(); };
   return painel;
+}
+
+// The output of a job in the log viewer (filter, levels, pause, download), in the place of a plain <pre>: `visorSaida(id)` is
+// its host element's viewer, made on the first use. `.set(text)` replaces the content, `.add(text)` appends.
+function visorSaida(id) {
+  const caixa = $(id);
+  if (!caixa._visor) {
+    caixa._visor = logPane("", { manual: true, nome: id });
+    fill(caixa, caixa._visor);
+  }
+  const v = caixa._visor;
+  return {
+    set(texto) { v.reset(); if (texto) { v.feed(texto); v.finish(); } },
+    add(texto) { v.feed(texto); v.finish(); },
+  };
 }
 
 // The overview of an installed app: the four tiles for all its running containers together, above the description.
