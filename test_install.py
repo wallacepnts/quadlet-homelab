@@ -1337,6 +1337,26 @@ def scenario_tailnet_nodes(tmp):
             os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
 
 
+def scenario_settle(tmp):
+    """The check after an install waits for a unit that is still starting (n8n's worker comes up after the main one), and not for one that failed."""
+    estados = {"n8n": ["active"], "n8n-worker": ["activating", "activating", "active"], "falhou": ["failed"], "preso": ["activating"]}
+    relogio = [0.0]
+    dormiu = []
+
+    def dorme(n):
+        dormiu.append(n); relogio[0] += n
+
+    def ativo(u):
+        fila = estados[u]
+        return fila.pop(0) if len(fila) > 1 else fila[0]
+    sobrou = I.settle_units(["n8n", "n8n-worker", "falhou"], wait=60, sleep=dorme, now=lambda: relogio[0], ativo=ativo)
+    check(sobrou == [] and len(dormiu) == 2, "a worker still `activating` is waited for until it is active, and a failed unit is not waited for")
+    relogio[0], dormiu[:] = 0.0, []
+    sobrou = I.settle_units(["preso"], wait=10, sleep=dorme, now=lambda: relogio[0], ativo=ativo)
+    check(sobrou == ["preso"] and sum(dormiu) >= 10, "a unit that never leaves `activating` is given up on when the time is up, and reported")
+    check(I.settle_units(["n8n"], wait=0, sleep=dorme, now=lambda: relogio[0], ativo=ativo) == [], "nothing is waited for when everything is up")
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         home, out = str(Path(tmp) / "home"), str(Path(tmp) / "backups")
@@ -1352,6 +1372,7 @@ def main():
         print("rollback:");           scenario_rollback(tmp)
         print("network:");            scenario_network(tmp)
         print("tailnet nodes:");      scenario_tailnet_nodes(tmp)
+        print("check waits:");        scenario_settle(tmp)
         print("deprecated:");         scenario_deprecated(tmp)
         print("drift:");              scenario_drift(home)
         print("failure:");            scenario_failure(home, tmp)

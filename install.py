@@ -413,6 +413,7 @@ PT = {
     'belongs to': 'pertence ao',
     'which is not installed': 'que não está instalado',
     '  install it first:': '  instale ele primeiro:',
+    'still starting, waiting for:': 'ainda subindo, esperando por:',
     'check(s) failed — the service is NOT working':
         'verificação(ões) falharam — o serviço NÃO está funcionando',
     'checks that the service exists and answers, and exits != 0 if not '
@@ -5270,6 +5271,29 @@ def sonda_tailnet(url, prazo=150, intervalo=5):
         time.sleep(intervalo)
 
 
+VERIFY_SETTLE = 150      # seconds a unit that is still starting is waited for before the check calls it down
+
+
+def settle_units(unidades, wait=None, sleep=time.sleep, now=time.monotonic, ativo=None):
+    """Waits for the units systemd still reports as `activating`, and returns the ones that still are when the time is up.
+
+    A stack comes up from its main unit, and the units that wait for it (n8n's worker, a queue consumer) start after it: the install
+    returned when the main one was healthy, and the check ran while the worker was still inside its start period. That read as "the
+    service is NOT working" and thirty seconds later it was. A unit that FAILED is not waited for: only `activating` is."""
+    wait = float(os.environ.get("QH_VERIFY_WAIT", VERIFY_SETTLE)) if wait is None else wait
+    ativo = ativo or (lambda u: (run_read(["systemctl", "--user", "is-active", u]) or "").strip())
+    fim = now() + wait
+    avisou = False
+    while True:
+        pendentes = [u for u in unidades if ativo(u) in ("activating", "reloading")]
+        if not pendentes or now() >= fim:
+            return pendentes
+        if not avisou:
+            say(f"  {dim('still starting, waiting for: ' + ', '.join(pendentes))}")
+            avisou = True
+        sleep(3)
+
+
 def verify_service(s, tailnet, modo="tailnet"):
     """Checks that the service EXISTS and answers — not that the plan ran.
 
@@ -5312,6 +5336,7 @@ def verify_service(s, tailnet, modo="tailnet"):
         out.append((existe, f"volume {path}", "exists" if existe else
                     "missing — a bind mount of a nonexistent path fails at start"))
 
+    settle_units([u.stem for u in conts])
     saude = {}
     for linha in (podman_ps("-a", "--format", "{{.Names}}|{{.Status}}") or "").splitlines():
         nome, _, estado = linha.partition("|")

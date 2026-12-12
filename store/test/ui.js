@@ -46,7 +46,10 @@ global.document = {
 };
 global.Node = El;
 const docOuvintes = {};
-document.addEventListener = (e, f) => { docOuvintes[e] = f; };
+// Like the browser: several listeners per event, in the order they were added; `docOuvintes[e]` calls them all.
+const docLista = {};
+document.addEventListener = (e, f) => { (docLista[e] = docLista[e] || []).push(f); docOuvintes[e] = (ev) => docLista[e].slice().forEach((g) => g(ev)); };
+document.removeEventListener = (e, f) => { docLista[e] = (docLista[e] || []).filter((g) => g !== f); if (!docLista[e].length) delete docOuvintes[e]; };
 global.window = { open: (...a) => { (global.abertos ||= []).push(a); } };
 const guardado = new Map();
 const fill_clear = (el) => { el.kids = []; };
@@ -199,11 +202,11 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   $("p-section").hidden = true;
 
   // the manager's tabs: Summary is the default; Backups opens in place; the danger zone holds Remove
-  confere(!$("p-tabs").hidden && botoes($("p-tabs")).map((b) => b.textContent).join("|").startsWith("Resumo|Configurar"), "gerenciar: abas Resumo, Configurar…");
+  confere(!$("p-tabs").hidden && botoes($("p-tabs")).map((b) => b.textContent).join("|").startsWith("Visão geral|Configurar"), "gerenciar: abas Resumo, Configurar…");
   confere(botoes($("p-actions")).every((b) => !["Remover", "Personalizar", "Backups", "Configurar"].includes(b.textContent)), "gerenciar: o topo só tem o uso diário");
   porTexto($("p-tabs"), "Backups")[0].listeners.click(); await esperar(50);
   confere(!$("p-section").hidden, "a aba Backups abre no próprio painel");
-  porTexto($("p-tabs"), "Resumo")[0].listeners.click(); await esperar(20);
+  porTexto($("p-tabs"), "Visão geral")[0].listeners.click(); await esperar(20);
   confere($("p-section").hidden, "a aba Resumo volta ao resumo");
 
   // the links at the end of the store page, each named
@@ -957,7 +960,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   api.openPanel("homebox"); await esperar(30);
   api.showLogs("homebox");
   const fonte = fontes[fontes.length - 1];
-  confere(fonte.url === "/api/logs/stream?unit=homebox", "logs: abre o stream do journal da unit");
+  confere(fonte.url === "/api/logs/stream?unit=homebox&meta=1", "logs: abre o stream do journal da unit");
   fonte.onopen();
   for (const l of ["nov 15 start ok", "nov 15 ERROR boom", "nov 15 request served"]) fonte.onmessage({ data: l });
   await esperar(250);
@@ -992,18 +995,20 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   await esperar(250);
   const walk = () => [...$("p-section").walk()];
   const arN = walk().find((e) => e.attrs && e.attrs.class === "logs");
-  const chip = (k) => walk().find((e) => e.tag === "button" && e.dataset && e.dataset.nivel === k);
-  chip("error").listeners.click();
-  confere(arN.textContent === "b ERROR boom\nc warning: slow", `logs: o filtro Erros traz erro e aviso (${arN.textContent})`);
-  chip("info").listeners.click();
-  confere(arN.textContent === "a info line\nd fine", "logs: o filtro Info traz o resto");
+  // the levels menu: a checkbox per level, "Todos os níveis" first; the lines are filtered as boxes are (un)checked
+  const caixaNivel = (rotulo) => walk().find((e) => e.tag === "label" && e.attrs && e.attrs.class === "check" && e.textContent.trim() === rotulo).kids[0];
+  const marcaNivel = (rotulo, ligado) => { const c = caixaNivel(rotulo); c.checked = ligado; c.listeners.change(); };
+  for (const n of ["DEBUG", "FATAL", "INFO", "TRACE", "UNKNOWN"]) marcaNivel(n, false);
+  confere(arN.textContent === "b ERROR boom\nc warning: slow", `logs: ficando só ERROR e WARN o filtro traz erro e aviso (${arN.textContent})`);
+  marcaNivel("ERROR", false); marcaNivel("WARN", false); marcaNivel("INFO", true); marcaNivel("UNKNOWN", true);
+  confere(arN.textContent === "a info line\nd fine", "logs: ficando só INFO e UNKNOWN o filtro traz o resto");
   confere(/2\/4 linhas/.test($("p-section").textContent), "logs: o rodapé conta as linhas mostradas e as recebidas");
   const pausaB = walk().find((e) => e.tag === "button" && e.textContent === "Pausar");
   pausaB.listeners.click();
   fn.onmessage({ data: "e during pause" }); await esperar(250);
   confere(!/during pause/.test(arN.textContent), "logs: pausar congela a tela");
   walk().find((e) => e.tag === "button" && e.textContent === "Continuar").listeners.click();
-  chip("").listeners.click();
+  marcaNivel("Todos os níveis", true);
   confere(/during pause/.test(arN.textContent), "logs: continuar mostra o que chegou na pausa");
   walk().find((e) => e.tag === "button" && e.textContent === "Limpar").listeners.click();
   confere(arN.textContent === "", "logs: limpar esvazia a tela");
@@ -1112,17 +1117,17 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   api.S.logSrc = null; api.S.logTab = "logs"; api.S.logMounted = null;
   api.setView("logs"); await esperar(30);
   const fp = fontes[fontes.length - 1];
-  confere(fp.url === "/api/logs/stream?unit=qh-store" && !$("logs-page").hidden && $("grid").hidden, `página Logs: abre o journal do painel (${fp.url})`);
+  confere(fp.url === "/api/logs/stream?unit=qh-store&meta=1" && !$("logs-page").hidden && $("grid").hidden, `página Logs: abre o journal do painel (${fp.url})`);
   confere($("page-title").textContent === "Registros", "página Registros: o título");
   const sel = [...$("logs-page").walk()].find((e) => e.tag === "select");
   sel.value = "system"; sel.listeners.change();
   const fsys = fontes[fontes.length - 1];
-  confere(fp.closed === true && fsys.url === "/api/logs/stream?unit=system", "página Logs: trocar a origem fecha o stream e abre o outro");
+  confere(fp.closed === true && fsys.url === "/api/logs/stream?unit=system&meta=1", "página Logs: trocar a origem fecha o stream e abre o outro");
   api.renderGrid();
   confere(fontes[fontes.length - 1] === fsys && !fsys.closed, "página Logs: repintar a página não reabre o stream");
   const abaServ = [...$("logs-page").walk()].find((e) => e.attrs && e.attrs.role === "tab" && e.textContent === "Console do servidor");
   abaServ.listeners.click();
-  confere(fsys.closed === true && /unit=host$/.test(sockets[sockets.length - 1].url), "página Logs: a aba Console do servidor fecha o log e abre o shell do host");
+  confere(fsys.closed === true && /unit=host(&shell=auto)?$/.test(sockets[sockets.length - 1].url), "página Logs: a aba Console do servidor fecha o log e abre o shell do host");
   api.setView("apps");
   confere(sockets[sockets.length - 1].closed === true && $("logs-page").hidden, "página Logs: sair fecha o console do servidor");
   api.setView("logs"); [...$("logs-page").walk()].find((e) => e.attrs && e.attrs.role === "tab" && e.textContent === "Logs").listeners.click();
@@ -1168,7 +1173,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   api.openPanel("homebox"); await esperar(30);
   api.showConsole("homebox");
   const sk = sockets[sockets.length - 1];
-  confere(/^wss?:\/\/.*\/api\/shell\?unit=homebox$/.test(sk.url) || sk.url === "ws:///api/shell?unit=homebox", `console: abre o WebSocket da unit (${sk.url})`);
+  confere(/^wss?:\/\/.*\/api\/shell\?unit=homebox&shell=auto$/.test(sk.url) || sk.url === "ws:///api/shell?unit=homebox&shell=auto", `console: abre o WebSocket da unit (${sk.url})`);
   sk.onopen();
   confere(sk.sent[0].t === "size" && sk.sent[0].c === 100, "console: informa o tamanho ao abrir");
   const telaC = [...$("p-section").walk()].find((e) => e.attrs && e.attrs.class === "term");
@@ -1387,7 +1392,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
 
   // play / pause / stop: the three buttons enable by state, and a click asks the server
   const bc = api.S.apps.find((x) => x.id === "homebox");
-  const estadoBotoes = () => [...$("p-actions").walk()].filter((e) => e.attrs && e.attrs.class === "ctl").map((e) => (e.attrs.disabled === undefined ? "on" : "off")).join(",");
+  const estadoBotoes = () => [...$("p-actions").walk()].filter((e) => e.attrs && /^ctl( |$)/.test(e.attrs.class || "")).slice(0, 3).map((e) => (e.attrs.disabled === undefined ? "on" : "off")).join(",");
   api.openPanel("homebox"); await esperar(30);
   confere(estadoBotoes() === "off,on,on", `rodando: só pausar e parar (${estadoBotoes()})`);
   bc.units = [unidade("homebox", { container: "paused" })];
@@ -1404,11 +1409,11 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   rotas["/api/control"] = { job: "jc" }; rotas["/api/job/jc"] = { output: "", next: 0, rc: 0 };
   api.openPanel("homebox"); await esperar(30);
   const antesCtl = posts.length;
-  [...$("p-actions").walk()].filter((e) => e.attrs && e.attrs.class === "ctl")[1].listeners.click(); await esperar(900);
+  [...$("p-actions").walk()].filter((e) => e.attrs && /^ctl( |$)/.test(e.attrs.class || ""))[1].listeners.click(); await esperar(900);
   confere(posts.slice(antesCtl).some((x) => x.rota === "/api/control" && x.corpo.verb === "pause" && x.corpo.app === "homebox"), "o botão pausar chama /api/control");
   // stopping can be taken back while the notice is up: Undo starts it again
   const antesPar = posts.length;
-  [...$("p-actions").walk()].filter((e) => e.attrs && e.attrs.class === "ctl")[2].listeners.click(); await esperar(900);
+  [...$("p-actions").walk()].filter((e) => e.attrs && /^ctl( |$)/.test(e.attrs.class || ""))[2].listeners.click(); await esperar(900);
   const desfazer = [...$("toast").walk()].find((e) => e.tag === "button" && e.textContent === "Desfazer");
   confere(posts.slice(antesPar).some((x) => x.rota === "/api/control" && x.corpo.verb === "stop") && /parado/.test($("toast").textContent) && !!desfazer, "parar: o aviso oferece Desfazer");
   desfazer.listeners.click(); await esperar(900);
@@ -1545,13 +1550,18 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   const gitea = api.S.apps.find((x) => x.id === "gitea"), giteaEra = gitea.installed;
   gitea.installed = true;
   api.openPanel("gitea"); await esperar(30);
-  (await cfgBtn("Nova instância")).listeners.click(); await esperar(30);
-  const nomeInst = [...$("p-section").walk()].find((e) => e.tag === "input" && e.attrs.type === "text");
-  nomeInst.value = "casa";
+  // "New instance" opens the customization sheet over a draft the server makes (the old name form is gone)
+  const draftG = rotas["/api/instance/draft"], discG = rotas["/api/instance/discard"];
+  rotas["/api/instance/draft"] = { id: "gitea-casa", app: { ...gitea, id: "gitea-casa", name: "Gitea [casa]", instance_of: "gitea", installed: false,
+    units: gitea.units.map((u) => ({ ...u, unit: u.unit + "-casa", installed: false })), main_unit: "gitea-casa" } };
+  rotas["/api/instance/discard"] = { ok: true };
   const antesInst = posts.length;
-  porTexto($("p-section"), "Criar instância")[0].listeners.click(); await esperar(1200);
-  const inst = posts.slice(antesInst).find((x) => x.rota === "/api/run");
-  confere(inst && inst.corpo.action === "install" && inst.corpo.instance === "casa" && inst.corpo.app === "gitea", `a instância é criada pelo install com o nome (${JSON.stringify(inst && inst.corpo)})`);
+  (await cfgBtn("Nova instância")).listeners.click(); await esperar(300);
+  const rascunho = posts.slice(antesInst).find((x) => x.rota === "/api/instance/draft");
+  confere(rascunho && rascunho.corpo.app === "gitea" && /^[a-z0-9][a-z0-9-]*$/.test(rascunho.corpo.name) && $("custom").open === true,
+    `Nova instância: pede o rascunho ao servidor e abre a folha de personalização (${JSON.stringify(rascunho && rascunho.corpo)})`);
+  $("custom").close(); await esperar(30);
+  for (const [k, v] of Object.entries({ "/api/instance/draft": draftG, "/api/instance/discard": discG })) { if (v === undefined) delete rotas[k]; else rotas[k] = v; }
   gitea.instance_of = "outro";
   api.openPanel("gitea"); await esperar(30);
   await cfgBtn("Personalizar");
@@ -1721,8 +1731,10 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(/Alertas/.test($("s-body").textContent) && /Disco cheio/.test($("s-body").textContent) && /Backup falhou/.test($("s-body").textContent), "Configurações: seção de alertas");
   const entradas = [...$("s-body").walk()].filter((e) => e.tag === "input" && ["text", "password"].includes(e.attrs.type)
     && !["Nome da rede", "Endereço do servidor Headscale", "Fuso horário"].includes(e.attrs["aria-label"]));
-  confere(entradas.length === 3 && entradas[2].attrs.placeholder && /já definido/.test(entradas[2].attrs.placeholder), "o token já definido não volta: só o aviso");
-  entradas[0].value = "https://ntfy.example.org"; entradas[1].value = "lab";
+  // the Network card has its own fields (arr link, the tailnet token): the alerts are the three that end at the one with the "already set" notice
+  const iToken = entradas.findIndex((e) => /já definido/.test(e.attrs.placeholder || ""));
+  confere(iToken >= 2, "o token já definido não volta: só o aviso");
+  entradas[iToken - 2].value = "https://ntfy.example.org"; entradas[iToken - 1].value = "lab";
   const antesAl = posts.length;
   porTexto($("s-body"), "Enviar teste")[0].listeners.click(); await esperar(80);
   const salvou = posts.slice(antesAl).find((x) => x.rota === "/api/alerts");
