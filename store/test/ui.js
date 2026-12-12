@@ -59,7 +59,7 @@ const fontes = [];
 const sockets = [];
 global.WebSocket = class { constructor(url) { this.url = url; this.readyState = 1; this.sent = []; sockets.push(this); }
   send(d) { this.sent.push(JSON.parse(d)); } close() { this.readyState = 3; this.closed = true; } };
-global.EventSource = class { constructor(url) { this.url = url; this.closed = false; fontes.push(this); } close() { this.closed = true; } };
+global.EventSource = class { constructor(url) { this.url = url; this.closed = false; this.ouvintes = {}; fontes.push(this); } addEventListener(nome, fn) { this.ouvintes[nome] = fn; } close() { this.closed = true; } };
 
 const unidade = (nome, extra = {}) => ({ unit: nome, image: "x:1", installed_image: "x:1", installed: true,
   service: "active", container: "healthy", drift: null, override: false, ...extra });
@@ -113,7 +113,9 @@ global.fetch = async (url, opts = {}) => {
   return { status: 200, ok: true, json: async () => rotas[rota] };
 };
 
-const codigo = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+// The page is app.js plus the files it fetches on demand (app-<name>.js): here they are all in one scope, as if already loaded.
+const pasta = path.join(__dirname, "..");
+const codigo = [path.join(pasta, "app.js"), ...fs.readdirSync(pasta).filter((f) => /^app-.+\.js$/.test(f)).sort().map((f) => path.join(pasta, f))].map((f) => fs.readFileSync(f, "utf8")).join("\n");
 const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent, load, restaurar, showInstanceSheet };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;

@@ -564,7 +564,14 @@ memory pids`, then log out and in. This path was written and tested against a st
 `cgroup.controllers`, not on a host that delegates them.
 `bootstrap.sh` offers to write that file (it asks first, default no; with no terminal it only prints the command).
 
-`store/test/ui.js` runs the page in Node against a stand-in DOM, and
+The page is `store/app.js` plus `store/app-<name>.js`: the pages and dialogs used less often (Storage, Settings, Files, News, Metrics,
+Logs, Backups, and the customize, environment, login, health and instance dialogs) are fetched the first time they are opened, and
+`app-common.js`, which holds what two or more of them share, always comes first. They are plain scripts in one global scope: `app.js`
+keeps an async stand-in with the same name for each entry function (`carrega` in `app.js` fetches the file), and the function the file
+declares replaces it. A new function used by one of those pages goes into `app.js` like any other and is moved out by hand, or by the
+same dependency analysis; a file that `app.js` waits for and that does not exist fails the `qh-store --selftest`.
+
+`store/test/ui.js` runs the page in Node against a stand-in DOM (it loads `app.js` and the `app-*.js` files in one scope), and
 `store/test/browser.js` drives a real Chromium through it (`node
 store/test/browser.js <url> <credentials-file> <out-dir> [real|sandbox]`; `real` only
 reads and previews, `sandbox` also applies, so point it only at a store started

@@ -216,6 +216,8 @@ loc = qhui.translator(PT)
 STATIC = ROOT / "store"
 ARQUIVOS = {"/": "index.html", "/login": "login.html",
             "/app.js": "app.js", "/style.css": "style.css", "/fonts/jakarta.woff2": "fonts/jakarta.woff2"}
+# The pages and dialogs used less often are in app-<name>.js, fetched the first time they are needed (see `carrega` in app.js).
+ARQUIVOS.update({f"/{f.name}": f.name for f in sorted(STATIC.glob("app-*.js"))})
 IMAGENS = {".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg",
            ".jpeg": "image/jpeg", ".gif": "image/gif"}
 ASSET = re.compile(r"^/assets/([a-z0-9][a-z0-9._-]*)/(icon(?:-dark)?\.(?:svg|png|webp|jpg)|screenshots/[A-Za-z0-9._-]+)$")
@@ -6220,6 +6222,16 @@ def selftest():
 
             st, h, corpo = pedir("/", headers=ok)
             assert st == 200 and b"app.js" in corpo and "script-src 'self'" in h["Content-Security-Policy"]
+            # the pages used less often come as app-<name>.js, behind the login like the rest of the page; the stand-ins in app.js name only files that exist
+            lazy = sorted(f.name for f in STATIC.glob("app-*.js"))
+            assert "app-common.js" in lazy and len(lazy) >= 2, lazy
+            for nome in lazy:
+                assert pedir("/" + nome)[0] == 303, nome + " is served without a login"
+                st, h, corpo = pedir("/" + nome, headers=ok)
+                assert st == 200 and h["Content-Type"].startswith("text/javascript") and corpo.rstrip().endswith(f'__chunk("{nome[4:-3]}");'.encode()), (nome, st)
+            principal = (STATIC / "app.js").read_text()
+            for achado in re.findall(r'carrega\("([a-z]+)"\)', principal):
+                assert f"app-{achado}.js" in lazy, f"app.js waits for app-{achado}.js, which does not exist"
             st, _, corpo = pedir("/api/catalog?lang=pt", headers=ok)
             cat = json.loads(corpo)
             assert st == 200 and any(a["id"] == "homebox" for a in cat["apps"])
