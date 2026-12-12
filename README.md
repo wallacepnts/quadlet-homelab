@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-215 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+216 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (383 of the 393 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (384 of the 394 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -327,6 +327,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/photoprism/icon.svg" width="48" height="48" alt=""> | [PhotoPrism](./apps/photoprism) | Your photo library, sorted by itself. |
 | <img src="./apps/phylum/icon.svg" width="48" height="48" alt=""> | [Phylum](./apps/phylum) | Cloud file storage with offline-first clients. |
 | <img src="./apps/pihole/icon.svg" width="48" height="48" alt=""> | [Pi-hole](./apps/pihole) | Blocks ads and trackers for the whole network. |
+| <img src="./apps/pikaraoke/icon.png" width="48" height="48" alt=""> | [PiKaraoke](./apps/pikaraoke) | A karaoke system that plays YouTube and your songs. |
 | <img src="./apps/pinchflat/icon.png" width="48" height="48" alt=""> | [Pinchflat](./apps/pinchflat) | Mirror YouTube channels and playlists to your media library. |
 | <img src="./apps/pkvault/icon.svg" width="48" height="48" alt=""> | [PKVault](./apps/pkvault) | Manage your Pokémon save files. |
 | <img src="./apps/planka/icon.svg" width="48" height="48" alt=""> | [Planka](./apps/planka) | A kanban board for projects and teams. |

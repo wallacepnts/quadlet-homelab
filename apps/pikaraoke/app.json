@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "PiKaraoke",
+  "short_desc": {
+    "en": "A karaoke system that plays YouTube and your songs.",
+    "pt": "Um sistema de karaokê com YouTube e as suas músicas."
+  },
+  "description": {
+    "en": "A karaoke server for parties: guests scan a QR code and search, queue and reorder songs from their phones, from the YouTube catalogue or your own library, with pitch shifting and an admin mode. The player screen is a web page you open on the TV",
+    "pt": "Um servidor de karaokê para festas: os convidados leem um QR code e buscam, enfileiram e reordenam músicas pelo celular, no catálogo do YouTube ou na sua biblioteca, com troca de tom e um modo de administrador. A tela do player é uma página web aberta na TV"
+  },
+  "author": "vicwomg",
+  "source": "https://github.com/vicwomg/pikaraoke",
+  "docs": "https://github.com/vicwomg/pikaraoke/wiki/Troubleshooting",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["music", "games"],
+  "config": { "pikaraoke.env.example": "%h/.config/containers/env/pikaraoke.env" },
+  "icon": { "bg": "#0b141b" },
+  "units": { "pikaraoke": { "upstream": "vicwomg/pikaraoke", "image": "{version}" } }
+}

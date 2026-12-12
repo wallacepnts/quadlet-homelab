@@ -211,6 +211,7 @@ motivo — e se mantém na mão.
 | `penpot-mcp` | yes | **none** + `User=node` |
 | `penpot-postgres` | yes | **none** + `User=70` |
 | `penpot-valkey` | yes | **none** + `User=999` |
+| `pikaraoke` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `planka` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `planka-postgres` | yes | **none** + `User=70` |
 | `quackback` | yes | **none** |
@@ -971,6 +972,10 @@ A versão para hospedar (`bentopdf-simple`; a imagem `bentopdf` do projeto é a 
 ### flatnotes
 
 Um servidor Python (FastAPI/uvicorn) com front-end em Vue, as notas em arquivos `.md` simples em `/data` e um índice de busca ao lado. O script de início só faz `chown -R` e `gosu` quando começa como root; com `--user` ele dá `exec` no uvicorn como está. Aceitou `DropCapability=ALL`, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000`, testado rodando pelo podman e instalado pelo `qh` (o login por token pelo endereço da tailnet com a senha gerada, uma errada respondendo 401, a API respondendo 401 sem o token, uma nota criada pela API e achada pela busca, salva como `QH test.md`): o motor faz o `podman unshare chown` da pasta de dados. `ReadOnly=true` foi recusado: a cada início ele reescreve o `client/dist/index.html` dentro da imagem (`OSError: [Errno 30] Read-only file system: 'client/dist/index.html'`), e um único arquivo da pasta do código não pode ser tmpfs. 4 processos em repouso; para em menos de um segundo.
+
+### pikaraoke
+
+A escada inteira, medida: `ReadOnly=true` com `/tmp` em tmpfs, todas as capabilities removidas, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000` (o usuário `pikaraoke` da imagem, então as pastas de músicas e de dados continuam suas no host). A interface web, o `/splash` e o `/queue` responderam 200 e o banco e as configurações foram gravados. O único custo do `ReadOnly`: na subida o app tenta atualizar o yt-dlp com pip dentro do virtualenv e falha (`Failed to upgrade yt-dlp`, inofensivo, roda a versão que veio na imagem); essa auto-atualização é justamente o código sem versão fixa que a regra 9 não admite, então segue recusada e o conserto para um baixador quebrado é uma imagem mais nova. `RunInit=true` porque o app como PID 1 ignorou o SIGTERM (a parada esperou os 10 s inteiros). A imagem roda sem tela: o player é a página web `/splash`, aberta num navegador na TV, então nenhum dispositivo de vídeo ou áudio é repassado. O `-u https://pikaraoke.${TAILNET}.ts.net` só define o endereço mostrado no QR code. A senha de administrador não é secret aqui: o projeto só a aceita como argumento de linha de comando (apareceria na lista de processos) ou pela página Informações, que a grava na pasta de dados. A imagem traz seu próprio `HEALTHCHECK` em `/`; a sonda da unit é a mesma com curl.
 
 ### quackback
 

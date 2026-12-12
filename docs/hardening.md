@@ -212,6 +212,7 @@ and is maintained by hand.
 | `penpot-mcp` | yes | **none** + `User=node` |
 | `penpot-postgres` | yes | **none** + `User=70` |
 | `penpot-valkey` | yes | **none** + `User=999` |
+| `pikaraoke` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `planka` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `planka-postgres` | yes | **none** + `User=70` |
 | `quackback` | yes | **none** |
@@ -974,6 +975,10 @@ The self-hosted build (`bentopdf-simple`; the project's plain `bentopdf` image i
 ### flatnotes
 
 A Python (FastAPI/uvicorn) server with a Vue front end, the notes as plain `.md` files in `/data` and a search index beside them. Its start script runs `chown -R` and `gosu` only when it starts as root; with `--user` it `exec`s uvicorn as it is. It took `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000`, tested running with podman and installed through `qh` (the token login over the tailnet address with the generated password, a wrong one answering 401, the API answering 401 without the token, a note created through the API and found by the search, saved as `QH test.md`): the engine does the `podman unshare chown` of the data folder. `ReadOnly=true` was refused: at each start it rewrites `client/dist/index.html` inside the image (`OSError: [Errno 30] Read-only file system: 'client/dist/index.html'`), and a single file of the code folder cannot be a tmpfs. 4 processes at rest; it stops in under a second.
+
+### pikaraoke
+
+The whole ladder, measured: `ReadOnly=true` with `/tmp` as tmpfs, every capability dropped, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the `pikaraoke` user of the image, so the songs and data folders stay yours on the host). The web UI, `/splash` and `/queue` answered 200 and the database and settings were written. The one thing `ReadOnly` costs: on start the app tries to upgrade yt-dlp with pip into its virtualenv and fails (`Failed to upgrade yt-dlp`, harmless, the shipped version runs); that self-update is exactly the unpinned code rule 9 keeps out, so it stays refused and the fix for a broken downloader is a newer image. `RunInit=true` because the app as PID 1 ignored SIGTERM (the stop waited the full 10 s). The image runs headless: the player is the `/splash` web page, opened in a browser on the TV, so no display or audio device is passed. `-u https://pikaraoke.${TAILNET}.ts.net` only sets the address shown in the QR code. The admin password is not a secret here: the project only takes it as a command-line argument (it would show in the process list) or from its Information page, which saves it in the data folder. The image carries its own `HEALTHCHECK` on `/`; the unit's probe is the same with curl.
 
 ### quackback
 
