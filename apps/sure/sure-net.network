@@ -1,0 +1,5 @@
+[Unit]
+Description=Sure network
+
+[Network]
+NetworkName=sure-net

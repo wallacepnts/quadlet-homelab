@@ -230,6 +230,10 @@ motivo — e se mantém na mão.
 | `stealthy-auto-browse` | no | 6 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`, `sys_chroot`) |
 | `supertokens` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `supertokens-postgres` | yes | **none** + `User=70` |
+| `sure` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `sure-postgres` | yes | **none** + `User=70` |
+| `sure-redis` | yes | **none** + `User=999` |
+| `sure-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `traceway` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `umami` | yes | **none** |
 | `umbrel` | no | podman default |
@@ -988,6 +992,10 @@ Medido com a imagem rodada à mão (o entrypoint começa como root, acerta o don
 ### supertokens
 
 Só o núcleo (`supertokens-postgresql`) com PostgreSQL 17; o núcleo é Apache-2.0 e não tem tela. Medido: todas as capabilities removidas, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000` (o usuário `supertokens`) são aceitos. O `ReadOnly=true` é recusado: o entrypoint grava as configurações em `/usr/lib/supertokens/config.yaml` e o núcleo para com `What caused the crash: Read-only file system` (a nota do projeto sobre um tmpfs em `/lib/supertokens/temp` não basta). O núcleo leva até um minuto para responder depois que o container sobe (as primeiras sondas recebem um 404 do Tomcat); então o `/hello` responde 200 e a API responde 401 sem o cabeçalho `api-key`. Ele é publicado só em `127.0.0.1`. As tags da imagem não têm `v` (`12.5.2`).
+
+### sure
+
+O padrão é o compose do próprio projeto: um processo web (`sure`), um worker Sidekiq (`sure-worker`, a mesma imagem com `bundle exec sidekiq`), PostgreSQL e um armazenamento compatível com Redis. O banco é o PostgreSQL 18 (o `postgres:18` do compose, aqui a build alpine como nos outros apps), e o Rails exige PostgreSQL, então não há opção de SQLite. O Redis é o Valkey 9, fixado (o compose usa `redis:latest`, que flutua), sem guardar nada. Os sidecars opcionais de `backup` do projeto não entram: o backup do painel cobre as pastas de dados. A escada inteira, medida: `ReadOnly=true`, todas as capabilities removidas, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000` (o usuário `rails` da imagem), no web e no worker. Com `ReadOnly` o Rails precisa de `/rails/tmp` gravável, e a imagem traz ali um cache do bootsnap de ~190 MB que o Podman copia para o tmpfs, então um tmpfs de 64M não monta (`crun: write: No space left on device`); `Tmpfs=/rails/tmp:size=512M,mode=1777` funciona (sem o `mode` o Rails leva `EACCES` em `/rails/tmp/sockets`, e o Podman não tem a opção `uid=` para tmpfs). O web roda `db:prepare` ao subir, então a primeira subida migra o banco e leva cerca de um minuto; o worker espera a unit web. O `storage` é compartilhado pelos dois e por isso usa `:z`. A sonda é o `/up` (a imagem tem curl); a do worker é o processo dele. `RAILS_ASSUME_SSL=true` porque o endereço da tailnet é HTTPS. Não há login padrão: a primeira conta cadastrada vira administradora, e o modo de cadastro (aberto, só por convite, fechado) fica em Configurações.
 
 ### traceway
 

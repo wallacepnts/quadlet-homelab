@@ -231,6 +231,10 @@ and is maintained by hand.
 | `stealthy-auto-browse` | no | 6 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`, `sys_chroot`) |
 | `supertokens` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `supertokens-postgres` | yes | **none** + `User=70` |
+| `sure` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `sure-postgres` | yes | **none** + `User=70` |
+| `sure-redis` | yes | **none** + `User=999` |
+| `sure-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `traceway` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `umami` | yes | **none** |
 | `umbrel` | no | podman default |
@@ -991,6 +995,10 @@ Measured with the image run by hand (the entrypoint starts as root, repairs the 
 ### supertokens
 
 Only the core (`supertokens-postgresql`) with PostgreSQL 17; the core is Apache-2.0 and has no screen. Measured: every capability dropped, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the `supertokens` user) are accepted. `ReadOnly=true` is refused: the entrypoint writes its settings into `/usr/lib/supertokens/config.yaml` and the core stops with `What caused the crash: Read-only file system` (the project's note about a tmpfs on `/lib/supertokens/temp` is not enough). The core takes up to a minute to answer after the container starts (the first probes get a 404 from Tomcat); `/hello` then answers 200 and the API answers 401 without the `api-key` header. It is published on `127.0.0.1` only. The image tags have no `v` (`12.5.2`).
+
+### sure
+
+The default is the project's own compose: a web process (`sure`), a Sidekiq worker (`sure-worker`, the same image with `bundle exec sidekiq`), PostgreSQL and a Redis-compatible store. The database is PostgreSQL 18 (the compose's `postgres:18`, here the alpine build like the other apps), and Rails needs PostgreSQL, so there is no SQLite option. Redis is Valkey 9, pinned (the compose floats `redis:latest`), with nothing kept. The project's optional `backup` sidecars are not included: the panel's own backup covers the data folders. The whole ladder, measured: `ReadOnly=true`, every capability dropped, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the `rails` user of the image), for both web and worker. Under `ReadOnly` Rails needs `/rails/tmp` writable, and the image ships a ~190 MB bootsnap cache there that Podman copies into the tmpfs, so a 64M tmpfs fails to mount (`crun: write: No space left on device`); `Tmpfs=/rails/tmp:size=512M,mode=1777` works (without the `mode` Rails gets `EACCES` on `/rails/tmp/sockets`, and Podman has no `uid=` option for tmpfs). The web process runs `db:prepare` at start, so the first boot migrates the database and takes about a minute; the worker waits for the web unit. `storage` is shared by both and so uses `:z`. The probe is `/up` (curl is in the image); the worker's is its process. `RAILS_ASSUME_SSL=true` because the tailnet address is HTTPS. There is no default login: the first account registered becomes the administrator, and the onboarding mode (open, invite only, closed) is under Settings.
 
 ### traceway
 
