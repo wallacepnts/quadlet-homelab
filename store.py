@@ -4223,6 +4223,23 @@ def totp_state(name):
 
 # -- HTTP -----------------------------------------------------------------------
 
+def jobs_active():
+    """What is running now (so a window closed, or a page reloaded, can pick the job up again): the job, the step it is on, from
+    the last "[n/N] what" line qh printed, and the app of a job over several, from "=== [i/N] app ===". None when nothing runs."""
+    vivo = next((j for j in reversed(list(JOBS.values())) if j.rc is None), None)
+    if not vivo:
+        return None
+    saida = "".join(vivo.out)
+    achados = re.findall(r"(?m)^\[(\d+)/(\d+)\] (.*)$", saida)
+    passo = {"n": int(achados[-1][0]), "of": int(achados[-1][1]), "text": achados[-1][2]} if achados else None
+    cab = re.findall(r"(?m)^=== \[(\d+)/(\d+)\] (.+?) ===$", saida)
+    apps = {"n": int(cab[-1][0]), "of": int(cab[-1][1]), "name": cab[-1][2]} if cab else None
+    return {"id": vivo.id, "app": vivo.app, "action": vivo.action, "started": vivo.started, "step": passo, "apps": apps}
+
+
+STREAM_MAX = 600          # seconds one /api/stream connection lives; the browser reconnects by itself, so a closed tab cannot hold a thread for long
+
+
 class Handler(BaseHTTPRequestHandler):
     token = ""
     server_version = "qh-store"
@@ -4259,6 +4276,53 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(corpo)
+
+    def _stream(self):
+        """`/api/stream`: Server-Sent Events in place of the page's polling loops. One connection carries the host line (`host`, every 5 s,
+        the same answer as /api/host), the job running (`jobs`, as soon as it changes, checked each second) and the per-app numbers (`stats`,
+        every 10 s). The page keeps its polls as the fallback: they only skip a turn while the stream is talking."""
+        self.send_response(200)
+        for k, v in (("Content-Type", "text/event-stream"), ("Cache-Control", "no-store"), ("X-Accel-Buffering", "no"),
+                     ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"), ("Content-Security-Policy", CSP)):
+            self.send_header(k, v)
+        self.end_headers()
+        self.close_connection = True
+        self.connection.settimeout(15)          # a client that stops reading cannot hold the thread
+
+        def manda(nome, dado):
+            self.wfile.write(f"event: {nome}\ndata: {json.dumps(dado, ensure_ascii=False)}\n\n".encode())
+            self.wfile.flush()
+
+        inicio = time.monotonic()
+        visto = {"jobs": "?"}
+        n = 0
+        try:
+            self.wfile.write(b"retry: 3000\n\n")
+            while time.monotonic() - inicio < STREAM_MAX:
+                job = jobs_active()
+                chave = json.dumps(job, sort_keys=True)
+                if chave != visto["jobs"]:
+                    visto["jobs"] = chave
+                    manda("jobs", {"job": job})
+                if n % 5 == 0:
+                    try:
+                        with HOST_LOCK:
+                            leitura = host_summary()
+                    except Exception:
+                        leitura = None         # a reading that failed: the next turn tries again
+                    if leitura is not None:
+                        manda("host", leitura)
+                if n % 10 == 0:
+                    try:
+                        numeros = stats()
+                    except Exception:
+                        numeros = None
+                    if numeros is not None:
+                        manda("stats", {"stats": numeros})
+                n += 1
+                time.sleep(1)
+        except OSError:
+            return                              # the page went away
 
     def _json(self, code, data, headers=()):
         self._send(code, json.dumps(data, ensure_ascii=False).encode(), headers=headers)
@@ -4991,16 +5055,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": loc("unknown unit")})
             return self._json(200, notes(unit))
         if url.path == "/api/jobs/active":
-            # What is running now, so a window closed (or a page reloaded) can pick the job up again.
-            vivo = next((j for j in reversed(list(JOBS.values())) if j.rc is None), None)
-            passo = apps = None
-            if vivo:           # the step it is on, from the last "[n/N] what" line qh printed, and the app of a job over several, from "=== [i/N] app ==="
-                saida = "".join(vivo.out)
-                achados = re.findall(r"(?m)^\[(\d+)/(\d+)\] (.*)$", saida)
-                passo = {"n": int(achados[-1][0]), "of": int(achados[-1][1]), "text": achados[-1][2]} if achados else None
-                cab = re.findall(r"(?m)^=== \[(\d+)/(\d+)\] (.+?) ===$", saida)
-                apps = {"n": int(cab[-1][0]), "of": int(cab[-1][1]), "name": cab[-1][2]} if cab else None
-            return self._json(200, {"job": {"id": vivo.id, "app": vivo.app, "action": vivo.action, "started": vivo.started, "step": passo, "apps": apps} if vivo else None})
+            return self._json(200, {"job": jobs_active()})
+        if url.path == "/api/stream":
+            return self._stream()
         if url.path.startswith("/api/job/"):
             job = JOBS.get(url.path.rsplit("/", 1)[1])
             if not job:
@@ -7234,6 +7291,22 @@ def selftest():
                     break
                 time.sleep(0.1)
             assert json.loads(pedir("/api/jobs/active", headers=ok)[2]) == {"job": None}, "finished is not running"
+            # the live stream: refused without a login; with one, the job, the host line and the numbers arrive as events, and the connection stays open
+            assert pedir("/api/stream")[0] == 401, "the stream needs the login"
+            import http.client
+            ligacao = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=10)
+            ligacao.request("GET", "/api/stream", headers=ok)
+            resp = ligacao.getresponse()
+            assert resp.status == 200 and resp.getheader("Content-Type") == "text/event-stream" and resp.getheader("X-Accel-Buffering") == "no", resp.status
+            vistos = {}
+            while len(vistos) < 3:
+                linha = resp.readline().decode()
+                assert linha, "the stream closed early"
+                if linha.startswith("event: "):
+                    nome = linha[7:].strip()
+                    vistos[nome] = json.loads(resp.readline().decode()[6:])
+            assert set(vistos) == {"jobs", "host", "stats"} and vistos["jobs"] == {"job": None} and "mem" in vistos["host"] and "stats" in vistos["stats"], vistos
+            ligacao.close()
             # a job over several apps tells which one it is on (for the badge's "2/19"), and the step inside it
             varios = start_job("_host", "settings", [["sh", "-c", "echo '=== [2/19] actual ==='; echo '[5/6] restart actual'; sleep 1"]], "en")
             time.sleep(0.4)

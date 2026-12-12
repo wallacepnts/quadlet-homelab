@@ -599,7 +599,7 @@ hold the token, which the page never receives back); what was sent and when is i
 
 The home (My apps) opens with the server at a glance: processor, memory, the disk the apps' data lives on and the
 network (rate; real interfaces only, not the container bridges or the tailnet's copy of the same traffic), each with a
-small history, refreshed every five seconds from `/api/host`. There is no widgets sidebar any more.
+small history, refreshed every five seconds, pushed over `/api/stream` (Server-Sent Events; the page falls back to polling `/api/host` when the stream does not get through). There is no widgets sidebar any more.
 
 ## Files
 

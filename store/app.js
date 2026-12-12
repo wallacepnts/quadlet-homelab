@@ -729,7 +729,7 @@ async function api(path, body) {
   if (r.status === 401) { location.href = "/login"; throw new Error("login"); }
   const data = await r.json();
   if (!r.ok) throw Object.assign(new Error(data.error || r.status), { status: r.status });
-  if (data && data.job && typeof pollJobs === "function") setTimeout(pollJobs, 200);       // a job began: the badge, without waiting for the next poll
+  if (data && data.job && typeof pollJobs === "function") setTimeout(() => pollJobs(true), 200);       // a job began: the badge, without waiting for the next poll
   return data;
 }
 
@@ -3943,12 +3943,14 @@ function updateResources() {
 }
 
 async function pollStats() {
-  if (document.hidden || !S.apps.some((a) => a.installed)) return;
-  try {
-    S.stats = (await api("/api/stats")).stats;
-    cacheGuardar("stats", S.stats);
-    updateResources();
-  } catch (e) { /* next turn */ }
+  if (document.hidden || streamVivo() || !S.apps.some((a) => a.installed)) return;
+  try { aplicaStats((await api("/api/stats")).stats); } catch (e) { /* next turn */ }
+}
+function aplicaStats(stats) {
+  if (!S.apps.some((a) => a.installed)) return;
+  S.stats = stats;
+  cacheGuardar("stats", S.stats);
+  updateResources();
 }
 
 const tamanho = (n) => n > 1 << 30 ? `${(n / (1 << 30)).toFixed(1)} GB`
@@ -4339,9 +4341,13 @@ function textoJob(j) {
   return `${tituloJob(j)}…${passo}${tempo}`;
 }
 
-async function pollJobs() {
+async function pollJobs(forcar) {
+  if (!forcar && streamVivo()) return;           // the stream brings it
   let j = null;
   try { j = (await api("/api/jobs/active")).job; } catch (e) { return; }
+  await aplicaJob(j);
+}
+async function aplicaJob(j) {
   const selo = $("job-badge"), antes = S.activeJob;
   S.activeJob = j ? j.id : null;
   const app0 = S.activeApp, acao0 = S.activeAction;
@@ -6595,15 +6601,40 @@ const bytes = (n) => n >= 2 ** 40 ? `${(n / 2 ** 40).toFixed(1)} TB` : n >= 2 **
 
 // Server numbers for the home tiles; the rates need two readings, so the second comes soon after the first.
 async function pollPerf() {
-  if (document.hidden || (S.view !== "apps" && S.view !== "metrics")) return;
-  try {
-    S.hostData = await api("/api/host");
-    cacheGuardar("host", S.hostData);
-    pushHist(S.hostData);
-    pushMetricas(S.hostData);
-    if (S.view === "metrics") renderMetrics();
-  } catch (e) { /* next turn */ }
+  if (document.hidden || streamVivo() || (S.view !== "apps" && S.view !== "metrics")) return;
+  try { aplicaHost(await api("/api/host")); } catch (e) { /* next turn */ }
 }
+function aplicaHost(dados) {
+  if (S.view !== "apps" && S.view !== "metrics") return;
+  S.hostData = dados;
+  cacheGuardar("host", S.hostData);
+  pushHist(S.hostData);
+  pushMetricas(S.hostData);
+  if (S.view === "metrics") renderMetrics();
+}
+
+// One Server-Sent Events connection (/api/stream) carries the host numbers, the running job and the per-app numbers, in place of three
+// polling loops. The polls above stay as the fallback: they skip a turn only while the stream has spoken in the last 15 s, so a proxy
+// that holds the stream back, or a browser without EventSource, changes nothing but the number of requests.
+function streamVivo() { return Date.now() - (S.streamAt || 0) < 15000; }
+function abreStream() {
+  if (S.stream || document.hidden || typeof EventSource === "undefined") return;
+  const es = new EventSource("/api/stream");
+  S.stream = es;
+  const ouve = (nome, fn) => es.addEventListener(nome, (ev) => {
+    S.streamAt = Date.now();
+    try { fn(JSON.parse(ev.data)); } catch (e) { /* a broken message: the next one */ }
+  });
+  ouve("host", aplicaHost);
+  ouve("jobs", (d) => aplicaJob(d.job));
+  ouve("stats", (d) => aplicaStats(d.stats));
+  es.onerror = () => { if (es.readyState === EventSource.CLOSED) { S.stream = null; S.streamAt = 0; } };   // refused (a login to redo, say): the polls go on; an open one the browser reconnects by itself
+}
+function fechaStream() {
+  if (S.stream) S.stream.close();
+  S.stream = null; S.streamAt = 0;
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) fechaStream(); else abreStream(); });
 
 // The navigation starts open and folds to icons; the choice is kept.
 document.body.dataset.nav = localStorage.getItem("qh-nav") === "collapsed" ? "collapsed" : "open";
@@ -6621,6 +6652,7 @@ pollJobs();
 setInterval(pollJobs, 2000);
 pollPerf().then(() => setTimeout(pollPerf, 1200));
 setInterval(pollPerf, 5000);
+abreStream();
 
 async function pollHost() {
   try { $("host").textContent = hostLine(await api("/api/host")); } catch (e) { /* the line just stays */ }
