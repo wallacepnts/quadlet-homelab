@@ -307,6 +307,7 @@ setup_panel() {
     fi
     systemctl --user daemon-reload
     systemctl --user enable qh-store.service >/dev/null 2>&1 || true
+    systemctl --user enable --now podman.socket >/dev/null 2>&1 || true      # the panel reads Podman through it (no process per read); without it, the CLI
     systemctl --user restart qh-store.service
     local token="$HOME/.config/quadlet-homelab/store-token" i
     for i in $(seq 1 30); do

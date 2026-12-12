@@ -91,7 +91,7 @@ pulled. To go through anyway, use `--reinstall`.
 
 Most container managers run Docker through one daemon that runs as root, and the `docker` group is passwordless root on the host.
 Here nothing runs as root: the containers live in your user's namespaces, the services are `systemd --user` units, and the panel is
-a process of yours that never holds a container socket. The few things the host needs once (the subuid range, lingering) are
+a process of yours that never mounts the container socket in an app (it only reads your user's Podman socket, to list, with no write through it). The few things the host needs once (the subuid range, lingering) are
 `sudo` steps you take on purpose; the installer and the panel do not.
 
 | | Docker with a root daemon | This repository |

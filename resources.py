@@ -17,12 +17,14 @@ typed (or --confirmed, which the store passes after asking the person).
 """
 
 import argparse
+import datetime
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 PODMAN = os.environ.get("QH_PODMAN", "podman")     # tests point it at a stand-in
@@ -81,7 +83,87 @@ def declared(home, suffix, chave, prefixo):
 
 # -- podman ------------------------------------------------------------------------
 
+# The reads the panel repeats (images, ps -a, volumes, networks) go to the user's Podman API socket when there is one: the same
+# answer as the CLI with no process to start (~50 ms each). Anything else, and any failure, is the CLI as before. A read only: the
+# panel never mounts this socket in a container, and never writes through it.
+API_VERSION = "v5.0.0"
+API_PATHS = {("images",): "/images/json", ("ps", "-a"): "/containers/json?all=true", ("volume", "ls"): "/volumes/json",
+             ("network", "ls"): "/networks/json",
+             ("volume", "ls", "--filter", "dangling=true"): "/volumes/json?filters=%7B%22dangling%22%3A%5B%22true%22%5D%7D"}
+
+
+def api_socket():
+    """The Podman socket of this user, or None (a stand-in `QH_PODMAN`, the switch `QH_NO_PODMAN_SOCKET`, or no socket)."""
+    if PODMAN != "podman" or "QH_PODMAN" in os.environ or os.environ.get("QH_NO_PODMAN_SOCKET"):
+        return None
+    caminho = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "podman/podman.sock"
+    return str(caminho) if caminho.is_socket() else None
+
+
+def elapsed(segundos):
+    s = max(int(segundos), 0)
+    for limite, nome in ((60, "second"), (3600, "minute"), (86400, "hour"), (10**9, "day")):
+        if s < limite:
+            n = s // {"second": 1, "minute": 60, "hour": 3600, "day": 86400}[nome]
+            return f"{n} {nome}{'' if n == 1 else 's'}"
+    return f"{s // 86400} days"
+
+
+def status_text(c, agora):
+    """What `podman ps` writes in its STATUS column ("Up 5 minutes (healthy)", "Exited (1) 2 hours ago"), from the API's fields."""
+    estado = c.get("State") or ""
+    if estado == "running":
+        desde = c.get("StartedAt") or 0
+        sonda = c.get("Status") or ""
+        return f"Up {elapsed(agora - desde)}" + (f" ({sonda})" if sonda in ("healthy", "unhealthy", "starting") else "") if desde > 0 else "Up"
+    if estado in ("exited", "stopped"):
+        fim = c.get("ExitedAt") or 0
+        return f"Exited ({c.get('ExitCode', 0)}) {elapsed(agora - fim)} ago" if fim > 0 else f"Exited ({c.get('ExitCode', 0)})"
+    return estado.capitalize() or (c.get("Status") or "")
+
+
+def api_json(args):
+    """The answer of the API for `args` in the shape the CLI gives, or None when this one is not asked that way or fails."""
+    caminho, sock = API_PATHS.get(tuple(args)), api_socket()
+    if not caminho or not sock:
+        return None
+    import http.client
+    import socket as _socket
+
+    class Unix(http.client.HTTPConnection):
+        def connect(self):
+            self.sock = _socket.socket(_socket.AF_UNIX)
+            self.sock.settimeout(self.timeout)
+            self.sock.connect(sock)
+    try:
+        c = Unix("localhost", timeout=10)
+        c.request("GET", f"/{API_VERSION}/libpod{caminho}")
+        r = c.getresponse()
+        corpo = r.read()
+        c.close()
+        if r.status != 200:
+            return None
+        dados = json.loads(corpo or "[]") or []
+    except (OSError, ValueError, http.client.HTTPException):
+        return None
+    if not isinstance(dados, list):
+        return None
+    if tuple(args) == ("ps", "-a"):              # the API's Status is only the probe's word; the CLI's is the sentence the page shows
+        agora = time.time()
+        for c in dados:
+            if isinstance(c, dict):
+                c["Status"] = status_text(c, agora)
+    if tuple(args) == ("images",):               # the CLI's field for the date, an ISO string
+        for im in dados:
+            if isinstance(im, dict) and "CreatedAt" not in im and isinstance(im.get("Created"), int):
+                im["CreatedAt"] = datetime.datetime.fromtimestamp(im["Created"], datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return dados
+
+
 def podman_json(*args):
+    via_api = api_json(args)
+    if via_api is not None:
+        return via_api
     r = subprocess.run([PODMAN, *args, "--format", "json"], capture_output=True, text=True, timeout=60)
     if r.returncode != 0:
         raise RuntimeError(r.stderr.strip() or f"podman {' '.join(args)} failed")
@@ -268,6 +350,55 @@ esac
         assert [x["name"] for x in r["volumes"]] == ["vol-free"], "a declared volume stays"
         assert prune("images", t, False) == (0, 0) and prune("images", t, True) == (2, 0)
         assert prune("networks", t, True) == (1, 0) and prune("volumes", t, True) == (1, 0)
+    # the Podman API socket: a stand-in server on a unix socket answers like the real one; the sentence of `ps` is rebuilt
+    import http.server
+    import socketserver
+    import threading
+    with tempfile.TemporaryDirectory() as d:
+        sock = os.path.join(d, "podman/podman.sock")
+        os.makedirs(os.path.dirname(sock))
+        respostas = {"/v5.0.0/libpod/containers/json?all=true": [
+            {"Id": "a", "Names": ["x"], "State": "running", "Status": "healthy", "StartedAt": int(time.time()) - 125},
+            {"Id": "b", "Names": ["y"], "State": "exited", "ExitCode": 3, "ExitedAt": int(time.time()) - 7300, "Status": ""}],
+            "/v5.0.0/libpod/images/json": [{"Id": "i", "Names": ["n:1"], "Created": 1796982395}]}
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                corpo = json.dumps(respostas.get(self.path, [])).encode()
+                self.send_response(200 if self.path in respostas else 404)
+                self.send_header("Content-Length", str(len(corpo)))
+                self.end_headers()
+                self.wfile.write(corpo)
+
+            def log_message(self, *a):
+                pass
+
+        class U(socketserver.ThreadingUnixStreamServer):
+            def get_request(self):
+                c, _ = super().get_request()
+                return c, ("local", 0)
+        srv = U(sock, H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        antes, podman_antes = os.environ.get("XDG_RUNTIME_DIR"), globals()["PODMAN"]
+        os.environ["XDG_RUNTIME_DIR"] = d
+        os.environ.pop("QH_PODMAN", None)
+        globals()["PODMAN"] = "podman"
+        try:
+            ps = api_json(("ps", "-a"))
+            assert [c["Status"] for c in ps] == ["Up 2 minutes (healthy)", "Exited (3) 2 hours ago"], ps
+            assert api_json(("images",))[0]["CreatedAt"].endswith("Z"), "the date the CLI writes"
+            assert api_json(("volume", "ls")) is None, "an answer that is not a 200 is left to the CLI"
+            assert api_json(("info",)) is None, "what the API is not asked is the CLI's"
+            os.environ["QH_NO_PODMAN_SOCKET"] = "1"
+            assert api_json(("ps", "-a")) is None, "the switch turns it off"
+            del os.environ["QH_NO_PODMAN_SOCKET"]
+        finally:
+            srv.shutdown()
+            globals()["PODMAN"] = podman_antes
+            if antes is None:
+                del os.environ["XDG_RUNTIME_DIR"]
+            else:
+                os.environ["XDG_RUNTIME_DIR"] = antes
     print("resources selftest: ok")
     return 0
 

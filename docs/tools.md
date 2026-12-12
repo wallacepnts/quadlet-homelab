@@ -606,6 +606,10 @@ small history, refreshed every five seconds from `/api/host`. There is no widget
 **Files** and **Settings** are pages of their own, like Storage and Records: they open in the whole area beside the navigation (no longer in a
 window over the page), with the page title above and the navigation item marked.
 
+The panel reads the lists it repeats (images, containers, volumes, networks) from your user's Podman socket
+(`podman.socket`, turned on by the `bootstrap.sh`): the same answer as the CLI without a process per read. Without the socket, or
+with `QH_NO_PODMAN_SOCKET=1`, it falls back to the CLI. It only reads; the socket is never mounted in a container.
+
 `python3 store.py --bench` times what asks Podman (images, containers, volumes, resources; cold and warm), weighs the page
 files with and without gzip and prints the memory of the process: the ruler to run before and after a change to the panel.
 
