@@ -17,6 +17,6 @@
   "category": "Productivity",
   "tags": ["notes", "social"],
   "config": { "ech0.env.example": "%h/.config/containers/env/ech0.env" },
-  "icon": { "bg": "#eef3ff", "bg2": "#dbe5ff" },
+  "icon": { "bg": "#fff4e4" },
   "units": { "ech0": { "upstream": "lin-snow/Ech0", "image": "v{version}" } }
 }

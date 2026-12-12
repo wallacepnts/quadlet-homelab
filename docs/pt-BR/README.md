@@ -244,7 +244,7 @@ aqui.
 | <img src="../../apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](../../apps/gitea-runner) | Executa os fluxos automáticos do seu Gitea. |
 | <img src="../../apps/glitchtip/icon.svg" width="48" height="48" alt=""> | [GlitchTip](../../apps/glitchtip) | Rastreamento de erros compatível com o Sentry, uptime e logs. |
 | <img src="../../apps/gluetun/icon.svg" width="48" height="48" alt=""> | [Gluetun](../../apps/gluetun) | Um cliente de VPN em container para outros containers. |
-| <img src="../../apps/gotify/icon.png" width="48" height="48" alt=""> | [Gotify](../../apps/gotify) | Um servidor simples para enviar e receber notificações push. |
+| <img src="../../apps/gotify/icon.svg" width="48" height="48" alt=""> | [Gotify](../../apps/gotify) | Um servidor simples para enviar e receber notificações push. |
 | <img src="../../apps/grafana/icon.svg" width="48" height="48" alt=""> | [Grafana](../../apps/grafana) | Gráficos e painéis para os seus dados. |
 | <img src="../../apps/grimorio/icon.svg" width="48" height="48" alt=""> | [Grimório](../../apps/grimorio) | Monte, teste e jogue os seus decks de Magic: The Gathering. |
 | <img src="../../apps/grocy/icon.svg" width="48" height="48" alt=""> | [Grocy](../../apps/grocy) | Mercado, estoque e tarefas da casa. |
@@ -318,7 +318,7 @@ aqui.
 | <img src="../../apps/overtchat/icon.svg" width="48" height="48" alt=""> | [OvertChat](../../apps/overtchat) | Um chat auto-hospedado mais simples para os seus modelos. |
 | <img src="../../apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](../../apps/owncloud) | A sua própria nuvem de arquivos. |
 | <img src="../../apps/owntracks/icon.svg" width="48" height="48" alt=""> | [OwnTracks](../../apps/owntracks) | Registre a sua localização pelo celular. |
-| <img src="../../apps/oxynote/icon.png" width="48" height="48" alt=""> | [Oxynote](../../apps/oxynote) | Uma wiki técnica com gráficos e logs ao vivo dentro das páginas. |
+| <img src="../../apps/oxynote/icon.svg" width="48" height="48" alt=""> | [Oxynote](../../apps/oxynote) | Uma wiki técnica com gráficos e logs ao vivo dentro das páginas. |
 | <img src="../../apps/pairdrop/icon.svg" width="48" height="48" alt=""> | [PairDrop](../../apps/pairdrop) | Mande arquivos entre seus aparelhos pelo navegador. |
 | <img src="../../apps/paperless-ngx/icon.svg" width="48" height="48" alt=""> | [Paperless-ngx](../../apps/paperless-ngx) | Digitalize e pesquise os seus documentos de papel. |
 | <img src="../../apps/penpot/icon.svg" width="48" height="48" alt=""> | [Penpot](../../apps/penpot) | A ferramenta de design e prototipagem de código aberto. |

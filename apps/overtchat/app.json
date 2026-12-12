@@ -18,7 +18,7 @@
   "tags": ["ai", "chat"],
   "secrets": { "overtchat-auth-secret": "rand-hex 32" },
   "config": { "overtchat.env.example": "%h/.config/containers/env/overtchat.env" },
-  "icon": { "bg": "#eef0f4", "bg2": "#dde1ea" },
+  "icon": { "bg": "#171c16" },
   "units": {
     "overtchat": { "upstream": "yoloyash/overtchat", "image": "{version}" },
     "overtchat-redis": { "upstream": "-" }

@@ -18,6 +18,6 @@
   "tags": ["security"],
   "secrets": { "fcaptcha-secret": "rand-hex 32", "fcaptcha-verify-secret": "rand-hex 32" },
   "config": { "fcaptcha.env.example": "%h/.config/containers/env/fcaptcha.env" },
-  "icon": { "bg": "#e8f5ec", "bg2": "#cfe8d6" },
+  "icon": { "bg": "#14532d" },
   "units": { "fcaptcha": { "upstream": "WebDecoy/FCaptcha", "image": "{version}" } }
 }

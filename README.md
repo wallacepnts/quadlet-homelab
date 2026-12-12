@@ -243,7 +243,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](./apps/gitea-runner) | Runs the automated workflows of your Gitea. |
 | <img src="./apps/glitchtip/icon.svg" width="48" height="48" alt=""> | [GlitchTip](./apps/glitchtip) | Sentry-compatible error tracking, uptime and logs. |
 | <img src="./apps/gluetun/icon.svg" width="48" height="48" alt=""> | [Gluetun](./apps/gluetun) | A VPN client container for other containers. |
-| <img src="./apps/gotify/icon.png" width="48" height="48" alt=""> | [Gotify](./apps/gotify) | A simple server for sending and receiving push notifications. |
+| <img src="./apps/gotify/icon.svg" width="48" height="48" alt=""> | [Gotify](./apps/gotify) | A simple server for sending and receiving push notifications. |
 | <img src="./apps/grafana/icon.svg" width="48" height="48" alt=""> | [Grafana](./apps/grafana) | Charts and dashboards for your data. |
 | <img src="./apps/grimorio/icon.svg" width="48" height="48" alt=""> | [Grimório](./apps/grimorio) | Build, test and play your Magic: The Gathering decks. |
 | <img src="./apps/grocy/icon.svg" width="48" height="48" alt=""> | [Grocy](./apps/grocy) | Groceries, stock and chores for the household. |
@@ -317,7 +317,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/overtchat/icon.svg" width="48" height="48" alt=""> | [OvertChat](./apps/overtchat) | A simpler self-hosted chat for your own models. |
 | <img src="./apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](./apps/owncloud) | Your own cloud for files. |
 | <img src="./apps/owntracks/icon.svg" width="48" height="48" alt=""> | [OwnTracks](./apps/owntracks) | Track your location from your phone. |
-| <img src="./apps/oxynote/icon.png" width="48" height="48" alt=""> | [Oxynote](./apps/oxynote) | A technical wiki with live charts and logs inside the pages. |
+| <img src="./apps/oxynote/icon.svg" width="48" height="48" alt=""> | [Oxynote](./apps/oxynote) | A technical wiki with live charts and logs inside the pages. |
 | <img src="./apps/pairdrop/icon.svg" width="48" height="48" alt=""> | [PairDrop](./apps/pairdrop) | Send files between your devices from the browser. |
 | <img src="./apps/paperless-ngx/icon.svg" width="48" height="48" alt=""> | [Paperless-ngx](./apps/paperless-ngx) | Scan and search your paper documents. |
 | <img src="./apps/penpot/icon.svg" width="48" height="48" alt=""> | [Penpot](./apps/penpot) | The open source design and prototyping tool. |

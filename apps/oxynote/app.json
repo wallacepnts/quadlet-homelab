@@ -18,6 +18,6 @@
   "category": "Productivity",
   "tags": ["documents", "monitoring"],
   "config": { "oxynote.env.example": "%h/.config/containers/env/oxynote.env" },
-  "icon": { "bg": "#eef0f4", "bg2": "#dde1ea" },
+  "icon": { "bg": "#ffffff" },
   "units": { "oxynote": { "upstream": "oxynote/oxynote", "image": "{version}" } }
 }

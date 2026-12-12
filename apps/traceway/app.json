@@ -19,6 +19,6 @@
   "tags": ["monitoring"],
   "secrets": { "traceway-jwt-secret": "rand-hex 32" },
   "config": { "traceway.env.example": "%h/.config/containers/env/traceway.env" },
-  "icon": { "bg": "#eef0f4", "bg2": "#dde1ea" },
+  "icon": { "bg": "#ffffff" },
   "units": { "traceway": { "upstream": "-" } }
 }

@@ -20,6 +20,6 @@
   "secrets": { "gotify-admin-password": "rand-alnum 24" },
   "config": { "gotify.env.example": "%h/.config/containers/env/gotify.env" },
   "login": { "user": "admin", "password": "gotify-admin-password" },
-  "icon": { "bg": "#eef3f7", "bg2": "#dbe6ee" },
+  "icon": { "bg": "#ffffff" },
   "units": { "gotify": { "upstream": "gotify/server", "image": "{version}" } }
 }

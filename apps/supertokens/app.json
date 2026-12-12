@@ -22,7 +22,7 @@
     "supertokens.env.example": "%h/.config/containers/env/supertokens.env",
     "supertokens-postgres.env.example": "%h/.config/containers/env/supertokens-postgres.env"
   },
-  "icon": { "bg": "#fff1e0", "bg2": "#ffe0bd" },
+  "icon": { "bg": "#1b1b2f" },
   "units": {
     "supertokens": { "upstream": "supertokens/supertokens-core", "image": "{version}" },
     "supertokens-postgres": {

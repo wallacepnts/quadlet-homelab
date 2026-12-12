@@ -19,7 +19,7 @@
   "tags": ["automation", "ai"],
   "secrets": { "stealthy-auto-browse-token": "rand-hex 32" },
   "config": { "stealthy-auto-browse.env.example": "%h/.config/containers/env/stealthy-auto-browse.env" },
-  "icon": { "bg": "#eef0f4", "bg2": "#dde1ea" },
+  "icon": { "bg": "#1f2937" },
   "units": {
     "stealthy-auto-browse": { "upstream": "psyb0t/docker-stealthy-auto-browse", "image": "v{version}" }
   }

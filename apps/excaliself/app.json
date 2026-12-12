@@ -21,7 +21,7 @@
     "excaliself.env.example": "%h/.config/containers/env/excaliself.env",
     "excaliself-postgres.env.example": "%h/.config/containers/env/excaliself-postgres.env"
   },
-  "icon": { "bg": "#edecfb", "bg2": "#dad8f6" },
+  "icon": { "bg": "#6f66c9" },
   "units": {
     "excaliself": { "upstream": "maciekzygmunt/excaliself" },
     "excaliself-postgres": {
