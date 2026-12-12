@@ -428,7 +428,7 @@ de propósito ficam de fora.
 A volta recoloca as units e a versão, não os dados: uma versão nova que migra o banco e depois falha deixa um banco que a antiga
 não lê. `--update --backup-first [PASTA]` faz antes o backup a frio dos dados (padrão `~/.local/share/qh-backups`; pulado com
 aviso acima de 1 GB, faça um à mão com `--backup`). O painel passa essa opção em toda atualização. Os arquivos antigos não são
-apagados.
+apagados. Um backup leva os dados e os secrets e o env do app, então o arquivo sai com modo 0600, numa pasta criada com 0700.
 
 ## Instâncias
 

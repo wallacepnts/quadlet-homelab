@@ -1439,3 +1439,6 @@ form.stack { display: grid; gap: var(--s-2); max-width: 24rem; margin: var(--s-3
 .dsk-m .bar i { display: block; height: 100%; background: currentColor; opacity: .6; }
 .dsk-m .bar.warn i { background: #d9a400; opacity: 1; }
 .dsk-m .bar.bad i { background: #d33; opacity: 1; }
+
+/* Settings > Network > clean up tailnet nodes: the "N days idle" field has to fit its own placeholder */
+.tn-days { width: 10.5rem; }

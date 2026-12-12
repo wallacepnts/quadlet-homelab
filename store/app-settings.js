@@ -448,7 +448,7 @@ async function networkSection(aoMudar) {
   const limpaTailnet = () => {
     const pre = h("pre", { class: "log", hidden: true }), estado = h("p", { class: "muted" });
     const token = h("input", { type: "password", autocomplete: "new-password", spellcheck: "false", placeholder: t("tnKey"), "aria-label": t("tnKey") });
-    const dias = h("input", { type: "number", min: "1", max: "365", step: "1", "aria-label": t("tnDays") });
+    const dias = h("input", { type: "number", class: "tn-days", min: "1", max: "365", step: "1", "aria-label": t("tnDays") });
     const roda = async (corpo) => {
       pre.hidden = false; pre.textContent = "";
       try {

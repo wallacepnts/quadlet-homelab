@@ -2691,8 +2691,9 @@ def plan_backup(s, destination):
 
     # Before stopping anything: a destination that does not exist makes tar exit
     # non-zero, and the service was already down by then.
+    # The archive holds the data AND the app's secrets and env file: for this user only (a folder made here is 0700, the file 0600).
     steps.append((f"mkdir -p {archive.parent}",
-                  lambda: archive.parent.mkdir(parents=True, exist_ok=True)))
+                  lambda: archive.parent.mkdir(parents=True, exist_ok=True, mode=0o700)))
     steps.append((f"systemctl --user stop {' '.join(units)}",
                   lambda: run_lenient(["systemctl", "--user", "stop", *units])))
     excl = backup_excludes(s)
@@ -2711,6 +2712,7 @@ def plan_backup(s, destination):
     steps.append((f"tar czf {archive}\n         from {base}: {' '.join(targets)}"
                   + (f"\n         without: {' '.join(excl)}" if excl else ""),
                   lambda: tar_cmd("czf", str(archive), *skip, "-C", str(base), *targets)))
+    steps.append((f"chmod 600 {archive}  (it holds the secrets: for this user only)", lambda: archive.chmod(0o600)))
     main = s.main_unit()
     restart = [main.stem] if main else units
     for unit in restart:

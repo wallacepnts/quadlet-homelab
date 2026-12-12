@@ -362,6 +362,10 @@ def scenario_backup_first(tmp):
     r = run(APP, "--update", "--backup-first", dest, "--prefix", home)
     check("tar czf" in r.stdout and "backup before the update" in r.stdout, "an update with something to do plans the backup first")
     check(r.stdout.index("tar czf") < r.stdout.index("cp "), "and the backup comes before the units are copied")
+    run(APP, "--update", "--backup-first", dest, "--apply", "--prefix", home)
+    arquivos = list(Path(dest).glob("*.tar.gz"))
+    check(len(arquivos) == 1 and oct(arquivos[0].stat().st_mode & 0o777) == "0o600" and oct(Path(dest).stat().st_mode & 0o777) == "0o700",
+          "the backup holds the secrets: the file is 0600 and the folder made for it 0700")
     r = run(APP, "--update", "--prefix", home)
     check("tar czf" not in r.stdout, "without the flag no backup is planned")
 
