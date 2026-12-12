@@ -43,6 +43,7 @@ const T = {
     console: "Console", consoleFailed: "não foi possível abrir o console",
     consoleServer: "Console do servidor", consoleHostHint: "Um shell no próprio servidor, com o seu usuário. Clique na tela para digitar. Programas de tela cheia (vim, top) não funcionam.",
     consoleHint: "Um shell dentro do container (bash, ou sh). Clique na tela para digitar. Programas de tela cheia (vim, top) não funcionam.",
+    stDisks: "Discos", stDisksNone: "O sistema não informou discos.", stNetShares: "Compartilhamentos de rede", stNotMounted: "não montado", stReadOnly: "somente leitura", stRemovable: "removível", stFreeOf: "livres de",
     tabStorage: "Armazenamento", stImages: "Imagens", stImagesUnused: "Imagens sem uso", stVolumes: "Volumes", stVolumesUnused: "Volumes sem uso",
     stDist: "Distribuição", stByImage: "Por imagem", stByApp: "Por app (imagem + dados)", stByAppNote: "A imagem compartilhada é dividida entre os apps que a usam; os dados são os de cada app em volumes/.",
     stTabImgActive: "Imagens ativas", stTabImgUnused: "Imagens sem uso", stTabVolActive: "Volumes ativos", stTabVolUnused: "Volumes sem uso", stTabCtrs: "Containers",
@@ -338,6 +339,7 @@ const T = {
     console: "Console", consoleFailed: "could not open the console",
     consoleServer: "Server console", consoleHostHint: "A shell on the server itself, as your user. Click the screen to type. Full-screen programs (vim, top) do not work.",
     consoleHint: "A shell inside the container (bash, or sh). Click the screen to type. Full-screen programs (vim, top) do not work.",
+    stDisks: "Disks", stDisksNone: "The system reported no disks.", stNetShares: "Network shares", stNotMounted: "not mounted", stReadOnly: "read-only", stRemovable: "removable", stFreeOf: "free of",
     tabStorage: "Storage", stImages: "Images", stImagesUnused: "Unused images", stVolumes: "Volumes", stVolumesUnused: "Unused volumes",
     stDist: "Distribution", stByImage: "By image", stByApp: "By app (image + data)", stByAppNote: "A shared image is split among the apps that use it; the data is each app's own under volumes/.",
     stTabImgActive: "Active images", stTabImgUnused: "Unused images", stTabVolActive: "Active volumes", stTabVolUnused: "Unused volumes", stTabCtrs: "Containers",
@@ -5602,7 +5604,9 @@ async function loadStorage() {
     const igual = st.loaded && st.json === novo && !st.error;
     st.images = im.images; st.vols = vo.volumes; st.ctrs = co.containers; st.redes = redes; st.error = null; st.json = novo;
     cacheGuardar("storage", { images: st.images, vols: st.vols, ctrs: st.ctrs, redes });
-    if (igual) return;                       // the same as what is on the screen
+    st.disks = await api("/api/disks").catch(() => st.disks || null);
+    if (igual && JSON.stringify(st.disks) === st.disksJson) return;      // the same as what is on the screen
+    st.disksJson = JSON.stringify(st.disks);
   } catch (e) { st.error = String(e.message); }
   st.loaded = true;
   renderStorage();
@@ -5847,7 +5851,23 @@ function renderStorage() {
   }
   renderTabela();
   S.st.painted = true;
-  fill($("storage-page"), contadores, grafico, barraAbas, limpeza(), h("div", { class: "row stg-bar" }, busca,
+  const uso = (m) => {
+    if (!m) return h("span", { class: "muted" }, t("stNotMounted"));
+    const u = m.total ? (m.used / m.total) * 100 : null;
+    return h("div", { class: "dsk-m" }, h("code", {}, m.mount), " ", h("small", { class: "muted" }, m.type),
+      u === null ? null : h("div", { class: "bar" + (u > 90 ? " bad" : u > 75 ? " warn" : "") }, h("i", { style: `width:${u.toFixed(0)}%` })),
+      u === null ? null : h("small", { class: "muted" }, `${bytes(m.total - m.used)} ${t("stFreeOf")} ${bytes(m.total)}`));
+  };
+  const dk = st.disks;
+  const discos = h("section", { class: "dsk" }, h("h3", {}, t("stDisks")),
+    dk && dk.disks.length ? h("div", { class: "dsk-g" }, ...dk.disks.map((d) => h("div", { class: "dsk-c" },
+      h("div", { class: "dsk-h" }, h("b", {}, d.name), " ", h("span", { class: "tag" }, d.type.toUpperCase()),
+        d.removable ? h("span", { class: "tag" }, t("stRemovable")) : null, d.readonly ? h("span", { class: "tag" }, t("stReadOnly")) : null),
+      h("small", { class: "muted" }, [d.vendor, d.model, bytes(d.size)].filter(Boolean).join(" · ")),
+      ...(d.mounted ? [uso(d.mounted)] : []),
+      ...d.partitions.map((p) => h("div", { class: "dsk-p" }, h("small", {}, `${p.name} · ${bytes(p.size)}`), uso(p.mounted)))))) : h("p", { class: "muted" }, t("stDisksNone")),
+    dk && dk.network.length ? h("div", {}, h("h4", {}, t("stNetShares")), ...dk.network.map((n) => h("div", { class: "dsk-p" }, h("small", {}, `${n.source}`), uso(n)))) : null);
+  fill($("storage-page"), discos, contadores, grafico, barraAbas, limpeza(), h("div", { class: "row stg-bar" }, busca,
     h("button", { type: "button", class: "ghost", onclick: () => { S.st.loaded = false; renderStorage(); loadStorage(); } }, t("stRefresh"))), quadro);
 }
 

@@ -1429,3 +1429,13 @@ form.stack { display: grid; gap: var(--s-2); max-width: 24rem; margin: var(--s-3
 .dropt { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--card-2); }
 .fsearch { min-width: 12rem; }
 #f-bar .note { margin: 0; }
+
+.dsk { margin-bottom: 1rem; }
+.dsk-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--s-3); }
+.dsk-c { border: 1px solid var(--line, #8884); border-radius: 8px; padding: .75rem; display: grid; gap: .35rem; }
+.dsk-h { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.dsk-p { border-top: 1px solid var(--line, #8884); padding-top: .35rem; display: grid; gap: .15rem; }
+.dsk-m .bar { height: 6px; border-radius: 3px; background: #8883; overflow: hidden; margin: .2rem 0; }
+.dsk-m .bar i { display: block; height: 100%; background: currentColor; opacity: .6; }
+.dsk-m .bar.warn i { background: #d9a400; opacity: 1; }
+.dsk-m .bar.bad i { background: #d33; opacity: 1; }

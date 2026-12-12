@@ -3276,6 +3276,81 @@ def stack():
     return saida
 
 
+NET_FS = ("nfs", "nfs4", "cifs", "smb3", "smbfs", "sshfs", "fuse.sshfs", "9p", "ceph", "glusterfs")
+REAL_FS = ("btrfs", "ext4", "ext3", "ext2", "xfs", "f2fs", "vfat", "exfat", "ntfs", "ntfs3", "zfs", "iso9660", "udf")
+
+
+def disks_summary(proc="/proc", sys_="/sys"):
+    """The disks of the host, read only: what /sys says of each block device (size, model, USB or not,
+    removable) with its partitions, and for each one the mount point and the free space when it is mounted.
+    Also the network shares mounted (NFS, SMB). Nothing is written and no command runs."""
+    def ler(caminho):
+        try:
+            return Path(caminho).read_text().strip()
+        except OSError:
+            return ""
+    montagens = {}
+    redes = []
+    for l in ler(f"{proc}/mounts").splitlines():
+        c = l.split()
+        if len(c) < 3:
+            continue
+        ponto = c[1].replace("\\040", " ")
+        if c[0].startswith("/dev/"):
+            nome = c[0][5:]
+            if proc == "/proc" and nome.startswith(("mapper/", "disk/")):
+                nome = os.path.realpath(c[0]).rsplit("/", 1)[-1]
+            if c[2] in REAL_FS:
+                montagens.setdefault(nome, []).append((ponto, c[2]))
+        elif c[2] in NET_FS:
+            redes.append((c[0], ponto, c[2]))
+    def uso(ponto):
+        try:
+            u = shutil.disk_usage(ponto)
+            return {"total": u.total, "used": u.used}
+        except OSError:
+            return {}
+    def montado(nome):
+        pontos = montagens.get(nome) or []
+        if not pontos:
+            return None
+        ponto, tipo = min(pontos, key=lambda x: len(x[0]))
+        return {"mount": ponto, "type": tipo, "mounts": len(pontos), **uso(ponto)}
+    discos = []
+    base = Path(sys_, "block")
+    try:
+        nomes = sorted(d.name for d in base.iterdir())
+    except OSError:
+        nomes = []
+    for nome in nomes:
+        if re.match(r"(loop|ram|zram|dm-|md|nbd|fd|sr)\d", nome):
+            continue
+        d = base / nome
+        try:
+            tamanho = int(ler(d / "size") or 0) * 512
+        except ValueError:
+            tamanho = 0
+        if not tamanho:
+            continue
+        real = os.path.realpath(d)
+        usb = "/usb" in real
+        rot = ler(d / "queue/rotational")
+        tipo = "nvme" if nome.startswith("nvme") else "usb" if usb else "hdd" if rot == "1" else "ssd" if rot == "0" else "disk"
+        partes = []
+        for q in sorted(d.iterdir(), key=lambda x: x.name):
+            if q.is_dir() and q.name.startswith(nome) and (q / "partition").exists():
+                try:
+                    tam = int(ler(q / "size") or 0) * 512
+                except ValueError:
+                    tam = 0
+                partes.append({"name": q.name, "size": tam, "mounted": montado(q.name)})
+        discos.append({"name": nome, "model": " ".join(ler(d / "device/model").split()) or None,
+                       "vendor": ler(d / "device/vendor") or None, "size": tamanho, "type": tipo, "usb": usb,
+                       "removable": ler(d / "removable") == "1", "readonly": ler(d / "ro") == "1",
+                       "mounted": montado(nome), "partitions": partes})
+    return {"disks": discos, "network": [{"source": a, "mount": b, "type": c, **uso(b)} for a, b, c in redes]}
+
+
 def host_summary(proc="/proc", sys_="/sys", disk_path=None, prev=None, now=time.monotonic):
     """Load, CPU, memory, disk, network, temperature and uptime of the host: a few small file reads.
 
@@ -4694,6 +4769,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"apps": u["apps"], "at": int(u["at"])})
         if url.path == "/api/power":
             return self._json(200, {"scheduled": hostctl.state(Path(PREFIX or Path.home()), power_run())})
+        if url.path == "/api/disks":
+            return self._json(200, disks_summary())
         if url.path == "/api/host":
             with HOST_LOCK:
                 return self._json(200, host_summary())
@@ -7387,6 +7464,21 @@ esac
                 assert r["swap"] == {"total": 2048 * 1024, "used": 1536 * 1024}, r["swap"]
                 assert r["loads"] == [2.0, 1.0, 0.5] and r["host"]["name"] == "caixa" and r["host"]["kernel"] == "7.0.0-test" and r["host"]["cpu_model"] == "Test CPU @ 3.00GHz" and r["host"]["board"] == "Acme · Board 1", (r["loads"], r["host"])
                 assert [(f["device"], f["mount"], f["type"], f["mounts"]) for f in r["filesystems"]] == [("/dev/sda1", "/", "ext4", 2)], r["filesystems"]
+                for n, extra in (("sda", {"queue/rotational": "0", "device/model": "TEST  DISK", "removable": "0"}), ("sdb", {"removable": "1", "queue/rotational": "1"}), ("loop0", {})):
+                    Path(fk, "sys/block", n).mkdir(parents=True, exist_ok=True)
+                    Path(fk, "sys/block", n, "size").write_text("2048\n")
+                    for k, v in extra.items():
+                        Path(fk, "sys/block", n, k).parent.mkdir(parents=True, exist_ok=True)
+                        Path(fk, "sys/block", n, k).write_text(v + "\n")
+                Path(fk, "sys/block/sda/sda1").mkdir()
+                Path(fk, "sys/block/sda/sda1/partition").write_text("1\n")
+                Path(fk, "sys/block/sda/sda1/size").write_text("1024\n")
+                dk = disks_summary(f"{fk}/proc", f"{fk}/sys")
+                assert [d["name"] for d in dk["disks"]] == ["sda", "sdb"], "loop devices are left out"
+                assert dk["disks"][0]["model"] == "TEST DISK" and dk["disks"][0]["type"] == "ssd" and dk["disks"][0]["size"] == 1048576, dk["disks"][0]
+                assert dk["disks"][0]["partitions"][0]["name"] == "sda1" and dk["disks"][0]["partitions"][0]["mounted"]["mount"] == "/", dk
+                assert dk["disks"][1]["removable"] and dk["disks"][1]["type"] == "hdd" and dk["disks"][1]["partitions"] == [], dk["disks"][1]
+                assert dk["network"] == [], dk
                 assert r["fans"] == [1200] and r["mem"]["cached"] == 0, (r["fans"], r["mem"])
                 assert r["io"]["read_rate"] is None, "first reading: no rate yet"
                 assert [(l["name"], l["state"], l["speed"], l["wireless"]) for l in r["links"]] == [("eth0", "up", 1000, False), ("wlan0", "down", None, True)], r["links"]
@@ -7404,6 +7496,7 @@ esac
                 assert r["io"]["busy"] == 25.0, r["io"]
                 assert host_summary(f"{fk}/none", f"{fk}/none", fk, {})["mem"] is None, "a host that says nothing gives None, not a crash"
             assert "uptime" in json.loads(pedir("/api/host", headers=ok)[2]), "/api/host answers"
+            assert set(json.loads(pedir("/api/disks", headers=ok)[2])) == {"disks", "network"}, "/api/disks answers"
 
             # the Podman stack, in numbers
             assert stack_counts([{"Type": "Images", "Total": 70, "Active": 33}, {"Type": "Local Volumes", "Total": 16}],

@@ -606,6 +606,10 @@ small history, refreshed every five seconds from `/api/host`. There is no widget
 **Files** and **Settings** are pages of their own, like Storage and Records: they open in the whole area beside the navigation (no longer in a
 window over the page), with the page title above and the navigation item marked.
 
+**Storage** also lists the disks of the host, read only: each block device with its type (NVMe, SSD, HDD, USB), model,
+size and partitions, the mount point and free space of what is mounted, and the network shares (NFS, SMB). It reads `/sys`
+and `/proc/mounts` and runs nothing (`/api/disks`).
+
 **Files** (the navigation, and a button in each app that keeps data) is a file manager for the folders of your apps, the
 way CasaOS and ZimaOS have one: apps first, then their volumes and folders (the directories under
 `~/.config/containers/volumes/`), plus the folders you chose for what the apps share (`@MEDIA_DATA_DIR`, the
