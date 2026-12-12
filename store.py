@@ -308,6 +308,40 @@ def invalidate_caches():
         CACHE.clear()
 
 
+# One photograph of Podman for all the pages (STORE-PLAN 19.1): `images`, `ps -a`, `volume ls` are asked by several answers
+# at once (the storage page asks four), each its own process of ~50 ms. Within a few seconds they share the reading; it is
+# dropped with the rest of the cache whenever the panel changes something. A copy goes out, so nobody edits the shared one.
+SNAPSHOT_TTL = 4
+_podman_json_real = resources.podman_json
+
+
+SNAPSHOT_LOCKS = {}
+
+
+def _podman_json_snapshot(*args):
+    import copy
+    with CACHE_LOCK:
+        trava = SNAPSHOT_LOCKS.setdefault(args, threading.Lock())
+    with trava:               # two asks at the same moment (the storage page makes four) wait for one process, not two
+        return copy.deepcopy(cached(("podman",) + args, SNAPSHOT_TTL, lambda: _podman_json_real(*args)))
+
+
+resources.podman_json = _podman_json_snapshot
+
+
+COMPRESSIVEL = ("application/json", "text/html", "text/css", "text/javascript", "application/javascript", "image/svg+xml")
+GZIP_CACHE = {}          # name -> ((size, mtime), etag, gzip): the static files are compressed once, not at every ask
+
+
+def gzip_bytes(corpo, nivel=6):
+    import gzip as _gz
+    return _gz.compress(corpo, nivel, mtime=0)
+
+
+def etag_of(corpo):
+    return '"' + hashlib.sha1(corpo).hexdigest()[:20] + '"'
+
+
 def catalog(lang="en"):
     def correr():
         r = subprocess.run(qh("--catalog"), capture_output=True, text=True, env=qh_env(lang), cwd=ROOT, timeout=120)
@@ -4196,18 +4230,35 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):     # the journal gets errors, not every poll
         pass
 
-    def _send(self, code, body=b"", tipo="application/json", headers=()):
+    def _send(self, code, body=b"", tipo="application/json", headers=(), etag=None, gz=None):
+        """`etag` makes the answer revalidated (Cache-Control: no-cache): the page asks again with If-None-Match and gets a
+        304 with no body when nothing changed. Text answers go out gzipped when the browser takes it; `gz` is the
+        already compressed body when the caller kept one (the static files)."""
+        if etag and self.headers.get("If-None-Match") == etag:
+            code, body, gz = 304, b"", None
+        base = tipo.split(";")[0]
+        if code == 200 and gz is None and len(body) >= 1400 and base in COMPRESSIVEL and "gzip" in self.headers.get("Accept-Encoding", ""):
+            gz = gzip_bytes(body)
+        usa_gz = gz is not None and code == 200 and "gzip" in self.headers.get("Accept-Encoding", "")
+        corpo = gz if usa_gz else body
         self.send_response(code)
         self.send_header("Content-Type", tipo)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.send_header("Cache-Control", "no-cache" if etag else "no-store")
+        if etag:
+            self.send_header("ETag", etag)
+        if usa_gz or base in COMPRESSIVEL:
+            self.send_header("Vary", "Accept-Encoding")
+        if usa_gz:
+            self.send_header("Content-Encoding", "gzip")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy", CSP)
         for k, v in headers:
             self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(corpo)
 
     def _json(self, code, data, headers=()):
         self._send(code, json.dumps(data, ensure_ascii=False).encode(), headers=headers)
@@ -4581,7 +4632,14 @@ class Handler(BaseHTTPRequestHandler):
                              (("theme", "theme", "system"), ("accent", "accent", "blue"), ("card", "card", "shadow"), ("density", "density", "comfortable"),
                               ("isize", "icon_size", "medium"), ("depth", "depth", "flat")))
             corpo = corpo.replace(b"<html ", f"<html {attrs} ".encode(), 1)
-        self._send(200, corpo, TIPOS[f.suffix])
+        if nome == "index.html":                  # it carries the person's look: made at each ask, compressed with it
+            return self._send(200, corpo, TIPOS[f.suffix], etag=etag_of(corpo))
+        st = f.stat()
+        valido = (st.st_size, st.st_mtime_ns)
+        if GZIP_CACHE.get(nome, (None,))[0] != valido:
+            GZIP_CACHE[nome] = (valido, etag_of(corpo), gzip_bytes(corpo, 9) if TIPOS[f.suffix].split(";")[0] in COMPRESSIVEL else None)
+        _, etag, gz = GZIP_CACHE[nome]
+        self._send(200, corpo, TIPOS[f.suffix], etag=etag, gz=gz)
 
     # GET ---------------------------------------------------------------------
 
@@ -5908,6 +5966,48 @@ def serve(listen):
     return servidores
 
 
+def bench():
+    """The ruler of the panel's speed (STORE-PLAN 19.0): the read-only answers that ask Podman, cold (cache dropped) and warm
+    (the next ask), five times each, plus the memory of this process and what the page weighs on the wire."""
+    import gzip
+    import resource
+    alvos = [("images", images_state), ("containers", containers_state), ("volumes", volumes_state),
+             ("resources", lambda: cached("resources", 20, resources_survey))]
+    print(f"{'endpoint':<12}{'cold ms':>10}{'warm ms':>10}")
+    for nome, fn in alvos:
+        frio, quente = [], []
+        for _ in range(5):
+            invalidate_caches()
+            t = time.perf_counter()
+            try:
+                fn()
+            except (RuntimeError, OSError, subprocess.TimeoutExpired, ValueError) as e:
+                print(f"{nome:<12} failed: {e}")
+                break
+            frio.append((time.perf_counter() - t) * 1000)
+            t = time.perf_counter()
+            fn()
+            quente.append((time.perf_counter() - t) * 1000)
+        if frio:
+            print(f"{nome:<12}{sorted(frio)[len(frio) // 2]:>10.1f}{sorted(quente)[len(quente) // 2]:>10.2f}")
+    from concurrent.futures import ThreadPoolExecutor
+    tempos = []
+    for _ in range(5):                # the storage page: the four asked at once, from a cold cache
+        invalidate_caches()
+        t = time.perf_counter()
+        with ThreadPoolExecutor(4) as ex:
+            list(ex.map(lambda f: f(), [fn for _, fn in alvos]))
+        tempos.append((time.perf_counter() - t) * 1000)
+    print(f"{'4 at once':<12}{sorted(tempos)[2]:>10.1f}")
+    print(f"{'file':<24}{'bytes':>10}{'gzip':>10}")
+    for caminho, nome in ARQUIVOS.items():
+        f = STATIC / nome
+        if f.is_file():
+            corpo = f.read_bytes()
+            print(f"{caminho:<24}{len(corpo):>10}{len(gzip.compress(corpo, 6)):>10}")
+    print(f"RSS of this process: {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:.0f} MB (peak)")
+
+
 def selftest():
     """Login, the fences, and an install end to end — all against a sandbox."""
     import tempfile
@@ -6825,6 +6925,15 @@ def selftest():
             assert pedir("/api/ui", json.dumps({"bg_blur": 99}).encode(), api)[0] == 400
             assert pedir("/api/ui", json.dumps({"icon_size": "huge"}).encode(), api)[0] == 400 and pedir("/api/ui", json.dumps({"depth": "x"}).encode(), api)[0] == 400
             assert pedir("/style.css")[0] == 200 and pedir("/fonts/jakarta.woff2")[2][:4] == b"wOF2", "the login page draws with the stylesheet and the font, signed out"
+            import gzip as _gzip
+            st, h, cru = pedir("/style.css")
+            assert "Content-Encoding" not in h and h["ETag"] and h["Cache-Control"] == "no-cache", "no gzip unless asked; revalidated"
+            st, h2, comp = pedir("/style.css", headers={"Accept-Encoding": "gzip"})
+            assert h2["Content-Encoding"] == "gzip" and _gzip.decompress(comp) == cru and len(comp) < len(cru) / 2, "style.css goes out gzipped"
+            assert int(h2["Content-Length"]) == len(comp) and h2["ETag"] == h["ETag"]
+            st, _, vazio = pedir("/style.css", headers={"If-None-Match": h["ETag"]})
+            assert st == 304 and vazio == b"", "an unchanged file is a 304 with no body"
+            assert pedir("/style.css", headers={"If-None-Match": '"old"'})[0] == 200
             assert pedir("/api/ui", json.dumps({"nope": 1}).encode(), api)[0] == 400
             st, _, c = pedir("/api/ui", json.dumps({"theme": "dark", "accent": "teal", "density": "compact", "lang": "pt"}).encode(), api)
             assert st == 200 and json.loads(c)["accent"] == "teal" and json.loads(pedir("/api/ui", headers=ok)[2])["density"] == "compact"
@@ -7699,11 +7808,15 @@ def main():
                     + " (QH_STORE_LISTEN)")
     ap.add_argument("--prefix", help=loc("use another home (to test without touching the real one)"))
     ap.add_argument("--selftest", action="store_true", help=loc("test the store against a sandbox"))
+    ap.add_argument("--bench", action="store_true", help=loc("time the answers that ask Podman and weigh the page (read only)"))
     ap.add_argument("--set-user", metavar="NAME", help=loc("make an account, or reset its password (asks for it), and exit"))
     ap.add_argument("--reset-2fa", metavar="NAME", help=loc("remove the two-factor of an account (the phone was lost) and exit"))
     a = ap.parse_args()
     if a.selftest:
         selftest()
+        return 0
+    if a.bench:
+        bench()
         return 0
     global PREFIX
     PREFIX = a.prefix

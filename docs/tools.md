@@ -606,6 +606,9 @@ small history, refreshed every five seconds from `/api/host`. There is no widget
 **Files** and **Settings** are pages of their own, like Storage and Records: they open in the whole area beside the navigation (no longer in a
 window over the page), with the page title above and the navigation item marked.
 
+`python3 store.py --bench` times what asks Podman (images, containers, volumes, resources; cold and warm), weighs the page
+files with and without gzip and prints the memory of the process: the ruler to run before and after a change to the panel.
+
 **Storage** also lists the disks of the host, read only: each block device with its type (NVMe, SSD, HDD, USB), model,
 size and partitions, the mount point and free space of what is mounted, and the network shares (NFS, SMB). It reads `/sys`
 and `/proc/mounts` and runs nothing (`/api/disks`).
