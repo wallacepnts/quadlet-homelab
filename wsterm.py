@@ -26,6 +26,7 @@ import time
 GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 MAX_PAYLOAD = 64 * 1024
 IDLE_LIMIT = 15 * 60                # a console nobody types in for this long is closed
+MAX_SESSION = 2 * 60 * 60           # and one open for this long is closed, typing or not
 PING_EVERY = 20
 # bash when the image has it, sh when not. `command -v` first: a failed `exec` ends a POSIX shell.
 SHELL_CMD = "command -v bash >/dev/null 2>&1 && exec bash || exec sh"
@@ -181,15 +182,18 @@ def close_session(proc, mestre, limpar=None):
     stop(proc, mestre)
 
 
-def serve(sock, cmd, relogio=time.time, limpar=None):
+def serve(sock, cmd, relogio=time.time, limpar=None, gravar=None, maximo=None):
     """Runs the console for one upgraded connection until either side ends it. Returns why, in a word.
 
     Messages from the page are JSON text: {"t": "in", "d": "<keys>"} or {"t": "size", "c": 100, "r": 28}.
     What the process prints goes back as text frames, decoded as UTF-8 piece by piece so a character
-    split between two reads is not mangled."""
+    split between two reads is not mangled. `gravar(texto)` gets each piece of that output (the transcript),
+    and the session ends with "max" after `maximo` seconds (MAX_SESSION when None)."""
+    maximo = MAX_SESSION if maximo is None else maximo
     proc, mestre = spawn(cmd)
     parser, decoder = Parser(), codecs.getincrementaldecoder("utf-8")("replace")
-    ultimo_uso, ultimo_ping, motivo = relogio(), relogio(), "closed"
+    inicio = ultimo_uso = ultimo_ping = relogio()
+    motivo = "closed"
     respondeu_fecho = False            # the close handshake is one frame each way, not two from us
     try:
         while True:
@@ -227,12 +231,17 @@ def serve(sock, cmd, relogio=time.time, limpar=None):
                     break
                 texto = decoder.decode(saida)
                 if texto:
+                    if gravar:
+                        gravar(texto)
                     sock.sendall(frame(OP_TEXT, texto.encode("utf-8")))
             elif proc.poll() is not None:
                 motivo = "exited"
                 break
             if agora - ultimo_uso > IDLE_LIMIT:
                 motivo = "idle"
+                break
+            if agora - inicio > maximo:
+                motivo = "max"
                 break
             if agora - ultimo_ping > PING_EVERY:          # a write that fails is how a dead peer is noticed
                 sock.sendall(frame(OP_PING))
@@ -284,7 +293,8 @@ def selftest():
     cliente, servidor = socket.socketpair()
     import threading
     resultado = []
-    t = threading.Thread(target=lambda: resultado.append(serve(servidor, ["cat"])))
+    gravado = []
+    t = threading.Thread(target=lambda: resultado.append(serve(servidor, ["cat"], gravar=gravado.append)))
     t.start()
     cliente.sendall(_mascarado(OP_TEXT, json.dumps({"t": "size", "c": 80, "r": 24}).encode()))
     cliente.sendall(_mascarado(OP_TEXT, json.dumps({"t": "in", "d": "olá\r"}).encode()))
@@ -299,6 +309,18 @@ def selftest():
     cliente.sendall(_mascarado(OP_CLOSE, struct.pack(">H", 1000)))
     t.join(5)
     assert resultado == ["closed"] and not t.is_alive(), resultado
+    assert "olá" in "".join(gravado), "the transcript gets what was printed"
+    cliente.close()
+    servidor.close()
+    # the longest session: the console ends by itself, whatever is typed
+    cliente, servidor = socket.socketpair()
+    resultado = []
+    t = threading.Thread(target=lambda: resultado.append(serve(servidor, ["cat"], maximo=0.3)))
+    t.start()
+    time.sleep(0.5)
+    cliente.sendall(_mascarado(OP_TEXT, json.dumps({"t": "in", "d": "x\r"}).encode()))
+    t.join(8)
+    assert resultado == ["max"] and not t.is_alive(), resultado
     cliente.close()
     servidor.close()
     print("wsterm selftest: ok")

@@ -4245,15 +4245,20 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.flush()
             marca = secrets.token_hex(8)
 
+            def gravar(texto):     # the transcript: what the console printed, the tail of it (history_add keeps the last part)
+                job.write(texto.replace("\r\n", "\n").replace("\r", "\n"))
+                if sum(map(len, job.out)) > 4 * OUTPUT_CAP:
+                    job.out[:] = ["".join(job.out)[-2 * OUTPUT_CAP:]]
+
             def limpar():          # the shell on the container's side outlives our `podman exec`
                 subprocess.run([PODMAN, "exec", nome, "sh", "-c", wsterm.reap_cmd(marca)],
                                capture_output=True, timeout=15)
             if unit == HOST_SHELL:     # our own session leader: stopping it takes the shell with it, no reaping
-                motivo = wsterm.serve(self.connection, ["env", "TERM=dumb", "sh", "-c", wsterm.SHELL_CMDS[shell]])
+                motivo = wsterm.serve(self.connection, ["env", "TERM=dumb", "sh", "-c", wsterm.SHELL_CMDS[shell]], gravar=gravar)
             else:
                 motivo = wsterm.serve(self.connection, [PODMAN, "exec", "-it", "-e", "TERM=dumb", "-e", f"QH_CONSOLE={marca}",
-                                                        nome, "sh", "-c", wsterm.SHELL_CMDS[shell]], limpar=limpar)
-            job.write(f"console in {nome}: {motivo}, {round(time.time() - job.started)}s\n")
+                                                        nome, "sh", "-c", wsterm.SHELL_CMDS[shell]], limpar=limpar, gravar=gravar)
+            job.write(f"\n--- console in {nome}: {motivo}, {round(time.time() - job.started)}s\n")
             job.rc = 0
         except Exception as e:                       # the connection is gone either way
             if job:

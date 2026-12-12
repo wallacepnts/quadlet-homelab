@@ -377,8 +377,8 @@ It is a decision a person writes down: nothing marks a service by itself.
 (`wsterm.py`: the handshake, text frames, ping/pong, close, and a pty). Whoever signs in to the panel
 already controls every service, so this adds no power, but it is a shell, so: the browser's `Origin`
 must be this server's own (a WebSocket cannot carry the `X-QH-Store` header, and the cookie is
-`SameSite=Strict`), at most four consoles are open, one idle for 15 minutes is closed, and each
-session is a line in the history. The page keeps the screen itself and understands what a shell with
+`SameSite=Strict`), at most four consoles are open, one idle for 15 minutes is closed, one open for 2 hours is closed whatever is typed, and each
+session is a line in the history with its transcript (what the console printed, so what you typed as echo too; the last 20,000 characters, `password:`-style lines masked, the file private to you). The page keeps the screen itself and understands what a shell with
 `TERM=dumb` sends (line breaks, backspace, tab; colours are dropped), so full-screen programs (vim,
 top) do not work. Closing the tab ends the session politely (Ctrl-C, `exit`) and, if the shell
 ignores that, kills everything started in it by an environment marker: closing the local
@@ -397,7 +397,7 @@ the words of each line; Errors includes warnings), the search box, pause, clear,
 against lines received. The stream stays open only while the page is. In an app's window, the **Console** and **Logs** are two
 tabs, and changing tab ends the other one's stream or session. The Logs page has a second tab, **Server console**: a shell on the
 server itself (`/api/shell?unit=host`, `sh`/`bash` as the panel's user, no container), under the same rules as the app console
-(own Origin only, four sessions at most, closed after 15 minutes idle, each one a line in the history under `host`). The server accepts only those two special sources and real units.
+(own Origin only, four sessions at most, closed after 15 minutes idle or 2 hours open, each one a line in the history under `host`, with its transcript). The server accepts only those two special sources and real units.
 
 **Filters and summary** in My apps: under the tabs, "All", "With updates" and "With problems" are
 buttons that carry their counts, and one line says how many apps are running, stopped or paused. A

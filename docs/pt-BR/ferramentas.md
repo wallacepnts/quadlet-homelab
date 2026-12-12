@@ -360,7 +360,7 @@ nada marca um serviço sozinho.
 controla todos os serviços, então isto não dá poder novo, mas é um shell, então: o `Origin` do
 navegador tem de ser o do próprio servidor (um WebSocket não leva o cabeçalho `X-QH-Store`, e o
 cookie é `SameSite=Strict`), no máximo quatro consoles ficam abertos, um parado há 15 minutos é
-fechado, e cada sessão é uma linha no histórico. A página guarda a tela sozinha e entende o que um
+fechado, um aberto há 2 horas também (digitando ou não), e cada sessão é uma linha no histórico com a transcrição (o que o console imprimiu, então o que você digitou aparece como eco; as últimas 20 000 letras, linhas do tipo `password:` mascaradas, arquivo só seu). A página guarda a tela sozinha e entende o que um
 shell com `TERM=dumb` envia (quebras de linha, backspace, tab; as cores são descartadas), então
 programas de tela cheia (vim, top) não funcionam. Fechar a aba encerra a sessão com educação
 (Ctrl-C, `exit`) e, se o shell ignorar, mata tudo o que ele iniciou por uma marca de ambiente:
