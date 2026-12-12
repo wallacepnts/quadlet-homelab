@@ -33,7 +33,7 @@
   },
   "managed": { "files/default.conf": "%h/.config/containers/volumes/catalogit/default.conf" },
   "login": { "user": "admin@catalogit.local", "password": "catalogit-admin-password" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#0f766e" },
   "backup": { "mode": "stop" },
   "units": {
     "catalogit": {

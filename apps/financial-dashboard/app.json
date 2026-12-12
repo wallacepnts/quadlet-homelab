@@ -16,7 +16,7 @@
   "category": "Personal",
   "tags": ["finance"],
   "config": { "financial-dashboard.env.example": "%h/.config/containers/env/financial-dashboard.env" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#16a34a" },
   "backup": { "mode": "stop" },
   "units": { "financial-dashboard": { "upstream": "giorobert88/financial-dashboard", "image": "{version}" } }
 }

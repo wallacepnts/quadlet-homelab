@@ -20,7 +20,7 @@
   "secrets": { "haproxy-manager-password": "rand-alnum 24" },
   "config": { "haproxy-manager.env.example": "%h/.config/containers/env/haproxy-manager.env" },
   "login": { "user": "admin", "password": "haproxy-manager-password" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#17242a" },
   "backup": { "mode": "stop" },
   "units": { "haproxy-manager": { "upstream": "avandeputte/haproxy-manager", "image": "{version}" } }
 }

@@ -18,7 +18,7 @@
   "secrets": { "rsspub-password": "rand-alnum 24" },
   "config": { "rsspub.env.example": "%h/.config/containers/env/rsspub.env" },
   "login": { "user": "admin", "password": "rsspub-password" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#ea580c" },
   "backup": { "mode": "stop" },
   "units": { "rsspub": { "upstream": "harshit181/rsspub", "image": "{version}" } }
 }

@@ -27,7 +27,7 @@
     "attic-postgres.env.example": "%h/.config/containers/env/attic-postgres.env"
   },
   "login": { "user": "admin", "password": "attic-admin-password" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#b45309" },
   "backup": { "mode": "stop" },
   "units": {
     "attic": { "upstream": "lmmendes/attic", "image": "{version}" },

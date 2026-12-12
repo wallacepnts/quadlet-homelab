@@ -22,7 +22,7 @@
     "jellyglance.env.example": "%h/.config/containers/env/jellyglance.env",
     "jellyglance-postgres.env.example": "%h/.config/containers/env/jellyglance-postgres.env"
   },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#1e1b4b" },
   "backup": { "mode": "stop" },
   "units": {
     "jellyglance": { "upstream": "JellyGlance/Server", "image": "{version}" },

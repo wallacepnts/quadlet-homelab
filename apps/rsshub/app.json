@@ -45,7 +45,7 @@
       }
     }
   },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#f97316" },
   "backup": { "mode": "stop" },
   "units": {
     "rsshub": { "upstream": "-" },

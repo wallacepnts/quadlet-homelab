@@ -15,7 +15,7 @@
   "tags": ["social"],
   "secrets": { "linkbreeze-secret-key": "rand-hex 32" },
   "config": { "linkbreeze.env.example": "%h/.config/containers/env/linkbreeze.env" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#0ea5e9" },
   "backup": { "mode": "stop" },
   "units": { "linkbreeze": { "upstream": "OmniRise/linkbreeze", "image": "v{version}" } }
 }

@@ -29,7 +29,7 @@
     }
   },
   "login": { "user": "admin", "password": "holyarrs-owner-password" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#16171b" },
   "backup": { "mode": "stop" },
   "units": { "holyarrs": { "upstream": "HolyArrs/HolyArrs", "image": "{version}" } }
 }

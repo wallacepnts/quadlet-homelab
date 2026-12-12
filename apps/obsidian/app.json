@@ -20,7 +20,7 @@
   "secrets": { "obsidian-password": "rand-alnum 24" },
   "config": { "obsidian.env.example": "%h/.config/containers/env/obsidian.env" },
   "login": { "user": "admin", "password": "obsidian-password" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#2b2140" },
   "backup": { "mode": "stop" },
   "units": { "obsidian": { "upstream": "obsidianmd/obsidian-releases", "image": "version-v{version}" } }
 }

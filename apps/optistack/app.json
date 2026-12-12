@@ -22,7 +22,7 @@
   },
   "config": { "optistack.env.example": "%h/.config/containers/env/optistack.env" },
   "login": { "user": "admin", "password": "optistack-admin-password" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#0d9488" },
   "backup": { "mode": "stop" },
   "units": { "optistack": { "upstream": "tylermiranda/optistack", "image": "{version}" } }
 }

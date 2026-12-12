@@ -18,7 +18,7 @@
   "category": "Network & Security",
   "tags": ["vpn", "monitoring"],
   "config": { "bield.env.example": "%h/.config/containers/env/bield.env" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#0f172a" },
   "backup": { "mode": "stop" },
   "units": { "bield": { "upstream": "manasseh-fikadu/bield", "image": "{version}" } }
 }

@@ -3,7 +3,7 @@
   <title>haproxy-manager</title>
   <!-- One address in, several servers out: what the app does, drawn plainly.
        Chunky strokes and only four shapes, so it still reads at 16 pixels. -->
-  <rect width="64" height="64" rx="14" fill="#17242a"/>
+  
   <g fill="none" stroke="#3ecfa8" stroke-width="4.5" stroke-linecap="round">
     <path d="M18 32 H31"/>
     <path d="M31 32 C39 32 39 16 47 16"/>

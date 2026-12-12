@@ -24,7 +24,7 @@
     "torqvoice.env.example": "%h/.config/containers/env/torqvoice.env",
     "torqvoice-postgres.env.example": "%h/.config/containers/env/torqvoice-postgres.env"
   },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#dc2626" },
   "backup": { "mode": "stop" },
   "units": {
     "torqvoice": { "upstream": "Torqvoice/torqvoice", "image": "v{version}" },

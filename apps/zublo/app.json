@@ -17,7 +17,7 @@
   "tags": ["finance"],
   "secrets": { "zublo-encryption-key": "rand-hex 32" },
   "config": { "zublo.env.example": "%h/.config/containers/env/zublo.env" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#7c3aed" },
   "backup": { "mode": "stop" },
   "units": { "zublo": { "upstream": "danielalves96/zublo", "image": "{version}" } }
 }

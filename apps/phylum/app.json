@@ -21,7 +21,7 @@
     "phylum.env.example": "%h/.config/containers/env/phylum.env",
     "phylum-postgres.env.example": "%h/.config/containers/env/phylum-postgres.env"
   },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#4f46e5" },
   "backup": { "mode": "stop" },
   "units": {
     "phylum": { "upstream": "-" },

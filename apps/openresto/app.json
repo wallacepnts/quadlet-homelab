@@ -24,7 +24,7 @@
     "openresto-frontend.env.example": "%h/.config/containers/env/openresto-frontend.env"
   },
   "login": { "user": "admin@openresto.com", "password": "openresto-admin-password" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#b45309" },
   "backup": { "mode": "stop" },
   "units": {
     "openresto": {

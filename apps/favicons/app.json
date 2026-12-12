@@ -39,7 +39,7 @@
       }
     }
   },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#4f46e5" },
   "backup": { "mode": "stop" },
   "units": {
     "favicons": { "upstream": "peleda-app/favicons", "image": "{version}" },

@@ -17,7 +17,7 @@
   "category": "Network & Security",
   "tags": ["network", "monitoring"],
   "config": { "rackpad.env.example": "%h/.config/containers/env/rackpad.env" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#1f2937" },
   "backup": { "mode": "stop" },
   "units": { "rackpad": { "upstream": "Kobii-git/rackpad", "image": "{version}" } }
 }

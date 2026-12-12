@@ -20,7 +20,7 @@
   "secrets": { "ododash-secret-key": "rand-hex 32", "ododash-admin-password": "rand-alnum 24" },
   "config": { "ododash.env.example": "%h/.config/containers/env/ododash.env" },
   "login": { "user": "admin", "password": "ododash-admin-password" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#0284c7" },
   "backup": { "mode": "stop" },
   "units": { "ododash": { "upstream": "moshiur-hridoy/OdoDash", "image": "{version}" } }
 }
