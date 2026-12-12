@@ -821,7 +821,7 @@ def scenario_deprecated(tmp):
     import json
     raiz = Path(tmp, "dep-repo")
     raiz.mkdir()
-    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "arrlink.py", "migrate.py"):
+    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "arrlink.py", "migrate.py", "tailnetapi.py"):
         shutil.copy(ROOT / f, raiz / f)
     shutil.copytree(ROOT / "apps", raiz / "apps", ignore_dangling_symlinks=True)   # apps/durockrj may point nowhere
     import manifest as MF
@@ -891,7 +891,7 @@ def scenario_backup_exclude(tmp):
     """`[backup] exclude` leaves rebuildable folders out of the archive, says how much, and the restore brings the folders back."""
     raiz = Path(tmp, "bx-repo")
     raiz.mkdir()
-    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "arrlink.py", "migrate.py"):
+    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "arrlink.py", "migrate.py", "tailnetapi.py"):
         shutil.copy(ROOT / f, raiz / f)
     shutil.copytree(ROOT / "apps", raiz / "apps", ignore_dangling_symlinks=True)
     import manifest as MF
@@ -1252,6 +1252,87 @@ def scenario_set_var(tmp):
     run("--set-var", "MEDIA_DATA_DIR=/tem espaco", "--prefix", home, expected=1)
 
 
+def scenario_tailnet_nodes(tmp):
+    """The tailnet's nodes through the Tailscale API (a fake one here): `--remove` takes the app's offline node off by itself, only a tagged and
+    offline node goes, the cleanup lists before it deletes and never touches an installed app's node nor a device with no tag."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    home = str(Path(tmp, "tn"))
+    velho = "2020-01-01T00:00:00Z"
+    devs = [{"id": "d1", "hostname": "ntfy", "tags": ["tag:tsdproxy"], "connectedToControl": False, "lastSeen": velho},
+            {"id": "d2", "hostname": "oldapp", "tags": ["tag:tsdproxy"], "connectedToControl": False, "lastSeen": velho},
+            {"id": "d3", "hostname": "phone", "tags": [], "connectedToControl": False, "lastSeen": velho},
+            {"id": "d4", "hostname": "busy", "tags": ["tag:tsdproxy"], "connectedToControl": True, "lastSeen": velho}]
+    chamadas = []
+
+    class Falso(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _ok(self):
+            if self.headers.get("Authorization") != "Bearer tskey-api-testtoken1":
+                self.send_response(401); self.end_headers(); return False
+            return True
+
+        def do_GET(self):
+            if self._ok():
+                chamadas.append("GET")
+                corpo = json.dumps({"devices": devs}).encode()
+                self.send_response(200); self.send_header("Content-Length", str(len(corpo))); self.end_headers(); self.wfile.write(corpo)
+
+        def do_DELETE(self):
+            if self._ok():
+                ident = self.path.rsplit("/", 1)[1]
+                chamadas.append("DELETE " + ident)
+                devs[:] = [d for d in devs if d["id"] != ident]
+                self.send_response(200); self.send_header("Content-Length", "0"); self.end_headers()
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Falso)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    antigo = {k: os.environ.get(k) for k in ("QH_TAILSCALE_API", "QH_TAILNET_WAIT")}
+    try:
+        run("ntfy", "--apply", "--prefix", home)
+        # no token yet: the removal says the node stays for the admin, and calls nothing
+        r = run("ntfy", "--remove", "--apply", "--prefix", home)
+        check("does NOT deregister" in r.stdout and "qh --tailnet-key" not in r.stdout and not chamadas,
+              "--remove with no API token leaves the node and says so")
+        os.environ["QH_TAILSCALE_API"] = f"http://127.0.0.1:{srv.server_address[1]}"
+        os.environ["QH_TAILNET_WAIT"] = "0"
+        run("--tailnet-key", "--prefix", home, stdin="tskey-auth-abcdefgh1234\n", expected=1)
+        check(not Path(home, ".config/containers/secrets/tailnet/api-key.txt").exists(), "an auth key is not kept as the API token")
+        r = run("--tailnet-key", "--prefix", home, stdin="tskey-api-wrongwrong1\n", expected=1)
+        run("--tailnet-key", "--prefix", home, stdin="tskey-api-testtoken1\n")
+        arq = Path(home, ".config/containers/secrets/tailnet/api-key.txt")
+        check(arq.read_text() == "tskey-api-testtoken1" and oct(arq.stat().st_mode & 0o777) == "0o600", "the API token is kept, 0600, with no newline")
+        # a dry-run of the removal names the step and deletes nothing
+        run("ntfy", "--apply", "--prefix", home)
+        chamadas.clear()
+        r = run("ntfy", "--remove", "--prefix", home)
+        check("take the node(s) ntfy off the tailnet" in r.stdout and "DELETE d1" not in chamadas, "--remove without --apply names the node step and deletes nothing")
+        # the removal takes ntfy's node (offline, tagged) and nothing else
+        r = run("ntfy", "--remove", "--apply", "--prefix", home)
+        check("DELETE d1" in chamadas and [c for c in chamadas if c.startswith("DELETE")] == ["DELETE d1"] and "is off the tailnet" in r.stdout,
+              "--remove --apply deletes the app's offline tagged node, and only that one")
+        # the cleanup: listed first (dry-run), the installed app's node and the untagged and the online ones kept
+        run("ntfy", "--apply", "--prefix", home)
+        devs.insert(0, {"id": "d1b", "hostname": "ntfy", "tags": ["tag:tsdproxy"], "connectedToControl": False, "lastSeen": velho})
+        chamadas.clear()
+        r = run("--tailnet-prune", "--prefix", home)
+        check("oldapp" in r.stdout and "d2" not in " ".join(chamadas) and not [c for c in chamadas if c.startswith("DELETE")],
+              "--tailnet-prune without --apply lists the idle nodes and deletes none")
+        check("ntfy" not in r.stdout.split("stays")[0] or "ntfy  (" not in r.stdout, "the node of an installed app is not on the list")
+        r = run("--tailnet-prune", "--apply", "--prefix", home)
+        check([c for c in chamadas if c.startswith("DELETE")] == ["DELETE d2"], "--tailnet-prune --apply deletes the idle uninstalled app's node only (not the installed app's, the phone, the busy one)")
+        # Headscale has its own CLI: the cleanup refuses there
+        Path(home, ".config/quadlet-homelab").mkdir(parents=True, exist_ok=True)
+        Path(home, ".config/quadlet-homelab/network.json").write_text(json.dumps({"mode": "headscale", "tailnet": "casa"}))
+        r = run("--tailnet-prune", "--prefix", home, expected=1)
+        check("headscale" in r.stderr.lower(), "--tailnet-prune refuses on Headscale")
+    finally:
+        srv.shutdown()
+        for k, v in antigo.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         home, out = str(Path(tmp) / "home"), str(Path(tmp) / "backups")
@@ -1266,6 +1347,7 @@ def main():
         print("instances:");          scenario_instances(tmp)
         print("rollback:");           scenario_rollback(tmp)
         print("network:");            scenario_network(tmp)
+        print("tailnet nodes:");      scenario_tailnet_nodes(tmp)
         print("deprecated:");         scenario_deprecated(tmp)
         print("drift:");              scenario_drift(home)
         print("failure:");            scenario_failure(home, tmp)

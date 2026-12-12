@@ -4930,6 +4930,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"vars": I.shared_vars(Path(PREFIX) if PREFIX else Path.home())})
         if url.path == "/api/network":
             return self._json(200, N.state(I.network_ctx(Path(PREFIX) if PREFIX else Path.home(), PREFIX)))
+        if url.path == "/api/tailnet-clean":
+            casa = Path(PREFIX) if PREFIX else Path.home()
+            cfg = N.load(casa)
+            return self._json(200, {"mode": cfg["mode"], "key": (casa / ".config/containers/secrets/tailnet/api-key.txt").is_file(),
+                                    "tag": cfg["api_tag"], "days": cfg["prune_days"]})
         if url.path == "/api/ui":
             return self._json(200, ui_settings())
         if url.path == "/api/svc":
@@ -5519,6 +5524,25 @@ class Handler(BaseHTTPRequestHandler):
             args = ["--arr-link", "--apply", *(["--qbit-stdin"] if u else [])]
             job = start_job("_host", "arr-link", [qh(*args)], lang, entrada=f"{u}\n{senha}" if u else None,
                             origem=self.client_address[0], continuar=True)
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
+        if url.path == "/api/tailnet-clean":
+            # The API token (the cleanup of the tailnet's nodes) goes in through stdin and is never read back; the rest is the dry-run and the real run.
+            acao = d.get("action", "")
+            if acao == "key":
+                valor = str(d.get("value") or "").strip()
+                if not re.fullmatch(r"tskey-api-[A-Za-z0-9_-]{8,}", valor) and "QH_TAILSCALE_API" not in os.environ:
+                    return self._json(400, {"error": loc("that is not an API access token (it starts with tskey-api-)")})
+                job = start_job("_host", "tailnet-key", [qh("--tailnet-key")], lang, entrada=valor, origem=self.client_address[0])
+            elif acao in ("plan", "apply"):
+                dias = d.get("days")
+                if dias is not None and not (isinstance(dias, int) and not isinstance(dias, bool) and 1 <= dias <= 365):
+                    return self._json(400, {"error": loc("days is a number from 1 to 365")})
+                args = ["--tailnet-prune", *(["--tailnet-days", str(dias)] if dias else []), *(["--apply"] if acao == "apply" else [])]
+                job = start_job("_host", "tailnet-prune" if acao == "apply" else "tailnet-plan", [qh(*args)], lang, origem=self.client_address[0])
+            else:
+                return self._json(400, {"error": loc("unknown action")})
             if job is None:
                 return self._json(409, {"error": loc("another job is running")})
             return self._json(202, {"job": job.id})
@@ -6903,6 +6927,70 @@ def selftest():
             assert N.load(Path(tmp))["mode"] == "local" and json.loads(pedir("/api/network", headers=ok)[2])["mode"] == "local"
             N.save(Path(tmp), {"mode": "tailscale", "server_url": "", "tailnet": ""})
             pedir("/api/settings", json.dumps({"access": "tailnet"}).encode(), api)
+            # the tailnet cleanup: the account is needed, a token that is not an API token is refused, and the three jobs (keep the token, see, delete) talk to the API
+            assert pedir("/api/tailnet-clean", headers={})[0] in (401, 403), "the cleanup needs the account"
+            assert json.loads(pedir("/api/tailnet-clean", headers=ok)[2]) == {"mode": "tailscale", "key": False, "tag": "tag:tsdproxy", "days": 14}
+            assert pedir("/api/tailnet-clean", json.dumps({"action": "key", "value": "tskey-auth-abcdefgh12"}).encode(), api)[0] == 400, "an auth key cannot delete devices"
+            assert pedir("/api/tailnet-clean", json.dumps({"action": "plan", "days": 0}).encode(), api)[0] == 400
+            assert pedir("/api/tailnet-clean", json.dumps({"action": "nope"}).encode(), api)[0] == 400
+            apagados_ts = []
+
+            class FakeTs(BaseHTTPRequestHandler):
+                def log_message(self, *a):
+                    pass
+
+                def _ok(self):
+                    if self.headers.get("Authorization") != "Bearer tskey-api-aaaaaaaa1":
+                        self.send_response(401); self.end_headers(); return False
+                    return True
+
+                def do_GET(self):
+                    if self._ok():
+                        corpo = json.dumps({"devices": [{"id": "z1", "hostname": "oldapp", "tags": ["tag:tsdproxy"], "connectedToControl": False,
+                                                         "lastSeen": "2020-01-01T00:00:00Z"},
+                                                        {"id": "z2", "hostname": "phone", "tags": [], "connectedToControl": False,
+                                                         "lastSeen": "2020-01-01T00:00:00Z"}]}).encode()
+                        self.send_response(200); self.send_header("Content-Length", str(len(corpo))); self.end_headers(); self.wfile.write(corpo)
+
+                def do_DELETE(self):
+                    if self._ok():
+                        apagados_ts.append(self.path.rsplit("/", 1)[1])
+                        self.send_response(200); self.send_header("Content-Length", "0"); self.end_headers()
+            fake_ts = ThreadingHTTPServer(("127.0.0.1", 0), FakeTs)
+            threading.Thread(target=fake_ts.serve_forever, daemon=True).start()
+
+            def job_ts(corpo):
+                for _ in range(50):                         # the job before this one may still hold the lock a moment after its output is complete
+                    st, _, c = pedir("/api/tailnet-clean", json.dumps(corpo).encode(), api)
+                    if st != 409:
+                        break
+                    time.sleep(0.2)
+                assert st == 202, (st, c)
+                jid = json.loads(c)["job"]
+                for _ in range(200):
+                    est = json.loads(pedir(f"/api/job/{jid}", headers=ok)[2])
+                    if est["rc"] is not None:
+                        return est
+                    time.sleep(0.2)
+                raise AssertionError("the job did not finish")
+            try:
+                est = job_ts({"action": "plan"})
+                assert est["rc"] == 1 and "qh --tailnet-key" in est["output"], est["output"][-300:]          # no token yet
+                os.environ["QH_TAILSCALE_API"] = f"http://127.0.0.1:{fake_ts.server_address[1]}"
+                est = job_ts({"action": "key", "value": "tskey-api-aaaaaaaa1"})
+                assert est["rc"] == 0 and "saved" in est["output"].lower(), est["output"][-300:]
+                assert json.loads(pedir("/api/tailnet-clean", headers=ok)[2])["key"] is True
+                assert oct(Path(tmp, ".config/containers/secrets/tailnet/api-key.txt").stat().st_mode & 0o777) == "0o600", "the token file is 0600"
+                est = job_ts({"action": "plan"})
+                assert est["rc"] == 0 and "oldapp" in est["output"] and "phone" not in est["output"] and apagados_ts == [], est["output"][-300:]   # listed, the phone untouched, nothing deleted
+                est = job_ts({"action": "apply", "days": 30})
+                assert est["rc"] == 0 and apagados_ts == ["z1"], (est["output"][-300:], apagados_ts)
+                # a bad token at the API is refused before it is kept
+                os.environ["QH_TAILSCALE_API"] = f"http://127.0.0.1:{fake_ts.server_address[1]}"
+                assert job_ts({"action": "key", "value": "tskey-api-wrongwrong1"})["rc"] == 1
+            finally:
+                os.environ.pop("QH_TAILSCALE_API", None)
+                fake_ts.shutdown()
             # shared path variables: listed for the account, set through a job that refuses a name no installed app uses
             assert pedir("/api/vars", headers={})[0] in (401, 403), "the variables need the account"
             assert isinstance(json.loads(pedir("/api/vars", headers=ok)[2])["vars"], list)

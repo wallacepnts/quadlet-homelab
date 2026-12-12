@@ -44,6 +44,7 @@ import arrlink
 import network
 import overrides
 import qhui
+import tailnetapi
 import trials
 
 # The docstring `--help` opens with. It is prose, not a phrase, so it is a
@@ -2925,6 +2926,55 @@ def recreate_secret(name, source):
     run([*secret_podman(name), "secret", "create", name, str(source)])
 
 
+def tailnet_token(home):
+    """The API access token the cleanup uses (`QH_TAILSCALE_API_KEY`, else the Podman secret `tailscale-api-key`; in a sandbox, its file), or None."""
+    if os.environ.get("QH_TAILSCALE_API_KEY"):
+        return os.environ["QH_TAILSCALE_API_KEY"].strip() or None
+    arquivo = Path(home) / ".config/containers/secrets/tailnet/api-key.txt"
+    if SANDBOX:
+        return arquivo.read_text().strip() or None if arquivo.is_file() else None
+    return (read_secret(tailnetapi.SECRET).strip() or None) if secret_exists(tailnetapi.SECRET) else None
+
+
+def unit_node_names(files):
+    """The tailnet node names (`Label=tsdproxy.name=`) the unit files ask for."""
+    return sorted({n for n in (tsdproxy_name(f) for f in files if Path(f).is_file()) if n})
+
+
+def installed_node_names(home):
+    """The node names of every installed app: the ones the cleanup must never touch."""
+    raiz = Path(home) / ".config/containers/systemd"
+    return unit_node_names(sorted(raiz.glob("**/*.container")) if raiz.is_dir() else [])
+
+
+def remove_nodes(home, names, token):
+    """Takes the app's nodes off the tailnet through the API. tsdproxy lets go of a node a few seconds after its container stops, and only an
+    offline node is deleted, so this waits for that (up to QH_TAILNET_WAIT seconds). Never fails the removal: a problem is said and the
+    node is left for the admin."""
+    tag = network.load(home)["api_tag"]
+    fim = time.monotonic() + float(os.environ.get("QH_TAILNET_WAIT", "24"))
+    while True:
+        try:
+            devs = tailnetapi.devices(token)
+        except tailnetapi.ApiError as e:
+            say(f"  {yellow('!')}  tailnet: {e}; the node stays: remove it in the Tailscale admin")
+            return
+        apagar, ficam = tailnetapi.plan_app_nodes(devs, names, tag)
+        if not any("still online" in why for _, why in ficam) or time.monotonic() >= fim:
+            break
+        time.sleep(4)
+    for d in apagar:
+        try:
+            tailnetapi.delete(token, d.get("id"))
+            say(f"  {green('->')} the node {tailnetapi.short(d)} is off the tailnet")
+        except tailnetapi.ApiError as e:
+            say(f"  {yellow('!')}  tailnet: {tailnetapi.short(d)} could not be deleted: {e}")
+    for d, why in ficam:
+        say(f"  {yellow('!')}  tailnet: {tailnetapi.short(d)} stays: {why}")
+    if not apagar and not ficam:
+        say(f"  tailnet: no node named {', '.join(names)} (already gone)")
+
+
 def plan_remove(s, purge):
     """Stops, removes the units and (only with --purge) deletes volumes and secrets."""
     steps, warnings = [], []
@@ -2933,6 +2983,7 @@ def plan_remove(s, purge):
     if any(unit_masked(s.home, u) for u in units):
         steps.append((f"systemctl --user unmask {' '.join(units)}  (it was stopped on purpose)",
                       lambda: unmask_units(s.home, units)))
+    nos = unit_node_names([s.unit_dest / u.name for u in s.units if u.suffix == ".container"] + [u for u in s.units if u.suffix == ".container"])
     steps.append((f"systemctl --user stop {' '.join(units)}",
                   lambda: run_lenient(["systemctl", "--user", "stop", *units])))
     # reset-failed: without it the 'failed' state stays dangling after the unit
@@ -3016,8 +3067,16 @@ def plan_remove(s, purge):
         kept = [r for r in alvos if Path(r).exists()]
         if kept:
             warnings.append("data kept: " + ", ".join(f"{r} ({size(r)})" for r in kept))
-        warnings.append("tsdproxy does NOT deregister the tailnet node — "
-                        "remove it in the Tailscale admin")
+    if nos and NETWORK_MODE == "tailscale" and not s.only:
+        token = tailnet_token(s.home)
+        if token and (not SANDBOX or os.environ.get("QH_TAILSCALE_API")):
+            steps.append((f"take the node(s) {', '.join(nos)} off the tailnet (Tailscale API)", lambda: remove_nodes(s.home, nos, token)))
+        else:
+            warnings.append("tsdproxy does NOT deregister the tailnet node — remove it in the Tailscale admin"
+                            + ("" if SANDBOX else " (or give qh an API token once: qh --tailnet-key)"))
+    elif nos:
+        warnings.append("tsdproxy does NOT deregister the tailnet node — remove it in the Tailscale admin"
+                        + (" (Headscale: headscale nodes delete)" if NETWORK_MODE == "headscale" else ""))
     if instances.is_instance(s.dir) and not s.only:
         # An instance is gone with its units: the record and the generated folder go too (the base app stays).
         steps.append((f"forget the instance {s.name}", lambda: forget_instance(s.home, s.name)))
@@ -6644,6 +6703,83 @@ def run_set_var(spec, apply, prefix=None, copy=False):
     return 0
 
 
+def store_tailnet_key(home, valor):
+    """Keeps the API token as the Podman secret `tailscale-api-key` (and its 0600 file, which is what a sandbox reads)."""
+    d = Path(home) / ".config/containers/secrets/tailnet"
+    d.mkdir(parents=True, exist_ok=True, mode=0o700)
+    f = d / "api-key.txt"
+    fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as fh:
+        fh.write(valor)
+    f.chmod(0o600)
+    if not SANDBOX:
+        if secret_exists(tailnetapi.SECRET):
+            run(["podman", "secret", "rm", tailnetapi.SECRET])
+        run(["podman", "secret", "create", tailnetapi.SECRET, str(f)])
+
+
+def run_tailnet_key(prefix=None):
+    """`qh --tailnet-key`: the Tailscale API access token, read from the terminal (hidden) or stdin, checked against the API, then kept as a
+    Podman secret. It is what lets `qh <app> --remove` and `qh --tailnet-prune` take nodes off the tailnet. Returns the exit code."""
+    home = Path(prefix) if prefix else Path.home()
+    if sys.stdin.isatty():
+        import getpass
+        valor = getpass.getpass("Tailscale API access token (tskey-api-..., from Settings > Keys in the admin; 90 days at most): ")
+    else:
+        valor = sys.stdin.readline()
+    valor = valor.strip()
+    if not re.fullmatch(r"tskey-api-[A-Za-z0-9_-]{8,}", valor) and not os.environ.get("QH_TAILSCALE_API"):
+        say(f"  {red('!')}  that is not an API access token (it starts with tskey-api-); an auth key (tskey-auth-) cannot list or delete devices", file=sys.stderr)
+        return 1
+    try:
+        n = len(tailnetapi.devices(valor))
+    except tailnetapi.ApiError as e:
+        say(f"  {red('!')}  {e}", file=sys.stderr)
+        return 1
+    store_tailnet_key(home, valor)
+    say(f"tailnet key: {green('saved')} (the token sees {n} devices). Next: qh --tailnet-prune (dry-run), and qh <app> --remove takes the app's node off by itself.")
+    say(f"  the nodes tsdproxy makes have to carry the tag {network.load(home)['api_tag']}: make the tsdproxy auth key with it (Settings > Keys, tag), and the tag needs a tagOwners entry in the access policy.")
+    return 0
+
+
+def run_tailnet_prune(apply, prefix=None, days=None):
+    """`qh --tailnet-prune`: lists (and with --apply deletes) the tailnet nodes of apps that are not installed any more: the ones that carry the tsdproxy
+    tag, are offline and were last seen more than N days ago. Returns the exit code."""
+    home = Path(prefix) if prefix else Path.home()
+    if NETWORK_MODE != "tailscale":
+        say(f"  {red('!')}  the cleanup is for the Tailscale network (this host is on: {NETWORK_MODE}); on Headscale, `headscale nodes delete` does it", file=sys.stderr)
+        return 1
+    token = tailnet_token(home)
+    if not token:
+        say(f"  {red('!')}  no API token yet: qh --tailnet-key", file=sys.stderr)
+        return 1
+    cfg = network.load(home)
+    dias = days or cfg["prune_days"]
+    try:
+        devs = tailnetapi.devices(token)
+    except tailnetapi.ApiError as e:
+        say(f"  {red('!')}  {e}", file=sys.stderr)
+        return 1
+    guardar = set(installed_node_names(home)) | {"tsdproxy"}
+    apagar, ficam = tailnetapi.plan_prune(devs, guardar, cfg["api_tag"], dias)
+    say(f"tailnet-prune: {len(apagar)} node(s) with {cfg['api_tag']}, offline for {dias}+ days and not an installed app" + ("" if apply else "  (dry-run)"))
+    for d in apagar:
+        say(f"  {'->' if apply else '  '} {tailnetapi.describe(d)}")
+    for d, why in ficam:
+        say(f"  {yellow('!')}  {tailnetapi.short(d)} stays: {why}")
+    if not apagar or not apply:
+        return 0
+    falhou = 0
+    for d in apagar:
+        try:
+            tailnetapi.delete(token, d.get("id"))
+        except tailnetapi.ApiError as e:
+            falhou += 1
+            say(f"  {red('!')}  {tailnetapi.short(d)} could not be deleted: {e}", file=sys.stderr)
+    say(f"\ntailnet-prune: {green('done.')} {len(apagar) - falhou} deleted" + (f", {falhou} failed" if falhou else ""))
+    return 1 if falhou else 0
+
+
 def run_arr_link(apply, prefix=None, qbit_stdin=False):
     """`qh --arr-link`: links the installed arr apps through their APIs (arrlink.py); only adds what is missing."""
     home = Path(prefix) if prefix else Path.home()
@@ -6768,6 +6904,11 @@ def main():
                     help=loc("one value of a path variable (MEDIA_DATA_DIR...) for every installed app that uses it, written once and restarting them; "
                              "use with --apply, and --copy-data to copy the old folder into the new one"))
     ap.add_argument("--copy-data", action="store_true", help=loc("with --set-var: copy the old folder's content into the new one"))
+    ap.add_argument("--tailnet-key", action="store_true",
+                    help=loc("keep the Tailscale API access token (read from the terminal or stdin) that lets --remove and --tailnet-prune take nodes off the tailnet"))
+    ap.add_argument("--tailnet-prune", action="store_true",
+                    help=loc("the tailnet nodes of apps that are not installed any more (tsdproxy tag, offline for N days); use with --apply to delete them"))
+    ap.add_argument("--tailnet-days", type=int, metavar="N", help=loc("with --tailnet-prune: days offline before a node counts as unused (default 14)"))
     ap.add_argument("--tailnet", metavar="NAME", help=loc("with --network: the tailnet's name (the apps' names on it)"))
     ap.add_argument("--login-server", metavar="URL", help=loc("with --network headscale: the address of the Headscale server"))
     ap.add_argument("--instance", metavar="NAME",
@@ -6811,6 +6952,12 @@ def main():
     global NETWORK_MODE
     _rede = network.load(casa_inst)
     NETWORK_MODE = _rede["mode"] if _rede["chosen"] else "tailscale"
+    if a.tailnet_key:
+        return run_tailnet_key(a.prefix)
+    if a.tailnet_prune:
+        if a.tailnet_days is not None and not 1 <= a.tailnet_days <= 365:
+            ap.error("--tailnet-days is between 1 and 365")
+        return run_tailnet_prune(a.apply, a.prefix, a.tailnet_days)
     if a.set_var:
         return run_set_var(a.set_var, a.apply, a.prefix, a.copy_data)
     if a.arr_link:

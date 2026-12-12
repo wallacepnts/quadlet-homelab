@@ -399,7 +399,21 @@ Serviço com dependências (immich, owntracks, paperless-ngx) sobe pelo principa
 sozinho — o `Requires=` puxa a cadeia. Pra derrubar antes de um backup, parar
 todos juntos, senão as dependências seguem gravando.
 
-Remover a unit não desregistra o nó da tailnet; isso é no admin do Tailscale.
+Remover a unit não desregistra o nó da tailnet sozinha: o tsdproxy nunca apaga o nó que criou. Dois jeitos de tirá-lo:
+
+- **No admin do Tailscale**, à mão (o que vale sem token).
+- **Com um token de API, automaticamente.** Gere um token de acesso no admin (Settings, Keys, *Generate access token*; no máximo 90 dias) e
+  entregue-o ao qh uma vez: Configurações, Rede, *Limpar nós da tailnet* no painel, ou `qh --tailnet-key` (lê o token escondido, confere na API e
+  guarda como o secret `tailscale-api-key` do Podman). Daí em diante `qh <app> --remove` espera o tsdproxy largar o nó e o apaga (só um nó
+  **offline**, e só se tiver a etiqueta do tsdproxy). `qh --tailnet-prune` lista, e com `--apply` apaga, os nós de apps que **já não estão
+  instalados**: com a etiqueta, offline há 14 dias ou mais (`--tailnet-days N`). Nunca toca o nó de um app instalado, um nó online ou um
+  dispositivo sem etiqueta (o seu celular, o seu notebook).
+
+  A etiqueta é a trava: faça a chave de autenticação do tsdproxy com a etiqueta `tag:tsdproxy` (Settings, Keys, *Tags*) e declare-a em
+  `tagOwners` na política de acesso; um nó feito por uma chave sem ela nunca é apagado pela limpeza. `api_tag` e `prune_days` em
+  `~/.config/quadlet-homelab/network.json` mudam a etiqueta e os dias. O token lê e apaga todos os dispositivos da conta, então é tão
+  sensível quanto a chave do tsdproxy: o painel o envia por stdin e nunca o mostra de volta. Só na rede Tailscale; no Headscale o
+  `headscale nodes delete` faz o mesmo.
 
 ## A atualização volta sozinha
 

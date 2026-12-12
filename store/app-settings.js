@@ -445,6 +445,50 @@ async function networkSection(aoMudar) {
     return h("div", { class: "note" }, h("strong", {}, t("arrLink")), h("p", { class: "muted" }, t("arrLinkDesc")),
       h("div", { class: "row" }, usuario, senha, ir), pre);
   };
+  const limpaTailnet = () => {
+    const pre = h("pre", { class: "log", hidden: true }), estado = h("p", { class: "muted" });
+    const token = h("input", { type: "password", autocomplete: "new-password", spellcheck: "false", placeholder: t("tnKey"), "aria-label": t("tnKey") });
+    const dias = h("input", { type: "number", min: "1", max: "365", step: "1", "aria-label": t("tnDays") });
+    const roda = async (corpo) => {
+      pre.hidden = false; pre.textContent = "";
+      try {
+        const { job } = await api("/api/tailnet-clean", corpo);
+        let next = 0, st;
+        do {
+          await new Promise((r) => setTimeout(r, 900));
+          st = await api(`/api/job/${job}?from=${next}`);
+          next = st.next;
+          if (st.output) pre.textContent += st.output;
+        } while (st.rc === null);
+        if (st.rc !== 0) pre.textContent += `\n${t("failed")} (${st.rc}).\n`;
+        return st.rc === 0;
+      } catch (e) { pre.textContent += e.status === 409 ? t("busy") : String(e.message); return false; }
+    };
+    const guardar = h("button", { type: "button", onclick: async () => {
+      guardar.disabled = true;
+      const valor = token.value.trim(); token.value = "";
+      if (await roda({ action: "key", value: valor })) mostra();
+      guardar.disabled = false;
+    } }, t("tnKeySave"));
+    const ver = h("button", { type: "button", class: "ghost", onclick: async () => { ver.disabled = true; await roda({ action: "plan", ...(dias.value ? { days: Number(dias.value) } : {}) }); ver.disabled = false; } }, t("tnPlan"));
+    const apagar = h("button", { type: "button", onclick: async () => {
+      if (!apagar.dataset.sure) { apagar.dataset.sure = "1"; apagar.textContent = t("tnApplySure"); return; }
+      delete apagar.dataset.sure; apagar.textContent = t("tnApply"); apagar.disabled = true;
+      await roda({ action: "apply", ...(dias.value ? { days: Number(dias.value) } : {}) });
+      apagar.disabled = false;
+    } }, t("tnApply"));
+    const acoes = h("div", { class: "row" }, dias, ver, apagar);
+    const mostra = async () => {
+      let c = null;
+      try { c = await api("/api/tailnet-clean"); } catch (e) { return; }
+      dias.placeholder = `${c.days} ${t("tnDays")}`;
+      estado.textContent = c.key ? t("tnKeyHave") : t("tnKeyNone");
+      acoes.hidden = !c.key;
+    };
+    mostra();
+    return h("div", { class: "note" }, h("strong", {}, t("tnClean")), h("p", { class: "muted" }, t("tnCleanDesc")), estado,
+      h("div", { class: "row" }, token, guardar), acoes, pre);
+  };
   const desenha = () => {
     const travado = modo === "tailscale" && !!detectado;
     nome.readOnly = travado; nome.classList.toggle("locked", travado);
@@ -461,7 +505,7 @@ async function networkSection(aoMudar) {
         !ts.installed ? h("div", { class: "row" }, h("button", { type: "button", onclick: () => {
           S.termPreload = n.commands.install[0].split("   #")[0]; S.logTab = "console"; S.logMounted = null; setView("logs"); } }, t("netInstallTs")),
           h("small", { class: "muted" }, t("netInstallTsHint"))) : null) : null,
-      arrLigar(), pastasComuns());
+      arrLigar(), modo === "tailscale" ? limpaTailnet() : null, pastasComuns());
   };
   const botoes = ["local", "tailscale", "headscale"].map((m) => {
     const b = h("button", { type: "button", "aria-pressed": String(modo === m), onclick: () => {

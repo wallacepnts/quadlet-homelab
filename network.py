@@ -46,15 +46,24 @@ def load(home):
     except (OSError, ValueError):
         d = {}
     d = d if isinstance(d, dict) else {}
+    dias = d.get("prune_days")
     return {"mode": d.get("mode") if d.get("mode") in MODES else "tailscale",
             "server_url": d.get("server_url") or "", "tailnet": d.get("tailnet") or "",
-            "chosen": d.get("mode") in MODES}
+            "chosen": d.get("mode") in MODES,
+            # the tag the tsdproxy auth key carries (the cleanup only touches devices that have it) and how long a node may stay offline
+            "api_tag": d.get("api_tag") if isinstance(d.get("api_tag"), str) else "tag:tsdproxy",
+            "prune_days": dias if isinstance(dias, int) and not isinstance(dias, bool) and 1 <= dias <= 365 else 14}
 
 
 def save(home, cfg):
+    """Writes the choice. The cleanup's own keys (`api_tag`, `prune_days`) are kept as they were when `cfg` does not carry them."""
     f = config_file(home)
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps({k: cfg[k] for k in ("mode", "server_url", "tailnet") if k in cfg}, indent=2) + "\n")
+    antes = load(home)
+    saida = {k: cfg[k] for k in ("mode", "server_url", "tailnet") if k in cfg}
+    for k in ("api_tag", "prune_days"):
+        saida[k] = cfg.get(k, antes[k])
+    f.write_text(json.dumps(saida, indent=2) + "\n")
 
 
 def check(mode, server_url="", tailnet=""):
@@ -242,7 +251,14 @@ def selftest():
         assert ordem == ["qh", "hs-config", "hs-restart", "hs-key", "login", "tsd", "qh", "tailnet"], ordem
         assert ("login", "http://192.168.1.10:8093", "KEY") in chamadas and ("tailnet", "casa") in chamadas
         assert any("vaultwarden" in a and "HTTPS" in a for a in av), av
-        assert load(tmp) == {"mode": "headscale", "server_url": "http://192.168.1.10:8093", "tailnet": "casa", "chosen": True}
+        assert load(tmp) == {"mode": "headscale", "server_url": "http://192.168.1.10:8093", "tailnet": "casa", "chosen": True,
+                             "api_tag": "tag:tsdproxy", "prune_days": 14}
+        # the cleanup's own keys survive a switch of network, and a bad value falls back to the default
+        config_file(tmp).write_text(json.dumps({"mode": "tailscale", "api_tag": "tag:lab", "prune_days": 30}))
+        save(tmp, {"mode": "local", "server_url": "", "tailnet": ""})
+        assert load(tmp)["api_tag"] == "tag:lab" and load(tmp)["prune_days"] == 30 and load(tmp)["mode"] == "local"
+        config_file(tmp).write_text(json.dumps({"mode": "local", "api_tag": 5, "prune_days": 0}))
+        assert load(tmp)["api_tag"] == "tag:tsdproxy" and load(tmp)["prune_days"] == 14
         # tailscale on a host that is not ready: it says what to run, and does the part that does not need it
         ctx["tailscale_bin"] = lambda: None
         steps, av = plan("tailscale", {"tailnet": "casa"}, ctx)

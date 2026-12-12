@@ -399,8 +399,21 @@ A service with dependencies (immich, owntracks, paperless-ngx) comes up from
 the main unit alone — `Requires=` pulls the chain. To stop it for a backup,
 stop them all together, or the dependencies keep writing.
 
-Removing the unit does not deregister the tailnet node; that is done in the
-Tailscale admin.
+Removing the unit does not deregister the tailnet node by itself: tsdproxy never deletes the node it made. Two ways to take it off:
+
+- **In the Tailscale admin**, by hand (what you do with no token).
+- **With an API token, automatically.** Make an access token in the admin (Settings, Keys, *Generate access token*; 90 days at most) and give it
+  to qh once: Settings, Network, *Clean up tailnet nodes* in the panel, or `qh --tailnet-key` (it reads the token hidden, checks it against the
+  API and keeps it as the Podman secret `tailscale-api-key`). From then on `qh <app> --remove` waits for tsdproxy to let go of the node and
+  deletes it (only an **offline** node, and only one that carries the tsdproxy tag). `qh --tailnet-prune` lists, and with `--apply` deletes,
+  the nodes of apps that are **not installed any more**: tagged, offline for 14 days or more (`--tailnet-days N`). It never touches an
+  installed app's node, an online one, or a device with no tag (your phone, your laptop).
+
+  The tag is the guard: make the tsdproxy auth key with the tag `tag:tsdproxy` (Settings, Keys, *Tags*) and declare it under `tagOwners` in the
+  access policy; a node made by a key without it is never deleted by the cleanup. `api_tag` and `prune_days` in
+  `~/.config/quadlet-homelab/network.json` change the tag and the days. The token can read and delete every device of the account, so it is
+  as sensitive as the tsdproxy key: the panel sends it through stdin and never shows it back. Only on the Tailscale network; on Headscale
+  `headscale nodes delete` does the same.
 
 ## The network
 
