@@ -22,7 +22,7 @@
     "compdesk-postgres.env.example": "%h/.config/containers/env/compdesk-postgres.env",
     "compdesk.env.example": "%h/.config/containers/env/compdesk.env"
   },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "bg": "#f3f1ec" },
   "backup": { "mode": "stop" },
   "units": {
     "compdesk": { "upstream": "TahaHydra/CompDesk", "image": "{version}" },

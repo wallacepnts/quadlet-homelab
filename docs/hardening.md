@@ -93,6 +93,7 @@ and is maintained by hand.
 | `filebrowser` | yes | **none** + `UserNS=keep-id` |
 | `financial-dashboard` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `fmd-server` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `foldergram` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `freshrss` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `freshrss-postgres` | yes | **none** + `User=70` |
 | `frigate` | no | podman default |
@@ -778,6 +779,10 @@ The whole ladder, measured: `ReadOnly=true` with `/tmp` as tmpfs, every capabili
   Read-only file system`.
 - `User=1000` — it installs pnpm globally on every start:
   `EACCES: permission denied, mkdir '/usr/local/lib/node_modules/pnpm'`.
+
+### foldergram
+
+The whole ladder, measured: `ReadOnly=true` with `/tmp` as tmpfs, every capability dropped, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the image has no `USER` and runs as root by default). It scans, builds thumbnails and previews (Sharp) and answers `/api/health` as an ordinary user with no capability. The image's `CMD` is `pnpm start`, and under `ReadOnly` Corepack tries to download pnpm from npm on every start (`HOME` is not writable by default, and with `HOME=/tmp` it downloads on each boot, so it needs the internet); `Exec=node scripts/run-workspace-script.mjs server start` is what `pnpm start` runs and starts offline, with `NODE_ENV=production` in the env file. `RunInit=true` because node as PID 1 ignores SIGTERM (the stop waited the full 10 s). The project has no healthcheck and no default login: the probe is `/api/health` through node (the image has no curl or wget), and the admin password is a secret (`INITIAL_ADMIN_PASSWORD`), without which the page is open to anyone who reaches it. SQLite is the only database; the Immich link is optional and read-only and is not set up here.
 
 ### glitchtip
 

@@ -93,6 +93,7 @@ motivo — e se mantém na mão.
 | `filebrowser` | yes | **none** + `UserNS=keep-id` |
 | `financial-dashboard` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `fmd-server` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `foldergram` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `freshrss` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `freshrss-postgres` | yes | **none** + `User=70` |
 | `frigate` | no | podman default |
@@ -775,6 +776,10 @@ A escada inteira, medida: `ReadOnly=true` com `/tmp` em tmpfs, todas as capabili
   Read-only file system`.
 - `User=1000` — ele instala o pnpm global a cada start:
   `EACCES: permission denied, mkdir '/usr/local/lib/node_modules/pnpm'`.
+
+### foldergram
+
+A escada inteira, medida: `ReadOnly=true` com `/tmp` em tmpfs, todas as capabilities removidas, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000` (a imagem não tem `USER` e roda como root por padrão). Ela varre, gera miniaturas e prévias (Sharp) e responde `/api/health` como usuário comum e sem capability. O `CMD` da imagem é `pnpm start`, e com `ReadOnly` o Corepack tenta baixar o pnpm do npm a cada subida (o `HOME` não é gravável por padrão, e com `HOME=/tmp` baixa a cada boot, então exige internet); `Exec=node scripts/run-workspace-script.mjs server start` é o que o `pnpm start` roda e sobe offline, com `NODE_ENV=production` no arquivo de ambiente. `RunInit=true` porque o node como PID 1 ignora o SIGTERM (a parada esperou os 10 s inteiros). O projeto não tem healthcheck nem login padrão: a sonda é o `/api/health` via node (a imagem não tem curl nem wget), e a senha de administrador é um secret (`INITIAL_ADMIN_PASSWORD`), sem o qual a página fica aberta a quem a alcançar. O SQLite é o único banco; a ligação com o Immich é opcional, só de leitura, e não é configurada aqui.
 
 ### glitchtip
 

@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-214 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+215 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (382 das 392 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (383 das 393 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -236,6 +236,7 @@ aqui.
 | <img src="../../apps/flaresolverr/icon.svg" width="48" height="48" alt=""> | [FlareSolverr](../../apps/flaresolverr) | Faz o Prowlarr passar pelo Cloudflare de alguns indexadores. |
 | <img src="../../apps/flatnotes/icon.svg" width="48" height="48" alt=""> | [flatnotes](../../apps/flatnotes) | Notas em arquivos Markdown simples, sem banco de dados. |
 | <img src="../../apps/fmd-server/icon.svg" width="48" height="48" alt=""> | [FMD Server](../../apps/fmd-server) | Encontre o seu celular Android pelo navegador. |
+| <img src="../../apps/foldergram/icon.svg" width="48" height="48" alt=""> | [Foldergram](../../apps/foldergram) | Uma galeria de fotos e vídeos para as suas pastas. |
 | <img src="../../apps/freshrss/icon.svg" width="48" height="48" alt=""> | [FreshRSS](../../apps/freshrss) | Leia todos os seus feeds de notícias num só lugar. |
 | <img src="../../apps/frigate/icon.svg" width="48" height="48" alt=""> | [Frigate](../../apps/frigate) | Um gravador de câmeras de segurança que reconhece pessoas e objetos. |
 | <img src="../../apps/ghost/icon.webp" width="48" height="48" alt=""> | [Ghost](../../apps/ghost) | Uma plataforma de blog e newsletter. |

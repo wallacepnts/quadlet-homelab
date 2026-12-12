@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Foldergram",
+  "short_desc": {
+    "en": "A photo and video gallery for your folders.",
+    "pt": "Uma galeria de fotos e vídeos para as suas pastas."
+  },
+  "description": {
+    "en": "A local-first gallery that indexes your folders and browses them like a social feed, with albums, stories, video streaming and an optional read-only Immich link. The originals stay where they are; thumbnails and previews are built beside them. SQLite inside, no other service",
+    "pt": "Uma galeria local que indexa as suas pastas e as mostra como um feed social, com álbuns, stories, vídeo em streaming e uma ligação opcional, só de leitura, com o Immich. Os originais ficam onde estão; miniaturas e prévias são geradas ao lado. SQLite por dentro, sem outro serviço"
+  },
+  "author": "foldergram",
+  "website": "https://foldergram.app/",
+  "source": "https://github.com/foldergram/foldergram",
+  "docs": "https://docs.foldergram.app/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["photos"],
+  "secrets": { "foldergram-admin-password": "rand-alnum 24" },
+  "config": { "foldergram.env.example": "%h/.config/containers/env/foldergram.env" },
+  "login": { "password": "foldergram-admin-password" },
+  "icon": { "bg": "#4f46e5", "bg2": "#ec4899" },
+  "units": { "foldergram": { "upstream": "foldergram/foldergram", "image": "{version}" } }
+}
