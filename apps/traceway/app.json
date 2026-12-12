@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Traceway",
+  "short_desc": {
+    "en": "OpenTelemetry-native logs, traces, metrics and errors.",
+    "pt": "Logs, traces, métricas e erros nativos do OpenTelemetry."
+  },
+  "description": {
+    "en": "An observability platform that takes OTLP straight from your SDKs, no collector: logs, traces, metrics, exceptions, session replay, uptime monitors and status pages. This is the project's single-container edition, with SQLite for accounts and DuckDB for telemetry",
+    "pt": "Uma plataforma de observabilidade que recebe OTLP direto dos seus SDKs, sem collector: logs, traces, métricas, exceções, replay de sessão, monitores de disponibilidade e páginas de status. É a edição de um container só do projeto, com SQLite para as contas e DuckDB para a telemetria"
+  },
+  "author": "tracewayapp",
+  "website": "https://tracewayapp.com",
+  "source": "https://github.com/tracewayapp/traceway",
+  "docs": "https://docs.tracewayapp.com/server/duckdb",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "tags": ["monitoring"],
+  "secrets": { "traceway-jwt-secret": "rand-hex 32" },
+  "config": { "traceway.env.example": "%h/.config/containers/env/traceway.env" },
+  "icon": { "bg": "#eef0f4", "bg2": "#dde1ea" },
+  "units": { "traceway": { "upstream": "-" } }
+}

@@ -1,0 +1,3 @@
+Every call to the API and to MCP (`/mcp/`) needs the token as `Authorization: Bearer <token>`; it was generated at install and kept as the `stealthy-auto-browse-token` secret. **The viewer (noVNC) has no password**, so it is published on this computer only (`127.0.0.1:8230`): reach it with an SSH tunnel, never through the tailnet or the LAN. The page on the tailnet (`https://stealthy-auto-browse.<your-tailnet>.ts.net`) is the API alone.
+
+Whoever holds the token controls the browser: navigation, JavaScript, cookies, clipboard and uploads from the container's folders. It is not a sandbox for several people. Stop it before backing up `userdata` (the profile) and never share one profile folder between two running containers.

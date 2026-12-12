@@ -1,0 +1,5 @@
+[Unit]
+Description=Quackback network
+
+[Network]
+NetworkName=quackback-net

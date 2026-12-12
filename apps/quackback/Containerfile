@@ -1,0 +1,11 @@
+# PostgreSQL 18 with pg_cron and pgvector: the steps of docker/postgres/Dockerfile of the project, with the init script inline
+# (the project has no published image for its database).
+FROM docker.io/library/postgres:18.7
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends postgresql-18-cron postgresql-18-pgvector \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN echo "shared_preload_libraries = 'pg_cron'" >> /usr/share/postgresql/postgresql.conf.sample
+
+RUN printf 'CREATE EXTENSION IF NOT EXISTS pg_cron;\nCREATE EXTENSION IF NOT EXISTS vector;\n' > /docker-entrypoint-initdb.d/init-pgcron.sql

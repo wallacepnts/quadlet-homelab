@@ -1,0 +1,5 @@
+[Unit]
+Description=GlitchTip network
+
+[Network]
+NetworkName=glitchtip-net

@@ -1,0 +1,46 @@
+[Unit]
+Description=Excaliself (Excalidraw with accounts, folders and live collaboration)
+After=excaliself-postgres.service
+Requires=excaliself-postgres.service
+
+[Container]
+Image=ghcr.io/maciekzygmunt/excaliself
+ContainerName=excaliself
+Exec=-c 'export DATABASE_URL="postgresql://excaliself:$$DB_PASSWORD@excaliself-postgres:5432/excaliself" && exec node .output/server/index.mjs'
+Entrypoint=/bin/sh
+
+Network=excaliself-net.network
+Network=tsdproxy-net.network
+PublishPort=8225:3000
+
+Environment=BASE_URL=https://excaliself.${TAILNET}.ts.net
+EnvironmentFile=%h/.config/containers/env/excaliself.env
+Secret=excaliself-auth-secret,type=env,target=BETTER_AUTH_SECRET
+Secret=excaliself-db-password,type=env,target=DB_PASSWORD
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=40s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=excaliself
+Label=tsdproxy.port.web=443/https:3000/http
+Label=tsdproxy.dash.icon=sh/excalidraw
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

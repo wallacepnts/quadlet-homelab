@@ -1,0 +1,26 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Stealthy Auto Browse",
+  "short_desc": {
+    "en": "A stealth browser that an HTTP API or an AI agent drives.",
+    "pt": "Um navegador furtivo que uma API HTTP ou um agente de IA controla."
+  },
+  "description": {
+    "en": "Camoufox (a custom Firefox) in a virtual desktop, driven by OS-level mouse and keyboard input rather than DevTools, with a JSON HTTP API, an MCP server and a noVNC viewer to watch it live. Meant to be used only where you are allowed to automate",
+    "pt": "O Camoufox (um Firefox modificado) numa área de trabalho virtual, controlado por mouse e teclado no nível do sistema em vez do DevTools, com uma API HTTP em JSON, um servidor MCP e um visualizador noVNC para acompanhar ao vivo. Para usar só onde você tem permissão de automatizar"
+  },
+  "author": "psyb0t",
+  "website": "https://psyb0t.github.io/docker-stealthy-auto-browse/",
+  "source": "https://github.com/psyb0t/docker-stealthy-auto-browse",
+  "docs": "https://psyb0t.github.io/docker-stealthy-auto-browse/configuration/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64"],
+  "category": "Automation",
+  "tags": ["automation", "ai"],
+  "secrets": { "stealthy-auto-browse-token": "rand-hex 32" },
+  "config": { "stealthy-auto-browse.env.example": "%h/.config/containers/env/stealthy-auto-browse.env" },
+  "icon": { "bg": "#eef0f4", "bg2": "#dde1ea" },
+  "units": {
+    "stealthy-auto-browse": { "upstream": "psyb0t/docker-stealthy-auto-browse", "image": "v{version}" }
+  }
+}

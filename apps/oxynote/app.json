@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Oxynote",
+  "short_desc": {
+    "en": "A technical wiki with live charts and logs inside the pages.",
+    "pt": "Uma wiki técnica com gráficos e logs ao vivo dentro das páginas."
+  },
+  "description": {
+    "en": "A self-hosted workspace that runs Prometheus, Loki and SQL queries inside wiki pages, with draft, diff and approval review of changes, collaboration and an MCP server for agents. One container with its own PostgreSQL 18; the data is one folder",
+    "pt": "Um espaço de trabalho auto-hospedado que roda consultas Prometheus, Loki e SQL dentro das páginas da wiki, com rascunho, diferença e aprovação das mudanças, colaboração e um servidor MCP para agentes. Um container com o próprio PostgreSQL 18; os dados são uma pasta"
+  },
+  "author": "oxynote",
+  "website": "https://oxynote.io/",
+  "source": "https://github.com/oxynote/oxynote",
+  "docs": "https://oxynote.io/blog/self-host-oxynote",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["documents", "monitoring"],
+  "config": { "oxynote.env.example": "%h/.config/containers/env/oxynote.env" },
+  "icon": { "bg": "#eef0f4", "bg2": "#dde1ea" },
+  "units": { "oxynote": { "upstream": "oxynote/oxynote", "image": "{version}" } }
+}

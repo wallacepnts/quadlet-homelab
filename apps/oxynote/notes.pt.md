@@ -1,0 +1,3 @@
+**Troque o administrador primeiro.** Uma instalação nova tem a conta `admin@example.com` com a senha `oxynote-admin-1234`, mostrada na própria página de login até ser trocada. Por isso a porta é publicada só neste computador (`127.0.0.1:8233`); o endereço da tailnet (`https://oxynote.<your-tailnet>.ts.net`) chega à mesma página, então entre por ele uma vez, troque a senha e só então convide as pessoas.
+
+O servidor MCP só funciona num endereço `https://` ou no loopback. Faça backup pelo comando `backup` do próprio projeto, ou pare o app antes: a pasta guarda o banco e as chaves secretas geradas.

@@ -1,0 +1,46 @@
+[Unit]
+Description=Quackback (feedback, support inbox, roadmap and changelog)
+After=quackback-postgres.service quackback-silo-init.service
+Requires=quackback-postgres.service quackback-silo-init.service
+
+[Container]
+Image=ghcr.io/quackbackio/quackback
+ContainerName=quackback
+Exec=-c 'export DATABASE_URL="postgresql://quackback:$$DB_PASSWORD@quackback-postgres:5432/quackback" && exec ./docker-entrypoint.sh'
+Entrypoint=/bin/sh
+
+Network=quackback-net.network
+Network=tsdproxy-net.network
+PublishPort=8226:3000
+
+Environment=BASE_URL=https://quackback.${TAILNET}.ts.net
+EnvironmentFile=%h/.config/containers/env/quackback.env
+Secret=quackback-secret-key,type=env,target=SECRET_KEY
+Secret=quackback-db-password,type=env,target=DB_PASSWORD
+Secret=quackback-s3-secret,type=env,target=S3_SECRET_ACCESS_KEY
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL bun -e "fetch('http://127.0.0.1:3000/api/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=quackback
+Label=tsdproxy.port.web=443/https:3000/http
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

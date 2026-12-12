@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "FCaptcha",
+  "short_desc": {
+    "en": "A self-hosted invisible CAPTCHA that spots AI agents.",
+    "pt": "Um CAPTCHA invisível e auto-hospedado que reconhece agentes de IA."
+  },
+  "description": {
+    "en": "An invisible, proof-of-work CAPTCHA that detects AI agents driving real browsers, with drop-in siteverify endpoints compatible with Turnstile, reCAPTCHA and hCaptcha. One small Go server, no database",
+    "pt": "Um CAPTCHA invisível, de prova de trabalho, que detecta agentes de IA controlando navegadores reais, com endpoints de siteverify compatíveis com Turnstile, reCAPTCHA e hCaptcha. Um servidor pequeno em Go, sem banco de dados"
+  },
+  "author": "WebDecoy",
+  "source": "https://github.com/WebDecoy/FCaptcha",
+  "docs": "https://github.com/WebDecoy/FCaptcha#readme",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["security"],
+  "secrets": { "fcaptcha-secret": "rand-hex 32", "fcaptcha-verify-secret": "rand-hex 32" },
+  "config": { "fcaptcha.env.example": "%h/.config/containers/env/fcaptcha.env" },
+  "icon": { "bg": "#e8f5ec", "bg2": "#cfe8d6" },
+  "units": { "fcaptcha": { "upstream": "WebDecoy/FCaptcha", "image": "{version}" } }
+}

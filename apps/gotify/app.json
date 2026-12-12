@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Gotify",
+  "short_desc": {
+    "en": "A simple server for sending and receiving push notifications.",
+    "pt": "Um servidor simples para enviar e receber notificações push."
+  },
+  "description": {
+    "en": "Send messages to your phone and your browser from scripts and services over a REST API, receive them over a WebSocket, with an Android app and a web UI. One Go binary with SQLite",
+    "pt": "Envie mensagens para o celular e o navegador a partir de scripts e serviços por uma API REST, receba por WebSocket, com app Android e interface web. Um binário em Go com SQLite"
+  },
+  "author": "gotify",
+  "website": "https://gotify.net",
+  "source": "https://github.com/gotify/server",
+  "docs": "https://gotify.net/docs/",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "tags": ["notifications"],
+  "secrets": { "gotify-admin-password": "rand-alnum 24" },
+  "config": { "gotify.env.example": "%h/.config/containers/env/gotify.env" },
+  "login": { "user": "admin", "password": "gotify-admin-password" },
+  "icon": { "bg": "#eef3f7", "bg2": "#dbe6ee" },
+  "units": { "gotify": { "upstream": "gotify/server", "image": "{version}" } }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Ech0",
+  "short_desc": {
+    "en": "A personal microblog for your own ideas.",
+    "pt": "Um microblog pessoal para as suas ideias."
+  },
+  "description": {
+    "en": "A lightweight self-hosted publishing platform: short posts with images, audio and video, a timeline you can share and discuss, comments, passkeys, webhooks and an MCP endpoint. One Go binary with SQLite",
+    "pt": "Uma plataforma de publicação leve e auto-hospedada: posts curtos com imagens, áudio e vídeo, uma linha do tempo para compartilhar e comentar, comentários, passkeys, webhooks e um endpoint MCP. Um binário em Go com SQLite"
+  },
+  "author": "lin-snow",
+  "source": "https://github.com/lin-snow/Ech0",
+  "docs": "https://github.com/lin-snow/Ech0/blob/main/DEPLOYMENT.md",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["notes", "social"],
+  "config": { "ech0.env.example": "%h/.config/containers/env/ech0.env" },
+  "icon": { "bg": "#eef3ff", "bg2": "#dbe5ff" },
+  "units": { "ech0": { "upstream": "lin-snow/Ech0", "image": "v{version}" } }
+}

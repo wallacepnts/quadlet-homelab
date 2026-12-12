@@ -1,0 +1,3 @@
+**Change the administrator first.** A new install has the account `admin@example.com` with the password `oxynote-admin-1234`, shown on the sign-in page itself until it is changed. For that reason the port is published on this computer only (`127.0.0.1:8233`); the tailnet address (`https://oxynote.<your-tailnet>.ts.net`) reaches the same page, so sign in there once, change the password and then invite people.
+
+The MCP server only works on an `https://` address or on loopback. Back up through the project's own `backup` command, or stop the app first: the folder holds the database and the generated secret keys.

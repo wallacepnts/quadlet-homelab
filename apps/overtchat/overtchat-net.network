@@ -1,0 +1,5 @@
+[Unit]
+Description=OvertChat network
+
+[Network]
+NetworkName=overtchat-net

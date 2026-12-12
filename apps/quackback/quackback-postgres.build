@@ -1,0 +1,11 @@
+[Unit]
+Description=Quackback PostgreSQL image (PostgreSQL 18 with pg_cron and pgvector, as the project builds it)
+
+[Build]
+ImageTag=localhost/quackback-postgres:18.7
+File=%h/.config/containers/volumes/quackback/build/Containerfile
+SetWorkingDirectory=%h/.config/containers/volumes/quackback/build
+
+[Service]
+ExecStartPre=/bin/sh -c 'n=0; until curl -s -o /dev/null --max-time 5 https://registry-1.docker.io/v2/ && curl -s -o /dev/null --max-time 5 https://apt.postgresql.org/; do n=$$((n+1)); [ $$n -lt 100 ] || exit 0; sleep 3; done'
+TimeoutStartSec=1800

@@ -1,0 +1,35 @@
+[Unit]
+Description=Quackback object storage (Silo, an S3-compatible store)
+
+[Container]
+Image=docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z@sha256:635197cb9f36d01bee221d34d1c7d7960f6a95c48b0b6c01d99cd13bdae51a46
+ContainerName=quackback-silo
+Exec=server /data
+
+Network=quackback-net.network
+
+EnvironmentFile=%h/.config/containers/env/quackback-silo.env
+Secret=quackback-s3-secret,type=env,target=MINIO_ROOT_PASSWORD
+
+Volume=%h/.config/containers/volumes/quackback/silo:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=silo healthcheck ready
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=15s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

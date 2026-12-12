@@ -1,0 +1,36 @@
+[Unit]
+Description=SuperTokens core (the authentication service your backend talks to)
+After=supertokens-postgres.service
+Requires=supertokens-postgres.service
+
+[Container]
+Image=docker.io/supertokens/supertokens-postgresql
+ContainerName=supertokens
+
+Network=supertokens-net.network
+PublishPort=127.0.0.1:8237:3567
+
+EnvironmentFile=%h/.config/containers/env/supertokens.env
+Secret=supertokens-db-password,type=env,target=POSTGRESQL_PASSWORD
+Secret=supertokens-api-key,type=env,target=API_KEYS
+
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -sf -o /dev/null http://127.0.0.1:3567/hello || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

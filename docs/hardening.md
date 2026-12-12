@@ -65,6 +65,7 @@ and is maintained by hand.
 | `dashbrr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `dashbrr-postgres` | yes | **none** + `User=70` |
 | `deck-lotus` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `ech0` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
 | `edentext` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `edentext-relay` | yes | **none** + `User=1000:1000` |
 | `favicons` | yes | **none** + `UserNS=keep-id:uid=65534,gid=65534` |
@@ -84,7 +85,10 @@ and is maintained by hand.
 | `excalidash-backend` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `excalidash-backend-postgres` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `excalidash-postgres` | yes | **none** + `User=70` |
+| `excaliself` | yes | **none** |
+| `excaliself-postgres` | yes | **none** + `User=70` |
 | `faved` | yes | 1 (`net_bind_service`) + `UserNS=keep-id:uid=33,gid=33` |
+| `fcaptcha` | yes | **none** |
 | `ferdium-server` | no | **none** |
 | `filebrowser` | yes | **none** + `UserNS=keep-id` |
 | `financial-dashboard` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -97,6 +101,10 @@ and is maintained by hand.
 | `gitea-mysql` | yes | **none** + `User=999:999` |
 | `gitea-postgres` | yes | **none** + `User=70` |
 | `gitea-runner` | yes | **none** |
+| `glitchtip` | yes | **none** + `UserNS=keep-id:uid=5000,gid=5000` |
+| `glitchtip-postgres` | yes | **none** + `User=70` |
+| `glitchtip-valkey` | yes | **none** + `User=999` |
+| `gotify` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `grafana` | yes | **none** + `UserNS=keep-id:uid=472,gid=472` |
 | `grafana-postgres` | yes | **none** + `User=70` |
 | `grimorio` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -130,6 +138,7 @@ and is maintained by hand.
 | `karakeep-chrome` | yes | **none** |
 | `karakeep-meilisearch` | yes | **none** |
 | `karaoke-eternal` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `kept` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `kimai` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `kimai-mysql` | yes | **none** + `User=999:999` |
 | `kiwix` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -191,6 +200,9 @@ and is maintained by hand.
 | `odoo` | yes | **none** + `UserNS=keep-id:uid=100,gid=101` |
 | `odoo-postgres` | yes | **none** + `User=70` |
 | `ollama` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `overtchat` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
+| `overtchat-redis` | yes | **none** + `User=999` |
+| `oxynote` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
 | `penpot` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
 | `penpot-admin-console` | yes | **none** + `User=65532:65532` |
 | `penpot-backend` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -201,6 +213,10 @@ and is maintained by hand.
 | `penpot-valkey` | yes | **none** + `User=999` |
 | `planka` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `planka-postgres` | yes | **none** + `User=70` |
+| `quackback` | yes | **none** |
+| `quackback-postgres` | yes | **none** + `User=999` |
+| `quackback-silo` | yes | **none** |
+| `quackback-silo-init` | yes | **none** |
 | `romm` | yes | **none** + `UserNS=keep-id` |
 | `romm-mariadb` | yes | **none** + `User=999` |
 | `rsshub` | yes | **none** + `User=1000:1000` |
@@ -210,6 +226,10 @@ and is maintained by hand.
 | `seafile` | no | 4 (`chown`, `dac_override`, `setgid`, `setuid`) |
 | `seafile-mariadb` | yes | **none** + `User=999` |
 | `seafile-redis` | yes | **none** + `User=999` |
+| `stealthy-auto-browse` | no | 6 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`, `sys_chroot`) |
+| `supertokens` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `supertokens-postgres` | yes | **none** + `User=70` |
+| `traceway` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `umami` | yes | **none** |
 | `umbrel` | no | podman default |
 | `umami-postgres` | yes | **none** + `User=70` |
@@ -720,9 +740,17 @@ answering — not just with the container up.
 The health check is the binary's own subcommand, `/dozzle healthcheck`, in exec
 form: the image ships no shell, so `CMD-SHELL` would fail.
 
+### ech0
+
+The whole ladder, measured: `ReadOnly=true` with `/tmp` as tmpfs, every capability dropped, `NoNewPrivileges`, and `UserNS=keep-id:uid=10001,gid=10001` (the `ech0` user of the image). Run as root, the entrypoint tries to `chown` the data folder and then to drop to that user with `su-exec`, and with no capabilities both fail (`chown: /app/data: Operation not permitted`, `su-exec: setgroups(10001): Operation not permitted`) — starting as the image user skips both, with no capability added. SQLite is the only database the project supports. The image tags carry a `v` (`v6.0.0`). `/healthz` answers 200; there is no `/health`.
+
 ### excalidash
 
 **The database is an install option** (`database`, rule 22). The project's compose runs SQLite (`DATABASE_PROVIDER=sqlite`, in the backend's data folder), which is the default; PostgreSQL is the other database it supports (its guide: `DATABASE_PROVIDER=postgresql` and a `postgresql://` address, migrations run at start, both clients are in the backend image), so it is offered as `excalidash-backend-postgres` and `excalidash-postgres` (`postgres:16.14-alpine`, the guide's version, `User=70`, read-only, no capabilities). The backend of that variant answers to the same network alias (`excalidash-backend`), so the web interface needs no change, and its start command builds the address with the generated password (`excalidash-db-password`) before the image's own entrypoint runs. An install made before the option is read from the units on the host as `sqlite` (checked in a dry-run update); the data of one database is not moved to the other. Measured through systemd with PostgreSQL: the schema is created, the first-run choice (`/api/auth/onboarding-choice`) and a drawing made through the API are rows in the database, and the drawing is still there after a restart of the backend. The backend keeps `/app/prisma` (its secrets files) in the same folder in both, so the two backends mount it with `:z`. Not offered: the S3 storage for pasted images and the OIDC sign-in, which are settings of the backend's `.env`, not other containers.
+
+### excaliself
+
+**The default is what the project's compose runs**: the app and PostgreSQL 17 (`postgres:17-alpine`), the database the project documents (it applies its own migrations at start; the PGlite in-memory mode is only a preview and is not offered). The `DATABASE_URL` is built in the start command from the database password secret, as for ExcaliDash. Measured with a throwaway app and database (no tailnet node): the whole ladder is accepted — `ReadOnly=true` with `/tmp` as tmpfs, every capability dropped, `NoNewPrivileges`; the image already runs as `node`. `/api/health` answers 200 (it also proves the database is reachable) and the page redirects to the sign-in. The project asks for one replica only.
 
 ### faved
 
@@ -737,6 +765,10 @@ with an empty page after silently failing to write: `touch: cannot touch
 '/var/www/html/storage/...': Permission denied`. `qh` does the `podman unshare
 chown` for you because the unit declares `User=`.
 
+### fcaptcha
+
+The whole ladder, measured: `ReadOnly=true` with `/tmp` as tmpfs, every capability dropped, `NoNewPrivileges`; the image already runs as `65532` and keeps nothing on disk (no database, no volume). `/health` answers 200. Redis (`REDIS_URL`) is only for several replicas sharing state and is not offered. The image tag has no `v` (`1.55.0`).
+
 ### ferdium-server
 
 `DropCapability=ALL` as root. Two rungs above that were tried and refused:
@@ -746,6 +778,10 @@ chown` for you because the unit declares `User=`.
   Read-only file system`.
 - `User=1000` — it installs pnpm globally on every start:
   `EACCES: permission denied, mkdir '/usr/local/lib/node_modules/pnpm'`.
+
+### glitchtip
+
+**The default is the project's compose** (`compose.sample.yml`): the all-in-one `web` (`SERVER_ROLE=all_in_one`, the worker inside), PostgreSQL and Valkey; there is no separate worker or migration container. Valkey is optional in the docs (an empty `VALKEY_URL` puts the queue and the cache in PostgreSQL) but the sample keeps it, so it stays. PostgreSQL runs with `max_locks_per_transaction=512`: without it anything that needs a lock fails with `out of shared memory`, event ingestion included. The sample uses `POSTGRES_HOST_AUTH_METHOD=trust` and a default password; here the database has a generated password. Measured: the whole ladder is accepted by the three — `ReadOnly=true`, every capability dropped, `NoNewPrivileges`, `UserNS=keep-id:uid=5000,gid=5000` for the app (the `app` user), `User=70` and `User=999` for the databases. The image has no `curl` or `wget`, so the probe is `python` fetching `/_health/` (200). The project releases on GitLab, so the tag (`7.0.1`) is fixed in the unit.
 
 ### gluetun
 
@@ -767,6 +803,10 @@ Measured (2026-12-10, through systemd; the PostgreSQL one installed with `qh`, t
 Two traps found: the wizard wants `app_data_path=/data/gitea`, and the secret must have no trailing newline (the database user is created with the secret as it is, and the app sent it without the newline, which gave `Access denied`). Docker Hub's `gitea/gitea` still gets the releases (28.4.0 there as on `docker.gitea.com/gitea`).
 The `.env` of a database option is turned on in the same file (`GITEA__database__*`); changing the database later moves the data, so `qh` refuses and asks to remove and install again.
 
+### gotify
+
+The whole ladder, measured: `ReadOnly=true` with `/tmp` as tmpfs, every capability dropped, `NoNewPrivileges`, and `UserNS=keep-id:uid=1000,gid=1000`. The image has no `USER` and listens on port 80 by default; as a non-root user it needs `GOTIFY_SERVER_PORT=8080` (no capability). It writes only to `/app/data` (database, images, plugins). `/health` answers 200 (the image's own `HEALTHCHECK` uses `curl`). SQLite is the default and the only database offered (MySQL and PostgreSQL are supported by the project). The project turns on `/mcp` by default; it is off here. The image tags have no `v` (`3.2.0`).
+
 ### immich
 
 The project's compose has four containers: the server, the machine learning (faces, smart search, OCR), Valkey and PostgreSQL with VectorChord. All four are here, with the images the compose names; **PostgreSQL is not a choice** (the extension is mandatory). **The machine learning is the install option** (`ml`, rule 22): `local` (a container on the CPU, the default, what the compose starts), `cuda` (the `-cuda` image of the same release on an NVIDIA GPU) and `remote` (no container here: the server asks another machine, whose address is set in the admin settings, *Machine Learning*). The other acceleration images (`-rocm`, `-openvino`, `-armnn`, `-rknn`) are not offered: none could be tested here. The machine learning unit is on only for the value that names it, and it is **wanted by** the server (`Requires=immich.service` in its own unit makes the install write it as a `Wants=`), so a crash of the machine learning does not take the server down. An install made before the option is read from the units on the host as `local` (checked in a dry-run update).
@@ -779,6 +819,10 @@ Everything, measured on `v4.0.2`: read-only root with `/tmp`, no capabilities,
 `UserNS=keep-id:uid=10001,gid=10001` (the image's built-in `instagram` user). `PodmanArgs=--init`
 because the Python process spawns children (instaloader sessions) that need
 proper zombie reaping — the upstream compose sets `init: true`.
+
+### kept
+
+The whole ladder, measured: `ReadOnly=true` with `/tmp` as tmpfs, every capability dropped, `NoNewPrivileges`, and `UserNS=keep-id:uid=1000,gid=1000` (the `node` user). The image starts as root only to fix the ownership of `/app/data` and drop to `PUID`/`PGID`; starting as the image user skips it, with no capability added. SQLite is the only database. `/health` answers 200. The project's compose sets `KEPT_CORS_ALLOW_ALL=1`, which its own comment says lets any website reach the unauthenticated sign-in and setup endpoints from a browser; it is left off here.
 
 ### kiwix
 
@@ -892,6 +936,14 @@ environment file cannot put a secret inside `DATABASE_URL`. The default SQLite a
 the data is not carried over. Not tested: the unit set through the store (the plan was checked in a sandbox), many editors at once. The real-time server is an install option too (on by default): off, `REALTIME_ENABLED=false` goes into the API's environment and the unit is stopped and removed at the update; designs still created and read through the API (tested with the real-time container gone). The three optional pieces of the project's compose are install options. **Redis** (`redis:7.2-alpine`, started as the project does, `--save "" --appendonly no`: nothing is stored) has the whole ladder, with `/data` as tmpfs. The **MCP server** is the same backend image as the API, started with `uvicorn doory.mcp_asgi:application` on 8002 (the nginx of the web image already forwards `/mcp` to the alias `doory-mcp`), with the same ladder as the real-time server plus `ShmSize=512m` and a 1 GB limit like the compose; its probe answers `/mcp/health`. The **AI server** (background removal) has no published image: it is built here by a `.build` from `Containerfile.ai`, which carries the steps of the project's `deploy/ai-server/Dockerfile` (same pinned Python base) and fetches its `requirements.txt` and `app.py` by version from the project, since building from the repository's git address fails on this host; the models (`isnet-general-use` and `u2netp`, Apache-2.0) are baked at build time from rembg's release (909 MB image). It runs read-only, with no capabilities, as the image's user 10001, and answers `401` without the key. One difference from Docker: a read-only `/tmp` that Podman makes from the image copies `/tmp/numba` as root's, and every request failed with `RuntimeError: cannot cache function ... no locator available`; `NUMBA_CACHE_DIR=/tmp/nb` (a folder the image does not have) fixes it, and with it both models cut a test image. It was measured at ~1.9 GB after the heavy model, so the limit is 3 GB (the compose's 2 GB leaves no room). The key is a generated secret: the server reads it as `API_KEY` and the API unit sends it as `Authorization: Bearer` to the provider the option declares (`AI_PROVIDER_1_*`). Tested on the host with the three options on: all `healthy`, `/mcp/health` answers 200 through the tailnet address, Redis answers from the API container, and the API container reaches the AI server with the key. Not tested: an MCP client with a token, background removal through the editor, two real-time workers on Redis. The content options (fonts and templates, elements, audio, model) are the project's own start flags (`DOORY_SYNC_FONTS`, `DOORY_SEED_TEMPLATES`, `DOORY_SYNC_ELEMENTS`, `DOORY_SYNC_AUDIO`, `DOORY_SYNC_MODELS`), which the entrypoint of the API runs before it serves; they live in the app's own `doory.env`, which the API, the real-time server and the web all read, since the options write into the main unit's `.env`. The API therefore waits up to ten minutes to become healthy (`HealthStartPeriod=600s`, `TimeoutStartSec=660`), and the update that turns them on needs `--rollback-wait` above the default 120 s. The template categories (`seed_gallery`) come from a second `ExecStartPost`. The administrator is made by an `ExecStartPost` of the API unit (`manage.py createsuperuser --noinput`, with the address and the password of the container's environment, the password being a generated secret): it runs once the API is `healthy`, and an existing account makes it fail harmlessly (the `-` in front of it). It was tested: the account exists with `is_staff` and `is_superuser` and the secret authenticates it. The site is served over https only (secure cookies, `SITE_URL` is the tailnet address). Idle: ~13 MB the web, ~330 MB the API, ~110 MB the real-time server. Tested: the home page through the tailnet address and the
 three `healthy`. Not tested: signing in, creating a design, an export (PDF, image, video: Chromium and ffmpeg), two people editing at once.
 
+### overtchat
+
+**The default is the project minimal compose** (`compose.minimal.yml`: the app and Redis). The full source stack also starts SearXNG, Kokoro (speech), and opt-in speech-to-text and code-sandbox containers; they are not offered yet (the sandbox needs `CHOWN`, `SETUID`, `SETGID`, `DAC_OVERRIDE`, `FOWNER` and `KILL`, and a network without internet). The project says the app no longer needs Redis, but keeps it in both compose files, so it stays. Measured: the whole ladder is accepted — `ReadOnly=true`, `/tmp` as tmpfs, every capability dropped, `NoNewPrivileges`, and `UserNS=keep-id:uid=1001,gid=1001` (the `nextjs` user of the image). The image has no `wget` or `curl`, so the probe is `node` fetching `/health` (200).
+
+### oxynote
+
+One container with its own PostgreSQL 18, a Caddy front door and the Node app (`launcher.mjs` starts them all); external PostgreSQL, Valkey, S3 and SMTP are optional and not offered. The whole ladder, measured: `ReadOnly=true` with `/tmp` as tmpfs (128M), every capability dropped, `NoNewPrivileges`, and `UserNS=keep-id:uid=65532,gid=65532` (the `oxynote` user). As root-less with no `UserNS` the data folder is not writable (`cannot persist the generated secret "auth-secret" under /oxynote/data/secrets`). The page has no health route of its own: every path answers 302 to `/login`, so the probe is `/login` (200). The sign-in page shows the default administrator and its password, hence the loopback-only host port. `--stop-timeout 60` in the project's examples becomes `TimeoutStopSec=90`.
+
 ### paperless-ngx
 
 The Tika unit's image (Ubuntu minimal with Java) has `bash` and no `curl` or `wget`: the probe is the same `/dev/tcp` one as
@@ -917,6 +969,22 @@ The self-hosted build (`bentopdf-simple`; the project's plain `bentopdf` image i
 ### flatnotes
 
 A Python (FastAPI/uvicorn) server with a Vue front end, the notes as plain `.md` files in `/data` and a search index beside them. Its start script runs `chown -R` and `gosu` only when it starts as root; with `--user` it `exec`s uvicorn as it is. It took `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000`, tested running with podman and installed through `qh` (the token login over the tailnet address with the generated password, a wrong one answering 401, the API answering 401 without the token, a note created through the API and found by the search, saved as `QH test.md`): the engine does the `podman unshare chown` of the data folder. `ReadOnly=true` was refused: at each start it rewrites `client/dist/index.html` inside the image (`OSError: [Errno 30] Read-only file system: 'client/dist/index.html'`), and a single file of the code folder cannot be a tmpfs. 4 processes at rest; it stops in under a second.
+
+### quackback
+
+**The default is the project's production compose** (`docker-compose.prod.yml`): the app, PostgreSQL 18 with `pg_cron` and `pgvector`, and Silo (the community fork of MinIO that the project moved to) with a private bucket the app serves at `/api/storage`. The project publishes no image for its database, so `quackback-postgres.build` builds the steps of its `docker/postgres/Dockerfile` on `postgres:18.7` (the `Containerfile` is a managed file). `quackback-silo-init` makes the bucket once and stays idle (a one-shot container would break `Restart=always`); it is healthy only while the bucket exists. The browser sidecar of "Import your brand" (profile `browser`, 1.3 GB, custom seccomp) is not offered. Measured with throwaway containers (no tailnet node): the whole ladder is accepted everywhere — `ReadOnly=true`, every capability dropped, `NoNewPrivileges` (the database runs as `User=999`, `mc` needs `--config-dir /tmp/mc` because its home is read-only). `/api/health/ready` answers 200 and the migrations run on the first start. Without an email provider the invites and magic links are only written to the log: fill one in `quackback.env`.
+
+### stealthy-auto-browse
+
+Measured with the image run by hand (the entrypoint starts as root, repairs the ownership of `/userdata` and `/recordings`, then drops to `PUID`/`PGID` with `gosu`; `--user` is not supported by the project). Dropping every capability and adding back `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID` and `SETUID` is not enough: the browser never comes up (the API never listens, with no error in the log) until `SYS_CHROOT` is added too — Firefox's sandbox. `KILL`, `SETPCAP` and `FSETID` are not needed. `NoNewPrivileges=true` is accepted. `ReadOnly=true` is refused: the desktop writes under `/home/browser` (`Unable to make directory '/home/browser/.cache/openbox': Read-only file system`, then `OSError: [Errno 30] ... .Xauthority`), and with a tmpfs on `/home/browser` the container exits. `ShmSize=1g` is for the browser; `PidsLimit=1024` because Firefox starts many processes. The noVNC viewer has no password (`AUTH_TOKEN` covers the API and MCP only), so its port is published on `127.0.0.1` only. The image is about 4 GB; only amd64 was checked.
+
+### supertokens
+
+Only the core (`supertokens-postgresql`) with PostgreSQL 17; the core is Apache-2.0 and has no screen. Measured: every capability dropped, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the `supertokens` user) are accepted. `ReadOnly=true` is refused: the entrypoint writes its settings into `/usr/lib/supertokens/config.yaml` and the core stops with `What caused the crash: Read-only file system` (the project's note about a tmpfs on `/lib/supertokens/temp` is not enough). The core takes up to a minute to answer after the container starts (the first probes get a 404 from Tomcat); `/hello` then answers 200 and the API answers 401 without the `api-key` header. It is published on `127.0.0.1` only. The image tags have no `v` (`12.5.2`).
+
+### traceway
+
+**The default is the edition the project recommends and its quick start uses: the single container with DuckDB** (`:duckdb`). The official compose (the `:minimal` image with ClickHouse and PostgreSQL) and the all-in-one image are not offered. Measured: the whole ladder is accepted — `ReadOnly=true` with `/tmp` as tmpfs, every capability dropped, `NoNewPrivileges` — once two things are set: `UserNS=keep-id:uid=1000,gid=1000` (the image runs as root and writes `/data`), and `PORTS=8080` in the environment, because the backend listens on `:80` by default and without `NET_BIND_SERVICE` it says `bind: permission denied` and nothing answers. `/health` answers 200. The image tag carries the component and the edition (`v2.1.19-duckdb`), while the releases are tagged `cli/v2.1.19` and `backend/v2.1.19`, so the updater has nothing to follow (`upstream` is `-`) and the version is changed by hand.
 
 ### trilium
 

@@ -1,0 +1,5 @@
+[Unit]
+Description=SuperTokens network
+
+[Network]
+NetworkName=supertokens-net

@@ -1,0 +1,36 @@
+[Unit]
+Description=Quackback upload bucket (made once in the object store, then idle)
+After=quackback-silo.service
+Requires=quackback-silo.service
+
+[Container]
+Image=docker.io/pgsty/mc:RELEASE.2026-09-16T00-00-00Z@sha256:cfc83108c3abb371f8fb84d99c1fdc88f8c237e022409b0081fb7c0a3be634dd
+ContainerName=quackback-silo-init
+Exec=-c 'mc --config-dir /tmp/mc alias set local http://quackback-silo:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" && mc --config-dir /tmp/mc mb --ignore-existing local/quackback && exec sleep infinity'
+Entrypoint=/bin/sh
+
+Network=quackback-net.network
+
+EnvironmentFile=%h/.config/containers/env/quackback-silo.env
+Secret=quackback-s3-secret,type=env,target=MINIO_ROOT_PASSWORD
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+DropCapability=ALL
+PidsLimit=64
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL mc --config-dir /tmp/mc stat local/quackback >/dev/null || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Kept",
+  "short_desc": {
+    "en": "Google Keep-style notes that sync across your devices.",
+    "pt": "Notas no estilo do Keep que sincronizam entre os aparelhos."
+  },
+  "description": {
+    "en": "An offline-first notes app with a web client, native iOS and Android apps and optional sync to your own server: labels, checklists, reminders, sharing, single sign-on (OIDC), an MCP endpoint, and scheduled SQLite backups",
+    "pt": "Um app de notas que funciona offline, com cliente web, apps nativos para iOS e Android e sincronização opcional com o seu servidor: etiquetas, listas, lembretes, compartilhamento, login único (OIDC), um endpoint MCP e backups agendados do SQLite"
+  },
+  "author": "ericerkz",
+  "website": "https://keepitkept.xyz/",
+  "source": "https://github.com/ericerkz/kept",
+  "docs": "https://github.com/ericerkz/kept#readme",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["notes"],
+  "config": { "kept.env.example": "%h/.config/containers/env/kept.env" },
+  "icon": { "bg": "#fff8e1", "bg2": "#ffecb3" },
+  "units": { "kept": { "upstream": "ericerkz/kept", "image": "{version}" } }
+}

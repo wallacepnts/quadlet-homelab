@@ -1,0 +1,26 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "OvertChat",
+  "short_desc": {
+    "en": "A simpler self-hosted chat for your own models.",
+    "pt": "Um chat auto-hospedado mais simples para os seus modelos."
+  },
+  "description": {
+    "en": "A lighter alternative to Open WebUI: bring your own API keys or local models (Ollama, vLLM, llama.cpp, LM Studio, any OpenAI-compatible server), with native Android, iOS and desktop clients. The default is the project's minimal stack, the app and Redis; SQLite holds the data",
+    "pt": "Uma alternativa mais leve ao Open WebUI: traga as suas chaves de API ou modelos locais (Ollama, vLLM, llama.cpp, LM Studio, qualquer servidor compatível com a OpenAI), com clientes nativos para Android, iOS e desktop. O padrão é a pilha mínima do projeto, o app e o Redis; o SQLite guarda os dados"
+  },
+  "author": "yoloyash",
+  "source": "https://github.com/yoloyash/overtchat",
+  "docs": "https://github.com/yoloyash/overtchat/blob/main/docs/deploy.md",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "AI",
+  "tags": ["ai", "chat"],
+  "secrets": { "overtchat-auth-secret": "rand-hex 32" },
+  "config": { "overtchat.env.example": "%h/.config/containers/env/overtchat.env" },
+  "icon": { "bg": "#eef0f4", "bg2": "#dde1ea" },
+  "units": {
+    "overtchat": { "upstream": "yoloyash/overtchat", "image": "{version}" },
+    "overtchat-redis": { "upstream": "-" }
+  }
+}

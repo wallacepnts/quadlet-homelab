@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-202 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+214 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (362 das 372 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (382 das 392 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -221,11 +221,14 @@ aqui.
 | <img src="../../apps/doory/icon.png" width="48" height="48" alt=""> | [Doory](../../apps/doory) | Um editor de design de código aberto, alternativa ao Canva. |
 | <img src="../../apps/downtify/icon.svg" width="48" height="48" alt=""> | [Downtify](../../apps/downtify) | Baixe músicas e playlists do Spotify. |
 | <img src="../../apps/dozzle/icon.svg" width="48" height="48" alt=""> | [Dozzle](../../apps/dozzle) | Leia os logs dos seus containers no navegador. |
+| <img src="../../apps/ech0/icon.svg" width="48" height="48" alt=""> | [Ech0](../../apps/ech0) | Um microblog pessoal para as suas ideias. |
 | <img src="../../apps/edentext/icon.svg" width="48" height="48" alt=""> | [EdenText](../../apps/edentext) | Um editor de texto no navegador, para docx e odt. |
 | <img src="../../apps/esphome/icon.svg" width="48" height="48" alt=""> | [ESPHome](../../apps/esphome) | Crie firmware para dispositivos ESP32 e ESP8266. |
 | <img src="../../apps/excalidash/icon.svg" width="48" height="48" alt=""> | [ExcaliDash](../../apps/excalidash) | Um lugar para organizar e compartilhar desenhos do Excalidraw. |
+| <img src="../../apps/excaliself/icon.svg" width="48" height="48" alt=""> | [Excaliself](../../apps/excaliself) | Excalidraw com contas, pastas e colaboração ao vivo. |
 | <img src="../../apps/faved/icon.svg" width="48" height="48" alt=""> | [Faved](../../apps/faved) | Um lugar simples para guardar favoritos. |
 | <img src="../../apps/favicons/icon.svg" width="48" height="48" alt=""> | [Favicons](../../apps/favicons) | Devolve o logo de qualquer site como um SVG pequeno. |
+| <img src="../../apps/fcaptcha/icon.svg" width="48" height="48" alt=""> | [FCaptcha](../../apps/fcaptcha) | Um CAPTCHA invisível e auto-hospedado que reconhece agentes de IA. |
 | <img src="../../apps/ferdium-server/icon.svg" width="48" height="48" alt=""> | [Ferdium Server](../../apps/ferdium-server) | Um servidor de sincronização para o app Ferdium. |
 | <img src="../../apps/filebrowser/icon.svg" width="48" height="48" alt=""> | [FileBrowser Quantum](../../apps/filebrowser) | Um gerenciador de arquivos no navegador. |
 | <img src="../../apps/financial-dashboard/icon.svg" width="48" height="48" alt=""> | [Financial Dashboard](../../apps/financial-dashboard) | Um painel para celular do Firefly III. |
@@ -239,7 +242,9 @@ aqui.
 | <img src="../../apps/ghostfolio/icon.svg" width="48" height="48" alt=""> | [Ghostfolio](../../apps/ghostfolio) | Acompanhe ações, ETFs e criptomoedas numa carteira só. |
 | <img src="../../apps/gitea/icon.svg" width="48" height="48" alt=""> | [Gitea](../../apps/gitea) | Um servidor Git simples para o seu código. |
 | <img src="../../apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](../../apps/gitea-runner) | Executa os fluxos automáticos do seu Gitea. |
+| <img src="../../apps/glitchtip/icon.svg" width="48" height="48" alt=""> | [GlitchTip](../../apps/glitchtip) | Rastreamento de erros compatível com o Sentry, uptime e logs. |
 | <img src="../../apps/gluetun/icon.svg" width="48" height="48" alt=""> | [Gluetun](../../apps/gluetun) | Um cliente de VPN em container para outros containers. |
+| <img src="../../apps/gotify/icon.png" width="48" height="48" alt=""> | [Gotify](../../apps/gotify) | Um servidor simples para enviar e receber notificações push. |
 | <img src="../../apps/grafana/icon.svg" width="48" height="48" alt=""> | [Grafana](../../apps/grafana) | Gráficos e painéis para os seus dados. |
 | <img src="../../apps/grimorio/icon.svg" width="48" height="48" alt=""> | [Grimório](../../apps/grimorio) | Monte, teste e jogue os seus decks de Magic: The Gathering. |
 | <img src="../../apps/grocy/icon.svg" width="48" height="48" alt=""> | [Grocy](../../apps/grocy) | Mercado, estoque e tarefas da casa. |
@@ -263,6 +268,7 @@ aqui.
 | <img src="../../apps/jellyglance/icon.svg" width="48" height="48" alt=""> | [JellyGlance](../../apps/jellyglance) | Um painel para o seu servidor Jellyfin. |
 | <img src="../../apps/karakeep/icon.svg" width="48" height="48" alt=""> | [Karakeep](../../apps/karakeep) | Guarde e pesquise seus favoritos. |
 | <img src="../../apps/karaoke-eternal/icon.png" width="48" height="48" alt=""> | [Karaoke Eternal](../../apps/karaoke-eternal) | Faça festas de karaokê com as suas próprias músicas. |
+| <img src="../../apps/kept/icon.png" width="48" height="48" alt=""> | [Kept](../../apps/kept) | Notas no estilo do Keep que sincronizam entre os aparelhos. |
 | <img src="../../apps/kimai/icon.svg" width="48" height="48" alt=""> | [Kimai](../../apps/kimai) | Controle de horas para autônomos e equipes. |
 | <img src="../../apps/kiwix/icon.svg" width="48" height="48" alt=""> | [Kiwix](../../apps/kiwix) | Leia a Wikipédia e outras bibliotecas sem internet. |
 | <img src="../../apps/koffan/icon.webp" width="48" height="48" alt=""> | [Koffan](../../apps/koffan) | Uma lista de compras compartilhada. |
@@ -309,8 +315,10 @@ aqui.
 | <img src="../../apps/opnform/icon.svg" width="48" height="48" alt=""> | [OpnForm](../../apps/opnform) | Um construtor de formulários: pesquisas, quizzes e inscrições. |
 | <img src="../../apps/optistack/icon.svg" width="48" height="48" alt=""> | [OptiStack](../../apps/optistack) | Controle suplementos e confira interações. |
 | <img src="../../apps/outline/icon.svg" width="48" height="48" alt=""> | [Outline](../../apps/outline) | Uma base de conhecimento rápida e colaborativa para a equipe. |
+| <img src="../../apps/overtchat/icon.svg" width="48" height="48" alt=""> | [OvertChat](../../apps/overtchat) | Um chat auto-hospedado mais simples para os seus modelos. |
 | <img src="../../apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](../../apps/owncloud) | A sua própria nuvem de arquivos. |
 | <img src="../../apps/owntracks/icon.svg" width="48" height="48" alt=""> | [OwnTracks](../../apps/owntracks) | Registre a sua localização pelo celular. |
+| <img src="../../apps/oxynote/icon.png" width="48" height="48" alt=""> | [Oxynote](../../apps/oxynote) | Uma wiki técnica com gráficos e logs ao vivo dentro das páginas. |
 | <img src="../../apps/pairdrop/icon.svg" width="48" height="48" alt=""> | [PairDrop](../../apps/pairdrop) | Mande arquivos entre seus aparelhos pelo navegador. |
 | <img src="../../apps/paperless-ngx/icon.svg" width="48" height="48" alt=""> | [Paperless-ngx](../../apps/paperless-ngx) | Digitalize e pesquise os seus documentos de papel. |
 | <img src="../../apps/penpot/icon.svg" width="48" height="48" alt=""> | [Penpot](../../apps/penpot) | A ferramenta de design e prototipagem de código aberto. |
@@ -330,6 +338,7 @@ aqui.
 | <img src="../../apps/proxmox/icon.svg" width="48" height="48" alt=""> | [Proxmox VE](../../apps/proxmox) | Experimente o sistema de virtualização Proxmox. |
 | <img src="../../apps/qbittorrent/icon.svg" width="48" height="48" alt=""> | [qBittorrent](../../apps/qbittorrent) | Um cliente de torrent com interface web. |
 | <img src="../../apps/qemu/icon.svg" width="48" height="48" alt=""> | [QEMU](../../apps/qemu) | Linux ou qualquer ISO num container, visto pelo navegador. |
+| <img src="../../apps/quackback/icon.png" width="48" height="48" alt=""> | [Quackback](../../apps/quackback) | Feedback de clientes, caixa de suporte, roadmap e changelog. |
 | <img src="../../apps/rackpad/icon.svg" width="48" height="48" alt=""> | [Rackpad](../../apps/rackpad) | Inventário de racks, dispositivos e redes. |
 | <img src="../../apps/radarr/icon.svg" width="48" height="48" alt=""> | [Radarr](../../apps/radarr) | Gerenciador de coleção de filmes. |
 | <img src="../../apps/radicale/icon.svg" width="48" height="48" alt=""> | [Radicale](../../apps/radicale) | Um servidor de calendários e contatos. |
@@ -348,13 +357,16 @@ aqui.
 | <img src="../../apps/seerr/icon.svg" width="48" height="48" alt=""> | [Seerr](../../apps/seerr) | Peça filmes e séries para o seu servidor de mídia. |
 | <img src="../../apps/sonarr/icon.svg" width="48" height="48" alt=""> | [Sonarr](../../apps/sonarr) | Gerenciador de coleção de séries. |
 | <img src="../../apps/staaash/icon.svg" width="48" height="48" alt=""> | [Staaash](../../apps/staaash) | Um drive para o seu homelab: arquivos, sincronização e links. |
+| <img src="../../apps/stealthy-auto-browse/icon.svg" width="48" height="48" alt=""> | [Stealthy Auto Browse](../../apps/stealthy-auto-browse) | Um navegador furtivo que uma API HTTP ou um agente de IA controla. |
 | <img src="../../apps/stirling-pdf/icon.svg" width="48" height="48" alt=""> | [Stirling-PDF](../../apps/stirling-pdf) | Edite e converta arquivos PDF. |
+| <img src="../../apps/supertokens/icon.svg" width="48" height="48" alt=""> | [SuperTokens](../../apps/supertokens) | O núcleo de autenticação com o qual o seu backend conversa. |
 | <img src="../../apps/syncthing/icon.svg" width="48" height="48" alt=""> | [Syncthing](../../apps/syncthing) | Sincronize arquivos entre os seus dispositivos. |
 | <img src="../../apps/dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](../../apps/dsm) | Synology DSM num container. |
 | <img src="../../apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](../../apps/toolbx) | Shells Linux descartáveis para experimentar coisas. |
 | <img src="../../apps/tor/icon.svg" width="48" height="48" alt=""> | [Tor](../../apps/tor) | Um proxy que passa o seu tráfego pela rede Tor. |
 | <img src="../../apps/torqvoice/icon.svg" width="48" height="48" alt=""> | [Torqvoice](../../apps/torqvoice) | Gestão de oficina para serviços automotivos. |
 | <img src="../../apps/traccar/icon.svg" width="48" height="48" alt=""> | [Traccar](../../apps/traccar) | Rastreie veículos e dispositivos por GPS. |
+| <img src="../../apps/traceway/icon.svg" width="48" height="48" alt=""> | [Traceway](../../apps/traceway) | Logs, traces, métricas e erros nativos do OpenTelemetry. |
 | <img src="../../apps/trilium/icon.svg" width="48" height="48" alt=""> | [Trilium Notes](../../apps/trilium) | Uma árvore de notas para montar a sua base de conhecimento. |
 | <img src="../../apps/tsdproxy/icon.svg" width="48" height="48" alt=""> | [tsdproxy](../../apps/tsdproxy) | Coloca os seus apps na sua tailnet automaticamente. |
 | <img src="../../apps/umami/icon.svg" width="48" height="48" alt=""> | [Umami](../../apps/umami) | Análise de acessos simples e que respeita a privacidade. |
