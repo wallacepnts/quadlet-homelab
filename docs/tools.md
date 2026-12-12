@@ -618,8 +618,10 @@ recordings), when they exist.
   `name (1)`, and a cut upload leaves nothing), **New folder**, **Rename**, **Copy / Cut / Paste** (across folders and
   apps), **Delete** (asked twice) and an editor for a whole text file. Select with the checkboxes; the actions follow
   the selection.
-- **The panel warns, it does not stop you:** changing the files of a running app can corrupt its data (a database
-  copied while it writes). Stop the app first.
+- **Search, move, zip:** the search box finds names under the folder (all volumes at the app level; up to 200 hits);
+  drag files onto a folder to move them; **Zip** downloads the selection as one archive (up to 4 GiB).
+- **Limits and lock:** an upload over 8 GiB (`QH_FILES_UPLOAD_MAX`) or that would leave under 512 MiB free is refused;
+  delete, cut and rename are refused while the app runs (stop it first). Upload, copy and edit stay open.
 - **Ownership:** what is created takes the owner of the folder it lands in, so the app that owns that folder can read
   it back. The work runs in `podman unshare`, where the files a container wrote, which belong to a subuid, can be
   read and written at all (`hostctl.py fs-*`).

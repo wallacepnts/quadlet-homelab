@@ -1425,3 +1425,7 @@ form.stack { display: grid; gap: var(--s-2); max-width: 24rem; margin: var(--s-3
 .tfa .qr { display: block; margin: var(--s-3) 0; border-radius: var(--r-sm); background: #fff; }
 .tfa-key, .tfa-codes { font-family: ui-monospace, monospace; word-break: break-all; user-select: all; }
 .tfa-codes { padding: var(--s-3); background: var(--bg); line-height: 1.7; }
+
+.dropt { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--card-2); }
+.fsearch { min-width: 12rem; }
+#f-bar .note { margin: 0; }

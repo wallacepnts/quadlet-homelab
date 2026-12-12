@@ -344,6 +344,97 @@ def fs_write(root, rel, nome, origem, overwrite=False, expected=None):
     return {"name": final}
 
 
+FIND_MAX = 200                        # results of one search; past this it says so
+FIND_DEPTH = 12
+ZIP_MAX = 4 << 30                     # bytes of one zip download: it is built as it is sent, so it is bounded up front
+
+
+def fs_find(root, rel, query):
+    """{"entries": [{path, name, type, size, mtime}], "truncated"}: what under `rel` has `query` in its name (case ignored), the
+    nearest first. A link is listed and never followed; a folder it cannot read is skipped."""
+    base = confine(root, rel)
+    q = (query or "").strip().lower()
+    if not q or len(q) > 200 or "\0" in q:
+        raise FsError(400, "query")
+    if not os.path.isdir(base):
+        raise FsError(400, "not a folder")
+    achados, fila = [], [(base, "", 0)]
+    while fila:
+        proximos = []
+        for pasta, prefixo, nivel in fila:
+            try:
+                with os.scandir(pasta) as it:
+                    itens = sorted(it, key=lambda e: e.name.lower())
+            except OSError:
+                continue
+            for e in itens:
+                try:
+                    st = e.stat(follow_symlinks=False)
+                except OSError:
+                    continue
+                tipo = "link" if e.is_symlink() else "dir" if e.is_dir(follow_symlinks=False) else "file"
+                nome = os.fsdecode(e.name).encode("utf-8", "replace").decode()
+                caminho = f"{prefixo}{nome}"
+                if q in nome.lower():
+                    achados.append({"path": caminho, "name": nome, "type": tipo, "size": st.st_size if tipo == "file" else None,
+                                    "mtime": int(st.st_mtime)})
+                    if len(achados) > FIND_MAX:
+                        return {"entries": achados[:FIND_MAX], "truncated": True}
+                if tipo == "dir" and nivel + 1 < FIND_DEPTH:
+                    proximos.append((os.path.join(pasta, e.name), caminho + "/", nivel + 1))
+        fila = proximos
+    return {"entries": achados, "truncated": False}
+
+
+def zip_plan(root, rel, names):
+    """([(real path, name in the zip)], total bytes) for the names picked in the folder `rel`: folders whole, links left out.
+    FsError(413) when the total is over ZIP_MAX, before a byte is written."""
+    arquivos, total = [], 0
+    for nome in names:
+        clean_name(nome)
+        raiz = confine(root, "/".join(x for x in (rel, nome) if x), final_link=True)
+        if os.path.islink(raiz):
+            continue
+        if os.path.isfile(raiz):
+            arquivos.append((raiz, nome))
+            total += os.path.getsize(raiz)
+            continue
+        for atual, pastas, fls in os.walk(raiz):
+            pastas[:] = [d for d in pastas if not os.path.islink(os.path.join(atual, d))]
+            relativo = os.path.relpath(atual, os.path.dirname(raiz))
+            if not fls and not pastas:
+                arquivos.append((atual, relativo + "/"))
+            for f in fls:
+                real = os.path.join(atual, f)
+                if os.path.islink(real) or not os.path.isfile(real):
+                    continue
+                arquivos.append((real, os.path.join(relativo, f)))
+                total += os.path.getsize(real)
+        if total > ZIP_MAX:
+            break
+    if total > ZIP_MAX:
+        raise FsError(413, "too big")
+    if not arquivos:
+        raise FsError(400, "nothing to pack")
+    return arquivos, total
+
+
+def fs_zip(root, rel, names, saida):
+    """Writes a zip of the names picked in `rel` to `saida` (a stream that cannot seek: the sizes follow each file)."""
+    import zipfile
+    arquivos, _ = zip_plan(root, rel, names)
+    with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED, compresslevel=1, allowZip64=True) as z:
+        for real, arc in arquivos:
+            try:
+                if arc.endswith("/"):
+                    z.writestr(arc, b"")
+                else:
+                    z.write(real, arc)
+            except OSError:
+                continue                 # a file that went away or cannot be read is left out, the rest goes
+    return {"files": len(arquivos)}
+
+
 def _cli(argv):
     """`hostctl.py fs-<op> ROOT REL ...`: what the store runs inside `podman unshare`."""
     op, raiz, rel = argv[0], argv[1], argv[2] if len(argv) > 2 else ""
@@ -362,6 +453,11 @@ def _cli(argv):
             sys.stdout.write(json.dumps(fs_delete(raiz, rel)))
         elif op in ("fs-copy", "fs-move"):
             sys.stdout.write(json.dumps((fs_copy if op == "fs-copy" else fs_move)(raiz, rel, argv[3], argv[4])))
+        elif op == "fs-find":
+            sys.stdout.write(json.dumps(fs_find(raiz, rel, argv[3])))
+        elif op == "fs-zip":
+            zip_plan(raiz, rel, argv[3:])           # refused before the first byte, so the store can still answer with an error
+            fs_zip(raiz, rel, argv[3:], sys.stdout.buffer)
         elif op == "fs-write":
             sys.stdout.write(json.dumps(fs_write(raiz, rel, argv[3], sys.stdin.buffer, argv[4:5] == ["1"],
                                                   int(argv[5]) if len(argv) > 5 else None)))
@@ -369,8 +465,8 @@ def _cli(argv):
             return 2
     except FsError as e:
         # fs-cat has the file's bytes on stdout, so its error goes to stderr and the exit code says it failed
-        (sys.stderr if op == "fs-cat" else sys.stdout).write(json.dumps({"error": str(e), "code": e.code}))
-        return 3 if op == "fs-cat" else 0
+        (sys.stderr if op in ("fs-cat", "fs-zip") else sys.stdout).write(json.dumps({"error": str(e), "code": e.code}))
+        return 3 if op in ("fs-cat", "fs-zip") else 0
     return 0
 
 
@@ -555,6 +651,33 @@ def selftest():
         assert subprocess.run([sys.executable, __file__, "fs-cat", str(raiz), "data/b.txt"], capture_output=True).stdout == b"hello\n"
         bad = subprocess.run([sys.executable, __file__, "fs-cat", str(raiz), "data/escape"], capture_output=True)
         assert bad.returncode == 3 and bad.stdout == b"", "a refused file gives no bytes"
+        # search: by name, case ignored, nearest first, links listed and not entered
+        (raiz / "zdir/novo/sub").mkdir(parents=True)
+        (raiz / "zdir/b.txt").write_text("b")
+        (raiz / "zdir/novo/Relatorio.TXT").write_text("x")
+        (raiz / "zdir/novo/sub/relatorio-2.md").write_text("y")
+        ach = fs_find(raiz, "zdir", "RELAT")
+        assert [e["path"] for e in ach["entries"]] == ["novo/Relatorio.TXT", "novo/sub/relatorio-2.md"] and not ach["truncated"], ach
+        recusa(fs_find, raiz, "zdir", "  ")
+        recusa(fs_find, raiz, "../x", "a", code=400)
+        for i in range(FIND_MAX + 5):
+            (raiz / "zdir" / f"many{i}.dat").write_text("")
+        ach = fs_find(raiz, "zdir", "many")
+        assert len(ach["entries"]) == FIND_MAX and ach["truncated"] is True
+        # zip: a file and a folder, links left out, sizes checked before writing
+        import io, zipfile as _z
+        (raiz / "zdir/novo/sub/seg").symlink_to("/etc/passwd")
+        buf = io.BytesIO()
+        assert fs_zip(raiz, "zdir", ["novo", "b.txt"], buf)["files"] >= 3
+        nomes = sorted(_z.ZipFile(io.BytesIO(buf.getvalue())).namelist())
+        assert "b.txt" in nomes and "novo/Relatorio.TXT" in nomes and "novo/sub/relatorio-2.md" in nomes and not any(n.endswith("seg") for n in nomes), nomes
+        recusa(fs_zip, raiz, "zdir", ["nope"], io.BytesIO(), code=404)
+        recusa(fs_zip, raiz, "zdir", ["a/b"], io.BytesIO(), code=400)
+        _antes, globals()["ZIP_MAX"] = ZIP_MAX, 1
+        try:
+            recusa(fs_zip, raiz, "zdir", ["novo"], io.BytesIO(), code=413)
+        finally:
+            globals()["ZIP_MAX"] = _antes
     print("hostctl selftest: ok")
 
 

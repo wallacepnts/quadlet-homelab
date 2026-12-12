@@ -2894,9 +2894,12 @@ def files_change(d):
     op, path = d.get("op"), d.get("path", "")
     if not files_writable(path) or (op in ("copy", "move") and not files_writable(d.get("to", ""))):
         raise hostctl.FsError(403, "read only")
-    _, root, rel = files_split(path)
+    app, root, rel = files_split(path)
     if root is None:
         raise hostctl.FsError(400, "choose a folder")
+    # What an app has open is not taken out from under it: stop it from the panel first (copying and sending files in stays allowed).
+    if op in ("delete", "move", "rename") and files_app_running(app):
+        raise hostctl.FsError(409, "app running")
     if op == "mkdir":
         return files_exec("fs-mkdir", root, rel, str(d.get("name", "")))
     if op == "rename":
@@ -2920,7 +2923,64 @@ def files_list(path):
     try:
         rc, out, err = files_run("fs-ls", root, rel)
     except RuntimeError:
-        return hostctl.fs_list(root, rel)
+        return {**hostctl.fs_list(root, rel), "limits": files_limits(root), "running": files_app_running(app)}
+    d = json.loads(out or b"{}")
+    if "error" in d:
+        raise hostctl.FsError(d["code"], d["error"])
+    return {**d, "limits": files_limits(root), "running": files_app_running(app)}
+
+
+FILES_UPLOAD_MAX = int(os.environ.get("QH_FILES_UPLOAD_MAX") or 8 << 30)      # bytes of one uploaded file
+FILES_RESERVE = 512 << 20                                                       # free space an upload never takes
+
+
+def files_limits(root):
+    """{"upload_max", "free"}: the biggest file the panel takes, and what the disk under the folder has left after the reserve."""
+    try:
+        livre = max(shutil.disk_usage(root).free - FILES_RESERVE, 0)
+    except OSError:
+        livre = None
+    return {"upload_max": FILES_UPLOAD_MAX, "free": livre}
+
+
+def files_check_upload(root, n):
+    """FsError for an upload that is over the limit or would eat the disk, before a byte is read."""
+    lim = files_limits(root)
+    if n > lim["upload_max"]:
+        raise hostctl.FsError(413, "too big")
+    if lim["free"] is not None and n > lim["free"]:
+        raise hostctl.FsError(507, "disk full")
+
+
+def files_app_running(app):
+    """True when a unit of the app is running: its data is open, and a file taken from under it breaks it."""
+    if not app or app.startswith("@") or not service_dir(app):
+        return False
+    if "QH_FILES_RUNNING" in os.environ:                          # the tests, which have no systemd
+        return app in os.environ["QH_FILES_RUNNING"].split(",")
+    if PREFIX:
+        return False
+    return any(subprocess.run(["systemctl", "--user", "is-active", "--quiet", f"{u.stem}.service"]).returncode == 0
+               for u in I.Service(app, PREFIX).units if u.suffix == ".container")
+
+
+def files_find(path, q):
+    """{"entries": [{path, name, type, ...}], "truncated"}: a name search under a folder; at an app's level, across its volumes."""
+    app, root, rel = files_split(path)
+    if app is None:
+        raise hostctl.FsError(400, "choose a folder")
+    q = (q or "").strip()
+    if root is None:
+        achados, cortado = [], False
+        for nome, raiz in sorted((files_roots(app) or {}).items()):
+            d = files_find(f"{app}/{nome}", q)
+            achados += [{**e, "path": f"{nome}/{e['path']}"} for e in d["entries"]]
+            cortado = cortado or d["truncated"]
+        return {"entries": achados[:hostctl.FIND_MAX], "truncated": cortado or len(achados) > hostctl.FIND_MAX}
+    try:
+        rc, out, err = files_run("fs-find", root, rel, q)
+    except RuntimeError:
+        return hostctl.fs_find(root, rel, q)
     d = json.loads(out or b"{}")
     if "error" in d:
         raise hostctl.FsError(d["code"], d["error"])
@@ -4228,6 +4288,7 @@ class Handler(BaseHTTPRequestHandler):
         if n < 0:
             raise hostctl.FsError(411, "length")
         hostctl.clean_name(nome)
+        files_check_upload(root, n)
         if PREFIX or not shutil.which("podman"):
             class Lido:
                 def __init__(s, f, restante):
@@ -4261,6 +4322,45 @@ class Handler(BaseHTTPRequestHandler):
         if "error" in d:
             raise hostctl.FsError(d["code"], d["error"])
         return self._json(200, d)
+
+    def _file_zip(self, path, names):
+        """The names picked in a folder, as one zip streamed while it is built. The size is checked before the first byte."""
+        app, root, rel = files_split(path)
+        if root is None:
+            raise hostctl.FsError(400, "choose a folder")
+        if not names or len(names) > 500:
+            raise hostctl.FsError(400, "names")
+        nome = (rel.rsplit("/", 1)[-1] or app or "files").lstrip("@") + ".zip"
+        cab = [("Content-Type", "application/zip"), ("X-Content-Type-Options", "nosniff"), ("Cache-Control", "no-store"),
+               ("Content-Disposition", "attachment; filename*=UTF-8''" + urllib.parse.quote(nome))]
+        if PREFIX or not shutil.which("podman"):
+            hostctl.zip_plan(root, rel, names)
+            self.send_response(200)
+            for k, v in cab:
+                self.send_header(k, v)
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            hostctl.fs_zip(root, rel, names, self.wfile)
+            return
+        proc = subprocess.Popen(["podman", "unshare", "python3", str(Path(hostctl.__file__).resolve()), "fs-zip", root, rel, *names],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            primeiro = proc.stdout.read(1 << 16)
+            if not primeiro and proc.wait() != 0:
+                erro = json.loads(proc.stderr.read() or b"{}")
+                raise hostctl.FsError(erro.get("code", 400), erro.get("error", "zip"))
+            self.send_response(200)
+            for k, v in cab:
+                self.send_header(k, v)
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            self.wfile.write(primeiro)
+            shutil.copyfileobj(proc.stdout, self.wfile, 1 << 20)
+        finally:
+            proc.kill()
+            proc.wait()
 
     def _file_download(self, path, inline=False):
         """A file of an app's folder, streamed as a download. Refused paths answer before a byte is sent."""
@@ -4545,6 +4645,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(200, {"path": q.get("path", ""), **files_list(q.get("path", ""))})
                 if url.path == "/api/files/preview":
                     return self._json(200, files_preview(q.get("path", "")))
+                if url.path == "/api/files/search":
+                    return self._json(200, {"path": q.get("path", ""), **files_find(q.get("path", ""), q.get("q", ""))})
+                if url.path == "/api/files/zip":
+                    return self._file_zip(q.get("path", ""), [x for x in parse_qs(url.query).get("name", []) if x])
                 if url.path == "/api/files/download":
                     return self._file_download(q.get("path", ""), q.get("inline") == "1")
             except hostctl.FsError as e:
@@ -6870,6 +6974,39 @@ def selftest():
             assert op(op="delete", path=base_f + "/sub/pw")[0] == 200 and not os.path.lexists(vol / "sub/pw") and Path("/etc/passwd").exists(), "a link goes, its target stays"
             assert op(op="delete", path=base_f + "/nope")[0] == 404
             assert op(op="wat", path=base_f)[0] == 400
+            # search, zip, the size limit and the lock on a running app
+            achou = json.loads(pedir(f"/api/files/search?path={Q(base_f)}&q=S.TXT", headers=ok)[2])
+            assert "sub/s.txt" in [e["path"] for e in achou["entries"]], achou
+            assert pedir(f"/api/files/search?path={Q(base_f)}&q=", headers=ok)[0] == 400, "an empty search is refused"
+            assert pedir(f"/api/files/search?path=&q=a", headers=ok)[0] == 400, "no search at the top"
+            via_app = json.loads(pedir(f"/api/files/search?path={Q(base_f.split('/')[0])}&q=s.txt", headers=ok)[2])
+            assert any(e["path"].endswith("sub/s.txt") for e in via_app["entries"]), via_app
+            st, cab, corpo = pedir(f"/api/files/zip?path={Q(base_f)}&name=sub", headers=ok)
+            import io, zipfile as _zf
+            assert st == 200 and "sub/s.txt" in _zf.ZipFile(io.BytesIO(corpo)).namelist(), (st, corpo[:80])
+            assert pedir(f"/api/files/zip?path={Q(base_f)}&name=nope", headers=ok)[0] == 404
+            assert pedir(f"/api/files/zip?path={Q(base_f)}", headers=ok)[0] == 400, "a zip of nothing"
+            assert pedir(f"/api/files/zip?path={Q(base_f)}&name=..%2Fx", headers=ok)[0] == 400
+            limite = FILES_UPLOAD_MAX
+            globals()["FILES_UPLOAD_MAX"] = 4
+            try:
+                assert pedir(f"/api/files/upload?path={Q(base_f + '/sub')}&name=big.bin", b"12345", api)[0] == 413, "over the limit"
+                assert pedir(f"/api/files/upload?path={Q(base_f + '/sub')}&name=ok.bin", b"1234", api)[0] == 200
+                lim = json.loads(pedir(f"/api/files?path={Q(base_f)}", headers=ok)[2])["limits"]
+                assert lim["upload_max"] == 4 and lim["free"] is not None, lim
+            finally:
+                globals()["FILES_UPLOAD_MAX"] = limite
+            os.environ["QH_FILES_RUNNING"] = base_f.split("/")[0]
+            try:
+                assert op(op="delete", path=base_f + "/sub/s.txt")[0] == 409 and (vol / "sub/s.txt").exists(), "a running app's data is not deleted"
+                assert op(op="move", path=base_f + "/sub/s.txt", to=base_f)[0] == 409
+                assert op(op="rename", path=base_f + "/sub/s.txt", name="t.txt")[0] == 409
+                assert op(op="copy", path=base_f + "/sub/s.txt", to=base_f)[0] == 200, "copying out is allowed"
+                assert op(op="mkdir", path=base_f, name="nova")[0] == 200, "so is making a folder"
+                assert json.loads(pedir(f"/api/files?path={Q(base_f)}", headers=ok)[2])["running"] is True
+            finally:
+                del os.environ["QH_FILES_RUNNING"]
+            assert op(op="delete", path=base_f + "/nova")[0] == 200 and op(op="delete", path=base_f + "/s.txt")[0] == 200, "stopped, it is free again"
             # read-only roots: the units and the .env files can be looked at, never changed; the secrets are not reachable
             Path(tmp, ".config/containers/env").mkdir(parents=True, exist_ok=True)
             Path(tmp, ".config/containers/env/x.env").write_text("A=1\n")

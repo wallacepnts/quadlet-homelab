@@ -92,6 +92,9 @@ const T = {
     fGrid: "Grade", fList: "Lista", fColName: "Nome", fColSize: "Tamanho", fColDate: "Modificado", fPlaces: "Locais",
     fUpload: "Enviar", fNewFolder: "Nova pasta", fRename: "Renomear", fCopy: "Copiar", fCut: "Recortar", fPaste: "Colar", fDelete: "Apagar",
     fSure: (n) => `Confirmar: apagar ${n} ${n === 1 ? "item" : "itens"}`, fCancel: "Cancelar", fOk: "OK", fName: "Nome", fSel: (n) => `${n} selecionado${n === 1 ? "" : "s"}`,
+    fSearch: "Buscar pelo nome", fSearchIn: (q) => `Resultados para "${q}"`, fSearchNone: "Nada encontrado.", fSearchMore: "Só os primeiros resultados: refine a busca.",
+    fZip: "Baixar em zip", fMoved: (n, dest) => `${n} movido${n === 1 ? "" : "s"} para ${dest}.`, fRunning: "App em execução: não dá para apagar, mover nem renomear os arquivos dele.",
+    fLocked: "O app está em execução: pare-o antes de apagar, mover ou renomear arquivos dele.", fTooBig: (max) => `Passa do limite de envio (${max}).`, fNoSpace: "Não cabe no disco.",
     fSending: (i, n, nome) => `Enviando ${i} de ${n}: ${nome}`, fSent: (n) => `${n} enviado${n === 1 ? "" : "s"}.`, fDrop: "Solte os arquivos aqui para enviar", fReadHere: "Escolha uma pasta de um app para mexer nos arquivos.",
     fEdit: "Editar", fSave: "Salvar", fSaved: "Salvo.", fClip: (n, modo) => `${n} ${modo === "move" ? "recortado" : "copiado"}${n === 1 ? "" : "s"}`, fExists: "Já existe.", fRefresh: "Atualizar", fSelectAll: "Selecionar tudo",
     
@@ -384,6 +387,9 @@ const T = {
     fGrid: "Grid", fList: "List", fColName: "Name", fColSize: "Size", fColDate: "Modified", fPlaces: "Places",
     fUpload: "Upload", fNewFolder: "New folder", fRename: "Rename", fCopy: "Copy", fCut: "Cut", fPaste: "Paste", fDelete: "Delete",
     fSure: (n) => `Confirm: delete ${n} ${n === 1 ? "item" : "items"}`, fCancel: "Cancel", fOk: "OK", fName: "Name", fSel: (n) => `${n} selected`,
+    fSearch: "Search by name", fSearchIn: (q) => `Results for "${q}"`, fSearchNone: "Nothing found.", fSearchMore: "Only the first results: narrow the search.",
+    fZip: "Download as zip", fMoved: (n, dest) => `${n} moved to ${dest}.`, fRunning: "The app is running: its files cannot be deleted, moved or renamed.",
+    fLocked: "The app is running: stop it before deleting, moving or renaming its files.", fTooBig: (max) => `Over the upload limit (${max}).`, fNoSpace: "It does not fit on the disk.",
     fSending: (i, n, nome) => `Uploading ${i} of ${n}: ${nome}`, fSent: (n) => `${n} uploaded.`, fDrop: "Drop the files here to upload", fReadHere: "Open a folder of an app to work on its files.",
     fEdit: "Edit", fSave: "Save", fSaved: "Saved.", fClip: (n, modo) => `${n} ${modo === "move" ? "cut" : "copied"}`, fExists: "Already exists.", fRefresh: "Refresh", fSelectAll: "Select all",
     
@@ -5867,7 +5873,10 @@ $("panel").addEventListener("close", () => { closeLogs(); renderLogsPage(); });
 $("files-btn").addEventListener("click", () => openFiles(""));
 $("lw-close").addEventListener("click", () => $("logwin").close());
 $("logwin").addEventListener("close", () => { closeLogs(); fill($("lw-body")); });      // the stream ends with the window
-$("files-page").addEventListener("dragover", (ev) => { ev.preventDefault(); $("files-page").classList.add("drop"); });
+$("files-page").addEventListener("dragover", (ev) => {
+  if (![...((ev.dataTransfer || {}).types || [])].includes("Files")) return;          // a move inside the list is not an upload
+  ev.preventDefault(); $("files-page").classList.add("drop");
+});
 $("files-page").addEventListener("dragleave", () => $("files-page").classList.remove("drop"));
 $("files-page").addEventListener("drop", (ev) => {
   ev.preventDefault();
@@ -6288,12 +6297,14 @@ async function renderFiles(path, msg = "") {
   let r;
   try { r = await api(`/api/files?path=${encodeURIComponent(path)}`); }
   catch (e) { fill($("f-body"), h("p", { class: "bad" }, e.status === 403 ? t("filesDenied") : String(e.message))); fill($("f-bar")); return; }
+  S.flimits = r.limits || null;
   const gravavel = fsCanWrite(partes);
   const quais = r.entries.filter((e) => S.fsel.has(e.name));
   const nSel = quais.length;
   const caminhoDe = (e) => fsJoin(path, e.name);
   const refresca = (m = "") => renderFiles(path, m);
-  const erro = (e) => refresca(e.status === 409 ? t("fExists") : String(e.message));
+  const erro = (e) => refresca(e.status === 409 && /running/.test(e.message) ? t("fLocked") : e.status === 409 ? t("fExists")
+    : e.status === 413 ? t("fTooBig")(bytes(((S.flimits || {}).upload_max) || 0)) : e.status === 507 ? t("fNoSpace") : String(e.message));
 
   // The bar: what can be done here and with the selection.
   const barra = [];
@@ -6318,7 +6329,8 @@ async function renderFiles(path, msg = "") {
       } }, `${t("fPaste")} (${S.fclip.paths.length})`));
   }
   if (nSel) {
-    barra.push(h("span", { class: "muted" }, t("fSel")(nSel)));
+    barra.push(h("span", { class: "muted" }, t("fSel")(nSel)),
+      h("a", { class: "btn ghost", download: "", href: `/api/files/zip?path=${encodeURIComponent(path)}&${quais.map((e) => `name=${encodeURIComponent(e.name)}`).join("&")}` }, t("fZip")));
     if (gravavel) {
       barra.push(h("button", { type: "button", class: "ghost", onclick: () => { S.fclip = { mode: "copy", paths: quais.map(caminhoDe) }; refresca(); } }, t("fCopy")),
         h("button", { type: "button", class: "ghost", onclick: () => { S.fclip = { mode: "move", paths: quais.map(caminhoDe) }; refresca(); } }, t("fCut")));
@@ -6330,6 +6342,12 @@ async function renderFiles(path, msg = "") {
       } }, t("fDelete"));
       barra.push(apagar);
     }
+  }
+  if (r.running && gravavel) barra.push(h("span", { class: "note", title: t("fRunning") }, t("fRunning")));
+  if (partes.length) {
+    const busca = h("input", { type: "search", class: "fsearch", placeholder: t("fSearch"), "aria-label": t("fSearch"), autocomplete: "off" });
+    busca.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); const v = busca.value.trim(); if (v) searchFiles(path, v); } });
+    barra.push(busca);
   }
   if (S.fclip && !gravavel) barra.push(h("span", { class: "muted" }, t("fClip")(S.fclip.paths.length, S.fclip.mode)));
   barra.push(h("button", { type: "button", class: "ghost push", onclick: () => { S.fview = S.fview === "grid" ? "list" : "grid"; localStorage.setItem("qh-fview", S.fview); refresca(); } },
@@ -6345,6 +6363,35 @@ async function renderFiles(path, msg = "") {
     c.addEventListener("change", () => { c.checked ? S.fsel.add(e.name) : S.fsel.delete(e.name); refresca(); });
     return c;
   };
+  // Drag: what is picked (the selection if the dragged item is in it) goes into a folder of this list by a move.
+  const arraste = (el, e) => {
+    if (!gravavel) return el;
+    el.draggable = true;
+    el.addEventListener("dragstart", (ev) => {
+      const nomes = S.fsel.has(e.name) ? quais.map((x) => x.name) : [e.name];
+      ev.dataTransfer.setData("application/x-qh-files", JSON.stringify(nomes.map((n) => fsJoin(path, n))));
+      ev.dataTransfer.effectAllowed = "move";
+    });
+    return el;
+  };
+  const solta = (el, destino) => {
+    if (!gravavel) return el;
+    const nosso = (ev) => [...((ev.dataTransfer || {}).types || [])].includes("application/x-qh-files");
+    el.addEventListener("dragover", (ev) => { if (nosso(ev)) { ev.preventDefault(); ev.stopPropagation(); el.classList.add("dropt"); } });
+    el.addEventListener("dragleave", () => el.classList.remove("dropt"));
+    el.addEventListener("drop", async (ev) => {
+      if (!nosso(ev)) return;
+      ev.preventDefault(); ev.stopPropagation(); el.classList.remove("dropt");
+      const caminhos = JSON.parse(ev.dataTransfer.getData("application/x-qh-files") || "[]")
+        .filter((p) => p !== destino && !destino.startsWith(p + "/") && p.split("/").slice(0, -1).join("/") !== destino);
+      if (!caminhos.length) return;
+      try { for (const p of caminhos) await fsPost({ op: "move", path: p, to: destino }); } catch (er) { return erro(er); }
+      S.fsel = new Set();
+      refresca(t("fMoved")(caminhos.length, destino.split("/").pop()));
+    });
+    return el;
+  };
+  const alvo = (el, e) => (e.type === "dir" ? solta(arraste(el, e), caminhoDe(e)) : arraste(el, e));
   const nome = (e) => (topo && (!e.name.startsWith("@") || FS_RO.includes(e.name)) ? nomeApp(e.name) : e.name);
   const abrir = (e) => e.type === "dir"
     ? h("button", { type: "button", class: "fname dir", onclick: () => openFiles(fsJoin(path, e.name)) }, fsIcon(e, topo), h("span", { class: "nm" }, nome(e)))
@@ -6353,18 +6400,38 @@ async function renderFiles(path, msg = "") {
       : h("button", { type: "button", class: "fname", onclick: () => showFile(fsJoin(path, e.name), e, gravavel) }, fsIcon(e), h("span", { class: "nm" }, e.name));
   const dataDe = (e) => (e.mtime ? new Date(e.mtime * 1000).toLocaleDateString(S.lang === "pt" ? "pt-BR" : "en-GB") : "");
   const lista = S.fview === "grid"
-    ? h("div", { class: "fgrid" }, ...r.entries.map((e) => h("div", { class: `fcard${S.fsel.has(e.name) ? " sel" : ""}` },
-        gravavel ? h("span", { class: "chk" }, caixa(e)) : null, abrir(e))))
+    ? h("div", { class: "fgrid" }, ...r.entries.map((e) => alvo(h("div", { class: `fcard${S.fsel.has(e.name) ? " sel" : ""}` },
+        gravavel ? h("span", { class: "chk" }, caixa(e)) : null, abrir(e)), e)))
     : h("table", { class: "hist" },
         h("tr", {}, gravavel ? h("th", { class: "chk" }, todos) : null, h("th", {}, t("fColName")), h("th", { class: "num" }, t("fColSize")), h("th", { class: "num" }, t("fColDate"))),
-        ...r.entries.map((e) => h("tr", {}, gravavel ? h("td", { class: "chk" }, caixa(e)) : null, h("td", {}, abrir(e)),
-          h("td", { class: "num" }, e.size === null || e.size === undefined ? "" : bytes(e.size)), h("td", { class: "num" }, dataDe(e)))));
+        ...r.entries.map((e) => alvo(h("tr", {}, gravavel ? h("td", { class: "chk" }, caixa(e)) : null, h("td", {}, abrir(e)),
+          h("td", { class: "num" }, e.size === null || e.size === undefined ? "" : bytes(e.size)), h("td", { class: "num" }, dataDe(e))), e)));
   fsSide(partes);
   fill($("f-body"),
     h("p", { class: "muted" }, gravavel ? t("filesNote") : FS_RO.includes(partes[0]) ? t("filesRO") : t("fReadHere")),
     msg ? h("p", { class: "note" }, msg) : null,
     r.entries.length ? lista : h("p", { class: "muted" }, partes.length ? t("filesEmpty") : t("filesNone")),
     r.truncated ? h("p", { class: "note" }, t("filesMore")) : null);
+}
+
+// A search by name under the folder on screen (at an app's level, across its volumes); a result opens its folder or its file.
+async function searchFiles(path, q) {
+  let r;
+  try { r = await api(`/api/files/search?path=${encodeURIComponent(path)}&q=${encodeURIComponent(q)}`); }
+  catch (e) { return renderFiles(path, String(e.message)); }
+  fill($("f-bar"), h("button", { type: "button", class: "ghost", onclick: () => renderFiles(path) }, t("filesBack")), h("span", { class: "muted" }, t("fSearchIn")(q)));
+  const dataDe = (e) => (e.mtime ? new Date(e.mtime * 1000).toLocaleDateString(S.lang === "pt" ? "pt-BR" : "en-GB") : "");
+  const linha = (e) => {
+    const cheio = fsJoin(path, e.path);
+    const abre = e.type === "dir" ? () => openFiles(cheio) : () => showFile(cheio, e, fsCanWrite(cheio.split("/").filter(Boolean)));
+    const botao = e.type === "link"
+      ? h("button", { type: "button", class: "fname", disabled: true, title: t("filesLink") }, fsIcon(e), h("span", { class: "nm" }, e.name))
+      : h("button", { type: "button", class: `fname${e.type === "dir" ? " dir" : ""}`, onclick: abre }, fsIcon(e), h("span", { class: "nm" }, e.name), h("small", { class: "muted" }, ` ${e.path}`));
+    return h("tr", {}, h("td", {}, botao), h("td", { class: "num" }, e.size === null || e.size === undefined ? "" : bytes(e.size)), h("td", { class: "num" }, dataDe(e)));
+  };
+  fill($("f-body"), r.truncated ? h("p", { class: "note" }, t("fSearchMore")) : null,
+    r.entries.length ? h("table", { class: "hist" }, h("tr", {}, h("th", {}, t("fColName")), h("th", { class: "num" }, t("fColSize")), h("th", { class: "num" }, t("fColDate"))), ...r.entries.map(linha))
+      : h("p", { class: "muted" }, t("fSearchNone")));
 }
 
 // Files sent one after the other into the folder on screen; a name already there is kept, the new one gets (1).
@@ -6374,10 +6441,16 @@ async function uploadFiles(arquivos, path = S.fpath) {
   let feitos = 0;
   for (const [i, f] of arquivos.entries()) {
     $("f-state").textContent = t("fSending")(i + 1, arquivos.length, f.name);
+    const lim = S.flimits;
+    if (lim && f.size > lim.upload_max) { $("f-state").textContent = ""; return renderFiles(path, `${f.name}: ${t("fTooBig")(bytes(lim.upload_max))}`); }
+    if (lim && lim.free !== null && lim.free !== undefined && f.size > lim.free) { $("f-state").textContent = ""; return renderFiles(path, `${f.name}: ${t("fNoSpace")}`); }
     try {
       const r = await fetch(`/api/files/upload?path=${encodeURIComponent(path)}&name=${encodeURIComponent(f.name)}`,
         { method: "POST", headers: { "X-QH-Store": "1" }, body: f });
-      if (!r.ok) throw new Error(((await r.json().catch(() => ({}))).error) || r.status);
+      if (!r.ok) {
+        const msg = ((await r.json().catch(() => ({}))).error) || r.status;
+        throw new Error(r.status === 413 ? t("fTooBig")(bytes((lim || {}).upload_max || 0)) : r.status === 507 ? t("fNoSpace") : msg);
+      }
       feitos += 1;
     } catch (e) { $("f-state").textContent = `${f.name}: ${e.message}`; return renderFiles(path, `${f.name}: ${e.message}`); }
   }
