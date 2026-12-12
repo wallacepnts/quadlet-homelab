@@ -5306,18 +5306,23 @@ def sonda_tailnet(url, prazo=150, intervalo=5):
 VERIFY_SETTLE = 150      # seconds a unit that is still starting is waited for before the check calls it down
 
 
-def settle_units(unidades, wait=None, sleep=time.sleep, now=time.monotonic, ativo=None):
+def settle_units(unidades, wait=None, sleep=time.sleep, now=time.monotonic, ativo=None, fila=None):
     """Waits for the units systemd still reports as `activating`, and returns the ones that still are when the time is up.
 
     A stack comes up from its main unit, and the units that wait for it (n8n's worker, a queue consumer) start after it: the install
     returned when the main one was healthy, and the check ran while the worker was still inside its start period. That read as "the
-    service is NOT working" and thirty seconds later it was. A unit that FAILED is not waited for: only `activating` is."""
+    service is NOT working" and thirty seconds later it was. A unit that FAILED is not waited for: only one that is `activating`, or
+    whose start is still queued (`systemctl list-jobs`: `Wants=` queues the worker's start behind the main unit, and until it runs the
+    unit reads `inactive`)."""
     wait = float(os.environ.get("QH_VERIFY_WAIT", VERIFY_SETTLE)) if wait is None else wait
     ativo = ativo or (lambda u: (run_read(["systemctl", "--user", "is-active", u]) or "").strip())
+    fila = fila or (lambda: {l.split()[1].removesuffix(".service") for l in (run_read(["systemctl", "--user", "list-jobs", "--no-legend"]) or "").splitlines()
+                              if len(l.split()) > 2 and l.split()[2] == "start"})
     fim = now() + wait
     avisou = False
     while True:
-        pendentes = [u for u in unidades if ativo(u) in ("activating", "reloading")]
+        na_fila = fila()
+        pendentes = [u for u in unidades if ativo(u) in ("activating", "reloading") or u in na_fila]
         if not pendentes or now() >= fim:
             return pendentes
         if not avisou:

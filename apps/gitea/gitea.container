@@ -17,6 +17,7 @@ Volume=%h/.config/containers/volumes/gitea/data:/data:Z
 
 DropCapability=ALL
 AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
 AddCapability=SETUID
 AddCapability=SETGID
 AddCapability=NET_BIND_SERVICE

@@ -17,6 +17,6 @@
   "category": "Media",
   "tags": ["music", "games"],
   "config": { "pikaraoke.env.example": "%h/.config/containers/env/pikaraoke.env" },
-  "icon": { "bg": "#0b141b" },
+  "icon": { "bg": "#0b141b", "fit": 1.3 },
   "units": { "pikaraoke": { "upstream": "vicwomg/pikaraoke", "image": "{version}" } }
 }

@@ -1372,6 +1372,12 @@ def scenario_settle(tmp):
     sobrou = I.settle_units(["preso"], wait=10, sleep=dorme, now=lambda: relogio[0], ativo=ativo)
     check(sobrou == ["preso"] and sum(dormiu) >= 10, "a unit that never leaves `activating` is given up on when the time is up, and reported")
     check(I.settle_units(["n8n"], wait=0, sleep=dorme, now=lambda: relogio[0], ativo=ativo) == [], "nothing is waited for when everything is up")
+    # a worker whose start is still queued behind the main unit reads `inactive`: the job queue says it is coming
+    filas = [{"sure-worker"}, {"sure-worker"}, set()]
+    relogio[0], dormiu[:] = 0.0, []
+    sobrou = I.settle_units(["sure", "sure-worker"], wait=60, sleep=dorme, now=lambda: relogio[0], ativo=lambda u: "active" if u == "sure" else "inactive",
+                            fila=lambda: filas.pop(0) if len(filas) > 1 else filas[0])
+    check(sobrou == [] and len(dormiu) == 2, "a unit still `inactive` with its start queued is waited for until the queue drops it")
 
 
 def main():
