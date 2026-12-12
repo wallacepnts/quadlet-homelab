@@ -2627,6 +2627,19 @@ def tree_bytes(caminho):
     return total if legivel else None
 
 
+def data_bytes(caminho):
+    """The size of a data folder, also when part of it belongs to another uid (a database's folder is owned by the container's user, and
+    this user cannot list it): `podman unshare du`, which reads it as that owner. None when even that cannot say."""
+    n = tree_bytes(caminho)
+    if n is not None or SANDBOX:
+        return n
+    try:
+        r = subprocess.run(["podman", "unshare", "du", "-sb", "--", str(caminho)], capture_output=True, text=True, timeout=600)
+        return int(r.stdout.split()[0]) if r.returncode == 0 else None
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return None
+
+
 def human_bytes(n):
     for unidade in ("B", "KB", "MB", "GB", "TB"):
         if n < 1024 or unidade == "TB":
@@ -2737,14 +2750,33 @@ def plan_backup_first(s, destination):
     """
     proprios = s.exclusive_volumes()
     raizes = proprios if proprios is not None else s.volume_roots()
-    total = sum((tree_bytes(Path(r)) or 0) for r in raizes if Path(r).exists())
-    if not total:
+    total, sem_medida = 0, []
+    for r in raizes:
+        if not Path(r).exists():
+            continue
+        n = data_bytes(Path(r))
+        if n is None:
+            sem_medida.append(Path(r).name)
+        else:
+            total += n
+    # A folder this user cannot even list is a database's: exactly the data that needs the copy. The size not being known is a reason to
+    # say so, never to skip it silently (it used to: the sum came out 0 and nothing was planned, no warning).
+    if not total and not sem_medida:
         return [], []
     if total > BACKUP_FIRST_MAX:
-        return [], [f"no backup before the update: the data is {human_bytes(total)} (over {human_bytes(BACKUP_FIRST_MAX)}); "
+        return [], [f"no backup before the update: the data is {'at least ' if sem_medida else ''}{human_bytes(total)} (over {human_bytes(BACKUP_FIRST_MAX)}); "
                     f"take one with --backup if you want it"]
     steps, warnings = plan_backup(s, destination)
-    return steps, ([f"backup before the update ({human_bytes(total)}), in {Path(destination).expanduser()}"] + warnings) if steps else warnings
+    tamanho = human_bytes(total) if not sem_medida else (f"at least {human_bytes(total)}, " if total else "") + f"size of {', '.join(sem_medida)} not measured"
+    return steps, ([f"backup before the update ({tamanho}), in {Path(destination).expanduser()}"] + warnings) if steps else warnings
+
+
+def backup_first_default(a):
+    """Where `--update` takes the backup first: what was asked for, else the default folder on a real host. Never under `--prefix` (a sandbox
+    must not write into the real home), and never when `--no-backup-first` says so."""
+    if a.update and not a.prefix and a.backup_first is None and not a.no_backup_first:
+        return BACKUP_FIRST_DIR
+    return a.backup_first
 
 
 def swap_in(origem, destino):
@@ -6920,7 +6952,9 @@ def main():
     ap.add_argument("--rollback-wait", type=int, default=None, metavar="SECONDS",
                     help=loc("with --update: seconds the new version has to be healthy before it is rolled back (default 120, 0 = never roll back)"))
     ap.add_argument("--backup-first", nargs="?", const=BACKUP_FIRST_DIR, metavar="DIR",
-                    help=loc("with --update: cold backup of the data first (to DIR, default ~/.local/share/qh-backups; skipped above 1 GB)"))
+                    help=loc("with --update: cold backup of the data first (to DIR, default ~/.local/share/qh-backups; skipped above 1 GB). "
+                             "It is on by default on a real host (not with --prefix); this picks the folder"))
+    ap.add_argument("--no-backup-first", action="store_true", help=loc("with --update: do not take the backup first (it is the default on a real host)"))
     ap.add_argument("--network", nargs="?", const=True, metavar="MODE",
                     help=loc("the tailnet: local, tailscale or headscale (alone: where things stand). Use with --tailnet NAME and --login-server URL"))
     ap.add_argument("--arr-link", action="store_true",
@@ -6967,6 +7001,9 @@ def main():
     # Set by --trial-expire: the consent for what it deletes was given when the trial was armed.
     ap.set_defaults(confirmed=False)
     a = ap.parse_args()
+    # An update takes the cold backup of the data first by default on a real host (the rollback puts the version back, not the data).
+    # Not under --prefix: a sandbox must not write into the real home, and the tests ask for it with the flag.
+    a.backup_first = backup_first_default(a)
     globals()["DRAFTS_HOME"] = Path(a.prefix) if a.prefix else None          # where the store's drafts are looked for (see app_dir)
 
     if a.selftest:

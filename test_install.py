@@ -368,6 +368,23 @@ def scenario_backup_first(tmp):
           "the backup holds the secrets: the file is 0600 and the folder made for it 0700")
     r = run(APP, "--update", "--prefix", home)
     check("tar czf" not in r.stdout, "without the flag no backup is planned")
+    # a data folder this user cannot list (a database's, owned by the container's uid) used to make the sum 0 and the backup vanish without a word
+    I.SANDBOX = True
+    antes = I.tree_bytes
+    try:
+        I.tree_bytes = lambda caminho: None
+        passos, avisos = I.plan_backup_first(I.Service(APP, home), dest)
+        check(passos and any("not measured" in a for a in avisos), "a data folder whose size cannot be read is still backed up, and the warning says it was not measured")
+    finally:
+        I.tree_bytes = antes
+        I.SANDBOX = False
+    import argparse
+    ns = lambda **kw: argparse.Namespace(**{"update": True, "prefix": None, "backup_first": None, "no_backup_first": False, **kw})
+    check(I.backup_first_default(ns()) == I.BACKUP_FIRST_DIR, "on a real host an update takes the backup first by default")
+    check(I.backup_first_default(ns(no_backup_first=True)) is None, "--no-backup-first turns it off")
+    check(I.backup_first_default(ns(prefix="/tmp/x")) is None, "a sandbox (--prefix) does not write backups unless asked")
+    check(I.backup_first_default(ns(backup_first="/tmp/d")) == "/tmp/d", "a folder given with --backup-first is kept")
+    check(I.backup_first_default(ns(update=False)) is None, "only --update asks for it")
 
 
 def scenario_image_digest(tmp):
