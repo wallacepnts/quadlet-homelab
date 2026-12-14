@@ -466,6 +466,7 @@ is for x86_64 and `windows-arm` for ARM64.
 | --- | --- |
 | [Installing and operating](./docs/installing.md) | install, update, back up, restore, remove |
 | [Recovery and migration](./docs/recovery.md) | the machine died, or you are moving hosts |
+| [Sandboxes](./docs/sandboxes.md) | coding agents in a microVM of their own (`qh --sandbox`) |
 | [Reference](./docs/reference.md) | where every file lives, and an annotated `.container` |
 | [The app manifest](./docs/manifest.md) | `apps/<app>/app.json`: everything an app says about itself |
 | [Auto-update](./docs/auto-update.md) | why nothing updates on its own |

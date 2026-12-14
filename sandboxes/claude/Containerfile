@@ -1,0 +1,12 @@
+# Claude Code in a sandbox: Node, the agent at the version sandbox.json pins, and what a coding session needs (tmux for the console).
+FROM docker.io/library/node:22.23.4-bookworm-slim
+
+RUN apt-get -o Acquire::ForceIPv4=true update \
+    && apt-get -o Acquire::ForceIPv4=true install -y --no-install-recommends tmux git openssh-client ripgrep curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g @anthropic-ai/claude-code@2.1.346 \
+    && npm cache clean --force
+
+USER node
+WORKDIR /work

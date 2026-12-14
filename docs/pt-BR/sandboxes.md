@@ -1,0 +1,47 @@
+# Sandboxes: agentes de código numa microVM
+
+Um **sandbox** roda um agente de código (o Claude Code, para começar) num container próprio **sob o handler OCI `krun`** (libkrun): o
+container tem um kernel Linux só dele, ainda sem root. O agente enxerga uma pasta própria, não a sua home; a credencial dele é um secret
+do Podman, nunca um arquivo nessa pasta. É uma função à parte e não um app do catálogo: uma microVM não aceita `podman exec`, então o
+`HealthCmd` do catálogo não roda nela (a unit diz isso com `# check: ignore health`); o console é o `podman attach`.
+
+Este é o lado do terminal (o motor, `sandbox.py`); a página do painel vem depois. Leia [os limites](#o-que-ele-não-faz) primeiro.
+
+## O que precisa, uma vez
+
+O `crun-krun` (o handler `krun` e a libkrun): `sudo zypper in crun-krun` no Tumbleweed. Num host imutável é `transactional-update` e
+reboot (regra 21), e não conferi se o pacote existe lá.
+
+## Os kits
+
+`sandboxes/<kit>/` tem o `sandbox.json` (o agente, a versão fixada, a imagem base, o que roda, a memória e as CPUs, as variáveis da
+credencial) e o `Containerfile` que constrói a imagem. Tudo é fixado (regra 9): uma tag base exata e uma versão exata do agente, e o
+`check.py` reprova um Containerfile que não instala esse mesmo par. Por enquanto há um kit, o `claude`.
+
+## Os comandos
+
+```bash
+qh --sandbox credential --kit claude          # uma vez: a chave de API (ou um token) como secret do Podman, lida escondida
+qh --sandbox create demo --kit claude --apply
+qh --sandbox start demo                       # a primeira partida constrói a imagem: minutos
+qh --sandbox attach demo                      # o terminal do container (um tmux: digite `claude`)
+qh --sandbox ls
+qh --sandbox stop demo
+qh --sandbox rm demo --apply                  # mantém as pastas; --purge --apply apaga, com o nome digitado
+```
+
+`create` e `rm` mostram o que fariam e só agem com `--apply`. `--workspace CAMINHO` entrega uma pasta sua como o workspace (`/work`):
+leitura e escrita, e reetiquetada para o container (`:z`). Sem ele o workspace é uma pasta do próprio sandbox,
+`~/.config/containers/volumes/sandbox-<nome>/work`. `--cpus`, `--ram` (MiB) e `--credential-env` mudam o que o kit diz. Uma pasta é
+recusada quando é o sistema, a home inteira, ou qualquer coisa que contenha `~/.ssh`, os secrets do Podman ou os arquivos desta ferramenta.
+
+## O que ele não faz
+
+- **A credencial está dentro da VM.** O agente lê a chave de API do ambiente dele, então um processo do sandbox a lê. A correção planejada é um
+  container gateway numa rede sem saída, que guarda a chave de verdade; este primeiro passo não tem isso.
+- **A rede é aberta.** O sandbox alcança a internet como qualquer container; uma lista de "negar por padrão" vem com esse gateway.
+- **Uma pasta que você entrega é gravável pelo agente**, hooks e arquivos de build inclusos. Entregue uma cópia, ou uma pasta que você sabe restaurar.
+- **É mais lento**: uma microVM sobe em cerca do dobro do tempo, e muitos arquivos pequenos numa pasta compartilhada custam várias vezes mais.
+- **Sem sonda de saúde** (sem `podman exec` numa microVM): o `qh --sandbox ls` mostra só o estado do systemd.
+- **Sair do console não para o sandbox**; o tmux de dentro guarda a sessão. Ao reconectar a tela pode parecer em branco até ser redesenhada:
+  redimensione a janela, ou aperte `Ctrl-b r`.

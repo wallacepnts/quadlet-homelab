@@ -842,7 +842,7 @@ def scenario_deprecated(tmp):
     import json
     raiz = Path(tmp, "dep-repo")
     raiz.mkdir()
-    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "arrlink.py", "migrate.py", "tailnetapi.py"):
+    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "arrlink.py", "migrate.py", "tailnetapi.py", "sandbox.py"):
         shutil.copy(ROOT / f, raiz / f)
     shutil.copytree(ROOT / "apps", raiz / "apps", ignore_dangling_symlinks=True)   # apps/durockrj may point nowhere
     import manifest as MF
@@ -912,7 +912,7 @@ def scenario_backup_exclude(tmp):
     """`[backup] exclude` leaves rebuildable folders out of the archive, says how much, and the restore brings the folders back."""
     raiz = Path(tmp, "bx-repo")
     raiz.mkdir()
-    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "arrlink.py", "migrate.py", "tailnetapi.py"):
+    for f in ("install.py", "qhui.py", "overrides.py", "trials.py", "imagepin.py", "manifest.py", "instances.py", "network.py", "arrlink.py", "migrate.py", "tailnetapi.py", "sandbox.py"):
         shutil.copy(ROOT / f, raiz / f)
     shutil.copytree(ROOT / "apps", raiz / "apps", ignore_dangling_symlinks=True)
     import manifest as MF
@@ -1380,6 +1380,58 @@ def scenario_settle(tmp):
     check(sobrou == [] and len(dormiu) == 2, "a unit still `inactive` with its start queued is waited for until the queue drops it")
 
 
+def scenario_sandbox_agents(tmp):
+    """`qh --sandbox`: agents in a microVM. create plans before it writes, refuses a bad name or a folder it must not hand over, keeps the
+    credential as a secret, and rm keeps the work unless --purge is confirmed with the name."""
+    home = str(Path(tmp, "sbx"))
+    proj = Path(home, "proj")
+    proj.mkdir(parents=True)
+    r = run("--sandbox", "ls", "--prefix", home)
+    check("no sandbox yet" in r.stdout, "--sandbox ls says there is none yet")
+    r = run("--sandbox", "create", "demo", "--prefix", home)
+    check("dry-run" in r.stdout or "simula" in r.stdout, "--sandbox create without --apply is a dry-run")
+    check(not Path(home, ".config/containers/systemd/sandbox").exists(), "and writes nothing")
+    r = run("--sandbox", "create", "demo", "--apply", "--prefix", home)
+    unit = Path(home, ".config/containers/systemd/sandbox/sandbox-demo.container")
+    texto = unit.read_text() if unit.is_file() else ""
+    check("Annotation=run.oci.handler=krun" in texto and "ContainerName=sandbox-demo" in texto and "# check: ignore health" in texto,
+          "--sandbox create --apply writes the unit under the krun handler, with the reason for no health probe")
+    check(Path(home, ".config/containers/systemd/sandbox/sandbox-claude.build").is_file() and Path(home, ".config/containers/env/sandbox-demo.env").is_file(),
+          "and the kit's image unit and the env file")
+    check(oct(Path(home, ".config/containers/env/sandbox-demo.env").stat().st_mode & 0o777) == "0o600", "the env file is 0600")
+    check("no credential yet" in r.stdout, "and says the credential is still to give")
+    check("demo" in run("--sandbox", "ls", "--prefix", home).stdout, "--sandbox ls lists it")
+    run("--sandbox", "create", "demo", "--apply", "--prefix", home, expected=1)
+    run("--sandbox", "create", "Bad_Name", "--apply", "--prefix", home, expected=1)
+    run("--sandbox", "create", "x1", "--workspace", home, "--apply", "--prefix", home, expected=1)
+    run("--sandbox", "create", "x2", "--workspace", "relative/dir", "--apply", "--prefix", home, expected=1)
+    run("--sandbox", "create", "x3", "--kit", "nao-existe", "--apply", "--prefix", home, expected=1)
+    check(not Path(home, ".config/containers/systemd/sandbox/sandbox-x1.container").exists(), "a refused create writes nothing")
+    run("--sandbox", "create", "proj", "--workspace", str(proj), "--cpus", "1", "--ram", "1024", "--apply", "--prefix", home)
+    t2 = Path(home, ".config/containers/systemd/sandbox/sandbox-proj.container").read_text()
+    check(f"Volume={proj}:/work:z" in t2 and "krun.cpus=1" in t2 and "krun.ram_mib=1024" in t2, "a handed-over folder is the workspace, with the CPUs and memory asked for")
+    r = run("--sandbox", "start", "demo", "--prefix", home)
+    check("not executed: systemctl --user start sandbox-demo" in r.stdout, "start in a sandbox run only announces the systemctl")
+    run("--sandbox", "start", "nada", "--prefix", home, expected=1)
+    run("--sandbox", "credential", "--prefix", home, stdin="curta\n", expected=1)
+    run("--sandbox", "credential", "--prefix", home, stdin="sk-ant-api03-testtesttesttest\n")
+    seg = Path(home, ".config/containers/secrets/sandbox/sandbox-claude-anthropic-api-key.txt")
+    check(seg.is_file() and oct(seg.stat().st_mode & 0o777) == "0o600" and seg.read_text() == "sk-ant-api03-testtesttesttest", "the credential is kept 0600, as the kit's secret")
+    run("--sandbox", "credential", "--credential-env", "OPENAI_API_KEY", "--prefix", home, stdin="sk-testtesttesttest\n", expected=1)
+    (Path(home, ".config/containers/volumes/sandbox-demo/work/trabalho.txt")).write_text("feito")
+    r = run("--sandbox", "rm", "demo", "--apply", "--prefix", home)
+    check(not Path(home, ".config/containers/systemd/sandbox/sandbox-demo.container").exists() and "data kept" in r.stdout
+          and Path(home, ".config/containers/volumes/sandbox-demo/work/trabalho.txt").is_file(), "rm removes the units and keeps the work (and says so)")
+    run("--sandbox", "create", "demo", "--apply", "--prefix", home)
+    r = run("--sandbox", "rm", "demo", "--purge", "--apply", "--prefix", home, stdin="outro\n", expected=1)
+    check(Path(home, ".config/containers/volumes/sandbox-demo/work/trabalho.txt").is_file() and "cancelled" in r.stdout, "rm --purge with the wrong name cancels and deletes nothing")
+    run("--sandbox", "rm", "demo", "--purge", "--apply", "--prefix", home, stdin="demo\n")
+    check(not Path(home, ".config/containers/volumes/sandbox-demo").exists(), "rm --purge with the name typed deletes the sandbox's folders")
+    run("--sandbox", "rm", "proj", "--purge", "--apply", "--prefix", home, stdin="proj\n")
+    check(proj.is_dir(), "a folder handed over is never deleted")
+    run("--sandbox", "rm", "demo", "--apply", "--prefix", home, expected=1)
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         home, out = str(Path(tmp) / "home"), str(Path(tmp) / "backups")
@@ -1396,6 +1448,7 @@ def main():
         print("network:");            scenario_network(tmp)
         print("tailnet nodes:");      scenario_tailnet_nodes(tmp)
         print("check waits:");        scenario_settle(tmp)
+        print("sandbox agents:");     scenario_sandbox_agents(tmp)
         print("deprecated:");         scenario_deprecated(tmp)
         print("drift:");              scenario_drift(home)
         print("failure:");            scenario_failure(home, tmp)

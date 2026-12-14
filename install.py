@@ -44,6 +44,7 @@ import arrlink
 import network
 import overrides
 import qhui
+import sandbox
 import tailnetapi
 import trials
 
@@ -6844,6 +6845,124 @@ def run_tailnet_prune(apply, prefix=None, days=None):
     return 1 if falhou else 0
 
 
+def store_sandbox_credential(home, kit, env, valor):
+    """Keeps an agent's credential as the Podman secret `sandbox-<kit>-<env>` (and its 0600 file, which is what a sandbox run reads)."""
+    nome = sandbox.secret_name(kit, env)
+    d = Path(home) / ".config/containers/secrets/sandbox"
+    d.mkdir(parents=True, exist_ok=True, mode=0o700)
+    f = d / f"{nome}.txt"
+    fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as fh:
+        fh.write(valor)
+    f.chmod(0o600)
+    if not SANDBOX:
+        if secret_exists(nome):
+            run(["podman", "secret", "rm", nome])
+        run(["podman", "secret", "create", nome, str(f)])
+    return nome
+
+
+def run_sandbox(a):
+    """`qh --sandbox VERB [NAME]`: agents in a microVM (sandbox.py). create and rm plan first and act with --apply; start, stop, ls, attach
+    and credential act at once. Returns the exit code."""
+    home = Path(a.prefix) if a.prefix else Path.home()
+    verbo = a.sandbox
+    nomes = a.app or []
+    if verbo not in sandbox.VERBS:
+        say(f"  {red('!')}  --sandbox is one of: {', '.join(sandbox.VERBS)}", file=sys.stderr)
+        return 2
+    if verbo == "ls":
+        rec = sandbox.load_record(home)
+        if not rec:
+            say("no sandbox yet: qh --sandbox create NAME --kit claude --apply")
+            return 0
+        say(f"  {'NAME':<20} {'KIT':<10} {'AGENT':<10} {'STATE':<10} WORKSPACE")
+        for n, r in sorted(rec.items()):
+            estado = "-" if SANDBOX else ((run_read(["systemctl", "--user", "is-active", f"sandbox-{n}"]) or "inactive").strip())
+            say(f"  {n:<20} {r.get('kit', ''):<10} {r.get('agent', ''):<10} {estado:<10} {r.get('workspace') or '(its own folder)'}")
+        return 0
+    if verbo == "credential":
+        kit = a.kit or "claude"
+        try:
+            d = sandbox.load_kit(kit)
+        except ValueError as e:
+            say(f"  {red('!')}  {e}", file=sys.stderr)
+            return 1
+        env = a.credential_env or d["credential"]["default"]
+        if env not in d["credential"]["envs"]:
+            say(f"  {red('!')}  the credential of {kit} is one of: {', '.join(d['credential']['envs'])}", file=sys.stderr)
+            return 1
+        if sys.stdin.isatty():
+            import getpass
+            valor = getpass.getpass(f"{env} (kept as a Podman secret, never in a file of the sandbox): ")
+        else:
+            valor = sys.stdin.readline()
+        valor = valor.strip()
+        if len(valor) < 16 or any(c.isspace() for c in valor):
+            say(f"  {red('!')}  that does not look like a key or a token (one word, at least 16 characters)", file=sys.stderr)
+            return 1
+        nome = store_sandbox_credential(home, kit, env, valor)
+        say(f"credential: {green('saved')} as {nome}; a sandbox of {kit} takes it as {env}")
+        return 0
+    if not nomes or len(nomes) != 1:
+        say(f"  {red('!')}  --sandbox {verbo} takes one sandbox name", file=sys.stderr)
+        return 2
+    nome = nomes[0]
+    if verbo in ("start", "stop", "attach"):
+        if nome not in sandbox.load_record(home):
+            say(f"  {red('!')}  no sandbox called {nome} (qh --sandbox ls)", file=sys.stderr)
+            return 1
+        if verbo == "attach":
+            if SANDBOX:
+                say("       (sandbox, not executed: podman attach)")
+                return 0
+            say(f"attached to sandbox-{nome}: the container's terminal. Leave without stopping it with Ctrl-P then Ctrl-Q is OFF here: close the console and it stays up.")
+            os.execvp("podman", ["podman", "attach", "--detach-keys=", f"sandbox-{nome}"])
+        run(["systemctl", "--user", verbo, f"sandbox-{nome}"])
+        if verbo == "stop":
+            run_lenient(["systemctl", "--user", "reset-failed", f"sandbox-{nome}"])
+        say(f"sandbox {nome}: {verbo} done" + ("  (the first start builds the image, minutes)" if verbo == "start" else ""))
+        return 0
+    if verbo == "create":
+        kit = a.kit or "claude"
+        passos, avisos, erros = sandbox.plan_create(home, nome, kit, workspace=a.workspace, cpus=a.cpus, ram_mib=a.ram, cred_env=a.credential_env,
+                                                    secret_exists=secret_exists if not SANDBOX else (lambda n: False))
+    else:
+        passos, avisos, erros = sandbox.plan_remove(home, nome, purge=a.purge)
+        if not erros:
+            passos = [(f"systemctl --user stop sandbox-{nome}", lambda: run_lenient(["systemctl", "--user", "stop", f"sandbox-{nome}"])),
+                      (f"systemctl --user reset-failed sandbox-{nome}", lambda: run_lenient(["systemctl", "--user", "reset-failed", f"sandbox-{nome}"]))] + passos
+    if erros:
+        for e in erros:
+            say(f"  {red('!')}  {e}", file=sys.stderr)
+        return 1
+    passos = passos + [("systemctl --user daemon-reload", lambda: run(["systemctl", "--user", "daemon-reload"]))]
+    say(f"sandbox {verbo} {nome}: {len(passos)} steps" + ("" if a.apply else "  (dry-run)"))
+    for desc, _ in passos:
+        say(f"  {'->' if a.apply else '  '} {desc}")
+    for w in avisos:
+        say(f"  {yellow('!')}  {w}")
+    if not a.apply:
+        return 0
+    if verbo == "rm" and a.purge:
+        say(f"\nThis DELETES the agent's home and its work in {nome}, with no way back.")
+        say(f"type `{nome}` to confirm: ", end="")
+        if sys.stdin.readline().strip() != nome:
+            say("\ncancelled.")
+            return 1
+    for desc, fn in passos:
+        try:
+            fn()
+        except (subprocess.CalledProcessError, OSError) as e:
+            say(f"\n{red('FAILED at:')} {desc}\n{(getattr(e, 'stderr', None) or str(e)).strip()}", file=sys.stderr)
+            return 1
+    if verbo == "create":
+        say(f"\nsandbox {nome}: {green('created')}. Start it: qh --sandbox start {nome}; enter it: qh --sandbox attach {nome}")
+    else:
+        say(f"\nsandbox {nome}: {green('removed')}")
+    return 0
+
+
 def run_arr_link(apply, prefix=None, qbit_stdin=False):
     """`qh --arr-link`: links the installed arr apps through their APIs (arrlink.py); only adds what is missing."""
     home = Path(prefix) if prefix else Path.home()
@@ -6970,6 +7089,12 @@ def main():
                     help=loc("one value of a path variable (MEDIA_DATA_DIR...) for every installed app that uses it, written once and restarting them; "
                              "use with --apply, and --copy-data to copy the old folder into the new one"))
     ap.add_argument("--copy-data", action="store_true", help=loc("with --set-var: copy the old folder's content into the new one"))
+    ap.add_argument("--sandbox", metavar="VERB", help=loc("agents in a microVM: create, start, stop, rm, ls, attach or credential (with the sandbox NAME; create and rm need --apply)"))
+    ap.add_argument("--kit", metavar="KIT", help=loc("with --sandbox: the kit (sandboxes/<kit>/), default claude"))
+    ap.add_argument("--workspace", metavar="PATH", help=loc("with --sandbox create: hand this folder of yours over as the workspace (default: a folder of the sandbox's own)"))
+    ap.add_argument("--cpus", type=int, metavar="N", help=loc("with --sandbox create: CPUs of the microVM (default: the kit's)"))
+    ap.add_argument("--ram", type=int, metavar="MIB", help=loc("with --sandbox create: memory of the microVM in MiB (default: the kit's)"))
+    ap.add_argument("--credential-env", metavar="VAR", help=loc("with --sandbox create or credential: the variable the agent reads its credential from (default: the kit's)"))
     ap.add_argument("--tailnet-key", action="store_true",
                     help=loc("keep the Tailscale API access token (read from the terminal or stdin) that lets --remove and --tailnet-prune take nodes off the tailnet"))
     ap.add_argument("--tailnet-prune", action="store_true",
@@ -7017,6 +7142,8 @@ def main():
 
     global SANDBOX
     SANDBOX = bool(a.prefix)
+    if a.sandbox:
+        return run_sandbox(a)
     casa_inst = Path(a.prefix) if a.prefix else Path.home()
     global NETWORK_MODE
     _rede = network.load(casa_inst)
@@ -7169,7 +7296,7 @@ def main():
             say(loc("  to join a tailnet:  qh tailscale"))
         return 0
 
-    if a.purge and not a.remove:
+    if a.purge and not a.remove and not a.sandbox:
         ap.error(loc("--purge only makes sense with --remove"))
     # --verify asks systemd, podman and the tailnet whether the service answers.
     # A sandbox has none of the three, so every check fails by construction —

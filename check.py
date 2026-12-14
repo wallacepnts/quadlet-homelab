@@ -1429,6 +1429,47 @@ def quadlet_problemas(stderr, donos):
     return erros, avisos
 
 
+def check_sandboxes(exigido=False):
+    """The kits of `sandboxes/`: the pins (rule 9: an exact tag and an exact agent version, and the Containerfile builds that pair), and
+    the units a sandbox of each kit gets. Those are written by `sandbox.py` at create time, not kept in the repository, so they are
+    rendered here and held to the same floor as an app's: the skeleton of rule 24 (with the one exception a microVM forces, no health
+    probe, said in the unit), no inline `Environment=`, no `AutoUpdate=`, and the generator of Podman has to take them."""
+    import subprocess
+    import tempfile
+    import sandbox
+    for kit in sandbox.kits():
+        for e in sandbox.validate_kit(sandbox.KITS / kit):
+            error("sandbox", e)
+        try:
+            d = sandbox.load_kit(kit)
+        except ValueError:
+            continue
+        arquivos = sandbox.render("sample", kit, d)
+        unit = arquivos["sandbox-sample.container"]
+        for exigencia, motivo in (("Description=", "a Description="), ("ContainerName=sandbox-sample", "ContainerName= equal to the unit name"),
+                                  ("Restart=always", "Restart=always"), ("TimeoutStartSec=", "TimeoutStartSec="),
+                                  ("# check: ignore health", "`# check: ignore health <reason>` (a microVM takes no `podman exec`, so no probe)"),
+                                  ("Annotation=run.oci.handler=krun", "the krun handler (the microVM)"), ("NoNewPrivileges=true", "NoNewPrivileges=true"),
+                                  ("DropCapability=ALL", "DropCapability=ALL"), ("PidsLimit=", "PidsLimit=")):
+            if exigencia not in unit:
+                error("sandbox", f"sandboxes/{kit}: the unit of a sandbox lacks {motivo}")
+        if re.search(r"(?m)^(Environment|AutoUpdate)=", unit):
+            error("sandbox", f"sandboxes/{kit}: the unit carries Environment= or AutoUpdate= (the variables go in the env file, nothing updates by itself: rules 22 and 9)")
+        gerador, versao = quadlet_generator()
+        if not gerador or not versao or versao < QUADLET_MIN:
+            if exigido:
+                error("quadlet", f"no Quadlet generator at Podman {QUADLET_MIN[0]}+ here, so the sandbox units of {kit} were not generated")
+            continue
+        with tempfile.TemporaryDirectory(prefix="qh-quadlet-sbx-") as tmp:
+            for nome, texto in arquivos.items():
+                if nome.endswith((".container", ".build")):
+                    Path(tmp, nome).write_text(texto)
+            r = subprocess.run([gerador, "-dryrun", "-user"], capture_output=True, text=True, env={**os.environ, "QUADLET_UNIT_DIRS": tmp}, timeout=120)
+        erros, _ = quadlet_problemas(r.stderr, {})
+        for unidade, msg in erros:
+            error("quadlet", f"sandboxes/{kit}: {unidade}: {msg}")
+
+
 def check_quadlet(folders, exigido=False):
     """Every unit through Podman's own generator (`quadlet -dryrun -user`), the way the host will read it.
 
@@ -1531,6 +1572,7 @@ def main():
     check_units(folders)
     check_options(folders)
     check_quadlet(folders, exigido="--quadlet" in sys.argv)
+    check_sandboxes(exigido="--quadlet" in sys.argv)
     check_layout(folders)
     check_manifest_format(folders)
     check_skeleton(folders)

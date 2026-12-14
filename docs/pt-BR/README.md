@@ -467,6 +467,7 @@ convidado da mesma arquitetura. O `windows`
 | --- | --- |
 | [Instalando e operando](./instalacao.md) | instalar, atualizar, backup, restaurar, remover |
 | [Recuperação e migração](./recuperacao.md) | a máquina morreu, ou você está mudando de host |
+| [Sandboxes](./sandboxes.md) | agentes de código numa microVM própria (`qh --sandbox`) |
 | [Referência](./referencia.md) | onde cada arquivo mora, e um `.container` anotado |
 | [O manifesto do app](./manifesto.md) | `apps/<app>/app.json`: tudo o que um app diz de si mesmo |
 | [Auto-update](./auto-update.md) | por que nada atualiza sozinho |
