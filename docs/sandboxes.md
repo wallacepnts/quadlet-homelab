@@ -65,6 +65,10 @@ sign-in has to reach. The sign-in then lives in the sandbox, where a process of 
 The gateway resolves the names it connects to by itself, asking the resolvers of the kit (`gateway.dns`): inside a container on that network the
 network's own DNS comes first and answers `no such host` for anything outside, and a libc takes that answer.
 
+## The panel
+
+The **Sandboxes** page does all of the above without a terminal: keep the credential, create a sandbox from a kit (own folder or one of yours, inject or login mode, extra hosts, CPUs and memory), start, stop, the hosts its gateway lets through, logs (the sandbox's and the gateway's) and delete (the folders go only with "delete too" and the name typed). Each action is a job of `qh --sandbox …`, shown like an install. **Console** opens the agent's tmux session in the browser (`podman attach`; leave it open and the agent keeps running, close it and it stays up). Without the `krun` handler the page says so and what to install.
+
 ## What it does not do
 
 - **In login mode the credential is inside the VM**: a process in the sandbox can read the sign-in. Inject mode is the one that keeps it out.

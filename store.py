@@ -73,6 +73,7 @@ import imagepin  # noqa: E402
 import manifest  # noqa: E402
 import trials  # noqa: E402
 import wsterm  # noqa: E402
+import sandbox as SBX  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("qh_install", ROOT / "install.py")
 I = importlib.util.module_from_spec(_spec)
@@ -210,6 +211,10 @@ PT = {
     "the code is wrong": "o código está errado", "too many attempts: wait 5 minutes": "tentativas demais: espere 5 minutos",
     "the password or the code is wrong": "a senha ou o código está errado",
     "remove the two-factor of an account (the phone was lost) and exit": "tirar a verificação em duas etapas de uma conta (o celular foi perdido) e sair",
+    "unknown sandbox": "sandbox desconhecido", "unknown kit": "kit desconhecido", "that sandbox already exists": "esse sandbox já existe",
+    "cpus and memory are whole numbers": "CPUs e memória são números inteiros", "unknown credential": "credencial desconhecida", "the hosts are a list": "os hosts são uma lista",
+    "type the name of the sandbox to delete its data": "digite o nome do sandbox para apagar os dados dele",
+    "that does not look like a key or a token (one word, at least 16 characters)": "isso não parece uma chave nem um token (uma palavra, de 16 caracteres ou mais)",
 }
 loc = qhui.translator(PT)
 
@@ -3100,6 +3105,34 @@ def _images_state():
     return vistas
 
 
+def sandboxes_state():
+    """What the Sandboxes page shows: whether the `krun` handler is here, the kits (with which credential is kept for each) and the sandboxes that
+    exist (state, mode, workspace, the hosts their gateway lets a tunnel reach)."""
+    casa = Path(PREFIX) if PREFIX else Path.home()
+    kits = []
+    for k in SBX.kits():
+        try:
+            d = SBX.load_kit(k)
+        except ValueError:
+            continue
+        kept = {e: (casa / ".config/containers/secrets/sandbox" / f"{SBX.secret_name(k, e)}.txt").is_file() for e in d["credential"]["envs"]}
+        kits.append({"name": k, "title": d["title"], "description": d["description"], "agent": d["agent"]["version"], "resources": d["resources"],
+                     "credential": {"envs": d["credential"]["envs"], "default": d["credential"]["default"], "kept": kept}, "egress": d["egress"]["default"]})
+    caixas = []
+    for n, r in sorted(SBX.load_record(casa).items()):
+        estado = "-"
+        if not PREFIX:
+            try:
+                estado = subprocess.run(["systemctl", "--user", "is-active", f"sandbox-{n}"], capture_output=True, text=True, timeout=10).stdout.strip() or "inactive"
+            except (OSError, subprocess.SubprocessError):
+                estado = "unknown"
+        arq = SBX.paths(casa, n)["egress"]
+        egress = [l.strip() for l in arq.read_text().splitlines() if l.strip()] if arq.is_file() else []
+        caixas.append({"name": n, "kit": r.get("kit"), "agent": r.get("agent"), "mode": r.get("mode"), "state": estado, "workspace": r.get("workspace"),
+                       "cpus": r.get("cpus"), "ram_mib": r.get("ram_mib"), "egress": egress})
+    return {"krun": bool(shutil.which("krun") or Path("/usr/bin/krun").exists()), "kits": kits, "sandboxes": caixas, "prefix": bool(PREFIX)}
+
+
 def containers_state():
     """Every container of the host, the repository's and the others, for the Storage page. Kept 5 s: three pages read it."""
     if PREFIX and "QH_PODMAN" not in os.environ:
@@ -3768,6 +3801,11 @@ def log_source(unit):
     return ("journal", args) if args is not None else None
 
 
+def is_sandbox_unit(unit):
+    """`sandbox-<name>` of a sandbox that exists: the console of one is `podman attach` to its container (a microVM takes no `podman exec`)."""
+    return isinstance(unit, str) and unit.startswith("sandbox-") and unit[8:] in SBX.load_record(Path(PREFIX) if PREFIX else Path.home())
+
+
 def unit_exists(unit):
     return bool(NOME.match(unit or "")) and any(app_glob(f"*/{unit}.container"))
 
@@ -4329,6 +4367,96 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, code, data, headers=()):
         self._send(code, json.dumps(data, ensure_ascii=False).encode(), headers=headers)
 
+    def _post_sandboxes(self, d, lang):
+        """The Sandboxes page's actions, each one a job of `qh --sandbox …` (so the engine stays the one way in): create, start, stop, rm, allow, and
+        credential (the key goes through stdin and is never read back). Everything is checked here too, because what is sent is arguments."""
+        casa = Path(PREFIX) if PREFIX else Path.home()
+        acao = d.get("action", "")
+        nome = str(d.get("name") or "").strip()
+        rec = SBX.load_record(casa)
+
+        def erro(msg):
+            return self._json(400, {"error": msg})
+        if acao in ("start", "stop", "rm", "allow") and nome not in rec:
+            return erro(loc("unknown sandbox"))
+        entrada = None
+        if acao == "create":
+            kit = str(d.get("kit") or "claude")
+            if kit not in SBX.kits():
+                return erro(loc("unknown kit"))
+            e = SBX.check_name(nome)
+            if e:
+                return erro(e)
+            if nome in rec:
+                return erro(loc("that sandbox already exists"))
+            kd = SBX.load_kit(kit)
+            args = ["--sandbox", "create", nome, "--kit", kit]
+            ws = str(d.get("workspace") or "").strip()
+            if ws:
+                e = SBX.check_workspace(ws, casa)
+                if e:
+                    return erro(e)
+                args += ["--workspace", ws]
+            for chave, flag, minimo in (("cpus", "--cpus", 1), ("ram_mib", "--ram", 512)):
+                v = d.get(chave)
+                if v not in (None, ""):
+                    if not (isinstance(v, int) and not isinstance(v, bool) and minimo <= v <= 1 << 20):
+                        return erro(loc("cpus and memory are whole numbers"))
+                    args += [flag, str(v)]
+            env_ = str(d.get("credential_env") or "")
+            if env_:
+                if env_ not in kd["credential"]["envs"]:
+                    return erro(loc("unknown credential"))
+                args += ["--credential-env", env_]
+            if d.get("no_credential"):
+                args.append("--no-credential")
+            hosts = d.get("allow") or []
+            if not isinstance(hosts, list) or len(hosts) > 50:
+                return erro(loc("the hosts are a list"))
+            for h in hosts:
+                e = SBX.check_host(str(h))
+                if e:
+                    return erro(e)
+                args += ["--allow", str(h)]
+            args.append("--apply")
+        elif acao in ("start", "stop"):
+            args = ["--sandbox", acao, nome]
+        elif acao == "rm":
+            args = ["--sandbox", "rm", nome, "--apply"]
+            if d.get("purge"):
+                if str(d.get("confirm") or "") != nome:
+                    return erro(loc("type the name of the sandbox to delete its data"))
+                args.append("--purge")
+                entrada = nome
+        elif acao == "allow":
+            hosts = d.get("allow") or []
+            if not isinstance(hosts, list) or not hosts or len(hosts) > 50:
+                return erro(loc("the hosts are a list"))
+            args = ["--sandbox", "allow", nome]
+            for h in hosts:
+                e = SBX.check_host(str(h))
+                if e:
+                    return erro(e)
+                args += ["--allow", str(h)]
+        elif acao == "credential":
+            kit = str(d.get("kit") or "claude")
+            if kit not in SBX.kits():
+                return erro(loc("unknown kit"))
+            valor = str(d.get("value") or "").strip()
+            if len(valor) < 16 or any(c.isspace() for c in valor):
+                return erro(loc("that does not look like a key or a token (one word, at least 16 characters)"))
+            env_ = str(d.get("credential_env") or "")
+            if env_ and env_ not in SBX.load_kit(kit)["credential"]["envs"]:
+                return erro(loc("unknown credential"))
+            args = ["--sandbox", "credential", "--kit", kit, *(["--credential-env", env_] if env_ else [])]
+            entrada = valor
+        else:
+            return erro(loc("unknown action"))
+        job = start_job("_host", f"sandbox-{acao}", [qh(*args)], lang, entrada=entrada, origem=self.client_address[0])
+        if job is None:
+            return self._json(409, {"error": loc("another job is running")})
+        return self._json(202, {"job": job.id})
+
     def _shell(self, unit, shell="auto"):
         """A console in the unit's container: `podman exec -it` on a pty, over a WebSocket.
 
@@ -4347,9 +4475,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(429, {"error": loc("too many consoles open")})
         job = None
         try:
+            sbx = unit != HOST_SHELL and is_sandbox_unit(unit)
             if unit == HOST_SHELL:
                 nome = HOST_SHELL
                 job = Job(HOST_SHELL, "shell", self.client_address[0], unit)
+            elif sbx:
+                nome = unit
+                job = Job("sandbox", "shell", self.client_address[0], unit)
             else:
                 caminho = next(app_glob(f"*/{unit}.container"))
                 nome = I.container_name(caminho)
@@ -4370,7 +4502,9 @@ class Handler(BaseHTTPRequestHandler):
             def limpar():          # the shell on the container's side outlives our `podman exec`
                 subprocess.run([PODMAN, "exec", nome, "sh", "-c", wsterm.reap_cmd(marca)],
                                capture_output=True, timeout=15)
-            if unit == HOST_SHELL:     # our own session leader: stopping it takes the shell with it, no reaping
+            if sbx:                    # the container's own terminal: the tmux the sandbox runs as PID 1; leaving it stops nothing, so no reaping
+                motivo = wsterm.serve(self.connection, [PODMAN, "attach", "--detach-keys=", nome], gravar=gravar)
+            elif unit == HOST_SHELL:     # our own session leader: stopping it takes the shell with it, no reaping
                 motivo = wsterm.serve(self.connection, ["env", "TERM=dumb", "sh", "-c", wsterm.SHELL_CMDS[shell]], gravar=gravar)
             else:
                 motivo = wsterm.serve(self.connection, [PODMAN, "exec", "-it", "-e", "TERM=dumb", "-e", f"QH_CONSOLE={marca}",
@@ -4930,6 +5064,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"vars": I.shared_vars(Path(PREFIX) if PREFIX else Path.home())})
         if url.path == "/api/network":
             return self._json(200, N.state(I.network_ctx(Path(PREFIX) if PREFIX else Path.home(), PREFIX)))
+        if url.path == "/api/sandboxes":
+            return self._json(200, cached("sandboxes", 3, sandboxes_state))
         if url.path == "/api/tailnet-clean":
             casa = Path(PREFIX) if PREFIX else Path.home()
             cfg = N.load(casa)
@@ -5074,7 +5210,7 @@ class Handler(BaseHTTPRequestHandler):
                                     "next": len(job.out), "output": "".join(job.out[desde:])})
         if url.path == "/api/shell":
             unit = q.get("unit", "")
-            if unit != HOST_SHELL and not unit_exists(unit):
+            if unit != HOST_SHELL and not unit_exists(unit) and not is_sandbox_unit(unit):
                 return self._json(400, {"error": loc("unknown unit")})
             if q.get("shell", "auto") not in wsterm.SHELL_CMDS:
                 return self._json(400, {"error": loc("unknown action")})
@@ -5527,6 +5663,8 @@ class Handler(BaseHTTPRequestHandler):
             if job is None:
                 return self._json(409, {"error": loc("another job is running")})
             return self._json(202, {"job": job.id})
+        if url.path == "/api/sandboxes":
+            return self._post_sandboxes(d, lang)
         if url.path == "/api/tailnet-clean":
             # The API token (the cleanup of the tailnet's nodes) goes in through stdin and is never read back; the rest is the dry-run and the real run.
             acao = d.get("action", "")
@@ -6933,6 +7071,34 @@ def selftest():
             assert pedir("/api/tailnet-clean", json.dumps({"action": "key", "value": "tskey-auth-abcdefgh12"}).encode(), api)[0] == 400, "an auth key cannot delete devices"
             assert pedir("/api/tailnet-clean", json.dumps({"action": "plan", "days": 0}).encode(), api)[0] == 400
             assert pedir("/api/tailnet-clean", json.dumps({"action": "nope"}).encode(), api)[0] == 400
+            # the Sandboxes page: the account is needed, the arguments are checked here, and an action is a job of `qh --sandbox`
+            assert pedir("/api/sandboxes", headers={})[0] in (401, 403)
+            sb = json.loads(pedir("/api/sandboxes", headers=ok)[2])
+            assert sb["prefix"] and sb["sandboxes"] == [] and sb["kits"][0]["name"] == "claude" and sb["kits"][0]["credential"]["kept"], sb
+            sbp = lambda c: pedir("/api/sandboxes", json.dumps(c).encode(), api)
+            for ruim in ({"action": "nope"}, {"action": "create", "name": "Bad Name"}, {"action": "create", "name": "ok1", "kit": "nada"},
+                         {"action": "create", "name": "ok1", "cpus": "2"}, {"action": "create", "name": "ok1", "allow": ["a b"]},
+                         {"action": "create", "name": "ok1", "workspace": "/etc"}, {"action": "start", "name": "ghost"},
+                         {"action": "credential", "kit": "claude", "credential_env": "NOPE", "value": "x"}):
+                assert sbp(ruim)[0] == 400, ruim
+            for _ in range(50):
+                st, _, c = sbp({"action": "create", "name": "caixa", "no_credential": True, "allow": ["example.org"]})
+                if st != 409 and b"outra tarefa" not in c:
+                    break
+                time.sleep(0.2)
+            assert st in (200, 202), c
+            jn = json.loads(c)["job"]
+            for _ in range(150):
+                est = json.loads(pedir(f"/api/job/{jn}", headers=ok)[2])
+                if est["rc"] is not None:
+                    break
+                time.sleep(0.2)
+            assert est["rc"] == 0, est["output"][-300:]
+            rec = SBX.load_record(Path(tmp))
+            assert rec["caixa"]["mode"] == "login" and "example.org" in (SBX.paths(Path(tmp), "caixa")["egress"]).read_text(), rec
+            assert sbp({"action": "create", "name": "caixa"})[0] == 400, "the name is taken"
+            assert sbp({"action": "rm", "name": "caixa", "purge": True, "confirm": "outro"})[0] == 400, "purge needs the name typed"
+            assert sbp({"action": "allow", "name": "caixa", "allow": []})[0] == 400
             apagados_ts = []
 
             class FakeTs(BaseHTTPRequestHandler):

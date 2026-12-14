@@ -65,6 +65,10 @@ alcançar. O login fica então no sandbox, onde um processo dele pode lê-lo.
 O gateway resolve sozinho os nomes a que se conecta, perguntando aos resolvedores do kit (`gateway.dns`): dentro de um container nessa rede o DNS da própria rede vem primeiro
 e responde `no such host` para qualquer nome de fora, e uma libc aceita essa resposta.
 
+## O painel
+
+A página **Sandboxes** faz tudo isso sem terminal: guardar a credencial, criar um sandbox a partir de um kit (pasta própria ou uma sua, modo inject ou login, hosts a mais, CPUs e memória), ligar, parar, os hosts que o gateway deixa passar, logs (do sandbox e do gateway) e apagar (as pastas só vão com "apagar também" e o nome digitado). Cada ação é um job do `qh --sandbox …`, mostrado como uma instalação. **Console** abre a sessão tmux do agente no navegador (`podman attach`; fechar a aba não para o agente). Sem o handler `krun` a página avisa e diz o que instalar.
+
 ## O que ele não faz
 
 - **No modo login a credencial está dentro da VM**: um processo do sandbox pode ler o login. O modo inject é o que a mantém fora.

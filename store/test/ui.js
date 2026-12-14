@@ -80,6 +80,9 @@ const rotas = {
   "/api/catalog": { access: "tailnet", apps: [base, gitea, memos] },
   "/api/updates": { checked: null, rows: [] },
   "/api/stats": { stats: { homebox: { cpu: 1.5, mem: 150 * 1048576 } } },
+  "/api/sandboxes": { krun: false, prefix: false, kits: [{ name: "claude", title: "Claude Code", description: "d", agent: "2.1.346", resources: { cpus: 2, ram_mib: 4096 },
+    credential: { envs: ["ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"], default: "ANTHROPIC_API_KEY", kept: { ANTHROPIC_API_KEY: false, CLAUDE_CODE_OAUTH_TOKEN: false } }, egress: [] }],
+    sandboxes: [{ name: "demo", kit: "claude", agent: "2.1.346", mode: "login", state: "active", workspace: null, cpus: 2, ram_mib: 4096, egress: ["github.com"] }] },
   "/api/disk": { bytes: 5 * 1048576, paths: [] },
   "/api/arch": { host: "arm64", runs: ["amd64"], units: [{ unit: "homebox", ok: false }] },
   "/api/links": { links: [{ kind: "repo", url: "https://github.com/o/r" }, { kind: "docs", url: "https://docs.example.org/r" },
@@ -119,7 +122,7 @@ global.fetch = async (url, opts = {}) => {
 // The page is app.js plus the files it fetches on demand (app-<name>.js): here they are all in one scope, as if already loaded.
 const pasta = path.join(__dirname, "..");
 const codigo = [path.join(pasta, "app.js"), ...fs.readdirSync(pasta).filter((f) => /^app-.+\.js$/.test(f)).sort().map((f) => path.join(pasta, f))].map((f) => fs.readFileSync(f, "utf8")).join("\n");
-const api = new Function(codigo + "; return { S, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent, load, restaurar, showInstanceSheet };")();
+const api = new Function(codigo + "; return { S, renderSandboxes, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent, load, restaurar, showInstanceSheet };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 const confere = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU:", msg); } else console.log("ok   ", msg); };
@@ -938,6 +941,16 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(api.S.view === "storage" && api.S.st.tab === "imgUnused" && !$("panel").open, "a dica leva à aba de imagens sem uso do Armazenamento");
   api.setView("apps");
   $("panel").open = false;
+
+  // Sandboxes: the list, the missing-handler warning, the modes, and the form follows the kept credential
+  api.setView("sandboxes"); await esperar(400);
+  const pgS = $("sandboxes-page");
+  for (let i = 0; i < 40 && !/demo/.test($("sbx-list").textContent); i++) await esperar(50);
+  confere(!pgS.hidden && /Sandbox|demo/.test(pgS.textContent), "sandboxes: a página abre");
+  confere(/demo/.test($("sbx-list").textContent) && /login/.test($("sbx-list").textContent) && /rodando/.test($("sbx-list").textContent), "sandboxes: o cartão mostra nome, modo e estado");
+  confere(/crun-krun/.test($("sbx-warn").textContent), "sandboxes: avisa que falta o handler krun");
+  confere($("sbx-inject").disabled === true && $("sbx-login").checked === true, "sandboxes: sem credencial guardada, só o modo login");
+  api.setView("apps");
 
   // backup before updating: a box that shows only when there is data and something to update, and rides along
   const hb = api.S.apps.find((x) => x.id === "homebox");

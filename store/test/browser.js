@@ -827,6 +827,9 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   await tab("tab-store");
   console.log("Loja → hash:", await ev("location.hash"), "| cartões:", await ev("document.querySelectorAll('#grid .card').length"), "| categorias visíveis:", await ev("getComputedStyle(document.getElementById('groups')).display !== 'none'"));
   await foto("06-loja");
+  await ev("document.getElementById('tab-sandboxes').click()"); await esperar(1500);
+  console.log("sandboxes:", await ev("document.querySelectorAll('#sandboxes-page .sbx-card').length + ' cartões, form ' + !!document.getElementById('sbx-name')"));
+  await foto("98-sandboxes");
   await send("Page.reload"); await esperar(600); await ate("document.querySelectorAll('.card').length > 10");
   console.log("após recarregar com #store → aba:", await ev("document.querySelector('#tabs [aria-selected=true]').textContent"));
   await tab("tab-apps");

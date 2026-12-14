@@ -1097,7 +1097,7 @@ function consolePane(unit) {
   const botoesScripts = scripts.length ? h("div", { class: "row scripts-row" }, h("span", { class: "muted" }, t("scriptsLabel")),
     ...scripts.map((x) => h("button", { type: "button", class: "ghost", title: x.command, onclick: () => { enviar(`${x.command}\r`); tela.focus(); } }, askText(x.name)))) : null;
   const quadro = h("div", { class: "consolepane" },
-    h("div", { class: "row" }, escolha, atalho("Ctrl-C", "\x03"), atalho("Ctrl-D", "\x04"), atalho("Tab", "\t"), cheia, estado),
+    h("div", { class: "row" }, unit.startsWith("sandbox-") ? null : escolha, atalho("Ctrl-C", "\x03"), atalho("Ctrl-D", "\x04"), atalho("Tab", "\t"), cheia, estado),
     botoesScripts, h("p", { class: "help" }, unit === "host" ? t("consoleHostHint") : t("consoleHint")), tela);
   const proto = (typeof location !== "undefined" && location.protocol === "https:") ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${(typeof location !== "undefined" && location.host) || ""}/api/shell?unit=${encodeURIComponent(unit)}&shell=${shell}`);

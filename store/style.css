@@ -843,6 +843,7 @@ h4.step { margin: 1rem 0 .4rem; font-size: var(--fs-base); }
 .unit-tabs button { border: 0; background: none; padding: var(--s-1) 0; border-bottom: 2px solid transparent; color: var(--muted); border-radius: 0; }
 .unit-tabs button[aria-selected="true"] { color: var(--accent, #0f766e); border-bottom-color: currentColor; font-weight: 600; }
 
+#tab-sandboxes { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5'/%3E%3C/svg%3E"); }
 #tab-storage { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13h18v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13l3-8h12l3 8M7 16.5h.01'/%3E%3C/svg%3E"); }
 #storage-page { padding: .4rem 3rem 2rem; } #storage-page[hidden] { display: none; }
 @media (max-width: 720px) { #storage-page { padding: var(--s-1) var(--s-4) var(--s-6); } }
@@ -1442,3 +1443,16 @@ form.stack { display: grid; gap: var(--s-2); max-width: 24rem; margin: var(--s-3
 
 /* Settings > Network > clean up tailnet nodes: the "N days idle" field has to fit its own placeholder */
 .tn-days { width: 10.5rem; }
+
+/* Sandboxes page */
+#sandboxes-page { display: grid; gap: var(--s-3); align-content: start; padding-bottom: var(--s-6); }
+.sbx-card { border: 1px solid var(--line, #8883); border-radius: var(--r-2, 10px); padding: var(--s-3); margin-bottom: var(--s-2); }
+.sbx-head { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.sbx-meta { margin: .3rem 0 .6rem; }
+.sbx-actions { flex-wrap: wrap; gap: var(--s-1); }
+.sbx-panel { margin-top: var(--s-2); }
+.sbx-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0; }
+.sbx-group { display: grid; gap: var(--s-1); margin: .5rem 0; font-size: var(--fs-sm); }
+.sbx-mode-inject { background: var(--ok-bg, #1a7f3733); }
+.sbx-mode-login { background: var(--warn-bg, #9a670033); }
+#sbx-console { min-width: 0; }

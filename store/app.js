@@ -42,6 +42,7 @@ async function renderLogsPage(...a) { await carrega("logs"); return renderLogsPa
 async function showConsole(...a) { await carrega("logs"); return showConsole(...a); }
 async function loadStorage(...a) { await carrega("storage"); return loadStorage(...a); }
 async function renderStorage(...a) { await carrega("storage"); return renderStorage(...a); }
+async function renderSandboxes(...a) { await carrega("sandboxes"); return renderSandboxes(...a); }
 async function openBackups(...a) { await carrega("backups"); return openBackups(...a); }
 async function openFiles(...a) { await carrega("files"); return openFiles(...a); }
 async function renderFiles(...a) { await carrega("files"); return renderFiles(...a); }
@@ -89,7 +90,7 @@ const T = {
     consoleServer: "Console do servidor", consoleHostHint: "Um shell no próprio servidor, com o seu usuário. Clique na tela para digitar. Programas de tela cheia (vim, top) não funcionam.",
     consoleHint: "Um shell dentro do container (bash, ou sh). Clique na tela para digitar. Programas de tela cheia (vim, top) não funcionam.",
     stDisks: "Discos", stDisksNone: "O sistema não informou discos.", stNetShares: "Compartilhamentos de rede", stNotMounted: "não montado", stReadOnly: "somente leitura", stRemovable: "removível", stFreeOf: "livres de",
-    tabStorage: "Armazenamento", stImages: "Imagens", stImagesUnused: "Imagens sem uso", stVolumes: "Volumes", stVolumesUnused: "Volumes sem uso",
+    tabStorage: "Armazenamento", tabSandboxes: "Sandboxes", stImages: "Imagens", stImagesUnused: "Imagens sem uso", stVolumes: "Volumes", stVolumesUnused: "Volumes sem uso",
     stDist: "Distribuição", stByImage: "Por imagem", stByApp: "Por app (imagem + dados)", stByAppNote: "A imagem compartilhada é dividida entre os apps que a usam; os dados são os de cada app em volumes/.",
     stTabImgActive: "Imagens ativas", stTabImgUnused: "Imagens sem uso", stTabVolActive: "Volumes ativos", stTabVolUnused: "Volumes sem uso", stTabCtrs: "Containers",
     stSearch: "Buscar imagens, volumes e containers…", stColImage: "Imagem", stColId: "ID", stColSize: "Tamanho", stColCreated: "Criado", stColUsedBy: "Usada por", stColStatus: "Estado",
@@ -386,7 +387,7 @@ const T = {
     consoleServer: "Server console", consoleHostHint: "A shell on the server itself, as your user. Click the screen to type. Full-screen programs (vim, top) do not work.",
     consoleHint: "A shell inside the container (bash, or sh). Click the screen to type. Full-screen programs (vim, top) do not work.",
     stDisks: "Disks", stDisksNone: "The system reported no disks.", stNetShares: "Network shares", stNotMounted: "not mounted", stReadOnly: "read-only", stRemovable: "removable", stFreeOf: "free of",
-    tabStorage: "Storage", stImages: "Images", stImagesUnused: "Unused images", stVolumes: "Volumes", stVolumesUnused: "Unused volumes",
+    tabStorage: "Storage", tabSandboxes: "Sandboxes", stImages: "Images", stImagesUnused: "Unused images", stVolumes: "Volumes", stVolumesUnused: "Unused volumes",
     stDist: "Distribution", stByImage: "By image", stByApp: "By app (image + data)", stByAppNote: "A shared image is split among the apps that use it; the data is each app's own under volumes/.",
     stTabImgActive: "Active images", stTabImgUnused: "Unused images", stTabVolActive: "Active volumes", stTabVolUnused: "Unused volumes", stTabCtrs: "Containers",
     stSearch: "Search images, volumes and containers…", stColImage: "Image", stColId: "ID", stColSize: "Size", stColCreated: "Created", stColUsedBy: "Used by", stColStatus: "Status",
@@ -898,8 +899,8 @@ function renderChrome() {
 
 // The page title and the tabs: cheap, so the grid may call it at every refresh.
 function renderHead() {
-  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "news" ? t("tabNews") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : S.view === "storage" ? t("tabStorage") : S.view === "files" ? t("files") : S.view === "backups" ? t("backupsNav") : S.view === "settings" ? t("settings") : t("pageApps");
-  $("search-box").hidden = ["metrics", "logs", "storage", "files", "backups", "settings", "news"].includes(S.view);
+  $("page-title").textContent = S.view === "store" ? t("tabStore") : S.view === "news" ? t("tabNews") : S.view === "metrics" ? t("tabMetrics") : S.view === "logs" ? t("tabLogs") : S.view === "storage" ? t("tabStorage") : S.view === "sandboxes" ? t("tabSandboxes") : S.view === "files" ? t("files") : S.view === "backups" ? t("backupsNav") : S.view === "settings" ? t("settings") : t("pageApps");
+  $("search-box").hidden = ["metrics", "logs", "storage", "sandboxes", "files", "backups", "settings", "news"].includes(S.view);
   renderTabs();
   renderBell();
 }
@@ -929,6 +930,9 @@ function renderTabs() {
   fill($("tab-storage"), h("span", { class: "nl" }, t("tabStorage")));
   $("tab-storage").title = t("tabStorage");
   $("tab-storage").setAttribute("aria-selected", String(S.view === "storage"));
+  fill($("tab-sandboxes"), h("span", { class: "nl" }, t("tabSandboxes")));
+  $("tab-sandboxes").title = t("tabSandboxes");
+  $("tab-sandboxes").setAttribute("aria-selected", String(S.view === "sandboxes"));
   $("files-btn").setAttribute("aria-selected", String(S.view === "files"));
   $("backups-btn").setAttribute("aria-selected", String(S.view === "backups"));
   $("settings-btn").setAttribute("aria-selected", String(S.view === "settings"));
@@ -944,6 +948,7 @@ function setView(view) {
   renderGrid();
   if (view !== "logs") closeLogs();
   if (view === "storage") { if (!S.st.images) S.st.loaded = false; S.st.painted = false; renderStorage(); loadStorage(); }
+  if (view === "sandboxes") renderSandboxes();
   if (view === "metrics") { pollPerf(); pollWidgets(); }
   if (view === "news") loadNews();
 }
@@ -1703,6 +1708,7 @@ function renderGrid() {
   $("metrics").hidden = !metricas;
   $("logs-page").hidden = S.view !== "logs";
   $("storage-page").hidden = S.view !== "storage";
+  $("sandboxes-page").hidden = S.view !== "sandboxes";
   $("files-page").hidden = S.view !== "files";
   $("settings-page").hidden = S.view !== "settings";
   $("backups-page").hidden = S.view !== "backups";
@@ -1710,6 +1716,7 @@ function renderGrid() {
   if (S.view === "news") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderNews(); renderHead(); return; }
   if (S.view === "files" || S.view === "settings" || S.view === "backups") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderHead(); return; }
   if (S.view === "storage") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; if (!S.st.painted) renderStorage(); renderHead(); return; }
+  if (S.view === "sandboxes") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderHead(); return; }
   if (S.view === "logs") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderLogsPage(); renderHead(); return; }
   if (metricas) { $("empty").hidden = true; renderMetrics(); renderHead(); return; }
   renderLegacy();
@@ -1757,7 +1764,7 @@ function aplicarCatalogo(cat) {
   S.legacy = cat.legacy || [];
   if (!S.view) {
     const hash = (location.hash || "").slice(1);
-    S.view = ["apps", "store", "news", "metrics", "logs", "storage"].includes(hash) ? hash : (installed().length ? "apps" : "store");
+    S.view = ["apps", "store", "news", "metrics", "logs", "storage", "sandboxes"].includes(hash) ? hash : (installed().length ? "apps" : "store");
     setTimeout(pollWidgets, 0);          // the cards of the Metrics page that come from the server, now that there is a view to draw them in
   }
 }
@@ -3420,6 +3427,7 @@ $("tab-metrics").addEventListener("click", () => setView("metrics"));
 $("tab-news").addEventListener("click", () => setView("news"));
 $("tab-logs").addEventListener("click", () => setView("logs"));
 $("tab-storage").addEventListener("click", () => setView("storage"));
+$("tab-sandboxes").addEventListener("click", () => setView("sandboxes"));
 $("lang").addEventListener("click", () => {
   S.lang = S.lang === "pt" ? "en" : "pt";
   localStorage.setItem("qh-lang", S.lang);

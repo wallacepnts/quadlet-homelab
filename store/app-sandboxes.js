@@ -1,0 +1,227 @@
+"use strict";
+
+// The Sandboxes page: coding agents in a microVM (sandbox.py). Built once; the list refreshes by itself while the page is open, the form and the
+// console are left alone. Every action is a job of `qh --sandbox …` (POST /api/sandboxes), shown in the job window like an install.
+
+const SBX_T = {
+  pt: {
+    intro: "Agentes de código (o Claude Code) numa microVM: kernel próprio, uma pasta própria e uma rede sem saída. Só o gateway dele sai, e só para os hosts da lista; a chave de verdade fica no gateway.",
+    krunMissing: "O handler `krun` não está instalado neste host, e sem ele um sandbox não sobe. No Tumbleweed: sudo zypper in crun-krun (num host imutável é transactional-update e reboot).",
+    credTitle: "Credencial", credDesc: "Uma chave de API, ou um token de `claude setup-token`, guardada como secret do Podman e entregue só ao gateway (o sandbox nunca a vê). Sem ela, o sandbox é criado em modo login: você entra por dentro (/login, uma assinatura serve) e o login fica na pasta dele.",
+    credKept: "guardada", credNone: "não guardada", credVar: "Variável", credPlaceholder: "Chave ou token (fica só no Podman)", credSave: "Guardar a credencial",
+    listTitle: "Sandboxes", none: "Nenhum sandbox ainda: crie um abaixo.",
+    mode: { inject: "inject", login: "login" },
+    modeTip: { inject: "O gateway guarda a credencial; o sandbox só tem um token dele.", login: "Sem credencial guardada: você entrou por dentro e o login está na pasta do sandbox." },
+    state: { active: "rodando", inactive: "parado", failed: "falhou", activating: "subindo", "-": "—", unknown: "?" },
+    ownFolder: "pasta própria", handed: "pasta sua",
+    start: "Ligar", stop: "Parar", console: "Console", logs: "Logs", gwLogs: "Logs do gateway", hosts: "Hosts", remove: "Apagar",
+    hostsDesc: "Hosts a que um túnel (CONNECT, porta 443) pode chegar. Vale na hora; `*.exemplo.org` é uma entrada à parte de `exemplo.org`.",
+    hostAdd: "Permitir", hostPlaceholder: "exemplo.org",
+    rmDesc: "Para o sandbox e tira as units, a rede e o gateway. As pastas dele ficam; marcando abaixo elas são apagadas (a pasta que você entregou nunca é).",
+    rmPurge: "Apagar também a pasta própria do sandbox e a imagem (se for o último do kit)", rmConfirm: "Digite o nome para confirmar", rmGo: "Remover",
+    newTitle: "Novo sandbox", nName: "Nome", nNameHint: "letras minúsculas, números e -; dá nome às units e às pastas", nKit: "Kit",
+    nWorkspace: "Pasta de trabalho", nOwn: "Uma pasta própria do sandbox (recomendado)", nHand: "Entregar uma pasta minha",
+    nPath: "Caminho da pasta", nPathHint: "o agente a escreve por inteiro, hooks e arquivos de build inclusos, e o rótulo SELinux dela muda (:z) e fica assim depois",
+    nMode: "Credencial", nInject: "Usar a credencial guardada (modo inject)", nLogin: "Entrar por dentro (modo login)",
+    nAllow: "Hosts a mais (um por linha)", nAllowHint: "além de npm, GitHub e PyPI, que já vêm no kit",
+    nCpus: "CPUs", nRam: "Memória (MiB)", nCreate: "Criar sandbox",
+    creating: (n) => `Criando o sandbox ${n}`, starting: (n) => `Ligando o sandbox ${n} (a primeira vez constrói a imagem, minutos)`, stopping: (n) => `Parando o sandbox ${n}`,
+    removing: (n) => `Removendo o sandbox ${n}`, allowing: (n) => `Permitindo hosts em ${n}`, saving: "Guardando a credencial",
+    consoleTitle: (n) => `Console de ${n}`, consoleOff: "Ligue o sandbox para abrir o console.", close: "Fechar o console",
+    needName: "Dê um nome ao sandbox.", needPath: "Diga o caminho da pasta que será entregue.",
+  },
+  en: {
+    intro: "Coding agents (Claude Code) in a microVM: a kernel of its own, a folder of its own and a network with no way out. Only its gateway goes out, and only to the hosts on the list; the real key stays in the gateway.",
+    krunMissing: "The `krun` handler is not installed on this host, and a sandbox does not start without it. On Tumbleweed: sudo zypper in crun-krun (on an immutable host it is transactional-update and a reboot).",
+    credTitle: "Credential", credDesc: "An API key, or a token from `claude setup-token`, kept as a Podman secret and handed to the gateway only (the sandbox never sees it). Without one the sandbox is made in login mode: you sign in inside (/login, a subscription works) and the sign-in lives in its folder.",
+    credKept: "kept", credNone: "not kept", credVar: "Variable", credPlaceholder: "Key or token (stays in Podman only)", credSave: "Keep the credential",
+    listTitle: "Sandboxes", none: "No sandbox yet: make one below.",
+    mode: { inject: "inject", login: "login" },
+    modeTip: { inject: "The gateway holds the credential; the sandbox only has a token of its own.", login: "No credential kept: you signed in inside and the sign-in is in the sandbox's folder." },
+    state: { active: "running", inactive: "stopped", failed: "failed", activating: "starting", "-": "—", unknown: "?" },
+    ownFolder: "its own folder", handed: "your folder",
+    start: "Start", stop: "Stop", console: "Console", logs: "Logs", gwLogs: "Gateway logs", hosts: "Hosts", remove: "Delete",
+    hostsDesc: "Hosts a tunnel (CONNECT, port 443) may reach. It takes effect at once; `*.example.org` is an entry apart from `example.org`.",
+    hostAdd: "Allow", hostPlaceholder: "example.org",
+    rmDesc: "Stops the sandbox and takes away its units, network and gateway. Its folders stay; ticking below deletes them (a folder you handed over never is).",
+    rmPurge: "Also delete the sandbox's own folder and the image (when it is the last of the kit)", rmConfirm: "Type the name to confirm", rmGo: "Remove",
+    newTitle: "New sandbox", nName: "Name", nNameHint: "lower case letters, digits and -; it names the units and the folders", nKit: "Kit",
+    nWorkspace: "Workspace", nOwn: "A folder of the sandbox's own (recommended)", nHand: "Hand over a folder of mine",
+    nPath: "Folder path", nPathHint: "the agent can write all of it, hooks and build files included, and its SELinux label changes (:z) and stays that way afterwards",
+    nMode: "Credential", nInject: "Use the kept credential (inject mode)", nLogin: "Sign in inside (login mode)",
+    nAllow: "More hosts (one per line)", nAllowHint: "besides npm, GitHub and PyPI, which the kit already has",
+    nCpus: "CPUs", nRam: "Memory (MiB)", nCreate: "Create sandbox",
+    creating: (n) => `Creating the sandbox ${n}`, starting: (n) => `Starting the sandbox ${n} (the first time it builds the image, minutes)`, stopping: (n) => `Stopping the sandbox ${n}`,
+    removing: (n) => `Removing the sandbox ${n}`, allowing: (n) => `Allowing hosts in ${n}`, saving: "Keeping the credential",
+    consoleTitle: (n) => `Console of ${n}`, consoleOff: "Start the sandbox to open the console.", close: "Close the console",
+    needName: "Give the sandbox a name.", needPath: "Say the path of the folder to hand over.",
+  },
+};
+const ts = (k) => (SBX_T[S.lang] || SBX_T.en)[k];
+
+// A job of the engine, in the job window; the page redraws when it ends.
+async function sbxJob(titulo, corpo) {
+  await jobWindow(titulo, () => api("/api/sandboxes", corpo));
+  S.sbxLast = null;
+  await sbxRefresh(true);
+}
+
+function sbxStateDot(estado) {
+  const bom = estado === "active", ruim = estado === "failed";
+  return h("span", { class: `dot ${bom ? "ok" : ruim ? "off" : "warn"}`, title: (ts("state")[estado] || estado) });
+}
+
+function sbxCard(b) {
+  const aberto = (S.sbxOpen || {})[b.name];
+  const ativo = b.state === "active";
+  const painelHosts = h("div", { class: "note sbx-panel" },
+    h("p", { class: "muted" }, ts("hostsDesc")),
+    h("div", { class: "sbx-chips" }, ...b.egress.map((x) => h("code", {}, x))),
+    (() => {
+      const campo = h("input", { type: "text", placeholder: ts("hostPlaceholder"), spellcheck: "false", autocomplete: "off", "aria-label": ts("hosts") });
+      const ir = () => { const v = campo.value.trim().toLowerCase(); if (!v) return; campo.value = ""; sbxJob(ts("allowing")(b.name), { action: "allow", name: b.name, allow: [v] }); };
+      campo.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); ir(); } });
+      return h("div", { class: "row" }, campo, h("button", { type: "button", onclick: ir }, ts("hostAdd")));
+    })());
+  const painelRm = (() => {
+    const purge = h("input", { type: "checkbox" });
+    const nome = h("input", { type: "text", placeholder: ts("rmConfirm"), spellcheck: "false", autocomplete: "off", "aria-label": ts("rmConfirm") });
+    const go = h("button", { type: "button", class: "danger", onclick: () => {
+      if (purge.checked && nome.value.trim() !== b.name) { nome.focus(); return; }
+      sbxJob(ts("removing")(b.name), { action: "rm", name: b.name, purge: purge.checked, confirm: nome.value.trim() });
+    } }, ts("rmGo"));
+    const confirma = h("label", { class: "field", hidden: true }, ts("rmConfirm"), nome);
+    purge.addEventListener("change", () => { confirma.hidden = !purge.checked; });
+    return h("div", { class: "note sbx-panel" }, h("p", { class: "muted" }, ts("rmDesc")), h("label", { class: "check" }, purge, ` ${ts("rmPurge")}`), confirma, go);
+  })();
+  const alterna = (qual) => { S.sbxOpen = { ...(S.sbxOpen || {}), [b.name]: (S.sbxOpen || {})[b.name] === qual ? null : qual }; sbxDrawList(); };
+  return h("div", { class: "sbx-card" },
+    h("div", { class: "sbx-head" }, sbxStateDot(b.state), h("strong", {}, b.name), h("span", { class: "muted" }, `${b.kit} ${b.agent}`),
+      h("span", { class: `badge sbx-mode-${b.mode}`, title: (ts("modeTip")[b.mode] || "") }, ts("mode")[b.mode] || b.mode || "?"),
+      h("span", { class: "muted" }, `${ts("state")[b.state] || b.state}`)),
+    h("p", { class: "muted sbx-meta" }, `${b.workspace ? `${ts("handed")}: ${b.workspace}` : ts("ownFolder")} · ${b.cpus} CPU · ${b.ram_mib} MiB`),
+    h("div", { class: "row sbx-actions" },
+      h("button", { type: "button", disabled: ativo, onclick: () => sbxJob(ts("starting")(b.name), { action: "start", name: b.name }) }, ts("start")),
+      h("button", { type: "button", class: "ghost", disabled: !ativo, onclick: () => sbxJob(ts("stopping")(b.name), { action: "stop", name: b.name }) }, ts("stop")),
+      h("button", { type: "button", class: "ghost", onclick: () => sbxConsole(b) }, ts("console")),
+      h("button", { type: "button", class: "ghost", onclick: () => abrirRegistros(`ctr:sandbox-${b.name}`) }, ts("logs")),
+      h("button", { type: "button", class: "ghost", onclick: () => abrirRegistros(`ctr:sandbox-${b.name}-gw`) }, ts("gwLogs")),
+      h("button", { type: "button", class: "ghost", "aria-pressed": String(aberto === "hosts"), onclick: () => alterna("hosts") }, ts("hosts")),
+      h("button", { type: "button", class: "ghost danger", "aria-pressed": String(aberto === "rm"), onclick: () => alterna("rm") }, ts("remove"))),
+    aberto === "hosts" ? painelHosts : null, aberto === "rm" ? painelRm : null);
+}
+
+function sbxConsole(b) {
+  const area = $("sbx-console");
+  if (S.termWs) { try { S.termWs.close(); } catch (e) { /* already closed */ } }
+  if (b.state !== "active") { fill(area, h("p", { class: "note" }, ts("consoleOff"))); return; }
+  fill(area, h("div", { class: "row" }, h("h3", {}, ts("consoleTitle")(b.name)), h("button", { type: "button", class: "ghost", onclick: () => { if (S.termWs) S.termWs.close(); fill(area); } }, ts("close"))),
+    consolePane(`sandbox-${b.name}`));
+  area.scrollIntoView({ block: "start" });
+}
+
+function sbxDrawList() {
+  const d = S.sbx;
+  if (!d) return;
+  fill($("sbx-warn"), d.krun ? null : h("p", { class: "note bad" }, ts("krunMissing")));
+  fill($("sbx-list"), ...(d.sandboxes.length ? d.sandboxes.map(sbxCard) : [h("p", { class: "muted" }, ts("none"))]));
+  // the credential: which variable is kept, per kit
+  const kit = d.kits[0];
+  if (kit) fill($("sbx-kept"), ...kit.credential.envs.map((e) => h("span", { class: `badge ${kit.credential.kept[e] ? "sbx-mode-inject" : ""}` }, `${e}: ${kit.credential.kept[e] ? ts("credKept") : ts("credNone")}`)));
+}
+
+async function sbxRefresh(forcar) {
+  let d;
+  try { d = await api("/api/sandboxes"); } catch (e) { return; }
+  const chave = JSON.stringify(d);
+  if (!forcar && chave === S.sbxLast) return;
+  S.sbxLast = chave;
+  S.sbx = d;
+  sbxDrawList();
+  sbxFormKit();
+}
+
+// The form follows the kit chosen: which credential variables it takes, and whether one is kept (inject needs it).
+function sbxFormKit() {
+  const d = S.sbx, sel = $("sbx-kit");
+  if (!d || !sel) return;
+  const kit = d.kits.find((k) => k.name === sel.value) || d.kits[0];
+  if (!kit) return;
+  const ctl = $("sbx-credvar");
+  const atual = ctl.value;
+  fill(ctl, ...kit.credential.envs.map((e) => h("option", { value: e, selected: (atual || kit.credential.default) === e }, e)));
+  const guardada = !!kit.credential.kept[ctl.value || kit.credential.default];
+  $("sbx-inject").disabled = !guardada;
+  if (!guardada) $("sbx-login").checked = true;
+  $("sbx-cpus").placeholder = String(kit.resources.cpus);
+  $("sbx-ram").placeholder = String(kit.resources.ram_mib);
+}
+
+function sbxBuildPage() {
+  const page = $("sandboxes-page");
+  const kitSel = h("select", { id: "sbx-kit", "aria-label": ts("nKit") });
+  kitSel.addEventListener("change", sbxFormKit);
+  const credVar = h("select", { id: "sbx-credvar", "aria-label": ts("credVar") });
+  credVar.addEventListener("change", sbxFormKit);
+  const credCampo = h("input", { type: "password", autocomplete: "new-password", spellcheck: "false", placeholder: ts("credPlaceholder"), "aria-label": ts("credPlaceholder") });
+  const credGo = h("button", { type: "button", onclick: async () => {
+    const valor = credCampo.value.trim(); credCampo.value = "";
+    if (!valor) return;
+    await sbxJob(ts("saving"), { action: "credential", kit: kitSel.value, credential_env: credVar.value, value: valor });
+  } }, ts("credSave"));
+  const nome = h("input", { id: "sbx-name", type: "text", spellcheck: "false", autocomplete: "off", placeholder: "demo", "aria-label": ts("nName") });
+  const own = h("input", { type: "radio", name: "sbx-ws", id: "sbx-own", checked: true });
+  const hand = h("input", { type: "radio", name: "sbx-ws", id: "sbx-hand" });
+  const caminho = h("input", { id: "sbx-path", type: "text", spellcheck: "false", autocomplete: "off", placeholder: "/home/…/projeto", "aria-label": ts("nPath") });
+  const caminhoBox = h("label", { class: "field", hidden: true }, ts("nPath"), caminho, h("small", { class: "muted" }, ts("nPathHint")));
+  for (const r of [own, hand]) r.addEventListener("change", () => { caminhoBox.hidden = !hand.checked; });
+  const inject = h("input", { type: "radio", name: "sbx-cred", id: "sbx-inject" });
+  const login = h("input", { type: "radio", name: "sbx-cred", id: "sbx-login", checked: true });
+  const allow = h("textarea", { id: "sbx-allow", rows: "3", spellcheck: "false", placeholder: "example.org\n*.example.net", "aria-label": ts("nAllow") });
+  const cpus = h("input", { id: "sbx-cpus", type: "number", min: "1", step: "1", "aria-label": ts("nCpus") });
+  const ram = h("input", { id: "sbx-ram", type: "number", min: "512", step: "256", "aria-label": ts("nRam") });
+  const aviso = h("p", { class: "bad", role: "alert" });
+  const criar = h("button", { type: "button", onclick: async () => {
+    aviso.textContent = "";
+    const n = nome.value.trim();
+    if (!n) { aviso.textContent = ts("needName"); nome.focus(); return; }
+    if (hand.checked && !caminho.value.trim()) { aviso.textContent = ts("needPath"); caminho.focus(); return; }
+    const corpo = { action: "create", name: n, kit: kitSel.value, credential_env: credVar.value, no_credential: !inject.checked,
+                    allow: allow.value.split("\n").map((x) => x.trim().toLowerCase()).filter(Boolean) };
+    if (hand.checked) corpo.workspace = caminho.value.trim();
+    if (cpus.value) corpo.cpus = Number(cpus.value);
+    if (ram.value) corpo.ram_mib = Number(ram.value);
+    try { await sbxJob(ts("creating")(n), corpo); nome.value = ""; } catch (e) { aviso.textContent = String(e.message); }
+  } }, ts("nCreate"));
+  fill(page,
+    h("p", { class: "muted" }, ts("intro")),
+    h("div", { id: "sbx-warn" }),
+    h("div", { class: "note" }, h("strong", {}, ts("credTitle")), h("p", { class: "muted" }, ts("credDesc")), h("div", { id: "sbx-kept", class: "row" }),
+      h("div", { class: "row" }, credVar, credCampo, credGo)),
+    h("h3", {}, ts("listTitle")), h("div", { id: "sbx-list" }),
+    h("div", { id: "sbx-console" }),
+    h("div", { class: "note" }, h("strong", {}, ts("newTitle")),
+      h("label", { class: "field" }, ts("nName"), nome, h("small", { class: "muted" }, ts("nNameHint"))),
+      h("label", { class: "field" }, ts("nKit"), kitSel),
+      h("div", { class: "sbx-group" }, h("strong", {}, ts("nWorkspace")), h("label", { class: "check" }, own, ` ${ts("nOwn")}`), h("label", { class: "check" }, hand, ` ${ts("nHand")}`), caminhoBox),
+      h("div", { class: "sbx-group" }, h("strong", {}, ts("nMode")), h("label", { class: "check" }, inject, ` ${ts("nInject")}`), h("label", { class: "check" }, login, ` ${ts("nLogin")}`)),
+      h("label", { class: "field" }, ts("nAllow"), allow, h("small", { class: "muted" }, ts("nAllowHint"))),
+      h("div", { class: "row" }, h("label", { class: "field" }, ts("nCpus"), cpus), h("label", { class: "field" }, ts("nRam"), ram)),
+      aviso, criar));
+  S.sbxBuilt = S.lang;
+}
+
+async function renderSandboxes() {
+  if (!$("sbx-list") || S.sbxBuilt !== S.lang) {
+    sbxBuildPage();
+    S.sbxLast = null;
+  }
+  await sbxRefresh(true);
+  const d = S.sbx;
+  if (d) fill($("sbx-kit"), ...d.kits.map((k) => h("option", { value: k.name }, `${k.title} ${k.agent}`)));
+  sbxFormKit();
+  // refreshes itself while the page is open: only the list redraws, and only when something changed
+  if (!S.sbxTimer) S.sbxTimer = setInterval(() => { if (S.view === "sandboxes" && !document.hidden) sbxRefresh(false); }, 5000);
+}
+
+__chunk("sandboxes");
