@@ -1040,8 +1040,229 @@ function termFeed(term, chunk) {
   return term;
 }
 
+
+// -- the screen grid: for what draws the whole screen (tmux, and the agent inside it) ----------------------------------
+// The line engine above drops every cursor sequence, which is right for a shell and wrong for a program that paints. This one keeps a
+// rows x cols grid of cells (a character and a style) and understands the usual xterm subset: cursor moves, erase, insert/delete,
+// scroll regions, the alternate screen, colours (16, 256 and 24-bit), save/restore, bracketed paste and the answers a program asks for.
+const TERM_PAL = ["#000000", "#cd3131", "#0dbc79", "#e5e510", "#2472c8", "#bc3fbc", "#11a8cd", "#e5e5e5",
+                  "#666666", "#f14c4c", "#23d18b", "#f5f543", "#3b8eea", "#d670d6", "#29b8db", "#ffffff"];
+const TERM_DEF = "00000||";
+const TERM_CSI = /\x1b\[([?>!=<]?)([0-9;:]*)([ -\/]*)([@-~])/y;
+const TERM_OSC = /\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/y;
+const TERM_ESC = /\x1b([()#*+][ -~]|[^\[\]()#*+])/y;
+const TERM_FULL = /^(?:\x1b\[[0-9;:?<>!=]*[ -\/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()#*+][ -~]|\x1b[^\[\]()#*+])/;
+
+function termColor(n) {
+  if (n < 16) return TERM_PAL[n] || "";
+  if (n < 232) { n -= 16; const v = [0, 95, 135, 175, 215, 255]; return `rgb(${v[Math.floor(n / 36) % 6]},${v[Math.floor(n / 6) % 6]},${v[n % 6]})`; }
+  const g = 8 + (n - 232) * 10;
+  return `rgb(${g},${g},${g})`;
+}
+
+function termGridNew(rows, cols) {
+  const t = { g: true, rows, cols, pend: "", row: 0, col: 0, wrap: false, a: { b: 0, d: 0, i: 0, u: 0, r: 0, f: "", g: "" }, key: TERM_DEF, bg: TERM_DEF,
+              saved: null, main: null, curOn: true, app: false, bp: false, top: 0, bot: rows - 1, reply: null, cells: [] };
+  t.cells = Array.from({ length: rows }, () => termBlank(t));
+  return t;
+}
+const termBlank = (t) => Array.from({ length: t.cols }, () => [" ", t.bg]);
+
+function termGridResize(t, rows, cols) {
+  if (rows === t.rows && cols === t.cols) return;
+  t.rows = rows; t.cols = cols;
+  while (t.cells.length > rows) t.cells.shift();
+  while (t.cells.length < rows) t.cells.push(termBlank(t));
+  for (let r = 0; r < rows; r++) {
+    const l = t.cells[r];
+    if (l.length > cols) l.length = cols;
+    while (l.length < cols) l.push([" ", t.bg]);
+  }
+  t.row = Math.min(t.row, rows - 1); t.col = Math.min(t.col, cols - 1); t.wrap = false;
+  t.top = 0; t.bot = rows - 1; t.main = null;
+}
+
+function termSgr(t, ps) {
+  const a = t.a;
+  if (!ps.length) ps = [0];
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i] | 0;
+    if (p === 0) Object.assign(a, { b: 0, d: 0, i: 0, u: 0, r: 0, f: "", g: "" });
+    else if (p === 1) a.b = 1; else if (p === 2) a.d = 1; else if (p === 3) a.i = 1; else if (p === 4) a.u = 1; else if (p === 7) a.r = 1;
+    else if (p === 22) { a.b = 0; a.d = 0; } else if (p === 23) a.i = 0; else if (p === 24) a.u = 0; else if (p === 27) a.r = 0;
+    else if (p >= 30 && p <= 37) a.f = termColor(p - 30); else if (p === 39) a.f = "";
+    else if (p >= 40 && p <= 47) a.g = termColor(p - 40); else if (p === 49) a.g = "";
+    else if (p >= 90 && p <= 97) a.f = termColor(p - 90 + 8); else if (p >= 100 && p <= 107) a.g = termColor(p - 100 + 8);
+    else if (p === 38 || p === 48) {
+      const k = p === 38 ? "f" : "g";
+      if (ps[i + 1] === 5) { a[k] = termColor(ps[i + 2] | 0); i += 2; }
+      else if (ps[i + 1] === 2) { a[k] = `rgb(${ps[i + 2] | 0},${ps[i + 3] | 0},${ps[i + 4] | 0})`; i += 4; }
+    }
+  }
+  t.key = `${a.b}${a.d}${a.i}${a.u}${a.r}|${a.f}|${a.g}`;
+  t.bg = `00000||${a.g}`;
+}
+
+function termScroll(t, n, up) {
+  for (let k = 0; k < n; k++) {
+    if (up) { t.cells.splice(t.top, 1); t.cells.splice(t.bot, 0, termBlank(t)); }
+    else { t.cells.splice(t.bot, 1); t.cells.splice(t.top, 0, termBlank(t)); }
+  }
+}
+function termLf(t) {
+  t.wrap = false;
+  if (t.row === t.bot) termScroll(t, 1, true);
+  else if (t.row < t.rows - 1) t.row++;
+}
+function termPut(t, ch) {
+  if (t.wrap) { t.col = 0; termLf(t); }
+  t.cells[t.row][t.col] = [ch, t.key];
+  if (t.col >= t.cols - 1) t.wrap = true; else t.col++;
+}
+function termFill(t, r, from, to) {
+  const l = t.cells[r];
+  for (let c = Math.max(0, from); c <= Math.min(t.cols - 1, to); c++) l[c] = [" ", t.bg];
+}
+function termAlt(t, on) {
+  if (on && !t.main) {
+    t.main = { cells: t.cells, row: t.row, col: t.col, top: t.top, bot: t.bot };
+    t.cells = Array.from({ length: t.rows }, () => termBlank(t)); t.row = 0; t.col = 0; t.top = 0; t.bot = t.rows - 1;
+  } else if (!on && t.main) {
+    const m = t.main; t.main = null;
+    t.cells = m.cells; t.row = Math.min(m.row, t.rows - 1); t.col = Math.min(m.col, t.cols - 1); t.top = 0; t.bot = t.rows - 1;
+  }
+  t.wrap = false;
+}
+
+function termCsi(t, pre, params, f) {
+  const ps = params ? params.replace(/:/g, ";").split(";").map((x) => (x === "" ? 0 : parseInt(x, 10) || 0)) : [];
+  const n = ps[0] || 1;
+  if (pre === "?") {
+    if (f !== "h" && f !== "l") return;
+    const on = f === "h";
+    for (const p of ps) {
+      if (p === 1049 || p === 1047 || p === 47) { if (p === 1049 && on) t.saved = { row: t.row, col: t.col, a: { ...t.a } }; termAlt(t, on); if (p === 1049 && !on && t.saved) { t.row = Math.min(t.saved.row, t.rows - 1); t.col = Math.min(t.saved.col, t.cols - 1); } }
+      else if (p === 25) t.curOn = on; else if (p === 1) t.app = on; else if (p === 2004) t.bp = on;
+    }
+    return;
+  }
+  if (pre) return;
+  const clampR = (r) => Math.max(0, Math.min(t.rows - 1, r)), clampC = (c) => Math.max(0, Math.min(t.cols - 1, c));
+  switch (f) {
+    case "A": t.row = clampR(t.row - n); t.wrap = false; break;
+    case "B": case "e": t.row = clampR(t.row + n); t.wrap = false; break;
+    case "C": case "a": t.col = clampC(t.col + n); t.wrap = false; break;
+    case "D": t.col = clampC(t.col - n); t.wrap = false; break;
+    case "E": t.row = clampR(t.row + n); t.col = 0; t.wrap = false; break;
+    case "F": t.row = clampR(t.row - n); t.col = 0; t.wrap = false; break;
+    case "G": case "`": t.col = clampC(n - 1); t.wrap = false; break;
+    case "d": t.row = clampR(n - 1); t.wrap = false; break;
+    case "H": case "f": t.row = clampR((ps[0] || 1) - 1); t.col = clampC((ps[1] || 1) - 1); t.wrap = false; break;
+    case "J": {
+      const m = ps[0] || 0;
+      if (m === 0) { termFill(t, t.row, t.col, t.cols); for (let r = t.row + 1; r < t.rows; r++) termFill(t, r, 0, t.cols); }
+      else if (m === 1) { for (let r = 0; r < t.row; r++) termFill(t, r, 0, t.cols); termFill(t, t.row, 0, t.col); }
+      else for (let r = 0; r < t.rows; r++) termFill(t, r, 0, t.cols);
+      break;
+    }
+    case "K": { const m = ps[0] || 0; if (m === 0) termFill(t, t.row, t.col, t.cols); else if (m === 1) termFill(t, t.row, 0, t.col); else termFill(t, t.row, 0, t.cols); break; }
+    case "L": if (t.row >= t.top && t.row <= t.bot) for (let k = 0; k < n; k++) { t.cells.splice(t.bot, 1); t.cells.splice(t.row, 0, termBlank(t)); } break;
+    case "M": if (t.row >= t.top && t.row <= t.bot) for (let k = 0; k < n; k++) { t.cells.splice(t.row, 1); t.cells.splice(t.bot, 0, termBlank(t)); } break;
+    case "P": { const l = t.cells[t.row]; l.splice(t.col, n); while (l.length < t.cols) l.push([" ", t.bg]); break; }
+    case "@": { const l = t.cells[t.row]; l.splice(t.col, 0, ...Array.from({ length: n }, () => [" ", t.bg])); l.length = t.cols; break; }
+    case "X": termFill(t, t.row, t.col, t.col + n - 1); break;
+    case "S": termScroll(t, n, true); break;
+    case "T": termScroll(t, n, false); break;
+    case "m": termSgr(t, ps); break;
+    case "r": { const a = (ps[0] || 1) - 1, b = (ps[1] || t.rows) - 1; if (a < b && b < t.rows) { t.top = a; t.bot = b; } t.row = 0; t.col = 0; t.wrap = false; break; }
+    case "s": t.saved = { row: t.row, col: t.col, a: { ...t.a } }; break;
+    case "u": if (t.saved) { t.row = Math.min(t.saved.row, t.rows - 1); t.col = Math.min(t.saved.col, t.cols - 1); } break;
+    case "c": if (t.reply) t.reply("\x1b[?62;c"); break;
+    case "n": if (t.reply) t.reply(ps[0] === 6 ? `\x1b[${t.row + 1};${t.col + 1}R` : "\x1b[0n"); break;
+    default: break;
+  }
+}
+
+function termGridFeed(t, chunk) {
+  let s = t.pend + chunk;
+  t.pend = "";
+  const m0 = s.lastIndexOf("\x1b");
+  if (m0 >= 0 && m0 > s.length - 256 && !TERM_FULL.test(s.slice(m0))) { t.pend = s.slice(m0); s = s.slice(0, m0); }
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (ch === "\x1b") {
+      let m;
+      TERM_CSI.lastIndex = i;
+      if ((m = TERM_CSI.exec(s))) { termCsi(t, m[1], m[2], m[4]); i = TERM_CSI.lastIndex; continue; }
+      TERM_OSC.lastIndex = i;
+      if (TERM_OSC.exec(s)) { i = TERM_OSC.lastIndex; continue; }
+      TERM_ESC.lastIndex = i;
+      if ((m = TERM_ESC.exec(s))) {
+        const c = m[1];
+        if (c === "7") t.saved = { row: t.row, col: t.col, a: { ...t.a } };
+        else if (c === "8") { if (t.saved) { t.row = Math.min(t.saved.row, t.rows - 1); t.col = Math.min(t.saved.col, t.cols - 1); } }
+        else if (c === "M") { if (t.row === t.top) termScroll(t, 1, false); else if (t.row > 0) t.row--; }
+        else if (c === "D") termLf(t);
+        else if (c === "E") { t.col = 0; termLf(t); }
+        else if (c === "c") { t.cells = Array.from({ length: t.rows }, () => termBlank(t)); t.row = 0; t.col = 0; t.main = null; }
+        i = TERM_ESC.lastIndex; continue;
+      }
+      i++; continue;
+    }
+    const cp = s.codePointAt(i), c = String.fromCodePoint(cp);
+    i += c.length;
+    if (c === "\n" || c === "\x0b" || c === "\x0c") termLf(t);
+    else if (c === "\r") { t.col = 0; t.wrap = false; }
+    else if (c === "\b") { t.col = Math.max(0, t.col - 1); t.wrap = false; }
+    else if (c === "\t") { t.col = Math.min(t.cols - 1, (Math.floor(t.col / 8) + 1) * 8); t.wrap = false; }
+    else if (c >= " " && c !== "\x7f") termPut(t, c);
+  }
+  return t;
+}
+
+// Paints the grid into the <pre>: runs of the same style share one span; the cursor is a span of its own.
+function termGridPaint(tela, t) {
+  const out = [];
+  const run = (txt, key) => {
+    if (!txt) return;
+    if (key === TERM_DEF) { out.push(txt); return; }
+    const [fl, f, g] = key.split("|");
+    const el = document.createElement("span");
+    el.textContent = txt;
+    let fg = f, bg = g;
+    if (fl[4] === "1") { const x = fg; fg = bg || "#000"; bg = x || "#ddd"; }
+    if (fg) el.style.color = fg;
+    if (bg) el.style.backgroundColor = bg;
+    if (fl[0] === "1") el.style.fontWeight = "700";
+    if (fl[1] === "1") el.style.opacity = ".65";
+    if (fl[2] === "1") el.style.fontStyle = "italic";
+    if (fl[3] === "1") el.style.textDecoration = "underline";
+    out.push(el);
+  };
+  for (let r = 0; r < t.rows; r++) {
+    const l = t.cells[r];
+    let fim = l.length - 1;
+    while (fim >= 0 && l[fim][0] === " " && l[fim][1] === TERM_DEF) fim--;
+    if (t.curOn && r === t.row) fim = Math.max(fim, t.col);
+    let txt = "", key = null;
+    for (let c = 0; c <= fim; c++) {
+      if (t.curOn && r === t.row && c === t.col) {
+        run(txt, key); txt = ""; key = null;
+        const el = document.createElement("span"); el.className = "cur"; el.textContent = l[c][0]; out.push(el);
+        continue;
+      }
+      if (l[c][1] !== key) { run(txt, key); txt = ""; key = l[c][1]; }
+      txt += l[c][0];
+    }
+    run(txt, key);
+    if (r < t.rows - 1) out.push("\n");
+  }
+  fill(tela, ...out);
+}
+
 // What a key sends to a terminal, or null when it is not ours (a shortcut of the browser's).
-function termKey(ev) {
+function termKey(ev, app) {
   const k = ev.key;
   if (ev.ctrlKey && !ev.altKey && !ev.metaKey && k.length === 1 && /[a-z]/i.test(k)) {
     if (k.toLowerCase() === "c" && typeof getSelection === "function" && String(getSelection()).length) return null;   // a copy
@@ -1049,19 +1270,24 @@ function termKey(ev) {
     return String.fromCharCode(k.toUpperCase().charCodeAt(0) - 64);
   }
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return null;
-  return { Enter: "\r", Backspace: "\x7f", Tab: "\t", Escape: "\x1b", ArrowUp: "\x1b[A", ArrowDown: "\x1b[B",
-           ArrowRight: "\x1b[C", ArrowLeft: "\x1b[D", Home: "\x1b[H", End: "\x1b[F", Delete: "\x1b[3~" }[k]
+  if (k === "Tab" && ev.shiftKey) return "\x1b[Z";
+  const seta = app ? "O" : "[";
+  return { Enter: "\r", Backspace: "\x7f", Tab: "\t", Escape: "\x1b", ArrowUp: `\x1b${seta}A`, ArrowDown: `\x1b${seta}B`,
+           ArrowRight: `\x1b${seta}C`, ArrowLeft: `\x1b${seta}D`, Home: app ? "\x1bOH" : "\x1b[H", End: app ? "\x1bOF" : "\x1b[F", Delete: "\x1b[3~",
+           PageUp: "\x1b[5~", PageDown: "\x1b[6~", Insert: "\x1b[2~" }[k]
     ?? (k.length === 1 ? k : null);
 }
 
 // A terminal on a WebSocket: `unit` is an app's unit, or "host" for the server itself.
 function consolePane(unit) {
-  const term = termNew();
-  const tela = h("pre", { class: "term", tabindex: "0", "aria-label": t("console") });
+  const grade = unit.startsWith("sandbox-");                  // a sandbox runs tmux and the agent: a program that paints the whole screen
+  const term = grade ? termGridNew(28, 100) : termNew();
+  const tela = h("pre", { class: grade ? "term grid" : "term", tabindex: "0", "aria-label": t("console") });
   const estado = h("span", { class: "muted" }, t("logConnecting"));
   const enviar = (d) => { if (S.termWs && S.termWs.readyState === 1) S.termWs.send(JSON.stringify({ t: "in", d })); };
   const pintar = () => {
     S.termTimer = null;
+    if (grade) { termGridPaint(tela, term); return; }
     // The caret: a block over the character under it (or an empty one at the end of the line), so the text itself is unchanged.
     const ls = term.lines, r = Math.min(term.row, ls.length - 1), c = term.col, linha = ls[r];
     const antes = ls.slice(0, r).concat([linha.slice(0, c)]).join("\n");
@@ -1071,14 +1297,15 @@ function consolePane(unit) {
   };
   tela.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && quadro.classList.contains("term-full")) { ev.preventDefault(); cheia.click(); return; }
-    const d = termKey(ev);
+    const d = termKey(ev, grade && term.app);
     if (d === null || d === undefined) return;
     ev.preventDefault();
     enviar(d);
   });
   tela.addEventListener("paste", (ev) => {
     ev.preventDefault();
-    enviar(((ev.clipboardData || {}).getData || (() => ""))("text").replace(/\r?\n/g, "\r"));
+    const texto = ((ev.clipboardData || {}).getData || (() => ""))("text").replace(/\r?\n/g, "\r");
+    enviar(grade && term.bp ? `\x1b[200~${texto}\x1b[201~` : texto);      // bracketed paste: the agent takes a paste as one block, not as many Enter
   });
   const atalho = (rotulo, d) => h("button", { type: "button", class: "ghost", onclick: () => { enviar(d); tela.focus(); } }, rotulo);
   const shell = S.termShell || "auto";
@@ -1090,6 +1317,7 @@ function consolePane(unit) {
     const ligada = quadro.classList.toggle("term-full");
     cheia.textContent = ligada ? t("consoleFullExit") : t("consoleFull");
     tela.focus();
+    setTimeout(ajusta, 60);
   } }, t("consoleFull"));
   // The commands the app declares (app.json scripts) for this container: a click types the line into the terminal and runs it.
   const dono = S.apps.find((x) => x.units.some((u) => u.unit === unit));
@@ -1098,18 +1326,46 @@ function consolePane(unit) {
     ...scripts.map((x) => h("button", { type: "button", class: "ghost", title: x.command, onclick: () => { enviar(`${x.command}\r`); tela.focus(); } }, askText(x.name)))) : null;
   const quadro = h("div", { class: "consolepane" },
     h("div", { class: "row" }, unit.startsWith("sandbox-") ? null : escolha, atalho("Ctrl-C", "\x03"), atalho("Ctrl-D", "\x04"), atalho("Tab", "\t"), cheia, estado),
-    botoesScripts, h("p", { class: "help" }, unit === "host" ? t("consoleHostHint") : t("consoleHint")), tela);
+    botoesScripts, h("p", { class: "help" }, unit === "host" ? t("consoleHostHint") : grade ? t("consoleHintGrid") : t("consoleHint")), tela);
   const proto = (typeof location !== "undefined" && location.protocol === "https:") ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${(typeof location !== "undefined" && location.host) || ""}/api/shell?unit=${encodeURIComponent(unit)}&shell=${shell}`);
   S.termWs = ws;
+  // The grid follows the pane: columns from its width, rows from its height when full screen (28 otherwise); the pty is told, and tmux redraws.
+  const ajusta = () => {
+    if (!grade || !tela.isConnected || typeof tela.clientWidth !== "number") return;
+    const sonda = h("pre", { class: "term term-probe", "aria-hidden": "true" }, "0".repeat(20));
+    quadro.append(sonda);
+    const caixa = sonda.getBoundingClientRect();
+    sonda.remove();
+    const cw = caixa.width / 20, ch = caixa.height;
+    if (!(cw > 1 && ch > 1)) return;
+    const cs = getComputedStyle(tela), folgaX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0), folgaY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    const cols = Math.max(40, Math.min(300, Math.floor((tela.clientWidth - folgaX) / cw)));
+    const rows = quadro.classList.contains("term-full") ? Math.max(10, Math.min(90, Math.floor((tela.clientHeight - folgaY) / ch))) : 28;
+    if (cols === term.cols && rows === term.rows) return;
+    termGridResize(term, rows, cols);
+    if (ws.readyState === 1) { ws.send(JSON.stringify({ t: "size", c: cols, r: rows })); redesenha(); }
+    pintar();
+  };
+  // In the microVM the pty's new size does not reach tmux as a signal, so it is asked to look again: its prefix plus r (refresh-client).
+  // Harmless when it already knows; tmux eats the keys, so the agent under it never sees them.
+  const redesenha = () => { clearTimeout(S.termRedraw); S.termRedraw = setTimeout(() => enviar("\x02r"), 250); };
+  if (grade) {
+    term.reply = enviar;
+    if (S.termResize) window.removeEventListener("resize", S.termResize);
+    S.termResize = () => { if (tela.isConnected) ajusta(); };
+    window.addEventListener("resize", S.termResize);
+  }
   ws.onopen = () => {
     estado.textContent = t("logLive");
-    ws.send(JSON.stringify({ t: "size", c: 100, r: 28 }));
+    if (grade) ajusta();
+    ws.send(JSON.stringify({ t: "size", c: term.cols || 100, r: term.rows || 28 }));
+    if (grade && (term.cols !== 100 || term.rows !== 28)) redesenha();
     tela.focus();
     // a command another page asked for (Settings → Network: install Tailscale): typed and run once the shell is up
     if (unit === "host" && S.termPreload) { const c = S.termPreload; S.termPreload = null; setTimeout(() => enviar(`${c}\r`), 400); }
   };
-  ws.onmessage = (ev) => { termFeed(term, String(ev.data)); if (!S.termTimer) S.termTimer = setTimeout(pintar, 30); };
+  ws.onmessage = (ev) => { (grade ? termGridFeed : termFeed)(term, String(ev.data)); if (!S.termTimer) S.termTimer = setTimeout(pintar, 30); };
   ws.onclose = () => { estado.textContent = t("logEnded"); if (S.termWs === ws) S.termWs = null; pintar(); };
   ws.onerror = () => { estado.textContent = t("consoleFailed"); };
   return quadro;

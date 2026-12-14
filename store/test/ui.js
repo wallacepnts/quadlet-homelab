@@ -122,7 +122,7 @@ global.fetch = async (url, opts = {}) => {
 // The page is app.js plus the files it fetches on demand (app-<name>.js): here they are all in one scope, as if already loaded.
 const pasta = path.join(__dirname, "..");
 const codigo = [path.join(pasta, "app.js"), ...fs.readdirSync(pasta).filter((f) => /^app-.+\.js$/.test(f)).sort().map((f) => path.join(pasta, f))].map((f) => fs.readFileSync(f, "utf8")).join("\n");
-const api = new Function(codigo + "; return { S, renderSandboxes, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent, load, restaurar, showInstanceSheet };")();
+const api = new Function(codigo + "; return { S, renderSandboxes, termGridNew, termGridFeed, termGridPaint, termGridResize, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent, load, restaurar, showInstanceSheet };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 const confere = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU:", msg); } else console.log("ok   ", msg); };
@@ -1176,6 +1176,34 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   api.termFeed(t2, "x\x1b[");           // an escape cut in two
   api.termFeed(t2, "6ny");
   confere(t2.lines[0] === "oxy", `console: uma sequência cortada no meio entre dois pedaços é descartada (${JSON.stringify(t2.lines[0])})`);
+  // the grid engine (the sandbox's tmux and agent paint the whole screen)
+  const lg = (g, r) => g.cells[r].map((c) => c[0]).join("").trimEnd();
+  const g1 = api.termGridNew(5, 20);
+  api.termGridFeed(g1, "hello\x1b[3;4Hxy\x1b[1;1H\x1b[K");
+  confere(lg(g1, 0) === "" && lg(g1, 2) === "   xy" && g1.row === 0 && g1.col === 0, `grade: posicionar o cursor e apagar a linha (${JSON.stringify(lg(g1, 2))})`);
+  api.termGridFeed(g1, "\x1b[31mR\x1b[0mN\x1b[38;5;196mX\x1b[48;2;1;2;3mY");
+  confere(g1.cells[0][0][1].includes("#cd3131") && g1.cells[0][1][1] === "00000||" && g1.cells[0][2][1].includes("rgb(255,0,0)") && g1.cells[0][3][1].includes("rgb(1,2,3)"), "grade: cores de 16, 256 e 24 bits");
+  const g2 = api.termGridNew(3, 10);
+  api.termGridFeed(g2, "a\r\nb\r\nc\r\nd");
+  confere(lg(g2, 0) === "b" && lg(g2, 1) === "c" && lg(g2, 2) === "d", "grade: rolar quando passa da última linha");
+  const g3 = api.termGridNew(3, 10);
+  api.termGridFeed(g3, "main\x1b[?1049hALT\x1b[?1049l");
+  confere(lg(g3, 0) === "main", "grade: a tela alternativa volta ao que era");
+  api.termGridFeed(g3, "\x1b[2");
+  api.termGridFeed(g3, "J\x1b[Hok");
+  confere(lg(g3, 0) === "ok" && lg(g3, 1) === "", "grade: uma sequência cortada entre dois pedaços vale");
+  const g4 = api.termGridNew(4, 6);
+  api.termGridFeed(g4, "1\r\n2\r\n3\r\n4\x1b[2;3r\x1b[3;1H\x1b[L");
+  confere(lg(g4, 0) === "1" && lg(g4, 1) === "2" && lg(g4, 2) === "" && lg(g4, 3) === "4", "grade: inserir linha só dentro da região de rolagem");
+  const g5 = api.termGridNew(2, 4);
+  api.termGridFeed(g5, "abcdef");
+  confere(lg(g5, 0) === "abcd" && lg(g5, 1) === "ef", "grade: quebra de linha automática");
+  const g6 = api.termGridNew(2, 8); const resp = []; g6.reply = (x) => resp.push(x);
+  api.termGridFeed(g6, "\x1b[?2004h\x1b[?1h\x1b[6n\x1b[c");
+  confere(g6.bp && g6.app && resp[0] === "\x1b[1;1R" && /^\x1b\[\?/.test(resp[1]), "grade: colar em bloco, setas de aplicação e as respostas que o programa pede");
+  const telaG = new (Object.getPrototypeOf(document.getElementById("grid")).constructor)("pre");
+  api.termGridPaint(telaG, g1);
+  confere(/hello|xy/.test(telaG.textContent) || /RN/.test(telaG.textContent), "grade: pintar a grade não falha");
   const t3 = api.termNew(); api.termFeed(t3, "a\tb");
   confere(t3.lines[0] === "a       b", "console: tab anda até a próxima coluna de 8");
   const tecla = (key, extra = {}) => api.termKey({ key, ctrlKey: false, altKey: false, metaKey: false, ...extra });
