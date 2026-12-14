@@ -27,13 +27,15 @@ qh --sandbox start demo                       # a primeira partida constrói a i
 qh --sandbox attach demo                      # o terminal do container (um tmux: digite `claude`)
 qh --sandbox ls
 qh --sandbox stop demo
-qh --sandbox rm demo --apply                  # mantém as pastas; --purge --apply apaga, com o nome digitado
+qh --sandbox rm demo --apply                  # mantém as pastas e a imagem; --purge --apply apaga, com o nome digitado
 ```
 
 **Não precisa de chave de API.** Sem credencial guardada a unit não tem nenhuma: `attach`, rode `claude` e entre com `/login` (uma assinatura
 do Claude serve, como num editor), ou gere um token de longa duração com `claude setup-token` e guarde-o com `qh --sandbox credential
 --credential-env CLAUDE_CODE_OAUTH_TOKEN`. O que o login entrega fica na pasta própria do sandbox (`sandbox-<nome>/home`) e sobrevive a reinícios.
 `--no-credential` força o login por dentro mesmo com uma credencial guardada.
+
+O `rm --purge` também remove a imagem do kit (cerca de 1 GB; a próxima partida a constrói de novo) quando nenhum outro sandbox do kit a usa.
 
 `create` e `rm` mostram o que fariam e só agem com `--apply`. `--workspace CAMINHO` entrega uma pasta sua como o workspace (`/work`):
 leitura e escrita, e reetiquetada para o container (`:z`). Sem ele o workspace é uma pasta do próprio sandbox,
@@ -46,6 +48,8 @@ recusada quando é o sistema, a home inteira, ou qualquer coisa que contenha `~/
   container gateway numa rede sem saída, que guarda a chave de verdade; este primeiro passo não tem isso.
 - **A rede é aberta.** O sandbox alcança a internet como qualquer container; uma lista de "negar por padrão" vem com esse gateway.
 - **Uma pasta que você entrega é gravável pelo agente**, hooks e arquivos de build inclusos. Entregue uma cópia, ou uma pasta que você sabe restaurar.
+  O rótulo SELinux dela também vira `container_file_t` (`:z`) e fica assim depois que o sandbox some; `restorecon -R <pasta>` o devolve
+  (a ferramenta pode pedir o `policycoreutils`).
 - **É mais lento**: uma microVM sobe em cerca do dobro do tempo, e muitos arquivos pequenos numa pasta compartilhada custam várias vezes mais.
 - **Sem sonda de saúde** (sem `podman exec` numa microVM): o `qh --sandbox ls` mostra só o estado do systemd.
 - **Sair do console não para o sandbox**; o tmux de dentro guarda a sessão. Ao reconectar a tela pode parecer em branco até ser redesenhada:

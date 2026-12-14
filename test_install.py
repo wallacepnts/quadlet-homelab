@@ -1434,8 +1434,9 @@ def scenario_sandbox_agents(tmp):
     check(Path(home, ".config/containers/volumes/sandbox-demo/work/trabalho.txt").is_file() and "cancelled" in r.stdout, "rm --purge with the wrong name cancels and deletes nothing")
     run("--sandbox", "rm", "demo", "--purge", "--apply", "--prefix", home, stdin="demo\n")
     check(not Path(home, ".config/containers/volumes/sandbox-demo").exists(), "rm --purge with the name typed deletes the sandbox's folders")
-    run("--sandbox", "rm", "proj", "--purge", "--apply", "--prefix", home, stdin="proj\n")
+    r = run("--sandbox", "rm", "proj", "--purge", "--apply", "--prefix", home, stdin="proj\n")
     check(proj.is_dir(), "a folder handed over is never deleted")
+    check("podman rmi localhost/sandbox-claude:" in r.stdout, "--purge of the last sandbox of the kit also removes the kit's image (announced, in a sandbox run)")
     run("--sandbox", "rm", "demo", "--apply", "--prefix", home, expected=1)
 
 

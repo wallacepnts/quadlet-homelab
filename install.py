@@ -6929,7 +6929,7 @@ def run_sandbox(a):
                                                     secret_exists=secret_exists if not SANDBOX else (lambda n: Path(home, ".config/containers/secrets/sandbox", n + ".txt").is_file()),
                                                     no_credential=a.no_credential)
     else:
-        passos, avisos, erros = sandbox.plan_remove(home, nome, purge=a.purge)
+        passos, avisos, erros = sandbox.plan_remove(home, nome, purge=a.purge, rmi=lambda tag: run_lenient(["podman", "rmi", tag]))
         if not erros:
             passos = [(f"systemctl --user stop sandbox-{nome}", lambda: run_lenient(["systemctl", "--user", "stop", f"sandbox-{nome}"])),
                       (f"systemctl --user reset-failed sandbox-{nome}", lambda: run_lenient(["systemctl", "--user", "reset-failed", f"sandbox-{nome}"]))] + passos

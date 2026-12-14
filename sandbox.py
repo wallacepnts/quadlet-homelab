@@ -310,7 +310,7 @@ def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_e
     return passos, avisos, []
 
 
-def plan_remove(home, nome, purge=False, root=None):
+def plan_remove(home, nome, purge=False, root=None, rmi=None):
     """([(description, fn)], [warnings], [errors]) for removing a sandbox; with `purge` its volumes (the work done in it) go too."""
     home = Path(home)
     rec = load_record(home)
@@ -337,7 +337,13 @@ def plan_remove(home, nome, purge=False, root=None):
             d = load_kit(kit, root)
         except ValueError:
             pass
-        avisos_imagem = f"the built image localhost/sandbox-{kit}:{d['agent']['version']} stays (`podman rmi` frees it); another sandbox of the kit starts from it" if d else ""
+        imagem = f"localhost/sandbox-{kit}:{d['agent']['version']}" if d else ""
+        # The image is rebuilt by the next start (minutes, ~1 GB): --purge, which says "delete what this left", takes it too once no sandbox needs it
+        if purge and imagem and rmi:
+            passos.append((f"podman rmi {imagem}  (the kit's image, ~1 GB, no other sandbox uses it; the next start builds it again)", lambda: rmi(imagem)))
+            avisos_imagem = ""
+        else:
+            avisos_imagem = f"the built image {imagem} stays (--purge removes it with the last sandbox of the kit, or `podman rmi`); another sandbox of the kit starts from it" if imagem else ""
     passos.append((f"forget the sandbox in {p['record']}", lambda: save_record(home, {k: v for k, v in load_record(home).items() if k != nome})))
     avisos = [avisos_imagem] if not outros and avisos_imagem else []
     if purge:
@@ -430,12 +436,26 @@ def selftest():
             fn()
         assert not p["container"].exists() and (p["units"] / "sandbox-claude.build").exists() and p["volumes"].exists() and any("data kept" in a for a in avisos)
         assert "demo" not in load_record(home) and "dois" in load_record(home)
-        passos, avisos, erros = plan_remove(home, "dois", purge=True)
+        removidas = []
+        passos, avisos, erros = plan_remove(home, "dois", purge=True, rmi=removidas.append)
         assert any("is yours" in a for a in avisos)
         for desc, fn in passos:
             fn()
+        assert removidas == ["localhost/sandbox-claude:2.1.346"], "--purge of the last sandbox of the kit removes its image"
         assert not (p["units"] / "sandbox-claude.build").exists() and not paths(home, "dois")["volumes"].exists() and (home / "proj").is_dir(), "the handed-over folder is never touched"
-        assert not (home / ".config/containers/volumes/sandbox-kit-claude").exists() and any("image localhost/sandbox-claude" in a for a in avisos), "the last sandbox takes the Containerfile copy along and says the image stays"
+        assert not (home / ".config/containers/volumes/sandbox-kit-claude").exists(), "the last sandbox takes the Containerfile copy along"
+        # without --purge the image stays and the warning says so; while another sandbox uses the kit it stays even with --purge
+        for desc, fn in plan_create(home, "a1", "claude")[0] + plan_create(home, "a2", "claude")[0]:
+            fn()
+        removidas.clear()
+        sem_purge = plan_remove(home, "a1", rmi=removidas.append)
+        assert not [x for x in sem_purge[0] if "podman rmi" in x[0]] and not removidas
+        outro = plan_remove(home, "a1", purge=True, rmi=removidas.append)
+        assert not [x for x in outro[0] if "podman rmi" in x[0]], "another sandbox of the kit still needs the image"
+        for desc, fn in sem_purge[0]:
+            fn()                                       # a1 is gone: a2 is now the last one of the kit
+        ultimo = plan_remove(home, "a2", rmi=removidas.append)
+        assert any("image localhost/sandbox-claude" in a and "stays" in a for a in ultimo[1]) and not [x for x in ultimo[0] if "podman rmi" in x[0]]
         assert plan_remove(home, "demo")[2]
     print("sandbox selftest: ok")
 
