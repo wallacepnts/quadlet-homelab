@@ -6,7 +6,7 @@
 const SBX_T = {
   pt: {
     intro: "Agentes de código (o Claude Code) numa microVM: kernel próprio, uma pasta própria e uma rede sem saída. Só o gateway dele sai, e só para os hosts da lista; a chave de verdade fica no gateway.",
-    krunMissing: "O handler `krun` não está instalado neste host, e sem ele um sandbox não sobe. No Tumbleweed: sudo zypper in crun-krun (num host imutável é transactional-update e reboot).",
+    krunTitle: "Falta o krun", krunMissing: "O handler `krun` não está instalado neste host, e sem ele um sandbox não sobe. No Tumbleweed: sudo zypper in crun-krun (num host imutável é transactional-update e reboot).",
     credTitle: "Credencial", credDesc: "Uma chave de API, ou um token de `claude setup-token`, guardada como secret do Podman e entregue só ao gateway (o sandbox nunca a vê). Sem ela, o sandbox é criado em modo login: você entra por dentro (/login, uma assinatura serve) e o login fica na pasta dele.",
     credKept: "guardada", credNone: "não guardada", credVar: "Variável", credPlaceholder: "Chave ou token (fica só no Podman)", credSave: "Guardar a credencial",
     listTitle: "Sandboxes", none: "Nenhum sandbox ainda: crie um abaixo.",
@@ -32,7 +32,7 @@ const SBX_T = {
   },
   en: {
     intro: "Coding agents (Claude Code) in a microVM: a kernel of its own, a folder of its own and a network with no way out. Only its gateway goes out, and only to the hosts on the list; the real key stays in the gateway.",
-    krunMissing: "The `krun` handler is not installed on this host, and a sandbox does not start without it. On Tumbleweed: sudo zypper in crun-krun (on an immutable host it is transactional-update and a reboot).",
+    krunTitle: "krun is missing", krunMissing: "The `krun` handler is not installed on this host, and a sandbox does not start without it. On Tumbleweed: sudo zypper in crun-krun (on an immutable host it is transactional-update and a reboot).",
     credTitle: "Credential", credDesc: "An API key, or a token from `claude setup-token`, kept as a Podman secret and handed to the gateway only (the sandbox never sees it). Without one the sandbox is made in login mode: you sign in inside (/login, a subscription works) and the sign-in lives in its folder.",
     credKept: "kept", credNone: "not kept", credVar: "Variable", credPlaceholder: "Key or token (stays in Podman only)", credSave: "Keep the credential",
     listTitle: "Sandboxes", none: "No sandbox yet: make one below.",
@@ -74,7 +74,7 @@ function sbxStateDot(estado) {
 function sbxCard(b) {
   const aberto = (S.sbxOpen || {})[b.name];
   const ativo = b.state === "active";
-  const painelHosts = h("div", { class: "note sbx-panel" },
+  const painelHosts = h("div", { class: "sbx-panel" },
     h("p", { class: "muted" }, ts("hostsDesc")),
     h("div", { class: "sbx-chips" }, ...b.egress.map((x) => h("code", {}, x))),
     (() => {
@@ -92,12 +92,12 @@ function sbxCard(b) {
     } }, ts("rmGo"));
     const confirma = h("label", { class: "field", hidden: true }, ts("rmConfirm"), nome);
     purge.addEventListener("change", () => { confirma.hidden = !purge.checked; });
-    return h("div", { class: "note sbx-panel" }, h("p", { class: "muted" }, ts("rmDesc")), h("label", { class: "check" }, purge, ` ${ts("rmPurge")}`), confirma, go);
+    return h("div", { class: "sbx-panel" }, h("p", { class: "muted" }, ts("rmDesc")), h("label", { class: "check" }, purge, ` ${ts("rmPurge")}`), confirma, go);
   })();
   const alterna = (qual) => { S.sbxOpen = { ...(S.sbxOpen || {}), [b.name]: (S.sbxOpen || {})[b.name] === qual ? null : qual }; sbxDrawList(); };
   return h("div", { class: "sbx-card" },
     h("div", { class: "sbx-head" }, sbxStateDot(b.state), h("strong", {}, b.name), h("span", { class: "muted" }, `${b.kit} ${b.agent}`),
-      h("span", { class: `badge sbx-mode-${b.mode}`, title: (ts("modeTip")[b.mode] || "") }, ts("mode")[b.mode] || b.mode || "?"),
+      h("span", { class: `badge ${b.mode === "inject" ? "ok" : "warn"}`, title: (ts("modeTip")[b.mode] || "") }, ts("mode")[b.mode] || b.mode || "?"),
       h("span", { class: "muted" }, `${ts("state")[b.state] || b.state}`)),
     h("p", { class: "muted sbx-meta" }, `${b.workspace ? `${ts("handed")}: ${b.workspace}` : ts("ownFolder")} · ${b.cpus} CPU · ${b.ram_mib} MiB`),
     h("div", { class: "row sbx-actions" },
@@ -123,11 +123,11 @@ function sbxConsole(b) {
 function sbxDrawList() {
   const d = S.sbx;
   if (!d) return;
-  fill($("sbx-warn"), d.krun ? null : h("p", { class: "note bad" }, ts("krunMissing")));
-  fill($("sbx-list"), ...(d.sandboxes.length ? d.sandboxes.map(sbxCard) : [h("p", { class: "muted" }, ts("none"))]));
+  fill($("sbx-warn"), d.krun ? null : h("div", { class: "sbx-alert", role: "alert" }, h("strong", {}, ts("krunTitle")), h("p", {}, ts("krunMissing"))));
+  fill($("sbx-list"), ...(d.sandboxes.length ? d.sandboxes.map(sbxCard) : [h("p", { class: "sbx-empty" }, ts("none"))]));
   // the credential: which variable is kept, per kit
   const kit = d.kits[0];
-  if (kit) fill($("sbx-kept"), ...kit.credential.envs.map((e) => h("span", { class: `badge ${kit.credential.kept[e] ? "sbx-mode-inject" : ""}` }, `${e}: ${kit.credential.kept[e] ? ts("credKept") : ts("credNone")}`)));
+  if (kit) fill($("sbx-kept"), ...kit.credential.envs.map((e) => h("span", { class: `badge ${kit.credential.kept[e] ? "ok" : "plain"}` }, `${e}: ${kit.credential.kept[e] ? ts("credKept") : ts("credNone")}`)));
 }
 
 async function sbxRefresh(forcar) {
@@ -194,20 +194,20 @@ function sbxBuildPage() {
     try { await sbxJob(ts("creating")(n), corpo); nome.value = ""; } catch (e) { aviso.textContent = String(e.message); }
   } }, ts("nCreate"));
   fill(page,
-    h("p", { class: "muted" }, ts("intro")),
+    h("p", { class: "sbx-intro" }, ts("intro")),
     h("div", { id: "sbx-warn" }),
-    h("div", { class: "note" }, h("strong", {}, ts("credTitle")), h("p", { class: "muted" }, ts("credDesc")), h("div", { id: "sbx-kept", class: "row" }),
-      h("div", { class: "row" }, credVar, credCampo, credGo)),
-    h("h3", {}, ts("listTitle")), h("div", { id: "sbx-list" }),
+    h("section", { class: "sbx-sec" }, h("h3", {}, ts("credTitle")), h("p", { class: "muted" }, ts("credDesc")), h("div", { id: "sbx-kept", class: "sbx-kept" }),
+      h("div", { class: "sbx-cred" }, credVar, credCampo, credGo)),
+    h("section", { class: "sbx-sec" }, h("h3", {}, ts("listTitle")), h("div", { id: "sbx-list" })),
     h("div", { id: "sbx-console" }),
-    h("div", { class: "note" }, h("strong", {}, ts("newTitle")),
+    h("section", { class: "sbx-sec sbx-form" }, h("h3", {}, ts("newTitle")),
       h("label", { class: "field" }, ts("nName"), nome, h("small", { class: "muted" }, ts("nNameHint"))),
       h("label", { class: "field" }, ts("nKit"), kitSel),
-      h("div", { class: "sbx-group" }, h("strong", {}, ts("nWorkspace")), h("label", { class: "check" }, own, ` ${ts("nOwn")}`), h("label", { class: "check" }, hand, ` ${ts("nHand")}`), caminhoBox),
-      h("div", { class: "sbx-group" }, h("strong", {}, ts("nMode")), h("label", { class: "check" }, inject, ` ${ts("nInject")}`), h("label", { class: "check" }, login, ` ${ts("nLogin")}`)),
+      h("div", { class: "sbx-group" }, h("strong", {}, ts("nWorkspace")), h("label", { class: "check sbx-opt" }, own, ` ${ts("nOwn")}`), h("label", { class: "check sbx-opt" }, hand, ` ${ts("nHand")}`), caminhoBox),
+      h("div", { class: "sbx-group" }, h("strong", {}, ts("nMode")), h("label", { class: "check sbx-opt" }, inject, ` ${ts("nInject")}`), h("label", { class: "check sbx-opt" }, login, ` ${ts("nLogin")}`)),
       h("label", { class: "field" }, ts("nAllow"), allow, h("small", { class: "muted" }, ts("nAllowHint"))),
-      h("div", { class: "row" }, h("label", { class: "field" }, ts("nCpus"), cpus), h("label", { class: "field" }, ts("nRam"), ram)),
-      aviso, criar));
+      h("div", { class: "sbx-two" }, h("label", { class: "field" }, ts("nCpus"), cpus), h("label", { class: "field" }, ts("nRam"), ram)),
+      aviso, h("div", { class: "sbx-go" }, criar)));
   S.sbxBuilt = S.lang;
 }
 

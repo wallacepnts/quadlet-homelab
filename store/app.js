@@ -948,7 +948,7 @@ function setView(view) {
   renderGrid();
   if (view !== "logs") closeLogs();
   if (view === "storage") { if (!S.st.images) S.st.loaded = false; S.st.painted = false; renderStorage(); loadStorage(); }
-  if (view === "sandboxes") renderSandboxes();
+  if (view === "sandboxes") { S.sbxAsked = true; renderSandboxes(); }
   if (view === "metrics") { pollPerf(); pollWidgets(); }
   if (view === "news") loadNews();
 }
@@ -1716,7 +1716,7 @@ function renderGrid() {
   if (S.view === "news") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderNews(); renderHead(); return; }
   if (S.view === "files" || S.view === "settings" || S.view === "backups") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderHead(); return; }
   if (S.view === "storage") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; if (!S.st.painted) renderStorage(); renderHead(); return; }
-  if (S.view === "sandboxes") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderHead(); return; }
+  if (S.view === "sandboxes") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; if (!S.sbxBuilt && !S.sbxAsked) { S.sbxAsked = true; renderSandboxes(); } renderHead(); return; }
   if (S.view === "logs") { $("grid").hidden = true; $("home").hidden = true; $("empty").hidden = true; renderLogsPage(); renderHead(); return; }
   if (metricas) { $("empty").hidden = true; renderMetrics(); renderHead(); return; }
   renderLegacy();

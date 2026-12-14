@@ -1445,14 +1445,34 @@ form.stack { display: grid; gap: var(--s-2); max-width: 24rem; margin: var(--s-3
 .tn-days { width: 10.5rem; }
 
 /* Sandboxes page */
-#sandboxes-page { display: grid; gap: var(--s-3); align-content: start; padding-bottom: var(--s-6); }
-.sbx-card { border: 1px solid var(--line, #8883); border-radius: var(--r-2, 10px); padding: var(--s-3); margin-bottom: var(--s-2); }
-.sbx-head { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
-.sbx-meta { margin: .3rem 0 .6rem; }
-.sbx-actions { flex-wrap: wrap; gap: var(--s-1); }
-.sbx-panel { margin-top: var(--s-2); }
-.sbx-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0; }
-.sbx-group { display: grid; gap: var(--s-1); margin: .5rem 0; font-size: var(--fs-sm); }
-.sbx-mode-inject { background: var(--ok-bg, #1a7f3733); }
-.sbx-mode-login { background: var(--warn-bg, #9a670033); }
-#sbx-console { min-width: 0; }
+#sandboxes-page { padding: .4rem 3rem 3rem; max-width: 62rem; display: grid; gap: var(--s-4); align-content: start; } #sandboxes-page[hidden] { display: none; }
+@media (max-width: 720px) { #sandboxes-page { padding: var(--s-1) var(--s-4) var(--s-6); } }
+.sbx-intro { margin: 0; color: var(--muted); max-width: 52rem; line-height: 1.5; }
+.sbx-sec { background: var(--card-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-4); display: grid; gap: var(--s-3); align-content: start; }
+.sbx-sec h3 { margin: 0; font-size: var(--fs-base); }
+.sbx-sec p { margin: 0; }
+.sbx-alert { border: 1px solid var(--warn); border-left-width: 4px; background: color-mix(in srgb, var(--warn) 10%, transparent); border-radius: var(--r-md); padding: var(--s-3) var(--s-4); display: grid; gap: .25rem; }
+.sbx-alert strong { color: var(--warn); } .sbx-alert p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
+.sbx-kept { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+.sbx-cred { display: grid; grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr) auto; gap: var(--s-2); align-items: center; }
+@media (max-width: 720px) { .sbx-cred { grid-template-columns: 1fr; } }
+.sbx-empty { color: var(--muted); font-size: var(--fs-sm); padding: var(--s-3) 0; text-align: center; border: 1px dashed var(--line); border-radius: var(--r-md); }
+.sbx-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-3) var(--s-4); display: grid; gap: var(--s-2); }
+.sbx-head { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; } .sbx-head strong { font-size: var(--fs-base); }
+.sbx-head .dot { margin-right: 0; } .sbx-head .badge { align-self: center; }
+.sbx-meta { margin: 0; font-size: var(--fs-sm); }
+.sbx-actions { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.sbx-actions button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--accent); }
+.sbx-panel { border-top: 1px solid var(--line); padding-top: var(--s-3); display: grid; gap: var(--s-2); }
+.sbx-panel .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); }
+.sbx-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.sbx-chips code { background: var(--card-2); border: 1px solid var(--line); padding: .1rem .45rem; font-size: var(--fs-xs); border-radius: var(--r-md); }
+.sbx-form .field { margin: 0; } .sbx-form textarea { width: 100%; font: inherit; font-family: ui-monospace, monospace; font-size: var(--fs-sm); resize: vertical; }
+.sbx-form .field small { font-weight: 400; color: var(--muted); }
+.sbx-group { display: grid; gap: var(--s-2); font-size: var(--fs-sm); } .sbx-group > strong { font-weight: 650; }
+.sbx-opt { border: 1px solid var(--line); background: var(--card); padding: var(--s-2) var(--s-3); border-radius: var(--r-md); cursor: pointer; white-space: normal; }
+.sbx-opt:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.sbx-opt:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+.sbx-two { display: grid; grid-template-columns: repeat(2, minmax(0, 12rem)); gap: var(--s-3); }
+.sbx-go { display: flex; justify-content: flex-end; }
+#sbx-console { min-width: 0; } #sbx-console:empty { display: none; }
