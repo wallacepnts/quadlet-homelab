@@ -1444,30 +1444,43 @@ def check_sandboxes(exigido=False):
             d = sandbox.load_kit(kit)
         except ValueError:
             continue
-        arquivos = sandbox.render("sample", kit, d)
-        unit = arquivos["sandbox-sample.container"]
-        for exigencia, motivo in (("Description=", "a Description="), ("ContainerName=sandbox-sample", "ContainerName= equal to the unit name"),
-                                  ("Restart=always", "Restart=always"), ("TimeoutStartSec=", "TimeoutStartSec="),
-                                  ("# check: ignore health", "`# check: ignore health <reason>` (a microVM takes no `podman exec`, so no probe)"),
-                                  ("Annotation=run.oci.handler=krun", "the krun handler (the microVM)"), ("NoNewPrivileges=true", "NoNewPrivileges=true"),
-                                  ("DropCapability=ALL", "DropCapability=ALL"), ("PidsLimit=", "PidsLimit=")):
-            if exigencia not in unit:
-                error("sandbox", f"sandboxes/{kit}: the unit of a sandbox lacks {motivo}")
-        if re.search(r"(?m)^(Environment|AutoUpdate)=", unit):
-            error("sandbox", f"sandboxes/{kit}: the unit carries Environment= or AutoUpdate= (the variables go in the env file, nothing updates by itself: rules 22 and 9)")
-        gerador, versao = quadlet_generator()
-        if not gerador or not versao or versao < QUADLET_MIN:
-            if exigido:
-                error("quadlet", f"no Quadlet generator at Podman {QUADLET_MIN[0]}+ here, so the sandbox units of {kit} were not generated")
-            continue
-        with tempfile.TemporaryDirectory(prefix="qh-quadlet-sbx-") as tmp:
-            for nome, texto in arquivos.items():
-                if nome.endswith((".container", ".build")):
-                    Path(tmp, nome).write_text(texto)
-            r = subprocess.run([gerador, "-dryrun", "-user"], capture_output=True, text=True, env={**os.environ, "QUADLET_UNIT_DIRS": tmp}, timeout=120)
-        erros, _ = quadlet_problemas(r.stderr, {})
-        for unidade, msg in erros:
-            error("quadlet", f"sandboxes/{kit}: {unidade}: {msg}")
+        for rotulo, segredo in (("inject", "sandbox-sample-credential"), ("login", None)):
+            arquivos = sandbox.render("sample", kit, d, inject_secret=segredo)
+            unit, gw, rede = arquivos["sandbox-sample.container"], arquivos["sandbox-sample-gw.container"], arquivos["sandbox-sample-net.network"]
+            for exigencia, motivo in (("Description=", "a Description="), ("ContainerName=sandbox-sample", "ContainerName= equal to the unit name"),
+                                      ("Restart=always", "Restart=always"), ("TimeoutStartSec=", "TimeoutStartSec="),
+                                      ("# check: ignore health", "`# check: ignore health <reason>` (a microVM takes no `podman exec`, so no probe)"),
+                                      ("Annotation=run.oci.handler=krun", "the krun handler (the microVM)"), ("NoNewPrivileges=true", "NoNewPrivileges=true"),
+                                      ("DropCapability=ALL", "DropCapability=ALL"), ("PidsLimit=", "PidsLimit="),
+                                      ("Network=sandbox-sample-net.network", "the sandbox's own network"), ("Requires=sandbox-sample-gw.service", "Requires= of its gateway")):
+                if exigencia not in unit:
+                    error("sandbox", f"sandboxes/{kit} ({rotulo}): the unit of a sandbox lacks {motivo}")
+            if "Network=podman" in unit or "PublishPort" in unit:
+                error("sandbox", f"sandboxes/{kit} ({rotulo}): the sandbox is on its internal network only: no `Network=podman`, no published port")
+            if "Internal=true" not in rede:
+                error("sandbox", f"sandboxes/{kit} ({rotulo}): the sandbox's network is not `Internal=true`: it would have a way out")
+            if segredo and segredo in unit:
+                error("sandbox", f"sandboxes/{kit} ({rotulo}): the real credential is in the sandbox's unit (it belongs to the gateway only)")
+            # the gateway is an ordinary container: the whole skeleton of rule 24, with its health probe
+            for exigencia in ("Description=", "ContainerName=sandbox-sample-gw", "Restart=always", "TimeoutStartSec=", "HealthCmd=", "HealthInterval=", "HealthTimeout=", "HealthRetries=",
+                              "HealthStartPeriod=", "HealthOnFailure=kill", "Notify=healthy", "NoNewPrivileges=true", "DropCapability=ALL", "PidsLimit=", "ReadOnly=true", "Network=podman"):
+                if exigencia not in gw:
+                    error("sandbox", f"sandboxes/{kit} ({rotulo}): the gateway unit lacks {exigencia}")
+            if re.search(r"(?m)^(Environment|AutoUpdate)=", unit + gw):
+                error("sandbox", f"sandboxes/{kit} ({rotulo}): a unit carries Environment= or AutoUpdate= (the variables go in the env file, nothing updates by itself: rules 22 and 9)")
+            gerador, versao = quadlet_generator()
+            if not gerador or not versao or versao < QUADLET_MIN:
+                if exigido:
+                    error("quadlet", f"no Quadlet generator at Podman {QUADLET_MIN[0]}+ here, so the sandbox units of {kit} were not generated")
+                continue
+            with tempfile.TemporaryDirectory(prefix="qh-quadlet-sbx-") as tmp:
+                for nome, texto in arquivos.items():
+                    if nome.endswith((".container", ".build", ".network")):
+                        Path(tmp, nome).write_text(texto)
+                r = subprocess.run([gerador, "-dryrun", "-user"], capture_output=True, text=True, env={**os.environ, "QUADLET_UNIT_DIRS": tmp}, timeout=120)
+            erros, _ = quadlet_problemas(r.stderr, {})
+            for unidade, msg in erros:
+                error("quadlet", f"sandboxes/{kit} ({rotulo}): {unidade}: {msg}")
 
 
 def check_quadlet(folders, exigido=False):

@@ -21,11 +21,12 @@ credencial) e o `Containerfile` que constrói a imagem. Tudo é fixado (regra 9)
 ## Os comandos
 
 ```bash
-qh --sandbox credential --kit claude          # opcional: uma chave ou um token como secret do Podman; sem ele você entra por dentro
+qh --sandbox credential --kit claude          # opcional: uma chave ou um token como secret do Podman (fica fora do sandbox); sem ele você entra por dentro
 qh --sandbox create demo --kit claude --apply
 qh --sandbox start demo                       # a primeira partida constrói a imagem: minutos
 qh --sandbox attach demo                      # o terminal do container (um tmux: digite `claude`)
-qh --sandbox ls
+qh --sandbox ls                               # o modo de cada um: inject (o gateway guarda a credencial) ou login
+qh --sandbox allow demo --allow exemplo.org   # mais um host que um túnel pode alcançar, na hora
 qh --sandbox stop demo
 qh --sandbox rm demo --apply                  # mantém as pastas e a imagem; --purge --apply apaga, com o nome digitado
 ```
@@ -39,18 +40,40 @@ O `rm --purge` também remove a imagem do kit (cerca de 1 GB; a próxima partida
 
 `create` e `rm` mostram o que fariam e só agem com `--apply`. `--workspace CAMINHO` entrega uma pasta sua como o workspace (`/work`):
 leitura e escrita, e reetiquetada para o container (`:z`). Sem ele o workspace é uma pasta do próprio sandbox,
-`~/.config/containers/volumes/sandbox-<nome>/work`. `--cpus`, `--ram` (MiB) e `--credential-env` mudam o que o kit diz. Uma pasta é
+`~/.config/containers/volumes/sandbox-<nome>/work`. `--cpus`, `--ram` (MiB), `--credential-env` e `--allow HOST` mudam o que o kit diz. Uma pasta é
 recusada quando é o sistema, a home inteira, ou qualquer coisa que contenha `~/.ssh`, os secrets do Podman ou os arquivos desta ferramenta.
+
+## A saída: uma rede sem rota e um gateway
+
+Um sandbox vive numa rede do Podman só dele (`Internal=true`): **não tem rota de saída**, nem para a internet (IPv4 ou IPv6), nem para o host. A única outra coisa
+nessa rede é o **gateway** dele, um container comum (por isso tem sonda de saúde) que também está na rede do host, e que faz três coisas:
+
+1. **A API do modelo com a credencial posta.** O sandbox aponta para o gateway (`ANTHROPIC_BASE_URL`) e tem um token só dele, com cara de chave de API e sem valor em
+   nenhum outro lugar. O gateway confere o token, põe a credencial de verdade na requisição e a manda a `api.anthropic.com` por TLS; a credencial de verdade é um
+   secret **só do gateway**, nunca está no sandbox. Esse é o modo *inject*: você guardou uma credencial antes (`qh --sandbox credential`). Com um token de assinatura
+   (`CLAUDE_CODE_OAUTH_TOKEN`) ele vai como bearer: é o mesmo cabeçalho que o agente mandaria, mas se os termos da Anthropic para tokens de assinatura aceitam um proxy na frente
+   é coisa sua a conferir; uma chave de API não tem essa dúvida.
+2. **Túneis para os hosts de uma lista, e mais nenhum.** O `HTTPS_PROXY` aponta para o gateway; um `CONNECT host:443` para um host da lista passa (npm, git por
+   HTTPS, pip...) e o resto é recusado. O gateway vê um nome e uma porta, não o tráfego: sem interceptar o TLS, sem certificado para confiar. A lista padrão está no kit
+   (`egress.default`: npm, GitHub, PyPI); `--allow HOST` no create, ou `qh --sandbox allow NOME --allow HOST` depois, acrescenta um na hora (o gateway lê o arquivo
+   `~/.config/containers/volumes/sandbox-<nome>/gateway/egress.txt` a cada requisição). `*.exemplo.org` é uma entrada separada de `exemplo.org`.
+3. **`/healthz`**, para a sonda de saúde dele.
+
+No modo *login* (sem credencial guardada, você entra por dentro) o gateway não guarda nada: só faz túnel, e a lista leva também os hosts da Anthropic que o login precisa
+alcançar. O login fica então no sandbox, onde um processo dele pode lê-lo.
+
+O gateway resolve sozinho os nomes a que se conecta, perguntando aos resolvedores do kit (`gateway.dns`): dentro de um container nessa rede o DNS da própria rede vem primeiro
+e responde `no such host` para qualquer nome de fora, e uma libc aceita essa resposta.
 
 ## O que ele não faz
 
-- **A credencial está dentro da VM**, uma chave no ambiente ou o login na pasta dele: um processo do sandbox a lê. A correção planejada é um
-  container gateway numa rede sem saída, que guarda a chave de verdade; este primeiro passo não tem isso.
-- **A rede é aberta.** O sandbox alcança a internet como qualquer container; uma lista de "negar por padrão" vem com esse gateway.
+- **No modo login a credencial está dentro da VM**: um processo do sandbox pode ler o login. O modo inject é o que a mantém fora.
+- **Ele não lê o que passa por um túnel.** Um host permitido é permitido para o que o agente mandar a ele: o GitHub está na lista padrão, e um agente induzido por
+  prompt pode empurrar código para lá se um token ou uma chave estiver ao alcance. Mantenha a lista curta e não dê ao sandbox um token que ele não deva usar.
 - **Uma pasta que você entrega é gravável pelo agente**, hooks e arquivos de build inclusos. Entregue uma cópia, ou uma pasta que você sabe restaurar.
   O rótulo SELinux dela também vira `container_file_t` (`:z`) e fica assim depois que o sandbox some; `restorecon -R <pasta>` o devolve
   (a ferramenta pode pedir o `policycoreutils`).
 - **É mais lento**: uma microVM sobe em cerca do dobro do tempo, e muitos arquivos pequenos numa pasta compartilhada custam várias vezes mais.
-- **Sem sonda de saúde** (sem `podman exec` numa microVM): o `qh --sandbox ls` mostra só o estado do systemd.
+- **Sem sonda de saúde no próprio sandbox** (sem `podman exec` numa microVM): o `qh --sandbox ls` mostra só o estado do systemd; o gateway tem a dele.
 - **Sair do console não para o sandbox**; o tmux de dentro guarda a sessão. Ao reconectar a tela pode parecer em branco até ser redesenhada:
   redimensione a janela, ou aperte `Ctrl-b r`.

@@ -1,0 +1,494 @@
+#!/usr/bin/env python3
+"""The gateway of a sandbox: the only way out of its network, and the only holder of the real credential.
+
+The sandbox lives on a Podman network with no route out. This container is on that network and on the host's, and does three things:
+
+  1. The model API. The agent is pointed at this gateway (`ANTHROPIC_BASE_URL`) and carries a token of its own as its "key". A request
+     with that token gets the real credential put in (an API key as `x-api-key`, or a subscription token as a bearer) and goes on to the
+     API over TLS; anything else is refused. The real credential is in this container's environment only, never in the sandbox.
+  2. A tunnel for the rest (`CONNECT host:443`) to the hosts of the egress list and no others. The gateway only ever sees a name and a
+     port; it does not open the TLS inside (no interception, no CA to trust).
+  3. `GET /healthz`, for the unit's health probe.
+
+Everything else is answered 403. A request is read up to the end of its head, the head is rewritten, and the rest is piped as it is (so
+a streamed answer arrives as it is produced); the upstream connection is `Connection: close`, one request each, which is also what keeps a
+second request on the same socket from skipping the rewrite. Standard library only, one file, so that it can be read in full.
+
+    python3 gateway.py              # serves on :8080 (the environment says how: see CONFIG)
+    python3 gateway.py --selftest
+"""
+
+import asyncio
+import hmac
+import os
+import re
+import ssl
+import sys
+
+CONFIG = {
+    "GATEWAY_TOKEN": "the token the sandbox presents as its key (a secret of the sandbox's own)",
+    "GATEWAY_CREDENTIAL": "the real credential: an API key (mode api-key) or a subscription token (mode oauth)",
+    "GATEWAY_MODE": "api-key | oauth | none (none: no model API through here, only the tunnel)",
+    "GATEWAY_UPSTREAM": "host:port of the model API, api.anthropic.com:443",
+    "GATEWAY_UPSTREAM_TLS": "1 (default) or 0 (tests)",
+    "GATEWAY_EGRESS": "the file of allowed hosts, one per line (`host` or `*.suffix`), read at each request",
+    "GATEWAY_CONNECT_PORTS": "ports a tunnel may go to, 443",
+    "GATEWAY_DNS": "resolvers for the names it connects to (1.1.1.1,9.9.9.9); empty: the container's own",
+}
+MAX_HEAD = 64 * 1024
+OAUTH_BETA = "oauth-2025-04-20"
+HOP = {"host", "connection", "keep-alive", "proxy-connection", "proxy-authorization", "proxy-authenticate", "te", "trailer", "upgrade"}
+
+
+def env(nome, padrao=""):
+    return os.environ.get(nome, padrao)
+
+
+def allowed_hosts(arquivo):
+    try:
+        linhas = open(arquivo, encoding="utf-8").read().splitlines()
+    except OSError:
+        return []
+    return [l.strip().lower() for l in linhas if l.strip() and not l.strip().startswith("#")]
+
+
+def host_allowed(host, lista):
+    """`host` is in the list: exactly, or under a `*.suffix` entry (the suffix itself is not: write both when both are meant)."""
+    host = host.lower().rstrip(".")
+    for e in lista:
+        if e == host:
+            return True
+        if e.startswith("*.") and host.endswith(e[1:]) and len(host) > len(e) - 1:
+            return True
+    return False
+
+
+def parse_head(bruto):
+    """(method, target, version, [(name, value)]) from the head of a request, or None when it is not one."""
+    try:
+        texto = bruto.decode("latin-1")
+    except UnicodeDecodeError:
+        return None
+    linhas = texto.split("\r\n")
+    m = re.fullmatch(r"([A-Z]+) (\S+) (HTTP/1\.[01])", linhas[0])
+    if not m:
+        return None
+    cab = []
+    for l in linhas[1:]:
+        if not l:
+            continue
+        nome, sep, valor = l.partition(":")
+        if not sep or not nome or nome != nome.strip():
+            return None
+        cab.append((nome.strip(), valor.strip()))
+    return m.group(1), m.group(2), m.group(3), cab
+
+
+def header(cab, nome):
+    for k, v in cab:
+        if k.lower() == nome:
+            return v
+    return None
+
+
+def presented_token(cab):
+    """What the sandbox sent as its key: `x-api-key`, or a bearer (`Authorization`)."""
+    k = header(cab, "x-api-key")
+    if k:
+        return k
+    a = header(cab, "authorization") or ""
+    return a[7:].strip() if a.lower().startswith("bearer ") else ""
+
+
+def rewrite(metodo, alvo, versao, cab, modo, credencial, host_upstream):
+    """The head that goes to the model API: the sandbox's own key and hop headers out, the real credential in, `Connection: close`."""
+    saida = [(k, v) for k, v in cab if k.lower() not in HOP and k.lower() not in ("x-api-key", "authorization")]
+    saida.insert(0, ("Host", host_upstream))
+    if modo == "api-key":
+        saida.append(("x-api-key", credencial))
+    elif modo == "oauth":
+        saida.append(("Authorization", f"Bearer {credencial}"))
+        beta = [v for k, v in saida if k.lower() == "anthropic-beta"]
+        saida = [(k, v) for k, v in saida if k.lower() != "anthropic-beta"]
+        partes = [p.strip() for b in beta for p in b.split(",") if p.strip()]
+        if OAUTH_BETA not in partes:
+            partes.append(OAUTH_BETA)
+        saida.append(("anthropic-beta", ",".join(partes)))
+    saida.append(("Connection", "close"))
+    return (f"{metodo} {alvo} {versao}\r\n" + "".join(f"{k}: {v}\r\n" for k, v in saida) + "\r\n").encode("latin-1")
+
+
+async def pipe(leitor, escritor):
+    try:
+        while True:
+            dados = await leitor.read(65536)
+            if not dados:
+                break
+            escritor.write(dados)
+            await escritor.drain()
+    except (ConnectionError, asyncio.CancelledError, OSError):
+        pass
+    finally:
+        try:
+            escritor.close()
+        except OSError:
+            pass
+
+
+def dns_query(nome, servidores, timeout=3.0):
+    """The IPv4 address of `nome`, asked of the `servidores` in order over UDP, or None. The container's own resolver is not used on purpose:
+    on the sandbox's network it lists the network's DNS first, which knows no outside name and says so at once, and a libc takes that answer."""
+    import socket
+    import struct
+    import random
+    ident = random.randrange(65536)
+    corpo = b"".join(bytes([len(x)]) + x.encode("ascii") for x in nome.rstrip(".").split(".")) + b"\x00"
+    pergunta = struct.pack(">HHHHHH", ident, 0x0100, 1, 0, 0, 0) + corpo + struct.pack(">HH", 1, 1)
+    for srv in servidores:
+        try:
+            with socket.socket(socket.AF_INET6 if ":" in srv else socket.AF_INET, socket.SOCK_DGRAM) as u:
+                u.settimeout(timeout)
+                u.sendto(pergunta, (srv, 53))
+                dados, _ = u.recvfrom(4096)
+        except OSError:
+            continue
+        if len(dados) < 12 or struct.unpack(">H", dados[:2])[0] != ident:
+            continue
+        rcode, qd, an = dados[3] & 15, struct.unpack(">H", dados[4:6])[0], struct.unpack(">H", dados[6:8])[0]
+        if rcode:
+            continue
+        i = 12
+
+        def pular(i):
+            while i < len(dados):
+                n = dados[i]
+                if n == 0:
+                    return i + 1
+                if n & 0xC0 == 0xC0:
+                    return i + 2
+                i += n + 1
+            return i
+        for _ in range(qd):
+            i = pular(i) + 4
+        for _ in range(an):
+            i = pular(i)
+            if i + 10 > len(dados):
+                break
+            tipo, _cls, _ttl, tam = struct.unpack(">HHIH", dados[i:i + 10])
+            i += 10
+            if tipo == 1 and tam == 4:
+                return ".".join(str(b) for b in dados[i:i + 4])
+            i += tam
+    return None
+
+
+_CACHE = {}
+
+
+async def resolve(nome):
+    """An IP to connect to for `nome`: the name itself when it is already an address, else asked of GATEWAY_DNS (cached a minute), else the system's."""
+    import socket
+    import time
+    try:
+        socket.inet_aton(nome)
+        return nome
+    except OSError:
+        pass
+    servidores = [x.strip() for x in env("GATEWAY_DNS").split(",") if x.strip()]
+    if not servidores:
+        return nome
+    quando, ip = _CACHE.get(nome, (0, None))
+    if ip and time.monotonic() - quando < 60:
+        return ip
+    ip = await asyncio.get_running_loop().run_in_executor(None, dns_query, nome, servidores)
+    if not ip:
+        raise OSError(f"no address for {nome}")
+    _CACHE[nome] = (time.monotonic(), ip)
+    return ip
+
+
+def log(*partes):
+    print(*partes, flush=True)
+
+
+async def responder(escritor, codigo, texto, corpo=""):
+    msg = corpo or texto
+    escritor.write(f"HTTP/1.1 {codigo} {texto}\r\nContent-Type: text/plain\r\nContent-Length: {len(msg)}\r\nConnection: close\r\n\r\n{msg}".encode())
+    try:
+        await escritor.drain()
+    except OSError:
+        pass
+    escritor.close()
+
+
+async def handle(leitor, escritor, cfg=None):
+    cfg = cfg or {}
+    token, cred = cfg.get("token", env("GATEWAY_TOKEN")), cfg.get("credential", env("GATEWAY_CREDENTIAL"))
+    modo = cfg.get("mode", env("GATEWAY_MODE", "none"))
+    upstream = cfg.get("upstream", env("GATEWAY_UPSTREAM", "api.anthropic.com:443"))
+    tls = cfg.get("tls", env("GATEWAY_UPSTREAM_TLS", "1") != "0")
+    egress = cfg.get("egress", env("GATEWAY_EGRESS", "/etc/gateway/egress.txt"))
+    portas = cfg.get("ports", {int(x) for x in env("GATEWAY_CONNECT_PORTS", "443").split(",") if x.strip()})
+    try:
+        try:
+            bruto = await asyncio.wait_for(leitor.readuntil(b"\r\n\r\n"), 30)
+        except (asyncio.IncompleteReadError, asyncio.LimitOverrunError, asyncio.TimeoutError, ConnectionError):
+            escritor.close()
+            return
+        pedido = parse_head(bruto[:-4])
+        if not pedido:
+            return await responder(escritor, 400, "Bad Request")
+        metodo, alvo, versao, cab = pedido
+        if metodo == "CONNECT":
+            host, _, porta = alvo.rpartition(":")
+            if not host or not porta.isdigit() or int(porta) not in portas or not host_allowed(host.strip("[]"), allowed_hosts(egress)):
+                log(f"CONNECT {alvo} refused")
+                return await responder(escritor, 403, "Forbidden", f"{host or alvo} is not on this sandbox's list of allowed hosts\n")
+            try:
+                dest_l, dest_e = await asyncio.wait_for(asyncio.open_connection(await resolve(host.strip("[]")), int(porta)), 15)
+            except (OSError, asyncio.TimeoutError):
+                return await responder(escritor, 502, "Bad Gateway")
+            log(f"CONNECT {alvo} ok")
+            escritor.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
+            await escritor.drain()
+            await asyncio.gather(pipe(leitor, dest_e), pipe(dest_l, escritor))
+            return
+        if not alvo.startswith("/"):
+            log(f"{metodo} {alvo.split('?')[0][:80]} refused (proxy form)")
+            return await responder(escritor, 403, "Forbidden", "this gateway takes the model API and tunnels (CONNECT) to allowed hosts\n")
+        if metodo == "GET" and alvo.split("?")[0] == "/healthz":
+            return await responder(escritor, 200, "OK", "ok\n")
+        if modo == "none" or not cred or not token:
+            return await responder(escritor, 403, "Forbidden", "no model API through this gateway\n")
+        enviado = presented_token(cab)
+        if not enviado or not hmac.compare_digest(enviado.encode(), token.encode()):
+            log(f"{metodo} {alvo.split('?')[0][:80]} refused (token)")
+            return await responder(escritor, 403, "Forbidden", "the sandbox's token is missing or wrong\n")
+        host, _, porta = upstream.partition(":")
+        try:
+            ctx = ssl.create_default_context() if tls else None
+            up_l, up_e = await asyncio.wait_for(asyncio.open_connection(await resolve(host), int(porta or 443), ssl=ctx, server_hostname=host if tls else None), 15)
+        except (OSError, asyncio.TimeoutError, ssl.SSLError):
+            return await responder(escritor, 502, "Bad Gateway")
+        log(f"{metodo} {alvo.split('?')[0][:80]} -> {host} ({modo})")
+        # the rewritten head goes first; the body (what already came in with the head, then the rest as it arrives) is piped as it is, and
+        # the answer comes back as the API writes it
+        up_e.write(rewrite(metodo, alvo, versao, cab, modo, cred, host))
+        await up_e.drain()
+        await asyncio.gather(pipe(leitor, up_e), pipe(up_l, escritor))
+    except (ConnectionError, OSError):
+        pass
+    finally:
+        try:
+            escritor.close()
+        except OSError:
+            pass
+
+
+async def serve(porta=8080, cfg=None, host="0.0.0.0"):
+    srv = await asyncio.start_server(lambda l, e: handle(l, e, cfg), host, porta, limit=MAX_HEAD)
+    return srv
+
+
+def selftest():
+    import threading
+    import socket
+    import tempfile
+
+    # pure parts
+    assert host_allowed("github.com", ["github.com"]) and not host_allowed("evil-github.com", ["github.com"]) and not host_allowed("github.com.evil.io", ["github.com"])
+    assert host_allowed("api.github.com", ["*.github.com"]) and not host_allowed("github.com", ["*.github.com"]) and not host_allowed("xgithub.com", ["*.github.com"])
+    assert host_allowed("GitHub.com.", ["github.com"]) and not host_allowed("a.b", [])
+    h = parse_head(b"POST /v1/messages HTTP/1.1\r\nHost: x\r\nx-api-key: T\r\nanthropic-beta: a,b\r\nContent-Length: 2")
+    assert h and h[0] == "POST" and h[1] == "/v1/messages" and presented_token(h[3]) == "T"
+    assert presented_token([("Authorization", "Bearer abc")]) == "abc" and presented_token([("Authorization", "Basic abc")]) == ""
+    assert parse_head(b"garbage") is None and parse_head(b"GET / HTTP/1.1\r\n bad: x") is None
+    cab = [("Host", "gw"), ("x-api-key", "sandbox-token"), ("Authorization", "Bearer sandbox-token"), ("Connection", "keep-alive"), ("Proxy-Authorization", "z"),
+           ("anthropic-beta", "files-api-2025-04-14"), ("Content-Type", "application/json")]
+    r = rewrite("POST", "/v1/messages", "HTTP/1.1", cab, "api-key", "REAL-KEY", "api.anthropic.com").decode()
+    assert "x-api-key: REAL-KEY" in r and "sandbox-token" not in r and "Host: api.anthropic.com" in r and "Connection: close" in r and "Proxy-Authorization" not in r and "keep-alive" not in r
+    r = rewrite("POST", "/v1/messages", "HTTP/1.1", cab, "oauth", "REAL-TOKEN", "api.anthropic.com").decode()
+    assert "Authorization: Bearer REAL-TOKEN" in r and "x-api-key" not in r and "sandbox-token" not in r
+    assert f"anthropic-beta: files-api-2025-04-14,{OAUTH_BETA}" in r, r
+    assert rewrite("GET", "/", "HTTP/1.1", [("anthropic-beta", OAUTH_BETA)], "oauth", "T", "h").decode().count(OAUTH_BETA) == 1
+
+    # the resolver: a fake DNS server answering one name, with a compressed name in the answer as real servers do
+    import struct
+
+    def fake_dns(srv, quantas):
+        while True:
+            try:
+                dados, quem = srv.recvfrom(512)
+            except OSError:
+                return
+            quantas.append(dados)
+            ident = dados[:2]
+            if b"\x04fake\x04test\x00" in dados:
+                resp = ident + b"\x81\x80" + struct.pack(">HHHH", 1, 2, 0, 0) + dados[12:] + b"\xc0\x0c" + struct.pack(">HHIH", 5, 1, 60, 2) + b"\xc0\x0c" + b"\xc0\x0c" + struct.pack(">HHIH", 1, 1, 60, 4) + bytes([127, 0, 0, 1])
+            else:
+                resp = ident + b"\x81\x83" + struct.pack(">HHHH", 1, 0, 0, 0) + dados[12:]
+            srv.sendto(resp, quem)
+    dns_srv = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    dns_srv.bind(("127.0.0.1", 0))
+    consultas = []
+    threading.Thread(target=fake_dns, args=(dns_srv, consultas), daemon=True).start()
+    porta_dns = dns_srv.getsockname()[1]
+    import unittest.mock as mock
+    real_sendto = socket.socket.sendto
+
+    def sendto_porta(self, dados, endereco):
+        return real_sendto(self, dados, (endereco[0], porta_dns)) if endereco[1] == 53 else real_sendto(self, dados, endereco)
+    with mock.patch.object(socket.socket, "sendto", sendto_porta):
+        assert dns_query("fake.test", ["127.0.0.1"]) == "127.0.0.1", "an answer behind a CNAME, with compressed names"
+        assert dns_query("nada.test", ["127.0.0.1"]) is None, "NXDOMAIN is None"
+        assert dns_query("fake.test", ["127.0.0.2", "127.0.0.1"], timeout=0.3) == "127.0.0.1", "a server that does not answer is skipped"
+    os.environ["GATEWAY_DNS"] = ""
+    assert asyncio.run(resolve("203.0.113.7")) == "203.0.113.7" and asyncio.run(resolve("qualquer.nome")) == "qualquer.nome", "no resolver configured: the name goes to the system"
+    dns_srv.close()
+
+    # the whole thing, against a fake API and a fake tunnel target, on loopback
+    visto = []
+
+    def fake_api(srv):
+        while True:
+            try:
+                c, _ = srv.accept()
+            except OSError:
+                return
+            dados = b""
+            c.settimeout(5)
+            try:
+                while b"\r\n\r\n" not in dados:
+                    dados += c.recv(4096)
+                cabeca, _, corpo = dados.partition(b"\r\n\r\n")
+                n = int(re.search(rb"(?i)content-length: (\d+)", cabeca).group(1)) if re.search(rb"(?i)content-length", cabeca) else 0
+                while len(corpo) < n:
+                    corpo += c.recv(4096)
+                visto.append((cabeca.decode(), corpo))
+                # a streamed answer: two events with a pause, as the API sends them
+                c.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\ndata: um\n\n")
+                import time
+                time.sleep(0.4)
+                c.sendall(b"data: dois\n\n")
+            except (OSError, AttributeError):
+                pass
+            finally:
+                c.close()
+
+    api = socket.socket()
+    api.bind(("127.0.0.1", 0))
+    api.listen(8)
+    threading.Thread(target=fake_api, args=(api,), daemon=True).start()
+    alvo_tunel = socket.socket()
+    alvo_tunel.bind(("127.0.0.1", 0))
+    alvo_tunel.listen(8)
+
+    def eco(srv):
+        while True:
+            try:
+                c, _ = srv.accept()
+            except OSError:
+                return
+            try:
+                c.sendall(b"ola-do-alvo:" + c.recv(100))
+            except OSError:
+                pass
+            c.close()
+    threading.Thread(target=eco, args=(alvo_tunel,), daemon=True).start()
+
+    with tempfile.TemporaryDirectory() as tmp:
+        lista = os.path.join(tmp, "egress.txt")
+        open(lista, "w").write("# the hosts\n127.0.0.1\n")
+        cfg = {"token": "tok-do-sandbox", "credential": "chave-de-verdade", "mode": "api-key", "upstream": f"127.0.0.1:{api.getsockname()[1]}", "tls": False,
+               "egress": lista, "ports": {alvo_tunel.getsockname()[1]}}
+
+        async def teste():
+            srv = await serve(0, cfg, "127.0.0.1")
+            porta = srv.sockets[0].getsockname()[1]
+
+            async def pedir(bruto, ler=True, t=5):
+                l, e = await asyncio.open_connection("127.0.0.1", porta)
+                e.write(bruto)
+                await e.drain()
+                dados = b""
+                if ler:
+                    try:
+                        while True:
+                            x = await asyncio.wait_for(l.read(65536), t)
+                            if not x:
+                                break
+                            dados += x
+                    except asyncio.TimeoutError:
+                        pass
+                e.close()
+                return dados.decode(errors="replace")
+            r = await pedir(b"GET /healthz HTTP/1.1\r\nHost: gw\r\n\r\n")
+            assert r.startswith("HTTP/1.1 200") and "ok" in r, r
+            r = await pedir(b"POST /v1/messages HTTP/1.1\r\nHost: gw\r\nContent-Length: 2\r\n\r\n{}")
+            assert r.startswith("HTTP/1.1 403") and not visto, "no token: refused before anything reaches the API"
+            r = await pedir(b"POST /v1/messages HTTP/1.1\r\nHost: gw\r\nx-api-key: errado\r\nContent-Length: 2\r\n\r\n{}")
+            assert r.startswith("HTTP/1.1 403") and not visto
+            # the token: the key is swapped, the body goes along, the answer streams back (the first event before the second is written)
+            l, e = await asyncio.open_connection("127.0.0.1", porta)
+            e.write(b'POST /v1/messages?beta=true HTTP/1.1\r\nHost: gw\r\nx-api-key: tok-do-sandbox\r\nContent-Length: 14\r\nanthropic-version: 2023-06-01\r\n\r\n{"model":"x"}\n')
+            await e.drain()
+            primeiro = await asyncio.wait_for(l.readuntil(b"data: um\n\n"), 5)
+            assert b"200 OK" in primeiro and not b"dois" in primeiro, "the first event arrives before the API writes the second"
+            resto = await asyncio.wait_for(l.read(65536), 5)
+            assert b"data: dois" in resto
+            e.close()
+            cabeca, corpo = visto[-1]
+            assert "x-api-key: chave-de-verdade" in cabeca and "tok-do-sandbox" not in cabeca and corpo == b'{"model":"x"}\n' and "Connection: close" in cabeca
+            assert "POST /v1/messages?beta=true HTTP/1.1" in cabeca and "anthropic-version: 2023-06-01" in cabeca
+            # a bearer works as the token too
+            r = await pedir(b"GET /v1/models HTTP/1.1\r\nHost: gw\r\nAuthorization: Bearer tok-do-sandbox\r\n\r\n")
+            assert "200 OK" in r and "Authorization" not in visto[-1][0], r
+            # the tunnel: an allowed host and port, then a refused host, a refused port, and the proxy form
+            l, e = await asyncio.open_connection("127.0.0.1", porta)
+            e.write(f"CONNECT 127.0.0.1:{alvo_tunel.getsockname()[1]} HTTP/1.1\r\nHost: x\r\n\r\n".encode())
+            await e.drain()
+            assert b"200 Connection established" in await asyncio.wait_for(l.readuntil(b"\r\n\r\n"), 5)
+            e.write(b"ping")
+            await e.drain()
+            assert b"ola-do-alvo:ping" in await asyncio.wait_for(l.read(100), 5)
+            e.close()
+            r = await pedir(b"CONNECT example.com:443 HTTP/1.1\r\nHost: x\r\n\r\n")
+            assert r.startswith("HTTP/1.1 403") and "allowed hosts" in r, r
+            r = await pedir(f"CONNECT 127.0.0.1:{alvo_tunel.getsockname()[1] + 1} HTTP/1.1\r\nHost: x\r\n\r\n".encode())
+            assert r.startswith("HTTP/1.1 403"), "a port off the list is refused"
+            r = await pedir(b"GET http://example.com/ HTTP/1.1\r\nHost: example.com\r\n\r\n")
+            assert r.startswith("HTTP/1.1 403") and "tunnels" in r, r
+            r = await pedir(b"not http at all\r\n\r\n")
+            assert r.startswith("HTTP/1.1 400")
+            # the list is read again at each request: a host added while it runs is allowed at once
+            open(lista, "w").write("127.0.0.1\nexample.com\n")
+            assert host_allowed("example.com", allowed_hosts(lista))
+            srv.close()
+            await srv.wait_closed()
+            # no credential, or mode none: no API through here at all
+            srv = await serve(0, {**cfg, "mode": "none"}, "127.0.0.1")
+            porta2 = srv.sockets[0].getsockname()[1]
+            l, e = await asyncio.open_connection("127.0.0.1", porta2)
+            e.write(b"GET /v1/models HTTP/1.1\r\nHost: gw\r\nx-api-key: tok-do-sandbox\r\n\r\n")
+            await e.drain()
+            assert b"403" in await asyncio.wait_for(l.read(200), 5)
+            e.close()
+            srv.close()
+        asyncio.run(teste())
+    api.close()
+    alvo_tunel.close()
+    print("gateway selftest: ok")
+
+
+async def main():
+    srv = await serve(int(env("GATEWAY_PORT", "8080")))
+    log(f"gateway up: mode {env('GATEWAY_MODE', 'none')}, upstream {env('GATEWAY_UPSTREAM', 'api.anthropic.com:443')}, egress file {env('GATEWAY_EGRESS', '/etc/gateway/egress.txt')}")
+    async with srv:
+        await srv.serve_forever()
+
+
+if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        selftest()
+    else:
+        asyncio.run(main())

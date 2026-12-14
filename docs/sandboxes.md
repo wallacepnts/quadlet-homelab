@@ -21,11 +21,12 @@ and `check.py` fails a Containerfile that does not install that same pair. There
 ## The commands
 
 ```bash
-qh --sandbox credential --kit claude          # optional: a key or a token as a Podman secret; without it you sign in inside
+qh --sandbox credential --kit claude          # optional: a key or a token as a Podman secret (kept out of the sandbox); without it you sign in inside
 qh --sandbox create demo --kit claude --apply
 qh --sandbox start demo                       # the first start builds the image: minutes
 qh --sandbox attach demo                      # the terminal of the container (a tmux: type `claude`)
-qh --sandbox ls
+qh --sandbox ls                               # the mode of each: inject (the gateway holds the credential) or login
+qh --sandbox allow demo --allow example.org   # one more host a tunnel may reach, at once
 qh --sandbox stop demo
 qh --sandbox rm demo --apply                  # keeps its folders and the image; --purge --apply deletes them, with the name typed
 ```
@@ -39,18 +40,40 @@ CLAUDE_CODE_OAUTH_TOKEN`. What the sign-in gives is kept in the sandbox's own ho
 
 `create` and `rm` show what they would do and act only with `--apply`. `--workspace PATH` hands a folder of yours over as the workspace
 (`/work`): read-write, and relabelled for the container (`:z`). Without it the workspace is a folder of the sandbox's own,
-`~/.config/containers/volumes/sandbox-<name>/work`. `--cpus`, `--ram` (MiB) and `--credential-env` change what the kit says.
+`~/.config/containers/volumes/sandbox-<name>/work`. `--cpus`, `--ram` (MiB), `--credential-env` and `--allow HOST` change what the kit says.
 A folder is refused when it is the system, the whole home, or anything that holds `~/.ssh`, the Podman secrets or this tool's own files.
+
+## The way out: a network with no route, and a gateway
+
+A sandbox lives on a Podman network of its own (`Internal=true`): it has **no route out**, not to the internet (IPv4 or IPv6), not to the host. The only
+other thing on that network is its **gateway**, an ordinary container (so it has the health probe) that is also on the host's network, and that does three things:
+
+1. **The model API with the credential put in.** The sandbox is pointed at the gateway (`ANTHROPIC_BASE_URL`) and holds a token of its own, shaped like an
+   API key and worth nothing anywhere else. The gateway checks it, puts the real credential into the request and sends it to `api.anthropic.com` over TLS; the
+   real credential is a secret of the **gateway** only, never in the sandbox. This is the *inject* mode: you kept a credential first
+   (`qh --sandbox credential`). With a subscription token (`CLAUDE_CODE_OAUTH_TOKEN`) it is sent as a bearer: it uses the same header the agent would send,
+   but whether Anthropic's terms for subscription tokens allow a proxy in front is yours to check; an API key does not have the question.
+2. **Tunnels to the hosts of a list, and no others.** `HTTPS_PROXY` points at the gateway; a `CONNECT host:443` to a host on the list goes through (npm, git
+   over HTTPS, pip...) and anything else is refused. The gateway sees a name and a port, not the traffic: no TLS interception, no certificate to trust. The default list
+   is in the kit (`egress.default`: npm, GitHub, PyPI); `--allow HOST` at create, or `qh --sandbox allow NAME --allow HOST` later, adds one at once
+   (the gateway reads the file `~/.config/containers/volumes/sandbox-<name>/gateway/egress.txt` at each request). `*.example.org` is a separate entry from `example.org`.
+3. **`/healthz`**, for its health probe.
+
+In *login* mode (no credential kept, you sign in inside) the gateway does not hold anything: it only tunnels, and the list also carries the Anthropic hosts the
+sign-in has to reach. The sign-in then lives in the sandbox, where a process of it can read it.
+
+The gateway resolves the names it connects to by itself, asking the resolvers of the kit (`gateway.dns`): inside a container on that network the
+network's own DNS comes first and answers `no such host` for anything outside, and a libc takes that answer.
 
 ## What it does not do
 
-- **The credential is inside the VM**, a key from its environment or the sign-in in its home folder: a process in the sandbox can read it. The planned
-  fix is a gateway container on a network with no way out, which holds the real key; this first step does not have it.
-- **The network is open.** The sandbox reaches the internet like any container; a "deny by default" list comes with that gateway.
+- **In login mode the credential is inside the VM**: a process in the sandbox can read the sign-in. Inject mode is the one that keeps it out.
+- **It does not read what goes through a tunnel.** An allowed host is allowed for whatever the agent sends it: GitHub is on the default list, and a
+  prompt-injected agent can push code there if a token or a key is in reach. Keep the list short, and give the sandbox no token it should not use.
 - **A folder you hand over is writable by the agent**, hooks and build files included. Hand over a copy, or a folder you can restore.
   Its SELinux label also changes to `container_file_t` (`:z`) and stays that way after the sandbox is gone; `restorecon -R <folder>` puts it
   back (the tool may need `policycoreutils`).
 - **It is slower**: a microVM starts in about twice the time, and many small files on a shared folder cost several times more.
-- **No health probe** (no `podman exec` in a microVM): `qh --sandbox ls` shows the systemd state only.
+- **No health probe on the sandbox itself** (no `podman exec` in a microVM): `qh --sandbox ls` shows the systemd state only; the gateway has its own.
 - **Leaving the console does not stop the sandbox**; the tmux inside keeps the session. Attached again the screen can look blank until it is
   redrawn: resize the window, or press `Ctrl-b r`.

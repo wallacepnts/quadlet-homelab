@@ -6862,6 +6862,29 @@ def store_sandbox_credential(home, kit, env, valor):
     return nome
 
 
+def store_sandbox_secret(home, nome, valor):
+    """A Podman secret of a sandbox (the token the sandbox presents to its gateway), with its 0600 file under ~/.config/containers/secrets/sandbox/."""
+    d = Path(home) / ".config/containers/secrets/sandbox"
+    d.mkdir(parents=True, exist_ok=True, mode=0o700)
+    f = d / f"{nome}.txt"
+    fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as fh:
+        fh.write(valor)
+    f.chmod(0o600)
+    if not SANDBOX:
+        if secret_exists(nome):
+            run(["podman", "secret", "rm", nome])
+        run(["podman", "secret", "create", nome, str(f)])
+
+
+def drop_sandbox_secret(home, nome):
+    f = Path(home) / ".config/containers/secrets/sandbox" / f"{nome}.txt"
+    if f.exists():
+        f.unlink()
+    if not SANDBOX and secret_exists(nome):
+        run(["podman", "secret", "rm", nome])
+
+
 def run_sandbox(a):
     """`qh --sandbox VERB [NAME]`: agents in a microVM (sandbox.py). create and rm plan first and act with --apply; start, stop, ls, attach
     and credential act at once. Returns the exit code."""
@@ -6876,10 +6899,10 @@ def run_sandbox(a):
         if not rec:
             say("no sandbox yet: qh --sandbox create NAME --kit claude --apply")
             return 0
-        say(f"  {'NAME':<20} {'KIT':<10} {'AGENT':<10} {'STATE':<10} WORKSPACE")
+        say(f"  {'NAME':<20} {'KIT':<8} {'AGENT':<9} {'MODE':<8} {'STATE':<10} WORKSPACE")
         for n, r in sorted(rec.items()):
             estado = "-" if SANDBOX else ((run_read(["systemctl", "--user", "is-active", f"sandbox-{n}"]) or "inactive").strip())
-            say(f"  {n:<20} {r.get('kit', ''):<10} {r.get('agent', ''):<10} {estado:<10} {r.get('workspace') or '(its own folder)'}")
+            say(f"  {n:<20} {r.get('kit', ''):<8} {r.get('agent', ''):<9} {r.get('mode', ''):<8} {estado:<10} {r.get('workspace') or '(its own folder)'}")
         return 0
     if verbo == "credential":
         kit = a.kit or "claude"
@@ -6918,26 +6941,48 @@ def run_sandbox(a):
                 return 0
             say(f"attached to sandbox-{nome}: the container's terminal. Leave without stopping it with Ctrl-P then Ctrl-Q is OFF here: close the console and it stays up.")
             os.execvp("podman", ["podman", "attach", "--detach-keys=", f"sandbox-{nome}"])
-        run(["systemctl", "--user", verbo, f"sandbox-{nome}"])
+        # the gateway comes up with the sandbox (Requires=) and has to go with it: it is the sandbox's own
+        run(["systemctl", "--user", verbo, *(["sandbox-" + nome, "sandbox-" + nome + "-gw"] if verbo == "stop" else ["sandbox-" + nome])])
         if verbo == "stop":
-            run_lenient(["systemctl", "--user", "reset-failed", f"sandbox-{nome}"])
+            run_lenient(["systemctl", "--user", "reset-failed", f"sandbox-{nome}", f"sandbox-{nome}-gw"])
         say(f"sandbox {nome}: {verbo} done" + ("  (the first start builds the image, minutes)" if verbo == "start" else ""))
+        return 0
+    if verbo == "allow":
+        if not a.allow:
+            say(f"  {red('!')}  --sandbox allow NAME --allow HOST (one or more)", file=sys.stderr)
+            return 2
+        for h in a.allow:
+            passos, avisos, erros = sandbox.plan_allow(home, nome, h)
+            for e in erros:
+                say(f"  {red('!')}  {e}", file=sys.stderr)
+            if erros:
+                return 1
+            for desc, fn in passos:
+                fn()
+                say(f"  -> {desc}")
+            for w in avisos:
+                say(f"  {yellow('!')}  {w}")
         return 0
     if verbo == "create":
         kit = a.kit or "claude"
         passos, avisos, erros = sandbox.plan_create(home, nome, kit, workspace=a.workspace, cpus=a.cpus, ram_mib=a.ram, cred_env=a.credential_env,
                                                     secret_exists=secret_exists if not SANDBOX else (lambda n: Path(home, ".config/containers/secrets/sandbox", n + ".txt").is_file()),
-                                                    no_credential=a.no_credential)
+                                                    no_credential=a.no_credential, allow=a.allow or (), store_secret=lambda n, v: store_sandbox_secret(home, n, v))
     else:
-        passos, avisos, erros = sandbox.plan_remove(home, nome, purge=a.purge, rmi=lambda tag: run_lenient(["podman", "rmi", tag]))
+        passos, avisos, erros = sandbox.plan_remove(home, nome, purge=a.purge, rmi=lambda tag: run_lenient(["podman", "rmi", tag]),
+                                                    drop_secret=lambda n: drop_sandbox_secret(home, n))
         if not erros:
-            passos = [(f"systemctl --user stop sandbox-{nome}", lambda: run_lenient(["systemctl", "--user", "stop", f"sandbox-{nome}"])),
-                      (f"systemctl --user reset-failed sandbox-{nome}", lambda: run_lenient(["systemctl", "--user", "reset-failed", f"sandbox-{nome}"]))] + passos
+            unidades = [f"sandbox-{nome}", f"sandbox-{nome}-gw", f"sandbox-{nome}-net-network"]
+            passos = [(f"systemctl --user stop {' '.join(unidades)}", lambda: run_lenient(["systemctl", "--user", "stop", *unidades])),
+                      (f"systemctl --user reset-failed {' '.join(unidades)}", lambda: run_lenient(["systemctl", "--user", "reset-failed", *unidades]))] + passos
     if erros:
         for e in erros:
             say(f"  {red('!')}  {e}", file=sys.stderr)
         return 1
     passos = passos + [("systemctl --user daemon-reload", lambda: run(["systemctl", "--user", "daemon-reload"]))]
+    if verbo == "rm":
+        # the network service stays `active (exited)` and the network itself stays in Podman after its unit is gone: both go with the sandbox
+        passos.append((f"podman network rm sandbox-{nome}-net", lambda: run_lenient(["podman", "network", "rm", "-f", f"sandbox-{nome}-net"])))
     say(f"sandbox {verbo} {nome}: {len(passos)} steps" + ("" if a.apply else "  (dry-run)"))
     for desc, _ in passos:
         say(f"  {'->' if a.apply else '  '} {desc}")
@@ -7095,6 +7140,7 @@ def main():
     ap.add_argument("--workspace", metavar="PATH", help=loc("with --sandbox create: hand this folder of yours over as the workspace (default: a folder of the sandbox's own)"))
     ap.add_argument("--cpus", type=int, metavar="N", help=loc("with --sandbox create: CPUs of the microVM (default: the kit's)"))
     ap.add_argument("--ram", type=int, metavar="MIB", help=loc("with --sandbox create: memory of the microVM in MiB (default: the kit's)"))
+    ap.add_argument("--allow", action="append", metavar="HOST", help=loc("with --sandbox create or allow: one more host the sandbox's gateway lets a tunnel reach (repeat for more)"))
     ap.add_argument("--no-credential", action="store_true", help=loc("with --sandbox create: no key in the unit; sign in inside the sandbox (/login, a subscription works)"))
     ap.add_argument("--credential-env", metavar="VAR", help=loc("with --sandbox create or credential: the variable the agent reads its credential from (default: the kit's)"))
     ap.add_argument("--tailnet-key", action="store_true",
