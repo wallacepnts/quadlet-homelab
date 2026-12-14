@@ -21,7 +21,7 @@ and `check.py` fails a Containerfile that does not install that same pair. There
 ## The commands
 
 ```bash
-qh --sandbox credential --kit claude          # once: the API key (or a token) as a Podman secret, read hidden
+qh --sandbox credential --kit claude          # optional: a key or a token as a Podman secret; without it you sign in inside
 qh --sandbox create demo --kit claude --apply
 qh --sandbox start demo                       # the first start builds the image: minutes
 qh --sandbox attach demo                      # the terminal of the container (a tmux: type `claude`)
@@ -30,6 +30,11 @@ qh --sandbox stop demo
 qh --sandbox rm demo --apply                  # keeps its folders; --purge --apply deletes them, with the name typed
 ```
 
+**No API key is needed.** Without a kept credential the unit has none: `attach`, run `claude` and sign in with `/login` (a Claude subscription
+works, as in an editor), or make a long-lived token with `claude setup-token` and keep it with `qh --sandbox credential --credential-env
+CLAUDE_CODE_OAUTH_TOKEN`. What the sign-in gives is kept in the sandbox's own home folder (`sandbox-<name>/home`) and survives restarts.
+`--no-credential` forces the sign-in inside even when a credential is kept.
+
 `create` and `rm` show what they would do and act only with `--apply`. `--workspace PATH` hands a folder of yours over as the workspace
 (`/work`): read-write, and relabelled for the container (`:z`). Without it the workspace is a folder of the sandbox's own,
 `~/.config/containers/volumes/sandbox-<name>/work`. `--cpus`, `--ram` (MiB) and `--credential-env` change what the kit says.
@@ -37,7 +42,7 @@ A folder is refused when it is the system, the whole home, or anything that hold
 
 ## What it does not do
 
-- **The credential is inside the VM.** The agent reads its API key from its environment, so a process in the sandbox can read it. The planned
+- **The credential is inside the VM**, a key from its environment or the sign-in in its home folder: a process in the sandbox can read it. The planned
   fix is a gateway container on a network with no way out, which holds the real key; this first step does not have it.
 - **The network is open.** The sandbox reaches the internet like any container; a "deny by default" list comes with that gateway.
 - **A folder you hand over is writable by the agent**, hooks and build files included. Hand over a copy, or a folder you can restore.

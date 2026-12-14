@@ -21,7 +21,7 @@ credencial) e o `Containerfile` que constrói a imagem. Tudo é fixado (regra 9)
 ## Os comandos
 
 ```bash
-qh --sandbox credential --kit claude          # uma vez: a chave de API (ou um token) como secret do Podman, lida escondida
+qh --sandbox credential --kit claude          # opcional: uma chave ou um token como secret do Podman; sem ele você entra por dentro
 qh --sandbox create demo --kit claude --apply
 qh --sandbox start demo                       # a primeira partida constrói a imagem: minutos
 qh --sandbox attach demo                      # o terminal do container (um tmux: digite `claude`)
@@ -30,6 +30,11 @@ qh --sandbox stop demo
 qh --sandbox rm demo --apply                  # mantém as pastas; --purge --apply apaga, com o nome digitado
 ```
 
+**Não precisa de chave de API.** Sem credencial guardada a unit não tem nenhuma: `attach`, rode `claude` e entre com `/login` (uma assinatura
+do Claude serve, como num editor), ou gere um token de longa duração com `claude setup-token` e guarde-o com `qh --sandbox credential
+--credential-env CLAUDE_CODE_OAUTH_TOKEN`. O que o login entrega fica na pasta própria do sandbox (`sandbox-<nome>/home`) e sobrevive a reinícios.
+`--no-credential` força o login por dentro mesmo com uma credencial guardada.
+
 `create` e `rm` mostram o que fariam e só agem com `--apply`. `--workspace CAMINHO` entrega uma pasta sua como o workspace (`/work`):
 leitura e escrita, e reetiquetada para o container (`:z`). Sem ele o workspace é uma pasta do próprio sandbox,
 `~/.config/containers/volumes/sandbox-<nome>/work`. `--cpus`, `--ram` (MiB) e `--credential-env` mudam o que o kit diz. Uma pasta é
@@ -37,7 +42,7 @@ recusada quando é o sistema, a home inteira, ou qualquer coisa que contenha `~/
 
 ## O que ele não faz
 
-- **A credencial está dentro da VM.** O agente lê a chave de API do ambiente dele, então um processo do sandbox a lê. A correção planejada é um
+- **A credencial está dentro da VM**, uma chave no ambiente ou o login na pasta dele: um processo do sandbox a lê. A correção planejada é um
   container gateway numa rede sem saída, que guarda a chave de verdade; este primeiro passo não tem isso.
 - **A rede é aberta.** O sandbox alcança a internet como qualquer container; uma lista de "negar por padrão" vem com esse gateway.
 - **Uma pasta que você entrega é gravável pelo agente**, hooks e arquivos de build inclusos. Entregue uma cópia, ou uma pasta que você sabe restaurar.

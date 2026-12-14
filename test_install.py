@@ -1399,7 +1399,7 @@ def scenario_sandbox_agents(tmp):
     check(Path(home, ".config/containers/systemd/sandbox/sandbox-claude.build").is_file() and Path(home, ".config/containers/env/sandbox-demo.env").is_file(),
           "and the kit's image unit and the env file")
     check(oct(Path(home, ".config/containers/env/sandbox-demo.env").stat().st_mode & 0o777) == "0o600", "the env file is 0600")
-    check("no credential yet" in r.stdout, "and says the credential is still to give")
+    check("/login" in r.stdout and "Secret=" not in texto, "with no credential kept the unit has no secret and the output says to sign in inside (a subscription works, no key)")
     check("demo" in run("--sandbox", "ls", "--prefix", home).stdout, "--sandbox ls lists it")
     run("--sandbox", "create", "demo", "--apply", "--prefix", home, expected=1)
     run("--sandbox", "create", "Bad_Name", "--apply", "--prefix", home, expected=1)
@@ -1418,6 +1418,13 @@ def scenario_sandbox_agents(tmp):
     seg = Path(home, ".config/containers/secrets/sandbox/sandbox-claude-anthropic-api-key.txt")
     check(seg.is_file() and oct(seg.stat().st_mode & 0o777) == "0o600" and seg.read_text() == "sk-ant-api03-testtesttesttest", "the credential is kept 0600, as the kit's secret")
     run("--sandbox", "credential", "--credential-env", "OPENAI_API_KEY", "--prefix", home, stdin="sk-testtesttesttest\n", expected=1)
+    run("--sandbox", "create", "chave", "--apply", "--prefix", home)
+    check("Secret=sandbox-claude-anthropic-api-key,type=env,target=ANTHROPIC_API_KEY" in Path(home, ".config/containers/systemd/sandbox/sandbox-chave.container").read_text(),
+          "a sandbox created after the credential was kept takes it")
+    run("--sandbox", "create", "semchave", "--no-credential", "--apply", "--prefix", home)
+    check("Secret=" not in Path(home, ".config/containers/systemd/sandbox/sandbox-semchave.container").read_text(), "--no-credential leaves the secret out even when one is kept")
+    run("--sandbox", "rm", "chave", "--apply", "--prefix", home)
+    run("--sandbox", "rm", "semchave", "--apply", "--prefix", home)
     (Path(home, ".config/containers/volumes/sandbox-demo/work/trabalho.txt")).write_text("feito")
     r = run("--sandbox", "rm", "demo", "--apply", "--prefix", home)
     check(not Path(home, ".config/containers/systemd/sandbox/sandbox-demo.container").exists() and "data kept" in r.stdout

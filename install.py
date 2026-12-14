@@ -6926,7 +6926,8 @@ def run_sandbox(a):
     if verbo == "create":
         kit = a.kit or "claude"
         passos, avisos, erros = sandbox.plan_create(home, nome, kit, workspace=a.workspace, cpus=a.cpus, ram_mib=a.ram, cred_env=a.credential_env,
-                                                    secret_exists=secret_exists if not SANDBOX else (lambda n: False))
+                                                    secret_exists=secret_exists if not SANDBOX else (lambda n: Path(home, ".config/containers/secrets/sandbox", n + ".txt").is_file()),
+                                                    no_credential=a.no_credential)
     else:
         passos, avisos, erros = sandbox.plan_remove(home, nome, purge=a.purge)
         if not erros:
@@ -7094,6 +7095,7 @@ def main():
     ap.add_argument("--workspace", metavar="PATH", help=loc("with --sandbox create: hand this folder of yours over as the workspace (default: a folder of the sandbox's own)"))
     ap.add_argument("--cpus", type=int, metavar="N", help=loc("with --sandbox create: CPUs of the microVM (default: the kit's)"))
     ap.add_argument("--ram", type=int, metavar="MIB", help=loc("with --sandbox create: memory of the microVM in MiB (default: the kit's)"))
+    ap.add_argument("--no-credential", action="store_true", help=loc("with --sandbox create: no key in the unit; sign in inside the sandbox (/login, a subscription works)"))
     ap.add_argument("--credential-env", metavar="VAR", help=loc("with --sandbox create or credential: the variable the agent reads its credential from (default: the kit's)"))
     ap.add_argument("--tailnet-key", action="store_true",
                     help=loc("keep the Tailscale API access token (read from the terminal or stdin) that lets --remove and --tailnet-prune take nodes off the tailnet"))

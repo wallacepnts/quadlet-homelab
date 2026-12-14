@@ -176,13 +176,16 @@ TimeoutStartSec=1800
 """
 
 
-def render_container(nome, kit, d, workspace=None, cpus=None, ram_mib=None, cred_env=None):
-    """The unit of one sandbox. The workspace is a folder of the sandbox's own (`work/`) unless `workspace` hands over a host folder."""
+def render_container(nome, kit, d, workspace=None, cpus=None, ram_mib=None, cred_env=None, login=False):
+    """The unit of one sandbox. The workspace is a folder of the sandbox's own (`work/`) unless `workspace` hands over a host folder.
+    With `login` there is no credential secret: the person signs in inside the sandbox (`/login` in the agent, with a subscription) and
+    the agent keeps what it is given in its own home folder."""
     cpus = cpus or d["resources"]["cpus"]
     ram_mib = ram_mib or d["resources"]["ram_mib"]
     cred_env = cred_env or d["credential"]["default"]
     uid, home_dir = d["user"]["uid"], d["user"]["home"]
     segredo = secret_name(kit, cred_env)
+    linha_segredo = "" if login else f"Secret={segredo},type=env,target={cred_env}\n"
     trabalho = f"{workspace}:{d['workdir']}:z" if workspace else f"%h/.config/containers/volumes/sandbox-{nome}/work:{d['workdir']}:Z"
     exec_ = " ".join(d["command"])
     return f"""[Unit]
@@ -196,8 +199,7 @@ Exec={exec_}
 PodmanArgs=--tty --interactive
 
 EnvironmentFile=%h/.config/containers/env/sandbox-{nome}.env
-Secret={segredo},type=env,target={cred_env}
-
+{linha_segredo}
 Volume={trabalho}
 Volume=%h/.config/containers/volumes/sandbox-{nome}/home:{home_dir}:Z
 WorkingDir={d['workdir']}
@@ -250,7 +252,7 @@ def save_record(home, rec):
 
 # -- the plans ---------------------------------------------------------------------------------------------------------------
 
-def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_env=None, root=None, secret_exists=lambda n: False):
+def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_env=None, root=None, secret_exists=lambda n: False, no_credential=False):
     """([(description, fn)], [warnings], [errors]) for creating a sandbox. Nothing is written here; the steps do."""
     home = Path(home)
     erros = [e for e in (check_name(nome),) if e]
@@ -274,11 +276,14 @@ def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_e
     if erros:
         return [], [], erros
     p = paths(home, nome)
-    arquivos = render(nome, kit, d, workspace=workspace, cpus=cpus, ram_mib=ram_mib, cred_env=cred_env)
-    avisos = []
     segredo = secret_name(kit, cred_env)
-    if not secret_exists(segredo):
-        avisos.append(f"no credential yet ({cred_env}): `qh --sandbox credential --kit {kit}` keeps it as the Podman secret {segredo}; the sandbox does not start without it")
+    # No key needed: with no credential secret (or --no-credential) the person signs in inside the sandbox, as with a subscription
+    login = no_credential or not secret_exists(segredo)
+    arquivos = render(nome, kit, d, workspace=workspace, cpus=cpus, ram_mib=ram_mib, cred_env=cred_env, login=login)
+    avisos = []
+    if login:
+        avisos.append(f"no credential in the unit: attach (`qh --sandbox attach {nome}`), run `claude` and sign in with `/login` (a subscription works, no API key); "
+                      f"what it is given stays in the sandbox's own home folder. To use a key or a token instead: `qh --sandbox credential --kit {kit}` first, then create")
     if workspace:
         avisos.append(f"{workspace} is handed over read-write and relabelled for the container (:z): the agent can change everything in it, hooks and build files included")
 
@@ -299,7 +304,7 @@ def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_e
         (f"write {p['env']}  (0600)", lambda: gravar(p["env"], arquivos[f"sandbox-{nome}.env"], 0o600)),
         (f"record the sandbox in {p['record']}",
          lambda: save_record(home, {**load_record(home), nome: {"kit": kit, "workspace": workspace or None, "credential": cred_env,
-                                                               "cpus": cpus or d["resources"]["cpus"], "ram_mib": ram_mib or d["resources"]["ram_mib"],
+                                                               "login": login, "cpus": cpus or d["resources"]["cpus"], "ram_mib": ram_mib or d["resources"]["ram_mib"],
                                                                "agent": d["agent"]["version"]}})),
     ]
     return passos, avisos, []
@@ -400,10 +405,11 @@ def selftest():
     with tempfile.TemporaryDirectory() as tmp:
         home = Path(tmp); (home / "proj").mkdir()
         passos, avisos, erros = plan_create(home, "demo", "claude")
-        assert not erros and any("no credential yet" in a for a in avisos)
+        assert not erros and any("sign in with `/login`" in a for a in avisos)
         for desc, fn in passos:
             fn()
         p = paths(home, "demo")
+        assert "Secret=" not in p["container"].read_text() and load_record(home)["demo"]["login"] is True, "with no credential secret the unit has none: the person signs in inside"
         assert p["container"].is_file() and p["env"].is_file() and oct(p["env"].stat().st_mode & 0o777) == "0o600"
         assert (p["units"] / "sandbox-claude.build").is_file() and (home / ".config/containers/volumes/sandbox-kit-claude/build/Containerfile").is_file()
         assert (p["volumes"] / "work").is_dir() and (p["volumes"] / "home").is_dir()
@@ -412,9 +418,12 @@ def selftest():
         assert plan_create(home, "outro", "claude", workspace=str(home))[2], "the whole home is refused"
         assert plan_create(home, "x2", "nada")[2] and plan_create(home, "x3", "claude", cred_env="OPENAI_API_KEY")[2]
         passos, avisos, erros = plan_create(home, "dois", "claude", workspace=str(home / "proj"), secret_exists=lambda n: True)
-        assert not erros and not any("no credential" in a for a in avisos) and any("handed over" in a for a in avisos)
+        assert not erros and not any("/login" in a for a in avisos) and any("handed over" in a for a in avisos)
         for desc, fn in passos:
             fn()
+        assert "Secret=sandbox-claude-anthropic-api-key,type=env" in paths(home, "dois")["container"].read_text(), "with the credential secret kept, the unit takes it"
+        sem = plan_create(home, "tres", "claude", secret_exists=lambda n: True, no_credential=True)
+        assert not sem[2] and any("/login" in a for a in sem[1]), "--no-credential forces the sign-in inside"
         # removing: the kit's image stays while another sandbox uses it; data stays without --purge
         passos, avisos, erros = plan_remove(home, "demo")
         for desc, fn in passos:
