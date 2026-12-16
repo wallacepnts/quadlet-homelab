@@ -28,7 +28,7 @@ import sys
 CONFIG = {
     "GATEWAY_TOKEN": "the token the sandbox presents as its key (a secret of the sandbox's own)",
     "GATEWAY_CREDENTIAL": "the real credential: an API key (mode api-key) or a subscription token (mode oauth)",
-    "GATEWAY_MODE": "api-key | oauth | none (none: no model API through here, only the tunnel)",
+    "GATEWAY_MODE": "api-key (x-api-key) | oauth (a bearer and Anthropic's beta header) | bearer (Authorization: Bearer) | goog-key (x-goog-api-key) | none (none: no model API through here, only the tunnel)",
     "GATEWAY_UPSTREAM": "host:port of the model API, api.anthropic.com:443",
     "GATEWAY_UPSTREAM_TLS": "1 (default) or 0 (tests)",
     "GATEWAY_EGRESS": "the file of allowed hosts, one per line (`host` or `*.suffix`), read at each request",
@@ -92,8 +92,8 @@ def header(cab, nome):
 
 
 def presented_token(cab):
-    """What the sandbox sent as its key: `x-api-key`, or a bearer (`Authorization`)."""
-    k = header(cab, "x-api-key")
+    """What the sandbox sent as its key: `x-api-key` or `x-goog-api-key`, or a bearer (`Authorization`)."""
+    k = header(cab, "x-api-key") or header(cab, "x-goog-api-key")
     if k:
         return k
     a = header(cab, "authorization") or ""
@@ -102,10 +102,14 @@ def presented_token(cab):
 
 def rewrite(metodo, alvo, versao, cab, modo, credencial, host_upstream):
     """The head that goes to the model API: the sandbox's own key and hop headers out, the real credential in, `Connection: close`."""
-    saida = [(k, v) for k, v in cab if k.lower() not in HOP and k.lower() not in ("x-api-key", "authorization")]
+    saida = [(k, v) for k, v in cab if k.lower() not in HOP and k.lower() not in ("x-api-key", "x-goog-api-key", "authorization")]
     saida.insert(0, ("Host", host_upstream))
     if modo == "api-key":
         saida.append(("x-api-key", credencial))
+    elif modo == "goog-key":
+        saida.append(("x-goog-api-key", credencial))
+    elif modo == "bearer":
+        saida.append(("Authorization", f"Bearer {credencial}"))
     elif modo == "oauth":
         saida.append(("Authorization", f"Bearer {credencial}"))
         beta = [v for k, v in saida if k.lower() == "anthropic-beta"]
@@ -307,6 +311,11 @@ def selftest():
            ("anthropic-beta", "files-api-2025-04-14"), ("Content-Type", "application/json")]
     r = rewrite("POST", "/v1/messages", "HTTP/1.1", cab, "api-key", "REAL-KEY", "api.anthropic.com").decode()
     assert "x-api-key: REAL-KEY" in r and "sandbox-token" not in r and "Host: api.anthropic.com" in r and "Connection: close" in r and "Proxy-Authorization" not in r and "keep-alive" not in r
+    r = rewrite("POST", "/v1/responses", "HTTP/1.1", cab, "bearer", "REAL-BEARER", "api.openai.com").decode()
+    assert "Authorization: Bearer REAL-BEARER" in r and "x-api-key" not in r and "sandbox-token" not in r and "anthropic-beta: files-api" in r and "Host: api.openai.com" in r, r
+    r = rewrite("POST", "/v1beta/models/x:generateContent", "HTTP/1.1", [*cab, ("x-goog-api-key", "sandbox-token")], "goog-key", "REAL-GOOG", "generativelanguage.googleapis.com").decode()
+    assert "x-goog-api-key: REAL-GOOG" in r and "sandbox-token" not in r and "Authorization" not in r, r
+    assert presented_token([("x-goog-api-key", "G")]) == "G"
     r = rewrite("POST", "/v1/messages", "HTTP/1.1", cab, "oauth", "REAL-TOKEN", "api.anthropic.com").decode()
     assert "Authorization: Bearer REAL-TOKEN" in r and "x-api-key" not in r and "sandbox-token" not in r
     assert f"anthropic-beta: files-api-2025-04-14,{OAUTH_BETA}" in r, r

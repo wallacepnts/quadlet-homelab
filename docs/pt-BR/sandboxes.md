@@ -69,6 +69,24 @@ e responde `no such host` para qualquer nome de fora, e uma libc aceita essa res
 
 A página **Sandboxes** faz tudo isso sem terminal: guardar a credencial, criar um sandbox a partir de um kit (pasta própria ou uma sua, modo inject ou login, hosts a mais, CPUs e memória), ligar, parar, os hosts que o gateway deixa passar, logs (do sandbox e do gateway) e apagar (as pastas só vão com "apagar também" e o nome digitado). Cada ação é um job do `qh --sandbox …`, mostrado como uma instalação. **Console** abre a sessão tmux do agente no navegador (`podman attach`; fechar a aba não para o agente). Sem o handler `krun` a página avisa e diz o que instalar.
 
+## Uma cópia de uma pasta (`--clone`)
+
+```bash
+qh --sandbox create fix --clone ~/projetos/site --apply
+qh --sandbox pull fix            # mostra o que mudou
+qh --sandbox pull fix --apply    # traz
+```
+
+O sandbox trabalha numa cópia (`git clone` num repositório: os commits, sem o que não foi commitado e sem hooks); a original nunca é
+montada. O `pull` de um repositório traz os commits listados para `refs/sandbox/<nome>/<branch>`: nenhuma branch ou arquivo seu muda,
+você faz o merge do que quiser. Ele nunca roda git dentro da pasta do sandbox (foi o sandbox que escreveu a config dela). O `pull` de
+uma pasta comum copia os arquivos novos e alterados por cima da original e só lista os apagados. Um `.env` da pasta vai junto na cópia.
+
+## Os outros kits
+
+Além do `claude` há `codex` (`OPENAI_API_KEY`), `gemini` (`GEMINI_API_KEY`) e `shell` (sem agente e sem credencial). `codex` e
+`gemini` **não foram testados com as APIs reais**.
+
 ## O que ele não faz
 
 - **No modo login a credencial está dentro da VM**: um processo do sandbox pode ler o login. O modo inject é o que a mantém fora.

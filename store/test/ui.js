@@ -14,7 +14,7 @@ class El {
   constructor(tag) { this.tag = tag; this.kids = []; this.attrs = {}; this.listeners = {}; this.dataset = {};
     this.hidden = false; this.open = false; this.disabled = false; this.checked = false; this.value = ""; this.id = ""; this.className = ""; this.style = { setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; } };
     const cls = new Set(); this.classList = { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)), contains: (c) => cls.has(c), add: (c) => cls.add(c), remove: (c) => cls.delete(c) }; this.offsetWidth = 280; this.offsetHeight = 360; }
-  setAttribute(k, v) { this.attrs[k] = v; if (k === "id") this.id = v;
+  setAttribute(k, v) { this.attrs[k] = v; if (k === "id") { this.id = v; if (v.startsWith("sbx-")) byId[v] = this; }
     if (k === "value") this.value = v; if (k === "checked") this.checked = true; if (k === "disabled") this.disabled = true;
     if (k.startsWith("data-")) this.dataset[k.slice(5).replace(/-(.)/g, (_, c) => c.toUpperCase())] = v; }
   addEventListener(e, f) { this.listeners[e] = f; }
@@ -80,9 +80,15 @@ const rotas = {
   "/api/catalog": { access: "tailnet", apps: [base, gitea, memos] },
   "/api/updates": { checked: null, rows: [] },
   "/api/stats": { stats: { homebox: { cpu: 1.5, mem: 150 * 1048576 } } },
-  "/api/sandboxes": { krun: false, prefix: false, kits: [{ name: "claude", title: "Claude Code", description: "d", agent: "2.1.346", resources: { cpus: 2, ram_mib: 4096 },
-    credential: { envs: ["ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"], default: "ANTHROPIC_API_KEY", kept: { ANTHROPIC_API_KEY: false, CLAUDE_CODE_OAUTH_TOKEN: false } }, egress: [] }],
-    sandboxes: [{ name: "demo", kit: "claude", agent: "2.1.346", mode: "login", state: "active", workspace: null, cpus: 2, ram_mib: 4096, egress: ["github.com"] }] },
+  "/api/sandboxes": { krun: false, prefix: false, kits: [
+    { name: "claude", title: "Claude Code", description: "d", agent: "2.1.346", model: true, cli: "claude", resources: { cpus: 2, ram_mib: 4096 },
+      credential: { envs: ["ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"], default: "ANTHROPIC_API_KEY", kept: { ANTHROPIC_API_KEY: false, CLAUDE_CODE_OAUTH_TOKEN: false } }, egress: [] },
+    { name: "codex", title: "Codex", description: "d", agent: "0.178.0", model: true, cli: "codex", resources: { cpus: 2, ram_mib: 4096 },
+      credential: { envs: ["OPENAI_API_KEY"], default: "OPENAI_API_KEY", kept: { OPENAI_API_KEY: true } }, egress: [] },
+    { name: "shell", title: "Shell", description: "d", agent: "1.0.0", model: false, cli: "claude", resources: { cpus: 2, ram_mib: 4096 },
+      credential: { envs: [], default: null, kept: {} }, egress: [] }],
+    sandboxes: [{ name: "demo", kit: "claude", agent: "2.1.346", mode: "login", state: "active", workspace: null, clone: null, cpus: 2, ram_mib: 4096, egress: ["github.com"] },
+                { name: "cop", kit: "codex", agent: "0.178.0", mode: "inject", state: "inactive", workspace: null, clone: "/home/u/proj", cpus: 2, ram_mib: 4096, egress: [] }] },
   "/api/disk": { bytes: 5 * 1048576, paths: [] },
   "/api/arch": { host: "arm64", runs: ["amd64"], units: [{ unit: "homebox", ok: false }] },
   "/api/links": { links: [{ kind: "repo", url: "https://github.com/o/r" }, { kind: "docs", url: "https://docs.example.org/r" },
@@ -950,6 +956,16 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere(/demo/.test($("sbx-list").textContent) && /login/.test($("sbx-list").textContent) && /rodando/.test($("sbx-list").textContent), "sandboxes: o cartão mostra nome, modo e estado");
   confere(/crun-krun/.test($("sbx-warn").textContent), "sandboxes: avisa que falta o handler krun");
   confere($("sbx-inject").disabled === true && $("sbx-login").checked === true, "sandboxes: sem credencial guardada, só o modo login");
+  confere(/cópia de: \/home\/u\/proj/.test($("sbx-list").textContent) && porTexto($("sbx-list"), "Mudanças").length === 1, "sandboxes: o cartão da cópia mostra a origem e o botão Mudanças (só nele)");
+  confere($("sbx-credrows").querySelectorAll("button").length === 2 && !/Shell/.test($("sbx-credrows").textContent), "sandboxes: a credencial aparece por kit que usa modelo, e o shell fica de fora");
+  $("sbx-kit").value = "shell"; $("sbx-kit").listeners.change();
+  confere($("sbx-modegroup").hidden === true && $("sbx-nomodel").hidden === false, "sandboxes: o kit shell esconde a escolha de credencial");
+  $("sbx-kit").value = "codex"; $("sbx-kit").listeners.change();
+  confere($("sbx-modegroup").hidden === false && $("sbx-inject").disabled === false && $("sbx-credvar").hidden === true, "sandboxes: o kit com a credencial guardada libera o modo inject (uma variável só: sem seletor)");
+  $("sbx-clone").checked = true; $("sbx-clone").listeners.change(); $("sbx-path").value = "/home/u/proj"; $("sbx-name").value = "novo";
+  porTexto($("sandboxes-page"), "Criar sandbox")[0].listeners.click(); await esperar(60);
+  const pc = posts.filter((x) => (x.rota || x.url || "").includes("sandboxes")).pop();
+  confere(pc && pc.corpo.action === "create" && pc.corpo.clone === "/home/u/proj" && pc.corpo.workspace === undefined && pc.corpo.kit === "codex" && pc.corpo.no_credential === false, `sandboxes: criar com cópia manda clone e não workspace (${JSON.stringify(pc && pc.corpo)})`);
   api.setView("apps");
 
   // backup before updating: a box that shows only when there is data and something to update, and rides along

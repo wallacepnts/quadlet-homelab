@@ -211,6 +211,8 @@ PT = {
     "the code is wrong": "o código está errado", "too many attempts: wait 5 minutes": "tentativas demais: espere 5 minutos",
     "the password or the code is wrong": "a senha ou o código está errado",
     "remove the two-factor of an account (the phone was lost) and exit": "tirar a verificação em duas etapas de uma conta (o celular foi perdido) e sair",
+    "that kit has no credential": "esse kit não tem credencial", "that sandbox was not made with a clone": "esse sandbox não foi feito com uma cópia",
+    "a clone and a handed folder exclude each other": "uma cópia e uma pasta entregue se excluem",
     "unknown sandbox": "sandbox desconhecido", "unknown kit": "kit desconhecido", "that sandbox already exists": "esse sandbox já existe",
     "cpus and memory are whole numbers": "CPUs e memória são números inteiros", "unknown credential": "credencial desconhecida", "the hosts are a list": "os hosts são uma lista",
     "type the name of the sandbox to delete its data": "digite o nome do sandbox para apagar os dados dele",
@@ -3116,7 +3118,7 @@ def sandboxes_state():
         except ValueError:
             continue
         kept = {e: (casa / ".config/containers/secrets/sandbox" / f"{SBX.secret_name(k, e)}.txt").is_file() for e in d["credential"]["envs"]}
-        kits.append({"name": k, "title": d["title"], "description": d["description"], "agent": d["agent"]["version"], "resources": d["resources"],
+        kits.append({"name": k, "title": d["title"], "description": d["description"], "agent": d["agent"]["version"], "model": d["model"], "cli": d["agent"]["cli"], "resources": d["resources"],
                      "credential": {"envs": d["credential"]["envs"], "default": d["credential"]["default"], "kept": kept}, "egress": d["egress"]["default"]})
     caixas = []
     for n, r in sorted(SBX.load_record(casa).items()):
@@ -3129,7 +3131,7 @@ def sandboxes_state():
         arq = SBX.paths(casa, n)["egress"]
         egress = [l.strip() for l in arq.read_text().splitlines() if l.strip()] if arq.is_file() else []
         caixas.append({"name": n, "kit": r.get("kit"), "agent": r.get("agent"), "mode": r.get("mode"), "state": estado, "workspace": r.get("workspace"),
-                       "cpus": r.get("cpus"), "ram_mib": r.get("ram_mib"), "egress": egress})
+                       "cpus": r.get("cpus"), "ram_mib": r.get("ram_mib"), "egress": egress, "clone": (r.get("clone") or {}).get("source")})
     return {"krun": bool(shutil.which("krun") or Path("/usr/bin/krun").exists()), "kits": kits, "sandboxes": caixas, "prefix": bool(PREFIX)}
 
 
@@ -3929,7 +3931,11 @@ def start_job(app, action, cmd, lang, prepare=None, entrada=None, refrescar=None
     systemd/ tree is the one thing the terminal never does.
     """
     if not JOB_LOCK.acquire(blocking=False):
-        return None
+        # The last job has published its exit code but is still writing its history entry before it lets go of the lock (a few ms): a page that
+        # starts the next one the instant it sees the end must not be told "another job is running". A job that is really running is refused at once.
+        ultimo = next(reversed(JOBS.values()), None)
+        if not (ultimo is not None and ultimo.rc is not None and JOB_LOCK.acquire(timeout=3)):
+            return None
     job = Job(app, action, origem, unit)
     JOBS[job.id] = job
     for velho in list(JOBS)[:-20]:
@@ -4377,7 +4383,7 @@ class Handler(BaseHTTPRequestHandler):
 
         def erro(msg):
             return self._json(400, {"error": msg})
-        if acao in ("start", "stop", "rm", "allow") and nome not in rec:
+        if acao in ("start", "stop", "rm", "allow", "pull") and nome not in rec:
             return erro(loc("unknown sandbox"))
         entrada = None
         if acao == "create":
@@ -4397,6 +4403,14 @@ class Handler(BaseHTTPRequestHandler):
                 if e:
                     return erro(e)
                 args += ["--workspace", ws]
+            clone = str(d.get("clone") or "").strip()
+            if clone:
+                if ws:
+                    return erro(loc("a clone and a handed folder exclude each other"))
+                e = SBX.check_workspace(clone, casa) or SBX.clone_size_error(clone)
+                if e:
+                    return erro(e)
+                args += ["--clone", clone]
             for chave, flag, minimo in (("cpus", "--cpus", 1), ("ram_mib", "--ram", 512)):
                 v = d.get(chave)
                 if v not in (None, ""):
@@ -4404,7 +4418,7 @@ class Handler(BaseHTTPRequestHandler):
                         return erro(loc("cpus and memory are whole numbers"))
                     args += [flag, str(v)]
             env_ = str(d.get("credential_env") or "")
-            if env_:
+            if env_ and kd["model"]:
                 if env_ not in kd["credential"]["envs"]:
                     return erro(loc("unknown credential"))
                 args += ["--credential-env", env_]
@@ -4421,6 +4435,10 @@ class Handler(BaseHTTPRequestHandler):
             args.append("--apply")
         elif acao in ("start", "stop"):
             args = ["--sandbox", acao, nome]
+        elif acao == "pull":
+            if not rec[nome].get("clone"):
+                return erro(loc("that sandbox was not made with a clone"))
+            args = ["--sandbox", "pull", nome, *(["--apply"] if d.get("apply") is True else [])]
         elif acao == "rm":
             args = ["--sandbox", "rm", nome, "--apply"]
             if d.get("purge"):
@@ -4446,7 +4464,10 @@ class Handler(BaseHTTPRequestHandler):
             if len(valor) < 16 or any(c.isspace() for c in valor):
                 return erro(loc("that does not look like a key or a token (one word, at least 16 characters)"))
             env_ = str(d.get("credential_env") or "")
-            if env_ and env_ not in SBX.load_kit(kit)["credential"]["envs"]:
+            kd = SBX.load_kit(kit)
+            if not kd["model"]:
+                return erro(loc("that kit has no credential"))
+            if env_ and env_ not in kd["credential"]["envs"]:
                 return erro(loc("unknown credential"))
             args = ["--sandbox", "credential", "--kit", kit, *(["--credential-env", env_] if env_ else [])]
             entrada = valor
@@ -7099,6 +7120,13 @@ def selftest():
             assert sbp({"action": "create", "name": "caixa"})[0] == 400, "the name is taken"
             assert sbp({"action": "rm", "name": "caixa", "purge": True, "confirm": "outro"})[0] == 400, "purge needs the name typed"
             assert sbp({"action": "allow", "name": "caixa", "allow": []})[0] == 400
+            assert sbp({"action": "create", "name": "c2", "clone": "/etc"})[0] == 400, "a clone of the system is refused like a handed folder"
+            assert sbp({"action": "create", "name": "c2", "clone": str(Path(tmp)), "workspace": str(Path(tmp))})[0] == 400, "a clone and a handed folder exclude each other"
+            assert sbp({"action": "pull", "name": "caixa"})[0] == 400, "pull needs a sandbox made with a clone"
+            assert sbp({"action": "pull", "name": "ghost"})[0] == 400
+            assert sbp({"action": "credential", "kit": "shell", "value": "x" * 20})[0] == 400, "the shell kit has no credential"
+            kits_api = [k["name"] for k in json.loads(pedir("/api/sandboxes", headers=ok)[2])["kits"]]
+            assert kits_api == ["claude", "codex", "gemini", "shell"], kits_api
             apagados_ts = []
 
             class FakeTs(BaseHTTPRequestHandler):

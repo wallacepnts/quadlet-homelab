@@ -6902,7 +6902,8 @@ def run_sandbox(a):
         say(f"  {'NAME':<20} {'KIT':<8} {'AGENT':<9} {'MODE':<8} {'STATE':<10} WORKSPACE")
         for n, r in sorted(rec.items()):
             estado = "-" if SANDBOX else ((run_read(["systemctl", "--user", "is-active", f"sandbox-{n}"]) or "inactive").strip())
-            say(f"  {n:<20} {r.get('kit', ''):<8} {r.get('agent', ''):<9} {r.get('mode', ''):<8} {estado:<10} {r.get('workspace') or '(its own folder)'}")
+            onde = r.get("workspace") or (f"(a copy of {r['clone']['source']})" if r.get("clone") else "(its own folder)")
+            say(f"  {n:<20} {r.get('kit', ''):<8} {r.get('agent', ''):<9} {r.get('mode', ''):<8} {estado:<10} {onde}")
         return 0
     if verbo == "credential":
         kit = a.kit or "claude"
@@ -6963,9 +6964,31 @@ def run_sandbox(a):
             for w in avisos:
                 say(f"  {yellow('!')}  {w}")
         return 0
+    if verbo == "pull":
+        passos, info, erros = sandbox.plan_pull(home, nome)
+        if erros:
+            for e in erros:
+                say(f"  {red('!')}  {e}", file=sys.stderr)
+            return 1
+        for l in info:
+            say(f"  {l}")
+        if not passos:
+            return 0
+        say(f"sandbox pull {nome}: {len(passos)} step(s)" + ("" if a.apply else "  (dry-run: add --apply to bring them)"))
+        for desc, fn in passos:
+            say(f"  {'->' if a.apply else '  '} {desc}")
+            if a.apply:
+                try:
+                    fn()
+                except (subprocess.CalledProcessError, OSError) as e:
+                    say(f"\n{red('FAILED at:')} {desc}\n{(getattr(e, 'stderr', None) or str(e)).strip()}", file=sys.stderr)
+                    return 1
+        if a.apply:
+            say(f"\nsandbox {nome}: {green('brought')}")
+        return 0
     if verbo == "create":
         kit = a.kit or "claude"
-        passos, avisos, erros = sandbox.plan_create(home, nome, kit, workspace=a.workspace, cpus=a.cpus, ram_mib=a.ram, cred_env=a.credential_env,
+        passos, avisos, erros = sandbox.plan_create(home, nome, kit, workspace=a.workspace, clone=a.clone, cpus=a.cpus, ram_mib=a.ram, cred_env=a.credential_env,
                                                     secret_exists=secret_exists if not SANDBOX else (lambda n: Path(home, ".config/containers/secrets/sandbox", n + ".txt").is_file()),
                                                     no_credential=a.no_credential, allow=a.allow or (), store_secret=lambda n, v: store_sandbox_secret(home, n, v))
     else:
@@ -7135,12 +7158,13 @@ def main():
                     help=loc("one value of a path variable (MEDIA_DATA_DIR...) for every installed app that uses it, written once and restarting them; "
                              "use with --apply, and --copy-data to copy the old folder into the new one"))
     ap.add_argument("--copy-data", action="store_true", help=loc("with --set-var: copy the old folder's content into the new one"))
-    ap.add_argument("--sandbox", metavar="VERB", help=loc("agents in a microVM: create, start, stop, rm, ls, attach or credential (with the sandbox NAME; create and rm need --apply)"))
+    ap.add_argument("--sandbox", metavar="VERB", help=loc("agents in a microVM: create, start, stop, rm, ls, attach, credential, allow or pull (with the sandbox NAME; create, rm and pull need --apply)"))
     ap.add_argument("--kit", metavar="KIT", help=loc("with --sandbox: the kit (sandboxes/<kit>/), default claude"))
     ap.add_argument("--workspace", metavar="PATH", help=loc("with --sandbox create: hand this folder of yours over as the workspace (default: a folder of the sandbox's own)"))
     ap.add_argument("--cpus", type=int, metavar="N", help=loc("with --sandbox create: CPUs of the microVM (default: the kit's)"))
     ap.add_argument("--ram", type=int, metavar="MIB", help=loc("with --sandbox create: memory of the microVM in MiB (default: the kit's)"))
     ap.add_argument("--allow", action="append", metavar="HOST", help=loc("with --sandbox create or allow: one more host the sandbox's gateway lets a tunnel reach (repeat for more)"))
+    ap.add_argument("--clone", metavar="PATH", help=loc("with --sandbox create: the agent works on a COPY of this folder (a git repository is cloned); bring its work back with --sandbox pull"))
     ap.add_argument("--no-credential", action="store_true", help=loc("with --sandbox create: no key in the unit; sign in inside the sandbox (/login, a subscription works)"))
     ap.add_argument("--credential-env", metavar="VAR", help=loc("with --sandbox create or credential: the variable the agent reads its credential from (default: the kit's)"))
     ap.add_argument("--tailnet-key", action="store_true",

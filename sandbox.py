@@ -30,7 +30,9 @@ ENV_NAME = re.compile(r"[A-Z][A-Z0-9_]{1,63}")
 VERSION = re.compile(r"\d+\.\d+\.\d+")
 HOST = re.compile(r"(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+")
 HANDLER = "run.oci.handler=krun"
-VERBS = ("create", "start", "stop", "rm", "ls", "attach", "credential", "allow")
+INJECT = ("api-key", "oauth", "bearer", "goog-key")     # how the gateway puts the real key in: x-api-key; a bearer plus Anthropic's oauth beta; a plain bearer; x-goog-api-key
+VERBS = ("create", "start", "stop", "rm", "ls", "attach", "credential", "allow", "pull")
+CLONE_MAX = 2 << 30          # a folder copied into a sandbox: past this it is not a project folder
 # A workspace handed over from the host: never the system, never the places that hold the person's secrets.
 SYSTEM_PATHS = ("/", "/etc", "/usr", "/bin", "/sbin", "/lib", "/lib64", "/boot", "/dev", "/proc", "/sys", "/var", "/run", "/root", "/opt", "/srv", "/tmp")
 NOT_UNDER_HOME = (".config/containers", ".ssh", ".gnupg", ".local/share/containers", ".config/quadlet-homelab")
@@ -56,7 +58,10 @@ def validate_kit(folder):
         return erros + [f"{folder.name}/sandbox.json: {e}"]
     if not isinstance(d, dict):
         return erros + [f"{folder.name}/sandbox.json is not an object"]
-    for chave in ("title", "description", "agent", "base", "user", "workdir", "command", "resources", "credential"):
+    modelo = d.get("model", True)       # a kit with `"model": false` is a shell: no agent, no model API, no credential; the gateway only tunnels
+    if not isinstance(modelo, bool):
+        erros.append(f"{folder.name}/sandbox.json: `model` is true or false")
+    for chave in ("title", "description", "agent", "base", "user", "workdir", "command", "resources", *(("credential",) if modelo else ())):
         if chave not in d:
             erros.append(f"{folder.name}/sandbox.json: `{chave}` is missing")
     desc = d.get("description")
@@ -80,7 +85,7 @@ def validate_kit(folder):
         erros.append(f"{folder.name}/sandbox.json: `resources` has `cpus` and `ram_mib`, whole numbers")
     cred = d.get("credential") if isinstance(d.get("credential"), dict) else {}
     envs = cred.get("envs")
-    if not (isinstance(envs, list) and envs and all(isinstance(x, str) and ENV_NAME.fullmatch(x) for x in envs) and cred.get("default") in (envs or [])):
+    if modelo and not (isinstance(envs, list) and envs and all(isinstance(x, str) and ENV_NAME.fullmatch(x) for x in envs) and cred.get("default") in (envs or [])):
         erros.append(f"{folder.name}/sandbox.json: `credential` lists the variable names it takes (`envs`) and which is the `default`")
     for k, v in (d.get("env") or {}).items():
         if not ENV_NAME.fullmatch(str(k)) or not isinstance(v, str) or "\n" in v:
@@ -90,15 +95,19 @@ def validate_kit(folder):
     gtag = img.rpartition(":")[2] if ":" in img.rpartition("/")[2] else ""
     if not gtag or gtag == "latest" or re.fullmatch(r"\d+", gtag):
         erros.append(f"{folder.name}/sandbox.json: `gateway.image` needs an exact tag (rule 9)")
-    if not re.fullmatch(r"[a-z0-9.-]+:\d+", str(gw.get("upstream", ""))):
+    if modelo and not re.fullmatch(r"[a-z0-9.-]+:\d+", str(gw.get("upstream", ""))):
         erros.append(f"{folder.name}/sandbox.json: `gateway.upstream` is host:port of the model API")
     if not (isinstance(gw.get("dns"), list) and gw["dns"] and all(isinstance(x, str) and re.fullmatch(r"[0-9a-fA-F:.]+", x) for x in gw["dns"])):
         erros.append(f"{folder.name}/sandbox.json: `gateway.dns` lists the resolvers of the gateway (the internal network has none to the outside)")
     modos = gw.get("modes") if isinstance(gw.get("modes"), dict) else {}
-    for env_ in (envs or []):
+    for env_ in (envs or []) if modelo else []:
         m = modos.get(env_)
-        if not (isinstance(m, dict) and m.get("inject") in ("api-key", "oauth") and ENV_NAME.fullmatch(str(m.get("sandbox_env", "")))):
-            erros.append(f"{folder.name}/sandbox.json: `gateway.modes.{env_}` says how it is injected (`inject`: api-key or oauth) and which variable the sandbox gets (`sandbox_env`)")
+        if not (isinstance(m, dict) and m.get("inject") in INJECT and ENV_NAME.fullmatch(str(m.get("sandbox_env", "")))):
+            erros.append(f"{folder.name}/sandbox.json: `gateway.modes.{env_}` says how it is injected (`inject`: {', '.join(INJECT)}) and which variable the sandbox gets (`sandbox_env`)")
+    if modelo and not ENV_NAME.fullmatch(str(gw.get("base_url_env", "ANTHROPIC_BASE_URL"))):
+        erros.append(f"{folder.name}/sandbox.json: `gateway.base_url_env` is the variable the agent reads the API's address from")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,16}", str(gw.get("token_prefix", "sk-ant-api03-"))):
+        erros.append(f"{folder.name}/sandbox.json: `gateway.token_prefix` is how the sandbox's own key starts (up to 16 characters)")
     eg = d.get("egress") if isinstance(d.get("egress"), dict) else {}
     for chave in ("default", "login"):
         lista = eg.get(chave)
@@ -124,7 +133,15 @@ def load_kit(kit, root=None):
     erros = validate_kit(pasta)
     if erros:
         raise ValueError("; ".join(erros))
-    return json.loads((pasta / "sandbox.json").read_text())
+    d = json.loads((pasta / "sandbox.json").read_text())
+    d.setdefault("model", True)
+    if not d["model"]:
+        d["credential"] = {"envs": [], "default": None}
+    d["gateway"].setdefault("base_url_env", "ANTHROPIC_BASE_URL")
+    d["gateway"].setdefault("token_prefix", "sk-ant-api03-")
+    d["agent"].setdefault("cli", "claude")
+    d["agent"].setdefault("login", "/login")
+    return d
 
 
 def kits(root=None):
@@ -188,10 +205,10 @@ def token_secret(nome):
     return f"sandbox-{nome}-token"
 
 
-def new_token():
+def new_token(prefix="sk-ant-api03-"):
     """The key the sandbox presents to the gateway: it has the shape of an API key (the agent may refuse an odd one) and is worth nothing elsewhere."""
     import secrets
-    return "sk-ant-api03-" + secrets.token_hex(24)
+    return prefix + secrets.token_hex(24)
 
 
 def egress_for(d, login, extra=()):
@@ -278,8 +295,8 @@ TimeoutStartSec=60
 
 
 def render_gateway_env(d, login, cred_env):
-    modo = "none" if login else d["gateway"]["modes"][cred_env]["inject"]
-    return (f"GATEWAY_MODE={modo}\nGATEWAY_UPSTREAM={d['gateway']['upstream']}\nGATEWAY_EGRESS=/etc/gateway/egress.txt\nGATEWAY_CONNECT_PORTS=443\n"
+    modo = "none" if login or not d["model"] else d["gateway"]["modes"][cred_env]["inject"]
+    return (f"GATEWAY_MODE={modo}\nGATEWAY_UPSTREAM={d['gateway'].get('upstream', 'localhost:443')}\nGATEWAY_EGRESS=/etc/gateway/egress.txt\nGATEWAY_CONNECT_PORTS=443\n"
             f"GATEWAY_DNS={','.join(d['gateway']['dns'])}\n")
 
 
@@ -290,6 +307,7 @@ def render_container(nome, kit, d, workspace=None, cpus=None, ram_mib=None, cred
     cpus = cpus or d["resources"]["cpus"]
     ram_mib = ram_mib or d["resources"]["ram_mib"]
     cred_env = cred_env or d["credential"]["default"]
+    login = login or not d["model"]
     uid, home_dir = d["user"]["uid"], d["user"]["home"]
     linha_segredo = "" if login else f"Secret={token_secret(nome)},type=env,target={d['gateway']['modes'][cred_env]['sandbox_env']}\n"
     trabalho = f"{workspace}:{d['workdir']}:z" if workspace else f"%h/.config/containers/volumes/sandbox-{nome}/work:{d['workdir']}:Z"
@@ -339,14 +357,14 @@ def render_env(nome, d, login=False):
     linhas.update({"HTTPS_PROXY": proxy, "HTTP_PROXY": proxy, "https_proxy": proxy, "http_proxy": proxy, "NO_PROXY": f"{gw},localhost,127.0.0.1", "no_proxy": f"{gw},localhost,127.0.0.1",
                    "NODE_USE_ENV_PROXY": "1"})
     if not login:
-        linhas["ANTHROPIC_BASE_URL"] = f"http://{gw}:8080"
+        linhas[d["gateway"]["base_url_env"]] = f"http://{gw}:8080"
     return "".join(f"{k}={v}\n" for k, v in sorted(linhas.items()))
 
 
 def render(nome, kit, d, extra_egress=(), inject_secret=None, **kw):
     """{name: text} of the files of one sandbox: the units, the env files and the list of hosts. Pure; `create` writes them. `inject_secret` is the
     Podman secret with the real credential (inject mode); without it the sandbox is in login mode."""
-    login = inject_secret is None
+    login = inject_secret is None or not d["model"]
     cred_env = kw.get("cred_env") or d["credential"]["default"]
     return {
         f"sandbox-{kit}.build": render_build(kit, d),
@@ -382,7 +400,7 @@ def check_host(host):
 
 
 def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_env=None, root=None, secret_exists=lambda n: False, no_credential=False,
-                allow=(), store_secret=None):
+                allow=(), store_secret=None, clone=None):
     """([(description, fn)], [warnings], [errors]) for creating a sandbox. Nothing is written here; the steps do.
 
     Two modes. With the kit's credential kept (`qh --sandbox credential`) the sandbox is in INJECT mode: it holds only a token of its own and
@@ -402,30 +420,45 @@ def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_e
         w = check_workspace(workspace, home)
         if w:
             erros.append(w)
+    if clone and workspace:
+        erros.append("--clone and --workspace are two ways to give a folder: a copy the agent works on, or the folder itself")
+    if clone:
+        w = check_workspace(clone, home) or clone_size_error(clone)
+        if w:
+            erros.append(w)
     for chave, v, minimo in (("cpus", cpus, 1), ("ram_mib", ram_mib, 512)):
         if v is not None and (not isinstance(v, int) or v < minimo):
             erros.append(f"{chave} is a whole number from {minimo}")
     cred_env = cred_env or d["credential"]["default"]
-    if cred_env not in d["credential"]["envs"]:
+    if d["model"] and cred_env not in d["credential"]["envs"]:
         erros.append(f"the credential of {kit} is one of: {', '.join(d['credential']['envs'])}")
     erros += [e for e in (check_host(h) for h in allow) if e]
     if erros:
         return [], [], erros
     p = paths(home, nome)
-    segredo = secret_name(kit, cred_env)
-    inject = not no_credential and secret_exists(segredo)
+    segredo = secret_name(kit, cred_env) if d["model"] else None
+    inject = bool(d["model"]) and not no_credential and secret_exists(segredo)
     login = not inject
     arquivos = render(nome, kit, d, extra_egress=tuple(allow), inject_secret=segredo if inject else None, workspace=workspace, cpus=cpus, ram_mib=ram_mib, cred_env=cred_env)
     avisos = []
-    if login:
-        avisos.append(f"login mode: no credential in the unit. Attach (`qh --sandbox attach {nome}`), run `claude` and sign in with `/login` (a subscription works, "
-                      f"no API key); what it is given stays in the sandbox's own home folder, where the agent can read it. For the key to stay out of the sandbox: "
+    if not d["model"]:
+        avisos.append(f"{d['title']}: no agent and no model API here, only a shell in a microVM whose way out is the gateway's list of hosts")
+    elif login:
+        avisos.append(f"login mode: no credential in the unit. Attach (`qh --sandbox attach {nome}`), run `{d['agent']['cli']}` and sign in with `{d['agent']['login']}` (an account "
+                      f"login may do, no API key); what it is given stays in the sandbox's own home folder, where the agent can read it. For the key to stay out of the sandbox: "
                       f"`qh --sandbox credential --kit {kit}` first, then create (inject mode)")
     elif d["gateway"]["modes"][cred_env]["inject"] == "oauth":
         avisos.append(f"{cred_env} is a subscription token and the gateway sends it as the agent's own requests would: it works by the same header, but whether Anthropic's terms "
                       "for subscription tokens allow a proxy in front is yours to check; an API key does not have the question")
     if workspace:
         avisos.append(f"{workspace} is handed over read-write and relabelled for the container (:z): the agent can change everything in it, hooks and build files included")
+    if clone:
+        sujo = git_dirty(clone)
+        avisos.append(f"{clone} is COPIED into the sandbox ({'a git clone: its commits, not the uncommitted work' if is_git(clone) else 'the folder as it is now'}); the sandbox never sees "
+                      f"the original. Bring the agent's work back with `qh --sandbox pull {nome}` (shows what changes first). What is in the copy is readable by the agent: "
+                      "a `.env` or a key file in the folder goes with it")
+        if sujo:
+            avisos.append(f"{clone} has {sujo} uncommitted change(s): they are NOT in the clone (commit them first if the agent should have them)")
     avisos.append(f"the way out is the gateway: only {', '.join(egress_for(d, login, allow)[:4])}... and the model API (list: {p['egress']}; edit it, `qh --sandbox allow {nome} HOST` adds one)")
 
     def gravar(destino, texto, modo=0o644):
@@ -451,11 +484,18 @@ def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_e
     ]
     if inject:
         passos.append((f"podman secret create {token_secret(nome)}  (the sandbox's own key: worth nothing outside this gateway)",
-                       lambda: store_secret(token_secret(nome), new_token()) if store_secret else None))
+                       lambda: store_secret(token_secret(nome), new_token(d["gateway"]["token_prefix"])) if store_secret else None))
+    info = {}
+    if clone:
+        info = {"clone": {"source": os.path.realpath(clone), "git": is_git(clone), "base": None}}
+
+        def copiar():
+            info["clone"]["base"] = clone_into(clone, p["volumes"] / "work")
+        passos.append((f"{'git clone' if is_git(clone) else 'copy'} {clone} -> {p['volumes'] / 'work'}  (the sandbox's workspace: a copy, the original is never mounted)", copiar))
     passos.append((f"record the sandbox in {p['record']}",
                    lambda: save_record(home, {**load_record(home), nome: {"kit": kit, "workspace": workspace or None, "credential": cred_env, "mode": "inject" if inject else "login",
                                                                           "cpus": cpus or d["resources"]["cpus"], "ram_mib": ram_mib or d["resources"]["ram_mib"],
-                                                                          "agent": d["agent"]["version"]}})))
+                                                                          "agent": d["agent"]["version"], **info}})))
     return passos, avisos, []
 
 
@@ -533,12 +573,191 @@ def plan_remove(home, nome, purge=False, root=None, rmi=None, drop_secret=None):
     return passos, avisos, []
 
 
+# -- clone mode: the agent works on a copy, the work comes back on purpose ----------------------------------------------------------
+
+def _git(args, cwd=None, git_dir=None, timeout=120):
+    """Runs git; the environment cannot pull in a config the sandbox wrote (see sanitized_repo)."""
+    import subprocess
+    cmd = ["git", "--no-pager"] + (["--git-dir", str(git_dir)] if git_dir else []) + list(args)
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0"}
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
+
+
+def is_git(pasta):
+    return (Path(pasta) / ".git").exists()
+
+
+def git_dirty(pasta):
+    """How many uncommitted changes a git folder has (0 for a folder that is not a repository)."""
+    if not is_git(pasta):
+        return 0
+    r = _git(["status", "--porcelain"], cwd=pasta)
+    return len([l for l in r.stdout.splitlines() if l.strip()]) if r.returncode == 0 else 0
+
+
+def clone_size_error(pasta):
+    """A copy is made of the whole folder: refuse one that is not a project (past CLONE_MAX), counting without following links."""
+    total, n = 0, 0
+    for raiz, dirs, arqs in os.walk(pasta):
+        for f in arqs:
+            n += 1
+            try:
+                total += os.lstat(os.path.join(raiz, f)).st_size
+            except OSError:
+                pass
+            if total > CLONE_MAX or n > 400000:
+                return f"{pasta} is too big to copy into a sandbox (over {CLONE_MAX >> 30} GiB or 400000 files): pick the project's folder, or hand a folder over with --workspace"
+    return None
+
+
+def clone_into(origem, destino):
+    """Copies the folder into the sandbox's workspace. A git repository is cloned (its history, no hooks, no link back to the original); another folder is
+    copied as it is. Returns the commit the clone started from (None for a folder that is not a repository)."""
+    import shutil
+    destino = Path(destino)
+    destino.mkdir(parents=True, exist_ok=True)
+    if is_git(origem):
+        r = _git(["clone", "--no-hardlinks", "--quiet", str(origem), str(destino)], timeout=900)
+        if r.returncode != 0:
+            raise OSError(f"git clone failed: {r.stderr.strip()[-300:]}")
+        _git(["remote", "remove", "origin"], cwd=destino)
+        return _git(["rev-parse", "HEAD"], cwd=destino).stdout.strip() or None
+    shutil.copytree(origem, destino, symlinks=True, dirs_exist_ok=True)
+    return None
+
+
+def sanitized_repo(work, tmp):
+    """A clean copy of what a sandbox's git repository holds (objects, refs, HEAD) in `tmp`, with a config of ours. The sandbox wrote the
+    original's `.git/config`, and a config can name programs git runs (core.fsmonitor, core.alternateRefsCommand, hooks): git is never run
+    inside the sandbox's folder, only on this copy."""
+    import shutil
+    work = Path(work)
+    tmp = Path(tmp)
+    gitdir = work / ".git"
+    if not gitdir.is_dir():
+        raise OSError(f"{work} has no .git folder")
+    ignorar = shutil.ignore_patterns("alternates", "http-alternates")
+    shutil.copytree(gitdir / "objects", tmp / "objects", symlinks=True, ignore=ignorar)
+    shutil.copytree(gitdir / "refs", tmp / "refs", symlinks=True)
+    for nome in ("packed-refs", "HEAD"):
+        if (gitdir / nome).is_file() and not (gitdir / nome).is_symlink():
+            shutil.copy2(gitdir / nome, tmp / nome)
+    (tmp / "config").write_text("[core]\n\trepositoryformatversion = 0\n\tbare = true\n")
+    return tmp
+
+
+def plan_pull(home, nome):
+    """([(description, fn)], [info and warnings], [errors]) for bringing a clone sandbox's work back. Nothing is written without applying the steps.
+
+    A git clone: the sandbox's branches are fetched into the ORIGINAL repository as `refs/sandbox/<name>/<branch>` (no working tree is touched, no
+    branch of yours moves; merge what you want). A copied folder: files the agent added or changed are copied over the original (deletions are only
+    listed). What shows first is what will change."""
+    import filecmp
+    import shutil
+    import tempfile
+    home = Path(home)
+    rec = load_record(home).get(nome)
+    if rec is None:
+        return [], [], [f"no sandbox called {nome} (qh --sandbox ls)"]
+    c = rec.get("clone")
+    if not c:
+        return [], [], [f"{nome} was not made with --clone: its workspace is {rec.get('workspace') or 'its own folder'}, there is nothing to pull"]
+    work = paths(home, nome)["volumes"] / "work"
+    origem = c["source"]
+    if not work.is_dir():
+        return [], [], [f"{work} is gone"]
+    if not os.path.isdir(origem):
+        return [], [], [f"the original folder {origem} is gone"]
+    info = []
+    if c.get("git"):
+        base = c.get("base")
+        tmp = Path(tempfile.mkdtemp(prefix="qh-pull-"))
+        try:
+            try:
+                limpo = sanitized_repo(work, tmp / "repo")
+            except OSError as e:
+                return [], [], [str(e)]
+            r = _git(["for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads"], git_dir=limpo)
+            ramos = [l.split() for l in r.stdout.splitlines() if l.strip()]
+            trazer_ramos = []
+            for ramo, sha in ramos:
+                faixa = f"{base}..{sha}" if base else sha
+                n = _git(["rev-list", "--count", faixa], git_dir=limpo).stdout.strip() or "0"
+                if n == "0":
+                    continue
+                trazer_ramos.append((ramo, sha))
+                lista = _git(["log", "--oneline", "--no-decorate", "-n", "8", faixa], git_dir=limpo).stdout.strip().splitlines()
+                stat = _git(["diff", "--shortstat", f"{base}..{sha}"] if base else ["show", "--shortstat", "--format=", sha], git_dir=limpo).stdout.strip()
+                info.append(f"branch {ramo}: {n} new commit(s){('; ' + stat) if stat else ''}")
+                info += [f"      {l}" for l in lista]
+                if int(n) > 8:
+                    info.append(f"      ... and {int(n) - 8} more")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        if not trazer_ramos:
+            return [], ["nothing to bring: the sandbox's branches have no commit beyond where the clone started (what the agent did but did not commit stays in the sandbox: ask it to commit)"], []
+
+        def trazer():
+            # a fresh clean copy at the moment of applying; the commits fetched are exactly the ones listed above (by hash), not whatever the agent did since
+            tmp2 = Path(tempfile.mkdtemp(prefix="qh-pull-"))
+            try:
+                limpo2 = sanitized_repo(work, tmp2 / "repo")
+                refspecs = [f"+{sha}:refs/sandbox/{nome}/{ramo}" for ramo, sha in trazer_ramos]
+                r = _git(["fetch", "--no-tags", "--quiet", str(limpo2), *refspecs], cwd=origem, timeout=900)
+                if r.returncode != 0:
+                    raise OSError(f"git fetch failed: {r.stderr.strip()[-300:]}")
+            finally:
+                shutil.rmtree(tmp2, ignore_errors=True)
+        info.append(f"the commits go into {origem} as refs/sandbox/{nome}/<branch>: look (`git log refs/sandbox/{nome}/<branch>`), then merge what you want; no branch of yours moves")
+        info.append("uncommitted work in the sandbox is not brought: ask the agent to commit it")
+        return [(f"git fetch the listed commits into {origem} (refs/sandbox/{nome}/*)", trazer)], info, []
+    # a copied folder: compare the trees
+    novos, mudados, apagados = [], [], []
+    for raiz, dirs, arqs in os.walk(work):
+        rel = os.path.relpath(raiz, work)
+        for f in arqs:
+            a = Path(raiz) / f
+            if a.is_symlink():
+                continue
+            alvo = Path(origem) / rel / f if rel != "." else Path(origem) / f
+            relf = os.path.normpath(os.path.join(rel, f))
+            if not alvo.exists():
+                novos.append(relf)
+            elif alvo.is_file() and not filecmp.cmp(a, alvo, shallow=False):
+                mudados.append(relf)
+    for raiz, dirs, arqs in os.walk(origem):
+        rel = os.path.relpath(raiz, origem)
+        for f in arqs:
+            relf = os.path.normpath(os.path.join(rel, f))
+            if not (work / relf).exists() and not (Path(raiz) / f).is_symlink():
+                apagados.append(relf)
+    if not (novos or mudados or apagados):
+        return [], ["nothing to bring: the sandbox's folder is the same as the original"], []
+    for rotulo, lista in (("new", novos), ("changed", mudados), ("deleted in the sandbox (NOT deleted in the original)", apagados)):
+        if lista:
+            info.append(f"{len(lista)} {rotulo}:")
+            info += [f"      {x}" for x in sorted(lista)[:15]] + ([f"      ... and {len(lista) - 15} more"] if len(lista) > 15 else [])
+    info.append("the files go over the original: anything the agent wrote there (scripts, hooks, build files) runs on your machine the day you run it: read the list")
+
+    def copiar():
+        for relf in [*novos, *mudados]:
+            src, dst = work / relf, Path(origem) / relf
+            real = os.path.realpath(dst.parent)
+            if not (real == os.path.realpath(origem) or real.startswith(os.path.realpath(origem) + os.sep)):
+                raise OSError(f"{relf} would land outside {origem}")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if dst.is_symlink():
+                raise OSError(f"{dst} is a link in the original: not overwritten")
+            shutil.copy2(src, dst)
+    return [(f"copy {len(novos) + len(mudados)} file(s) from the sandbox over {origem}", copiar)], info, []
+
+
 # -- selftest ----------------------------------------------------------------------------------------------------------------
 
 def selftest():
     import tempfile
     import shutil
-    assert kits() == ["claude"], kits()
+    assert kits() == ["claude", "codex", "gemini", "shell"], kits()
     d = load_kit("claude")
     assert validate_kit(KITS / "claude") == []
     # the pins and the gateway/egress fields are checked, not trusted
@@ -685,7 +904,122 @@ def selftest():
         ultimo = plan_remove(home, "a2", rmi=removidas.append)
         assert any("image localhost/sandbox-claude" in a and "stays" in a for a in ultimo[1]) and not [x for x in ultimo[0] if "podman rmi" in x[0]]
         assert plan_remove(home, "demo")[2]
+    _selftest_clone()
+    _selftest_kits()
     print("sandbox selftest: ok")
+
+
+def _selftest_kits():
+    """The other kits: each one's API, how the gateway puts the key in, the shape of the sandbox's own token, and the shell with no model at all."""
+    for k in kits():
+        assert validate_kit(KITS / k) == [], (k, validate_kit(KITS / k))
+    d = load_kit("codex")
+    arq = render("demo", "codex", d, inject_secret="sandbox-codex-openai-api-key")
+    assert "GATEWAY_MODE=bearer" in arq["sandbox-demo-gw.env"] and "GATEWAY_UPSTREAM=api.openai.com:443" in arq["sandbox-demo-gw.env"]
+    assert "OPENAI_BASE_URL=http://sandbox-demo-gw:8080" in arq["sandbox-demo.env"] and "ANTHROPIC_BASE_URL" not in arq["sandbox-demo.env"]
+    assert "Secret=sandbox-demo-token,type=env,target=OPENAI_API_KEY" in arq["sandbox-demo.container"] and "ImageTag=localhost/sandbox-codex:0.178.0" in arq["sandbox-codex.build"]
+    assert new_token(d["gateway"]["token_prefix"]).startswith("sk-")
+    login = render("demo", "codex", d)
+    assert "auth.openai.com" in login["sandbox-demo.egress"] and "GATEWAY_MODE=none" in login["sandbox-demo-gw.env"] and "OPENAI_BASE_URL" not in login["sandbox-demo.env"]
+    g = load_kit("gemini")
+    arq = render("demo", "gemini", g, inject_secret="sandbox-gemini-gemini-api-key")
+    assert "GATEWAY_MODE=goog-key" in arq["sandbox-demo-gw.env"] and "GOOGLE_GEMINI_BASE_URL=http://sandbox-demo-gw:8080" in arq["sandbox-demo.env"] and "NO_BROWSER=true" in arq["sandbox-demo.env"]
+    assert new_token(g["gateway"]["token_prefix"]).startswith("AIza")
+    sh = load_kit("shell")
+    assert sh["model"] is False and sh["credential"] == {"envs": [], "default": None}
+    arq = render("demo", "shell", sh, inject_secret="x")
+    assert "GATEWAY_MODE=none" in arq["sandbox-demo-gw.env"] and "Secret=sandbox-demo-token" not in arq["sandbox-demo.container"] and "BASE_URL" not in arq["sandbox-demo.env"]
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        passos, avisos, erros = plan_create(Path(tmp), "sh", "shell", secret_exists=lambda n: True)
+        assert not erros and any("no agent" in a for a in avisos), (avisos, erros)
+        for desc, fn in passos:
+            fn()
+        assert load_record(Path(tmp))["sh"]["mode"] == "login", "a shell has no credential to inject"
+
+
+def _selftest_clone():
+    """Clone mode against a real git repository and a plain folder: the copy, the preview, the pull by hash, the hostile config."""
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        home = Path(tmp) / "home"
+        (home / ".config/quadlet-homelab").mkdir(parents=True)
+        src = Path(tmp) / "proj"
+        src.mkdir()
+        g = lambda *a, cwd=src: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+        g("init", "-q", "-b", "main")
+        (src / "a.txt").write_text("one\n")
+        g("add", "."); g("commit", "-q", "-m", "first")
+        (src / "wip.txt").write_text("not committed\n")
+        passos, avisos, erros = plan_create(home, "cl", "claude", clone=str(src))
+        assert not erros, erros
+        assert any("uncommitted" in a for a in avisos) and any("COPIED" in a for a in avisos), avisos
+        assert plan_create(home, "cl2", "claude", clone=str(src), workspace=str(src))[2], "clone and workspace exclude each other"
+        for desc, fn in passos:
+            fn()
+        rec = load_record(home)["cl"]
+        work = paths(home, "cl")["volumes"] / "work"
+        assert rec["workspace"] is None and rec["clone"]["git"] and rec["clone"]["base"] == g("rev-parse", "HEAD"), rec
+        assert (work / "a.txt").read_text() == "one\n" and not (work / "wip.txt").exists(), "uncommitted work is not in the clone"
+        assert g("remote", cwd=work) == "", "the clone has no link back to the original"
+        assert plan_pull(home, "cl")[1] == ["nothing to bring: the sandbox's branches have no commit beyond where the clone started (what the agent did but did not commit stays in the sandbox: ask it to commit)"]
+        # the agent works, and plants a hostile config, hook and alternates
+        (work / "b.txt").write_text("two\n")
+        g("add", ".", cwd=work); g("commit", "-q", "-m", "agent: add b", cwd=work)
+        g("checkout", "-q", "-b", "feature", cwd=work)
+        (work / "c.txt").write_text("three\n")
+        g("add", ".", cwd=work); g("commit", "-q", "-m", "agent: add c", cwd=work)
+        marca = Path(tmp) / "PWNED"
+        cfg = work / ".git/config"
+        cfg.write_text(cfg.read_text() + f"[core]\n\tfsmonitor = touch {marca}\n\talternateRefsCommand = touch {marca}\n\thooksPath = {tmp}/hooks\n")
+        (work / ".git/objects/info").mkdir(exist_ok=True)
+        (work / ".git/objects/info/alternates").write_text("/etc\n")
+        passos, info, erros = plan_pull(home, "cl")
+        assert not erros and len(passos) == 1, (passos, info, erros)
+        texto = "\n".join(info)
+        assert "branch main: 1 new commit" in texto and "branch feature: 2 new commit" in texto and "agent: add c" in texto, texto
+        assert not marca.exists(), "preview: a config written by the sandbox must not run anything"
+        assert subprocess.run(["git", "rev-parse", "--verify", "-q", "refs/sandbox/cl/feature"], cwd=src, capture_output=True).returncode != 0, "nothing is written before applying"
+        passos[0][1]()
+        assert not marca.exists(), "apply: a config written by the sandbox must not run anything"
+        assert g("rev-parse", "refs/sandbox/cl/feature") and g("log", "--format=%s", "-1", "refs/sandbox/cl/feature") == "agent: add c"
+        assert g("rev-parse", "main") == rec["clone"]["base"] and g("branch", "--show-current") == "main", "no branch of the original moves"
+        assert (src / "wip.txt").read_text() == "not committed\n"
+        # a plain folder: copy, compare, bring
+        plain = Path(tmp) / "plain"
+        plain.mkdir()
+        (plain / "x.txt").write_text("x\n"); (plain / "y.txt").write_text("y\n")
+        passos, avisos, erros = plan_create(home, "pl", "claude", clone=str(plain))
+        assert not erros and any("the folder as it is now" in a for a in avisos), (avisos, erros)
+        for desc, fn in passos:
+            fn()
+        w2 = paths(home, "pl")["volumes"] / "work"
+        assert (w2 / "x.txt").read_text() == "x\n" and load_record(home)["pl"]["clone"]["git"] is False
+        assert plan_pull(home, "pl")[1] == ["nothing to bring: the sandbox's folder is the same as the original"]
+        (w2 / "x.txt").write_text("x2\n"); (w2 / "new.txt").write_text("n\n"); (w2 / "y.txt").unlink()
+        (w2 / "evil").symlink_to("/etc/passwd")
+        passos, info, erros = plan_pull(home, "pl")
+        texto = "\n".join(info)
+        assert "1 new:" in texto and "new.txt" in texto and "1 changed:" in texto and "1 deleted in the sandbox (NOT deleted" in texto and "evil" not in texto, texto
+        passos[0][1]()
+        assert (plain / "x.txt").read_text() == "x2\n" and (plain / "new.txt").is_file() and (plain / "y.txt").is_file() and not (plain / "evil").exists()
+        assert plan_pull(home, "cl-no")[2] and plan_pull(home, "pl")[2] == [] 
+        # a sandbox that was not a clone has nothing to pull
+        for desc, fn in plan_create(home, "own", "claude")[0]:
+            fn()
+        assert "not made with --clone" in plan_pull(home, "own")[2][0]
+        # a folder past the limit is refused
+        assert clone_size_error(str(plain)) is None
+    # too big
+    global CLONE_MAX
+    guardado, CLONE_MAX = CLONE_MAX, 10
+    try:
+        with tempfile.TemporaryDirectory() as t2:
+            (Path(t2) / "f").write_text("x" * 100)
+            assert "too big" in clone_size_error(t2)
+    finally:
+        CLONE_MAX = guardado
 
 
 if __name__ == "__main__":

@@ -28,7 +28,11 @@ const SBX_T = {
     creating: (n) => `Criando o sandbox ${n}`, starting: (n) => `Ligando o sandbox ${n} (a primeira vez constrói a imagem, minutos)`, stopping: (n) => `Parando o sandbox ${n}`,
     removing: (n) => `Removendo o sandbox ${n}`, allowing: (n) => `Permitindo hosts em ${n}`, saving: "Guardando a credencial",
     consoleTitle: (n) => `Console de ${n}`, consoleOff: "Ligue o sandbox para abrir o console.", close: "Fechar o console",
-    needName: "Dê um nome ao sandbox.", needPath: "Diga o caminho da pasta que será entregue.",
+    needName: "Dê um nome ao sandbox.", needPath: "Diga o caminho da pasta.",
+    nClone: "Trabalhar numa cópia de uma pasta minha (um repositório git é clonado)", nCloneHint: "o agente nunca vê a original; o trabalho volta só quando você pede (Trazer mudanças)",
+    cloneOf: "cópia de", changes: "Mudanças", pullDesc: "Traz o trabalho do agente de volta. Num repositório git, os commits dele entram na original como refs/sandbox/<nome>/<branch> (nenhuma branch sua se mexe); numa pasta comum, os arquivos novos e alterados são copiados por cima. Veja primeiro.",
+    pullSee: "Ver o que mudou", pullGo: "Trazer", pulling: (n) => `Mudanças de ${n}`, pullingApply: (n) => `Trazendo as mudanças de ${n}`, noModel: "Este kit é só um shell: sem agente, sem credencial.",
+    credKit: (t) => `${t}`,
   },
   en: {
     intro: "Coding agents (Claude Code) in a microVM: a kernel of its own, a folder of its own and a network with no way out. Only its gateway goes out, and only to the hosts on the list; the real key stays in the gateway.",
@@ -54,7 +58,11 @@ const SBX_T = {
     creating: (n) => `Creating the sandbox ${n}`, starting: (n) => `Starting the sandbox ${n} (the first time it builds the image, minutes)`, stopping: (n) => `Stopping the sandbox ${n}`,
     removing: (n) => `Removing the sandbox ${n}`, allowing: (n) => `Allowing hosts in ${n}`, saving: "Keeping the credential",
     consoleTitle: (n) => `Console of ${n}`, consoleOff: "Start the sandbox to open the console.", close: "Close the console",
-    needName: "Give the sandbox a name.", needPath: "Say the path of the folder to hand over.",
+    needName: "Give the sandbox a name.", needPath: "Say the path of the folder.",
+    nClone: "Work on a copy of a folder of mine (a git repository is cloned)", nCloneHint: "the agent never sees the original; the work comes back only when you ask (Bring the changes)",
+    cloneOf: "copy of", changes: "Changes", pullDesc: "Brings the agent's work back. In a git repository its commits go into the original as refs/sandbox/<name>/<branch> (no branch of yours moves); in a plain folder the new and changed files are copied over. Look first.",
+    pullSee: "See what changed", pullGo: "Bring them", pulling: (n) => `Changes of ${n}`, pullingApply: (n) => `Bringing the changes of ${n}`, noModel: "This kit is only a shell: no agent, no credential.",
+    credKit: (t) => `${t}`,
   },
 };
 const ts = (k) => (SBX_T[S.lang] || SBX_T.en)[k];
@@ -94,21 +102,25 @@ function sbxCard(b) {
     purge.addEventListener("change", () => { confirma.hidden = !purge.checked; });
     return h("div", { class: "sbx-panel" }, h("p", { class: "muted" }, ts("rmDesc")), h("label", { class: "check" }, purge, ` ${ts("rmPurge")}`), confirma, go);
   })();
+  const painelMud = h("div", { class: "sbx-panel" }, h("p", { class: "muted" }, ts("pullDesc")),
+    h("div", { class: "row" }, h("button", { type: "button", class: "ghost", onclick: () => sbxJob(ts("pulling")(b.name), { action: "pull", name: b.name }) }, ts("pullSee")),
+      h("button", { type: "button", onclick: () => sbxJob(ts("pullingApply")(b.name), { action: "pull", name: b.name, apply: true }) }, ts("pullGo"))));
   const alterna = (qual) => { S.sbxOpen = { ...(S.sbxOpen || {}), [b.name]: (S.sbxOpen || {})[b.name] === qual ? null : qual }; sbxDrawList(); };
   return h("div", { class: "sbx-card" },
     h("div", { class: "sbx-head" }, sbxStateDot(b.state), h("strong", {}, b.name), h("span", { class: "muted" }, `${b.kit} ${b.agent}`),
       h("span", { class: `badge ${b.mode === "inject" ? "ok" : "warn"}`, title: (ts("modeTip")[b.mode] || "") }, ts("mode")[b.mode] || b.mode || "?"),
       h("span", { class: "muted" }, `${ts("state")[b.state] || b.state}`)),
-    h("p", { class: "muted sbx-meta" }, `${b.workspace ? `${ts("handed")}: ${b.workspace}` : ts("ownFolder")} · ${b.cpus} CPU · ${b.ram_mib} MiB`),
+    h("p", { class: "muted sbx-meta" }, `${b.workspace ? `${ts("handed")}: ${b.workspace}` : b.clone ? `${ts("cloneOf")}: ${b.clone}` : ts("ownFolder")} · ${b.cpus} CPU · ${b.ram_mib} MiB`),
     h("div", { class: "row sbx-actions" },
       h("button", { type: "button", disabled: ativo, onclick: () => sbxJob(ts("starting")(b.name), { action: "start", name: b.name }) }, ts("start")),
       h("button", { type: "button", class: "ghost", disabled: !ativo, onclick: () => sbxJob(ts("stopping")(b.name), { action: "stop", name: b.name }) }, ts("stop")),
       h("button", { type: "button", class: "ghost", onclick: () => sbxConsole(b) }, ts("console")),
       h("button", { type: "button", class: "ghost", onclick: () => abrirRegistros(`ctr:sandbox-${b.name}`) }, ts("logs")),
       h("button", { type: "button", class: "ghost", onclick: () => abrirRegistros(`ctr:sandbox-${b.name}-gw`) }, ts("gwLogs")),
+      b.clone ? h("button", { type: "button", class: "ghost", "aria-pressed": String(aberto === "pull"), onclick: () => alterna("pull") }, ts("changes")) : null,
       h("button", { type: "button", class: "ghost", "aria-pressed": String(aberto === "hosts"), onclick: () => alterna("hosts") }, ts("hosts")),
       h("button", { type: "button", class: "ghost danger", "aria-pressed": String(aberto === "rm"), onclick: () => alterna("rm") }, ts("remove"))),
-    aberto === "hosts" ? painelHosts : null, aberto === "rm" ? painelRm : null);
+    aberto === "hosts" ? painelHosts : null, aberto === "pull" && b.clone ? painelMud : null, aberto === "rm" ? painelRm : null);
 }
 
 function sbxConsole(b) {
@@ -125,9 +137,33 @@ function sbxDrawList() {
   if (!d) return;
   fill($("sbx-warn"), d.krun ? null : h("div", { class: "sbx-alert", role: "alert" }, h("strong", {}, ts("krunTitle")), h("p", {}, ts("krunMissing"))));
   fill($("sbx-list"), ...(d.sandboxes.length ? d.sandboxes.map(sbxCard) : [h("p", { class: "sbx-empty" }, ts("none"))]));
-  // the credential: which variable is kept, per kit
-  const kit = d.kits[0];
-  if (kit) fill($("sbx-kept"), ...kit.credential.envs.map((e) => h("span", { class: `badge ${kit.credential.kept[e] ? "ok" : "plain"}` }, `${e}: ${kit.credential.kept[e] ? ts("credKept") : ts("credNone")}`)));
+  sbxCredRows();
+}
+
+// One row per kit that takes a credential: which variable is kept, and where to keep one. Built once (a typed key is not lost to a refresh); only the badges follow the state.
+function sbxCredRows() {
+  const d = S.sbx, alvo = $("sbx-credrows");
+  if (!d || !alvo) return;
+  const com = d.kits.filter((k) => k.model);
+  const assinatura = com.map((k) => k.name + k.credential.envs.join()).join("|");
+  if (S.sbxCredSig !== assinatura || !alvo.firstChild) {
+    S.sbxCredSig = assinatura;
+    fill(alvo, ...com.map((k) => {
+      const sel = h("select", { "aria-label": ts("credVar") }, ...k.credential.envs.map((e) => h("option", { value: e, selected: e === k.credential.default }, e)));
+      const campo = h("input", { type: "password", autocomplete: "new-password", spellcheck: "false", placeholder: ts("credPlaceholder"), "aria-label": `${k.title}: ${ts("credPlaceholder")}` });
+      const go = h("button", { type: "button", onclick: async () => {
+        const valor = campo.value.trim(); campo.value = "";
+        if (!valor) return;
+        await sbxJob(ts("saving"), { action: "credential", kit: k.name, credential_env: sel.value, value: valor });
+      } }, ts("credSave"));
+      return h("div", { class: "sbx-credkit" }, h("div", { class: "sbx-head" }, h("strong", {}, k.title), h("span", { class: "muted" }, k.agent), h("span", { class: "sbx-kept", "data-kit": k.name })),
+        h("div", { class: "sbx-cred" }, sel, campo, go));
+    }));
+  }
+  for (const k of com) {
+    const el = alvo.querySelector(`[data-kit="${k.name}"]`);
+    if (el) fill(el, ...k.credential.envs.map((e) => h("span", { class: `badge ${k.credential.kept[e] ? "ok" : "plain"}` }, `${e}: ${k.credential.kept[e] ? ts("credKept") : ts("credNone")}`)));
+  }
 }
 
 async function sbxRefresh(forcar) {
@@ -149,10 +185,14 @@ function sbxFormKit() {
   if (!kit) return;
   const ctl = $("sbx-credvar");
   const atual = ctl.value;
+  $("sbx-modegroup").hidden = !kit.model;
+  $("sbx-nomodel").hidden = !!kit.model;
+  ctl.hidden = kit.credential.envs.length < 2;
   fill(ctl, ...kit.credential.envs.map((e) => h("option", { value: e, selected: (atual || kit.credential.default) === e }, e)));
-  const guardada = !!kit.credential.kept[ctl.value || kit.credential.default];
+  const guardada = !!kit.model && !!kit.credential.kept[ctl.value || kit.credential.default];
   $("sbx-inject").disabled = !guardada;
   if (!guardada) $("sbx-login").checked = true;
+  else if (!S.sbxModoEscolhido) $("sbx-inject").checked = true;       // a kept credential is the better default, until the person picks
   $("sbx-cpus").placeholder = String(kit.resources.cpus);
   $("sbx-ram").placeholder = String(kit.resources.ram_mib);
 }
@@ -163,20 +203,17 @@ function sbxBuildPage() {
   kitSel.addEventListener("change", sbxFormKit);
   const credVar = h("select", { id: "sbx-credvar", "aria-label": ts("credVar") });
   credVar.addEventListener("change", sbxFormKit);
-  const credCampo = h("input", { type: "password", autocomplete: "new-password", spellcheck: "false", placeholder: ts("credPlaceholder"), "aria-label": ts("credPlaceholder") });
-  const credGo = h("button", { type: "button", onclick: async () => {
-    const valor = credCampo.value.trim(); credCampo.value = "";
-    if (!valor) return;
-    await sbxJob(ts("saving"), { action: "credential", kit: kitSel.value, credential_env: credVar.value, value: valor });
-  } }, ts("credSave"));
   const nome = h("input", { id: "sbx-name", type: "text", spellcheck: "false", autocomplete: "off", placeholder: "demo", "aria-label": ts("nName") });
   const own = h("input", { type: "radio", name: "sbx-ws", id: "sbx-own", checked: true });
   const hand = h("input", { type: "radio", name: "sbx-ws", id: "sbx-hand" });
+  const clone = h("input", { type: "radio", name: "sbx-ws", id: "sbx-clone" });
   const caminho = h("input", { id: "sbx-path", type: "text", spellcheck: "false", autocomplete: "off", placeholder: "/home/…/projeto", "aria-label": ts("nPath") });
-  const caminhoBox = h("label", { class: "field", hidden: true }, ts("nPath"), caminho, h("small", { class: "muted" }, ts("nPathHint")));
-  for (const r of [own, hand]) r.addEventListener("change", () => { caminhoBox.hidden = !hand.checked; });
+  const dica = h("small", { class: "muted" }, ts("nPathHint"));
+  const caminhoBox = h("label", { class: "field", hidden: true }, ts("nPath"), caminho, dica);
+  for (const r of [own, hand, clone]) r.addEventListener("change", () => { caminhoBox.hidden = own.checked; dica.textContent = clone.checked ? ts("nCloneHint") : ts("nPathHint"); });
   const inject = h("input", { type: "radio", name: "sbx-cred", id: "sbx-inject" });
   const login = h("input", { type: "radio", name: "sbx-cred", id: "sbx-login", checked: true });
+  for (const r of [inject, login]) r.addEventListener("change", () => { S.sbxModoEscolhido = true; });
   const allow = h("textarea", { id: "sbx-allow", rows: "3", spellcheck: "false", placeholder: "example.org\n*.example.net", "aria-label": ts("nAllow") });
   const cpus = h("input", { id: "sbx-cpus", type: "number", min: "1", step: "1", "aria-label": ts("nCpus") });
   const ram = h("input", { id: "sbx-ram", type: "number", min: "512", step: "256", "aria-label": ts("nRam") });
@@ -185,10 +222,11 @@ function sbxBuildPage() {
     aviso.textContent = "";
     const n = nome.value.trim();
     if (!n) { aviso.textContent = ts("needName"); nome.focus(); return; }
-    if (hand.checked && !caminho.value.trim()) { aviso.textContent = ts("needPath"); caminho.focus(); return; }
+    if (!own.checked && !caminho.value.trim()) { aviso.textContent = ts("needPath"); caminho.focus(); return; }
     const corpo = { action: "create", name: n, kit: kitSel.value, credential_env: credVar.value, no_credential: !inject.checked,
                     allow: allow.value.split("\n").map((x) => x.trim().toLowerCase()).filter(Boolean) };
     if (hand.checked) corpo.workspace = caminho.value.trim();
+    if (clone.checked) corpo.clone = caminho.value.trim();
     if (cpus.value) corpo.cpus = Number(cpus.value);
     if (ram.value) corpo.ram_mib = Number(ram.value);
     try { await sbxJob(ts("creating")(n), corpo); nome.value = ""; } catch (e) { aviso.textContent = String(e.message); }
@@ -196,15 +234,15 @@ function sbxBuildPage() {
   fill(page,
     h("p", { class: "sbx-intro" }, ts("intro")),
     h("div", { id: "sbx-warn" }),
-    h("section", { class: "sbx-sec" }, h("h3", {}, ts("credTitle")), h("p", { class: "muted" }, ts("credDesc")), h("div", { id: "sbx-kept", class: "sbx-kept" }),
-      h("div", { class: "sbx-cred" }, credVar, credCampo, credGo)),
+    h("section", { class: "sbx-sec" }, h("h3", {}, ts("credTitle")), h("p", { class: "muted" }, ts("credDesc")), h("div", { id: "sbx-credrows", class: "sbx-credrows" })),
     h("section", { class: "sbx-sec" }, h("h3", {}, ts("listTitle")), h("div", { id: "sbx-list" })),
     h("div", { id: "sbx-console" }),
     h("section", { class: "sbx-sec sbx-form" }, h("h3", {}, ts("newTitle")),
       h("label", { class: "field" }, ts("nName"), nome, h("small", { class: "muted" }, ts("nNameHint"))),
       h("label", { class: "field" }, ts("nKit"), kitSel),
-      h("div", { class: "sbx-group" }, h("strong", {}, ts("nWorkspace")), h("label", { class: "check sbx-opt" }, own, ` ${ts("nOwn")}`), h("label", { class: "check sbx-opt" }, hand, ` ${ts("nHand")}`), caminhoBox),
-      h("div", { class: "sbx-group" }, h("strong", {}, ts("nMode")), h("label", { class: "check sbx-opt" }, inject, ` ${ts("nInject")}`), h("label", { class: "check sbx-opt" }, login, ` ${ts("nLogin")}`)),
+      h("div", { class: "sbx-group" }, h("strong", {}, ts("nWorkspace")), h("label", { class: "check sbx-opt" }, own, ` ${ts("nOwn")}`), h("label", { class: "check sbx-opt" }, clone, ` ${ts("nClone")}`), h("label", { class: "check sbx-opt" }, hand, ` ${ts("nHand")}`), caminhoBox),
+      h("div", { class: "sbx-group", id: "sbx-modegroup" }, h("strong", {}, ts("nMode")), credVar, h("label", { class: "check sbx-opt" }, inject, ` ${ts("nInject")}`), h("label", { class: "check sbx-opt" }, login, ` ${ts("nLogin")}`)),
+      h("p", { class: "muted", id: "sbx-nomodel", hidden: true }, ts("noModel")),
       h("label", { class: "field" }, ts("nAllow"), allow, h("small", { class: "muted" }, ts("nAllowHint"))),
       h("div", { class: "sbx-two" }, h("label", { class: "field" }, ts("nCpus"), cpus), h("label", { class: "field" }, ts("nRam"), ram)),
       aviso, h("div", { class: "sbx-go" }, criar)));

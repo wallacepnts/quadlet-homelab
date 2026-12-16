@@ -16,7 +16,17 @@ and a reboot (rule 21), and whether the package exists there was not checked.
 
 `sandboxes/<kit>/` holds `sandbox.json` (the agent, its pinned version, the base image, what it runs, the memory and CPUs, the credential
 variables) and the `Containerfile` that builds the image. Everything is pinned (rule 9): an exact base tag and an exact agent version,
-and `check.py` fails a Containerfile that does not install that same pair. There is one kit so far, `claude`.
+and `check.py` fails a Containerfile that does not install that same pair.
+
+| Kit | What runs | Credential (inject mode) |
+| --- | --- | --- |
+| `claude` | Claude Code | `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` |
+| `codex` | OpenAI Codex | `OPENAI_API_KEY` |
+| `gemini` | Gemini CLI | `GEMINI_API_KEY` |
+| `shell` | no agent, only a shell | none: the gateway only tunnels |
+
+`codex` and `gemini` are **not tested with their real APIs**: the images, the variable each agent reads the API address from and the
+login inside the microVM still need a real run.
 
 ## The commands
 
@@ -68,6 +78,19 @@ network's own DNS comes first and answers `no such host` for anything outside, a
 ## The panel
 
 The **Sandboxes** page does all of the above without a terminal: keep the credential, create a sandbox from a kit (own folder or one of yours, inject or login mode, extra hosts, CPUs and memory), start, stop, the hosts its gateway lets through, logs (the sandbox's and the gateway's) and delete (the folders go only with "delete too" and the name typed). Each action is a job of `qh --sandbox …`, shown like an install. **Console** opens the agent's tmux session in the browser (`podman attach`; leave it open and the agent keeps running, close it and it stays up). Without the `krun` handler the page says so and what to install.
+
+## A copy of a folder (`--clone`)
+
+```bash
+qh --sandbox create fix --clone ~/projects/site --apply
+qh --sandbox pull fix            # shows what changed
+qh --sandbox pull fix --apply    # brings it
+```
+
+The sandbox works on a copy (a `git clone` for a repository: commits, not uncommitted work, no hooks); the original is never mounted.
+`pull` of a repository fetches the listed commits into `refs/sandbox/<name>/<branch>`: no branch or file of yours changes, you merge
+what you want. It never runs git inside the sandbox's folder (the sandbox wrote its config). `pull` of a plain folder copies new and
+changed files over the original and only lists deletions. A `.env` in the folder goes into the copy.
 
 ## What it does not do
 
