@@ -1482,3 +1482,6 @@ form.stack { display: grid; gap: var(--s-2); max-width: 24rem; margin: var(--s-3
 .sbx-credrows { display: grid; gap: var(--s-3); } .sbx-credkit { display: grid; gap: var(--s-2); }
 .sbx-credkit + .sbx-credkit { border-top: 1px solid var(--line); padding-top: var(--s-3); }
 .sbx-head .sbx-kept { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-left: auto; }
+.sbx-mcp { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); } .sbx-mcp code { font-size: var(--fs-xs); overflow-wrap: anywhere; } .sbx-mcp button { margin-left: auto; }
+.sbx-mcpform { display: grid; grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr); gap: var(--s-2); } .sbx-mcpform button { grid-column: 2; justify-self: end; }
+@media (max-width: 720px) { .sbx-mcpform { grid-template-columns: 1fr; } .sbx-mcpform button { grid-column: 1; } }

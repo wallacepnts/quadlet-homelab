@@ -962,6 +962,14 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere($("sbx-modegroup").hidden === true && $("sbx-nomodel").hidden === false, "sandboxes: o kit shell esconde a escolha de credencial");
   $("sbx-kit").value = "codex"; $("sbx-kit").listeners.change();
   confere($("sbx-modegroup").hidden === false && $("sbx-inject").disabled === false && $("sbx-credvar").hidden === true, "sandboxes: o kit com a credencial guardada libera o modo inject (uma variável só: sem seletor)");
+  porTexto($("sbx-list"), "MCP")[0].listeners.click();
+  const nomeMcp = [...$("sbx-list").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "Nome");
+  const urlMcp = [...$("sbx-list").walk()].find((e) => e.tag === "input" && e.attrs["aria-label"] === "https://…");
+  confere(!!nomeMcp && !!urlMcp && /Nenhum servidor MCP/.test($("sbx-list").textContent), "sandboxes: o botão MCP abre a lista e o formulário");
+  nomeMcp.value = "docs"; urlMcp.value = "https://docs.example.com/mcp";
+  porTexto($("sbx-list"), "Adicionar")[0].listeners.click(); await esperar(60);
+  const pm = posts.filter((x) => (x.rota || x.url || "").includes("sandboxes")).pop();
+  confere(pm && pm.corpo.action === "mcp" && pm.corpo.alias === "docs" && pm.corpo.url === "https://docs.example.com/mcp", `sandboxes: adicionar manda o servidor (${JSON.stringify(pm && pm.corpo)})`);
   $("sbx-engine").checked = true;
   confere(/motor/.test($("sbx-list").textContent), "sandboxes: o cartão marca quem tem o motor");
   $("sbx-clone").checked = true; $("sbx-clone").listeners.change(); $("sbx-path").value = "/home/u/proj"; $("sbx-name").value = "novo";

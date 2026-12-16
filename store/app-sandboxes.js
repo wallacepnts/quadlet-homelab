@@ -29,6 +29,9 @@ const SBX_T = {
     removing: (n) => `Removendo o sandbox ${n}`, allowing: (n) => `Permitindo hosts em ${n}`, saving: "Guardando a credencial",
     consoleTitle: (n) => `Console de ${n}`, consoleOff: "Ligue o sandbox para abrir o console.", close: "Fechar o console",
     needName: "Dê um nome ao sandbox.", needPath: "Diga o caminho da pasta.",
+    mcpDesc: "Servidores MCP remotos (HTTPS). A credencial fica no gateway; o sandbox nunca a vê. A lista de ferramentas, se preenchida, é o que pode ser chamado; as chamadas aparecem nos Logs do gateway. Vale depois de parar e ligar o sandbox.",
+    mcpNone: "Nenhum servidor MCP.", mcpName: "Nome", mcpUrl: "https://…", mcpTools: "Ferramentas permitidas (vírgulas; vazio = todas)", mcpToken: "Token do servidor (opcional)", mcpAdd: "Adicionar", mcpDel: "Tirar", mcpAll: "todas as ferramentas", mcpHasToken: "com token",
+    mcpAdding: (n) => `Adicionando um servidor MCP em ${n}`, mcpRemoving: (n) => `Tirando um servidor MCP de ${n}`,
     nEngine: "Docker Engine privado (Podman dentro da microVM; `docker` funciona)", nEngineHint: "um disco próprio de até 20 GiB (ocupa o que usar). Os registries de imagens entram na lista de hosts; a primeira ligada constrói a imagem (minutos)", engineTag: "motor",
     nClone: "Trabalhar numa cópia de uma pasta minha (um repositório git é clonado)", nCloneHint: "o agente nunca vê a original; o trabalho volta só quando você pede (Trazer mudanças)",
     cloneOf: "cópia de", changes: "Mudanças", pullDesc: "Traz o trabalho do agente de volta. Num repositório git, os commits dele entram na original como refs/sandbox/<nome>/<branch> (nenhuma branch sua se mexe); numa pasta comum, os arquivos novos e alterados são copiados por cima. Veja primeiro.",
@@ -60,6 +63,9 @@ const SBX_T = {
     removing: (n) => `Removing the sandbox ${n}`, allowing: (n) => `Allowing hosts in ${n}`, saving: "Keeping the credential",
     consoleTitle: (n) => `Console of ${n}`, consoleOff: "Start the sandbox to open the console.", close: "Close the console",
     needName: "Give the sandbox a name.", needPath: "Say the path of the folder.",
+    mcpDesc: "Remote MCP servers (HTTPS). The credential stays in the gateway; the sandbox never sees it. The tool list, if filled, is what may be called; calls show in the gateway's logs. It takes effect after stopping and starting the sandbox.",
+    mcpNone: "No MCP server.", mcpName: "Name", mcpUrl: "https://…", mcpTools: "Allowed tools (commas; empty = all)", mcpToken: "Server token (optional)", mcpAdd: "Add", mcpDel: "Remove", mcpAll: "all tools", mcpHasToken: "with token",
+    mcpAdding: (n) => `Adding an MCP server to ${n}`, mcpRemoving: (n) => `Removing an MCP server from ${n}`,
     nEngine: "A private Docker Engine (Podman inside the microVM; `docker` works)", nEngineHint: "a disk of its own, up to 20 GiB (it takes what is used). Image registries are added to the hosts list; the first start builds the image (minutes)", engineTag: "engine",
     nClone: "Work on a copy of a folder of mine (a git repository is cloned)", nCloneHint: "the agent never sees the original; the work comes back only when you ask (Bring the changes)",
     cloneOf: "copy of", changes: "Changes", pullDesc: "Brings the agent's work back. In a git repository its commits go into the original as refs/sandbox/<name>/<branch> (no branch of yours moves); in a plain folder the new and changed files are copied over. Look first.",
@@ -107,6 +113,20 @@ function sbxCard(b) {
   const painelMud = h("div", { class: "sbx-panel" }, h("p", { class: "muted" }, ts("pullDesc")),
     h("div", { class: "row" }, h("button", { type: "button", class: "ghost", onclick: () => sbxJob(ts("pulling")(b.name), { action: "pull", name: b.name }) }, ts("pullSee")),
       h("button", { type: "button", onclick: () => sbxJob(ts("pullingApply")(b.name), { action: "pull", name: b.name, apply: true }) }, ts("pullGo"))));
+  const painelMcp = (() => {
+    const campo = (rotulo, extra = {}) => h("input", { type: "text", placeholder: rotulo, "aria-label": rotulo, spellcheck: "false", autocomplete: "off", ...extra });
+    const nm = campo(ts("mcpName")), url = campo(ts("mcpUrl")), tools = campo(ts("mcpTools")), token = campo(ts("mcpToken"), { type: "password", autocomplete: "new-password" });
+    const add = h("button", { type: "button", onclick: () => {
+      const corpo = { action: "mcp", name: b.name, alias: nm.value.trim(), url: url.value.trim(), tools: tools.value.trim(), token: token.value.trim() };
+      if (!corpo.alias || !corpo.url) { (corpo.alias ? url : nm).focus(); return; }
+      token.value = "";
+      sbxJob(ts("mcpAdding")(b.name), corpo);
+    } }, ts("mcpAdd"));
+    return h("div", { class: "sbx-panel" }, h("p", { class: "muted" }, ts("mcpDesc")),
+      ...((b.mcp || []).length ? b.mcp.map((m) => h("div", { class: "sbx-mcp" }, h("strong", {}, m.name), h("code", {}, m.url), h("span", { class: "muted" }, `${m.tools ? m.tools.join(", ") : ts("mcpAll")}${m.token ? ` · ${ts("mcpHasToken")}` : ""}`),
+        h("button", { type: "button", class: "ghost danger", onclick: () => sbxJob(ts("mcpRemoving")(b.name), { action: "mcp_rm", name: b.name, alias: m.name }) }, ts("mcpDel")))) : [h("p", { class: "muted" }, ts("mcpNone"))]),
+      h("div", { class: "sbx-mcpform" }, nm, url, tools, token, add));
+  })();
   const alterna = (qual) => { S.sbxOpen = { ...(S.sbxOpen || {}), [b.name]: (S.sbxOpen || {})[b.name] === qual ? null : qual }; sbxDrawList(); };
   return h("div", { class: "sbx-card" },
     h("div", { class: "sbx-head" }, sbxStateDot(b.state), h("strong", {}, b.name), h("span", { class: "muted" }, `${b.kit} ${b.agent}`),
@@ -121,9 +141,10 @@ function sbxCard(b) {
       h("button", { type: "button", class: "ghost", onclick: () => abrirRegistros(`ctr:sandbox-${b.name}`) }, ts("logs")),
       h("button", { type: "button", class: "ghost", onclick: () => abrirRegistros(`ctr:sandbox-${b.name}-gw`) }, ts("gwLogs")),
       b.clone ? h("button", { type: "button", class: "ghost", "aria-pressed": String(aberto === "pull"), onclick: () => alterna("pull") }, ts("changes")) : null,
+      h("button", { type: "button", class: "ghost", "aria-pressed": String(aberto === "mcp"), onclick: () => alterna("mcp") }, "MCP"),
       h("button", { type: "button", class: "ghost", "aria-pressed": String(aberto === "hosts"), onclick: () => alterna("hosts") }, ts("hosts")),
       h("button", { type: "button", class: "ghost danger", "aria-pressed": String(aberto === "rm"), onclick: () => alterna("rm") }, ts("remove"))),
-    aberto === "hosts" ? painelHosts : null, aberto === "pull" && b.clone ? painelMud : null, aberto === "rm" ? painelRm : null);
+    aberto === "hosts" ? painelHosts : null, aberto === "pull" && b.clone ? painelMud : null, aberto === "mcp" ? painelMcp : null, aberto === "rm" ? painelRm : null);
 }
 
 function sbxConsole(b) {

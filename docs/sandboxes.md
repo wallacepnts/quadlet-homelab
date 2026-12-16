@@ -105,6 +105,21 @@ with `rm --purge`. Inner containers share the VM's network: the way out is still
 The engine's unit keeps the capabilities that `newuidmap` and the disk mount need (`SYS_ADMIN`): the boundary is the microVM, the
 agent's process runs as its user. Measured with the `claude` kit (pull, run, build, restart); the Podman there is Debian bookworm's (4.3).
 
+## MCP servers (remote)
+
+```bash
+qh --sandbox mcp NAME --mcp github=https://api.githubcopilot.com/mcp/ --mcp-tools list_issues,get_issue --apply   # the token is asked, or read from stdin
+qh --sandbox mcp NAME                      # list
+qh --sandbox mcp NAME --mcp-rm github --apply
+```
+
+The sandbox speaks to its gateway (`http://sandbox-NAME-gw:8080/mcp/<name>`, with a key of its own); the gateway speaks to the server
+over HTTPS and puts the server's token in as a bearer. The token is a Podman secret of the gateway: it is not in the sandbox's unit,
+folder or environment. With `--mcp-tools`, a `tools/call` of any other name is refused at the gateway (the tools are still listed);
+calls are written to the gateway's log, by name. In a `claude` sandbox the servers are written into its `~/.claude.json`; for the other
+kits add the address yourself (the key is `$SANDBOX_MCP_TOKEN`). Stop and start the sandbox after a change. Only servers over HTTP
+with a fixed bearer token: no local (stdio) servers and no OAuth sign-in. What the agent sends to a server's tools leaves your machine.
+
 ## What it does not do
 
 - **In login mode the credential is inside the VM**: a process in the sandbox can read the sign-in. Inject mode is the one that keeps it out.

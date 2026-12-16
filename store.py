@@ -211,7 +211,7 @@ PT = {
     "the code is wrong": "o código está errado", "too many attempts: wait 5 minutes": "tentativas demais: espere 5 minutos",
     "the password or the code is wrong": "a senha ou o código está errado",
     "remove the two-factor of an account (the phone was lost) and exit": "tirar a verificação em duas etapas de uma conta (o celular foi perdido) e sair",
-    "that kit has no credential": "esse kit não tem credencial", "that sandbox was not made with a clone": "esse sandbox não foi feito com uma cópia",
+    "that kit has no credential": "esse kit não tem credencial", "unknown MCP server": "servidor MCP desconhecido", "the token is one word": "o token é uma palavra só", "that sandbox was not made with a clone": "esse sandbox não foi feito com uma cópia",
     "a clone and a handed folder exclude each other": "uma cópia e uma pasta entregue se excluem",
     "unknown sandbox": "sandbox desconhecido", "unknown kit": "kit desconhecido", "that sandbox already exists": "esse sandbox já existe",
     "cpus and memory are whole numbers": "CPUs e memória são números inteiros", "unknown credential": "credencial desconhecida", "the hosts are a list": "os hosts são uma lista",
@@ -3131,7 +3131,8 @@ def sandboxes_state():
         arq = SBX.paths(casa, n)["egress"]
         egress = [l.strip() for l in arq.read_text().splitlines() if l.strip()] if arq.is_file() else []
         caixas.append({"name": n, "kit": r.get("kit"), "agent": r.get("agent"), "mode": r.get("mode"), "state": estado, "workspace": r.get("workspace"),
-                       "cpus": r.get("cpus"), "ram_mib": r.get("ram_mib"), "egress": egress, "clone": (r.get("clone") or {}).get("source"), "engine": bool(r.get("engine"))})
+                       "cpus": r.get("cpus"), "ram_mib": r.get("ram_mib"), "egress": egress, "clone": (r.get("clone") or {}).get("source"), "engine": bool(r.get("engine")),
+                       "mcp": [{"name": a, "url": m.get("url"), "tools": m.get("tools"), "token": bool(m.get("token"))} for a, m in sorted((r.get("mcp") or {}).items())]})
     return {"krun": bool(shutil.which("krun") or Path("/usr/bin/krun").exists()), "kits": kits, "sandboxes": caixas, "prefix": bool(PREFIX)}
 
 
@@ -4383,7 +4384,7 @@ class Handler(BaseHTTPRequestHandler):
 
         def erro(msg):
             return self._json(400, {"error": msg})
-        if acao in ("start", "stop", "rm", "allow", "pull") and nome not in rec:
+        if acao in ("start", "stop", "rm", "allow", "pull", "mcp", "mcp_rm") and nome not in rec:
             return erro(loc("unknown sandbox"))
         entrada = None
         if acao == "create":
@@ -4437,6 +4438,22 @@ class Handler(BaseHTTPRequestHandler):
             args.append("--apply")
         elif acao in ("start", "stop"):
             args = ["--sandbox", acao, nome]
+        elif acao == "mcp":
+            alias, url = str(d.get("alias") or "").strip(), str(d.get("url") or "").strip()
+            tools = [t.strip() for t in str(d.get("tools") or "").split(",") if t.strip()] or None
+            token = str(d.get("token") or "").strip()
+            e = SBX.check_mcp(alias, url, tools)
+            if e:
+                return erro(e)
+            if any(c.isspace() for c in token) or len(token) > 4096:
+                return erro(loc("the token is one word"))
+            args = ["--sandbox", "mcp", nome, "--mcp", f"{alias}={url}", *(["--mcp-tools", ",".join(tools)] if tools else []), "--apply"]
+            entrada = token or "\n"          # qh reads one line: an empty one is "no token" (and nothing at all would be no stdin)
+        elif acao == "mcp_rm":
+            alias = str(d.get("alias") or "")
+            if alias not in (rec[nome].get("mcp") or {}):
+                return erro(loc("unknown MCP server"))
+            args = ["--sandbox", "mcp", nome, "--mcp-rm", alias, "--apply"]
         elif acao == "pull":
             if not rec[nome].get("clone"):
                 return erro(loc("that sandbox was not made with a clone"))
@@ -7135,6 +7152,18 @@ def selftest():
                     break
                 time.sleep(0.2)
             assert est["rc"] == 0 and SBX.load_record(Path(tmp))["motor"]["engine"] is True, est["output"][-300:]
+            for ruim in ({"action": "mcp", "name": "caixa", "alias": "x", "url": "http://x.example"}, {"action": "mcp", "name": "caixa", "alias": "x", "url": "https://x.example", "token": "a b"},
+                         {"action": "mcp_rm", "name": "caixa", "alias": "nada"}, {"action": "mcp", "name": "ghost", "alias": "x", "url": "https://x.example"}):
+                assert sbp(ruim)[0] == 400, ruim
+            for corpo, esperado in (({"action": "mcp", "name": "caixa", "alias": "docs", "url": "https://docs.example.com/mcp", "tools": "search"}, ["docs"]), ({"action": "mcp_rm", "name": "caixa", "alias": "docs"}, [])):
+                st, _, c = sbp(corpo)
+                assert st in (200, 202), c
+                for _ in range(150):
+                    est = json.loads(pedir(f"/api/job/{json.loads(c)['job']}", headers=ok)[2])
+                    if est["rc"] is not None:
+                        break
+                    time.sleep(0.2)
+                assert est["rc"] == 0 and sorted(SBX.load_record(Path(tmp))["caixa"].get("mcp", {})) == esperado, est["output"][-300:]
             kits_api = [k["name"] for k in json.loads(pedir("/api/sandboxes", headers=ok)[2])["kits"]]
             assert kits_api == ["claude", "codex", "gemini", "shell"], kits_api
             apagados_ts = []

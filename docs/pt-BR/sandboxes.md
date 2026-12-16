@@ -100,6 +100,21 @@ hosts (Docker Hub, GHCR e Quay entram sozinhos). Programa que ignora as variáve
 A unit mantém as capacidades que o `newuidmap` e a montagem do disco pedem (`SYS_ADMIN`): a fronteira é a microVM, e o processo do
 agente roda com o usuário dele. Medido no kit `claude` (pull, run, build, reinício); o Podman lá é o do Debian bookworm (4.3).
 
+## Servidores MCP (remotos)
+
+```bash
+qh --sandbox mcp NOME --mcp github=https://api.githubcopilot.com/mcp/ --mcp-tools list_issues,get_issue --apply   # o token é perguntado, ou lido do stdin
+qh --sandbox mcp NOME                      # lista
+qh --sandbox mcp NOME --mcp-rm github --apply
+```
+
+O sandbox fala com o gateway dele (`http://sandbox-NOME-gw:8080/mcp/<nome>`, com uma chave própria); o gateway fala com o servidor por
+HTTPS e põe o token do servidor como bearer. O token é um secret do Podman só do gateway: não está na unit, na pasta nem no ambiente do
+sandbox. Com `--mcp-tools`, um `tools/call` de outro nome é recusado no gateway (as ferramentas continuam aparecendo na lista); as
+chamadas vão para o log do gateway, pelo nome. Num sandbox `claude` os servidores são escritos no `~/.claude.json` dele; nos outros kits
+adicione o endereço à mão (a chave está em `$SANDBOX_MCP_TOKEN`). Pare e ligue o sandbox depois de mudar. Só servidores por HTTP com
+token fixo: sem servidores locais (stdio) e sem login OAuth. O que o agente manda para as ferramentas de um servidor sai da sua máquina.
+
 ## O que ele não faz
 
 - **No modo login a credencial está dentro da VM**: um processo do sandbox pode ler o login. O modo inject é o que a mantém fora.

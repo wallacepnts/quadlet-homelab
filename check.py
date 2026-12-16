@@ -1444,8 +1444,9 @@ def check_sandboxes(exigido=False):
             d = sandbox.load_kit(kit)
         except ValueError:
             continue
-        for rotulo, segredo, motor in (("inject", "sandbox-sample-credential", False), ("login", None, False), ("engine", None, True)):
-            arquivos = sandbox.render("sample", kit, d, inject_secret=segredo, engine=motor)
+        exemplo_mcp = {"docs": {"url": "https://docs.example.com/mcp", "tools": ["search"], "token": True}}
+        for rotulo, segredo, motor, mcp in (("inject", "sandbox-sample-credential", False, None), ("login", None, False, None), ("engine", None, True, None), ("mcp", None, False, exemplo_mcp)):
+            arquivos = sandbox.render("sample", kit, d, inject_secret=segredo, engine=motor, mcp=mcp)
             # the engine needs setuid newuidmap and the default capabilities inside the microVM, and SYS_ADMIN to mount its disk
             endurecimento = (("AddCapability=SYS_ADMIN", "AddCapability=SYS_ADMIN (the engine's disk)"),) if motor else (("NoNewPrivileges=true", "NoNewPrivileges=true"), ("DropCapability=ALL", "DropCapability=ALL"))
             unit, gw, rede = arquivos["sandbox-sample.container"], arquivos["sandbox-sample-gw.container"], arquivos["sandbox-sample-net.network"]

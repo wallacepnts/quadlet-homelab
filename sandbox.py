@@ -31,7 +31,7 @@ VERSION = re.compile(r"\d+\.\d+\.\d+")
 HOST = re.compile(r"(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+")
 HANDLER = "run.oci.handler=krun"
 INJECT = ("api-key", "oauth", "bearer", "goog-key")     # how the gateway puts the real key in: x-api-key; a bearer plus Anthropic's oauth beta; a plain bearer; x-goog-api-key
-VERBS = ("create", "start", "stop", "rm", "ls", "attach", "credential", "allow", "pull")
+VERBS = ("create", "start", "stop", "rm", "ls", "attach", "credential", "allow", "pull", "mcp")
 ENGINE = KITS / "engine"     # what --engine adds to a kit's image (not a kit: no sandbox.json)
 ENGINE_FILES = ("init.sh", "storage.conf", "containers.conf")
 ENGINE_GB = 20               # the engine's disk: a sparse file, it takes what is used
@@ -267,13 +267,26 @@ Internal=true
 """
 
 
-def render_gateway(nome, kit, d, inject_secret=None):
+def mcp_key_secret(nome):
+    return f"sandbox-{nome}-mcp-key"
+
+
+def mcp_secret(nome, alias):
+    return f"sandbox-{nome}-mcp-{alias}"
+
+
+def render_gateway(nome, kit, d, inject_secret=None, mcp=None):
     """The gateway's unit: on the sandbox's network and on the host's (`podman`), reads its code and its list of hosts read-only, holds the real
     credential (inject mode) and the sandbox's token as secrets of its own. It is an ordinary container, so it has the health probe the catalog asks."""
     gw = d["gateway"]
     segredos = f"Secret={token_secret(nome)},type=env,target=GATEWAY_TOKEN\n" if inject_secret else ""
     if inject_secret:
         segredos += f"Secret={inject_secret},type=env,target=GATEWAY_CREDENTIAL\n"
+    montagem = ""
+    if mcp:
+        segredos += f"Secret={mcp_key_secret(nome)},type=env,target=GATEWAY_MCP_TOKEN\n"
+        segredos += "".join(f"Secret={mcp_secret(nome, a)},type=env,target=MCP_TOKEN_{a.upper().replace('-', '_')}\n" for a, m in sorted(mcp.items()) if m.get("token"))
+        montagem = f"Volume=%h/.config/containers/volumes/sandbox-{nome}/gateway/mcp.json:/etc/gateway/mcp.json:ro,Z\n"
     return f"""[Unit]
 Description=Gateway of the sandbox {nome} (the model API with the credential put in, tunnels to the allowed hosts)
 
@@ -289,7 +302,7 @@ EnvironmentFile=%h/.config/containers/env/sandbox-{nome}-gw.env
 {segredos}
 Volume=%h/.config/containers/volumes/sandbox-gateway/gateway.py:/gateway.py:ro,z
 Volume=%h/.config/containers/volumes/sandbox-{nome}/gateway/egress.txt:/etc/gateway/egress.txt:ro,Z
-User=1000:1000
+{montagem}User=1000:1000
 
 ReadOnly=true
 Tmpfs=/tmp:size=16M
@@ -311,13 +324,13 @@ TimeoutStartSec=60
 """
 
 
-def render_gateway_env(d, login, cred_env):
+def render_gateway_env(d, login, cred_env, mcp=None):
     modo = "none" if login or not d["model"] else d["gateway"]["modes"][cred_env]["inject"]
     return (f"GATEWAY_MODE={modo}\nGATEWAY_UPSTREAM={d['gateway'].get('upstream', 'localhost:443')}\nGATEWAY_EGRESS=/etc/gateway/egress.txt\nGATEWAY_CONNECT_PORTS=443\n"
-            f"GATEWAY_DNS={','.join(d['gateway']['dns'])}\n")
+            f"GATEWAY_DNS={','.join(d['gateway']['dns'])}\n" + ("GATEWAY_MCP=/etc/gateway/mcp.json\n" if mcp else ""))
 
 
-def render_container(nome, kit, d, workspace=None, cpus=None, ram_mib=None, cred_env=None, login=False, engine=False):
+def render_container(nome, kit, d, workspace=None, cpus=None, ram_mib=None, cred_env=None, login=False, engine=False, mcp=None):
     """The unit of one sandbox: a krun microVM on the network with no way out. The workspace is a folder of the sandbox's own (`work/`) unless
     `workspace` hands over a host folder. In inject mode it holds only the token of its own; with `login` it has no credential and the person
     signs in inside (`/login`), what it is given staying in the agent's own home folder."""
@@ -327,6 +340,8 @@ def render_container(nome, kit, d, workspace=None, cpus=None, ram_mib=None, cred
     login = login or not d["model"]
     uid, home_dir = d["user"]["uid"], d["user"]["home"]
     linha_segredo = "" if login else f"Secret={token_secret(nome)},type=env,target={d['gateway']['modes'][cred_env]['sandbox_env']}\n"
+    if mcp:
+        linha_segredo += f"Secret={mcp_key_secret(nome)},type=env,target=SANDBOX_MCP_TOKEN\n"
     trabalho = f"{workspace}:{d['workdir']}:z" if workspace else f"%h/.config/containers/volumes/sandbox-{nome}/work:{d['workdir']}:Z"
     exec_ = " ".join(d["command"])
     # The engine: root inside the microVM only to mount its disk, then the agent's user (the init). newuidmap is setuid, so no NoNewPrivileges, and the
@@ -385,18 +400,18 @@ def render_env(nome, d, login=False, engine=False):
     return "".join(f"{k}={v}\n" for k, v in sorted(linhas.items()))
 
 
-def render(nome, kit, d, extra_egress=(), inject_secret=None, engine=False, **kw):
+def render(nome, kit, d, extra_egress=(), inject_secret=None, engine=False, mcp=None, **kw):
     """{name: text} of the files of one sandbox: the units, the env files and the list of hosts. Pure; `create` writes them. `inject_secret` is the
     Podman secret with the real credential (inject mode); without it the sandbox is in login mode."""
     login = inject_secret is None or not d["model"]
     cred_env = kw.get("cred_env") or d["credential"]["default"]
     return {
         f"{image_name(kit, engine)}.build": render_build(kit, d, engine),
-        f"sandbox-{nome}.container": render_container(nome, kit, d, login=login, engine=engine, **kw),
+        f"sandbox-{nome}.container": render_container(nome, kit, d, login=login, engine=engine, mcp=mcp, **kw),
         f"sandbox-{nome}-net.network": render_network(nome),
-        f"sandbox-{nome}-gw.container": render_gateway(nome, kit, d, inject_secret=inject_secret),
+        f"sandbox-{nome}-gw.container": render_gateway(nome, kit, d, inject_secret=inject_secret, mcp=mcp),
         f"sandbox-{nome}.env": render_env(nome, d, login=login, engine=engine),
-        f"sandbox-{nome}-gw.env": render_gateway_env(d, login, cred_env),
+        f"sandbox-{nome}-gw.env": render_gateway_env(d, login, cred_env, mcp=mcp),
         f"sandbox-{nome}.egress": "".join(h + "\n" for h in egress_for(d, login, [*(ENGINE_EGRESS if engine else ()), *extra_egress])),
     }
 
@@ -550,6 +565,136 @@ def plan_allow(home, nome, host):
     return [(f"add {host} to {f}", juntar)], [f"{host}: a tunnel (CONNECT, port 443) to it and to nothing else of that name; `*.{host}` is a different entry"], []
 
 
+# -- MCP servers (remote, over HTTP) ------------------------------------------------------------------------------------
+
+MCP_ALIAS = re.compile(r"[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?")
+MCP_TOOL = re.compile(r"[A-Za-z0-9_.-]{1,64}")
+
+
+def check_mcp(alias, url, tools):
+    import urllib.parse
+    if not MCP_ALIAS.fullmatch(alias or "") or alias == "key":
+        return "an MCP server's name is lower case letters, digits and -, up to 24 (`key` is taken)"
+    u = urllib.parse.urlsplit(url or "")
+    if u.scheme != "https" or not u.hostname or "@" in u.netloc or any(c.isspace() or c in '"\\' for c in url):
+        return "an MCP server's address is an https:// URL with no user or password in it (the token goes apart)"
+    if tools is not None and (not tools or not all(MCP_TOOL.fullmatch(t) for t in tools)):
+        return "the tools are names (letters, digits, _ . -), comma separated"
+    return None
+
+
+def claude_mcp_config(home, nome, mcp, chave):
+    """Writes the servers into the Claude Code configuration in the sandbox's home folder; returns a warning when it must not or cannot. The agent
+    owns that folder: a link planted there is never followed (the file is replaced, not written through), and a file that does not read is left."""
+    import stat
+    pasta = paths(home, nome)["volumes"] / "home"
+    alvo = pasta / ".claude.json"
+    atual = {}
+    try:
+        fd = os.open(alvo, os.O_RDONLY | os.O_NOFOLLOW)
+    except FileNotFoundError:
+        fd = None
+    except OSError:
+        return f"{alvo} is not a plain file (a link?): left alone, add the servers inside the sandbox"
+    if fd is not None:
+        try:
+            with os.fdopen(fd, "r", encoding="utf-8") as fh:
+                if not stat.S_ISREG(os.fstat(fh.fileno()).st_mode):
+                    raise ValueError
+                atual = json.load(fh)
+            if not isinstance(atual, dict):
+                raise ValueError
+        except (ValueError, OSError):
+            return f"{alvo} does not read as JSON: left alone, add the servers inside the sandbox"
+    servidores = atual.get("mcpServers") if isinstance(atual.get("mcpServers"), dict) else {}
+    prefixo = f"http://sandbox-{nome}-gw:8080/mcp/"
+    servidores = {k: v for k, v in servidores.items() if not (isinstance(v, dict) and str(v.get("url", "")).startswith(prefixo))}     # ours are rewritten, the person's stay
+    for a in sorted(mcp):
+        servidores[a] = {"type": "http", "url": prefixo + a, "headers": {"Authorization": f"Bearer {chave}"}}
+    atual["mcpServers"] = servidores
+    pasta.mkdir(parents=True, exist_ok=True)
+    tmp = pasta / f".claude.json.qh-{os.getpid()}"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(atual, fh, indent=2)
+    os.replace(tmp, alvo)
+    return None
+
+
+def plan_mcp(home, nome, add=None, remove=None, root=None, store_secret=None, drop_secret=None, read_secret=None):
+    """([(description, fn)], [warnings], [errors]) for adding an MCP server (`add` = (alias, url, tools or None, token or "")) or taking one out.
+    The server stays outside: the gateway speaks to it with the credential, the sandbox speaks to the gateway with a key of its own."""
+    home = Path(home)
+    rec = load_record(home)
+    r = rec.get(nome)
+    if r is None:
+        return [], [], [f"no sandbox called {nome} (qh --sandbox ls)"]
+    try:
+        d = load_kit(r.get("kit"), root)
+    except ValueError as e:
+        return [], [], [str(e)]
+    mcp = dict(r.get("mcp") or {})
+    avisos = []
+    if add:
+        alias, url, tools, token = add
+        e = check_mcp(alias, url, tools) or ("the token is one word" if token and any(c.isspace() for c in token) else None)
+        if e:
+            return [], [], [e]
+        antigo = mcp.get(alias)
+        mcp[alias] = {"url": url, "tools": tools, "token": bool(token)}
+    else:
+        if remove not in mcp:
+            return [], [], [f"{nome} has no MCP server called {remove}"]
+        antigo = mcp.pop(remove)
+        alias, token = remove, ""
+    p = paths(home, nome)
+    cred_env = r.get("credential") or d["credential"]["default"]
+    login = r.get("mode") != "inject"
+    inject_secret = None if login else secret_name(r["kit"], cred_env)
+    chave_nome = mcp_key_secret(nome)
+    chave = (read_secret(chave_nome) if read_secret else None) if r.get("mcp") else None
+    passos = []
+
+    def gravar(destino, texto, modo=0o644):
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(destino, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, modo)
+        with os.fdopen(fd, "w") as fh:
+            fh.write(texto)
+        os.chmod(destino, modo)
+    if mcp and not chave:
+        chave = new_token("mcp-")
+        passos.append((f"podman secret create {chave_nome}  (what the sandbox presents on the gateway's /mcp/)", lambda: store_secret(chave_nome, chave) if store_secret else None))
+    if add and token:
+        passos.append((f"podman secret create {mcp_secret(nome, alias)}  (the server's credential: the gateway's only)", lambda: store_secret(mcp_secret(nome, alias), token) if store_secret else None))
+    if antigo and antigo.get("token") and not (add and token) and drop_secret:
+        passos.append((f"podman secret rm {mcp_secret(nome, alias)}", lambda: drop_secret(mcp_secret(nome, alias))))
+    mcp_json = p["volumes"] / "gateway/mcp.json"
+    passos.append((f"write {mcp_json}  (addresses and allowed tools, no credential)",
+                   lambda: gravar(mcp_json, json.dumps({a: {"url": m["url"], "tools": m.get("tools")} for a, m in sorted(mcp.items())}, indent=2) + "\n")))
+    passos.append((f"copy sandboxes/gateway.py -> {p['gateway_code']}", lambda: gravar(p["gateway_code"], ((Path(root) if root else KITS) / "gateway.py").read_text())))
+    passos.append((f"write {p['gateway']} and {p['gateway_env']}", lambda: (
+        gravar(p["gateway"], render_gateway(nome, r["kit"], d, inject_secret=inject_secret, mcp=mcp)),
+        gravar(p["gateway_env"], render_gateway_env(d, login, cred_env, mcp=mcp), 0o600))))
+    passos.append((f"write {p['container']}", lambda: gravar(p["container"], render_container(nome, r["kit"], d, workspace=r.get("workspace"), cpus=r.get("cpus"), ram_mib=r.get("ram_mib"),
+                                                                                             cred_env=cred_env, login=login, engine=bool(r.get("engine")), mcp=mcp))))
+    if not mcp and r.get("mcp") and drop_secret:
+        passos.append((f"podman secret rm {chave_nome}", lambda: drop_secret(chave_nome)))
+    if d["agent"]["cli"] == "claude" and d["model"]:
+        def configurar():
+            w = claude_mcp_config(home, nome, mcp, chave)
+            if w:
+                print(f"  !  {w}")
+        passos.append((f"write the servers into {p['volumes'] / 'home/.claude.json'}  (Claude Code's configuration in the sandbox)", configurar))
+    elif mcp:
+        avisos.append(f"add each server in the agent yourself: http://sandbox-{nome}-gw:8080/mcp/<name>, header `Authorization: Bearer $SANDBOX_MCP_TOKEN` (the variable is in the sandbox)")
+    passos.append((f"record it in {p['record']}", lambda: save_record(home, {**load_record(home), nome: {**load_record(home)[nome], "mcp": mcp}})))
+    if add:
+        avisos.append(f"the sandbox reaches {url.split('/')[2]} only through the gateway and only on this address; what the agent sends to that server's tools leaves your machine"
+                      + ("" if tools else "; every tool of the server is allowed (--mcp-tools narrows it)"))
+    avisos.append(f"stop and start the sandbox for the units to take effect: qh --sandbox stop {nome}; qh --sandbox start {nome}")
+    return passos, avisos, []
+
+
 def plan_remove(home, nome, purge=False, root=None, rmi=None, drop_secret=None):
     """([(description, fn)], [warnings], [errors]) for removing a sandbox; with `purge` its volumes (the work done in it) go too, and the images
     nothing else needs (the kit's, and the gateway's once the last sandbox is gone)."""
@@ -570,6 +715,9 @@ def plan_remove(home, nome, purge=False, root=None, rmi=None, drop_secret=None):
             passos.append((f"rm {p[chave]}", lambda f=p[chave]: f.unlink()))
     if rec[nome].get("mode") == "inject" and drop_secret:
         passos.append((f"podman secret rm {token_secret(nome)}", lambda: drop_secret(token_secret(nome))))
+    if rec[nome].get("mcp") and drop_secret:
+        for segredo_mcp in [mcp_key_secret(nome), *(mcp_secret(nome, a) for a, m in sorted(rec[nome]["mcp"].items()) if m.get("token"))]:
+            passos.append((f"podman secret rm {segredo_mcp}", lambda n=segredo_mcp: drop_secret(n)))
     if not outros:
         build = p["units"] / f"{img}.build"
         if build.exists():
@@ -941,6 +1089,7 @@ def selftest():
     _selftest_clone()
     _selftest_kits()
     _selftest_engine()
+    _selftest_mcp()
     print("sandbox selftest: ok")
 
 
@@ -971,6 +1120,59 @@ def _selftest_kits():
         for desc, fn in passos:
             fn()
         assert load_record(Path(tmp))["sh"]["mode"] == "login", "a shell has no credential to inject"
+
+
+def _selftest_mcp():
+    """MCP servers: the gateway gets the credential and the mount, the sandbox only its key, the agent's config is written without following a link."""
+    import tempfile
+    assert check_mcp("gh", "https://api.example.com/mcp/", None) is None
+    for ruim in (("GH", "https://x.example", None), ("key", "https://x.example", None), ("a", "http://x.example", None), ("a", "https://u:p@x.example", None), ("a", "https://x.example", ["no space"]), ("a", "https://x.example", [])):
+        assert check_mcp(*ruim), ruim
+    with tempfile.TemporaryDirectory() as tmp:
+        home = Path(tmp)
+        cofre = {}
+        for desc, fn in plan_create(home, "m", "claude")[0]:
+            fn()
+        p = paths(home, "m")
+        antes = p["egress"].read_text()
+        fazer = lambda **kw: plan_mcp(home, "m", store_secret=cofre.__setitem__, drop_secret=cofre.pop, read_secret=cofre.get, **kw)
+        (p["volumes"] / "home/.claude.json").write_text(json.dumps({"theme": "x", "mcpServers": {"meu": {"type": "http", "url": "https://mine.example"}}}))
+        passos, avisos, erros = fazer(add=("gh", "https://api.example.com/mcp/", ["list_issues"], "tok-github-123"))
+        assert not erros, erros
+        for desc, fn in passos:
+            fn()
+        chave = cofre["sandbox-m-mcp-key"]
+        gw, ct = p["gateway"].read_text(), p["container"].read_text()
+        assert "Secret=sandbox-m-mcp-gh,type=env,target=MCP_TOKEN_GH" in gw and "target=GATEWAY_MCP_TOKEN" in gw and "mcp.json:/etc/gateway/mcp.json:ro,Z" in gw
+        assert "target=SANDBOX_MCP_TOKEN" in ct and "mcp-gh" not in ct and "MCP_TOKEN_GH" not in ct, "the server's credential is not in the sandbox's unit"
+        assert "tok-github-123" not in gw + ct + (p["volumes"] / "gateway/mcp.json").read_text() + (p["volumes"] / "home/.claude.json").read_text()
+        conf = json.loads((p["volumes"] / "home/.claude.json").read_text())
+        assert conf["theme"] == "x" and "meu" in conf["mcpServers"] and conf["mcpServers"]["gh"]["headers"]["Authorization"] == f"Bearer {chave}"
+        assert p["egress"].read_text() == antes, "hosts added by hand are not rewritten"
+        # a second server without credential keeps the same key; removing both takes the secrets away
+        for desc, fn in fazer(add=("docs", "https://docs.example.com/mcp", None, ""))[0]:
+            fn()
+        assert cofre["sandbox-m-mcp-key"] == chave and "MCP_TOKEN_DOCS" not in p["gateway"].read_text()
+        for n in ("gh", "docs"):
+            for desc, fn in fazer(remove=n)[0]:
+                fn()
+        assert cofre == {} and "mcp" not in p["gateway"].read_text() and "SANDBOX_MCP_TOKEN" not in p["container"].read_text()
+        assert list(json.loads((p["volumes"] / "home/.claude.json").read_text())["mcpServers"]) == ["meu"]
+        assert fazer(remove="gh")[2]
+        # a link planted by the agent is not written through
+        vitima = home / "victim"
+        vitima.write_text("intact")
+        (p["volumes"] / "home/.claude.json").unlink()
+        (p["volumes"] / "home/.claude.json").symlink_to(vitima)
+        assert "left alone" in claude_mcp_config(home, "m", {"gh": {}}, "k") and vitima.read_text() == "intact"
+        # removal of the sandbox takes the MCP secrets
+        for desc, fn in fazer(add=("gh", "https://api.example.com/mcp/", None, "tok-github-123"))[0]:
+            if "claude.json" not in desc:
+                fn()
+        tirados = []
+        for desc, fn in plan_remove(home, "m", drop_secret=tirados.append)[0]:
+            fn()
+        assert sorted(tirados) == ["sandbox-m-mcp-gh", "sandbox-m-mcp-key"], tirados
 
 
 def _selftest_engine():

@@ -20,10 +20,12 @@ second request on the same socket from skipping the rewrite. Standard library on
 
 import asyncio
 import hmac
+import json
 import os
 import re
 import ssl
 import sys
+import urllib.parse
 
 CONFIG = {
     "GATEWAY_TOKEN": "the token the sandbox presents as its key (a secret of the sandbox's own)",
@@ -34,8 +36,12 @@ CONFIG = {
     "GATEWAY_EGRESS": "the file of allowed hosts, one per line (`host` or `*.suffix`), read at each request",
     "GATEWAY_CONNECT_PORTS": "ports a tunnel may go to, 443",
     "GATEWAY_DNS": "resolvers for the names it connects to (1.1.1.1,9.9.9.9); empty: the container's own",
+    "GATEWAY_MCP": "the file of remote MCP servers ({name: {url, tools, secret}}), read at each request; empty: none",
+    "GATEWAY_MCP_TOKEN": "what the sandbox presents on /mcp/ (a secret of its own)",
+    "MCP_TOKEN_<NAME>": "the credential of one MCP server, put in as a bearer; the sandbox never sees it",
 }
 MAX_HEAD = 64 * 1024
+MAX_MCP_BODY = 4 * 1024 * 1024
 OAUTH_BETA = "oauth-2025-04-20"
 HOP = {"host", "connection", "keep-alive", "proxy-connection", "proxy-authorization", "proxy-authenticate", "te", "trailer", "upgrade"}
 
@@ -98,6 +104,106 @@ def presented_token(cab):
         return k
     a = header(cab, "authorization") or ""
     return a[7:].strip() if a.lower().startswith("bearer ") else ""
+
+
+def mcp_servers(arquivo):
+    """The MCP servers of this sandbox, or {} when there is no file or it does not read."""
+    try:
+        with open(arquivo, encoding="utf-8") as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def mcp_env(nome):
+    return "MCP_TOKEN_" + nome.upper().replace("-", "_")
+
+
+def mcp_check(corpo, permitidas):
+    """(what to log, refusal or None) for a JSON-RPC body on its way to a server. With a list of allowed tools, a `tools/call` of any other name is
+    refused here and never reaches the server; a body that cannot be read is refused too (the filter cannot be skipped by sending something odd)."""
+    try:
+        msg = json.loads(corpo.decode("utf-8")) if corpo else None
+    except (ValueError, UnicodeDecodeError):
+        return [], ("the body is not JSON", None) if permitidas is not None else None
+    itens = msg if isinstance(msg, list) else [msg]
+    chamadas, recusa = [], None
+    for m in itens:
+        if not isinstance(m, dict) or not isinstance(m.get("method"), str):
+            continue
+        if m["method"] == "tools/call":
+            params = m.get("params") if isinstance(m.get("params"), dict) else {}
+            nome = str(params.get("name"))[:80]
+            chamadas.append(f"tools/call {nome}")
+            if permitidas is not None and params.get("name") not in permitidas:
+                recusa = (f"the tool {nome} is not on this sandbox's list for the server", m.get("id"))
+        else:
+            chamadas.append(m["method"][:80])
+    return chamadas, recusa
+
+
+def mcp_head(metodo, caminho, cab, host, porta, credencial, tamanho):
+    """The request to the MCP server: the sandbox's token, cookies and hop headers out, the server's credential in."""
+    fora = HOP | {"authorization", "x-api-key", "x-goog-api-key", "cookie", "content-length", "transfer-encoding", "expect"}
+    saida = [(k, v) for k, v in cab if k.lower() not in fora]
+    saida.insert(0, ("Host", host if porta == 443 else f"{host}:{porta}"))
+    if credencial:
+        saida.append(("Authorization", f"Bearer {credencial}"))
+    saida += [("Content-Length", str(tamanho)), ("Connection", "close")]
+    return (f"{metodo} {caminho} HTTP/1.1\r\n" + "".join(f"{k}: {v}\r\n" for k, v in saida) + "\r\n").encode("latin-1")
+
+
+async def handle_mcp(leitor, escritor, metodo, alvo, cab, cfg):
+    token = cfg.get("mcp_token", env("GATEWAY_MCP_TOKEN"))
+    enviado = presented_token(cab)
+    if not token or not enviado or not hmac.compare_digest(enviado.encode(), token.encode()):
+        log(f"mcp {metodo} refused (token)")
+        return await responder(escritor, 403, "Forbidden", "the sandbox's token is missing or wrong\n")
+    caminho, _, consulta = alvo.partition("?")
+    nome = caminho[len("/mcp/"):].strip("/")
+    srv = mcp_servers(cfg.get("mcp", env("GATEWAY_MCP", "/etc/gateway/mcp.json"))).get(nome)
+    if not isinstance(srv, dict):
+        return await responder(escritor, 404, "Not Found", "no MCP server of that name in this sandbox\n")
+    u = urllib.parse.urlsplit(str(srv.get("url", "")))
+    if u.scheme not in ("https", "http") or not u.hostname or (u.scheme == "http" and cfg.get("tls", True)):
+        return await responder(escritor, 502, "Bad Gateway", "the server's address is not https\n")
+    if (header(cab, "transfer-encoding") or "").strip():
+        return await responder(escritor, 411, "Length Required")
+    try:
+        tamanho = int(header(cab, "content-length") or 0)
+    except ValueError:
+        return await responder(escritor, 400, "Bad Request")
+    if not 0 <= tamanho <= MAX_MCP_BODY:
+        return await responder(escritor, 413, "Payload Too Large")
+    try:
+        corpo = await asyncio.wait_for(leitor.readexactly(tamanho), 60) if tamanho else b""
+    except (asyncio.IncompleteReadError, asyncio.TimeoutError):
+        return await responder(escritor, 400, "Bad Request")
+    permitidas = srv.get("tools") if isinstance(srv.get("tools"), list) else None
+    chamadas, recusa = mcp_check(corpo, permitidas)
+    for c in chamadas or [metodo]:
+        log(f"mcp {nome} {c}{' REFUSED' if recusa and c.startswith('tools/call') else ''}")
+    if recusa:
+        texto, ident = recusa
+        r = json.dumps({"jsonrpc": "2.0", "id": ident, "error": {"code": -32601, "message": texto}})
+        escritor.write(f"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {len(r.encode())}\r\nConnection: close\r\n\r\n{r}".encode())
+        await escritor.drain()
+        return escritor.close()
+    seguro = u.scheme == "https"
+    porta = u.port or (443 if seguro else 80)
+    try:
+        ctx = ssl.create_default_context() if seguro else None
+        up_l, up_e = await asyncio.wait_for(asyncio.open_connection(await resolve(u.hostname), porta, ssl=ctx, server_hostname=u.hostname if seguro else None), 15)
+    except (OSError, asyncio.TimeoutError, ssl.SSLError):
+        log(f"mcp {nome} unreachable")
+        return await responder(escritor, 502, "Bad Gateway")
+    destino = (u.path or "/") + (f"?{u.query}" if u.query else "")
+    cred = cfg.get("mcp_credentials", {}).get(nome) or env(mcp_env(nome))
+    up_e.write(mcp_head(metodo, destino, cab, u.hostname, porta, cred, len(corpo)) + corpo)
+    await up_e.drain()
+    # the answer streams back as it comes (it may be an event stream); the client leaving ends it
+    await asyncio.gather(pipe(leitor, up_e), pipe(up_l, escritor))
 
 
 def rewrite(metodo, alvo, versao, cab, modo, credencial, host_upstream):
@@ -262,6 +368,8 @@ async def handle(leitor, escritor, cfg=None):
             return await responder(escritor, 403, "Forbidden", "this gateway takes the model API and tunnels (CONNECT) to allowed hosts\n")
         if metodo == "GET" and alvo.split("?")[0] == "/healthz":
             return await responder(escritor, 200, "OK", "ok\n")
+        if alvo.startswith("/mcp/"):
+            return await handle_mcp(leitor, escritor, metodo, alvo, cab, cfg)
         if modo == "none" or not cred or not token:
             return await responder(escritor, 403, "Forbidden", "no model API through this gateway\n")
         enviado = presented_token(cab)
@@ -469,6 +577,37 @@ def selftest():
             assert r.startswith("HTTP/1.1 403") and "tunnels" in r, r
             r = await pedir(b"not http at all\r\n\r\n")
             assert r.startswith("HTTP/1.1 400")
+            # MCP: the sandbox's own token in, the server's credential put on the way out, a tool off the list refused before it leaves
+            arq_mcp = os.path.join(tmp, "mcp.json")
+            json.dump({"gh": {"url": f"http://127.0.0.1:{api.getsockname()[1]}/mcp/x?v=1", "tools": ["list_issues"]}, "aberto": {"url": f"http://127.0.0.1:{api.getsockname()[1]}/m"}}, open(arq_mcp, "w"))
+            cfg.update({"mcp": arq_mcp, "mcp_token": "mcp-tok", "mcp_credentials": {"gh": "segredo-do-github"}})
+
+            def chamada(nome, corpo, chave="mcp-tok"):
+                c = json.dumps(corpo).encode()
+                return (f"POST /mcp/{nome} HTTP/1.1\r\nHost: gw\r\nAuthorization: Bearer {chave}\r\nCookie: a=b\r\nContent-Type: application/json\r\n"
+                        f"Content-Length: {len(c)}\r\n\r\n").encode() + c
+            visto.clear()
+            ferramenta = lambda n: {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": n, "arguments": {}}}
+            r = await pedir(chamada("gh", ferramenta("list_issues"), "errado"))
+            assert r.startswith("HTTP/1.1 403") and not visto, "a wrong token never reaches the server"
+            r = await pedir(chamada("gh", ferramenta("list_issues")))
+            assert r.startswith("HTTP/1.1 200") and "data: um" in r and "data: dois" in r, r
+            cabeca, corpo = visto[-1]
+            assert "Authorization: Bearer segredo-do-github" in cabeca and "mcp-tok" not in cabeca and "Cookie" not in cabeca and cabeca.startswith("POST /mcp/x?v=1 ") and b"list_issues" in corpo, cabeca
+            visto.clear()
+            r = await pedir(chamada("gh", ferramenta("delete_repo")))
+            assert '"error"' in r and "not on this sandbox's list" in r and '"id": 7' in r and not visto, r
+            r = await pedir(chamada("gh", [ferramenta("list_issues"), ferramenta("delete_repo")]))
+            assert '"error"' in r and not visto, "one forbidden call refuses the batch"
+            r = await pedir(b"POST /mcp/gh HTTP/1.1\r\nHost: gw\r\nAuthorization: Bearer mcp-tok\r\nContent-Length: 3\r\n\r\nxxx")
+            assert '"error"' in r and not visto, "with a tool list, a body that is not JSON does not pass"
+            r = await pedir(b"POST /mcp/gh HTTP/1.1\r\nHost: gw\r\nAuthorization: Bearer mcp-tok\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n")
+            assert r.startswith("HTTP/1.1 411") and not visto
+            r = await pedir(chamada("aberto", ferramenta("anything")))
+            assert "data: um" in r and "Authorization" not in visto[-1][0], "no tool list and no credential: it just passes, without the sandbox's token"
+            r = await pedir(chamada("nada", ferramenta("x")))
+            assert r.startswith("HTTP/1.1 404")
+            assert mcp_env("my-gh") == "MCP_TOKEN_MY_GH"
             # the list is read again at each request: a host added while it runs is allowed at once
             open(lista, "w").write("127.0.0.1\nexample.com\n")
             assert host_allowed("example.com", allowed_hosts(lista))

@@ -6964,6 +6964,53 @@ def run_sandbox(a):
             for w in avisos:
                 say(f"  {yellow('!')}  {w}")
         return 0
+    if verbo == "mcp":
+        if not a.mcp and not a.mcp_rm:
+            r = sandbox.load_record(home).get(nome)
+            if r is None:
+                say(f"  {red('!')}  no sandbox called {nome} (qh --sandbox ls)", file=sys.stderr)
+                return 1
+            for n, m in sorted((r.get("mcp") or {}).items()):
+                say(f"  {n:<16} {m['url']}  tools: {', '.join(m['tools']) if m.get('tools') else 'all'}{'  (with token)' if m.get('token') else ''}")
+            if not r.get("mcp"):
+                say(f"no MCP server: qh --sandbox mcp {nome} --mcp NAME=https://... --apply")
+            return 0
+        add = None
+        if a.mcp:
+            alias, sep, url = a.mcp.partition("=")
+            if not sep:
+                say(f"  {red('!')}  --mcp NAME=URL", file=sys.stderr)
+                return 2
+            tools = [t.strip() for t in a.mcp_tools.split(",") if t.strip()] if a.mcp_tools is not None else None
+            if sys.stdin.isatty():
+                import getpass
+                token = getpass.getpass("token of the server (empty: none): ").strip()
+            else:
+                token = sys.stdin.readline().strip()
+            add = (alias, url, tools, token)
+
+        def ler_segredo(n):
+            f = home / ".config/containers/secrets/sandbox" / f"{n}.txt"
+            return f.read_text() if f.is_file() else None
+        passos, avisos, erros = sandbox.plan_mcp(home, nome, add=add, remove=a.mcp_rm, store_secret=lambda n, v: store_sandbox_secret(home, n, v),
+                                                 drop_secret=lambda n: drop_sandbox_secret(home, n), read_secret=ler_segredo)
+        if erros:
+            for e in erros:
+                say(f"  {red('!')}  {e}", file=sys.stderr)
+            return 1
+        passos.append(("systemctl --user daemon-reload", lambda: run(["systemctl", "--user", "daemon-reload"])))
+        say(f"sandbox mcp {nome}: {len(passos)} steps" + ("" if a.apply else "  (dry-run)"))
+        for desc, fn in passos:
+            say(f"  {'->' if a.apply else '  '} {desc}")
+            if a.apply:
+                try:
+                    fn()
+                except (subprocess.CalledProcessError, OSError) as e:
+                    say(f"\n{red('FAILED at:')} {desc}\n{(getattr(e, 'stderr', None) or str(e)).strip()}", file=sys.stderr)
+                    return 1
+        for w in avisos:
+            say(f"  {yellow('!')}  {w}")
+        return 0
     if verbo == "pull":
         passos, info, erros = sandbox.plan_pull(home, nome)
         if erros:
@@ -7166,6 +7213,9 @@ def main():
     ap.add_argument("--allow", action="append", metavar="HOST", help=loc("with --sandbox create or allow: one more host the sandbox's gateway lets a tunnel reach (repeat for more)"))
     ap.add_argument("--clone", metavar="PATH", help=loc("with --sandbox create: the agent works on a COPY of this folder (a git repository is cloned); bring its work back with --sandbox pull"))
     ap.add_argument("--engine", action="store_true", help=loc("with --sandbox create: a private engine (`docker` is Podman) inside the microVM, with a disk of its own"))
+    ap.add_argument("--mcp", metavar="NAME=URL", help=loc("with --sandbox mcp: add a remote MCP server (https); its token, if any, is read from stdin"))
+    ap.add_argument("--mcp-tools", metavar="A,B", help=loc("with --mcp: only these tools of the server may be called"))
+    ap.add_argument("--mcp-rm", metavar="NAME", help=loc("with --sandbox mcp: take a server out"))
     ap.add_argument("--no-credential", action="store_true", help=loc("with --sandbox create: no key in the unit; sign in inside the sandbox (/login, a subscription works)"))
     ap.add_argument("--credential-env", metavar="VAR", help=loc("with --sandbox create or credential: the variable the agent reads its credential from (default: the kit's)"))
     ap.add_argument("--tailnet-key", action="store_true",
