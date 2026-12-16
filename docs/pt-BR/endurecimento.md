@@ -41,7 +41,7 @@ motivo — e se mantém na mão.
 | `beaverhabits` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `bentopdf` | yes | **none** |
 | `beszel` | yes | **none** |
-| `beszel-agent` | no | podman default |
+| `beszel-agent` | yes | **none** |
 | `beszel-agent-nvidia` | no | podman default |
 | `bield` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
 | `bookorbit` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
@@ -272,7 +272,7 @@ motivo — e se mantém na mão.
 | `code-server` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `pairdrop` | yes | **none** + `User=65534` |
 | `grocy` | no | 6 (`chown`, `dac_override`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
-| `haproxy-manager` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
+| `haproxy-manager` | no | 5 (`chown`, `dac_override`, `kill`, `setgid`, `setuid`) |
 | `archivebox` | no | **none** + `UserNS=keep-id:uid=911,gid=911` |
 | `attic` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `attic-postgres` | yes | **none** + `User=70` |
@@ -497,6 +497,7 @@ mensagem prova por que ele não vai além.
 | `casa` | `DropCapability=ALL` sozinho | sai com 10 em `groupadd: failure while writing changes to /etc/gshadow`. As seis são necessárias, cada uma com seu erro: `chown` (`groupadd`), `dac_override` e `fowner` (`install -d -o` em `/DATA/AppData`, saída 1), `setuid` e `setgid` (`gosu`: `failed switching to "1000:1000"`) e `kill` — sem ela a parada leva 11 s e termina em `SIGKILL` (saída 137), porque o shutdown do entrypoint dá `pkill` nos processos do uid 1000 |
 | `casa` | sem `--cgroupns=host` | `Failed to identify the current container!` — o entrypoint procura o próprio id em `/proc/self/cgroup`, e um cgroup namespace privado não mostra nenhum. O plano B dele, um `sed` sobre o `mountinfo`, devolve `storage` (de `.../containers/storage/...`) no lugar do id e nunca chega à busca por hostname |
 | `casa` | `SAMBA=N` | nenhum efeito medido: com as seis capabilities o `smbd` não fica de pé de qualquer jeito, e as portas dele não são publicadas |
+| `zerobyte` | `SecurityLabelDisable` trocado por `level:s0:c0.c1023` | lê o volume `:Z` de outro container, mas uma pasta rotulada como as do usuário (`cache_home_t`, o mesmo caso de `rclone` e `secrets`) segue com `Permission denied`; o backup exigiria rerrotular as pastas do usuário, então `SecurityLabelDisable=true` fica |
 
 ## Notas por app
 
@@ -670,6 +671,8 @@ de 130 s num banco novo, porque o worker roda as migrações no primeiro início
 ### beszel
 
 **O agente é uma opção de instalação** (`agent`, regra 22): `plain` (o compose do projeto roda `henrygd/beszel-agent`, o padrão) ou `nvidia` (a imagem `-nvidia` que o projeto publica para leituras de GPU, com o `nvidia-smi` dentro). A Intel (`-intel`) não é oferecida: este host não tem GPU Intel para testar. Uma instalação anterior à opção é lida das units no host como `plain` (conferido num update em seco). A unit do agente é desejada pelo hub (o `Requires=beszel.service` na própria unit faz a instalação escrevê-la como `Wants=`, como antes), e os dois agentes dividem a pasta de dados com `:z`. **O agente NVIDIA roda com `SecurityLabelType=container_runtime_t`, como o comum** (2026-12-11; era `SecurityLabelDisable=true`). O motivo antigo era `exec container process /usr/bin/nvidia-smi: Permission denied`, mas isso só acontece quando o `nvidia-smi` é o *entrypoint* do container: iniciado por um processo que já roda dentro, como o agente faz, funciona. Medido numa GTX 1050 Ti com o dispositivo CDI: com o rótulo padrão a GPU aparece mas o socket é recusado (`connect: Permission denied`); com `label=disable` os dois funcionam; com `container_runtime_t` o socket responde (`/_ping` → `OK`), o binário do agente roda e a consulta exata que o agente usa (`nvidia-smi --query-gpu=index,name,temperature.gpu,memory.used,memory.total,utilization.gpu,power.draw`) devolve as leituras da placa. Depois exercitado de ponta a ponta, isolado (2026-12-11): um hub descartável (`henrygd/beszel`) e o agente com `container_runtime_t`, `no-new-privileges` e `--cap-drop=ALL` numa rede privada, o sistema registrado pela API do hub com a chave do agente: status `up`, e as estatísticas do hub trazem a GPU (`GeForce GTX 1050 Ti`, memória usada/total, utilização) e os containers.
+
+**O agente, medido** (0.21.2): `DropCapability=ALL`, `ReadOnly=true` e um `/tmp` de 16M estão na unit `plain`. Com o padrão do Podman, com tudo dropado e com a raiz somente leitura o agente respondeu igual por SSH (mesmas chaves de estatística, 17 containers lidos pelo socket) e o `/agent health` deu ok. O `Network=host` fica: os números de rede são os do host. O `nvidia` segue no padrão: não há GPU aqui para testar.
 
 ### collabora
 
@@ -1233,7 +1236,7 @@ O compose de produção é a página (nginx), a API, um worker Celery, um beat C
 
 ### haproxy-manager
 
-Uma imagem roda o supervisord com o gerenciador, o HAProxy, o Keepalived e o acme.sh, como root, e o entrypoint grava em `/etc/haproxy`, `/etc/keepalived` e na pasta do acme, então `ReadOnly=true` e `User=` estão fora. O compose do projeto acrescenta `NET_ADMIN`, `NET_BROADCAST` e `NET_RAW` para o Keepalived; rootless não teriam efeito na rede do host, então saem, e a imagem roda com seis capabilities (não reduzido mais). Usa `Network=host` como o compose do projeto (igual ao homebridge aqui), então não há nome no tsdproxy; o HAProxy não consegue abrir portas abaixo de 1024 a menos que o `ip_unprivileged_port_start` do host permita, e o IP virtual do Keepalived não funciona rootless (o log mostra `PermissionError … 'arping'` do watchdog, inofensivo sem Keepalived). O administrador vem do secret (`HAM_ADMIN_PASSWORD`), então o primeiro visitante não toma a interface. Medido: healthy, `POST /api/login` com a senha gerada 200 e com uma errada 401, o HAProxy subiu.
+Uma imagem roda o supervisord com o gerenciador, o HAProxy, o Keepalived e o acme.sh, como root, e o entrypoint grava em `/etc/haproxy`, `/etc/keepalived` e na pasta do acme, então `ReadOnly=true` e `User=` estão fora. O compose do projeto acrescenta `NET_ADMIN`, `NET_BROADCAST` e `NET_RAW` para o Keepalived; rootless não teriam efeito na rede do host, então saem, e a imagem roda com cinco capabilities, cada uma das seis anteriores tirada sozinha (2.6.2): sem `SETUID` o HAProxy morre com `Cannot set uid 997`, sem `SETGID` com `Cannot set gid 997`, sem `DAC_OVERRIDE` com `cannot bind UNIX socket (Permission denied) [/run/haproxy/admin.sock]`; sem `KILL` o reload deixa o worker antigo rodando e a parada leva 24 s em vez de 4; sem `CHOWN` o `haproxy.cfg` fica `0600 root:root` (e não `0640 root:haproxy`) e o bouncer do CrowdSec não receberia a configuração dele. `FOWNER` não é preciso (início, apply, reload, restart e um certificado enviado). Não exercitados: emissão ACME, Cloudflare Tunnel, CrowdSec e a instalação de pacote em tempo de execução do AD CS. Usa `Network=host` como o compose do projeto (igual ao homebridge aqui), então não há nome no tsdproxy; o HAProxy não consegue abrir portas abaixo de 1024 a menos que o `ip_unprivileged_port_start` do host permita, e o IP virtual do Keepalived não funciona rootless (o log mostra `PermissionError … 'arping'` do watchdog, inofensivo sem Keepalived). O administrador vem do secret (`HAM_ADMIN_PASSWORD`), então o primeiro visitante não toma a interface. Medido: healthy, `POST /api/login` com a senha gerada 200 e com uma errada 401, o HAProxy subiu.
 
 ### linkbreeze
 
