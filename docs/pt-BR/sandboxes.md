@@ -87,6 +87,19 @@ uma pasta comum copia os arquivos novos e alterados por cima da original e só l
 Além do `claude` há `codex` (`OPENAI_API_KEY`), `gemini` (`GEMINI_API_KEY`) e `shell` (sem agente e sem credencial). `codex` e
 `gemini` **não foram testados com as APIs reais**.
 
+## Um Docker Engine privado (`--engine`)
+
+```bash
+qh --sandbox create build --engine --apply
+```
+
+Podman dentro da microVM, com `docker` como apelido: o agente constrói imagens e sobe containers sem tocar no Podman do host. O
+armazenamento é um arquivo ext4 próprio (até 20 GiB, esparso) montado dentro da VM; as imagens ficam entre reinícios e saem com
+`rm --purge`. Os containers internos usam a rede da VM: a saída continua sendo o gateway, então o registry precisa estar na lista de
+hosts (Docker Hub, GHCR e Quay entram sozinhos). Programa que ignora as variáveis de proxy (o `wget` do BusyBox com HTTPS) não sai.
+A unit mantém as capacidades que o `newuidmap` e a montagem do disco pedem (`SYS_ADMIN`): a fronteira é a microVM, e o processo do
+agente roda com o usuário dele. Medido no kit `claude` (pull, run, build, reinício); o Podman lá é o do Debian bookworm (4.3).
+
 ## O que ele não faz
 
 - **No modo login a credencial está dentro da VM**: um processo do sandbox pode ler o login. O modo inject é o que a mantém fora.

@@ -1,0 +1,13 @@
+
+# -- the private engine (--engine): Podman inside the microVM, `docker` as its alias --------------------------------------
+USER root
+RUN apt-get -o Acquire::ForceIPv4=true update \
+    && apt-get -o Acquire::ForceIPv4=true install -y --no-install-recommends podman podman-docker uidmap fuse-overlayfs crun netavark e2fsprogs \
+    && rm -rf /var/lib/apt/lists/* \
+    && touch /etc/containers/nodocker \
+    && echo "@USER@:100000:65536" > /etc/subuid && echo "@USER@:100000:65536" > /etc/subgid \
+    && mkdir -p /var/lib/engine /engine
+COPY init.sh /usr/local/bin/qh-engine-init
+COPY storage.conf /etc/containers/qh-storage.conf
+COPY containers.conf /etc/containers/containers.conf
+RUN chmod 755 /usr/local/bin/qh-engine-init

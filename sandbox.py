@@ -32,6 +32,12 @@ HOST = re.compile(r"(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a
 HANDLER = "run.oci.handler=krun"
 INJECT = ("api-key", "oauth", "bearer", "goog-key")     # how the gateway puts the real key in: x-api-key; a bearer plus Anthropic's oauth beta; a plain bearer; x-goog-api-key
 VERBS = ("create", "start", "stop", "rm", "ls", "attach", "credential", "allow", "pull")
+ENGINE = KITS / "engine"     # what --engine adds to a kit's image (not a kit: no sandbox.json)
+ENGINE_FILES = ("init.sh", "storage.conf", "containers.conf")
+ENGINE_GB = 20               # the engine's disk: a sparse file, it takes what is used
+# the registries the engine may pull from, added to the sandbox's list (`qh --sandbox allow` adds others)
+ENGINE_EGRESS = ("registry-1.docker.io", "auth.docker.io", "production.cloudflare.docker.com", "production.cloudfront.docker.com", "ghcr.io", "pkg-containers.githubusercontent.com",
+                 "quay.io", "cdn01.quay.io", "cdn02.quay.io", "cdn03.quay.io")
 CLONE_MAX = 2 << 30          # a folder copied into a sandbox: past this it is not a project folder
 # A workspace handed over from the host: never the system, never the places that hold the person's secrets.
 SYSTEM_PATHS = ("/", "/etc", "/usr", "/bin", "/sbin", "/lib", "/lib64", "/boot", "/dev", "/proc", "/sys", "/var", "/run", "/root", "/opt", "/srv", "/tmp")
@@ -224,15 +230,26 @@ def egress_for(d, login, extra=()):
 
 # -- the units -----------------------------------------------------------------------------------------------------------
 
-def render_build(kit, d):
-    """The `.build` unit of the kit's image: one per kit, shared by its sandboxes."""
+def image_name(kit, engine=False):
+    return f"sandbox-{kit}-engine" if engine else f"sandbox-{kit}"
+
+
+def engine_containerfile(kit, d, root=None):
+    """The kit's Containerfile with the private engine on top (Podman inside the microVM)."""
+    pasta = Path(root) / "engine" if root else ENGINE
+    return (kit_dir(kit, root) / "Containerfile").read_text() + (pasta / "Containerfile.part").read_text().replace("@USER@", d["user"]["name"])
+
+
+def render_build(kit, d, engine=False):
+    """The `.build` unit of the kit's image: one per kit (and one more for the kit with the engine), shared by its sandboxes."""
+    img = image_name(kit, engine)
     return f"""[Unit]
-Description=Sandbox image of the kit {kit} ({d['title']} {d['agent']['version']})
+Description=Sandbox image of the kit {kit} ({d['title']} {d['agent']['version']}){' with a private engine' if engine else ''}
 
 [Build]
-ImageTag=localhost/sandbox-{kit}:{d['agent']['version']}
-File=%h/.config/containers/volumes/sandbox-kit-{kit}/build/Containerfile
-SetWorkingDirectory=%h/.config/containers/volumes/sandbox-kit-{kit}/build
+ImageTag=localhost/{img}:{d['agent']['version']}
+File=%h/.config/containers/volumes/sandbox-kit-{kit}{'-engine' if engine else ''}/build/Containerfile
+SetWorkingDirectory=%h/.config/containers/volumes/sandbox-kit-{kit}{'-engine' if engine else ''}/build
 
 [Service]
 TimeoutStartSec=1800
@@ -300,7 +317,7 @@ def render_gateway_env(d, login, cred_env):
             f"GATEWAY_DNS={','.join(d['gateway']['dns'])}\n")
 
 
-def render_container(nome, kit, d, workspace=None, cpus=None, ram_mib=None, cred_env=None, login=False):
+def render_container(nome, kit, d, workspace=None, cpus=None, ram_mib=None, cred_env=None, login=False, engine=False):
     """The unit of one sandbox: a krun microVM on the network with no way out. The workspace is a folder of the sandbox's own (`work/`) unless
     `workspace` hands over a host folder. In inject mode it holds only the token of its own; with `login` it has no credential and the person
     signs in inside (`/login`), what it is given staying in the agent's own home folder."""
@@ -312,6 +329,14 @@ def render_container(nome, kit, d, workspace=None, cpus=None, ram_mib=None, cred
     linha_segredo = "" if login else f"Secret={token_secret(nome)},type=env,target={d['gateway']['modes'][cred_env]['sandbox_env']}\n"
     trabalho = f"{workspace}:{d['workdir']}:z" if workspace else f"%h/.config/containers/volumes/sandbox-{nome}/work:{d['workdir']}:Z"
     exec_ = " ".join(d["command"])
+    # The engine: root inside the microVM only to mount its disk, then the agent's user (the init). newuidmap is setuid, so no NoNewPrivileges, and the
+    # inner containers need the default capabilities; the boundary is the microVM.
+    if engine:
+        motor = f"User=0:0\nEntrypoint=/usr/local/bin/qh-engine-init\nVolume=%h/.config/containers/volumes/sandbox-{nome}/engine:/engine:Z\n"
+        endurecer = "ReadOnly=true\nTmpfs=/tmp:size=512M\nAddCapability=SYS_ADMIN\nPidsLimit=2048"
+    else:
+        motor = ""
+        endurecer = "ReadOnly=true\nTmpfs=/tmp:size=512M\nDropCapability=ALL\nPidsLimit=512\nNoNewPrivileges=true"
     return f"""[Unit]
 Description=Sandbox {nome} ({d['title']} {d['agent']['version']}) in a microVM
 # check: ignore health a microVM takes no `podman exec`, which is what a health probe runs: it is watched by `qh --sandbox ls`, entered with `podman attach`
@@ -319,7 +344,7 @@ Requires=sandbox-{nome}-gw.service
 After=sandbox-{nome}-gw.service
 
 [Container]
-Image=sandbox-{kit}.build
+Image={image_name(kit, engine)}.build
 ContainerName=sandbox-{nome}
 Exec={exec_}
 PodmanArgs=--tty --interactive
@@ -332,48 +357,47 @@ Volume={trabalho}
 Volume=%h/.config/containers/volumes/sandbox-{nome}/home:{home_dir}:Z
 WorkingDir={d['workdir']}
 UserNS=keep-id:uid={uid},gid={uid}
-
+{motor}
 Annotation={HANDLER}
 Annotation=krun.cpus={cpus}
 Annotation=krun.ram_mib={ram_mib}
 
-ReadOnly=true
-Tmpfs=/tmp:size=512M
-DropCapability=ALL
-PidsLimit=512
-NoNewPrivileges=true
+{endurecer}
 
 [Service]
 Restart=always
-TimeoutStartSec=1860
+TimeoutStartSec={3660 if engine else 1860}
 """
 
 
-def render_env(nome, d, login=False):
+def render_env(nome, d, login=False, engine=False):
     """The sandbox's variables: the kit's, the way out (the proxy: only tunnels to the allowed hosts), and in inject mode the model API at the gateway."""
     gw = f"sandbox-{nome}-gw"
     proxy = f"http://{gw}:8080"
     linhas = dict(d.get("env") or {})
     linhas.update({"HTTPS_PROXY": proxy, "HTTP_PROXY": proxy, "https_proxy": proxy, "http_proxy": proxy, "NO_PROXY": f"{gw},localhost,127.0.0.1", "no_proxy": f"{gw},localhost,127.0.0.1",
                    "NODE_USE_ENV_PROXY": "1"})
+    if engine:
+        linhas.update({"QH_UID": str(d["user"]["uid"]), "QH_ENGINE_GB": str(ENGINE_GB), "HOME": d["user"]["home"], "XDG_RUNTIME_DIR": "/tmp/run",
+                       "TMPDIR": "/var/lib/engine/tmp", "CONTAINERS_STORAGE_CONF": "/etc/containers/qh-storage.conf"})
     if not login:
         linhas[d["gateway"]["base_url_env"]] = f"http://{gw}:8080"
     return "".join(f"{k}={v}\n" for k, v in sorted(linhas.items()))
 
 
-def render(nome, kit, d, extra_egress=(), inject_secret=None, **kw):
+def render(nome, kit, d, extra_egress=(), inject_secret=None, engine=False, **kw):
     """{name: text} of the files of one sandbox: the units, the env files and the list of hosts. Pure; `create` writes them. `inject_secret` is the
     Podman secret with the real credential (inject mode); without it the sandbox is in login mode."""
     login = inject_secret is None or not d["model"]
     cred_env = kw.get("cred_env") or d["credential"]["default"]
     return {
-        f"sandbox-{kit}.build": render_build(kit, d),
-        f"sandbox-{nome}.container": render_container(nome, kit, d, login=login, **kw),
+        f"{image_name(kit, engine)}.build": render_build(kit, d, engine),
+        f"sandbox-{nome}.container": render_container(nome, kit, d, login=login, engine=engine, **kw),
         f"sandbox-{nome}-net.network": render_network(nome),
         f"sandbox-{nome}-gw.container": render_gateway(nome, kit, d, inject_secret=inject_secret),
-        f"sandbox-{nome}.env": render_env(nome, d, login=login),
+        f"sandbox-{nome}.env": render_env(nome, d, login=login, engine=engine),
         f"sandbox-{nome}-gw.env": render_gateway_env(d, login, cred_env),
-        f"sandbox-{nome}.egress": "".join(h + "\n" for h in egress_for(d, login, extra_egress)),
+        f"sandbox-{nome}.egress": "".join(h + "\n" for h in egress_for(d, login, [*(ENGINE_EGRESS if engine else ()), *extra_egress])),
     }
 
 
@@ -400,7 +424,7 @@ def check_host(host):
 
 
 def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_env=None, root=None, secret_exists=lambda n: False, no_credential=False,
-                allow=(), store_secret=None, clone=None):
+                allow=(), store_secret=None, clone=None, engine=False):
     """([(description, fn)], [warnings], [errors]) for creating a sandbox. Nothing is written here; the steps do.
 
     Two modes. With the kit's credential kept (`qh --sandbox credential`) the sandbox is in INJECT mode: it holds only a token of its own and
@@ -439,7 +463,7 @@ def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_e
     segredo = secret_name(kit, cred_env) if d["model"] else None
     inject = bool(d["model"]) and not no_credential and secret_exists(segredo)
     login = not inject
-    arquivos = render(nome, kit, d, extra_egress=tuple(allow), inject_secret=segredo if inject else None, workspace=workspace, cpus=cpus, ram_mib=ram_mib, cred_env=cred_env)
+    arquivos = render(nome, kit, d, extra_egress=tuple(allow), inject_secret=segredo if inject else None, workspace=workspace, cpus=cpus, ram_mib=ram_mib, cred_env=cred_env, engine=engine)
     avisos = []
     if not d["model"]:
         avisos.append(f"{d['title']}: no agent and no model API here, only a shell in a microVM whose way out is the gateway's list of hosts")
@@ -459,6 +483,10 @@ def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_e
                       "a `.env` or a key file in the folder goes with it")
         if sujo:
             avisos.append(f"{clone} has {sujo} uncommitted change(s): they are NOT in the clone (commit them first if the agent should have them)")
+    if engine:
+        avisos.append(f"a private engine (`docker` is Podman) inside the microVM, with a disk of its own (up to {ENGINE_GB} GiB, sparse); the agent's process starts as its "
+                      "user, but the unit keeps the capabilities the engine needs (the boundary is the microVM). Image registries are added to the hosts list: "
+                      "what the inner containers may pull from, they may also send to")
     avisos.append(f"the way out is the gateway: only {', '.join(egress_for(d, login, allow)[:4])}... and the model API (list: {p['egress']}; edit it, `qh --sandbox allow {nome} HOST` adds one)")
 
     def gravar(destino, texto, modo=0o644):
@@ -468,12 +496,16 @@ def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_e
             fh.write(texto)
         os.chmod(destino, modo)
 
-    kit_pasta = Path(home) / ".config/containers/volumes" / f"sandbox-kit-{kit}" / "build/Containerfile"
+    img = image_name(kit, engine)
+    kit_pasta = Path(home) / ".config/containers/volumes" / f"sandbox-kit-{kit}{'-engine' if engine else ''}" / "build/Containerfile"
+    subpastas = ("home", "work", "gateway", *(("engine",) if engine else ()))
     passos = [
-        (f"mkdir -p {p['volumes']}/{{home,work,gateway}}  (the agent's home, its workspace unless you hand a folder over, and the gateway's list of hosts)",
-         lambda: [(p["volumes"] / x).mkdir(parents=True, exist_ok=True) for x in ("home", "work", "gateway")]),
-        (f"write {p['units'] / ('sandbox-' + kit + '.build')}  (the image of the kit, shared)", lambda: gravar(p["units"] / f"sandbox-{kit}.build", arquivos[f"sandbox-{kit}.build"])),
-        (f"copy sandboxes/{kit}/Containerfile -> {kit_pasta}", lambda: gravar(kit_pasta, (kit_dir(kit, root) / "Containerfile").read_text())),
+        (f"mkdir -p {p['volumes']}/{{{','.join(subpastas)}}}  (the agent's home, its workspace unless you hand a folder over, the gateway's list of hosts{', the engine disk' if engine else ''})",
+         lambda: [(p["volumes"] / x).mkdir(parents=True, exist_ok=True) for x in subpastas]),
+        (f"write {p['units'] / (img + '.build')}  (the image of the kit, shared)", lambda: gravar(p["units"] / f"{img}.build", arquivos[f"{img}.build"])),
+        (f"write {kit_pasta}" + ("  (the kit's Containerfile plus the engine, and its files)" if engine else f"  (sandboxes/{kit}/Containerfile)"),
+         lambda: (gravar(kit_pasta, engine_containerfile(kit, d, root) if engine else (kit_dir(kit, root) / "Containerfile").read_text()),
+                  [gravar(kit_pasta.parent / f, ((Path(root) / "engine" if root else ENGINE) / f).read_text()) for f in (ENGINE_FILES if engine else ())])),
         (f"copy sandboxes/gateway.py -> {p['gateway_code']}  (shared by every sandbox's gateway, read-only in it)",
          lambda: gravar(p["gateway_code"], ((Path(root) if root else KITS) / "gateway.py").read_text())),
         (f"write {p['network']}  (Internal=true: no route out)", lambda: gravar(p["network"], arquivos[f"sandbox-{nome}-net.network"])),
@@ -495,7 +527,7 @@ def plan_create(home, nome, kit, workspace=None, cpus=None, ram_mib=None, cred_e
     passos.append((f"record the sandbox in {p['record']}",
                    lambda: save_record(home, {**load_record(home), nome: {"kit": kit, "workspace": workspace or None, "credential": cred_env, "mode": "inject" if inject else "login",
                                                                           "cpus": cpus or d["resources"]["cpus"], "ram_mib": ram_mib or d["resources"]["ram_mib"],
-                                                                          "agent": d["agent"]["version"], **info}})))
+                                                                          "agent": d["agent"]["version"], "engine": bool(engine), **info}})))
     return passos, avisos, []
 
 
@@ -528,7 +560,9 @@ def plan_remove(home, nome, purge=False, root=None, rmi=None, drop_secret=None):
     import shutil
     p = paths(home, nome)
     kit = rec[nome].get("kit", "")
-    outros = [n for n, r in rec.items() if n != nome and r.get("kit") == kit]
+    motor = bool(rec[nome].get("engine"))
+    outros = [n for n, r in rec.items() if n != nome and r.get("kit") == kit and bool(r.get("engine")) == motor]     # who shares the same image
+    img = image_name(kit, motor)
     ultimo = len(rec) == 1
     passos = []
     for chave in ("container", "gateway", "network", "env", "gateway_env"):
@@ -537,10 +571,10 @@ def plan_remove(home, nome, purge=False, root=None, rmi=None, drop_secret=None):
     if rec[nome].get("mode") == "inject" and drop_secret:
         passos.append((f"podman secret rm {token_secret(nome)}", lambda: drop_secret(token_secret(nome))))
     if not outros:
-        build = p["units"] / f"sandbox-{kit}.build"
+        build = p["units"] / f"{img}.build"
         if build.exists():
             passos.append((f"rm {build}  (no other sandbox uses the kit's image)", lambda: build.unlink()))
-        pasta_kit = Path(home) / ".config/containers/volumes" / f"sandbox-kit-{kit}"
+        pasta_kit = Path(home) / ".config/containers/volumes" / f"sandbox-kit-{kit}{'-engine' if motor else ''}"
         if pasta_kit.exists():
             passos.append((f"rm -rf {pasta_kit}  (the Containerfile copy the build read)", lambda: shutil.rmtree(pasta_kit, ignore_errors=True)))
     if ultimo and p["units"].is_dir():
@@ -553,7 +587,7 @@ def plan_remove(home, nome, purge=False, root=None, rmi=None, drop_secret=None):
     if not outros:
         try:
             d = load_kit(kit, root)
-            imagens.append((f"localhost/sandbox-{kit}:{d['agent']['version']}", "the kit's image, ~1 GB, no other sandbox uses it; the next start builds it again"))
+            imagens.append((f"localhost/{img}:{d['agent']['version']}", "the kit's image, ~1 GB, no other sandbox uses it; the next start builds it again"))
             if ultimo:
                 imagens.append((d["gateway"]["image"], "the gateway's image, no sandbox left"))
         except ValueError:
@@ -906,6 +940,7 @@ def selftest():
         assert plan_remove(home, "demo")[2]
     _selftest_clone()
     _selftest_kits()
+    _selftest_engine()
     print("sandbox selftest: ok")
 
 
@@ -936,6 +971,37 @@ def _selftest_kits():
         for desc, fn in passos:
             fn()
         assert load_record(Path(tmp))["sh"]["mode"] == "login", "a shell has no credential to inject"
+
+
+def _selftest_engine():
+    """--engine: its own image, a disk, the units it needs and only those, and a removal that does not take the plain kit's image along."""
+    import tempfile
+    d = load_kit("claude")
+    arq = render("e", "claude", d, engine=True)
+    u = arq["sandbox-e.container"]
+    for linha in ("Image=sandbox-claude-engine.build", "User=0:0", "Entrypoint=/usr/local/bin/qh-engine-init", "AddCapability=SYS_ADMIN",
+                  "Volume=%h/.config/containers/volumes/sandbox-e/engine:/engine:Z", "ReadOnly=true", "UserNS=keep-id:uid=1000,gid=1000"):
+        assert linha in u, linha
+    assert "DropCapability" not in u and "NoNewPrivileges" not in u
+    assert "QH_UID=1000" in arq["sandbox-e.env"] and "CONTAINERS_STORAGE_CONF=" in arq["sandbox-e.env"] and "registry-1.docker.io" in arq["sandbox-e.egress"]
+    assert "ImageTag=localhost/sandbox-claude-engine:2.1.346" in arq["sandbox-claude-engine.build"]
+    plano = render("s", "claude", d)
+    assert "registry-1.docker.io" not in plano["sandbox-s.egress"] and "DropCapability=ALL" in plano["sandbox-s.container"] and "User=0" not in plano["sandbox-s.container"]
+    cf = engine_containerfile("claude", d)
+    assert cf.startswith("# Claude Code") and "podman-docker" in cf and "node:100000:65536" in cf and "@USER@" not in cf
+    with tempfile.TemporaryDirectory() as tmp:
+        home = Path(tmp)
+        for nome, motor in (("um", True), ("dois", False)):
+            for desc, fn in plan_create(home, nome, "claude", engine=motor)[0]:
+                fn()
+        ctx = home / ".config/containers/volumes/sandbox-kit-claude-engine/build"
+        assert all((ctx / f).is_file() for f in ("Containerfile", *ENGINE_FILES)) and (paths(home, "um")["volumes"] / "engine").is_dir()
+        tirados = []
+        passos = plan_remove(home, "um", purge=True, rmi=tirados.append)[0]
+        for desc, fn in passos:
+            fn()
+        assert tirados == ["localhost/sandbox-claude-engine:2.1.346"], tirados
+        assert not ctx.exists() and (home / ".config/containers/volumes/sandbox-kit-claude/build/Containerfile").is_file()
 
 
 def _selftest_clone():

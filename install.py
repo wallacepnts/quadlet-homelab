@@ -6988,7 +6988,7 @@ def run_sandbox(a):
         return 0
     if verbo == "create":
         kit = a.kit or "claude"
-        passos, avisos, erros = sandbox.plan_create(home, nome, kit, workspace=a.workspace, clone=a.clone, cpus=a.cpus, ram_mib=a.ram, cred_env=a.credential_env,
+        passos, avisos, erros = sandbox.plan_create(home, nome, kit, workspace=a.workspace, clone=a.clone, engine=a.engine, cpus=a.cpus, ram_mib=a.ram, cred_env=a.credential_env,
                                                     secret_exists=secret_exists if not SANDBOX else (lambda n: Path(home, ".config/containers/secrets/sandbox", n + ".txt").is_file()),
                                                     no_credential=a.no_credential, allow=a.allow or (), store_secret=lambda n, v: store_sandbox_secret(home, n, v))
     else:
@@ -7165,6 +7165,7 @@ def main():
     ap.add_argument("--ram", type=int, metavar="MIB", help=loc("with --sandbox create: memory of the microVM in MiB (default: the kit's)"))
     ap.add_argument("--allow", action="append", metavar="HOST", help=loc("with --sandbox create or allow: one more host the sandbox's gateway lets a tunnel reach (repeat for more)"))
     ap.add_argument("--clone", metavar="PATH", help=loc("with --sandbox create: the agent works on a COPY of this folder (a git repository is cloned); bring its work back with --sandbox pull"))
+    ap.add_argument("--engine", action="store_true", help=loc("with --sandbox create: a private engine (`docker` is Podman) inside the microVM, with a disk of its own"))
     ap.add_argument("--no-credential", action="store_true", help=loc("with --sandbox create: no key in the unit; sign in inside the sandbox (/login, a subscription works)"))
     ap.add_argument("--credential-env", metavar="VAR", help=loc("with --sandbox create or credential: the variable the agent reads its credential from (default: the kit's)"))
     ap.add_argument("--tailnet-key", action="store_true",

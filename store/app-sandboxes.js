@@ -29,6 +29,7 @@ const SBX_T = {
     removing: (n) => `Removendo o sandbox ${n}`, allowing: (n) => `Permitindo hosts em ${n}`, saving: "Guardando a credencial",
     consoleTitle: (n) => `Console de ${n}`, consoleOff: "Ligue o sandbox para abrir o console.", close: "Fechar o console",
     needName: "Dê um nome ao sandbox.", needPath: "Diga o caminho da pasta.",
+    nEngine: "Docker Engine privado (Podman dentro da microVM; `docker` funciona)", nEngineHint: "um disco próprio de até 20 GiB (ocupa o que usar). Os registries de imagens entram na lista de hosts; a primeira ligada constrói a imagem (minutos)", engineTag: "motor",
     nClone: "Trabalhar numa cópia de uma pasta minha (um repositório git é clonado)", nCloneHint: "o agente nunca vê a original; o trabalho volta só quando você pede (Trazer mudanças)",
     cloneOf: "cópia de", changes: "Mudanças", pullDesc: "Traz o trabalho do agente de volta. Num repositório git, os commits dele entram na original como refs/sandbox/<nome>/<branch> (nenhuma branch sua se mexe); numa pasta comum, os arquivos novos e alterados são copiados por cima. Veja primeiro.",
     pullSee: "Ver o que mudou", pullGo: "Trazer", pulling: (n) => `Mudanças de ${n}`, pullingApply: (n) => `Trazendo as mudanças de ${n}`, noModel: "Este kit é só um shell: sem agente, sem credencial.",
@@ -59,6 +60,7 @@ const SBX_T = {
     removing: (n) => `Removing the sandbox ${n}`, allowing: (n) => `Allowing hosts in ${n}`, saving: "Keeping the credential",
     consoleTitle: (n) => `Console of ${n}`, consoleOff: "Start the sandbox to open the console.", close: "Close the console",
     needName: "Give the sandbox a name.", needPath: "Say the path of the folder.",
+    nEngine: "A private Docker Engine (Podman inside the microVM; `docker` works)", nEngineHint: "a disk of its own, up to 20 GiB (it takes what is used). Image registries are added to the hosts list; the first start builds the image (minutes)", engineTag: "engine",
     nClone: "Work on a copy of a folder of mine (a git repository is cloned)", nCloneHint: "the agent never sees the original; the work comes back only when you ask (Bring the changes)",
     cloneOf: "copy of", changes: "Changes", pullDesc: "Brings the agent's work back. In a git repository its commits go into the original as refs/sandbox/<name>/<branch> (no branch of yours moves); in a plain folder the new and changed files are copied over. Look first.",
     pullSee: "See what changed", pullGo: "Bring them", pulling: (n) => `Changes of ${n}`, pullingApply: (n) => `Bringing the changes of ${n}`, noModel: "This kit is only a shell: no agent, no credential.",
@@ -109,6 +111,7 @@ function sbxCard(b) {
   return h("div", { class: "sbx-card" },
     h("div", { class: "sbx-head" }, sbxStateDot(b.state), h("strong", {}, b.name), h("span", { class: "muted" }, `${b.kit} ${b.agent}`),
       h("span", { class: `badge ${b.mode === "inject" ? "ok" : "warn"}`, title: (ts("modeTip")[b.mode] || "") }, ts("mode")[b.mode] || b.mode || "?"),
+      b.engine ? h("span", { class: "badge plain" }, ts("engineTag")) : null,
       h("span", { class: "muted" }, `${ts("state")[b.state] || b.state}`)),
     h("p", { class: "muted sbx-meta" }, `${b.workspace ? `${ts("handed")}: ${b.workspace}` : b.clone ? `${ts("cloneOf")}: ${b.clone}` : ts("ownFolder")} · ${b.cpus} CPU · ${b.ram_mib} MiB`),
     h("div", { class: "row sbx-actions" },
@@ -214,6 +217,7 @@ function sbxBuildPage() {
   const inject = h("input", { type: "radio", name: "sbx-cred", id: "sbx-inject" });
   const login = h("input", { type: "radio", name: "sbx-cred", id: "sbx-login", checked: true });
   for (const r of [inject, login]) r.addEventListener("change", () => { S.sbxModoEscolhido = true; });
+  const motor = h("input", { type: "checkbox", id: "sbx-engine" });
   const allow = h("textarea", { id: "sbx-allow", rows: "3", spellcheck: "false", placeholder: "example.org\n*.example.net", "aria-label": ts("nAllow") });
   const cpus = h("input", { id: "sbx-cpus", type: "number", min: "1", step: "1", "aria-label": ts("nCpus") });
   const ram = h("input", { id: "sbx-ram", type: "number", min: "512", step: "256", "aria-label": ts("nRam") });
@@ -227,6 +231,7 @@ function sbxBuildPage() {
                     allow: allow.value.split("\n").map((x) => x.trim().toLowerCase()).filter(Boolean) };
     if (hand.checked) corpo.workspace = caminho.value.trim();
     if (clone.checked) corpo.clone = caminho.value.trim();
+    if (motor.checked) corpo.engine = true;
     if (cpus.value) corpo.cpus = Number(cpus.value);
     if (ram.value) corpo.ram_mib = Number(ram.value);
     try { await sbxJob(ts("creating")(n), corpo); nome.value = ""; } catch (e) { aviso.textContent = String(e.message); }
@@ -243,6 +248,7 @@ function sbxBuildPage() {
       h("div", { class: "sbx-group" }, h("strong", {}, ts("nWorkspace")), h("label", { class: "check sbx-opt" }, own, ` ${ts("nOwn")}`), h("label", { class: "check sbx-opt" }, clone, ` ${ts("nClone")}`), h("label", { class: "check sbx-opt" }, hand, ` ${ts("nHand")}`), caminhoBox),
       h("div", { class: "sbx-group", id: "sbx-modegroup" }, h("strong", {}, ts("nMode")), credVar, h("label", { class: "check sbx-opt" }, inject, ` ${ts("nInject")}`), h("label", { class: "check sbx-opt" }, login, ` ${ts("nLogin")}`)),
       h("p", { class: "muted", id: "sbx-nomodel", hidden: true }, ts("noModel")),
+      h("div", { class: "sbx-group" }, h("label", { class: "check sbx-opt" }, motor, ` ${ts("nEngine")}`), h("small", { class: "muted" }, ts("nEngineHint"))),
       h("label", { class: "field" }, ts("nAllow"), allow, h("small", { class: "muted" }, ts("nAllowHint"))),
       h("div", { class: "sbx-two" }, h("label", { class: "field" }, ts("nCpus"), cpus), h("label", { class: "field" }, ts("nRam"), ram)),
       aviso, h("div", { class: "sbx-go" }, criar)));

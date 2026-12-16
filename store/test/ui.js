@@ -88,7 +88,7 @@ const rotas = {
     { name: "shell", title: "Shell", description: "d", agent: "1.0.0", model: false, cli: "claude", resources: { cpus: 2, ram_mib: 4096 },
       credential: { envs: [], default: null, kept: {} }, egress: [] }],
     sandboxes: [{ name: "demo", kit: "claude", agent: "2.1.346", mode: "login", state: "active", workspace: null, clone: null, cpus: 2, ram_mib: 4096, egress: ["github.com"] },
-                { name: "cop", kit: "codex", agent: "0.178.0", mode: "inject", state: "inactive", workspace: null, clone: "/home/u/proj", cpus: 2, ram_mib: 4096, egress: [] }] },
+                { name: "cop", kit: "codex", agent: "0.178.0", mode: "inject", engine: true, state: "inactive", workspace: null, clone: "/home/u/proj", cpus: 2, ram_mib: 4096, egress: [] }] },
   "/api/disk": { bytes: 5 * 1048576, paths: [] },
   "/api/arch": { host: "arm64", runs: ["amd64"], units: [{ unit: "homebox", ok: false }] },
   "/api/links": { links: [{ kind: "repo", url: "https://github.com/o/r" }, { kind: "docs", url: "https://docs.example.org/r" },
@@ -962,10 +962,12 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   confere($("sbx-modegroup").hidden === true && $("sbx-nomodel").hidden === false, "sandboxes: o kit shell esconde a escolha de credencial");
   $("sbx-kit").value = "codex"; $("sbx-kit").listeners.change();
   confere($("sbx-modegroup").hidden === false && $("sbx-inject").disabled === false && $("sbx-credvar").hidden === true, "sandboxes: o kit com a credencial guardada libera o modo inject (uma variável só: sem seletor)");
+  $("sbx-engine").checked = true;
+  confere(/motor/.test($("sbx-list").textContent), "sandboxes: o cartão marca quem tem o motor");
   $("sbx-clone").checked = true; $("sbx-clone").listeners.change(); $("sbx-path").value = "/home/u/proj"; $("sbx-name").value = "novo";
   porTexto($("sandboxes-page"), "Criar sandbox")[0].listeners.click(); await esperar(60);
   const pc = posts.filter((x) => (x.rota || x.url || "").includes("sandboxes")).pop();
-  confere(pc && pc.corpo.action === "create" && pc.corpo.clone === "/home/u/proj" && pc.corpo.workspace === undefined && pc.corpo.kit === "codex" && pc.corpo.no_credential === false, `sandboxes: criar com cópia manda clone e não workspace (${JSON.stringify(pc && pc.corpo)})`);
+  confere(pc && pc.corpo.action === "create" && pc.corpo.clone === "/home/u/proj" && pc.corpo.workspace === undefined && pc.corpo.kit === "codex" && pc.corpo.no_credential === false && pc.corpo.engine === true, `sandboxes: criar com cópia manda clone e não workspace (${JSON.stringify(pc && pc.corpo)})`);
   api.setView("apps");
 
   // backup before updating: a box that shows only when there is data and something to update, and rides along

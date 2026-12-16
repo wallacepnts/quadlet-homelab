@@ -92,6 +92,19 @@ The sandbox works on a copy (a `git clone` for a repository: commits, not uncomm
 what you want. It never runs git inside the sandbox's folder (the sandbox wrote its config). `pull` of a plain folder copies new and
 changed files over the original and only lists deletions. A `.env` in the folder goes into the copy.
 
+## A private Docker Engine (`--engine`)
+
+```bash
+qh --sandbox create build --engine --apply
+```
+
+Podman inside the microVM, with `docker` as its alias: the agent builds images and runs containers without touching the host's
+Podman. Its storage is an ext4 file of its own (up to 20 GiB, sparse) mounted inside the VM, so images stay between restarts and go
+with `rm --purge`. Inner containers share the VM's network: the way out is still the gateway, so a registry must be on the hosts list
+(Docker Hub, GHCR and Quay are added). A program that does not use the proxy variables (BusyBox `wget` with HTTPS) does not get out.
+The engine's unit keeps the capabilities that `newuidmap` and the disk mount need (`SYS_ADMIN`): the boundary is the microVM, the
+agent's process runs as its user. Measured with the `claude` kit (pull, run, build, restart); the Podman there is Debian bookworm's (4.3).
+
 ## What it does not do
 
 - **In login mode the credential is inside the VM**: a process in the sandbox can read the sign-in. Inject mode is the one that keeps it out.

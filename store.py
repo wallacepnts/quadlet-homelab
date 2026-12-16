@@ -3131,7 +3131,7 @@ def sandboxes_state():
         arq = SBX.paths(casa, n)["egress"]
         egress = [l.strip() for l in arq.read_text().splitlines() if l.strip()] if arq.is_file() else []
         caixas.append({"name": n, "kit": r.get("kit"), "agent": r.get("agent"), "mode": r.get("mode"), "state": estado, "workspace": r.get("workspace"),
-                       "cpus": r.get("cpus"), "ram_mib": r.get("ram_mib"), "egress": egress, "clone": (r.get("clone") or {}).get("source")})
+                       "cpus": r.get("cpus"), "ram_mib": r.get("ram_mib"), "egress": egress, "clone": (r.get("clone") or {}).get("source"), "engine": bool(r.get("engine"))})
     return {"krun": bool(shutil.which("krun") or Path("/usr/bin/krun").exists()), "kits": kits, "sandboxes": caixas, "prefix": bool(PREFIX)}
 
 
@@ -4424,6 +4424,8 @@ class Handler(BaseHTTPRequestHandler):
                 args += ["--credential-env", env_]
             if d.get("no_credential"):
                 args.append("--no-credential")
+            if d.get("engine") is True:
+                args.append("--engine")
             hosts = d.get("allow") or []
             if not isinstance(hosts, list) or len(hosts) > 50:
                 return erro(loc("the hosts are a list"))
@@ -7125,6 +7127,14 @@ def selftest():
             assert sbp({"action": "pull", "name": "caixa"})[0] == 400, "pull needs a sandbox made with a clone"
             assert sbp({"action": "pull", "name": "ghost"})[0] == 400
             assert sbp({"action": "credential", "kit": "shell", "value": "x" * 20})[0] == 400, "the shell kit has no credential"
+            st, _, c = sbp({"action": "create", "name": "motor", "engine": True, "no_credential": True})
+            assert st in (200, 202), c
+            for _ in range(150):
+                est = json.loads(pedir(f"/api/job/{json.loads(c)['job']}", headers=ok)[2])
+                if est["rc"] is not None:
+                    break
+                time.sleep(0.2)
+            assert est["rc"] == 0 and SBX.load_record(Path(tmp))["motor"]["engine"] is True, est["output"][-300:]
             kits_api = [k["name"] for k in json.loads(pedir("/api/sandboxes", headers=ok)[2])["kits"]]
             assert kits_api == ["claude", "codex", "gemini", "shell"], kits_api
             apagados_ts = []

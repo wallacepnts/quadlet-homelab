@@ -1444,14 +1444,15 @@ def check_sandboxes(exigido=False):
             d = sandbox.load_kit(kit)
         except ValueError:
             continue
-        for rotulo, segredo in (("inject", "sandbox-sample-credential"), ("login", None)):
-            arquivos = sandbox.render("sample", kit, d, inject_secret=segredo)
+        for rotulo, segredo, motor in (("inject", "sandbox-sample-credential", False), ("login", None, False), ("engine", None, True)):
+            arquivos = sandbox.render("sample", kit, d, inject_secret=segredo, engine=motor)
+            # the engine needs setuid newuidmap and the default capabilities inside the microVM, and SYS_ADMIN to mount its disk
+            endurecimento = (("AddCapability=SYS_ADMIN", "AddCapability=SYS_ADMIN (the engine's disk)"),) if motor else (("NoNewPrivileges=true", "NoNewPrivileges=true"), ("DropCapability=ALL", "DropCapability=ALL"))
             unit, gw, rede = arquivos["sandbox-sample.container"], arquivos["sandbox-sample-gw.container"], arquivos["sandbox-sample-net.network"]
             for exigencia, motivo in (("Description=", "a Description="), ("ContainerName=sandbox-sample", "ContainerName= equal to the unit name"),
                                       ("Restart=always", "Restart=always"), ("TimeoutStartSec=", "TimeoutStartSec="),
                                       ("# check: ignore health", "`# check: ignore health <reason>` (a microVM takes no `podman exec`, so no probe)"),
-                                      ("Annotation=run.oci.handler=krun", "the krun handler (the microVM)"), ("NoNewPrivileges=true", "NoNewPrivileges=true"),
-                                      ("DropCapability=ALL", "DropCapability=ALL"), ("PidsLimit=", "PidsLimit="),
+                                      ("Annotation=run.oci.handler=krun", "the krun handler (the microVM)"), *endurecimento, ("ReadOnly=true", "ReadOnly=true"), ("PidsLimit=", "PidsLimit="),
                                       ("Network=sandbox-sample-net.network", "the sandbox's own network"), ("Requires=sandbox-sample-gw.service", "Requires= of its gateway")):
                 if exigencia not in unit:
                     error("sandbox", f"sandboxes/{kit} ({rotulo}): the unit of a sandbox lacks {motivo}")
