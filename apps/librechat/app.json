@@ -24,13 +24,48 @@
     "librechat-jwt-refresh-secret": "rand-hex 32",
     "librechat-meili-master-key": "rand-hex 32",
     "librechat-db-password": "rand-hex 24",
-    "librechat-admin-panel-session-secret": "rand-hex 32"
+    "librechat-admin-panel-session-secret": "rand-hex 32",
+    "librechat-openai-key": "manual OpenAI API key for everyone; empty keeps user_provided",
+    "librechat-anthropic-key": "manual Anthropic API key for everyone; empty keeps user_provided",
+    "librechat-rag-openai-key": "manual OpenAI (RAG) API key for everyone; empty keeps user_provided"
   },
   "config": {
     "librechat-admin-panel.env.example": "%h/.config/containers/env/librechat-admin-panel.env",
     "librechat-meilisearch.env.example": "%h/.config/containers/env/librechat-meilisearch.env",
     "librechat-vectordb.env.example": "%h/.config/containers/env/librechat-vectordb.env",
     "librechat-rag-api.env.example": "%h/.config/containers/env/librechat-rag-api.env"
+  },
+  "ask": {
+    "librechat-openai-key": {
+      "type": "password",
+      "default": "user_provided",
+      "label": { "en": "OpenAI API key", "pt": "Chave de API da OpenAI" },
+      "hint": {
+        "en": "Used by everyone. Empty: each person types their own in the chat.",
+        "pt": "Usada por todos. Vazio: cada pessoa digita a sua no chat."
+      }
+    },
+    "librechat-anthropic-key": {
+      "type": "password",
+      "default": "user_provided",
+      "label": { "en": "Anthropic API key", "pt": "Chave de API da Anthropic" },
+      "hint": {
+        "en": "Used by everyone. Empty: each person types their own in the chat.",
+        "pt": "Usada por todos. Vazio: cada pessoa digita a sua no chat."
+      }
+    },
+    "librechat-rag-openai-key": {
+      "type": "password",
+      "default": "user_provided",
+      "label": {
+        "en": "OpenAI API key for attached files",
+        "pt": "Chave de API da OpenAI para arquivos anexados"
+      },
+      "hint": {
+        "en": "Needed to search attached files: the RAG API asks OpenAI for the embeddings.",
+        "pt": "Necessária para buscar nos arquivos anexados: a RAG API pede os embeddings à OpenAI."
+      }
+    }
   },
   "options": {
     "mongodb": {

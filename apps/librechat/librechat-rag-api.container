@@ -12,6 +12,7 @@ Network=librechat-net.network
 EnvironmentFile=%h/.config/containers/env/librechat-rag-api.env
 Secret=librechat-db-password,type=env,target=POSTGRES_PASSWORD
 Secret=librechat-jwt-secret,type=env,target=JWT_SECRET
+Secret=librechat-rag-openai-key,type=env,target=RAG_OPENAI_API_KEY
 
 Mount=type=tmpfs,destination=/app/uploads,tmpfs-size=512M,tmpfs-mode=0755,U=true
 

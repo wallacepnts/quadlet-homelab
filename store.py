@@ -5621,9 +5621,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": loc("unknown service")})
             if nome not in asks(app)[0]:
                 return self._json(400, {"error": f"{nome}: " + loc("not asked by this service")})
-            if not isinstance(valor, str) or not valor.strip() or "\n" in valor.strip():
-                return self._json(400, {"error": f"{nome}: " + loc("empty value")})
             campo = (manifest.load(service_dir(app)).get("ask") or {}).get(nome)
+            if not isinstance(valor, str) or "\n" in valor.strip() or not (valor.strip() or (campo or {}).get("default")):
+                return self._json(400, {"error": f"{nome}: " + loc("empty value")})
+            valor = valor.strip() or campo["default"]      # empty: an optional secret goes back to its default
             erro = manifest.check_value(campo, valor.strip(), lang) if campo else None
             if erro:
                 return self._json(400, {"error": f"{nome}: {erro}"})

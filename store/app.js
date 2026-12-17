@@ -309,6 +309,8 @@ const T = {
     failed: "Terminou com erro", unit: "Unit", service: "systemd", container: "Container",
     repo: "Repo", start: "Iniciar", stop: "Parar", restart: "Reiniciar",
     secretHint: "Vazio = pular e criar depois à mão (ver o README).",
+    secretOptional: "opcional; dá para preencher depois, na página do app",
+    secretEmpty: "Salvar vazio volta ao padrão. O que usa a chave reinicia.", secretKeySave: "Salvar",
     exists: "já existe — vazio mantém o atual",
     removeNote: "Remove as units e para o serviço. Volumes, secrets e .env ficam. O nó da tailnet não é desregistrado: isso é no admin do Tailscale.",
     busy: "Outra tarefa está rodando. Espere ela terminar.",
@@ -607,6 +609,8 @@ const T = {
     failed: "Finished with an error", unit: "Unit", service: "systemd", container: "Container",
     repo: "Repo", start: "Start", stop: "Stop", restart: "Restart",
     secretHint: "Empty = skip and create it by hand later (see the README).",
+    secretOptional: "optional; it can be filled in later, on the app's page",
+    secretEmpty: "Saving it empty goes back to the default. What uses the key restarts.", secretKeySave: "Save",
     exists: "already exists — empty keeps it",
     removeNote: "Removes the units and stops the service. Volumes, secrets and .env stay. The tailnet node is not deregistered: do that in the Tailscale admin.",
     busy: "Another job is running. Wait for it to finish.",
@@ -2292,8 +2296,9 @@ function renderPanel() {
   $("p-drift").hidden = !mudaram.length;
   if (mudaram.length) showDrift(a, mudaram);
   const vencidos = gerenciando(a) ? (a.secret_alerts || []) : [];
-  $("p-secret").hidden = !vencidos.length;
-  fill($("p-secret"), ...(vencidos.length ? secretAlert(a, vencidos) : []));
+  const chaves = gerenciando(a) ? secretKeys(a) : [];
+  $("p-secret").hidden = !vencidos.length && !chaves.length;
+  fill($("p-secret"), ...(vencidos.length ? secretAlert(a, vencidos) : []), ...chaves);
   const velho = a.podman_too_old ? t("podmanOld")(a.min_podman, S.podman) : null;
   // What to do at the first run and what is odd about the app: the notes that live beside its unit (no README per app).
   const notas = a.notes && (a.notes[S.lang] || a.notes.en);
@@ -2857,6 +2862,21 @@ function secretAlert(a, alertas) {
   }
   return partes;
 }
+// Optional typed secrets (`ask.default`: an API key that may be left out), to set or change on the app's page.
+function secretKeys(a) {
+  return ((a.asks && a.asks.secrets) || []).filter((s) => s.field && s.field.default).flatMap((s) => {
+    const f = s.field, nome = askText(f.label) || s.secret, id = `sk-${s.secret}`;
+    const campo = h("input", { ...askInput(id, s.secret, f, "password") });
+    return [h("label", { for: id }, nome), campo,
+      h("p", { class: "help" }, askText(f.hint) ? `${askText(f.hint)} ` : null, t("secretEmpty")),
+      h("div", { class: "row" }, h("button", { type: "button", onclick: async () => {
+        if (!campo.reportValidity()) return;
+        const valor = campo.value;
+        campo.value = "";
+        await follow(() => api("/api/secret", { app: a.id, secret: s.secret, value: valor }));
+      } }, `${t("secretKeySave")}: ${nome}`))];
+  });
+}
 function asksFields(x) {
   const campos = [];
   for (const s of x.asks.secrets) {
@@ -2864,7 +2884,7 @@ function asksFields(x) {
     campos.push(h("label", { for: `s-${s.secret}`, class: f.required && !s.exists ? "req" : "" }, askText(f.label) || s.secret));
     campos.push(h("input", { ...askInput(`s-${s.secret}`, s.secret, { ...f, required: f.required && !s.exists }, "password"), "data-secret": s.secret }));
     campos.push(h("p", { class: "help" }, askText(f.hint) ? `${askText(f.hint)} ` : null, plain(s.instruction) + " — " +
-                  (s.exists ? t("exists") : t("secretHint"))));
+                  (s.exists ? t("exists") : f.default ? t("secretOptional") : t("secretHint"))));
   }
   for (const v of x.asks.vars.filter((y) => !y.set)) {
     const f = v.field || {};

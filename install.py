@@ -1764,6 +1764,10 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
                 steps.append((f"ask for the value of {name}  ({instruction})",
                               lambda name=name, instruction=instruction:
                                   ask_secret(s, name, instruction)))
+            elif secret_default(s, name) is not None:
+                if not secret_exists(name):
+                    steps.append((f"podman secret create {name}  (optional: the value in the .env, or the default)",
+                                  lambda name=name: adopt_secret(s, name)))
             else:
                 warnings.append(f"secret {name}: {instruction}")
             continue
@@ -2435,13 +2439,17 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
     steps.extend(managed_steps(s))
 
     # A secret the new version brings (the unit now asks for one the host never had) and that has a recipe that makes itself: the restart
-    # would fail on a missing secret, so it is made here, never recreated when it exists. A `manual` one is left to the person.
+    # would fail on a missing secret, so it is made here, never recreated when it exists. A `manual` one is left to the person,
+    # unless it is optional (`ask.default`): then it takes what the `.env` had.
     recipes = dict(s.ini.items("secrets")) if s.ini.has_section("secrets") else {}
     for name in s.secrets():
         r = recipes.get(name)
         if r and not r.startswith("manual") and not secret_exists(name):
             steps.append((f"podman secret create {name}  ({r})  (new in this version)",
                           lambda name=name, r=r: create_secret(s, name, r)))
+        elif r and secret_default(s, name) is not None and not secret_exists(name):
+            steps.append((f"podman secret create {name}  (new in this version: the value in the .env, or the default)",
+                          lambda name=name: adopt_secret(s, name)))
 
     # An optional unit the install options now leave out (live co-editing turned off, say) and that an earlier install put on the host: it is
     # stopped and its files removed, or it would go on running beside an app that was told not to have it. Its data stays where it is.
@@ -3613,6 +3621,10 @@ def ask_secret(s, name, instruction):
     say(f"  {instruction}")
     while True:
         value = getpass.getpass("  value (not echoed): ").strip()
+        if not value and secret_default(s, name) is not None:
+            if not secret_exists(name):
+                adopt_secret(s, name)
+            return
         if not value:
             say("  empty — skipped, create it by hand later (see the README)")
             return
@@ -3648,6 +3660,45 @@ def ask_or_generate(s, name, recipe):
 def create_secret(s, name, recipe):
     value, _ = make_secret(recipe)
     store_secret(s, name, value)
+
+
+def secret_default(s, name):
+    """`ask.<name>.default` of a `manual` secret: the value that stands for "not given". None when it must be typed."""
+    return ((s.manifest.get("ask") or {}).get(name) or {}).get("default")
+
+
+def env_of_secret(s, name):
+    """[(.env file, variable)] a `Secret=name,type=env,target=VAR` of the app takes the place of."""
+    out = []
+    for u in s.units:
+        if u.suffix != ".container":
+            continue
+        arquivo = s.env_file_for(u.stem)
+        for k, v in directives_of(u):
+            partes = v.split(",")
+            if k == "Secret" and partes[0] == name and "type=env" in partes and arquivo:
+                out += [(Path(arquivo), p[len("target="):]) for p in partes if p.startswith("target=")]
+    return out
+
+
+def adopt_secret(s, name):
+    """Creates an optional `manual` secret: with the value the `.env` already had for its variable, else the default.
+
+    The secret wins over the `.env`, so a key typed there before the unit asked for a secret would be lost without this.
+    The line leaves the `.env`: the key would otherwise stay there in clear text, doing nothing."""
+    valor, linhas = secret_default(s, name), []
+    for arquivo, var in env_of_secret(s, name):
+        if not arquivo.is_file():
+            continue
+        texto = arquivo.read_text()
+        achado = re.search(rf"^{re.escape(var)}=(.*)$", texto, re.M)
+        if achado:
+            linhas.append((arquivo, var))
+            valor = achado[1].strip() or valor
+    store_secret(s, name, valor)
+    for arquivo, var in linhas:
+        nota = f"# {var} is the podman secret {name}: change it on the app's page or with `qh {s.name} --secret {name}`"
+        arquivo.write_text(re.sub(rf"^{re.escape(var)}=.*$", lambda _: nota, arquivo.read_text(), flags=re.M))
 
 
 def store_secret(s, name, value):
@@ -3737,7 +3788,7 @@ def replace_secret(s, name, apply):
         valor = getpass.getpass(f"{name}: ")
     else:
         valor = sys.stdin.readline()
-    valor = valor.strip()
+    valor = valor.strip() or secret_default(s, name)
     if not valor:
         say(red(f"{name}: " + loc("empty value: nothing was changed")))
         return 1

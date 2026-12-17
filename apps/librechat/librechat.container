@@ -18,6 +18,8 @@ Secret=librechat-creds-iv,type=env,target=CREDS_IV
 Secret=librechat-jwt-secret,type=env,target=JWT_SECRET
 Secret=librechat-jwt-refresh-secret,type=env,target=JWT_REFRESH_SECRET
 Secret=librechat-meili-master-key,type=env,target=MEILI_MASTER_KEY
+Secret=librechat-openai-key,type=env,target=OPENAI_API_KEY
+Secret=librechat-anthropic-key,type=env,target=ANTHROPIC_API_KEY
 
 Volume=%h/.config/containers/volumes/librechat/images:/app/client/public/images:Z
 Volume=%h/.config/containers/volumes/librechat/uploads:/app/uploads:Z

@@ -592,7 +592,7 @@ def option_secret_env(data, chosen=None):
 # -- validation -------------------------------------------------------------------------------
 
 ASK_TYPES = ("text", "password", "email", "number", "url", "path")
-ASK_FIELDS = {"type", "label", "hint", "placeholder", "min", "max", "regex", "pattern_error", "required"}
+ASK_FIELDS = {"type", "label", "hint", "placeholder", "min", "max", "regex", "pattern_error", "required", "default"}
 ASK_TEXTS = ("label", "hint", "placeholder", "pattern_error")
 
 
@@ -626,6 +626,8 @@ def ask_problems(ask, manuais, variaveis):
             erros.append(f'"ask" {nome!r}: "min" is above "max"')
         if "required" in a and not isinstance(a["required"], bool):
             erros.append(f'"ask" {nome!r}: "required" is true or false')
+        if "default" in a and (nome not in manuais or not isinstance(a["default"], str) or not a["default"]):
+            erros.append(f'"ask" {nome!r}: "default" is a non-empty text, for a `manual` secret only')
         if "regex" in a:
             try:
                 re.compile(a["regex"])
