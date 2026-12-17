@@ -1,6 +1,5 @@
 [Unit]
 Description=Frigate (NVR with AI object detection)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=ghcr.io/blakeblackshear/frigate
@@ -15,7 +14,13 @@ Volume=${FRIGATE_MEDIA_DIR}:/media/frigate:Z
 ShmSize=128m
 
 Tmpfs=/tmp/cache:size=1g
-PidsLimit=256
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=FOWNER
+AddCapability=KILL
+AddCapability=SETGID
+AddCapability=SETUID
+PidsLimit=1024
 NoNewPrivileges=true
 
 HealthCmd=CMD-SHELL curl -fsSk https://127.0.0.1:8971/ || exit 1

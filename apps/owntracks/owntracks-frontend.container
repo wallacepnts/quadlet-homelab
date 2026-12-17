@@ -1,6 +1,5 @@
 [Unit]
 Description=OwnTracks Frontend (Vue.js web interface)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 After=owntracks-recorder.service
 Requires=owntracks-recorder.service
 
@@ -16,6 +15,11 @@ EnvironmentFile=%h/.config/containers/env/owntracks-frontend.env
 
 Volume=%h/.config/containers/volumes/owntracks/frontend-config.js:/usr/share/nginx/html/config/config.js:Z
 
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=NET_BIND_SERVICE
+AddCapability=SETGID
+AddCapability=SETUID
 PidsLimit=256
 NoNewPrivileges=true
 

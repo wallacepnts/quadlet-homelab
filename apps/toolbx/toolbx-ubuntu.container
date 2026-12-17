@@ -1,6 +1,5 @@
 [Unit]
 Description=Toolbx Ubuntu 26.04 (interactive shell)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=quay.io/toolbx/ubuntu-toolbox:26.04
@@ -13,6 +12,13 @@ EnvironmentFile=%h/.config/containers/env/toolbx-ubuntu.env
 
 Volume=%h/.config/containers/volumes/toolbx/ubuntu:/work:Z
 
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=SETFCAP
+AddCapability=SETGID
+AddCapability=SETUID
 UserNS=keep-id
 # check: ignore health an interactive shell kept alive by `sleep infinity`: there is no service to probe.
 PidsLimit=1024

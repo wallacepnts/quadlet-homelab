@@ -1,6 +1,5 @@
 [Unit]
 Description=Jellyfin (media server)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=docker.io/jellyfin/jellyfin
@@ -13,6 +12,7 @@ Volume=%h/.config/containers/volumes/jellyfin/config:/config:Z
 Volume=%h/.config/containers/volumes/jellyfin/cache:/cache:Z
 Volume=${MEDIA_DATA_DIR}:/data:ro,z
 
+DropCapability=ALL
 UserNS=keep-id
 PidsLimit=256
 NoNewPrivileges=true

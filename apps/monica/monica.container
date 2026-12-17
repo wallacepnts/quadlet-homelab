@@ -1,6 +1,5 @@
 [Unit]
 Description=Monica (personal CRM)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=ghcr.io/monicahq/monica:main-apache@sha256:c40b69c0dd0d25ed29d667dc2175659e682ca349e4b89a10f3b623d00112585b
@@ -17,6 +16,7 @@ Volume=%h/.config/containers/volumes/monica/storage:/var/www/html/storage:Z
 
 Sysctl=net.ipv4.ip_unprivileged_port_start=0
 
+DropCapability=ALL
 UserNS=keep-id:uid=1000,gid=1000
 PidsLimit=256
 NoNewPrivileges=true

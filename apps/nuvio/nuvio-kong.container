@@ -1,6 +1,5 @@
 [Unit]
 Description=Nuvio API gateway (Kong)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=docker.io/kong/kong:3.9.1
@@ -19,6 +18,7 @@ Secret=nuvio-dashboard-password,type=env,target=DASHBOARD_PASSWORD
 Volume=%h/.config/containers/volumes/nuvio/api/kong.yml:/home/kong/temp.yml:ro,Z
 Volume=%h/.config/containers/volumes/nuvio/api/kong-entrypoint.sh:/home/kong/kong-entrypoint.sh:ro,Z
 
+DropCapability=ALL
 PidsLimit=512
 NoNewPrivileges=true
 

@@ -1,6 +1,5 @@
 [Unit]
 Description=Hermes Agent (personal AI agent, OpenAI-compatible gateway)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=docker.io/nousresearch/hermes-agent
@@ -20,6 +19,13 @@ Volume=%h/.config/containers/volumes/hermes-agent/data:/opt/data:Z
 
 ShmSize=1g
 
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=KILL
+AddCapability=SETGID
+AddCapability=SETUID
 PidsLimit=2048
 NoNewPrivileges=true
 

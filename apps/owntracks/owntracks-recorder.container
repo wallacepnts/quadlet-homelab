@@ -1,6 +1,5 @@
 [Unit]
 Description=OwnTracks Recorder
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 After=owntracks-mosquitto.service
 Requires=owntracks-mosquitto.service
 
@@ -18,6 +17,7 @@ Secret=owntracks-mqtt-password,type=env,target=OTR_PASS
 Volume=%h/.config/containers/volumes/owntracks/store:/store:Z
 Volume=%h/.config/containers/volumes/owntracks/config:/config:Z
 
+DropCapability=ALL
 PidsLimit=256
 NoNewPrivileges=true
 

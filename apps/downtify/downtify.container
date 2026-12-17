@@ -1,6 +1,5 @@
 [Unit]
 Description=Downtify (self-hosted Spotify music downloader)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=ghcr.io/henriquesebastiao/downtify
@@ -14,6 +13,7 @@ PublishPort=8000:8000
 Volume=${MEDIA_DATA_DIR}/downloads:/downloads:z
 Volume=%h/.config/containers/volumes/downtify/data:/data:Z
 
+DropCapability=ALL
 PidsLimit=256
 NoNewPrivileges=true
 

@@ -1,6 +1,5 @@
 [Unit]
 Description=Toolbx RHEL 10 (interactive shell)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=registry.access.redhat.com/ubi10/toolbox:10.3
@@ -13,6 +12,13 @@ EnvironmentFile=%h/.config/containers/env/toolbx-rhel.env
 
 Volume=%h/.config/containers/volumes/toolbx/rhel:/work:Z
 
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=SETFCAP
+AddCapability=SETGID
+AddCapability=SETUID
 UserNS=keep-id
 # check: ignore health an interactive shell kept alive by `sleep infinity`: there is no service to probe.
 PidsLimit=1024

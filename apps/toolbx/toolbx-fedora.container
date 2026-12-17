@@ -1,6 +1,5 @@
 [Unit]
 Description=Toolbx Fedora 45 (interactive shell)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=registry.fedoraproject.org/fedora-toolbox:45@sha256:02f060742fbba14ca1bf3359e1788e96ddebca48128bcb22b27ef94f89d50db8
@@ -13,6 +12,13 @@ EnvironmentFile=%h/.config/containers/env/toolbx-fedora.env
 
 Volume=%h/.config/containers/volumes/toolbx/fedora:/work:Z
 
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=SETFCAP
+AddCapability=SETGID
+AddCapability=SETUID
 UserNS=keep-id
 # check: ignore health an interactive shell kept alive by `sleep infinity`: there is no service to probe.
 PidsLimit=1024

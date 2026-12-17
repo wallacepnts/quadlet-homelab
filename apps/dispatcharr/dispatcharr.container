@@ -1,6 +1,5 @@
 [Unit]
 Description=Dispatcharr (IPTV, EPG, VOD) — AIO mode (all in one container)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=ghcr.io/dispatcharr/dispatcharr
@@ -13,6 +12,13 @@ EnvironmentFile=%h/.config/containers/env/dispatcharr.env
 
 Volume=%h/.config/containers/volumes/dispatcharr/data:/data:Z
 
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=KILL
+AddCapability=SETGID
+AddCapability=SETUID
 PidsLimit=256
 NoNewPrivileges=true
 

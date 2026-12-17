@@ -1,6 +1,5 @@
 [Unit]
 Description=Proxmox Backup Server (deduplicating backups, in a container)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=docker.io/dockurr/proxmox-backup
@@ -16,6 +15,15 @@ Volume=%h/.config/containers/volumes/proxmox/backup/config:/etc/proxmox-backup:Z
 Volume=%h/.config/containers/volumes/proxmox/backup/data:/var/lib/proxmox-backup:Z
 
 Tmpfs=/run
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=KILL
+AddCapability=NET_BIND_SERVICE
+AddCapability=SETGID
+AddCapability=SETUID
+AddCapability=SYS_CHROOT
 PidsLimit=1024
 NoNewPrivileges=true
 

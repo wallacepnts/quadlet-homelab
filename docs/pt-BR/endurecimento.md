@@ -96,7 +96,7 @@ motivo — e se mantém na mão.
 | `foldergram` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `freshrss` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `freshrss-postgres` | yes | **none** + `User=70` |
-| `frigate` | no | podman default |
+| `frigate` | no | 5 (`chown`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `ghost` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `gitea` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
 | `gitea-mysql` | yes | **none** + `User=999:999` |
@@ -109,7 +109,7 @@ motivo — e se mantém na mão.
 | `grafana` | yes | **none** + `UserNS=keep-id:uid=472,gid=472` |
 | `grafana-postgres` | yes | **none** + `User=70` |
 | `grimorio` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
-| `hermes-agent` | no | podman default |
+| `hermes-agent` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `hi-events` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `hi-events-postgres` | yes | **none** + `User=70` |
 | `hi-events-redis` | yes | **none** + `User=999` |
@@ -165,10 +165,10 @@ motivo — e se mantém na mão.
 | `mdrop` | yes | **none** |
 | `bazarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `deluge` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
-| `dispatcharr` | no | podman default |
-| `downtify` | no | podman default |
+| `dispatcharr` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
+| `downtify` | no | **none** |
 | `gluetun` | no | 6 (`chown`, `net_admin`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
-| `jellyfin` | no | podman default + `UserNS=keep-id` |
+| `jellyfin` | no | **none** + `UserNS=keep-id` |
 | `jellyglance` | no | **none** |
 | `jellyglance-postgres` | yes | **none** + `User=70` |
 | `lidarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
@@ -177,10 +177,10 @@ motivo — e se mantém na mão.
 | `nuvio` | yes | 1 (`net_bind_service`) |
 | `nuvio-auth` | no | **none** |
 | `nuvio-dashboard` | no | **none** |
-| `nuvio-db` | no | podman default |
+| `nuvio-db` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `nuvio-functions` | no | **none** |
 | `nuvio-imgproxy` | no | **none** |
-| `nuvio-kong` | no | podman default |
+| `nuvio-kong` | no | **none** |
 | `nuvio-pgweb` | yes | **none** |
 | `nuvio-rest` | no | **none** |
 | `nuvio-setup` | yes | **none** |
@@ -300,7 +300,7 @@ motivo — e se mantém na mão.
 | `memos` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `memos-postgres` | yes | **none** + `User=70` |
 | `metube` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
-| `monica` | no | podman default + `UserNS=keep-id:uid=1000,gid=1000` |
+| `monica` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `monica-postgres` | yes | **none** + `User=70` |
 | `n8n` | no | **none** + `UserNS=keep-id` |
 | `n8n-postgres` | yes | **none** + `User=70` |
@@ -331,9 +331,9 @@ motivo — e se mantém na mão.
 | `opnform-redis` | yes | **none** + `User=999` |
 | `optistack` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `owncloud` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
-| `owntracks-frontend` | no | podman default |
+| `owntracks-frontend` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `owntracks-mosquitto` | yes | **none** + `User=1883` |
-| `owntracks-recorder` | no | podman default |
+| `owntracks-recorder` | no | **none** |
 | `opengym` | no | 3 (`net_bind_service`, `setgid`, `setuid`) |
 | `opengym-api` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `openresto` | yes | **none** + `User=101:101` |
@@ -358,7 +358,7 @@ motivo — e se mantém na mão.
 | `postiz-temporal-postgres` | yes | **none** + `User=999` |
 | `prometheus` | yes | **none** + `UserNS=keep-id:uid=65534,gid=65534` |
 | `proxmox` | no | podman default |
-| `proxmox-backup` | no | podman default |
+| `proxmox-backup` | no | 8 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`, `sys_chroot`) |
 | `proxmox-dm` | no | podman default |
 | `radicale` | yes | 4 (`chown`, `kill`, `setgid`, `setuid`) |
 | `rclone` | yes | **none** + `UserNS=keep-id` |
@@ -377,10 +377,10 @@ motivo — e se mantém na mão.
 | `tor` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `torqvoice` | yes | **none** + `UserNS=keep-id:uid=1001,gid=65533` |
 | `torqvoice-postgres` | yes | **none** + `User=70` |
-| `toolbx-arch` | no | podman default + `UserNS=keep-id` |
-| `toolbx-fedora` | no | podman default + `UserNS=keep-id` |
-| `toolbx-rhel` | no | podman default + `UserNS=keep-id` |
-| `toolbx-ubuntu` | no | podman default + `UserNS=keep-id` |
+| `toolbx-arch` | no | 6 (`chown`, `dac_override`, `fowner`, `setfcap`, `setgid`, `setuid`) + `UserNS=keep-id` |
+| `toolbx-fedora` | no | 6 (`chown`, `dac_override`, `fowner`, `setfcap`, `setgid`, `setuid`) + `UserNS=keep-id` |
+| `toolbx-rhel` | no | 6 (`chown`, `dac_override`, `fowner`, `setfcap`, `setgid`, `setuid`) + `UserNS=keep-id` |
+| `toolbx-ubuntu` | no | 6 (`chown`, `dac_override`, `fowner`, `setfcap`, `setgid`, `setuid`) + `UserNS=keep-id` |
 | `traccar` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `tsdproxy` | no | **none** |
 | `uptime-kuma` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -502,6 +502,20 @@ mensagem prova por que ele não vai além.
 ## Notas por app
 
 A prosa que ficava no README de cada app: o que uma imagem recusou, com o erro.
+
+### As units que ainda estavam no padrão do Podman
+
+Medidas exercitando cada app com `DropCapability=ALL` e depois tirando cada capability de um conjunto que funcionava, em pastas vazias do host (volume nomeado copia o dono da imagem e esconde o que o `chown` precisa).
+
+- **Nenhuma precisa**: `monica` (cadastro), `jellyfin` (assistente, varredura da biblioteca, transcodificação), `downtify` (uma música baixada), `owntracks-recorder` (uma posição enviada e listada), `nuvio-kong` (401 sem a chave, mesmas respostas do padrão).
+- **`owntracks-frontend`**: o nginx morre com `chown(...client_temp) failed` sem `CHOWN`, `setuid(101)`/`setgid(101) failed` sem `SETUID`/`SETGID`, `bind() to 0.0.0.0:80 failed` sem `NET_BIND_SERVICE`.
+- **`dispatcharr`**: sem `CHOWN` `groupmod: failure while writing changes to /etc/gshadow`; sem `DAC_OVERRIDE` `pg_hba.conf: Permission denied`; sem `FOWNER` sai durante a criação do usuário; sem `SETUID`/`SETGID` `su: cannot set user id`/`groups`; sem `KILL` a parada termina em SIGKILL (saída 137).
+- **`hermes-agent`**: sem `CHOWN` `/opt/data/.env: Permission denied`; sem `SETUID`/`SETGID` `s6-applyuidgid: fatal`; sem `DAC_OVERRIDE` não sobe; sem `KILL` a parada termina em SIGKILL; sem `FOWNER` sobe, mas registra `chmod: /run/hermes-service: Operation not permitted`.
+- **`frigate`** (uma câmera de teste, gravando): sem `CHOWN`/`FOWNER` as pastas de log em `/dev/shm` falham; sem `SETUID`/`SETGID` `s6-applyuidgid: fatal`; sem `KILL` a parada termina em SIGKILL. `DAC_OVERRIDE` não é preciso. **O `PidsLimit` passou de 256 para 1024**: uma câmera já usa cerca de 380, e com 256 ele abortava (`Fatal Python error: Aborted`) mesmo com as capabilities padrão do Podman.
+- **`proxmox-backup`** (login, backup, restauração, coleta de lixo): o `chpasswd` falha sem `CHOWN`, o proxy sai sem `KILL`, o Postfix precisa de `DAC_OVERRIDE`, `FOWNER`, `SETUID`, `SETGID`, `NET_BIND_SERVICE` (porta 25) e `SYS_CHROOT` (sem ela o servidor sobe, mas o e-mail falha).
+- **`nuvio-db`**: sem `CHOWN` `chown: /var/lib/postgresql/data: Operation not permitted`; sem `DAC_OVERRIDE` o segundo início falha; sem `SETUID`/`SETGID` `failed switching to "postgres"`; `FOWNER` fica pelo `chmod` da pasta de dados. `KILL` não é preciso.
+- **`toolbx-*`**: o shell em si não precisa de nenhuma; as seis são para instalar pacotes com `podman exec --user root`. `apt`, `pacman` e `dnf` falham sem `DAC_OVERRIDE` (e, no Ubuntu e no Arch, sem `CHOWN`, `SETUID`, `SETGID`), o `httpd` sem `SETFCAP` (capabilities de arquivo), o `postgresql` sem `FOWNER`.
+- **`beszel-agent-nvidia`** segue sem medir: não há GPU aqui.
 
 ### activepieces
 

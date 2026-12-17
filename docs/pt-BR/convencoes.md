@@ -313,11 +313,11 @@ NoNewPrivileges=true
 ```
 
 O `check.py` cobra esses dois e o `DropCapability=ALL` como erro; a unit que não pode aceitar um diz por quê com
-`# check: ignore no-new-privileges|drop-capability|pids-limit <motivo>` (os apps de VM, as imagens `--privileged` e as
-units ainda não medidas).
+`# check: ignore no-new-privileges|drop-capability|pids-limit <motivo>` (os apps de VM, as imagens `--privileged` e a
+`beszel-agent-nvidia`, sem medir por falta de GPU).
 
-256 sobra em tudo aqui, menos no Postiz, que fica em 197 threads em repouso (pico
-de 202) e usa 512. Para um app Node com vários workers, leia o `pids.current`
+256 sobra em quase tudo aqui; o Postiz (197 threads em repouso, pico de 202)
+usa 512 e o Frigate (cerca de 380 com uma câmera) usa 1024. Para um app Node com vários workers, leia o `pids.current`
 antes de copiar o número.
 
 O `check.py` avisa quando uma unit está sem `NoNewPrivileges=true`. Por não

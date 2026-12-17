@@ -1,6 +1,5 @@
 [Unit]
 Description=Nuvio PostgreSQL (the Supabase image)
-# check: ignore drop-capability not measured yet: runs with Podman's default capability set, as docs/hardening.md lists it; no refusal recorded.
 
 [Container]
 Image=docker.io/supabase/postgres:17.6.1.084
@@ -27,6 +26,12 @@ Volume=%h/.config/containers/volumes/nuvio/db/pooler.sql:/docker-entrypoint-init
 Volume=%h/.config/containers/volumes/nuvio/migrations/00000000000000_baseline.sql:/docker-entrypoint-initdb.d/migrations/99999999990000-nuvio-baseline.sql:ro,z
 Volume=%h/.config/containers/volumes/nuvio/migrations/00000000000001_auth_trigger.sql:/docker-entrypoint-initdb.d/migrations/99999999990001-nuvio-auth-trigger.sql:ro,z
 
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=SETGID
+AddCapability=SETUID
 PidsLimit=512
 NoNewPrivileges=true
 
