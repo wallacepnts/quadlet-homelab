@@ -1,5 +1,6 @@
 [Unit]
 Description=SuperTokens core (the authentication service your backend talks to)
+# check: ignore loopback an API with no screen, called by a backend on this host
 After=supertokens-postgres.service
 Requires=supertokens-postgres.service
 

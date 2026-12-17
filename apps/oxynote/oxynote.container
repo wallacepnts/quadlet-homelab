@@ -1,5 +1,6 @@
 [Unit]
 Description=Oxynote (a technical wiki connected to the systems it describes)
+# check: ignore loopback a new install has a public default administrator password
 
 [Container]
 Image=ghcr.io/oxynote/oxynote

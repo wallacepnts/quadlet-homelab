@@ -311,6 +311,7 @@ const T = {
     secretHint: "Vazio = pular e criar depois à mão (ver o README).",
     secretOptional: "opcional; dá para preencher depois, na página do app",
     secretEmpty: "Salvar vazio volta ao padrão. O que usa a chave reinicia.", secretKeySave: "Salvar",
+    accessInstallHint: "Vale só para este app. “Só pela tailnet” não publica a porta web na rede local; portas que não são a web continuam abertas.",
     exists: "já existe — vazio mantém o atual",
     removeNote: "Remove as units e para o serviço. Volumes, secrets e .env ficam. O nó da tailnet não é desregistrado: isso é no admin do Tailscale.",
     busy: "Outra tarefa está rodando. Espere ela terminar.",
@@ -611,6 +612,7 @@ const T = {
     secretHint: "Empty = skip and create it by hand later (see the README).",
     secretOptional: "optional; it can be filled in later, on the app's page",
     secretEmpty: "Saving it empty goes back to the default. What uses the key restarts.", secretKeySave: "Save",
+    accessInstallHint: "For this app only. “Through the tailnet only” does not publish the web port on the local network; ports other than the web one stay open.",
     exists: "already exists — empty keeps it",
     removeNote: "Removes the units and stops the service. Volumes, secrets and .env stay. The tailnet node is not deregistered: do that in the Tailscale admin.",
     busy: "Another job is running. Wait for it to finish.",
@@ -655,7 +657,7 @@ const S = {
   lang: localStorage.getItem("qh-lang") || (navigator.language.startsWith("pt") ? "pt" : "en"),
   backupFirst: localStorage.getItem("qh-backup-first") === "1",   // the box next to Update, remembered
   rule: "tailnet",          // the host's access rule (qh --set-access)
-  apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preLook: {}, preUnit: {}, preUnitAck: {}, preDrop: {}, preDropAck: {}, portaOk: {}, mh: {},
+  apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preAccess: {}, preLook: {}, preUnit: {}, preUnitAck: {}, preDrop: {}, preDropAck: {}, portaOk: {}, mh: {},
   order: ["name", "state", "recent", "cpu", "mem", "update"].includes(localStorage.getItem("qh-order")) ? localStorage.getItem("qh-order") : "name",
   recent: (() => { try { const r = JSON.parse(localStorage.getItem("qh-recent") || "[]"); return Array.isArray(r) ? r.slice(0, 8) : []; } catch (e) { return []; } })(),
   storeOrder: ["name", "installed", "notinstalled", "category", "added", "update"].includes(localStorage.getItem("qh-store-order")) ? localStorage.getItem("qh-store-order") : "name",
@@ -2356,7 +2358,7 @@ function renderPanel() {
       acoes.push(splitButton(
         h("button", { type: "button", class: "split-main", onclick: () => instalar(a.id) },
           deps.length ? t("installWith")(deps.map((x) => x.name).join(", ")) : t("install")),
-        [[S.preCustom[a.id] || S.preUnit[a.id] ? `${t("installCustom")} ✓` : t("installCustom"), () => showCustom(a, null, true)]],
+        [[S.preCustom[a.id] || S.preUnit[a.id] || S.preAccess[a.id] ? `${t("installCustom")} ✓` : t("installCustom"), () => showCustom(a, null, true)]],
         t("installMore")));
     }
   }
@@ -2787,18 +2789,21 @@ async function run(action, file = "") {
   const unidades = action === "install" && S.preUnit[a.id] ? S.preUnit[a.id] : null;
   const linhas = action === "install" && S.preDrop[a.id] ? S.preDrop[a.id] : null;
   const visual = action === "install" && a.variants && S.preLook[a.id] ? S.preLook[a.id] : null;
+  const acesso = action === "install" ? S.preAccess[a.id] : null;
   const purge = action === "remove" && !!($("p-form").querySelector("[data-purge]") || {}).checked;
   const iniciar = () => api("/api/run", { app: a.id, action, secrets, vars, file, confirm,
                                        ...(trial ? { trial, trial_purge } : {}), ...(custom ? { custom } : {}),
                                        ...(unidades ? { custom_units: unidades, ack: !!S.preUnitAck[a.id] } : {}),
                                        ...(linhas ? { custom_dropins: linhas, ack_dropin: true } : {}),
                                        ...(visual ? { look: visual } : {}),
+                                       ...(acesso ? { access: acesso } : {}),
                                        ...(purge ? { purge: true } : {}), ...(Object.keys(options).length ? { options } : {}), ...(respostas.length ? { choices: respostas } : {}) });
   await (action === "install" ? installFlow(a, iniciar) : follow(iniciar));
   if (custom) delete S.preCustom[a.id];
   if (unidades) { delete S.preUnit[a.id]; delete S.preUnitAck[a.id]; }
   if (linhas) { delete S.preDrop[a.id]; delete S.preDropAck[a.id]; }
   if (visual) delete S.preLook[a.id];
+  if (acesso) delete S.preAccess[a.id];
   if (action === "backup" || action === "restore") showBackups(a);
 }
 

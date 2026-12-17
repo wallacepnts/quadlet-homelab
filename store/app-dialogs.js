@@ -91,7 +91,16 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null, soEx
     ...perguntas, ...soltas.map(campoDe),
     ...(soltas.length ? [callout("info", t("installModeHint"))] : [])) : null;
   const conteudo = pre && caixas.length ? h("div", { class: "cust-group install-content" }, h("h4", {}, askText(caixas[0].group)), ...caixas.map(campoDe)) : null;
-  const modoTudo = modo && conteudo ? h("div", {}, modo, conteudo) : modo || conteudo;
+  // How this app is reached, when it has a page to reach: the same choice as on the installed app's panel.
+  const acessoSel = pre && (a.web || []).length ? h("select", { "aria-label": t("access") },
+    h("option", { value: "" }, t("followRule")(t("modes")[S.rule] || S.rule)),
+    ...["local", "tailnet", "both"].map((m) => h("option", { value: m }, t("modes")[m] + (m === "local" && a.requires_https ? ` ⚠ ${t("httpsNeeded")}` : "")))) : null;
+  if (acessoSel) acessoSel.value = S.preAccess[a.id] || "";
+  const acesso = acessoSel ? h("div", { class: "cust-group install-access" }, h("h4", {}, t("access")),
+    h("label", { class: "field" }, t("access"), acessoSel), h("p", { class: "cust-note" }, t("accessInstallHint"))) : null;
+  if (acessoSel) acessoSel.addEventListener("change", () => { if (acessoSel.value) S.preAccess[a.id] = acessoSel.value; else delete S.preAccess[a.id]; });
+  const partes = [modo, conteudo, acesso].filter(Boolean);
+  const modoTudo = partes.length > 1 ? h("div", {}, ...partes) : partes[0] || null;
   const chaveDe = (f) => (principal && f.unit === principal.unit ? "main" : f.unit.startsWith(`${a.id}-`) ? f.unit.slice(a.id.length + 1) : f.unit);
   const formas = [];
   try { for (const u of unidades) formas.push(await formDaUnidade(a, u, pre, u === principal ? aparencia : null, u === principal ? obrig : null, u === principal ? inst : null, u === principal ? modoTudo : null)); }
@@ -257,10 +266,12 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null, soEx
       const custom = S.preCustom[a.id] || null, unidades = S.preUnit[a.id] || null, ack = !!S.preUnitAck[a.id], linhas = S.preDrop[a.id] || null;
       inst.manter = true;
       $("custom").close();
+      const acessoInst = S.preAccess[a.id] || null;
       await installFlow(inst.base, () => api("/api/run", { app: inst.base.id, action: "install", instance: inst.nome,
+        ...(acessoInst ? { access: acessoInst } : {}),
         ...(Object.keys(escolhas).length ? { options: { ...escolhas } } : {}),
         ...(custom ? { custom } : {}), ...(unidades ? { custom_units: unidades, ack } : {}), ...(linhas ? { custom_dropins: linhas, ack_dropin: true } : {}) }), {});
-      delete S.preCustom[a.id]; delete S.preUnit[a.id]; delete S.preUnitAck[a.id]; delete S.preDrop[a.id]; delete S.preDropAck[a.id];
+      delete S.preCustom[a.id]; delete S.preUnit[a.id]; delete S.preUnitAck[a.id]; delete S.preDrop[a.id]; delete S.preDropAck[a.id]; delete S.preAccess[a.id];
       return;
     }
     const valores = { secrets: {}, vars: {}, options: { ...escolhas } };
@@ -305,7 +316,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null, soEx
     delete S.preCustom[a.id];
     delete S.preUnit[a.id];
     delete S.preUnitAck[a.id];
-    delete S.preDrop[a.id]; delete S.preDropAck[a.id];
+    delete S.preDrop[a.id]; delete S.preDropAck[a.id]; delete S.preAccess[a.id];
     $("custom").close();
     showCustom(a, ativa.unit, true);
   };
@@ -315,7 +326,7 @@ async function showCustom(a, unit, pre = false, inst = null, estado = null, soEx
     h("button", { type: "button", class: "link foot-link", title: t("expHint"), onclick: exportar }, t("expBtn")),
     h("button", { type: "button", class: "link foot-link", title: t("impHint"), onclick: () => arquivo.click && arquivo.click() }, t("impBtn")),
     arquivo,
-    pre && (S.preCustom[a.id] || S.preUnit[a.id] || S.preDrop[a.id]) ? h("button", { type: "button", class: "danger", onclick: descartar }, t("preDiscard")) : null,
+    pre && (S.preCustom[a.id] || S.preUnit[a.id] || S.preDrop[a.id] || S.preAccess[a.id]) ? h("button", { type: "button", class: "danger", onclick: descartar }, t("preDiscard")) : null,
     !pre && formas.some((f) => f.d.pending) ? h("button", { type: "button", class: "link foot-link", onclick: async () => {
       const f = formas.find((x) => x.d.pending); $("custom").close(); await follow(() => api("/api/custom/commit", { unit: f.unit })); } }, t("pendingApply")) : null,
     !pre && formas.some((f) => f.d.pending) ? h("button", { type: "button", class: "link foot-link", onclick: async () => {
@@ -549,7 +560,7 @@ async function showInstanceSheet(a) {
       try { entrada = (await api(`/api/catalog-option?app=${encodeURIComponent(r.id)}&lang=${S.lang}&${Object.entries(modo).map(([k, v]) => `option=${encodeURIComponent(`${k}=${v}`)}`).join("&")}`)).app; }
       catch (e) { entrada = r.app; }
     }
-    if (velho) { await descartar(velho); delete S.opcoes[velho]; delete S.preCustom[velho]; delete S.preUnit[velho]; delete S.preUnitAck[velho]; delete S.preDrop[velho]; delete S.preDropAck[velho]; }
+    if (velho) { await descartar(velho); delete S.opcoes[velho]; delete S.preCustom[velho]; delete S.preUnit[velho]; delete S.preUnitAck[velho]; delete S.preDrop[velho]; delete S.preDropAck[velho]; delete S.preAccess[velho]; }
     await showCustom(entrada, null, true, est);        // the draft's entry comes with the answer: the catalog never lists it
     return null;
   };

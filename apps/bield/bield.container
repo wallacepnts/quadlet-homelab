@@ -1,5 +1,6 @@
 [Unit]
 Description=Bield (a control plane for the machines on your tailnet)
+# check: ignore loopback the first-start page shows the Tailscale login link and has no password
 
 [Container]
 Image=ghcr.io/manasseh-fikadu/bield

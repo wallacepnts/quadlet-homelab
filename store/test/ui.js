@@ -348,6 +348,16 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     Object.assign(u0, { image: "ghcr.io/o/r", installed_image: "", templated: true }); g.installed = false;
     api.openPanel("gitea", false, "store"); await esperar(30);
     rotas["/api/tags"] = { tags: ["3.0.1", "3.0.0", "2.9.9"] };
+    const web = g.web; g.web = [{ unit: "gitea", local: "http://x:1", tailnet: "https://x.example" }];
+    await api.showCustom(g, null, true); await esperar(120);
+    const acesso = () => [...folhaC.walk()].find((e) => e.tag === "select" && e.attrs["aria-label"] === "Acesso");
+    confere(!!acesso(), "a instalação personalizada de um app com página pergunta o acesso");
+    acesso().value = "tailnet"; acesso().listeners.change();
+    confere(api.S.preAccess.gitea === "tailnet", `o acesso escolhido é guardado para a instalação (${api.S.preAccess.gitea})`);
+    delete api.S.preAccess.gitea; g.web = [];
+    await api.showCustom(g, null, true); await esperar(120);
+    confere(!acesso(), "app sem página: sem pergunta de acesso");
+    g.web = web;
     const origem = rotas["/api/custom"]; await api.showCustom(g, null, true); await esperar(120);
     const cs = [...folhaC.walk()].filter((e) => e.tag === "input" && (e.attrs["aria-label"] === "Imagem do contêiner" || e.attrs["aria-label"] === "Versão (tag)"));
     confere(cs[1].value === "3.0.1", `tag vazia: abre com a última versão (${cs[1].value})`);

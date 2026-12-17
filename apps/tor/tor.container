@@ -1,5 +1,6 @@
 [Unit]
 Description=Tor (anonymising SOCKS and HTTP proxy)
+# check: ignore loopback an open proxy would let the whole network use it
 
 [Container]
 Image=docker.io/dockurr/tor

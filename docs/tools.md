@@ -51,6 +51,9 @@ podman run --rm -v /tmp/u:/units:ro,Z -e QUADLET_UNIT_DIRS=/units \
 
 (an error line names the unit; no line other than "Loading source unit file" is a clean run).
 
+A port published on `127.0.0.1` is an exception to the LAN-by-default rule, so `check.py` asks for
+`# check: ignore loopback <reason>`.
+
 To waive a rule deliberately, the unit says so and the reason is required:
 
 ```ini

@@ -1,5 +1,6 @@
 [Unit]
 Description=Stealthy Auto Browse (a stealth browser driven by an HTTP API and MCP)
+# check: ignore loopback the noVNC viewer has no password
 
 [Container]
 Image=docker.io/psyb0t/stealthy-auto-browse

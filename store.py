@@ -6101,6 +6101,15 @@ class Handler(BaseHTTPRequestHandler):
                     def depois(antes_look=antes_look, look_ok=look_ok, alvo=f"{app}-{nova}"):
                         feito = antes_look() if antes_look else True
                         return (not look_save(alvo, look_ok)) and feito
+            acesso = d.get("access")
+            if acesso is not None:
+                # The access chosen in the custom install sheet: the app's exception, saved before qh writes its units.
+                if action != "install" or acesso not in I.ACCESS_MODES:
+                    return self._json(400, {"error": loc("unknown action")})
+
+                def prepare(previo=prepare, modo=acesso, alvo=f"{app}-{nova}" if nova else app):
+                    I.save_app_access(alvo, modo, Path(PREFIX) if PREFIX else None)
+                    return previo() if previo else True
             quando = d.get("trial")
             if quando:
                 # Install to try it: qh removes it by itself, by a timer. Only the service asked
@@ -7011,8 +7020,9 @@ def selftest():
             assert json.loads(pedir("/api/run", json.dumps({"app": "mailpit", "action": "install", "custom_units": {"mailpit": perigo}}).encode(), api)[2])["need_ack"] is True
             assert pedir("/api/run", json.dumps({"app": "mailpit", "action": "update", "custom_units": {"mailpit": proprio}}).encode(), api)[0] == 400, "only an install takes one"
             assert not unit_custom_file("mailpit").is_file(), "a refused install writes nothing"
+            assert pedir("/api/run", json.dumps({"app": "mailpit", "action": "install", "access": "lan"}).encode(), api)[0] == 400
             st, _, corpo = pedir("/api/run", json.dumps({"app": "mailpit", "action": "install", "custom": {"mailpit": cfg_pre},
-                                                         "custom_units": {"mailpit": proprio}}).encode(), api)
+                                                         "custom_units": {"mailpit": proprio}, "access": "both"}).encode(), api)
             assert st == 202, (st, corpo)
             job = json.loads(corpo)["job"]
             for _ in range(600):
@@ -7023,6 +7033,7 @@ def selftest():
             assert estado["rc"] == 0 and "mailpit" in estado["output"], estado["output"][-400:]
             gravado = O.read_override(installed_unit("mailpit"))
             assert gravado and "PRE_NOVA=antes" in gravado and "Restart=on-failure" in gravado, gravado
+            assert I.app_accesses(Path(tmp)).get("mailpit") == "both", "the access of the sheet is saved as the app's exception"
             assert unit_custom_file("mailpit").read_text() == proprio and "qh.meu=sim" in installed_unit("mailpit").read_text(), "the install used the person's own unit"
             assert json.loads(pedir("/api/catalog", headers=ok)[2])["apps"] and I.Service("mailpit", PREFIX).has_custom_unit("mailpit.container")
 

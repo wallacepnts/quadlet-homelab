@@ -423,6 +423,20 @@ def check_container(path, folder):
                                  f"first one ({value[:40]}…)")
 
 
+def check_loopback(folders):
+    """Publishing on the LAN is the project's default (the access rule is what closes it): a unit that binds a port to
+    loopback is an exception, and says why."""
+    for folder in folders:
+        for f in sorted(folder.glob("*.container")):
+            text = f.read_text()
+            if "loopback" in exemptions(text):
+                continue
+            for key, value in directives(text):
+                if key == "PublishPort" and value.startswith(("127.", "[::1]")):
+                    error("loopback", f"apps/{folder.name}/{f.name}: {value} is published on this host only; "
+                                      "say why with `# check: ignore loopback <reason>`")
+
+
 def check_ports(folders):
     uses = defaultdict(list)
     for folder in folders:
@@ -1592,6 +1606,7 @@ def main():
     check_manifest_format(folders)
     check_skeleton(folders)
     check_schema()
+    check_loopback(folders)
     uses = check_ports(folders)
     check_manifest(folders)
     check_shared_labels(folders)

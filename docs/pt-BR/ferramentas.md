@@ -37,6 +37,9 @@ do que as chaves pedem). O gerador não interpreta todo valor (`Notify=maybe` pa
 piso sob as outras checagens, não um substituto. A tela Personalizar da loja já valida um drop-in
 com o mesmo gerador antes de gravá-lo.
 
+Porta publicada em `127.0.0.1` é uma exceção à regra de acesso pela LAN, então o `check.py` pede
+`# check: ignore loopback <motivo>`.
+
 Pra dispensar uma regra de propósito, a unit diz isso e o motivo é obrigatório:
 
 ```ini
