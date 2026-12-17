@@ -1,0 +1,72 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Pixelfed",
+  "short_desc": {
+    "en": "Photo sharing, a self-hosted Instagram.",
+    "pt": "Rede de fotos, um Instagram auto-hospedado."
+  },
+  "description": {
+    "en": "A photo sharing network in the style of Instagram: posts with albums, captions and filters, timelines, stories, collections, comments, direct messages and groups, with an API the mobile apps use. It speaks ActivityPub, so with a public address it follows and is followed by Mastodon and other servers. Five containers: web, queue worker, scheduler, MariaDB and Redis",
+    "pt": "Uma rede de fotos no estilo do Instagram: publicações com álbuns, legendas e filtros, linhas do tempo, stories, coleções, comentários, mensagens diretas e grupos, com uma API que os apps de celular usam. Fala ActivityPub, então com endereço público segue e é seguida pelo Mastodon e outros servidores. Cinco containers: web, worker de filas, agendador, MariaDB e Redis"
+  },
+  "author": "Pixelfed",
+  "website": "https://pixelfed.org/",
+  "source": "https://github.com/pixelfed/pixelfed",
+  "docs": "https://docs.pixelfed.org/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["photos"],
+  "requires_https": true,
+  "secrets": {
+    "pixelfed-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"",
+    "pixelfed-db-password": "rand-hex 24"
+  },
+  "config": {
+    "pixelfed-mariadb.env.example": "%h/.config/containers/env/pixelfed-mariadb.env",
+    "pixelfed-web.env.example": "%h/.config/containers/env/pixelfed-web.env"
+  },
+  "managed": {
+    "05-storage.sh": "%h/.config/containers/volumes/pixelfed/config/05-storage.sh",
+    "60-first-run.sh": "%h/.config/containers/volumes/pixelfed/config/60-first-run.sh"
+  },
+  "scripts": [
+    {
+      "name": { "en": "Create an account", "pt": "Criar uma conta" },
+      "command": "php artisan user:create",
+      "unit": "pixelfed"
+    }
+  ],
+  "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "pixelfed": {
+      "upstream": "pixelfed/pixelfed",
+      "image": "v{version}",
+      "title": { "en": "Web", "pt": "Web" }
+    },
+    "pixelfed-horizon": {
+      "upstream": "pixelfed/pixelfed",
+      "image": "v{version}",
+      "title": { "en": "Queue worker", "pt": "Worker de filas" }
+    },
+    "pixelfed-scheduler": {
+      "upstream": "pixelfed/pixelfed",
+      "image": "v{version}",
+      "title": { "en": "Scheduler", "pt": "Agendador" }
+    },
+    "pixelfed-mariadb": {
+      "upstream": "-",
+      "db": {
+        "kind": "mariadb",
+        "user": "pixelfed",
+        "database": "pixelfed",
+        "password": "pixelfed-db-password"
+      }
+    },
+    "pixelfed-redis": {
+      "upstream": "-",
+      "title": { "en": "Redis (cache and queues)", "pt": "Redis (cache e filas)" }
+    }
+  }
+}

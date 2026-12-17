@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-268 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+269 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (446 das 458 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (451 das 463 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -367,6 +367,7 @@ aqui.
 | <img src="../../apps/pikaraoke/icon.png" width="48" height="48" alt=""> | [PiKaraoke](../../apps/pikaraoke) | Um sistema de karaokê com YouTube e as suas músicas. |
 | <img src="../../apps/pinchflat/icon.png" width="48" height="48" alt=""> | [Pinchflat](../../apps/pinchflat) | Espelhe canais e playlists do YouTube na sua biblioteca. |
 | <img src="../../apps/piper/icon.svg" width="48" height="48" alt=""> | [Piper](../../apps/piper) | Texto para fala sem internet, para o Home Assistant. |
+| <img src="../../apps/pixelfed/icon.svg" width="48" height="48" alt=""> | [Pixelfed](../../apps/pixelfed) | Rede de fotos, um Instagram auto-hospedado. |
 | <img src="../../apps/pkvault/icon.svg" width="48" height="48" alt=""> | [PKVault](../../apps/pkvault) | Gerencie os seus arquivos de save de Pokémon. |
 | <img src="../../apps/planka/icon.svg" width="48" height="48" alt=""> | [Planka](../../apps/planka) | Um quadro kanban para projetos e equipes. |
 | <img src="../../apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](../../apps/postfix) | Envia e-mail em nome dos seus outros apps. |

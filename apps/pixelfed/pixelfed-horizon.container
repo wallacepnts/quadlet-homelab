@@ -1,0 +1,39 @@
+[Unit]
+Description=Pixelfed queue worker (Horizon)
+After=pixelfed.service
+Requires=pixelfed.service
+
+[Container]
+Image=ghcr.io/pixelfed/pixelfed
+ContainerName=pixelfed-horizon
+Exec=php artisan horizon
+
+Network=pixelfed-net.network
+
+EnvironmentFile=%h/.config/containers/env/pixelfed.env
+Secret=pixelfed-app-key,type=env,target=APP_KEY
+Secret=pixelfed-db-password,type=env,target=DB_PASSWORD
+
+Volume=%h/.config/containers/volumes/pixelfed/storage:/storage:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=512M
+DropCapability=ALL
+UserNS=keep-id:uid=33,gid=33
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL healthcheck-horizon
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

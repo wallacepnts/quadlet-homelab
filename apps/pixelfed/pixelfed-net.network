@@ -1,0 +1,5 @@
+[Unit]
+Description=Pixelfed network
+
+[Network]
+NetworkName=pixelfed-net

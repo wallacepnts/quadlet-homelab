@@ -256,6 +256,11 @@ and is maintained by hand.
 | `phpmyadmin` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
 | `pikaraoke` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `piper` | yes | **none** |
+| `pixelfed` | no | 1 (`net_bind_service`) + `UserNS=keep-id:uid=33,gid=33` |
+| `pixelfed-horizon` | yes | **none** + `UserNS=keep-id:uid=33,gid=33` |
+| `pixelfed-mariadb` | yes | **none** + `User=999` |
+| `pixelfed-redis` | yes | **none** + `User=999` |
+| `pixelfed-scheduler` | yes | **none** + `UserNS=keep-id:uid=33,gid=33` |
 | `planka` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `planka-postgres` | yes | **none** + `User=70` |
 | `pyload-ng` | no | 3 (`chown`, `setgid`, `setuid`) |
@@ -1640,6 +1645,14 @@ Two units that **follow the project's compose** (`mattermost/docker`: `docker-co
 ### odoo
 
 Two units from **the official `odoo` image's documentation** (Docker Hub): the app (`20.0-20261203`, the image's date-stamped build of the 20.0 line, kept in the unit) and PostgreSQL. **The documentation's PostgreSQL 15 does not work with Odoo 20**: the base module fails to load with `function any_value(integer) does not exist` and the log warns `Postgres version is 150020, lower than minimum required 160000`, so the unit runs `17.11-alpine`. **The master password** (the one the database manager asks for) **can only be set in the config file** (`admin_passwd` is a file-only option in Odoo; the image's default is `admin`), so the unit mounts a **secret as `/etc/odoo/odoo.conf`**, composed from the generated `odoo-master-password` by a recipe that reads it with `podman secret inspect` (the image's own settings are kept: `addons_path`, `data_dir`, `http_interface`, plus `proxy_mode = True` for the proxy in front). Checked over the tailnet: a backup request with a wrong master password answers 403 and with the right one gets past the check. Tested running with podman: the base module installed with `odoo -i base` (0 errors), `/web/session/authenticate` signed in, and a contact was created and read back through `call_kw`; creating the database from the web form needs a page token that a script does not have, and was not exercised. **No root, no capability and a read-only root**: the image runs as `odoo` (100) and `podman diff` showed writes only in `/var/lib/odoo`, so only `/tmp` is a tmpfs. The connection is `PGHOST`/`PGUSER`/`PGPASSWORD` (the entrypoint then does not pass the password on the command line). The probe is `/web/health` with the image's `curl`. Stops in 1 s, exit 0. About 100 MB at rest.
+
+### pixelfed
+
+The project's image (`ghcr.io/pixelfed/pixelfed`, FrankenPHP), run as `www-data` in five units as in the official compose: web, Horizon, scheduler, database and Redis. The web one needs `NET_BIND_SERVICE` (the `frankenphp` binary carries the file capability, and without it the exec fails with "Operation not permitted") and refuses `ReadOnly` (`symlink(): Read-only file system` on `storage:link`); Horizon and the scheduler take it. The image has no `healthcheck-frankenphp`, which the compose uses, and answers only to its own domain (404 for any other `Host`), so the probe sends it.
+
+**The database is MariaDB 12.3, not the compose's `mysql:9`:** MySQL 9.7 refuses the `md5` in a generated column of the pulse tables; the project tests MariaDB 12.3 in CI. The connection is still `mysql`: with `mariadb`, the migration that adds `draft` to `statuses.visibility` is skipped and every post fails with "Data truncated for column 'visibility'".
+
+`storage` lives at `/storage` (`LARAVEL_STORAGE_PATH`), seeded from the image at the first start; a second script runs the setup guide's commands once. Measured: a post with a photo, processed by Horizon, and restarts. A personal access token of the user whose id equals the OAuth client's id is refused by the framework (both are 1 on a new install); the panel and the mobile apps do not use it.
 
 ### planka
 

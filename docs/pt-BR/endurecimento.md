@@ -257,6 +257,11 @@ motivo — e se mantém na mão.
 | `phpmyadmin` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
 | `pikaraoke` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `piper` | yes | **none** |
+| `pixelfed` | não | 1 (`net_bind_service`) + `UserNS=keep-id:uid=33,gid=33` |
+| `pixelfed-horizon` | sim | **none** + `UserNS=keep-id:uid=33,gid=33` |
+| `pixelfed-mariadb` | sim | **none** + `User=999` |
+| `pixelfed-redis` | sim | **none** + `User=999` |
+| `pixelfed-scheduler` | sim | **none** + `UserNS=keep-id:uid=33,gid=33` |
 | `planka` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `planka-postgres` | yes | **none** + `User=70` |
 | `pyload-ng` | no | 3 (`chown`, `setgid`, `setuid`) |
@@ -1639,6 +1644,14 @@ Duas units que **seguem o compose do projeto** (`mattermost/docker`: `docker-com
 ### odoo
 
 Duas units da **documentação da imagem oficial `odoo`** (Docker Hub): o app (`20.0-20261203`, a build com data da linha 20.0 que a imagem publica, mantida na unit) e o PostgreSQL. **O PostgreSQL 15 da documentação não funciona com o Odoo 20**: o módulo base falha ao carregar com `function any_value(integer) does not exist` e o log avisa `Postgres version is 150020, lower than minimum required 160000`, então a unit roda o `17.11-alpine`. **A senha mestra** (a que o gerenciador de bancos pede) **só pode ser definida no arquivo de configuração** (`admin_passwd` é uma opção só de arquivo no Odoo; o padrão da imagem é `admin`), então a unit monta um **secret como `/etc/odoo/odoo.conf`**, composto a partir do `odoo-master-password` gerado por uma receita que o lê com `podman secret inspect` (as configurações da própria imagem são mantidas: `addons_path`, `data_dir`, `http_interface`, mais `proxy_mode = True` para o proxy na frente). Conferido pela tailnet: um pedido de backup com senha mestra errada responde 403 e com a certa passa da checagem. Testado rodando com podman: o módulo base foi instalado com `odoo -i base` (0 erros), o `/web/session/authenticate` entrou, e um contato foi criado e lido de volta por `call_kw`; criar o banco pelo formulário web precisa de um token de página que um script não tem, e não foi exercitado. **Sem root, sem capability e com a raiz somente leitura**: a imagem roda como `odoo` (100) e o `podman diff` mostrou gravações só em `/var/lib/odoo`, então só o `/tmp` é tmpfs. A conexão é por `PGHOST`/`PGUSER`/`PGPASSWORD` (o entrypoint então não passa a senha na linha de comando). A sonda é `/web/health` com o `curl` da imagem. Para em 1 s, saída 0. Uns 100 MB em repouso.
+
+### pixelfed
+
+A imagem do projeto (`ghcr.io/pixelfed/pixelfed`, FrankenPHP), rodando como `www-data` em cinco units como no compose oficial: web, Horizon, agendador, banco e Redis. A web precisa de `NET_BIND_SERVICE` (o binário `frankenphp` carrega a capability no arquivo, e sem ela o exec falha com "Operation not permitted") e recusa `ReadOnly` (`symlink(): Read-only file system` no `storage:link`); o Horizon e o agendador aceitam. A imagem não tem o `healthcheck-frankenphp` que o compose usa, e só responde ao próprio domínio (404 para outro `Host`), então a sonda o envia.
+
+**O banco é o MariaDB 12.3, não o `mysql:9` do compose:** o MySQL 9.7 recusa o `md5` numa coluna gerada das tabelas do pulse; o projeto testa o MariaDB 12.3 no CI. A conexão continua `mysql`: com `mariadb`, a migração que acrescenta `draft` a `statuses.visibility` é pulada e toda publicação falha com "Data truncated for column 'visibility'".
+
+O `storage` fica em `/storage` (`LARAVEL_STORAGE_PATH`), semeado pela imagem no primeiro início; um segundo script roda uma vez os comandos do guia de instalação. Medido: uma publicação com foto, processada pelo Horizon, e reinícios. O token de acesso pessoal do usuário cujo id é igual ao do cliente OAuth é recusado pelo framework (os dois são 1 numa instalação nova); o painel e os apps de celular não o usam.
 
 ### planka
 
