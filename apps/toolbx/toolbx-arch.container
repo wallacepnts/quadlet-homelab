@@ -2,7 +2,7 @@
 Description=Toolbx Arch Linux (interactive shell)
 
 [Container]
-Image=quay.io/toolbx/arch-toolbox@sha256:b71b4446ac8aa3a334f34a2d24ae1a681f3559e59f20878d0f128681d3254d4f
+Image=quay.io/toolbx/arch-toolbox@sha256:70057f7e835987bb3ca0da7a056cf5f2b80ea0812d1d7d88e19abf99b1f0e3eb
 ContainerName=toolbx-arch
 Exec=sleep infinity
 WorkingDir=/work
