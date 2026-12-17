@@ -571,7 +571,7 @@ The page is `store/app.js` plus `store/app-<name>.js`: the pages and dialogs use
 Logs, Backups, and the customize, environment, login, health and instance dialogs) are fetched the first time they are opened, and
 `app-common.js`, which holds what two or more of them share, always comes first. They are plain scripts in one global scope: `app.js`
 keeps an async stand-in with the same name for each entry function (`carrega` in `app.js` fetches the file), and the function the file
-declares replaces it. A new function used by one of those pages goes into `app.js` like any other and is moved out by hand, or by the
+declares replaces it. The page's words are in `store/lang-<code>.js`, one file per language with the same keys: the server puts only the one in use in the page (the `qh-lang` cookie, or the browser's `Accept-Language` on a first visit), and a new string goes into both. A new function used by one of those pages goes into `app.js` like any other and is moved out by hand, or by the
 same dependency analysis; a file that `app.js` waits for and that does not exist fails the `qh-store --selftest`.
 
 `store/test/ui.js` runs the page in Node against a stand-in DOM (it loads `app.js` and the `app-*.js` files in one scope), and

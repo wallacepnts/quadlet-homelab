@@ -223,6 +223,9 @@ loc = qhui.translator(PT)
 STATIC = ROOT / "store"
 ARQUIVOS = {"/": "index.html", "/login": "login.html",
             "/app.js": "app.js", "/style.css": "style.css", "/fonts/jakarta.woff2": "fonts/jakarta.woff2"}
+# The page's words, one file per language: the page gets the one in use (see `page_language`).
+LANGS = ("en", "pt")
+ARQUIVOS.update({f"/lang-{c}.js": f"lang-{c}.js" for c in LANGS})
 # The pages and dialogs used less often are in app-<name>.js, fetched the first time they are needed (see `carrega` in app.js).
 ARQUIVOS.update({f"/{f.name}": f.name for f in sorted(STATIC.glob("app-*.js"))})
 IMAGENS = {".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg",
@@ -4390,6 +4393,14 @@ def jobs_active():
 STREAM_MAX = 600          # seconds one /api/stream connection lives; the browser reconnects by itself, so a closed tab cannot hold a thread for long
 
 
+def page_language(cookie, accept):
+    """The language of the page's words: the one the page last used (its cookie), or else the browser's first."""
+    achado = re.search(r"(?:^|;\s*)qh-lang=(\w+)", cookie or "")
+    if achado and achado[1] in LANGS:
+        return achado[1]
+    return "pt" if (accept or "").strip().lower().startswith("pt") else "en"
+
+
 class Handler(BaseHTTPRequestHandler):
     token = ""
     server_version = "qh-store"
@@ -4980,6 +4991,8 @@ class Handler(BaseHTTPRequestHandler):
                              (("theme", "theme", "system"), ("accent", "accent", "blue"), ("card", "card", "shadow"), ("density", "density", "comfortable"),
                               ("isize", "icon_size", "medium"), ("depth", "depth", "flat")))
             corpo = corpo.replace(b"<html ", f"<html {attrs} ".encode(), 1)
+            lingua = page_language(self.headers.get("Cookie"), self.headers.get("Accept-Language"))
+            corpo = corpo.replace(b"/lang-en.js", f"/lang-{lingua}.js".encode(), 1)
         if nome == "index.html":                  # it carries the person's look: made at each ask, compressed with it
             return self._send(200, corpo, TIPOS[f.suffix], etag=etag_of(corpo))
         st = f.stat()
@@ -6549,6 +6562,15 @@ def selftest():
                 assert pedir("/" + nome)[0] == 303, nome + " is served without a login"
                 st, h, corpo = pedir("/" + nome, headers=ok)
                 assert st == 200 and h["Content-Type"].startswith("text/javascript") and corpo.rstrip().endswith(f'__chunk("{nome[4:-3]}");'.encode()), (nome, st)
+            # the words: one language per page, from the cookie the page writes, or the browser's
+            for cabecalhos, lingua in (({}, b"en"), ({"Accept-Language": "pt-BR,pt;q=0.9"}, b"pt"),
+                                       ({"Accept-Language": "pt-BR", "Cookie": ok["Cookie"] + "; qh-lang=en"}, b"en"),
+                                       ({"Cookie": ok["Cookie"] + "; qh-lang=pt"}, b"pt")):
+                corpo = pedir("/", headers={**ok, **cabecalhos})[2]
+                assert b'src="/lang-%s.js"' % lingua in corpo and corpo.count(b"/lang-") == 1, (cabecalhos, lingua)
+            for c in LANGS:
+                assert pedir(f"/lang-{c}.js")[0] == 303, "the words are behind the login like the rest of the page"
+                assert pedir(f"/lang-{c}.js", headers=ok)[0] == 200
             principal = (STATIC / "app.js").read_text()
             for achado in re.findall(r'carrega\("([a-z]+)"\)', principal):
                 assert f"app-{achado}.js" in lazy, f"app.js waits for app-{achado}.js, which does not exist"

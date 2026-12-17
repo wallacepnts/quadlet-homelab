@@ -127,7 +127,7 @@ global.fetch = async (url, opts = {}) => {
 
 // The page is app.js plus the files it fetches on demand (app-<name>.js): here they are all in one scope, as if already loaded.
 const pasta = path.join(__dirname, "..");
-const codigo = [path.join(pasta, "app.js"), ...fs.readdirSync(pasta).filter((f) => /^app-.+\.js$/.test(f)).sort().map((f) => path.join(pasta, f))].map((f) => fs.readFileSync(f, "utf8")).join("\n");
+const codigo = [path.join(pasta, "lang-pt.js"), path.join(pasta, "lang-en.js"), path.join(pasta, "app.js"), ...fs.readdirSync(pasta).filter((f) => /^app-.+\.js$/.test(f)).sort().map((f) => path.join(pasta, f))].map((f) => fs.readFileSync(f, "utf8")).join("\n");
 const api = new Function(codigo + "; return { S, renderSandboxes, termGridNew, termGridFeed, termGridPaint, termGridResize, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent, load, restaurar, showInstanceSheet };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
