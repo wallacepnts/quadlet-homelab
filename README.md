@@ -490,11 +490,16 @@ Without a tailnet, `qh --network local` sets the rule and stops tsdproxy; the lo
 
 ## Linking the arr apps
 
-With Sonarr, Radarr, Lidarr, Prowlarr and qBittorrent installed, `qh --arr-link` (dry-run; `--apply` to do it, or **Settings → Network → Link the arr apps** in the panel) introduces them to each other through their own APIs and **only adds what is missing**:
-the folders `/data/torrents` and `/data/media/{tv,movies,music}` under the media root (one tree, so an import is a hardlink), each app's root folder, Prowlarr's three applications (full sync), and qBittorrent as the download client of each with
-its default save path set to `/data/torrents` (it ships with `/downloads`, which the arr apps do not have: their health check says so). The qBittorrent part needs its sign-in (set a password in it first; it makes a temporary one on every start until then):
-`QH_QBIT_USER` and `QH_QBIT_PASS` in the terminal, two fields in the panel (passed on stdin, not stored). The API key of each app is read from its own `config.xml`. Indexers, quality profiles and what to monitor stay yours to choose
-(Recyclarr can apply the TRaSH profiles). Tested on a real host with the five apps installed: the second run adds nothing, and the apps' health pages stop complaining about the download client and the path.
+With Sonarr, Radarr, Lidarr, Prowlarr, Bazarr and qBittorrent installed (any of them), `qh --arr-link` (dry-run; `--apply` to do it, or **Settings → Network → Link the arr apps** in the panel) introduces them to each other through their own APIs. It **only touches what is missing or still at the factory default**:
+
+- **Folders:** `/data/torrents/{tv,movies,music}` and `/data/media/{tv,movies,music}` under the media root, one tree so an import is a hardlink; each app's root folder.
+- **Imports:** renaming on, with the [TRaSH Guides](https://trash-guides.info/) scheme (Lidarr keeps its own formats), and hardlinks instead of copies.
+- **Downloads:** qBittorrent as the client of each app, saving to `/data/torrents`, one category per app with its folder (automatic torrent management on). This needs its sign-in (set a password in it first; it makes a temporary one on every start until then): `QH_QBIT_USER` and `QH_QBIT_PASS` in the terminal, two fields in the panel (passed on stdin, not stored).
+- **Connections:** Sonarr, Radarr and Lidarr as Prowlarr applications; Sonarr and Radarr connected to Bazarr.
+
+Indexers, quality profiles (Recyclarr applies the TRaSH ones), subtitle languages and what to monitor stay yours to choose.
+
+Hardlinks need every app to write as the same user: the arr apps and download clients come with `PUID=0`, which in rootless Podman is your own user. An installation made before that keeps its `.env` with `PUID=1000`; to move it, set `PUID=0` and `PGID=0`, then `podman unshare chown -R 0:0` on the media folder.
 
 ## On an ARM server
 

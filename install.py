@@ -7163,14 +7163,17 @@ def run_arr_link(apply, prefix=None, qbit_stdin=False):
     raiz = manager_var("MEDIA_DATA_DIR") or str(home / "data")
 
     def chave(app):
+        pasta = home / ".config/containers/volumes" / app / "config"
         try:
-            return arrlink.api_key((home / ".config/containers/volumes" / app / "config/config.xml").read_text())
+            if app == "bazarr":
+                return arrlink.bazarr_key((pasta / "config/config.yaml").read_text())
+            return arrlink.api_key((pasta / "config.xml").read_text())
         except OSError:
             return None
 
     def mkdir(caminho):
-        alvo = Path(raiz) / caminho.removeprefix("/data/")
-        run(["podman", "unshare", "sh", "-c", 'mkdir -p "$1" && chown 1000:1000 "$1"', "sh", str(alvo)])
+        # as the host user: the media apps run as it (PUID=0 rootless, or keep-id), which is what lets an import be a hardlink
+        (Path(raiz) / caminho.removeprefix("/data/")).mkdir(parents=True, exist_ok=True)
 
     def qbit():
         if qbit_stdin:                      # the panel passes the sign-in on stdin, never in the command line
@@ -7179,10 +7182,11 @@ def run_arr_link(apply, prefix=None, qbit_stdin=False):
             u, p = os.environ.get("QH_QBIT_USER", ""), os.environ.get("QH_QBIT_PASS", "")
         return (u, p) if u and p else None
 
-    ctx = {"installed": lambda: [a for a in ("sonarr", "radarr", "lidarr", "prowlarr", "qbittorrent")
-                                 if (APPS / a).is_dir() and Service(a, home).installed()],
+    portas = {"prowlarr": arrlink.PROWLARR[0], "qbittorrent": arrlink.QBIT[1], "bazarr": arrlink.BAZARR[1],
+              **{a: v[0] for a, v in arrlink.APPS.items()}}
+    ctx = {"installed": lambda: [a for a in portas if (APPS / a).is_dir() and Service(a, home).installed()],
            "key": chave, "mkdir": mkdir, "qbit": qbit,
-           "url": lambda a: f"http://127.0.0.1:{arrlink.PROWLARR[0] if a == 'prowlarr' else arrlink.QBIT[1] if a == 'qbittorrent' else arrlink.APPS[a][0]}"}
+           "url": lambda a: f"http://127.0.0.1:{portas[a]}"}
     steps, avisos = arrlink.plan(ctx)
     say(f"arr link, {len(steps)} steps" + ("" if apply else "  (dry-run)"))
     for desc, _ in steps:
@@ -7277,7 +7281,7 @@ def main():
                     help=loc("the tailnet: local, tailscale or headscale (alone: where things stand). Use with --tailnet NAME and --login-server URL"))
     ap.add_argument("--arr-link", action="store_true",
                     help=loc("link the installed arr apps through their APIs (Prowlarr applications, root folders, qBittorrent as the download client "
-                             "when QH_QBIT_USER and QH_QBIT_PASS are set); only adds what is missing; use with --apply"))
+                             "when QH_QBIT_USER and QH_QBIT_PASS are set); only touches what is missing or at its default; use with --apply"))
     ap.add_argument("--qbit-stdin", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--set-var", metavar="NAME=PATH",
                     help=loc("one value of a path variable (MEDIA_DATA_DIR...) for every installed app that uses it, written once and restarting them; "

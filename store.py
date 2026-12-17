@@ -7057,7 +7057,7 @@ def selftest():
             # the .env variables come filled in on the install sheet; the ones changed there are written into the .env the install makes
             pb = json.loads(pedir("/api/custom?unit=bazarr&pre=1", headers=ok)[2])
             padroes = {e["key"]: e["value"] for e in pb["env_file"]}
-            assert padroes.get("PUID") == "1000" and padroes.get("TZ") == "${TZ}", pb["env_file"]
+            assert padroes.get("PUID") == "0" and padroes.get("TZ") == "${TZ}", pb["env_file"]
             por_chave = {e["key"]: e for e in pb["env_file"]}
             assert por_chave["TZ"]["var"] == "TZ" and por_chave["TZ"]["resolved"] and "var" not in por_chave["PUID"], por_chave
             assert json.loads(pedir("/api/custom?unit=homebox", headers=ok)[2])["env_file"] == [], "an installed unit has its own .env: the sheet does not show the example"
@@ -7082,7 +7082,7 @@ def selftest():
                     break
                 time.sleep(0.5)
             envb = I.Service("bazarr", PREFIX).env_file_for("bazarr")
-            assert estado["rc"] == 0 and "PUID=1234" in Path(envb).read_text() and "PGID=1000" in Path(envb).read_text() and "TZ=" in Path(envb).read_text(), (estado["output"][-300:], Path(envb).read_text())
+            assert estado["rc"] == 0 and "PUID=1234" in Path(envb).read_text() and "PGID=0" in Path(envb).read_text() and "TZ=" in Path(envb).read_text(), (estado["output"][-300:], Path(envb).read_text())
             assert "${" not in Path(envb).read_text(), "a global variable is written as its value, never as a reference"
 
             # the panel on its own: settings (the access rule), update everything, delete the data with a typed name
