@@ -1777,11 +1777,11 @@ function aplicarCatalogo(cat) {
   }
 }
 
-function pintarTudo() {
+function pintarTudo(painel = true) {
   renderTabs();
   renderGroups();
   renderGrid();
-  if (S.current && $("panel").open) renderPanel();
+  if (painel && S.current && $("panel").open) renderPanel();
 }
 
 // The last session's answers, before anything is asked: the grid, the update marks and the numbers are there on the first paint.
@@ -1806,14 +1806,17 @@ function restaurar() {
   if (S.checked) $("checked").textContent = `${t("checked")} ${new Date(S.checked * 1000).toLocaleTimeString(S.lang === "pt" ? "pt-BR" : "en")}`;
 }
 
-async function load() {
+async function load({ deEvento = false } = {}) {
+  const antes = JSON.stringify(current() || null);
   const cat = await api(`/api/catalog?lang=${S.lang}`);
   const texto = JSON.stringify(cat);
   const igual = S.catJson === texto;
   S.catJson = texto;
   aplicarCatalogo(cat);
   cacheGuardar(`catalog:${S.lang}`, cat, texto);
-  if (!igual || !S.pintado) pintarTudo();        // the same answer as the one on the screen: nothing to redraw
+  // The same answer as the one on the screen: nothing to redraw. After a Podman event the open panel is redrawn only if its own
+  // app changed: a form being filled in there must not be wiped because another app restarted.
+  if (!igual || !S.pintado) pintarTudo(!deEvento || JSON.stringify(current() || null) !== antes);
   S.pintado = true;
   loadUpdates(false);
   pollStats();
@@ -3757,8 +3760,24 @@ function aplicaHost(dados) {
   if (S.view === "metrics") renderMetrics();
 }
 
-// One Server-Sent Events connection (/api/stream) carries the host numbers, the running job and the per-app numbers, in place of three
-// polling loops. The polls above stay as the fallback: they skip a turn only while the stream has spoken in the last 15 s, so a proxy
+// Something happened in Podman (the `containers` number moved): the lists are asked again, at most every 5 s.
+let esperaEvento = null;
+function aplicaEventos(v) {
+  const antes = S.eventos;
+  S.eventos = v;
+  if (antes === undefined || antes === v || esperaEvento) return;
+  esperaEvento = setTimeout(async () => {
+    esperaEvento = null;
+    S.eventoEm = Date.now();
+    try {
+      await load({ deEvento: true });
+      if (S.view === "storage") await loadStorage();
+    } catch (e) { /* the next event, or the next action */ }
+  }, Math.max(0, 5000 - (Date.now() - (S.eventoEm || 0))));
+}
+
+// One Server-Sent Events connection (/api/stream) carries the host numbers, the running job, what changed in Podman and the per-app
+// numbers, in place of the polling loops. The polls above stay as the fallback: they skip a turn only while the stream has spoken in the last 15 s, so a proxy
 // that holds the stream back, or a browser without EventSource, changes nothing but the number of requests.
 function streamVivo() { return Date.now() - (S.streamAt || 0) < 15000; }
 function abreStream() {
@@ -3771,6 +3790,7 @@ function abreStream() {
   });
   ouve("host", aplicaHost);
   ouve("jobs", (d) => aplicaJob(d.job));
+  ouve("containers", (d) => aplicaEventos(d.v));
   ouve("stats", (d) => aplicaStats(d.stats));
   es.onerror = () => { if (es.readyState === EventSource.CLOSED) { S.stream = null; S.streamAt = 0; } };   // refused (a login to redo, say): the polls go on; an open one the browser reconnects by itself
 }

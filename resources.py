@@ -122,11 +122,8 @@ def status_text(c, agora):
     return estado.capitalize() or (c.get("Status") or "")
 
 
-def api_json(args):
-    """The answer of the API for `args` in the shape the CLI gives, or None when this one is not asked that way or fails."""
-    caminho, sock = API_PATHS.get(tuple(args)), api_socket()
-    if not caminho or not sock:
-        return None
+def api_connection(sock, timeout):
+    """An HTTP connection over the Podman socket; `timeout` None waits for as long as it takes (the event stream)."""
     import http.client
     import socket as _socket
 
@@ -135,8 +132,17 @@ def api_json(args):
             self.sock = _socket.socket(_socket.AF_UNIX)
             self.sock.settimeout(self.timeout)
             self.sock.connect(sock)
+    return Unix("localhost", timeout=timeout)
+
+
+def api_json(args):
+    """The answer of the API for `args` in the shape the CLI gives, or None when this one is not asked that way or fails."""
+    caminho, sock = API_PATHS.get(tuple(args)), api_socket()
+    if not caminho or not sock:
+        return None
+    import http.client
     try:
-        c = Unix("localhost", timeout=10)
+        c = api_connection(sock, 10)
         c.request("GET", f"/{API_VERSION}/libpod{caminho}")
         r = c.getresponse()
         corpo = r.read()

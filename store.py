@@ -338,6 +338,92 @@ def _podman_json_snapshot(*args):
 resources.podman_json = _podman_json_snapshot
 
 
+# What Podman does outside the panel (a unit that restarts, an app that turns unhealthy, a `qh` in a terminal) reaches the open pages
+# through `/events` on its socket: one thread listens, and the streams publish a new `containers` number once things settle.
+EVENTS = {"v": int(time.time()), "first": None, "last": 0.0, "thread": None}
+EVENTS_LOCK = threading.Lock()
+EVENTS_QUIET, EVENTS_MAX = 1.0, 5.0      # wait for this long without news (systemd settles after Podman), but never longer than the second
+EVENT_ACTIONS = {"container": {"create", "start", "died", "stop", "remove", "pause", "unpause", "rename"},
+                 "image": {"pull", "remove", "tag", "untag"}, "volume": {"create", "remove"}, "network": {"create", "remove"}}
+
+
+def event_matters(evento, saude):
+    """Whether an event changes something on a page. Every health check sends a `health_status`: only a different answer counts,
+    and `saude` ({container id: last answer}) is what remembers it."""
+    tipo, acao, cid = evento.get("Type"), evento.get("Action"), evento.get("id")
+    if tipo == "container":
+        if acao == "health_status":
+            antes, saude[cid] = saude.get(cid), evento.get("HealthStatus")
+            return antes is not None and antes != saude[cid]
+        if acao == "start":
+            saude[cid] = "starting"
+        elif acao == "remove":
+            saude.pop(cid, None)
+    return acao in EVENT_ACTIONS.get(tipo, ())
+
+
+def events_mark():
+    with EVENTS_LOCK:
+        EVENTS["last"] = time.monotonic()
+        if EVENTS["first"] is None:
+            EVENTS["first"] = EVENTS["last"]
+
+
+def events_version():
+    """The number the pages compare. A change that has settled raises it and drops what the panel had cached."""
+    with EVENTS_LOCK:
+        agora = time.monotonic()
+        pronto = EVENTS["first"] is not None and (agora - EVENTS["last"] >= EVENTS_QUIET or agora - EVENTS["first"] >= EVENTS_MAX)
+        if pronto:
+            EVENTS["first"] = None
+            EVENTS["v"] += 1
+    if pronto:
+        invalidate_caches()
+    with EVENTS_LOCK:
+        return EVENTS["v"]
+
+
+def events_listen(sock, saude):
+    """One connection to `/events`, until Podman closes it."""
+    c = resources.api_connection(sock, None)
+    try:
+        c.request("GET", f"/{resources.API_VERSION}/libpod/events?stream=true")
+        r = c.getresponse()
+        while r.status == 200:
+            linha = r.readline()
+            if not linha:
+                return
+            try:
+                if event_matters(json.loads(linha), saude):
+                    events_mark()
+            except (ValueError, AttributeError):
+                continue
+    finally:
+        c.close()
+
+
+def events_watch():
+    """Starts the listener once, at the first page that asks. No socket (or a sandbox): the pages keep refreshing as before."""
+    sock = None if PREFIX else resources.api_socket()
+    if not sock:
+        return
+
+    def laco():
+        import http.client
+        saude = {}
+        while True:
+            try:
+                events_listen(sock, saude)
+            except (OSError, http.client.HTTPException):
+                pass
+            time.sleep(5)
+            events_mark()                 # whatever happened while it was not listening
+    with EVENTS_LOCK:
+        if EVENTS["thread"] is None:
+            EVENTS["thread"] = threading.Thread(target=laco, daemon=True)
+            EVENTS["thread"].start()
+
+
 COMPRESSIVEL = ("application/json", "text/html", "text/css", "text/javascript", "application/javascript", "image/svg+xml")
 GZIP_CACHE = {}          # name -> ((size, mtime), etag, gzip): the static files are compressed once, not at every ask
 
@@ -4343,8 +4429,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _stream(self):
         """`/api/stream`: Server-Sent Events in place of the page's polling loops. One connection carries the host line (`host`, every 5 s,
-        the same answer as /api/host), the job running (`jobs`, as soon as it changes, checked each second) and the per-app numbers (`stats`,
-        every 10 s). The page keeps its polls as the fallback: they only skip a turn while the stream is talking."""
+        the same answer as /api/host), the job running (`jobs`, as soon as it changes, checked each second), a number that moves when Podman
+        did something (`containers`, see `events_version`) and the per-app numbers (`stats`, every 10 s). The page keeps its polls as the fallback: they only skip a turn while the stream is talking."""
         self.send_response(200)
         for k, v in (("Content-Type", "text/event-stream"), ("Cache-Control", "no-store"), ("X-Accel-Buffering", "no"),
                      ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"), ("Content-Security-Policy", CSP)):
@@ -4358,8 +4444,9 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.flush()
 
         inicio = time.monotonic()
-        visto = {"jobs": "?"}
+        visto = {"jobs": "?", "containers": None}
         n = 0
+        events_watch()
         try:
             self.wfile.write(b"retry: 3000\n\n")
             while time.monotonic() - inicio < STREAM_MAX:
@@ -4368,6 +4455,10 @@ class Handler(BaseHTTPRequestHandler):
                 if chave != visto["jobs"]:
                     visto["jobs"] = chave
                     manda("jobs", {"job": job})
+                versao = events_version()
+                if versao != visto["containers"]:
+                    visto["containers"] = versao
+                    manda("containers", {"v": versao})
                 if n % 5 == 0:
                     try:
                         with HOST_LOCK:
@@ -7661,14 +7752,30 @@ def selftest():
             resp = ligacao.getresponse()
             assert resp.status == 200 and resp.getheader("Content-Type") == "text/event-stream" and resp.getheader("X-Accel-Buffering") == "no", resp.status
             vistos = {}
-            while len(vistos) < 3:
+            while len(vistos) < 4:
                 linha = resp.readline().decode()
                 assert linha, "the stream closed early"
                 if linha.startswith("event: "):
                     nome = linha[7:].strip()
                     vistos[nome] = json.loads(resp.readline().decode()[6:])
-            assert set(vistos) == {"jobs", "host", "stats"} and vistos["jobs"] == {"job": None} and "mem" in vistos["host"] and "stats" in vistos["stats"], vistos
+            assert set(vistos) == {"jobs", "containers", "host", "stats"} and vistos["jobs"] == {"job": None} and "mem" in vistos["host"] and "stats" in vistos["stats"], vistos
             ligacao.close()
+            # Podman's events: a health check repeating itself says nothing, a change does; the number moves once things settle
+            saude, ev = {}, lambda acao, **k: {"Type": "container", "Action": acao, "id": "c1", **k}
+            assert not event_matters(ev("health_status", HealthStatus="healthy"), saude), "the first answer of one already running"
+            assert not event_matters(ev("health_status", HealthStatus="healthy"), saude)
+            assert event_matters(ev("health_status", HealthStatus="unhealthy"), saude)
+            assert event_matters(ev("start"), saude) and event_matters(ev("health_status", HealthStatus="healthy"), saude), "starting to healthy"
+            assert event_matters(ev("died"), saude) and event_matters(ev("remove"), saude) and saude == {}
+            assert not event_matters(ev("exec_died"), saude) and event_matters({"Type": "image", "Action": "pull"}, saude)
+            v = events_version()
+            events_mark()
+            assert events_version() == v, "not settled yet"
+            EVENTS["last"] -= EVENTS_QUIET
+            assert events_version() == v + 1 and events_version() == v + 1
+            events_mark()
+            EVENTS["first"] -= EVENTS_MAX
+            assert events_version() == v + 2, "a host that never goes quiet still publishes"
             # a job over several apps tells which one it is on (for the badge's "2/19"), and the step inside it
             varios = start_job("_host", "settings", [["sh", "-c", "echo '=== [2/19] actual ==='; echo '[5/6] restart actual'; sleep 1"]], "en")
             time.sleep(0.4)
