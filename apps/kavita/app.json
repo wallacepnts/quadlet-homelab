@@ -1,0 +1,56 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Kavita",
+  "short_desc": {
+    "en": "A fast reader for comics, manga and books.",
+    "pt": "Um leitor rápido de quadrinhos, mangás e livros."
+  },
+  "description": {
+    "en": "Reading server for manga, comics and e-books, with users, collections and reading progress",
+    "pt": "Servidor de leitura de mangás, quadrinhos e e-books, com usuários, coleções e progresso de leitura"
+  },
+  "author": "Kareadita",
+  "source": "https://github.com/Kareadita/Kavita",
+  "docs": "https://wiki.kavitareader.com",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["books", "reading"],
+  "config": { "kavita.env.example": "%h/.config/containers/env/kavita.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "options": {
+    "image": {
+      "question": { "en": "Which image?", "pt": "Qual imagem?" },
+      "default": "official",
+      "values": {
+        "official": {
+          "label": {
+            "en": "The project's own image (jvmilazz0/kavita), the default",
+            "pt": "A imagem do próprio projeto (jvmilazz0/kavita), o padrão"
+          }
+        },
+        "linuxserver": {
+          "label": {
+            "en": "The linuxserver.io image (s6-overlay, PUID/PGID)",
+            "pt": "A imagem da linuxserver.io (s6-overlay, PUID/PGID)"
+          },
+          "image": { "repo": "lscr.io/linuxserver/kavita", "tag": "{version:3}" }
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "kavita": { "upstream": "Kareadita/Kavita", "image": "{version:3}" } }
+}

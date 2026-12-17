@@ -1,0 +1,1 @@
+Typesense has no screens: your programs talk to it over HTTP, sending the API key shown by the panel in the `X-TYPESENSE-API-KEY` header. That key can do everything; create narrower keys through the API for what runs in a browser.

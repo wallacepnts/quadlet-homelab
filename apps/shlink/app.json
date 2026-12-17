@@ -1,0 +1,49 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Shlink",
+  "short_desc": {
+    "en": "Your own link shortener, with visit statistics.",
+    "pt": "Seu encurtador de links, com estatísticas de visitas."
+  },
+  "description": {
+    "en": "Short links on your own domain with visit statistics, driven by a REST API, a command line or the official web client",
+    "pt": "Links curtos no seu domínio com estatísticas de visitas, pela API REST, pela linha de comando ou pelo cliente web oficial"
+  },
+  "author": "Shlink",
+  "source": "https://github.com/getshlink/shlink",
+  "docs": "https://shlink.io/documentation",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["tracking", "developer"],
+  "secrets": { "shlink-api-key": "rand-hex 32" },
+  "config": { "shlink.env.example": "%h/.config/containers/env/shlink.env" },
+  "login": { "password": "shlink-api-key" },
+  "options": {
+    "web_client": {
+      "question": { "en": "Install the web client?", "pt": "Instalar o cliente web?" },
+      "default": "no",
+      "values": {
+        "no": {
+          "label": {
+            "en": "No (the server alone, as the project ships it)",
+            "pt": "Não (só o servidor, como o projeto distribui)"
+          }
+        },
+        "yes": {
+          "label": {
+            "en": "Yes, the official web client on its own address (one more container)",
+            "pt": "Sim, o cliente web oficial num endereço próprio (um container a mais)"
+          },
+          "units": ["shlink-web"]
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "shlink": { "upstream": "getshlink/shlink" },
+    "shlink-web": { "upstream": "getshlink/shlink-web-client" }
+  }
+}

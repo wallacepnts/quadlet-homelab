@@ -15,6 +15,6 @@
   "category": "Productivity",
   "tags": ["tasks", "calendar"],
   "requires_https": true,
-  "icon": { "bg": "#0f172a" },
+  "icon": { "bg": "#0f172a", "fit": 1.4 },
   "backup": { "mode": "stop" }
 }

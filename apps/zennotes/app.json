@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ZenNotes",
+  "short_desc": {
+    "en": "Markdown notes in plain files, keyboard first.",
+    "pt": "Notas em Markdown, em arquivos comuns, pelo teclado."
+  },
+  "description": {
+    "en": "Local-first Markdown notes with Vim motions and diagrams, in a web app over a folder of plain files",
+    "pt": "Notas em Markdown com atalhos do Vim e diagramas, num app web sobre uma pasta de arquivos comuns"
+  },
+  "author": "ZenNotes",
+  "source": "https://github.com/ZenNotes/zennotes",
+  "docs": "https://github.com/ZenNotes/zennotes",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["notes", "documents"],
+  "secrets": { "zennotes-auth-token": "rand-urlsafe 32" },
+  "config": { "zennotes.env.example": "%h/.config/containers/env/zennotes.env" },
+  "login": { "password": "zennotes-auth-token" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "zennotes": { "image": "{version}", "upstream": "ZenNotes/zennotes" } }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "DokuWiki",
+  "short_desc": { "en": "A wiki kept in plain text files.", "pt": "Uma wiki guardada em arquivos de texto." },
+  "description": {
+    "en": "Wiki without a database, with access control, versions and plugins",
+    "pt": "Wiki sem banco de dados, com controle de acesso, versões e plugins"
+  },
+  "author": "dokuwiki",
+  "source": "https://github.com/dokuwiki/dokuwiki",
+  "docs": "https://github.com/dokuwiki/dokuwiki",
+  "license": "GPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["documents", "notes"],
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "dokuwiki": { "upstream": "dokuwiki/dokuwiki", "image": "{version}" } }
+}

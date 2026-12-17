@@ -1,0 +1,35 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Calibre-Web",
+  "short_desc": {
+    "en": "Read your Calibre library in the browser.",
+    "pt": "Leia sua biblioteca do Calibre no navegador."
+  },
+  "description": {
+    "en": "Web interface for a Calibre library: browse, read, download and send books to an e-reader",
+    "pt": "Interface web para uma biblioteca do Calibre: navegar, ler, baixar e enviar livros ao leitor"
+  },
+  "author": "janeczku",
+  "source": "https://github.com/janeczku/calibre-web",
+  "docs": "https://github.com/janeczku/calibre-web",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["books", "reading"],
+  "config": { "calibre-web.env.example": "%h/.config/containers/env/calibre-web.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "calibre-web": { "upstream": "janeczku/calibre-web" } }
+}

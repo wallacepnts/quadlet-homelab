@@ -427,7 +427,7 @@ de propósito ficam de fora.
 
 A volta recoloca as units e a versão, não os dados: uma versão nova que migra o banco e depois falha deixa um banco que a antiga
 não lê. Uma atualização faz antes o backup a frio dos dados, **por padrão num host de verdade** (`--backup-first [PASTA]` escolhe a
-pasta, padrão `~/.local/share/qh-backups`; `--no-backup-first` pula; com `--prefix`, um sandbox, fica desligado se não for pedido).
+pasta, padrão `~/.local/share/qh-backups`, onde ficam só os dois mais recentes de cada app; `--no-backup-first` pula; com `--prefix`, um sandbox, fica desligado se não for pedido).
 Pulado com aviso acima de 1 GB (faça um à mão com `--backup`). A pasta de um banco é do usuário do container e este usuário não a
 lista, então o tamanho vem do `podman unshare du`; se nem isso responder, o backup sai do mesmo jeito e o aviso diz que o tamanho não
 foi medido. O painel também passa a opção em toda atualização. Os arquivos antigos não são

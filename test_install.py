@@ -378,6 +378,24 @@ def scenario_backup_first(tmp):
     finally:
         I.tree_bytes = antes
         I.SANDBOX = False
+    # only the default folder is pruned, and only this app's archives: the newest two stay
+    pasta = Path(tmp, "prune")
+    pasta.mkdir()
+    for n in (f"{APP}-20260101-000000", f"{APP}-20260102-000000", f"{APP}-20260103-000000", f"{APP}-extra-20250101-000000", f"{APP}-keep-me"):
+        (pasta / f"{n}.tar.gz").write_text("x")
+    I.prune_backups(pasta, APP)
+    check(sorted(f.name for f in pasta.iterdir()) == sorted(f"{n}.tar.gz" for n in (f"{APP}-20260102-000000", f"{APP}-20260103-000000", f"{APP}-extra-20250101-000000", f"{APP}-keep-me")),
+          "the prune keeps the newest two of the app and leaves every other file alone")
+    I.SANDBOX, padrao = True, I.BACKUP_FIRST_DIR
+    try:
+        passos, _ = I.plan_backup_first(I.Service(APP, home), str(pasta))
+        check(not any(d.startswith("rm ") for d, _ in passos), "a folder someone chose is never pruned")
+        I.BACKUP_FIRST_DIR = str(pasta)
+        passos, _ = I.plan_backup_first(I.Service(APP, home), str(pasta))
+        textos = [d.split()[0] for d, _ in passos]
+        check("rm" in textos and textos.index("rm") > textos.index("tar"), "the default folder is pruned, after the new archive is written")
+    finally:
+        I.SANDBOX, I.BACKUP_FIRST_DIR = False, padrao
     import argparse
     ns = lambda **kw: argparse.Namespace(**{"update": True, "prefix": None, "backup_first": None, "no_backup_first": False, **kw})
     check(I.backup_first_default(ns()) == I.BACKUP_FIRST_DIR, "on a real host an update takes the backup first by default")

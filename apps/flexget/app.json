@@ -1,0 +1,37 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "FlexGet",
+  "short_desc": {
+    "en": "Automates downloads from feeds and lists.",
+    "pt": "Automatiza downloads a partir de feeds e listas."
+  },
+  "description": {
+    "en": "Rules that watch RSS feeds, sites and lists and send matches to download clients",
+    "pt": "Regras que acompanham feeds RSS, sites e listas e mandam o que combina para os clientes de download"
+  },
+  "author": "Flexget",
+  "source": "https://github.com/Flexget/Flexget",
+  "docs": "https://github.com/Flexget/Flexget",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Automation",
+  "tags": ["automation", "download"],
+  "secrets": { "flexget-webui-password": "rand-urlsafe 32" },
+  "config": { "flexget.env.example": "%h/.config/containers/env/flexget.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "login": { "user": "flexget", "password": "flexget-webui-password" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "flexget": { "upstream": "Flexget/Flexget" } }
+}

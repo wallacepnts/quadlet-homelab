@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Speedtest Tracker",
+  "short_desc": {
+    "en": "Measures your internet speed over time.",
+    "pt": "Mede a velocidade da internet ao longo do tempo."
+  },
+  "description": {
+    "en": "Runs speed tests on a schedule and keeps the history in charts, with notifications",
+    "pt": "Roda testes de velocidade em horários marcados e guarda o histórico em gráficos, com avisos"
+  },
+  "author": "alexjustesen",
+  "source": "https://github.com/alexjustesen/speedtest-tracker",
+  "docs": "https://github.com/alexjustesen/speedtest-tracker",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "tags": ["monitoring", "network"],
+  "secrets": { "speedtest-tracker-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"" },
+  "config": { "speedtest-tracker.env.example": "%h/.config/containers/env/speedtest-tracker.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "speedtest-tracker": { "upstream": "alexjustesen/speedtest-tracker", "image": "{version}" } }
+}

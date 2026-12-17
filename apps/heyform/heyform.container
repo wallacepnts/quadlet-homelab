@@ -1,0 +1,45 @@
+[Unit]
+Description=HeyForm
+Requires=heyform-mongodb.service heyform-valkey.service
+After=heyform-mongodb.service heyform-valkey.service
+
+[Container]
+Image=docker.io/heyform/community-edition
+ContainerName=heyform
+RunInit=true
+
+Network=tsdproxy-net.network
+Network=heyform-net.network
+PublishPort=8256:9157
+
+EnvironmentFile=%h/.config/containers/env/heyform.env
+Secret=heyform-session-key,type=env,target=SESSION_KEY
+Secret=heyform-form-key,type=env,target=FORM_ENCRYPTION_KEY
+
+Volume=%h/.config/containers/volumes/heyform/upload:/app/packages/server/static/upload:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q --spider http://127.0.0.1:9157/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=heyform
+Label=tsdproxy.port.web=443/https:9157/http
+
+[Service]
+Restart=always
+TimeoutStartSec=75
+
+[Install]
+WantedBy=default.target

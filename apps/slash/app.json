@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Slash",
+  "short_desc": {
+    "en": "Short names for the links you use.",
+    "pt": "Nomes curtos para os links que você usa."
+  },
+  "description": {
+    "en": "Shortcuts and collections of links with their own short addresses, shareable, with a browser extension",
+    "pt": "Atalhos e coleções de links com endereços curtos próprios, compartilháveis, com extensão de navegador"
+  },
+  "author": "yourselfhosted",
+  "source": "https://github.com/yourselfhosted/slash",
+  "docs": "https://github.com/yourselfhosted/slash",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["search", "sync"],
+  "config": { "slash.env.example": "%h/.config/containers/env/slash.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "SickGear",
+  "short_desc": { "en": "A TV show manager and fetcher.", "pt": "Um gerenciador e buscador de séries." },
+  "description": {
+    "en": "Follows TV shows, finds new episodes and organizes the files",
+    "pt": "Acompanha séries, encontra episódios novos e organiza os arquivos"
+  },
+  "author": "SickGear",
+  "source": "https://github.com/SickGear/SickGear",
+  "docs": "https://github.com/SickGear/SickGear",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["video", "download"],
+  "config": { "sickgear.env.example": "%h/.config/containers/env/sickgear.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "sickgear": { "upstream": "-" } }
+}

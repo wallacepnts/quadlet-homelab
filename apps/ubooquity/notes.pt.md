@@ -1,0 +1,1 @@
+Abra `/ubooquity/` no endereço do app. A administração fica numa porta própria (8266), em `/ubooquity/admin`: defina a senha na primeira visita e adicione `/books` e `/comics` como pastas compartilhadas.

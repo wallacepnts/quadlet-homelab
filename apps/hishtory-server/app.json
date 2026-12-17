@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "hiSHtory Server",
+  "short_desc": {
+    "en": "Syncs your shell history between machines.",
+    "pt": "Sincroniza o histórico do terminal entre máquinas."
+  },
+  "description": {
+    "en": "Your own sync server for hiSHtory, which keeps an encrypted, searchable shell history",
+    "pt": "Seu próprio servidor de sincronização do hiSHtory, que mantém o histórico do terminal cifrado e pesquisável"
+  },
+  "author": "ddworken",
+  "source": "https://github.com/ddworken/hishtory",
+  "docs": "https://github.com/ddworken/hishtory",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["developer", "sync"],
+  "config": { "hishtory-server.env.example": "%h/.config/containers/env/hishtory-server.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "hishtory-server": { "upstream": "ddworken/hishtory", "image": "version-v{version}" } }
+}

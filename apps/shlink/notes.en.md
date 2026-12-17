@@ -1,0 +1,1 @@
+Shlink has no screens of its own. Install it with the web client, open it and add the server with the address `https://shlink.<your-tailnet>.ts.net` and the API key shown by the panel. The key stays in your browser.

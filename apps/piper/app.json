@@ -1,0 +1,32 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Piper",
+  "short_desc": {
+    "en": "Offline text-to-speech for Home Assistant.",
+    "pt": "Texto para fala sem internet, para o Home Assistant."
+  },
+  "description": {
+    "en": "Turns text into speech on your own machine, over the Wyoming protocol",
+    "pt": "Transforma texto em fala na sua máquina, pelo protocolo Wyoming"
+  },
+  "author": "rhasspy",
+  "source": "https://github.com/rhasspy/wyoming-piper",
+  "docs": "https://github.com/rhasspy/wyoming-piper",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "AI",
+  "tags": ["ai", "smart-home"],
+  "options": {
+    "language": {
+      "question": { "en": "Which language?", "pt": "Qual idioma?" },
+      "default": "en",
+      "values": {
+        "en": { "label": { "en": "English", "pt": "Inglês" } },
+        "pt": { "label": { "en": "Portuguese (Brazil)", "pt": "Português (Brasil)" } }
+      }
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "piper": { "upstream": "rhasspy/wyoming-piper" } }
+}

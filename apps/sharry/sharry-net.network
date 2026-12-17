@@ -1,0 +1,5 @@
+[Unit]
+Description=Sharry network
+
+[Network]
+NetworkName=sharry-net

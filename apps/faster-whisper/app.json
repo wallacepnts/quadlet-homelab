@@ -1,0 +1,32 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Faster Whisper",
+  "short_desc": {
+    "en": "Offline speech-to-text for Home Assistant.",
+    "pt": "Fala para texto sem internet, para o Home Assistant."
+  },
+  "description": {
+    "en": "Transcribes speech with Whisper on your own machine, over the Wyoming protocol",
+    "pt": "Transcreve fala com o Whisper na sua máquina, pelo protocolo Wyoming"
+  },
+  "author": "rhasspy",
+  "source": "https://github.com/rhasspy/wyoming-faster-whisper",
+  "docs": "https://github.com/rhasspy/wyoming-faster-whisper",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "AI",
+  "tags": ["ai", "smart-home"],
+  "options": {
+    "language": {
+      "question": { "en": "Which language?", "pt": "Qual idioma?" },
+      "default": "en",
+      "values": {
+        "en": { "label": { "en": "English", "pt": "Inglês" } },
+        "pt": { "label": { "en": "Portuguese", "pt": "Português" } }
+      }
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "faster-whisper": { "upstream": "rhasspy/wyoming-faster-whisper", "image": "{version}" } }
+}

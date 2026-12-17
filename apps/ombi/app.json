@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Ombi",
+  "short_desc": {
+    "en": "Lets your users request movies and shows.",
+    "pt": "Deixa seus usuários pedirem filmes e séries."
+  },
+  "description": {
+    "en": "A request page for movies, shows and music that passes approved requests to Sonarr and Radarr",
+    "pt": "Uma página de pedidos de filmes, séries e músicas que repassa os aprovados ao Sonarr e ao Radarr"
+  },
+  "author": "Ombi-app",
+  "source": "https://github.com/Ombi-app/Ombi",
+  "docs": "https://github.com/Ombi-app/Ombi",
+  "license": "GPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["video", "automation"],
+  "config": { "ombi.env.example": "%h/.config/containers/env/ombi.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "ombi": { "upstream": "Ombi-app/Ombi" } }
+}

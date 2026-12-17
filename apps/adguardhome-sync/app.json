@@ -1,0 +1,27 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "AdGuard Home Sync",
+  "short_desc": {
+    "en": "Copies your AdGuard Home settings to another.",
+    "pt": "Copia a configuração de um AdGuard Home para outro."
+  },
+  "description": {
+    "en": "Keeps one or more AdGuard Home replicas in step with the main one",
+    "pt": "Mantém uma ou mais réplicas do AdGuard Home iguais à principal"
+  },
+  "author": "bakito",
+  "source": "https://github.com/bakito/adguardhome-sync",
+  "docs": "https://github.com/bakito/adguardhome-sync",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network", "sync"],
+  "secrets": {
+    "adguardhome-sync-origin-password": "manual the password of the AdGuard Home you copy from",
+    "adguardhome-sync-replica-password": "manual the password of the AdGuard Home that receives the copy"
+  },
+  "config": { "adguardhome-sync.env.example": "%h/.config/containers/env/adguardhome-sync.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "adguardhome-sync": { "image": "v{version}" } }
+}

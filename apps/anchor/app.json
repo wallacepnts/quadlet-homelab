@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Anchor",
+  "short_desc": {
+    "en": "Notes that sync between your devices.",
+    "pt": "Notas que sincronizam entre seus aparelhos."
+  },
+  "description": {
+    "en": "Offline-first note taking with rich text, tags, sharing and sync, with a web app and an Android app",
+    "pt": "Anotações que funcionam sem rede, com texto formatado, etiquetas, compartilhamento e sincronização, na web e num app Android"
+  },
+  "author": "ZhFahim",
+  "source": "https://github.com/ZhFahim/anchor",
+  "docs": "https://github.com/ZhFahim/anchor",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["notes", "sync"],
+  "secrets": { "anchor-jwt-secret": "rand-hex 32" },
+  "config": { "anchor.env.example": "%h/.config/containers/env/anchor.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" }
+}

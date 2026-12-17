@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Hammer Sync Server",
+  "short_desc": {
+    "en": "Syncs the Hammer story editor between devices.",
+    "pt": "Sincroniza o editor de histórias Hammer entre aparelhos."
+  },
+  "description": {
+    "en": "The sync server of Hammer, a writing app for stories and novels with apps for desktop and phone",
+    "pt": "O servidor de sincronização do Hammer, um app para escrever contos e romances no computador e no celular"
+  },
+  "author": "Darkrock Studios",
+  "source": "https://github.com/Darkrock-Studios/hammer-editor",
+  "docs": "https://github.com/Darkrock-Studios/hammer-editor",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["documents", "sync", "books"],
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "hammer": { "image": "{version}", "upstream": "Darkrock-Studios/hammer-editor" } }
+}

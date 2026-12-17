@@ -1,0 +1,28 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Ackee",
+  "short_desc": {
+    "en": "Website statistics without tracking people.",
+    "pt": "Estatísticas do seu site sem rastrear pessoas."
+  },
+  "description": {
+    "en": "Privacy-focused analytics for your sites, without cookies, with a small tracker script and a clean dashboard",
+    "pt": "Estatísticas para os seus sites com foco em privacidade, sem cookies, com um script pequeno e um painel limpo"
+  },
+  "author": "electerious",
+  "source": "https://github.com/electerious/Ackee",
+  "docs": "https://docs.ackee.electerious.com",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "tags": ["tracking", "privacy"],
+  "secrets": { "ackee-password": "rand-alnum 24" },
+  "config": { "ackee.env.example": "%h/.config/containers/env/ackee.env" },
+  "login": { "user": "admin", "password": "ackee-password" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "ackee": { "image": "{version}" },
+    "ackee-mongodb": { "upstream": "compose:electerious/Ackee:docker-compose.yml", "db": { "kind": "mongo" } }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Ubooquity",
+  "short_desc": {
+    "en": "A home server for comics and e-books.",
+    "pt": "Um servidor doméstico para quadrinhos e e-books."
+  },
+  "description": {
+    "en": "Serves comics and books to the browser and to reading apps through OPDS",
+    "pt": "Serve quadrinhos e livros ao navegador e a apps de leitura por OPDS"
+  },
+  "author": "Vaemendis",
+  "source": "https://vaemendis.net/ubooquity/",
+  "docs": "https://vaemendis.net/ubooquity/",
+  "license": "Proprietary (free)",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["books", "reading"],
+  "config": { "ubooquity.env.example": "%h/.config/containers/env/ubooquity.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "ubooquity": { "upstream": "-" } }
+}

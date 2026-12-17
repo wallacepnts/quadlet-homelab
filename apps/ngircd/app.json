@@ -1,0 +1,20 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ngIRCd",
+  "short_desc": { "en": "A small IRC server.", "pt": "Um servidor de IRC pequeno." },
+  "description": {
+    "en": "Lightweight IRC server for a private network, set up with one file",
+    "pt": "Servidor de IRC leve para uma rede particular, configurado em um arquivo"
+  },
+  "author": "ngircd",
+  "source": "https://github.com/ngircd/ngircd",
+  "docs": "https://github.com/ngircd/ngircd",
+  "license": "GPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["chat", "social"],
+  "config": { "ngircd.env.example": "%h/.config/containers/env/ngircd.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "ngircd": { "upstream": "-" } }
+}

@@ -16,29 +16,38 @@ motivo — e se mantém na mão.
 
 | Container | `ReadOnly` | Capabilities |
 | --- | --- | --- |
+| `ackee` | no | **none** |
+| `ackee-mongodb` | yes | **none** + `User=999:999` |
 | `activepieces` | no | 1 (`net_bind_service`) |
 | `activepieces-postgres` | yes | **none** + `User=999` |
 | `activepieces-redis` | yes | **none** + `User=999` |
 | `activepieces-worker` | no | 1 (`net_bind_service`) |
 | `actual` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `adguardhome` | yes | 1 (`net_bind_service`) |
+| `adguardhome-sync` | yes | **none** |
 | `adventurelog` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
 | `adventurelog-db` | yes | **none** + `User=999` |
 | `affine` | yes | **none** |
 | `affine-postgres` | yes | **none** + `User=999` |
 | `affine-redis` | yes | **none** + `User=999` |
 | `agent-zero` | no | 3 (`net_bind_service`, `setgid`, `setuid`) |
+| `airsonic-advanced` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `anchor` | yes | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `anki` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
 | `any-sync-bundle` | yes | 2 (`dac_override`, `fowner`) |
 | `any-sync-bundle-minio` | yes | **none** + `User=1000` |
 | `any-sync-bundle-mongo` | yes | **none** + `User=999` |
 | `any-sync-bundle-mongo44` | yes | **none** + `User=999` |
 | `any-sync-bundle-redis` | yes | **none** + `User=999` |
+| `apprise-api` | no | 4 (`chown`, `dac_override`, `setgid`, `setuid`) |
 | `audiobookshelf` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `audiosilo` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `authentik` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `authentik-postgres` | yes | **none** + `User=70` |
 | `authentik-worker` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) + `User=0` |
+| `babybuddy` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `beaverhabits` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `beets` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `bentopdf` | yes | **none** |
 | `beszel` | yes | **none** |
 | `beszel-agent` | yes | **none** |
@@ -47,6 +56,7 @@ motivo — e se mantém na mão.
 | `bookorbit` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `bookorbit-kokoro` | no | **none** |
 | `bookorbit-postgres` | yes | **none** + `User=999` |
+| `calibre-web` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `calibre-web-automated` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `casa` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `catalogit` | yes | **none** + `User=101:101` |
@@ -57,17 +67,25 @@ motivo — e se mantém na mão.
 | `changedetection` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `chaptarr` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `chaptarr-postgres` | yes | **none** + `User=70` |
+| `checkmate` | yes | **none** |
+| `checkmate-mongodb` | yes | **none** + `User=999:999` |
+| `chibisafe` | no | 4 (`chown`, `kill`, `setgid`, `setuid`) |
 | `collabora` | no | 1 (`sys_chroot`) |
 | `convertx` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `cookcli` | yes | **none** + `UserNS=keep-id` |
+| `cops` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `copyparty` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `cups` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `dashbrr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `dashbrr-postgres` | yes | **none** + `User=70` |
 | `deck-lotus` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `dokuwiki` | yes | **none** + `User=33:33` |
+| `draftila` | yes | **none** |
+| `duckdns` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `ech0` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
 | `edentext` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `edentext-relay` | yes | **none** + `User=1000:1000` |
+| `faster-whisper` | yes | **none** |
 | `favicons` | yes | **none** + `UserNS=keep-id:uid=65534,gid=65534` |
 | `favicons-renderer` | yes | **none** + `UserNS=keep-id:uid=65534,gid=65534` |
 | `docuseal` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -92,8 +110,10 @@ motivo — e se mantém na mão.
 | `ferdium-server` | no | **none** |
 | `filebrowser` | yes | **none** + `UserNS=keep-id` |
 | `financial-dashboard` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `flexget` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `fmd-server` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `foldergram` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `folderhost` | yes | **none** |
 | `freshrss` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `freshrss-postgres` | yes | **none** + `User=70` |
 | `frigate` | no | 5 (`chown`, `fowner`, `kill`, `setgid`, `setuid`) |
@@ -108,11 +128,18 @@ motivo — e se mantém na mão.
 | `gotify` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `grafana` | yes | **none** + `UserNS=keep-id:uid=472,gid=472` |
 | `grafana-postgres` | yes | **none** + `User=70` |
+| `grav` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `grimorio` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `hammer` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `headscale` | yes | **none** |
 | `hermes-agent` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
+| `heyform` | yes | **none** |
+| `heyform-mongodb` | yes | **none** + `User=999:999` |
+| `heyform-valkey` | yes | **none** + `User=999` |
 | `hi-events` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `hi-events-postgres` | yes | **none** + `User=70` |
 | `hi-events-redis` | yes | **none** + `User=999` |
+| `hishtory-server` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `holyarrs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `home-assistant` | yes | **none** |
 | `homebox` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -138,12 +165,15 @@ motivo — e se mantém na mão.
 | `karakeep-chrome` | yes | **none** |
 | `karakeep-meilisearch` | yes | **none** |
 | `karaoke-eternal` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `kavita` | yes | **none** |
+| `keeper` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `kept` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `kimai` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `kimai-mysql` | yes | **none** + `User=999:999` |
 | `kiwix` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
 | `koffan` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `komga` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `lazylibrarian` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `librechat` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `librechat-admin-panel` | yes | **none** |
 | `librechat-meilisearch` | yes | **none** + `User=1000:1000` |
@@ -157,8 +187,11 @@ motivo — e se mantém na mão.
 | `librenms-redis` | yes | **none** + `User=999` |
 | `librenms-snmptrapd` | no | 7 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
 | `librenms-syslogng` | no | 7 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
+| `limesurvey` | no | **none** + `UserNS=keep-id:uid=33,gid=33` |
+| `limesurvey-mariadb` | yes | **none** + `User=999` |
 | `lubelogger` | no | **none** |
 | `mailpit` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `manyfold` | no | 4 (`chown`, `kill`, `setgid`, `setuid`) |
 | `mattermost` | no | **none** + `UserNS=keep-id:uid=2000,gid=2000` |
 | `mattermost-postgres` | yes | **none** + `User=70` |
 | `may` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -173,7 +206,11 @@ motivo — e se mantém na mão.
 | `jellyglance-postgres` | yes | **none** + `User=70` |
 | `lidarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `linkbreeze` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `medusa` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `mstream` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `mylar3` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `navidrome` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `ngircd` | no | 5 (`chown`, `dac_override`, `kill`, `setgid`, `setuid`) |
 | `nuvio` | yes | 1 (`net_bind_service`) |
 | `nuvio-auth` | no | **none** |
 | `nuvio-dashboard` | no | **none** |
@@ -185,6 +222,8 @@ motivo — e se mantém na mão.
 | `nuvio-rest` | no | **none** |
 | `nuvio-setup` | yes | **none** |
 | `nuvio-storage` | no | **none** |
+| `nzbget` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `nzbhydra2` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `obsidian` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `linkwarden` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `linkwarden-meilisearch` | yes | **none** |
@@ -200,9 +239,13 @@ motivo — e se mantém na mão.
 | `odoo` | yes | **none** + `UserNS=keep-id:uid=100,gid=101` |
 | `odoo-postgres` | yes | **none** + `User=70` |
 | `ollama` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `ombi` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `overtchat` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
 | `overtchat-redis` | yes | **none** + `User=999` |
+| `oxicloud` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
+| `oxicloud-postgres` | yes | **none** + `User=70` |
 | `oxynote` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
+| `paperless-ngx-postgres` | yes | **none** + `User=70` |
 | `penpot` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
 | `penpot-admin-console` | yes | **none** + `User=65532:65532` |
 | `penpot-backend` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -211,13 +254,17 @@ motivo — e se mantém na mão.
 | `penpot-mcp` | yes | **none** + `User=node` |
 | `penpot-postgres` | yes | **none** + `User=70` |
 | `penpot-valkey` | yes | **none** + `User=999` |
+| `phpmyadmin` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
 | `pikaraoke` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `piper` | yes | **none** |
 | `planka` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `planka-postgres` | yes | **none** + `User=70` |
+| `pyload-ng` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `quackback` | yes | **none** |
 | `quackback-postgres` | yes | **none** + `User=999` |
 | `quackback-silo` | yes | **none** |
 | `quackback-silo-init` | yes | **none** |
+| `raneto` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `romm` | yes | **none** + `UserNS=keep-id` |
 | `romm-mariadb` | yes | **none** + `User=999` |
 | `rsshub` | yes | **none** + `User=1000:1000` |
@@ -227,6 +274,14 @@ motivo — e se mantém na mão.
 | `seafile` | no | 4 (`chown`, `dac_override`, `setgid`, `setuid`) |
 | `seafile-mariadb` | yes | **none** + `User=999` |
 | `seafile-redis` | yes | **none** + `User=999` |
+| `sharry` | yes | **none** |
+| `sharry-postgres` | yes | **none** + `User=999` |
+| `shlink` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
+| `shlink-web` | yes | **none** |
+| `sickgear` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `slash` | yes | **none** |
+| `smokeping` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
+| `speedtest-tracker` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `stealthy-auto-browse` | no | 6 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`, `sys_chroot`) |
 | `supertokens` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `supertokens-postgres` | yes | **none** + `User=70` |
@@ -234,7 +289,12 @@ motivo — e se mantém na mão.
 | `sure-postgres` | yes | **none** + `User=70` |
 | `sure-redis` | yes | **none** + `User=999` |
 | `sure-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `tirreno` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
+| `tirreno-postgres` | yes | **none** + `User=999` |
 | `traceway` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `tvheadend` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `typesense` | yes | **none** |
+| `ubooquity` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `umami` | yes | **none** |
 | `umbrel` | no | podman default |
 | `umami-postgres` | yes | **none** + `User=70` |
@@ -399,6 +459,8 @@ motivo — e se mantém na mão.
 | `windows-arm` | no | podman default + 1 add |
 | `wordpress` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `wordpress-mysql` | yes | **none** + `User=999:999` |
+| `xbackbone` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
+| `zennotes` | yes | **none** + `UserNS=keep-id:uid=65532,gid=65532` |
 | `zima` | no | podman default + 1 add |
 | `zublo` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `dsm` | no | podman default + 1 add |
@@ -517,6 +579,10 @@ Medidas exercitando cada app com `DropCapability=ALL` e depois tirando cada capa
 - **`toolbx-*`**: o shell em si não precisa de nenhuma; as seis são para instalar pacotes com `podman exec --user root`. `apt`, `pacman` e `dnf` falham sem `DAC_OVERRIDE` (e, no Ubuntu e no Arch, sem `CHOWN`, `SETUID`, `SETGID`), o `httpd` sem `SETFCAP` (capabilities de arquivo), o `postgresql` sem `FOWNER`.
 - **`beszel-agent-nvidia`** segue sem medir: não há GPU aqui.
 
+### ackee
+
+O padrão é o compose do projeto: o Ackee mais o MongoDB. `DropCapability=ALL` funciona; `ReadOnly=true` não (`EROFS: read-only file system, open 'dist/index.html'`: ele monta as páginas ao iniciar).
+
 ### activepieces
 
 Medido na `0.94.0` no modo de container único (`AP_DB_TYPE=PGLITE`, `AP_REDIS_TYPE=MEMORY`): `DropCapability=ALL` mais
@@ -542,6 +608,10 @@ teto de 3,2 GB ela foi morta na primeira execução, então dê mais. O modo `fu
 2,7 GB (o servidor de API guarda o catálogo de peças na memória), o worker 1 GB (67 processos), o PostgreSQL 0,25 GB, o Redis 20 MB. O banco embutido é o modo "hobbyist" do projeto: não escala para vários nós e passar
 para o PostgreSQL depois recomeça do zero — este repositório o adota como padrão por enquanto porque o app deixa a escolha (um container só, um volume
 para o backup), pela antiga regra de SQLite primeiro; a regra 22 como está agora faz do modo `full` do projeto o padrão e deste uma opção, o que ainda não foi aplicado aqui. Não testado: um fluxo de verdade com webhook pela tailnet.
+
+### adguardhome-sync
+
+A imagem distroless do projeto, configurada por variáveis de ambiente: `DropCapability=ALL` e `ReadOnly=true`. Sem checagem de saúde, a imagem não tem shell.
 
 ### adventurelog
 
@@ -593,6 +663,14 @@ root (o supervisord e o servidor SSH rodam como root, e a imagem começa como ro
 Em repouso ele mantém 36 processos (pico de 42) e cerca de 1,2 GB, então `PidsLimit=1024` deixa folga para o que o agente abre (um navegador,
 código próprio); isso não foi medido sob carga. Um início leva alguns minutos, daí `HealthStartPeriod=180s`. Testado: o login com `AUTH_LOGIN` e
 `AUTH_PASSWORD` chega à página inicial. Não testado: um modelo, uma tarefa, o servidor SSH nem as ferramentas de navegador.
+
+### airsonic-advanced
+
+A imagem do próprio fork mantido. São necessárias `CHOWN`, `SETGID` e `SETUID` (o entrypoint troca de usuário). A porta é publicada só no loopback, porque a primeira conta é `admin`/`admin`. `ReadOnly=true` não foi testado. A versão da linuxserver.io do mesmo projeto não é oferecida: ela vem atrasada e usa outra estrutura de pastas.
+
+### anchor
+
+A imagem leva o próprio PostgreSQL 18 (uid 70) junto do app, sob o supervisord, e é isso que o compose do projeto sobe; um banco externo é possível à mão (`PG_HOST`) e não é oferecido como opção. Precisa de `CHOWN`, `DAC_OVERRIDE`, `FOWNER` (preparar `/data/postgres`), `SETUID` e `SETGID` (trocar para `postgres`) e `KILL`: sem `KILL` ele atende, mas parar leva 20 s e termina em SIGKILL (saída 137). `ReadOnly=true` funciona.
 
 ### anki
 
@@ -675,6 +753,14 @@ nada, e com a instância tudo-em-um real rodando ao lado): `external`, `external
 cada um. A espera do modo `-minimal` lê a porta publicada de `podman port %p` (`%p` é o nome da unit, que é o do container), então uma segunda instância, com outra porta no host, espera
 pela dela.
 
+### apprise-api
+
+A imagem do projeto. Troca para um usuário sem privilégio ao iniciar, então precisa de `CHOWN`, `SETGID`, `SETUID` e `DAC_OVERRIDE`.
+
+### audiosilo
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
 ### authentik
 
 O health check do worker é o mesmo `ak healthcheck` do servidor, e só dá saudável quando o worker já subiu: medido em cerca
@@ -682,11 +768,31 @@ de 130 s num banco novo, porque o worker roda as migrações no primeiro início
 `HealthStartPeriod=120s` e `TimeoutStartSec=300`, que só contam nesse primeiro início; o servidor não espera por ele
 (`Wants=`, sem `After=`).
 
+### babybuddy
+
+A imagem da linuxserver.io atrás do nginx. Roda com `PUID=1000` e precisa de `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID`, `NET_BIND_SERVICE` e `KILL` (sem ela, a parada termina em SIGKILL).
+
+### beets
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
 ### beszel
 
 **O agente é uma opção de instalação** (`agent`, regra 22): `plain` (o compose do projeto roda `henrygd/beszel-agent`, o padrão) ou `nvidia` (a imagem `-nvidia` que o projeto publica para leituras de GPU, com o `nvidia-smi` dentro). A Intel (`-intel`) não é oferecida: este host não tem GPU Intel para testar. Uma instalação anterior à opção é lida das units no host como `plain` (conferido num update em seco). A unit do agente é desejada pelo hub (o `Requires=beszel.service` na própria unit faz a instalação escrevê-la como `Wants=`, como antes), e os dois agentes dividem a pasta de dados com `:z`. **O agente NVIDIA roda com `SecurityLabelType=container_runtime_t`, como o comum** (2026-12-11; era `SecurityLabelDisable=true`). O motivo antigo era `exec container process /usr/bin/nvidia-smi: Permission denied`, mas isso só acontece quando o `nvidia-smi` é o *entrypoint* do container: iniciado por um processo que já roda dentro, como o agente faz, funciona. Medido numa GTX 1050 Ti com o dispositivo CDI: com o rótulo padrão a GPU aparece mas o socket é recusado (`connect: Permission denied`); com `label=disable` os dois funcionam; com `container_runtime_t` o socket responde (`/_ping` → `OK`), o binário do agente roda e a consulta exata que o agente usa (`nvidia-smi --query-gpu=index,name,temperature.gpu,memory.used,memory.total,utilization.gpu,power.draw`) devolve as leituras da placa. Depois exercitado de ponta a ponta, isolado (2026-12-11): um hub descartável (`henrygd/beszel`) e o agente com `container_runtime_t`, `no-new-privileges` e `--cap-drop=ALL` numa rede privada, o sistema registrado pela API do hub com a chave do agente: status `up`, e as estatísticas do hub trazem a GPU (`GeForce GTX 1050 Ti`, memória usada/total, utilização) e os containers.
 
 **O agente, medido** (0.21.2): `DropCapability=ALL`, `ReadOnly=true` e um `/tmp` de 16M estão na unit `plain`. Com o padrão do Podman, com tudo dropado e com a raiz somente leitura o agente respondeu igual por SSH (mesmas chaves de estatística, 17 containers lidos pelo socket) e o `/agent health` deu ok. O `Network=host` fica: os números de rede são os do host. O `nvidia` segue no padrão: não há GPU aqui para testar.
+
+### calibre-web
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
+### checkmate
+
+O padrão é o compose do projeto: a imagem completa mais o MongoDB 8.0. `DropCapability=ALL` e `ReadOnly=true` funcionam (a imagem roda como `node`). A checagem de saúde consulta a porta 52346, como o compose do projeto.
+
+### chibisafe
+
+Uma imagem com s6, SQLite e dois processos Node rodando como `node`. `CHOWN`, `SETUID` e `SETGID` são necessárias para iniciar, e `KILL` para parar (sem ela, SIGKILL após 20 s). `ReadOnly=true` não foi testado.
 
 ### collabora
 
@@ -716,6 +822,10 @@ bash e lê a linha de status de `GET /`: `exec 3<>/dev/tcp/127.0.0.1/9080 && { e
 <&3 | grep -q ' 200 '`, em forma exec (sem barras invertidas, então nada para o systemd ou o Quadlet desfazer). Não mande
 cabeçalho `Host:`: o servidor responde `403` a um `Host` que não espera e `200` a nenhum. Medido com o endurecimento da unit
 (`ReadOnly`, `DropCapability=ALL`, `keep-id`): saudável, e o mesmo comando falha contra uma porta fechada.
+
+### cops
+
+A imagem da linuxserver.io (nginx e PHP). O PHP recusa `PUID=0`, então roda com `PUID=1000`; precisa de `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID`, `NET_BIND_SERVICE` (porta 80) e `KILL` (sem ela, a parada termina em SIGKILL).
 
 ### cups
 
@@ -751,6 +861,10 @@ O mount vai um nível mais fundo do que parece: `Volume=…/docuseal/data:/data/
 (`Permission denied @ rb_sysopen - /data/docuseal/docuseal.env`). Montar o caminho que ele quer elimina a criação; medido
 das duas formas antes de decidir.
 
+### dokuwiki
+
+A imagem oficial como `www-data` (`UserNS=keep-id`), com `DropCapability=ALL` e `ReadOnly=true`.
+
 ### dozzle
 
 O ladder inteiro: `ReadOnly=true`, todas as capacidades descartadas,
@@ -759,6 +873,14 @@ interface respondendo —, não só com o container de pé.
 
 O healthcheck é o subcomando do próprio binário, `/dozzle healthcheck`, em
 forma exec: a imagem não traz shell, então o `CMD-SHELL` falharia.
+
+### draftila
+
+SQLite e arquivos locais, os padrões do projeto. `DropCapability=ALL` e `ReadOnly=true` funcionam. `RunInit=true` porque o processo ignora o SIGTERM e parar ia até o SIGKILL. As variáveis `ADMIN_EMAIL`/`ADMIN_PASSWORD` da imagem falharam no início na 0.8.0 (`Password must be at least 8 characters` com uma maior), então a conta é criada na tela de cadastro.
+
+### duckdns
+
+A imagem da linuxserver.io: `CHOWN`, `SETGID`, `SETUID`. Fixada por digest, as tags são hashes de commit.
 
 ### ech0
 
@@ -771,6 +893,10 @@ A escada inteira, medida: `ReadOnly=true` com `/tmp` em tmpfs, todas as capabili
 ### excaliself
 
 **O padrão é o que o compose do projeto roda**: o app e o PostgreSQL 17 (`postgres:17-alpine`), o banco que o projeto documenta (ele aplica as próprias migrações ao iniciar; o modo PGlite em memória é só uma prévia e não é oferecido). O `DATABASE_URL` é montado no comando de início a partir do segredo da senha do banco, como no ExcaliDash. Medido com um app e um banco descartáveis (sem nó na tailnet): a escada inteira é aceita — `ReadOnly=true` com `/tmp` em tmpfs, todas as capabilities removidas, `NoNewPrivileges`; a imagem já roda como `node`. O `/api/health` responde 200 (e prova que o banco é alcançável) e a página redireciona para o login. O projeto pede uma réplica só.
+
+### faster-whisper
+
+A imagem do projeto: `DropCapability=ALL` e `ReadOnly=true` funcionam. O modelo é baixado no primeiro início.
 
 ### faved
 
@@ -799,9 +925,17 @@ A escada inteira, medida: `ReadOnly=true` com `/tmp` em tmpfs, todas as capabili
 - `User=1000` — ele instala o pnpm global a cada start:
   `EACCES: permission denied, mkdir '/usr/local/lib/node_modules/pnpm'`.
 
+### flexget
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
 ### foldergram
 
 A escada inteira, medida: `ReadOnly=true` com `/tmp` em tmpfs, todas as capabilities removidas, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000` (a imagem não tem `USER` e roda como root por padrão). Ela varre, gera miniaturas e prévias (Sharp) e responde `/api/health` como usuário comum e sem capability. O `CMD` da imagem é `pnpm start`, e com `ReadOnly` o Corepack tenta baixar o pnpm do npm a cada subida (o `HOME` não é gravável por padrão, e com `HOME=/tmp` baixa a cada boot, então exige internet); `Exec=node scripts/run-workspace-script.mjs server start` é o que o `pnpm start` roda e sobe offline, com `NODE_ENV=production` no arquivo de ambiente. `RunInit=true` porque o node como PID 1 ignora o SIGTERM (a parada esperou os 10 s inteiros). O projeto não tem healthcheck nem login padrão: a sonda é o `/api/health` via node (a imagem não tem curl nem wget), e a senha de administrador é um secret (`INITIAL_ADMIN_PASSWORD`), sem o qual a página fica aberta a quem a alcançar. O SQLite é o único banco; a ligação com o Immich é opcional, só de leitura, e não é configurada aqui.
+
+### folderhost
+
+O projeto monta um volume sobre `/app`, onde está o binário; aqui o binário fica na imagem (`Entrypoint=/app/folderhost`) e só os dados são montados, em `/data`, que é o diretório de trabalho. `DropCapability=ALL` e `ReadOnly=true` funcionam. A porta é publicada só no loopback, porque a primeira conta é `admin`/`123`.
 
 ### glitchtip
 
@@ -831,6 +965,22 @@ O `.env` de uma opção de banco é ligado no mesmo arquivo (`GITEA__database__*
 
 A escada inteira, medida: `ReadOnly=true` com `/tmp` em tmpfs, todas as capabilities removidas, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000`. A imagem não tem `USER` e escuta na porta 80 por padrão; como usuário comum ela precisa de `GOTIFY_SERVER_PORT=8080` (sem capability). Ela escreve só em `/app/data` (banco, imagens, plugins). O `/health` responde 200 (o `HEALTHCHECK` da própria imagem usa `curl`). O SQLite é o padrão e o único banco oferecido (o projeto também suporta MySQL e PostgreSQL). O projeto liga o `/mcp` por padrão; aqui fica desligado. As tags da imagem não têm `v` (`3.2.0`).
 
+### grav
+
+A imagem da linuxserver.io atrás do nginx. Roda com `PUID=1000` e precisa de `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID`, `NET_BIND_SERVICE` e `KILL` (sem ela, a parada termina em SIGKILL).
+
+### hammer
+
+A imagem do projeto, com o PostgreSQL embutido, roda como uid 1000 (`UserNS=keep-id`) com `DropCapability=ALL` e `ReadOnly=true`. O banco embutido se descompacta no `/tmp` (60 MB), daí o tmpfs de 256 MB.
+
+### heyform
+
+O app, o MongoDB 8.0 e o Valkey (a fila). `DropCapability=ALL` e `ReadOnly=true` funcionam. `RunInit=true` porque o Node ignora o SIGTERM como primeiro processo.
+
+### hishtory-server
+
+A imagem da linuxserver.io (o projeto não publica nenhuma) com SQLite: `CHOWN`, `SETGID`, `SETUID`.
+
 ### immich
 
 O compose do projeto tem quatro containers: o servidor, o aprendizado de máquina (rostos, busca inteligente, OCR), o Valkey e o PostgreSQL com VectorChord. Os quatro estão aqui, com as imagens que o compose nomeia; **o PostgreSQL não é uma escolha** (a extensão é obrigatória). **O aprendizado de máquina é a opção de instalação** (`ml`, regra 22): `local` (um container na CPU, o padrão, o que o compose sobe), `cuda` (a imagem `-cuda` da mesma release numa GPU NVIDIA) e `remote` (sem container aqui: o servidor consulta outra máquina, cujo endereço se informa nas configurações de administração, *Aprendizado de Máquina*). As outras imagens de aceleração (`-rocm`, `-openvino`, `-armnn`, `-rknn`) não são oferecidas: nenhuma pôde ser testada aqui. A unit do aprendizado de máquina só liga no valor que a nomeia e é **desejada** pelo servidor (o `Requires=immich.service` na própria unit faz a instalação escrevê-la como `Wants=`), então uma queda dela não derruba o servidor. Uma instalação anterior à opção é lida das units no host como `local` (conferido num update em seco).
@@ -843,6 +993,14 @@ Tudo, medido em `v4.0.2`: root read-only com `/tmp`, zero capabilities,
 `UserNS=keep-id:uid=10001,gid=10001` (o usuário `instagram` da imagem). `PodmanArgs=--init` porque o
 processo Python cria filhos (sessões do instaloader) que precisam de reaping de
 zumbis — o compose upstream usa `init: true`.
+
+### kavita
+
+A imagem do projeto roda como root com `DropCapability=ALL` e `ReadOnly=true`. A opção linuxserver.io precisa de `CHOWN`, `SETGID`, `SETUID` e raiz gravável, e usa uma pasta de configuração própria.
+
+### keeper
+
+A imagem standalone (o começo que o projeto recomenda) leva PostgreSQL, Redis e Caddy sob o s6; cerca de 750 MB de memória e 140 processos, daí o `PidsLimit=512`. São necessárias todas: `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETUID`, `SETGID`, `KILL` e `NET_BIND_SERVICE`. A API ignora o SIGTERM, e o s6 esperava por ela até o Podman matar tudo, o PostgreSQL junto (visto também com as capabilities padrão); o arquivo `timeout-kill` montado faz o s6 matar a API após 5 s, e o banco desliga direito. `ReadOnly=true` não foi testado.
 
 ### kept
 
@@ -870,6 +1028,10 @@ log e `/actuator/health` respondendo 200 —, não só com o container rodando.
 O `HealthStartPeriod=90s` não é folga: a JVM leva uns onze segundos para subir
 aqui antes da primeira varredura, e biblioteca fria demora mais.
 
+### lazylibrarian
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
 ### librenms
 
 Medido na `26.11.0` (a imagem oficial `librenms/librenms`, que roda o app web, o cron e o SNMP sob o s6-overlay) com `mariadb:12.3.4` e `redis:7.2-alpine`.
@@ -888,11 +1050,31 @@ não foram reduzidos. O host os publica na 5162 e na 5514, pois o Podman sem roo
 Em repouso, o app ocupa ~155 MB (150 processos), o dispatcher ~71 MB (72), o MariaDB ~207 MB e o Redis ~9 MB. O primeiro início roda as migrações (uns dois minutos), daí o
 `HealthStartPeriod=120s`. Testado: o instalador web responde na porta local (302 para o instalador). Não testado: o instalador até o fim, um aparelho, uma consulta, um alerta, os receptores.
 
+### limesurvey
+
+A imagem da comunidade (o projeto não publica nenhuma) com o MariaDB 11.4, a versão do compose dela. Roda como `www-data` (`UserNS=keep-id:uid=33`) com `DropCapability=ALL`; `ReadOnly=true` não foi testado, o entrypoint escreve a configuração dentro da imagem. As chaves de cifragem vêm de segredos, então as respostas cifradas sobrevivem a um container novo.
+
+### manyfold
+
+A imagem `solo` (um container, SQLite), a implantação simples do projeto. `CHOWN`, `SETGID`, `SETUID`, `KILL`.
+
+### medusa
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
 ### monica
 
 A imagem do projeto mudou: `ghcr.io/monicahq/monica-next` não responde mais (o registry nega), e a `main` do repositório agora é a prévia da v6, publicada como **`ghcr.io/monicahq/monica`** só com tags de branch (`main-apache`, `main-fpm`, `main-fpm-alpine`) e `latest-apache`: não há tag de versão (as releases, `v6.0.0-preview.2` entre elas, não publicam nenhuma), então a unit mantém o digest fixado (regra 9) na `main-apache`, só amd64. O digest fixado é o do índice, tirado do registry (`Docker-Content-Digest`), não o que o `podman inspect` mostra (esse é o do manifesto amd64). **A imagem agora roda como `monica` (1000)** e o Apache precisa abrir a porta 80: a unit diz `UserNS=keep-id:uid=1000,gid=1000` (assim o `qh` entrega a pasta de dados a esse uid; sem isso o entrypoint morre em `mkdir: cannot create directory 'storage/logs'`) e `Sysctl=net.ipv4.ip_unprivileged_port_start=0` (como fazem seafile, wordpress e octoprint). Medido pelo systemd: as migrações e os seeders rodam no primeiro start, `/login`, `/register` e `/up` respondem 200, o arquivo SQLite é gravado pelo uid 1000, saudável. O cadastro passa pelo script da própria página, então não foi exercitado pela linha de comando. `ReadOnly` e `DropCapability=ALL` não foram tentados na prévia.
 
 **O banco é a opção de instalação** (`database`): `sqlite` (o padrão, o do projeto) ou `postgres`, PostgreSQL 17 num container próprio (`monica-postgres`, `User=70`) numa rede privada. O `config/database.php` da prévia lista `sqlite`, `mysql`, `mariadb`, `pgsql` e `sqlsrv`; o PostgreSQL é o oferecido ao lado do SQLite. O `DB_DATABASE` que ficava na unit passou para as linhas do `.env` da opção (o `Environment=` da unit venceria o `.env`), junto com `DB_CONNECTION`. Medido pelo `qh` com PostgreSQL: as migrações criaram 126 tabelas no banco `monica` e `/register` respondeu 200; com SQLite a página respondeu como antes. Como nas outras opções, o `.env` é mantido quando o serviço é removido, então trocar de banco numa máquina que teve o outro pede limpar as linhas `DB_*` à mão.
+
+### mstream
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
+### mylar3
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
 
 ### n8n
 
@@ -919,6 +1101,22 @@ enquanto o container parecia `healthy` (o teste dele só procura o processo); co
 
 O banco padrão é o SQLite (a regra do repositório); a instalação só é feita pela imagem quando `SQLITE_DATABASE` (ou as variáveis de outro banco) está definida; senão abre o instalador web.
 Os domínios confiáveis e o proxy vêm de `NEXTCLOUD_TRUSTED_DOMAINS` e `TRUSTED_PROXIES`; o `OVERWRITEPROTOCOL` fica de fora, para o endereço `http` local continuar funcionando.
+
+### ngircd
+
+A imagem da linuxserver.io: `CHOWN`, `SETGID`, `SETUID`, `DAC_OVERRIDE` e `KILL` (sem ela, a parada termina em SIGKILL).
+
+### nzbget
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
+### nzbhydra2
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
+### ombi
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
 
 ### opengym
 
@@ -964,6 +1162,10 @@ três `healthy`. Não testado: entrar, criar um design, uma exportação (PDF, i
 
 **O padrão é o compose mínimo do projeto** (`compose.minimal.yml`: o app e o Redis). A pilha completa também sobe SearXNG, Kokoro (fala) e, opcionais, a transcrição de voz e o sandbox de código; ainda não são oferecidos (o sandbox precisa de `CHOWN`, `SETUID`, `SETGID`, `DAC_OVERRIDE`, `FOWNER` e `KILL`, e de uma rede sem internet). O projeto diz que o app não usa mais o Redis, mas o mantém nos dois composes, então ele fica. Medido: a escada inteira é aceita — `ReadOnly=true`, `/tmp` em tmpfs, todas as capabilities removidas, `NoNewPrivileges` e `UserNS=keep-id:uid=1001,gid=1001` (o usuário `nextjs` da imagem). A imagem não tem `wget` nem `curl`, então a sonda é o `node` buscando `/health` (200).
 
+### oxicloud
+
+O entrypoint da imagem começa como root para dar `chown` no armazenamento e depois roda o servidor sem `exec`. Aqui roda como uid 1001 (`UserNS=keep-id`) com o binário como entrypoint: com o script, parar ia até o SIGKILL. `DropCapability=ALL` e `ReadOnly=true` funcionam. O PostgreSQL 18.2 é a versão que o compose do projeto fixa; o servidor escuta em 127.0.0.1 se `OXICLOUD_SERVER_HOST` não disser outra coisa.
+
 ### oxynote
 
 Um container com o próprio PostgreSQL 18, uma porta de entrada Caddy e o app Node (o `launcher.mjs` sobe tudo); PostgreSQL externo, Valkey, S3 e SMTP são opcionais e não são oferecidos. A escada inteira, medida: `ReadOnly=true` com `/tmp` em tmpfs (128M), todas as capabilities removidas, `NoNewPrivileges` e `UserNS=keep-id:uid=65532,gid=65532` (o usuário `oxynote`). Sem `UserNS` a pasta de dados não é gravável (`cannot persist the generated secret "auth-secret" under /oxynote/data/secrets`). A página não tem rota de saúde própria: todo caminho responde 302 para `/login`, então a sonda é o `/login` (200). A página de login mostra o administrador padrão e a senha dele, por isso a porta do host é só em loopback. O `--stop-timeout 60` dos exemplos do projeto vira `TimeoutStopSec=90`.
@@ -994,13 +1196,53 @@ A versão para hospedar (`bentopdf-simple`; a imagem `bentopdf` do projeto é a 
 
 Um servidor Python (FastAPI/uvicorn) com front-end em Vue, as notas em arquivos `.md` simples em `/data` e um índice de busca ao lado. O script de início só faz `chown -R` e `gosu` quando começa como root; com `--user` ele dá `exec` no uvicorn como está. Aceitou `DropCapability=ALL`, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000`, testado rodando pelo podman e instalado pelo `qh` (o login por token pelo endereço da tailnet com a senha gerada, uma errada respondendo 401, a API respondendo 401 sem o token, uma nota criada pela API e achada pela busca, salva como `QH test.md`): o motor faz o `podman unshare chown` da pasta de dados. `ReadOnly=true` foi recusado: a cada início ele reescreve o `client/dist/index.html` dentro da imagem (`OSError: [Errno 30] Read-only file system: 'client/dist/index.html'`), e um único arquivo da pasta do código não pode ser tmpfs. 4 processos em repouso; para em menos de um segundo.
 
+### phpmyadmin
+
+A imagem oficial (Apache e PHP): `CHOWN`, `SETGID`, `SETUID`, `DAC_OVERRIDE` e `NET_BIND_SERVICE`.
+
 ### pikaraoke
 
 A escada inteira, medida: `ReadOnly=true` com `/tmp` em tmpfs, todas as capabilities removidas, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000` (o usuário `pikaraoke` da imagem, então as pastas de músicas e de dados continuam suas no host). A interface web, o `/splash` e o `/queue` responderam 200 e o banco e as configurações foram gravados. O único custo do `ReadOnly`: na subida o app tenta atualizar o yt-dlp com pip dentro do virtualenv e falha (`Failed to upgrade yt-dlp`, inofensivo, roda a versão que veio na imagem); essa auto-atualização é justamente o código sem versão fixa que a regra 9 não admite, então segue recusada e o conserto para um baixador quebrado é uma imagem mais nova. `RunInit=true` porque o app como PID 1 ignorou o SIGTERM (a parada esperou os 10 s inteiros). A imagem roda sem tela: o player é a página web `/splash`, aberta num navegador na TV, então nenhum dispositivo de vídeo ou áudio é repassado. O `-u https://pikaraoke.${TAILNET}.ts.net` só define o endereço mostrado no QR code. A senha de administrador não é secret aqui: o projeto só a aceita como argumento de linha de comando (apareceria na lista de processos) ou pela página Informações, que a grava na pasta de dados. A imagem traz seu próprio `HEALTHCHECK` em `/`; a sonda da unit é a mesma com curl.
 
+### piper
+
+A imagem do projeto: `DropCapability=ALL` e `ReadOnly=true` funcionam. O modelo é baixado no primeiro início.
+
+### pyload-ng
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
 ### quackback
 
 **O padrão é o compose de produção do projeto** (`docker-compose.prod.yml`): o app, o PostgreSQL 18 com `pg_cron` e `pgvector`, e o Silo (o fork da comunidade do MinIO para o qual o projeto migrou) com um bucket privado que o app serve em `/api/storage`. O projeto não publica imagem do banco, então o `quackback-postgres.build` monta os passos do `docker/postgres/Dockerfile` dele sobre o `postgres:18.7` (o `Containerfile` é um arquivo gerenciado). O `quackback-silo-init` cria o bucket uma vez e fica parado (um container de execução única quebraria o `Restart=always`); ele só fica saudável enquanto o bucket existe. O navegador auxiliar do "Import your brand" (perfil `browser`, 1,3 GB, seccomp próprio) não é oferecido. Medido com containers descartáveis (sem nó na tailnet): a escada inteira é aceita em todos — `ReadOnly=true`, todas as capabilities removidas, `NoNewPrivileges` (o banco roda como `User=999`; o `mc` precisa de `--config-dir /tmp/mc` porque a home dele é somente leitura). O `/api/health/ready` responde 200 e as migrações rodam na primeira subida. Sem um provedor de e-mail, convites e links mágicos só vão para o log: preencha um no `quackback.env`. **A imagem do banco é construída no host** (`quackback-postgres.build`, o projeto não publica uma) e o build força IPv4 no `apt` (`-o Acquire::ForceIPv4=true`): em 2026-12-12 o primeiro build neste host falhou com `Network is unreachable` para o endereço IPv6 do `apt.postgresql.org` (a rede rootless não tem rota IPv6) e o segundo, minutos depois, passou. Rodando pelo systemd no host de verdade, a cadeia inteira (`.build` → PostgreSQL → Silo → criação do bucket → app) subiu saudável, o `/api/health/ready` responde 200, as extensões `pg_cron` e `vector` estão lá e o bucket existe.
+
+### raneto
+
+A imagem da linuxserver.io atrás do nginx. Roda com `PUID=1000` e precisa de `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID`, `NET_BIND_SERVICE` e `KILL` (sem ela, a parada termina em SIGKILL).
+
+### sharry
+
+O padrão é o compose do projeto: o servidor mais o PostgreSQL, com os arquivos no banco. `DropCapability=ALL` e `ReadOnly=true` funcionam (a imagem roda como uid 10001). O segredo do servidor é gerado: o padrão da imagem é um valor fixo.
+
+### shlink
+
+A imagem guarda o SQLite em `/etc/shlink/data`, o padrão dela; o projeto sugere um banco externo para instalações grandes, não oferecido aqui. Roda como uid 1001 (`UserNS=keep-id`), com `DropCapability=ALL` e `ReadOnly=true`. O cliente web é opcional: é um projeto separado e só fala com o servidor a partir do navegador.
+
+### sickgear
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
+### slash
+
+Um binário Go com SQLite: `DropCapability=ALL` sem acrescentar nada e `ReadOnly=true` funcionam.
+
+### smokeping
+
+A imagem da linuxserver.io atrás do nginx. Roda com `PUID=1000` e precisa de `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID`, `NET_BIND_SERVICE` e `KILL` (sem ela, a parada termina em SIGKILL).
+
+### speedtest-tracker
+
+A imagem da linuxserver.io atrás do nginx. Roda com `PUID=1000` e precisa de `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID`, `NET_BIND_SERVICE` e `KILL` (sem ela, a parada termina em SIGKILL).
 
 ### stealthy-auto-browse
 
@@ -1014,6 +1256,10 @@ Só o núcleo (`supertokens-postgresql`) com PostgreSQL 17; o núcleo é Apache-
 
 O padrão é o compose do próprio projeto: um processo web (`sure`), um worker Sidekiq (`sure-worker`, a mesma imagem com `bundle exec sidekiq`), PostgreSQL e um armazenamento compatível com Redis. O banco é o PostgreSQL 18 (o `postgres:18` do compose, aqui a build alpine como nos outros apps), e o Rails exige PostgreSQL, então não há opção de SQLite. O Redis é o Valkey 9, fixado (o compose usa `redis:latest`, que flutua), sem guardar nada. Os sidecars opcionais de `backup` do projeto não entram: o backup do painel cobre as pastas de dados. A escada inteira, medida: `ReadOnly=true`, todas as capabilities removidas, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000` (o usuário `rails` da imagem), no web e no worker. Com `ReadOnly` o Rails precisa de `/rails/tmp` gravável, e a imagem traz ali um cache do bootsnap de ~190 MB que o Podman copia para o tmpfs, então um tmpfs de 64M não monta (`crun: write: No space left on device`); `Tmpfs=/rails/tmp:size=512M,mode=1777` funciona (sem o `mode` o Rails leva `EACCES` em `/rails/tmp/sockets`, e o Podman não tem a opção `uid=` para tmpfs). O web roda `db:prepare` ao subir, então a primeira subida migra o banco e leva cerca de um minuto; o worker espera a unit web. O `storage` é compartilhado pelos dois e por isso usa `:z`. A sonda é o `/up` (a imagem tem curl); a do worker é o processo dele. `RAILS_ASSUME_SSL=true` porque o endereço da tailnet é HTTPS. Não há login padrão: a primeira conta cadastrada vira administradora, e o modo de cadastro (aberto, só por convite, fechado) fica em Configurações.
 
+### tirreno
+
+O compose do projeto: o tirreno mais o PostgreSQL 15. São necessárias `CHOWN` e `DAC_OVERRIDE` (o entrypoint toma posse da própria árvore), `SETUID`, `SETGID` e `NET_BIND_SERVICE`. O `Exec=` faz o Apache substituir o shell, senão parar ia até o SIGKILL. `ReadOnly=true` não foi testado.
+
 ### traceway
 
 **O padrão é a edição que o projeto recomenda e que o início rápido usa: o container único com DuckDB** (`:duckdb`). O compose oficial (a imagem `:minimal` com ClickHouse e PostgreSQL) e a imagem tudo-em-um não são oferecidos. Medido: a escada inteira é aceita — `ReadOnly=true` com `/tmp` em tmpfs, todas as capabilities removidas, `NoNewPrivileges` — desde que duas coisas estejam definidas: `UserNS=keep-id:uid=1000,gid=1000` (a imagem roda como root e escreve em `/data`) e `PORTS=8080` no ambiente, porque o backend escuta em `:80` por padrão e sem `NET_BIND_SERVICE` ele diz `bind: permission denied` e nada responde. O `/health` responde 200. A tag da imagem leva o componente e a edição (`v2.1.19-duckdb`), enquanto as releases são marcadas `cli/v2.1.19` e `backend/v2.1.19`, então o atualizador não tem o que seguir (`upstream` é `-`) e a versão se muda à mão.
@@ -1021,6 +1267,18 @@ O padrão é o compose do próprio projeto: um processo web (`sure`), um worker 
 ### trilium
 
 Node (Express) com o front-end embutido, SQLite em `/home/node/trilium-data`. O script de início faz `usermod`/`groupmod`/`chown -R /home/node` e `su` para o `node` só quando começa como root; iniciado com `--user 1000`, ele dá `exec` no node como está. Aceitou todas as flags, testado rodando pelo podman e instalado pelo `qh` (os passos de primeiro uso `new-document` e `set-password`, o login por senha pelo endereço da tailnet com a sessão depois autenticando o `/api/options` e uma nota criada pela ETAPI com o token dela): `ReadOnly=true` com um `/tmp` de 128 MB, `DropCapability=ALL`, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000` (o motor faz o `podman unshare chown` da pasta de dados). 4 processos em repouso; para em menos de um segundo. A sonda é o `/api/health-check` dele.
+
+### tvheadend
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
+### typesense
+
+`DropCapability=ALL` sem acrescentar nada e `ReadOnly=true` funcionam. A imagem não tem curl nem wget, então a checagem de saúde só abre a porta.
+
+### ubooquity
+
+A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
 
 ### vaultwarden
 
@@ -1111,6 +1369,14 @@ NestJS com um front-end em React (a imagem tem o `node`, mas não shell, `curl` 
 ### owntracks
 
 Três unidades numa rede privada: o broker Mosquitto (os celulares publicam nele, com senha), o Recorder (assina, guarda as localizações e serve as próprias páginas simples na 8083) e o mapa na web (o frontend do OwnTracks, nginx, que lê a API do recorder). **O mapa na web é a opção de instalação** (`frontend`): o projeto o publica como imagem à parte e o recorder funciona sem ele, então `with` (o padrão, o que a pilha sempre teve) ou `without`. Medido pelo `qh` dos dois jeitos: sem ele o recorder e o broker subiram saudáveis e o recorder respondeu na porta; com ele o mapa respondeu 200 também. O broker não é oferecido como escolha: a conta dos celulares e a do recorder moram nele (o segredo `owntracks-mosquitto-passwd` é manual, feito com `mosquitto_passwd` a partir da senha gerada), então um broker externo também pediria mover essas contas. A pilha não tem unidade chamada `owntracks`, então o motor não sobe nada e diz para subir a que você quiser (`owntracks-recorder` traz o broker junto; `owntracks-frontend` traz os dois). Trocar a opção depois é recusado pelo motor como qualquer outra (remova o serviço e instale de novo).
+
+### xbackbone
+
+A imagem da linuxserver.io atrás do nginx. Roda com `PUID=1000` e precisa de `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID`, `NET_BIND_SERVICE` e `KILL` (sem ela, a parada termina em SIGKILL).
+
+### zennotes
+
+O endurecimento do compose do próprio projeto: uid 65532 (`UserNS=keep-id`, então as notas são do seu usuário), `DropCapability=ALL` e `ReadOnly=true`. Não há checagem de saúde: a imagem não tem shell e o servidor não tem um subcomando para isso.
 
 ### zigbee2mqtt
 

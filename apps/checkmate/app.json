@@ -1,0 +1,30 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Checkmate",
+  "short_desc": {
+    "en": "Uptime and server monitoring with status pages.",
+    "pt": "Monitoramento de disponibilidade e servidores, com páginas de status."
+  },
+  "description": {
+    "en": "Watches sites, ports, containers and servers, with incidents, notifications and public status pages",
+    "pt": "Acompanha sites, portas, containers e servidores, com incidentes, notificações e páginas públicas de status"
+  },
+  "author": "Bluewave Labs",
+  "source": "https://github.com/bluewave-labs/Checkmate",
+  "docs": "https://docs.checkmate.so",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "tags": ["monitoring", "notifications"],
+  "secrets": { "checkmate-jwt-secret": "rand-hex 32", "checkmate-encryption-key": "rand-base64 32" },
+  "config": { "checkmate.env.example": "%h/.config/containers/env/checkmate.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "checkmate": { "upstream": "bluewave-labs/Checkmate", "image": "v{version}" },
+    "checkmate-mongodb": {
+      "upstream": "compose:bluewave-labs/Checkmate:docker/docker-compose.yaml",
+      "db": { "kind": "mongo" }
+    }
+  }
+}

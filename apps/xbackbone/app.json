@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "XBackBone",
+  "short_desc": {
+    "en": "Receives screenshots and files, shares links.",
+    "pt": "Recebe capturas e arquivos, gera links."
+  },
+  "description": {
+    "en": "Upload target for screenshot tools like ShareX, with a gallery and share links",
+    "pt": "Destino de envio para ferramentas de captura como o ShareX, com galeria e links"
+  },
+  "author": "SergiX44",
+  "source": "https://github.com/SergiX44/XBackBone",
+  "docs": "https://github.com/SergiX44/XBackBone",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "tags": ["photos", "storage"],
+  "config": { "xbackbone.env.example": "%h/.config/containers/env/xbackbone.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "xbackbone": { "upstream": "SergiX44/XBackBone" } }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Typesense",
+  "short_desc": {
+    "en": "A fast search engine for your own apps.",
+    "pt": "Um buscador rápido para os seus próprios apps."
+  },
+  "description": {
+    "en": "Typo-tolerant search engine with a REST API, to add search to sites and apps; it has no screens of its own",
+    "pt": "Buscador tolerante a erros de digitação, com API REST, para colocar busca em sites e apps; não tem telas próprias"
+  },
+  "author": "Typesense",
+  "source": "https://github.com/typesense/typesense",
+  "docs": "https://typesense.org/docs/",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["search", "developer"],
+  "secrets": { "typesense-api-key": "rand-hex 32" },
+  "config": { "typesense.env.example": "%h/.config/containers/env/typesense.env" },
+  "login": { "password": "typesense-api-key" },
+  "icon": { "bg": "#15171c" },
+  "backup": { "mode": "stop" },
+  "units": { "typesense": { "image": "{version}" } }
+}

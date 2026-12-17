@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "DuckDNS",
+  "short_desc": {
+    "en": "Keeps your DuckDNS name on your current IP.",
+    "pt": "Mantém seu nome do DuckDNS no seu IP atual."
+  },
+  "description": {
+    "en": "Updates a free duckdns.org subdomain whenever your public address changes",
+    "pt": "Atualiza um subdomínio gratuito do duckdns.org quando seu endereço público muda"
+  },
+  "author": "duckdns",
+  "source": "https://github.com/linuxserver/docker-duckdns",
+  "docs": "https://github.com/linuxserver/docker-duckdns",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network"],
+  "secrets": { "duckdns-token": "manual the token shown on duckdns.org after signing in" },
+  "config": { "duckdns.env.example": "%h/.config/containers/env/duckdns.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "duckdns": { "upstream": "-" } }
+}

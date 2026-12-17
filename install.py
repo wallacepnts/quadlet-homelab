@@ -424,6 +424,7 @@ PT = {
     "unit(s) in": "unit(s) em",
     "failed:": "falharam:",
     "not a secret typed by hand (a manual one) of this service": "não é um secret digitado à mão (manual) deste serviço",
+    "old backup removed:": "backup antigo removido:",
     "would replace the secret": "trocaria o secret",
     "restarts:": "reinicia:",
     "empty value: nothing was changed": "valor vazio: nada foi alterado",
@@ -2748,6 +2749,23 @@ def plan_backup(s, destination):
 
 BACKUP_FIRST_DIR = "~/.local/share/qh-backups"
 BACKUP_FIRST_MAX = 1 << 30      # an update that has to copy more than this first is asked for by hand (--backup)
+BACKUP_FIRST_KEEP = 2           # copies of each app kept in BACKUP_FIRST_DIR; a folder someone chose is never pruned
+
+
+def old_backups(folder, name, keep):
+    """The archives of `name` in `folder` beyond the newest `keep`, oldest first.
+
+    The whole name is matched, stamp included: `actual` must not take the copies of `actual-budget`, and a file the person
+    renamed to keep is left alone."""
+    padrao = re.compile(re.escape(name) + r"-\d{8}-\d{6}\.tar\.gz")
+    meus = sorted(f for f in Path(folder).glob("*.tar.gz") if padrao.fullmatch(f.name) and f.is_file() and not f.is_symlink())
+    return meus[:-keep] if keep else meus
+
+
+def prune_backups(folder, name, keep=BACKUP_FIRST_KEEP):
+    for f in old_backups(folder, name, keep):
+        f.unlink(missing_ok=True)
+        say(f"  {loc('old backup removed:')} {f.name}")
 
 
 def plan_backup_first(s, destination):
@@ -2776,6 +2794,15 @@ def plan_backup_first(s, destination):
         return [], [f"no backup before the update: the data is {'at least ' if sem_medida else ''}{human_bytes(total)} (over {human_bytes(BACKUP_FIRST_MAX)}); "
                     f"take one with --backup if you want it"]
     steps, warnings = plan_backup(s, destination)
+    pasta = Path(destination).expanduser()
+    if steps and pasta.resolve() == Path(BACKUP_FIRST_DIR).expanduser().resolve():
+        # Planned right after the new archive is written and closed to others, so a tar that fails removes nothing.
+        nome = s.only or s.name
+        sobra = old_backups(pasta, nome, BACKUP_FIRST_KEEP - 1)      # the one about to be written counts
+        if sobra:
+            i = next(n for n, (d, _) in enumerate(steps) if d.startswith("chmod 600")) + 1
+            steps.insert(i, (f"rm {' '.join(f.name for f in sobra)}  (older backups of this app: the newest {BACKUP_FIRST_KEEP} are kept)",
+                             lambda: prune_backups(pasta, nome)))
     tamanho = human_bytes(total) if not sem_medida else (f"at least {human_bytes(total)}, " if total else "") + f"size of {', '.join(sem_medida)} not measured"
     return steps, ([f"backup before the update ({tamanho}), in {Path(destination).expanduser()}"] + warnings) if steps else warnings
 

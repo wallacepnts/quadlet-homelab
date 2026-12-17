@@ -1,0 +1,34 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Airsonic-Advanced",
+  "short_desc": {
+    "en": "A music server compatible with Subsonic apps.",
+    "pt": "Um servidor de música compatível com apps Subsonic."
+  },
+  "description": {
+    "en": "Streams music and podcasts to the browser and to Subsonic apps, with users and playlists",
+    "pt": "Transmite músicas e podcasts ao navegador e a apps Subsonic, com usuários e listas"
+  },
+  "author": "kagemomiji",
+  "source": "https://github.com/kagemomiji/airsonic-advanced",
+  "docs": "https://github.com/kagemomiji/airsonic-advanced",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["music", "streaming"],
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "airsonic-advanced": { "upstream": "kagemomiji/airsonic-advanced", "image": "{version}" } }
+}

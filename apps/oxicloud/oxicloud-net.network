@@ -1,0 +1,5 @@
+[Unit]
+Description=OxiCloud network
+
+[Network]
+NetworkName=oxicloud-net

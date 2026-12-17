@@ -433,7 +433,7 @@ restore and a unit that was stopped on purpose are not part of it.
 
 The rollback puts the units and the version back, not the data: a new version that migrates the database and then fails leaves
 a database the old one cannot read. An update takes the cold backup of the data first, **by default on a real host**
-(`--backup-first [DIR]` picks the folder, default `~/.local/share/qh-backups`; `--no-backup-first` skips it; with `--prefix`, a
+(`--backup-first [DIR]` picks the folder, default `~/.local/share/qh-backups`, where only the two newest of each app are kept; `--no-backup-first` skips it; with `--prefix`, a
 sandbox, it is off unless asked). It is skipped with a warning above 1 GB (take one by hand with `--backup`). A database's folder is
 owned by the container's user and this user cannot list it, so its size is read with `podman unshare du`; if even that fails the
 backup is still taken and the warning says the size was not measured. The panel passes the flag on every update too. Old archives are not removed. A backup holds the data and the app's secrets and env file, so the archive is written 0600, in a folder made 0700.

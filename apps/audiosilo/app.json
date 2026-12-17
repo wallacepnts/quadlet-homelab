@@ -1,0 +1,35 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "AudioSilo",
+  "short_desc": {
+    "en": "Your audiobooks, streamed to any device.",
+    "pt": "Seus audiolivros, em qualquer aparelho."
+  },
+  "description": {
+    "en": "Audiobook server that keeps your listening position in sync across devices",
+    "pt": "Servidor de audiolivros que mantém a posição de escuta sincronizada entre aparelhos"
+  },
+  "author": "KodeStar",
+  "source": "https://github.com/KodeStar/audiosilo-server",
+  "docs": "https://github.com/KodeStar/audiosilo-server",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["books", "streaming"],
+  "config": { "audiosilo.env.example": "%h/.config/containers/env/audiosilo.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "audiosilo": { "upstream": "KodeStar/audiosilo-server" } }
+}

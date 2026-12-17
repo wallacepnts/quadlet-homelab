@@ -1,0 +1,1 @@
+O Shlink não tem telas próprias. Instale com o cliente web, abra-o e adicione o servidor com o endereço `https://shlink.<your-tailnet>.ts.net` e a chave de API que o painel mostra. A chave fica no seu navegador.

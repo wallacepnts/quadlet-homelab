@@ -1,0 +1,33 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Sharry",
+  "short_desc": { "en": "Send files with links that expire.", "pt": "Envie arquivos por links que expiram." },
+  "description": {
+    "en": "Share files through links with a password and an expiry date, receive files from others, with resumable uploads",
+    "pt": "Compartilhe arquivos por links com senha e validade, receba arquivos de outras pessoas, com envio que retoma de onde parou"
+  },
+  "author": "eikek",
+  "source": "https://github.com/eikek/sharry",
+  "docs": "https://eikek.github.io/sharry/",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "tags": ["sync"],
+  "secrets": {
+    "sharry-db-password": "rand-hex 32",
+    "sharry-server-secret": "shell printf 'hex:%s' \"$(openssl rand -hex 32)\""
+  },
+  "config": {
+    "sharry.env.example": "%h/.config/containers/env/sharry.env",
+    "sharry-postgres.env.example": "%h/.config/containers/env/sharry-postgres.env"
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "sharry": { "image": "v{version}" },
+    "sharry-postgres": {
+      "upstream": "compose:eikek/sharry:docker/docker-compose.yml",
+      "db": { "kind": "postgres", "user": "sharry", "database": "sharry", "password": "sharry-db-password" }
+    }
+  }
+}

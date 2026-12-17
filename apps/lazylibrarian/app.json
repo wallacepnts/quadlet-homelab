@@ -1,0 +1,35 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "LazyLibrarian",
+  "short_desc": {
+    "en": "Follows authors and downloads their books.",
+    "pt": "Acompanha autores e baixa os livros deles."
+  },
+  "description": {
+    "en": "Finds books and audiobooks of the authors you follow and sends them to your download client",
+    "pt": "Encontra livros e audiolivros dos autores que você acompanha e envia ao seu cliente de download"
+  },
+  "author": "LazyLibrarian",
+  "source": "https://gitlab.com/LazyLibrarian/LazyLibrarian",
+  "docs": "https://gitlab.com/LazyLibrarian/LazyLibrarian",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["books", "download"],
+  "config": { "lazylibrarian.env.example": "%h/.config/containers/env/lazylibrarian.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "lazylibrarian": { "upstream": "-" } }
+}

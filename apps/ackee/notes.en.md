@@ -1,0 +1,1 @@
+To count visits, create a domain in Ackee and add its tracker script to your site. The site's visitors must be able to reach this address: inside the tailnet only, outside visitors are not counted. Set `ACKEE_ALLOW_ORIGIN` to the site's address in the app's settings.

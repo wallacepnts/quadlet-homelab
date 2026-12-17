@@ -1,0 +1,35 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "pyLoad-ng",
+  "short_desc": {
+    "en": "A download manager for file hosters.",
+    "pt": "Um gerenciador de downloads de sites de arquivos."
+  },
+  "description": {
+    "en": "Queues and downloads links from file hosting sites, with a web interface and Click'n'Load",
+    "pt": "Enfileira e baixa links de sites de hospedagem, com interface web e Click'n'Load"
+  },
+  "author": "pyLoad",
+  "source": "https://github.com/pyload/pyload",
+  "docs": "https://github.com/pyload/pyload",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["download"],
+  "config": { "pyload-ng.env.example": "%h/.config/containers/env/pyload-ng.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "pyload-ng": { "upstream": "-" } }
+}

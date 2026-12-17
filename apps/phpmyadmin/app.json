@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "phpMyAdmin",
+  "short_desc": {
+    "en": "Manage MySQL and MariaDB in the browser.",
+    "pt": "Administre MySQL e MariaDB pelo navegador."
+  },
+  "description": {
+    "en": "Browse and edit MySQL and MariaDB databases, run SQL, import and export",
+    "pt": "Navegue e edite bancos MySQL e MariaDB, rode SQL, importe e exporte"
+  },
+  "author": "phpMyAdmin",
+  "source": "https://github.com/phpmyadmin/phpmyadmin",
+  "docs": "https://github.com/phpmyadmin/phpmyadmin",
+  "license": "GPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["developer"],
+  "config": { "phpmyadmin.env.example": "%h/.config/containers/env/phpmyadmin.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "phpmyadmin": { "upstream": "-" } }
+}

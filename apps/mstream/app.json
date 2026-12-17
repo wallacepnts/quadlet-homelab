@@ -1,0 +1,32 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "mStream",
+  "short_desc": { "en": "Streams your music collection.", "pt": "Toca sua coleção de músicas pela rede." },
+  "description": {
+    "en": "A personal music server with a web player and phone apps",
+    "pt": "Um servidor de música pessoal com player web e apps de celular"
+  },
+  "author": "IrosTheBeggar",
+  "source": "https://github.com/IrosTheBeggar/mStream",
+  "docs": "https://github.com/IrosTheBeggar/mStream",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["music", "streaming"],
+  "config": { "mstream.env.example": "%h/.config/containers/env/mstream.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "mstream": { "upstream": "IrosTheBeggar/mStream" } }
+}

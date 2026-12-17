@@ -1,0 +1,35 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "COPS",
+  "short_desc": {
+    "en": "A light web catalog for a Calibre library.",
+    "pt": "Um catálogo web leve para uma biblioteca do Calibre."
+  },
+  "description": {
+    "en": "Serves a Calibre library as web pages and an OPDS feed for reading apps",
+    "pt": "Serve uma biblioteca do Calibre como páginas web e um feed OPDS para apps de leitura"
+  },
+  "author": "mikespub",
+  "source": "https://github.com/mikespub-org/seblucas-cops",
+  "docs": "https://github.com/mikespub-org/seblucas-cops",
+  "license": "GPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["books", "reading"],
+  "config": { "cops.env.example": "%h/.config/containers/env/cops.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "cops": { "upstream": "mikespub-org/seblucas-cops" } }
+}

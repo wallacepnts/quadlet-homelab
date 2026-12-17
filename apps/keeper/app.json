@@ -1,0 +1,27 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Keeper.sh",
+  "short_desc": {
+    "en": "Keeps your calendars in sync with each other.",
+    "pt": "Mantém seus calendários sincronizados entre si."
+  },
+  "description": {
+    "en": "Syncs events between Google, Outlook, iCloud, CalDAV and ICS calendars, so busy times show in all of them",
+    "pt": "Sincroniza eventos entre Google, Outlook, iCloud, CalDAV e ICS, para os horários ocupados aparecerem em todos"
+  },
+  "author": "ridafkih",
+  "source": "https://github.com/ridafkih/keeper.sh",
+  "docs": "https://github.com/ridafkih/keeper.sh",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["calendar", "sync"],
+  "secrets": { "keeper-auth-secret": "rand-base64 32", "keeper-encryption-key": "rand-base64 32" },
+  "config": {
+    "keeper.env.example": "%h/.config/containers/env/keeper.env",
+    "api-timeout-kill": "%h/.config/containers/volumes/keeper/config/api-timeout-kill"
+  },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "keeper": { "image": "{version}", "upstream": "ridafkih/keeper.sh" } }
+}

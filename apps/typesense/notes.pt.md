@@ -1,0 +1,1 @@
+O Typesense não tem telas: seus programas falam com ele por HTTP, enviando no cabeçalho `X-TYPESENSE-API-KEY` a chave de API que o painel mostra. Essa chave pode tudo; crie pela API chaves mais restritas para o que roda no navegador.

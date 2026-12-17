@@ -4085,6 +4085,21 @@ def save_users(users):
     tmp.replace(f)
 
 
+def keep_memory_low():
+    """Hands large buffers back to the system as soon as they are freed (glibc).
+
+    Each scrypt takes 16 MB. After the first one is freed, glibc raises the size from which it uses mmap and keeps the next ones in the arena of
+    whichever thread asked: a few logins at once left the panel holding well over 100 MB. Setting the threshold turns that adjustment off."""
+    try:
+        import ctypes
+        ctypes.CDLL(None).mallopt(-3, 128 * 1024)          # M_MMAP_THRESHOLD
+    except (OSError, AttributeError):
+        pass                                               # another libc: nothing to tune
+
+
+keep_memory_low()
+
+
 def _scrypt(password, salt):
     return hashlib.scrypt(password.encode(), salt=salt, n=2 ** 14, r=8, p=1, dklen=32)
 
@@ -4104,7 +4119,9 @@ def verify_password(password, stored):
         return False
 
 
-DUMMY_HASH = hash_password("not-a-real-password")     # an unknown name costs the same time as a wrong password
+# An unknown name costs the same time as a wrong password. Written out, not computed: hashing at import costs 16 MB and 50 ms at every start,
+# and no password can match a digest that is just zeros.
+DUMMY_HASH = "scrypt$" + base64.b64encode(bytes(16)).decode() + "$" + base64.b64encode(bytes(32)).decode()
 
 
 def normalize_user(name):

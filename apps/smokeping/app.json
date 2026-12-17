@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "SmokePing",
+  "short_desc": {
+    "en": "Graphs network latency and packet loss.",
+    "pt": "Desenha a latência e a perda de pacotes."
+  },
+  "description": {
+    "en": "Pings your targets continuously and shows latency and loss in graphs",
+    "pt": "Testa seus destinos sem parar e mostra latência e perda em gráficos"
+  },
+  "author": "oetiker",
+  "source": "https://github.com/oetiker/SmokePing",
+  "docs": "https://github.com/oetiker/SmokePing",
+  "license": "GPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "tags": ["monitoring", "network"],
+  "config": { "smokeping.env.example": "%h/.config/containers/env/smokeping.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "smokeping": { "upstream": "-" } }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "chibisafe",
+  "short_desc": {
+    "en": "Upload files and share them by link.",
+    "pt": "Envie arquivos e compartilhe por link."
+  },
+  "description": {
+    "en": "A file vault and uploader with albums, tags, API keys and share links, for screenshots and files of any kind",
+    "pt": "Cofre e envio de arquivos com álbuns, etiquetas, chaves de API e links de compartilhamento, para capturas de tela e qualquer arquivo"
+  },
+  "author": "chibisafe",
+  "source": "https://github.com/chibisafe/chibisafe",
+  "docs": "https://chibisafe.app/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "tags": ["storage", "photos"],
+  "secrets": { "chibisafe-jwt-secret": "rand-hex 32", "chibisafe-admin-password": "rand-alnum 24" },
+  "config": { "chibisafe.env.example": "%h/.config/containers/env/chibisafe.env" },
+  "login": { "user": "admin", "password": "chibisafe-admin-password" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "chibisafe": { "image": "v{version}" } }
+}

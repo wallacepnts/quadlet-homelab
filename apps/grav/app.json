@@ -1,0 +1,20 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Grav",
+  "short_desc": { "en": "A website without a database.", "pt": "Um site sem banco de dados." },
+  "description": {
+    "en": "Flat-file CMS: pages are Markdown files, with themes, plugins and an admin panel",
+    "pt": "CMS em arquivos: as páginas são arquivos Markdown, com temas, plugins e painel de administração"
+  },
+  "author": "getgrav",
+  "source": "https://github.com/getgrav/grav",
+  "docs": "https://github.com/getgrav/grav",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["documents"],
+  "config": { "grav.env.example": "%h/.config/containers/env/grav.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "grav": { "upstream": "getgrav/grav" } }
+}

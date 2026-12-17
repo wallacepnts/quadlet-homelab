@@ -1,0 +1,1 @@
+O primeiro acesso é `pyload` com a senha `pyload`: troque logo. Por causa da senha padrão, a porta do app só responde nesta máquina; de outros aparelhos use o endereço da tailnet. A versão nova ainda é beta.

@@ -1,0 +1,28 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "HeyForm",
+  "short_desc": {
+    "en": "Build forms, surveys and quizzes without code.",
+    "pt": "Crie formulários, pesquisas e quizzes sem programar."
+  },
+  "description": {
+    "en": "Conversational forms with logic, themes and result analysis, as an alternative to Typeform",
+    "pt": "Formulários em formato de conversa, com lógica, temas e análise das respostas, como alternativa ao Typeform"
+  },
+  "author": "HeyForm",
+  "source": "https://github.com/heyform/heyform",
+  "docs": "https://docs.heyform.net",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["tracking"],
+  "secrets": { "heyform-session-key": "rand-hex 32", "heyform-form-key": "rand-hex 32" },
+  "config": { "heyform.env.example": "%h/.config/containers/env/heyform.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "heyform": { "image": "v{version}", "upstream": "heyform/heyform" },
+    "heyform-mongodb": { "upstream": "-", "db": { "kind": "mongo" } },
+    "heyform-valkey": { "upstream": "-", "db": { "kind": "redis" } }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Raneto",
+  "short_desc": {
+    "en": "A knowledge base made of Markdown files.",
+    "pt": "Uma base de conhecimento em arquivos Markdown."
+  },
+  "description": {
+    "en": "Documentation site built from Markdown files, with search and editing in the browser",
+    "pt": "Site de documentação montado com arquivos Markdown, com busca e edição no navegador"
+  },
+  "author": "ryanlelek",
+  "source": "https://github.com/ryanlelek/Raneto",
+  "docs": "https://github.com/ryanlelek/Raneto",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["documents", "notes"],
+  "config": { "raneto.env.example": "%h/.config/containers/env/raneto.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "raneto": { "upstream": "ryanlelek/Raneto" } }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Draftila",
+  "short_desc": {
+    "en": "A collaborative interface design tool.",
+    "pt": "Uma ferramenta colaborativa de design de interfaces."
+  },
+  "description": {
+    "en": "Design screens and components together in the browser, in the style of Figma, with your files on your server",
+    "pt": "Desenhe telas e componentes em conjunto no navegador, no estilo do Figma, com os arquivos no seu servidor"
+  },
+  "author": "draftila",
+  "source": "https://github.com/draftila/draftila",
+  "docs": "https://github.com/draftila/draftila",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["design"],
+  "secrets": { "draftila-auth-secret": "rand-base64 32" },
+  "config": { "draftila.env.example": "%h/.config/containers/env/draftila.env" },
+  "icon": { "bg": "#f163d8", "bg2": "#8b396c" },
+  "backup": { "mode": "stop" },
+  "units": { "draftila": { "image": "{version}" } }
+}

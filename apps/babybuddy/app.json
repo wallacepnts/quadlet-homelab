@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Baby Buddy",
+  "short_desc": {
+    "en": "Tracks your baby's sleep and feedings.",
+    "pt": "Registra o sono e as mamadas do bebê."
+  },
+  "description": {
+    "en": "Records sleep, feedings, diaper changes and growth, for everyone caring for a baby",
+    "pt": "Registra sono, mamadas, trocas de fralda e crescimento, para todos que cuidam do bebê"
+  },
+  "author": "babybuddy",
+  "source": "https://github.com/babybuddy/babybuddy",
+  "docs": "https://github.com/babybuddy/babybuddy",
+  "license": "BSD-2-Clause",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["health", "tracking"],
+  "config": { "babybuddy.env.example": "%h/.config/containers/env/babybuddy.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "babybuddy": { "upstream": "babybuddy/babybuddy" } }
+}

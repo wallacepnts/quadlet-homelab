@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Apprise API",
+  "short_desc": {
+    "en": "Sends notifications to many services.",
+    "pt": "Envia notificações para muitos serviços."
+  },
+  "description": {
+    "en": "One HTTP API that delivers messages to chat, e-mail, push and other services",
+    "pt": "Uma API HTTP que entrega mensagens a chats, e-mail, push e outros serviços"
+  },
+  "author": "caronc",
+  "source": "https://github.com/caronc/apprise-api",
+  "docs": "https://github.com/caronc/apprise-api",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Automation",
+  "tags": ["notifications"],
+  "config": { "apprise-api.env.example": "%h/.config/containers/env/apprise-api.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "apprise-api": { "upstream": "caronc/apprise-api" } }
+}

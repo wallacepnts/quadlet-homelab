@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "FolderHost",
+  "short_desc": {
+    "en": "A web file manager with users and permissions.",
+    "pt": "Um gerenciador de arquivos web com usuários e permissões."
+  },
+  "description": {
+    "en": "Browse, edit, upload and share a folder from the browser, with users, permissions, a recycle bin and logs",
+    "pt": "Navegar, editar, enviar e compartilhar uma pasta pelo navegador, com usuários, permissões, lixeira e registros"
+  },
+  "author": "MertJSX",
+  "source": "https://github.com/MertJSX/folderhost",
+  "docs": "https://folderhost.org",
+  "license": "GPL-3.0",
+  "architectures": ["amd64"],
+  "category": "Files",
+  "tags": ["storage"],
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "folderhost": { "image": "v{version}" } }
+}

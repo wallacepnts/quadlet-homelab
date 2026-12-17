@@ -1,0 +1,21 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Manyfold",
+  "short_desc": { "en": "Organizes your 3D printing models.", "pt": "Organiza seus modelos de impressão 3D." },
+  "description": {
+    "en": "A library for 3D model files with tags, creators, previews and sharing",
+    "pt": "Uma biblioteca de arquivos de modelos 3D com etiquetas, autores, prévias e compartilhamento"
+  },
+  "author": "manyfold3d",
+  "source": "https://github.com/manyfold3d/manyfold",
+  "docs": "https://github.com/manyfold3d/manyfold",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["design", "storage"],
+  "secrets": { "manyfold-secret-key": "rand-hex 64" },
+  "config": { "manyfold.env.example": "%h/.config/containers/env/manyfold.env" },
+  "icon": { "bg": "#f4f4f5" },
+  "backup": { "mode": "stop" },
+  "units": { "manyfold": { "upstream": "manyfold3d/manyfold", "image": "{version}" } }
+}

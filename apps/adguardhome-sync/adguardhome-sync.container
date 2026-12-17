@@ -1,0 +1,33 @@
+[Unit]
+Description=AdGuard Home Sync
+# check: ignore health the image has no shell and no health subcommand
+
+[Container]
+Image=ghcr.io/bakito/adguardhome-sync
+ContainerName=adguardhome-sync
+RunInit=true
+
+Network=tsdproxy-net.network
+PublishPort=8289:8080
+
+EnvironmentFile=%h/.config/containers/env/adguardhome-sync.env
+Secret=adguardhome-sync-origin-password,type=env,target=ORIGIN_PASSWORD
+Secret=adguardhome-sync-replica-password,type=env,target=REPLICA1_PASSWORD
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=adguardhome-sync
+Label=tsdproxy.port.web=443/https:8080/http
+
+[Service]
+Restart=always
+TimeoutStartSec=75
+
+[Install]
+WantedBy=default.target

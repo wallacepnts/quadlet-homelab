@@ -1,0 +1,32 @@
+[Unit]
+Description=Piper
+
+[Container]
+Image=docker.io/rhasspy/wyoming-piper
+ContainerName=piper
+Exec=--voice en_US-lessac-medium
+
+PublishPort=10200:10200
+
+Volume=%h/.config/containers/volumes/piper/data:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL bash -c '</dev/tcp/127.0.0.1/10200' || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=300s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=315
+
+[Install]
+WantedBy=default.target

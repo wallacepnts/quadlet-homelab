@@ -1,0 +1,1 @@
+Para contar visitas, crie um domínio no Ackee e coloque o script dele no seu site. Os visitantes precisam alcançar este endereço: só dentro da tailnet, quem está fora não é contado. Preencha `ACKEE_ALLOW_ORIGIN` com o endereço do site nas configurações do app.
