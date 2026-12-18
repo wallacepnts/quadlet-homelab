@@ -56,7 +56,7 @@ const S = {
   apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preAccess: {}, preLook: {}, preUnit: {}, preUnitAck: {}, preDrop: {}, preDropAck: {}, portaOk: {}, mh: {},
   order: ["name", "state", "recent", "cpu", "mem", "update"].includes(localStorage.getItem("qh-order")) ? localStorage.getItem("qh-order") : "name",
   recent: (() => { try { const r = JSON.parse(localStorage.getItem("qh-recent") || "[]"); return Array.isArray(r) ? r.slice(0, 8) : []; } catch (e) { return []; } })(),
-  storeOrder: ["name", "installed", "notinstalled", "category", "added", "update"].includes(localStorage.getItem("qh-store-order")) ? localStorage.getItem("qh-store-order") : "name",
+  storeOrder: ["name", "installed", "notinstalled", "category", "added", "popular", "update"].includes(localStorage.getItem("qh-store-order")) ? localStorage.getItem("qh-store-order") : "name",
   storeFilter: "all",       // the store: all, installed, notinstalled
   storeCols: [1, 2, 3].includes(Number(localStorage.getItem("qh-store-cols"))) ? Number(localStorage.getItem("qh-store-cols")) : 2,
   respostas: {},            // the install questions answered in the custom sheet, per app ({app: {"unit|key": value}})
@@ -1065,7 +1065,7 @@ async function pollWidgets() {
   renderMetrics();
 }
 
-const ORDENS_LOJA = ["name", "installed", "notinstalled", "category", "added", "update"];
+const ORDENS_LOJA = ["name", "installed", "notinstalled", "category", "added", "popular", "update"];
 const FILTROS_LOJA = { all: () => true, installed: (a) => a.installed, notinstalled: (a) => !a.installed };
 const lojaMostrada = () => daLoja().filter((a) => (!S.group || groupOf(a) === S.group) && (FILTROS_LOJA[S.storeFilter] || FILTROS_LOJA.all)(a));
 const ORDENS = ["name", "state", "recent", "cpu", "mem", "update"];
@@ -1073,14 +1073,19 @@ function renderHome() {
   const el = $("home");
   const filtrando = !!S.search.trim() || !!S.filter;
   if (S.view === "store" && !S.search.trim()) {
-    const novos = !S.group && S.storeFilter === "all" ? daLoja().filter((a) => a.added && !a.deprecated).sort((x, y) => y.added - x.added).slice(0, 8) : [];
-    const fila = h("div", { class: "row-scroll" }, ...novos.map(capaLoja));
-    const rolar = (d) => () => fila.scrollBy({ left: d * fila.clientWidth * .9, behavior: "smooth" });
+    const prateleiras = !S.group && S.storeFilter === "all" ? [
+      ["sort_added", daLoja().filter((a) => a.added && !a.deprecated).sort((x, y) => y.added - x.added).slice(0, 8)],
+      ["sort_popular", daLoja().filter((a) => a.stars && !a.deprecated).sort((x, y) => y.stars - x.stars).slice(0, 8)]].filter(([, l]) => l.length) : [];
+    const faixa = ([titulo, lista]) => {
+      const fila = h("div", { class: "row-scroll" }, ...lista.map(capaLoja));
+      const rolar = (d) => () => fila.scrollBy({ left: d * fila.clientWidth * .9, behavior: "smooth" });
+      return h("div", {}, h("div", { class: "sect" }, t(titulo), h("span", { class: "rule" }),
+        h("button", { type: "button", class: "arrow", "aria-label": t("scrollLeft"), onclick: rolar(-1) }, icone("chevron-left")),
+        h("button", { type: "button", class: "arrow", "aria-label": t("scrollRight"), onclick: rolar(1) }, icone("chevron-right"))), fila);
+    };
     const seg = (valor, atual, rotulo, ao) => h("button", { type: "button", "aria-pressed": String(valor === atual), onclick: () => ao(valor) }, rotulo);
     fill(el,
-      novos.length ? h("div", {}, h("div", { class: "sect" }, t("sort_added"), h("span", { class: "rule" }),
-        h("button", { type: "button", class: "arrow", "aria-label": t("scrollLeft"), onclick: rolar(-1) }, icone("chevron-left")),
-        h("button", { type: "button", class: "arrow", "aria-label": t("scrollRight"), onclick: rolar(1) }, icone("chevron-right"))), fila) : null,
+      ...prateleiras.map(faixa),
       h("div", { class: "sect" }, h("span", { class: "title-text" }, S.group || t("allApps")), h("small", {}, `(${lojaMostrada().length})`),
         h("div", { class: "seg", role: "group", "aria-label": t("filterLabel") },
           ...[["all", t("all")], ["installed", t("fInstalled")], ["notinstalled", t("fNot")]].map(([k, r]) => seg(k, S.storeFilter, r, (v) => { S.storeFilter = v; renderGrid(); }))),
@@ -1147,7 +1152,7 @@ function renderGrid() {
   const shown = pool.filter((a) => matches(a, q));
   if (!meus) {
     const chave = { installed: (a) => (a.installed ? 0 : 1), notinstalled: (a) => (a.installed ? 1 : 0), category: () => 0,
-      added: (a) => -(a.added || 0), update: (a) => (hasUpdate(a) ? 0 : 1) }[S.storeOrder] || (() => 0);
+      added: (a) => -(a.added || 0), popular: (a) => -(a.stars || 0), update: (a) => (hasUpdate(a) ? 0 : 1) }[S.storeOrder] || (() => 0);
     shown.sort((x, y) => chave(x) - chave(y) || (S.storeOrder === "category" ? groupOf(x).localeCompare(groupOf(y), S.lang) : 0) || x.name.localeCompare(y.name, S.lang));
   }
   if (meus) {
@@ -1359,6 +1364,7 @@ function renderFacts() {
     fato("factCategory", a.group && (a.group[S.lang] || a.group.en)),
     fato("factAuthor", a.author),
     fato("factLicense", a.license),
+    fato("factStars", a.stars ? new Intl.NumberFormat(S.lang === "pt" ? "pt-BR" : "en", { notation: "compact", maximumFractionDigits: 1 }).format(a.stars) : null),
     fato("factSize", arq.download ? `${sizeOf(arq.download)}` : null),
     fato("factArch", roda.length ? todas.join(", ") : null),
     fato("factVersion", versao),

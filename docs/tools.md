@@ -595,6 +595,10 @@ Looks for screenshots in the README of each app's `source` and, only with `--app
 leaves alone an app that already has screenshots (`--app <name>` replaces them). Read the dry run before
 `--apply`: it prints every address.
 
+## Stars (`stars.py`)
+
+The store's "Most popular" shelf and sort, and the "GitHub stars" line of an app, come from `stars.json` in the repository, which the panel only reads: it never asks GitHub. `python3 stars.py --apply` refreshes the file from each app's `source` in `app.json` (with `GITHUB_TOKEN` it uses the API, without it the repository's public page); an app it cannot read this time keeps its number, and an app whose `source` is not on GitHub has none. Run it now and then and commit the file.
+
 ## Alerts (`alerts.py`, in `qh-store`)
 
 Off by default. **Settings → Alerts** takes an ntfy server, a topic and an optional token, and the store checks

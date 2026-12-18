@@ -172,7 +172,7 @@ T.en = {
     pageApps: "My apps",
     sort_installed: "Installed first", sort_notinstalled: "Not installed first", sort_category: "By category", newCustomInstall: "New custom install…", moreLabel: "More options", menuDetails: "View details",
     unavailable: "Unavailable", archNo: (a) => `This app does not publish an image for ${a}.`, installingNow: "Installing…", updatingNow: "Updating…", needsTag: (n) => `needs ${n}`, tagDb: "database",
-    fInstalled: "Installed", fNot: "Not installed", filterLabel: "Filter the list", colsGroup: "Apps per row", colsLabel: (n) => `${n} per row`, sort_added: "Recently added",
+    fInstalled: "Installed", fNot: "Not installed", filterLabel: "Filter the list", colsGroup: "Apps per row", colsLabel: (n) => `${n} per row`, sort_added: "Recently added", sort_popular: "Most popular", factStars: "GitHub stars",
     instNameHint: (p) => `The name starts with "${p}"; what follows is the instance's name.`, instNameBad: "After the base name use lowercase letters, digits and - (up to 31 characters).",
     onlyHere: "Only on this machine", onlyHereHint: "Publishes the ports on 127.0.0.1 only: the app opens here (and over the tailnet, if any).", usingNow: (m, c) => `In use now: ${m} of memory, ${c}% of CPU.`, suggestLimit: "Suggest a limit (twice that)",
     expBtn: "Export", impBtn: "Import", expFile: "customization", expUnit: "container", expHint: "Saves this sheet's choices in a .json file (without the Required passwords), with the .container and the lines you wrote by hand. .env values you changed go in the file.", impHint: "Fills the sheet from a file exported before; you check it and install.",

@@ -37,6 +37,7 @@ jobs:
           python3 imagepin.py --selftest
           python3 manifest.py --selftest
           python3 arrlink.py --selftest
+          python3 stars.py --selftest
           python3 tailnetapi.py --selftest
           python3 sandbox.py --selftest
           python3 sandboxes/gateway.py --selftest

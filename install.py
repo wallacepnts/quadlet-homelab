@@ -41,6 +41,7 @@ import instances
 import manifest
 import migrate
 import arrlink
+import stars
 import network
 import overrides
 import qhui
@@ -1327,6 +1328,17 @@ def added_dates():
         except (OSError, ValueError, subprocess.SubprocessError):
             _ADDED = {}
     return _ADDED
+
+
+_STARS = None
+
+
+def star_counts():
+    """{app folder: GitHub stars} from `stars.json` (refreshed by `stars.py`); {} when there is none. The store's "Popular"."""
+    global _STARS
+    if _STARS is None:
+        _STARS = stars.load(ROOT / "stars.json")
+    return _STARS
 
 
 def min_podman(s):
@@ -5959,6 +5971,7 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         "notes": manifest.notes(s.dir),
         "min_podman": min_podman(s),
         "added": added_dates().get(d),
+        "stars": star_counts().get(d),
         "requires_https": s.ini.get("store", "requires_https", fallback="") == "true" if s.ini.has_section("store") else False,
         "podman_too_old": bool(podman_too_old(s)),
         # A typed secret that stops working on its own (app.json `expires`): refused by the far end, or near its end.

@@ -172,7 +172,7 @@ T.pt = {
     pageApps: "Meus apps",
     sort_installed: "Instalados primeiro", sort_notinstalled: "Não instalados primeiro", sort_category: "Por categoria", newCustomInstall: "Nova instalação personalizada…", moreLabel: "Mais opções", menuDetails: "Ver detalhes",
     unavailable: "Indisponível", archNo: (a) => `Este app não publica imagem para ${a}.`, installingNow: "Instalando…", updatingNow: "Atualizando…", needsTag: (n) => `precisa de ${n}`, tagDb: "banco de dados",
-    fInstalled: "Instalados", fNot: "Não instalados", filterLabel: "Filtrar a lista", colsGroup: "Apps por linha", colsLabel: (n) => `${n} por linha`, sort_added: "Adicionados recentemente",
+    fInstalled: "Instalados", fNot: "Não instalados", filterLabel: "Filtrar a lista", colsGroup: "Apps por linha", colsLabel: (n) => `${n} por linha`, sort_added: "Adicionados recentemente", sort_popular: "Mais populares", factStars: "Estrelas no GitHub",
     instNameHint: (p) => `O nome começa por "${p}"; o que vem depois é o nome da instância.`, instNameBad: "Depois do nome base, use letras minúsculas, números e - (até 31 caracteres).",
     onlyHere: "Só nesta máquina", onlyHereHint: "Publica as portas só em 127.0.0.1: o app só abre aqui (e pela tailnet, se houver).", usingNow: (m, c) => `Em uso agora: ${m} de memória, ${c}% de CPU.`, suggestLimit: "Sugerir um limite (o dobro)",
     expBtn: "Exportar", impBtn: "Importar", expFile: "personalizacao", expUnit: "container", expHint: "Salva as escolhas desta tela num arquivo .json (sem as senhas do Obrigatório), com o .container e as linhas que você escreveu à mão. Valores do .env que você alterou vão no arquivo.", impHint: "Preenche a tela com um arquivo exportado antes; você confere e instala.",
