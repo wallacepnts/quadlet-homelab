@@ -22,6 +22,7 @@ selftest runs against fakes.
 """
 
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -184,6 +185,44 @@ def _bazarr_steps(ctx, instalados, apis, passos, avisos):
         passos.append((f"bazarr: connect {a}", lambda v=valores: bz.save(v)))
 
 
+RECYCLARR = {"sonarr": ("series", "series"), "radarr": ("movies", "movie")}   # app -> (instance name, quality_definition type)
+
+
+def recyclarr_yaml(apis, interno):
+    """The recyclarr.yml for the arr apps found: one instance each, the TRaSH quality sizes only (profiles change what the person
+    already set up in the apps, so they are left for them to add)."""
+    blocos = []
+    for a in ("radarr", "sonarr"):
+        if a in apis:
+            nome, tipo = RECYCLARR[a]
+            blocos.append(f"{a}:\n  {nome}:\n    base_url: {interno(a, APPS[a][1])}\n    api_key: {apis[a].chave}\n"
+                          f"    quality_definition:\n      type: {tipo}\n")
+    return "\n".join(blocos)
+
+
+def _recyclarr_steps(ctx, apis, passos, avisos):
+    pasta = ctx["recyclarr"]()
+    alvo = [a for a in RECYCLARR if a in apis]
+    if pasta is None or not alvo:
+        return
+    arquivo = pasta / "recyclarr.yml"
+    if arquivo.exists():
+        faltam = [a for a in alvo if f"{a}:" not in arquivo.read_text()]
+        if faltam:
+            avisos.append(f"recyclarr: recyclarr.yml already exists and has no {', '.join(faltam)} section; it was not touched "
+                          "(an existing file is never rewritten).")
+        return
+    interno = ctx.get("internal", lambda n, p: f"http://{n}:{p}")
+    texto = recyclarr_yaml({a: apis[a] for a in alvo}, interno)
+
+    def escreve():
+        pasta.mkdir(parents=True, exist_ok=True)
+        fd = os.open(arquivo, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(texto)
+    passos.append((f"recyclarr: write recyclarr.yml for {', '.join(alvo)} (TRaSH quality sizes)", escreve))
+
+
 def plan(ctx):
     """([(description, callable)], [notice]). Reads what exists now, so a dry-run already shows the real differences.
 
@@ -242,6 +281,8 @@ def plan(ctx):
                     passos.append((f"prowlarr: {a} as an application", lambda a=a: _application(pw, a, apis[a], ctx)))
         except LinkError as e:
             avisos.append(f"prowlarr: {e}")
+    if ctx.get("recyclarr"):
+        _recyclarr_steps(ctx, apis, passos, avisos)
     if "bazarr" in instalados:
         try:
             _bazarr_steps(ctx, instalados, apis, passos, avisos)
@@ -460,6 +501,22 @@ def selftest():
     # what the person changed is left alone: renaming turned off again with the new formats in place
     estado["naming"]["sonarr"]["renameEpisodes"] = False
     assert not any("rename" in d for d, _ in plan(ctx)[0])
+    # recyclarr: written once with the keys, mode 600, only for the arr apps that have one; an existing file is never rewritten
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as d:
+        pasta = Path(d) / "config"
+        ctx2 = {**ctx, "recyclarr": lambda: pasta}
+        passos2, _ = plan(ctx2)
+        escrever = [f for desc, f in passos2 if desc.startswith("recyclarr:")]
+        assert len(escrever) == 1 and not pasta.exists(), "dry-run writes nothing"
+        escrever[0]()
+        texto = (pasta / "recyclarr.yml").read_text()
+        assert "base_url: http://sonarr:8989\n    api_key: S1" in texto and "radarr:" not in texto and "type: series" in texto, texto
+        assert oct((pasta / "recyclarr.yml").stat().st_mode & 0o777) == "0o600"
+        assert not any(desc.startswith("recyclarr:") for desc, _ in plan(ctx2)[0])
+        (pasta / "recyclarr.yml").write_text("radarr:\n  x: {}\n")
+        assert any("no sonarr section" in a for a in plan(ctx2)[1]) and (pasta / "recyclarr.yml").read_text().startswith("radarr:")
     # a wrong password adds no client
     ctx["qbit"], estado["clients"] = lambda: ("eu", "errada99"), {}
     errado, av = plan(ctx)

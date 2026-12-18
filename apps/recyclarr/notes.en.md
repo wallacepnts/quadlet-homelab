@@ -1,5 +1,9 @@
 Recyclarr has no web interface: it reads `recyclarr.yml` in its config folder and syncs once a day (midnight, in your time zone). It does nothing until that file exists.
 
+**Quickest:** with Sonarr and/or Radarr installed and started once, run *Link the arr apps* (Settings) or `qh --arr-link --apply`: it writes this file for you, with the API keys and the TRaSH quality sizes (`quality_definition`), and never rewrites one that already exists. Quality profiles and custom formats you add yourself.
+
+By hand:
+
 Create `~/.config/containers/volumes/recyclarr/config/recyclarr.yml` with the address and API key of each app (Settings → General in Sonarr/Radarr), on the same network, by container name:
 
 ```yaml

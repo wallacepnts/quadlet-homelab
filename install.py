@@ -7199,6 +7199,8 @@ def run_arr_link(apply, prefix=None, qbit_stdin=False):
               **{a: v[0] for a, v in arrlink.APPS.items()}}
     ctx = {"installed": lambda: [a for a in portas if (APPS / a).is_dir() and Service(a, home).installed()],
            "key": chave, "mkdir": mkdir, "qbit": qbit,
+           "recyclarr": lambda: (home / ".config/containers/volumes/recyclarr/config"
+                                 if (APPS / "recyclarr").is_dir() and Service("recyclarr", home).installed() else None),
            "url": lambda a: f"http://127.0.0.1:{portas[a]}"}
     steps, avisos = arrlink.plan(ctx)
     say(f"arr link, {len(steps)} steps" + ("" if apply else "  (dry-run)"))
