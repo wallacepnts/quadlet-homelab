@@ -1,0 +1,3 @@
+On first access Cleanuparr asks you to create the account (the first person to open the page does it, so do it right after installing). Then add, in Settings, each arr app (address `http://sonarr:8989`, `http://radarr:7878`, `http://lidarr:8686`, plus the API key from Settings → General) and your download client (`http://qbittorrent:8169`).
+
+Nothing is removed until you turn a cleaning rule on. Start with the stalled and failed-import rules and watch the Events page for a few days before enabling the seeding and orphan cleaners. The media folder is mounted at `/data`, as in the arr apps, for the "unlinked downloads" rules.

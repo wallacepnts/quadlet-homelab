@@ -1,0 +1,3 @@
+No primeiro acesso o Tdarr pede para criar a conta de administrador (quem abrir a página primeiro cria, então faça logo depois de instalar). Adicione uma biblioteca apontando para a pasta de mídia, que fica em `/data` (o mesmo caminho dos apps arr), e escolha um fluxo ou plugin.
+
+**O Tdarr substitui o arquivo original quando a transcodificação termina.** Teste antes numa cópia de alguns arquivos. Os arquivos de trabalho vão para `~/.config/containers/volumes/tdarr/temp`: precisa de tanto espaço livre quanto o maior arquivo em transcodificação, vezes o número de workers. Esta instalação é só CPU; transcodificar por hardware (GPU) pede um dispositivo passado ao container e não está configurado aqui.

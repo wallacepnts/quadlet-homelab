@@ -1,0 +1,3 @@
+No primeiro acesso o Cleanuparr pede para criar a conta (quem abrir a página primeiro cria, então faça logo depois de instalar). Depois adicione, em Configurações, cada app arr (endereço `http://sonarr:8989`, `http://radarr:7878`, `http://lidarr:8686`, mais a chave de API de Configurações → Geral) e seu cliente de download (`http://qbittorrent:8169`).
+
+Nada é removido até você ligar uma regra de limpeza. Comece pelas regras de download travado e de importação com falha e acompanhe a página de Eventos por alguns dias antes de ligar a limpeza de semeadura e de órfãos. A pasta de mídia fica em `/data`, como nos apps arr, para as regras de "downloads sem link".

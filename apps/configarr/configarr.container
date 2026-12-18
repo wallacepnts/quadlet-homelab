@@ -1,0 +1,36 @@
+[Unit]
+Description=Configarr (TRaSH Guides profiles and custom formats for the arr apps)
+
+[Container]
+Image=ghcr.io/raydak-labs/configarr
+ContainerName=configarr
+Exec=dumb-init sh -c 'while :; do touch /tmp/alive; if [ -f /app/config/config.yml ]; then node index.js; touch /tmp/alive; sleep 86400; else sleep 60; fi; done'
+
+Network=tsdproxy-net.network
+
+EnvironmentFile=%h/.config/containers/env/configarr.env
+
+Volume=%h/.config/containers/volumes/configarr/config:/app/config:Z
+Volume=%h/.config/containers/volumes/configarr/repos:/app/repos:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL test -n "$$(find /tmp/alive -mmin -1500)"
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

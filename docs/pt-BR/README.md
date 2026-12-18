@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-269 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+272 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (451 das 463 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (454 das 466 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -213,10 +213,12 @@ aqui.
 | <img src="../../apps/checkmate/icon.svg" width="48" height="48" alt=""> | [Checkmate](../../apps/checkmate) | Monitoramento de disponibilidade e servidores, com páginas de status. |
 | <img src="../../apps/chibisafe/icon.svg" width="48" height="48" alt=""> | [chibisafe](../../apps/chibisafe) | Envie arquivos e compartilhe por link. |
 | <img src="../../apps/chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](../../apps/chromeos) | ChromeOS Flex num container. |
+| <img src="../../apps/cleanuparr/icon.svg" width="48" height="48" alt=""> | [Cleanuparr](../../apps/cleanuparr) | Remove downloads travados e maliciosos dos apps arr. |
 | <img src="../../apps/code-server/icon.png" width="48" height="48" alt=""> | [code-server](../../apps/code-server) | VS Code no navegador, no seu próprio servidor. |
 | <img src="../../apps/collabora/icon.svg" width="48" height="48" alt=""> | [Collabora](../../apps/collabora) | Edite documentos no navegador. |
 | <img src="../../apps/comfyui/icon.svg" width="48" height="48" alt=""> | [ComfyUI](../../apps/comfyui) | Gere imagens e vídeo a partir de um grafo de nós. |
 | <img src="../../apps/compdesk/icon.png" width="48" height="48" alt=""> | [CompDesk](../../apps/compdesk) | Um help desk e sistema de chamados leve. |
+| <img src="../../apps/configarr/icon.svg" width="48" height="48" alt=""> | [Configarr](../../apps/configarr) | Perfis do TRaSH Guides para os apps arr, a partir de um YAML. |
 | <img src="../../apps/convertx/icon.svg" width="48" height="48" alt=""> | [ConvertX](../../apps/convertx) | Converta arquivos entre mais de mil formatos. |
 | <img src="../../apps/cookcli/icon.svg" width="48" height="48" alt=""> | [CookCLI](../../apps/cookcli) | Guarde suas receitas como arquivos de texto simples. |
 | <img src="../../apps/cops/icon.png" width="48" height="48" alt=""> | [COPS](../../apps/cops) | Um catálogo web leve para uma biblioteca do Calibre. |
@@ -411,6 +413,7 @@ aqui.
 | <img src="../../apps/sure/icon.svg" width="48" height="48" alt=""> | [Sure](../../apps/sure) | Um app de finanças pessoais para contas e orçamentos. |
 | <img src="../../apps/syncthing/icon.svg" width="48" height="48" alt=""> | [Syncthing](../../apps/syncthing) | Sincronize arquivos entre os seus dispositivos. |
 | <img src="../../apps/dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](../../apps/dsm) | Synology DSM num container. |
+| <img src="../../apps/tdarr/icon.svg" width="48" height="48" alt=""> | [Tdarr](../../apps/tdarr) | Transcodifica e confere sua biblioteca de mídia automaticamente. |
 | <img src="../../apps/tirreno/icon.svg" width="48" height="48" alt=""> | [tirreno](../../apps/tirreno) | Vigia os usuários do seu app contra fraude e abuso. |
 | <img src="../../apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](../../apps/toolbx) | Shells Linux descartáveis para experimentar coisas. |
 | <img src="../../apps/tor/icon.svg" width="48" height="48" alt=""> | [Tor](../../apps/tor) | Um proxy que passa o seu tráfego pela rede Tor. |

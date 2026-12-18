@@ -1,0 +1,3 @@
+On first access Tdarr asks you to create the admin account (the first person to open the page does it, so do it right after installing). Add a library pointing at the media folder, which is mounted at `/data` (the same path the arr apps use), and choose a flow or plugin.
+
+**Tdarr replaces the original file when a transcode finishes.** Try it on a copy of a few files first. The work files go to `~/.config/containers/volumes/tdarr/temp`: it needs as much free space as the largest file being transcoded, times the number of workers. This install is CPU only; hardware transcoding (a GPU) needs a device passed to the container and is not set up here.

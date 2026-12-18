@@ -354,6 +354,9 @@ and is maintained by hand.
 | `prowlarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `radarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `recyclarr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `configarr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `cleanuparr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `tdarr` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `sabnzbd` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `savapage` | no | 8 (`audit_write`, `chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `seerr` | yes | **none** + `UserNS=keep-id` |
@@ -1792,6 +1795,18 @@ A .NET server (v9, `ghcr.io/recyclarr/recyclarr`, exact tags such as `9.0.0` exi
 `Healthy` from inside (the unit's probe, with the image's `wget`), and `/config` receives `logs`, `state` and `resources`. It refuses to start without `RECYCLARR_API_KEY` of at least 32 characters, which is a secret of its own (`rand-hex 32`), not a Sonarr or Radarr key.
 **Exercised against the real apps (2026-12-10, Sonarr and Radarr installed here):** `recyclarr sync` ended `Succeeded` for both with `quality_definition` (14 changes each) under the hardened unit; instance names must be unique across `radarr:` and `sonarr:` (`Duplicate instance: main` otherwise, and the old config stays in use), which the notes now say. The config is re-read after about a minute. The v9 image runs a server, not the cron job of older ones (`CRON_SCHEDULE` and `RECYCLARR_CREATE_CONFIG` are gone), and creates no config: the user writes `recyclarr.yml`, which the notes show.
 No port is published (the API on 7982 is for scripts); it joins the network of the arr apps to reach them by name.
+
+### configarr
+
+A Node 26 CLI (`ghcr.io/raydak-labs/configarr`, exact tags such as `1.42.0`; release `v1.42.0`) that applies the TRaSH Guides profiles to the arr apps and **exits when it finishes**: it has no scheduler. A unit that exits would break `Restart=always` and the health block, so the unit runs `dumb-init sh -c 'while :; do ... node index.js; sleep 86400; done'` (the image's own `CMD` is `dumb-init node index.js`): a run at start, then one a day, and while `config.yml` does not exist it looks again every minute. The probe is a heartbeat file in `/tmp` (touched before and after each run, healthy while younger than 25 h), so a run that hangs for a day is killed and restarted. Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `UserNS=keep-id:uid=1000,gid=1000` all work: it cloned the TRaSH Guides and the Recyclarr templates into `/app/repos` (a volume, so a restart does not clone again), read `config.yml` and `secrets.yml`, and ended with the expected failure for an address that did not answer. Not exercised against a live Sonarr or Radarr here (Recyclarr was). No port is published; it joins the network of the arr apps.
+
+### cleanuparr
+
+A .NET app (`ghcr.io/cleanuparr/cleanuparr`, exact tags such as `2.11.3`; port 11011, `/health`; SQLite in `/config`, PostgreSQL is optional upstream and not offered here). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `UserNS=keep-id:uid=1000,gid=1000` all work (the `PUID`/`PGID` of the image are not needed), the databases, keys and logs land in `/config`, `/health` answers 200 from inside with the image's `curl`, ~170 MB at rest. Its own account is created in the page on first access. The media folder is mounted at `/data` (`:z`, shared with the arr apps) for the "unlinked downloads" rules.
+
+### tdarr
+
+`ghcr.io/haveagitgat/tdarr` (server and one built-in node; 3.1 GB; the repository is `HaveAGitGat/Tdarr`, release tags like `3.13.00` are the image tags). Measured (2026-12-18, the image by hand with the flags the unit has): under s6-overlay as root (which is the host user in rootless) it needs `CHOWN`, `SETUID` and `SETGID`; without `SETUID`/`SETGID` the supervisor fails with `s6-applyuidgid: unable to set supplementary group list`, without `CHOWN` with `s6-chown: unable to chown /run`. `ReadOnly=true` is refused: the server ends with `Tdarr_Server_Rust failed: Permission denied (os error 13)` at the config path. The non-root mode the project documents (`user: 1000:1000`) needs `/run` owned by that uid through a `tmpfs` with `uid=`, which Podman refuses (`unknown mount option "uid=1000"`); so `PUID=0`/`PGID=0` (the host user, as in the arr apps). The web UI answered 200, the built-in node passed its scanner tests, `ffmpeg` encoded a 1080p test pattern with x264. Peak 81 processes with the encoder running, so `PidsLimit=1024` (workers multiply it); ~460 MB at rest. Authentication is on by default and the first account is created in the page. CPU only: hardware transcoding needs `/dev/dri` or an NVIDIA device and is not set up. The server port 8266 (for external nodes) is not published.
 
 ### unpackerr
 

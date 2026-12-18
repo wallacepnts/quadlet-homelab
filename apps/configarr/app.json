@@ -1,0 +1,21 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Configarr",
+  "short_desc": {
+    "en": "TRaSH Guides profiles for the arr apps, from a YAML file.",
+    "pt": "Perfis do TRaSH Guides para os apps arr, a partir de um YAML."
+  },
+  "description": {
+    "en": "Applies the quality profiles, custom formats and quality sizes of the TRaSH Guides to Sonarr, Radarr and Lidarr from a YAML file, once a day; it reads Recyclarr templates too and has no web interface",
+    "pt": "Aplica os perfis de qualidade, formatos personalizados e tamanhos de qualidade dos TRaSH Guides ao Sonarr, Radarr e Lidarr a partir de um arquivo YAML, uma vez por dia; lê também modelos do Recyclarr e não tem interface web"
+  },
+  "author": "raydak-labs",
+  "source": "https://github.com/raydak-labs/configarr",
+  "docs": "https://configarr.de",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["video", "download"],
+  "config": { ".env.example": "%h/.config/containers/env/configarr.env" },
+  "icon": { "bg": "#2b4457", "bg2": "#16222c" }
+}

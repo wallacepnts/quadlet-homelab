@@ -1,0 +1,33 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Cleanuparr",
+  "short_desc": {
+    "en": "Removes stalled and malicious downloads from the arr apps.",
+    "pt": "Remove downloads travados e maliciosos dos apps arr."
+  },
+  "description": {
+    "en": "Watches the queues of Sonarr, Radarr and Lidarr and the download clients: strikes and removes stalled, failed and malware downloads, searches for missing items and upgrades, and cleans up finished seeding and orphaned files",
+    "pt": "Observa as filas do Sonarr, Radarr e Lidarr e os clientes de download: dá avisos e remove downloads travados, com falha e com malware, busca itens que faltam e melhorias, e limpa o que terminou de semear e arquivos órfãos"
+  },
+  "author": "Cleanuparr",
+  "source": "https://github.com/Cleanuparr/Cleanuparr",
+  "docs": "https://cleanuparr.github.io/Cleanuparr/",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["video", "download"],
+  "config": { ".env.example": "%h/.config/containers/env/cleanuparr.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#1d2b3a", "bg2": "#0f1822" }
+}

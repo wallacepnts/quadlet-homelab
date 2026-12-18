@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-269 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+272 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (451 of the 463 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (454 of the 466 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -212,10 +212,12 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/checkmate/icon.svg" width="48" height="48" alt=""> | [Checkmate](./apps/checkmate) | Uptime and server monitoring with status pages. |
 | <img src="./apps/chibisafe/icon.svg" width="48" height="48" alt=""> | [chibisafe](./apps/chibisafe) | Upload files and share them by link. |
 | <img src="./apps/chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](./apps/chromeos) | ChromeOS Flex in a container. |
+| <img src="./apps/cleanuparr/icon.svg" width="48" height="48" alt=""> | [Cleanuparr](./apps/cleanuparr) | Removes stalled and malicious downloads from the arr apps. |
 | <img src="./apps/code-server/icon.png" width="48" height="48" alt=""> | [code-server](./apps/code-server) | VS Code in the browser, on your own server. |
 | <img src="./apps/collabora/icon.svg" width="48" height="48" alt=""> | [Collabora](./apps/collabora) | Edit documents in your browser. |
 | <img src="./apps/comfyui/icon.svg" width="48" height="48" alt=""> | [ComfyUI](./apps/comfyui) | Generate images and video from a graph of nodes. |
 | <img src="./apps/compdesk/icon.png" width="48" height="48" alt=""> | [CompDesk](./apps/compdesk) | A light help desk and ticketing system. |
+| <img src="./apps/configarr/icon.svg" width="48" height="48" alt=""> | [Configarr](./apps/configarr) | TRaSH Guides profiles for the arr apps, from a YAML file. |
 | <img src="./apps/convertx/icon.svg" width="48" height="48" alt=""> | [ConvertX](./apps/convertx) | Convert files between 1000+ formats. |
 | <img src="./apps/cookcli/icon.svg" width="48" height="48" alt=""> | [CookCLI](./apps/cookcli) | Keep your recipes as plain text files. |
 | <img src="./apps/cops/icon.png" width="48" height="48" alt=""> | [COPS](./apps/cops) | A light web catalog for a Calibre library. |
@@ -410,6 +412,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/sure/icon.svg" width="48" height="48" alt=""> | [Sure](./apps/sure) | A personal finance app for accounts and budgets. |
 | <img src="./apps/syncthing/icon.svg" width="48" height="48" alt=""> | [Syncthing](./apps/syncthing) | Sync files between your devices. |
 | <img src="./apps/dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](./apps/dsm) | Synology DSM in a container. |
+| <img src="./apps/tdarr/icon.svg" width="48" height="48" alt=""> | [Tdarr](./apps/tdarr) | Transcodes and checks your media library automatically. |
 | <img src="./apps/tirreno/icon.svg" width="48" height="48" alt=""> | [tirreno](./apps/tirreno) | Watches your app's users for fraud and abuse. |
 | <img src="./apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](./apps/toolbx) | Throwaway Linux shells for trying things. |
 | <img src="./apps/tor/icon.svg" width="48" height="48" alt=""> | [Tor](./apps/tor) | A proxy that sends your traffic through Tor. |
