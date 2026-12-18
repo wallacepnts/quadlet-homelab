@@ -1,0 +1,28 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Semaphore UI",
+  "short_desc": {
+    "en": "A web UI to run Ansible, Terraform and scripts.",
+    "pt": "Uma interface web para rodar Ansible, Terraform e scripts."
+  },
+  "description": {
+    "en": "Runs Ansible playbooks, Terraform/OpenTofu, shell and other tools from a web interface, with projects, inventories, key stores, schedules and run history",
+    "pt": "Roda playbooks do Ansible, Terraform/OpenTofu, shell e outras ferramentas por uma interface web, com projetos, inventários, cofres de chaves, agendamentos e histórico de execuções"
+  },
+  "author": "Semaphore UI",
+  "source": "https://github.com/semaphoreui/semaphore",
+  "docs": "https://semaphoreui.com/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Automation",
+  "tags": ["automation", "developer"],
+  "secrets": {
+    "semaphore-admin-password": "rand-alnum 24",
+    "semaphore-access-key-encryption": "rand-base64 32"
+  },
+  "config": { ".env.example": "%h/.config/containers/env/semaphore.env" },
+  "login": { "user": "admin", "password": "semaphore-admin-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "semaphore": { "image": "v{version}" } }
+}

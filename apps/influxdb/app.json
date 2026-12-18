@@ -1,0 +1,28 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "InfluxDB",
+  "short_desc": {
+    "en": "A time-series database for metrics and sensors.",
+    "pt": "Um banco de séries temporais para métricas e sensores."
+  },
+  "description": {
+    "en": "InfluxDB 3 Core: a fast time-series database that takes line protocol writes and answers SQL and InfluxQL over an HTTP API, for metrics, sensor data and events",
+    "pt": "InfluxDB 3 Core: um banco de séries temporais rápido que recebe escritas em line protocol e responde SQL e InfluxQL por uma API HTTP, para métricas, dados de sensores e eventos"
+  },
+  "author": "InfluxData",
+  "source": "https://github.com/influxdata/influxdb",
+  "docs": "https://docs.influxdata.com/influxdb3/core/",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "tags": ["monitoring", "developer"],
+  "secrets": {
+    "influxdb-token": "shell printf 'apiv3_%s' \"$(openssl rand -base64 64 | tr -d '\\n=' | tr '+/' '-_' | cut -c1-86)\"",
+    "influxdb-admin-token-file": "shell printf '{\"token\":\"%s\",\"name\":\"_admin\"}' \"$(podman secret inspect --showsecret --format '{{.SecretData}}' influxdb-token)\""
+  },
+  "config": { ".env.example": "%h/.config/containers/env/influxdb.env" },
+  "login": { "password": "influxdb-token" },
+  "icon": { "bg": "#20204a", "bg2": "#10102c" },
+  "backup": { "mode": "stop" },
+  "units": { "influxdb": { "upstream": "influxdata/influxdb", "image": "{version}-core" } }
+}

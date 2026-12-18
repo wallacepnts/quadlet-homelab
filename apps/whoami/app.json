@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "whoami",
+  "short_desc": {
+    "en": "Shows the request it got: host, IP and headers.",
+    "pt": "Mostra a requisição que recebeu: host, IP e cabeçalhos."
+  },
+  "description": {
+    "en": "A tiny web server that answers with the hostname, the IPs and the HTTP headers of each request; handy to check that a tailnet address, a proxy or a port reaches the container",
+    "pt": "Um servidor web minúsculo que responde com o nome do host, os IPs e os cabeçalhos HTTP de cada requisição; útil para conferir se um endereço da tailnet, um proxy ou uma porta chega ao container"
+  },
+  "author": "Traefik Labs",
+  "source": "https://github.com/traefik/whoami",
+  "docs": "https://github.com/traefik/whoami#readme",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["network", "developer"],
+  "config": { ".env.example": "%h/.config/containers/env/whoami.env" },
+  "icon": { "bg": "#1d3a44", "bg2": "#10222a" },
+  "units": { "whoami": { "image": "v{version}" } }
+}

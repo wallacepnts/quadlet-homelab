@@ -1,0 +1,28 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "The Lounge",
+  "short_desc": {
+    "en": "A web IRC client that stays connected.",
+    "pt": "Um cliente IRC web que fica sempre conectado."
+  },
+  "description": {
+    "en": "A web IRC client that keeps your connections and history on the server, so you pick the conversation up from any device",
+    "pt": "Um cliente IRC web que guarda suas conexões e o histórico no servidor, e você retoma a conversa de qualquer aparelho"
+  },
+  "author": "The Lounge",
+  "source": "https://github.com/thelounge/thelounge",
+  "docs": "https://thelounge.chat/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["chat"],
+  "config": { ".env.example": "%h/.config/containers/env/thelounge.env" },
+  "scripts": [
+    {
+      "name": { "en": "Add a user", "pt": "Adicionar um usuário" },
+      "command": "read -p 'User name: ' u && thelounge add \"$u\""
+    }
+  ],
+  "icon": { "bg": "#fff4e0", "bg2": "#f1dfbd" },
+  "units": {}
+}

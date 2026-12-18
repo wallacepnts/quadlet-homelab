@@ -1,0 +1,1 @@
+No primeiro acesso o Readeck pede para criar a primeira conta (quem abrir a página primeiro cria, então faça logo depois de instalar). Os dados são um banco SQLite e as páginas salvas em `~/.config/containers/volumes/readeck/`. A imagem é publicada no Codeberg, que a checagem de atualização não lê: a versão está na linha `Image=` e muda com `qh-updates --bump`.

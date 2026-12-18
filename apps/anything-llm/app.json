@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "AnythingLLM",
+  "short_desc": {
+    "en": "Chat with your documents using any AI model.",
+    "pt": "Converse com seus documentos usando qualquer modelo de IA."
+  },
+  "description": {
+    "en": "Chat with your documents, web pages and notes in workspaces, with a built-in vector database, agents and many AI providers (cloud or local, such as Ollama)",
+    "pt": "Converse com seus documentos, páginas e notas em espaços de trabalho, com banco vetorial embutido, agentes e vários provedores de IA (na nuvem ou locais, como o Ollama)"
+  },
+  "author": "Mintplex Labs",
+  "source": "https://github.com/Mintplex-Labs/anything-llm",
+  "docs": "https://docs.anythingllm.com",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "AI",
+  "tags": ["ai", "chat"],
+  "config": { ".env.example": "%h/.config/containers/env/anything-llm.env" },
+  "icon": { "bg": "#1b1b1e" },
+  "backup": { "mode": "stop" },
+  "units": { "anything-llm": { "upstream": "Mintplex-Labs/anything-llm" } }
+}

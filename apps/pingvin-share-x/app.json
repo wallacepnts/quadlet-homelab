@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Pingvin Share X",
+  "short_desc": {
+    "en": "Your own file sharing service, WeTransfer style.",
+    "pt": "Seu próprio serviço de compartilhar arquivos, estilo WeTransfer."
+  },
+  "description": {
+    "en": "Share files through a link with an expiry date, a password and a size limit, with reverse shares to receive files, a clean web page and an API",
+    "pt": "Compartilhe arquivos por um link com validade, senha e limite de tamanho, com compartilhamento reverso para receber arquivos, uma página limpa e API"
+  },
+  "author": "smp46",
+  "source": "https://github.com/smp46/pingvin-share-x",
+  "docs": "https://smp46.github.io/pingvin-share-x/",
+  "license": "BSD-2-Clause",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "tags": ["storage", "sync"],
+  "config": { ".env.example": "%h/.config/containers/env/pingvin-share-x.env" },
+  "icon": { "bg": "#1d3557", "bg2": "#10213a" },
+  "backup": { "mode": "stop" },
+  "units": { "pingvin-share-x": { "image": "v{version}" } }
+}

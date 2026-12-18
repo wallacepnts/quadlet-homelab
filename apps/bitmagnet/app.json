@@ -1,0 +1,38 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "bitmagnet",
+  "short_desc": {
+    "en": "Builds a searchable torrent index from the DHT.",
+    "pt": "Monta um índice de torrents pesquisável a partir do DHT."
+  },
+  "description": {
+    "en": "A self-hosted BitTorrent indexer: crawls the DHT network, classifies what it finds (movies, series, music, books) and lets you search it, with a Torznab API for Sonarr, Radarr and Prowlarr",
+    "pt": "Um indexador BitTorrent na sua casa: rastreia a rede DHT, classifica o que encontra (filmes, séries, música, livros) e permite buscar, com API Torznab para Sonarr, Radarr e Prowlarr"
+  },
+  "author": "bitmagnet",
+  "source": "https://github.com/bitmagnet-io/bitmagnet",
+  "docs": "https://bitmagnet.io",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["download", "search"],
+  "secrets": { "bitmagnet-db-password": "rand-hex 32" },
+  "config": {
+    "bitmagnet.env.example": "%h/.config/containers/env/bitmagnet.env",
+    "bitmagnet-postgres.env.example": "%h/.config/containers/env/bitmagnet-postgres.env"
+  },
+  "icon": { "bg": "#1d1d22" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "bitmagnet": { "image": "v{version}" },
+    "bitmagnet-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "postgres",
+        "database": "bitmagnet",
+        "password": "bitmagnet-db-password"
+      }
+    }
+  }
+}

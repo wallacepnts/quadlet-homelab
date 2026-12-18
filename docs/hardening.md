@@ -303,6 +303,21 @@ and is maintained by hand.
 | `umbrel` | no | podman default |
 | `umami-postgres` | yes | **none** + `User=70` |
 | `unpackerr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `whoami` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `jotty` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `thelounge` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `opengist` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `semaphore` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
+| `stash` | yes | **none** |
+| `readeck` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `anything-llm` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `lunalytics` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `papra` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `pingvin-share-x` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `bitmagnet` | yes | **none** |
+| `bitmagnet-postgres` | yes | **none** + `User=999` |
+| `jupyterlab` | yes | **none** + `UserNS=keep-id:uid=1000,gid=100` |
+| `influxdb` | no | **none** + `UserNS=keep-id:uid=1500,gid=1500` |
 | `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -1807,6 +1822,66 @@ A .NET app (`ghcr.io/cleanuparr/cleanuparr`, exact tags such as `2.11.3`; port 1
 ### tdarr
 
 `ghcr.io/haveagitgat/tdarr` (server and one built-in node; 3.1 GB; the repository is `HaveAGitGat/Tdarr`, release tags like `3.13.00` are the image tags). Measured (2026-12-18, the image by hand with the flags the unit has): under s6-overlay as root (which is the host user in rootless) it needs `CHOWN`, `SETUID` and `SETGID`; without `SETUID`/`SETGID` the supervisor fails with `s6-applyuidgid: unable to set supplementary group list`, without `CHOWN` with `s6-chown: unable to chown /run`. `ReadOnly=true` is refused: the server ends with `Tdarr_Server_Rust failed: Permission denied (os error 13)` at the config path. The non-root mode the project documents (`user: 1000:1000`) needs `/run` owned by that uid through a `tmpfs` with `uid=`, which Podman refuses (`unknown mount option "uid=1000"`); so `PUID=0`/`PGID=0` (the host user, as in the arr apps). The web UI answered 200, the built-in node passed its scanner tests, `ffmpeg` encoded a 1080p test pattern with x264. Peak 81 processes with the encoder running, so `PidsLimit=1024` (workers multiply it); ~460 MB at rest. Authentication is on by default and the first account is created in the page. CPU only: hardware transcoding needs `/dev/dri` or an NVIDIA device and is not set up. The server port 8266 (for external nodes) is not published.
+
+### whoami
+
+A static Go binary (`docker.io/traefik/whoami`, exact tags `v1.12.0`). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` and `UserNS=keep-id:uid=1000,gid=1000` all work. It listens on port 80 by default, which needs `NET_BIND_SERVICE`; `WHOAMI_PORT_NUMBER=8080` avoids the capability. The image has no shell and `--healthcheck` is not a flag (`flag provided but not defined`), so the unit has no `HealthCmd` (`# check: ignore health`) and `ExecStartPost` asks the published port from the host, as unpackerr does.
+
+### jotty
+
+A Next.js app (`ghcr.io/fccview/jotty`, exact tags such as `1.32.0`; port 3000, `/api/health`). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `UserNS=keep-id:uid=1000,gid=1000` all work with `/app/data`, `/app/config` and `/app/.next/cache` as volumes; ~210 MB at rest. The first account is created at `/auth/setup`.
+
+### thelounge
+
+A Node IRC client (`ghcr.io/thelounge/thelounge`, exact tags such as `4.5.2`; port 9000, home `/var/opt/thelounge`). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `UserNS=keep-id:uid=1000,gid=1000` (the image's own `node` user is 1000) all work, and `thelounge add <name>` works under them, which is what the panel button runs. It starts with no users (private mode).
+
+### opengist
+
+A Go app (`ghcr.io/thomiceli/opengist`, exact tags such as `1.16.0`; port 6157, `/healthcheck`; SQLite in `/opengist`; PostgreSQL and MySQL are optional upstream and not offered here). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `UserNS=keep-id:uid=1000,gid=1000` work (`User=` is not needed: with the keep-id the entrypoint already runs as 1000); ~30 MB at rest. With an IP address in `OG_EXTERNAL_URL` the passkey (WebAuthn) setup logs `field 'RPID' is not a valid domain`; with the tailnet name it is valid. The SSH server inside listens on 2222 without privileges; the port is not published.
+
+### semaphore
+
+A Go app (`docker.io/semaphoreui/semaphore`, exact tags `v2.20.26`, the `-ansible` and `-powershell` variants are not used; port 3000, `/api/ping`). The project's own `docker run` uses SQLite, which is the default here (MySQL and PostgreSQL exist upstream, not offered). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=256M` (the runs are checked out and executed there) and `UserNS=keep-id:uid=1001,gid=1001` work. `SEMAPHORE_DB_DIALECT=bolt`, which older docs show, is gone: `Unknown database dialect: bolt`. The admin password and the key that encrypts stored keys go in as files (`SEMAPHORE_ADMIN_PASSWORD_FILE`, `SEMAPHORE_ACCESS_KEY_ENCRYPTION_FILE`), which the image reads, so they are `Secret=` mounts and not environment. `PidsLimit=512`: runs start child processes.
+
+### stash
+
+A Go app (`docker.io/stashapp/stash`, exact tags such as `v0.32.1`; port 9999, `/healthz`). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL` and `ReadOnly=true` with `Tmpfs=/tmp:size=256M` work running as the image's root (the host user in rootless; the config lives in `/root/.stash`), so there is no `User=`/`UserNS`. The data folders (`metadata`, `cache`, `generated`, `blobs`) are separate volumes under `volumes/stash`; the media folder is `:z` at `/data`. It asks GitHub for the latest version on start (`already the latest released` in the log). `PidsLimit=512`: scanning and preview generation run many ffmpeg processes. Not exercised: scraping and the scan of a real library.
+
+### readeck
+
+A Go app (`codeberg.org/readeck/readeck`, exact tags such as `0.23.6`; the project publishes on Codeberg, which the update check does not read: the version is pinned in `Image=`; port 8000, `/api/info`; SQLite in `/readeck`, PostgreSQL optional upstream and not offered). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `UserNS=keep-id:uid=1000,gid=1000` all work; the image carries `wget` for the probe.
+
+### anything-llm
+
+A Node app (`docker.io/mintplexlabs/anythingllm`, exact tags such as `1.21.0`; 3.6 GB; port 3001, `/api/ping`; the repository is `Mintplex-Labs/anything-llm`, so the unit declares the upstream). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL` and `UserNS=keep-id:uid=1000,gid=1000` work, with a fresh storage folder (no `.env` file needed). `ReadOnly=true` is refused: `EROFS: read-only file system, open '/app/server/.env'`. The project's command adds `--cap-add SYS_ADMIN` for the headless browser that collects web pages; it is not granted here and the collector for web pages was not exercised (documents, chat and the built-in LanceDB were). ~220 MB at rest, 25 processes.
+
+### lunalytics
+
+A Node app (`docker.io/ksjaay/lunalytics`, exact tags such as `0.10.24`; the Docker Hub number can run ahead of the GitHub release; port 2308, `/`). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `UserNS=keep-id:uid=1000,gid=1000` work once `/app/logs` is a volume (without it: `EROFS: read-only file system, mkdir '/app/logs/'`); the settings file and the SQLite database live in `/app/data`. The first account is created at `/setup`. ~95 MB at rest.
+
+### papra
+
+A Node app (`ghcr.io/papra-hq/papra`, the `-rootless` build: tags `26.7.1-rootless`; the GitHub releases are named `@papra/app@26.7.1`, which the update check cannot read, so the version is pinned in `Image=`; port 1221, `/api/ping`; SQLite and the documents in `/app/app-data`). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `UserNS=keep-id:uid=1000,gid=1000` (the image's own user is 1000) work. The image has neither `curl` nor `wget`, so the probe is a `node -e fetch(...)` one-liner. `AUTH_SECRET` is a `Secret=` (a 32-byte hex value).
+
+### pingvin-share-x
+
+A Next.js and Nest app, the maintained fork of Pingvin Share (`ghcr.io/smp46/pingvin-share-x`, exact tags `v2.3.0`; port 3000, `/api/health`; SQLite and the uploads in `/opt/app/backend/data`). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `UserNS=keep-id:uid=1000,gid=1000` work; the entrypoint seeds the empty `images` volume with the logos and icons on the first start. The embedded Caddy logs `mkdir /opt/app/.local: read-only file system` (it only skips its certificate housekeeping, which this setup does not use). ~280 MB at rest.
+
+### bitmagnet
+
+A Go app (`ghcr.io/bitmagnet-io/bitmagnet`, exact tags `v0.10.0`; port 3333 for the web and the Torznab API, `/status`; the DHT port 3334 TCP and UDP is published). The default install is the project's compose: bitmagnet and PostgreSQL 16 (`bitmagnet-postgres`), run with the crawler (`--keys=http_server --keys=queue_server --keys=dht_crawler`); the project's example for a VPN (gluetun with `network_mode`) is not the default. Measured (2026-12-18, the images by hand with the flags the units have): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M`, running as the image's root (the host user in rootless; the config is in `/root/.config/bitmagnet`), applied the 19 migrations and started the three workers; `/status` reports `dht`, `postgres` and `tmdb` up. ~90 MB at rest. Without a `TMDB_API_KEY` it uses the project's shared key (one request per second).
+
+### bitmagnet-postgres
+
+PostgreSQL 16 (`postgres:16.16-alpine`, the project's compose uses 16). Measured (2026-12-18): `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `/var/run/postgresql`, `DropCapability=ALL`, `User=999`, with `ShmSize=1g` as the project's compose asks (the crawler writes in bursts); ~110 MB at rest before any crawling.
+
+### jupyterlab
+
+`quay.io/jupyter/minimal-notebook` (1.8 GB; the project publishes no GitHub releases, so the tag `lab-4.6.7` is pinned in `Image=`; port 8888, the token in `JUPYTER_TOKEN`). Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=256M` and `UserNS=keep-id:uid=1000,gid=100` (the image's user is `jovyan` 1000, group `users` 100) work when `/home/jovyan` is a volume (kernels and settings are written there); a kernel started through the API. `/api/status` answers 403 without the token, so the probe accepts 200 or 403 (the server is up). ~130 MB at rest.
+
+### influxdb
+
+InfluxDB 3 Core (`docker.io/library/influxdb`, tags `3.12.3-core`; the release is `v3.12.3`, so the unit declares the upstream and the tag format `{version}-core`; port 8181). No web interface. Measured (2026-12-18, the image by hand with the flags the unit has): `DropCapability=ALL` and `UserNS=keep-id:uid=1500,gid=1500` work; `ReadOnly=true` is refused: `Serve command failed: Python environment initialization failed: Package manager not available: pip package manager is not available` (the processing engine builds a Python environment in the home). The admin token is given as an offline file (`INFLUXDB3_ADMIN_TOKEN_FILE`, JSON with `token` and `name`), generated by the install from a random `apiv3_` value and mounted as a `Secret=`; the server accepted a token it did not generate. `INFLUXDB3_DISABLE_AUTHZ=health,ping` lets the probe call `/health` (it answers 401 otherwise). A write in line protocol and an SQL query through the API worked. ~90 MB at rest.
 
 ### unpackerr
 

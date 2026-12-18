@@ -1,0 +1,1 @@
+The Lounge starts in private mode with no users: nobody can sign in until you create one. Open the terminal of the app and use the **Add a user** button (it asks for the name, then the password). Settings are in `~/.config/containers/volumes/thelounge/config.js`.

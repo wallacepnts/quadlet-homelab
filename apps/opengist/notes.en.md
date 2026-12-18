@@ -1,0 +1,1 @@
+The first account you register becomes the administrator, so create it right after installing. The address in `OG_EXTERNAL_URL` is the one the app builds its clone links and the passkey (WebAuthn) domain from. Cloning works over HTTP; the SSH server inside listens on 2222 but that port is not published (publish it yourself if you want `git clone` over SSH).

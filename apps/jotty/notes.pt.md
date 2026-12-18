@@ -1,0 +1,1 @@
+No primeiro acesso o Jotty leva você a `/auth/setup` para criar a conta de administrador (quem abrir a página primeiro cria, então faça logo depois de instalar). Tudo fica em `~/.config/containers/volumes/jotty/` (`data`, `config`, `cache`).

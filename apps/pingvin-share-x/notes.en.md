@@ -1,0 +1,1 @@
+This is the maintained fork of Pingvin Share (the original project was archived in 2026). The first account you create becomes the administrator, so create it right after installing; then turn off sign-ups in the admin area if only you should create shares. The data (SQLite database and uploads) is in `~/.config/containers/volumes/pingvin-share-x/data`.

@@ -1,0 +1,1 @@
+On first access Jotty sends you to `/auth/setup` to create the admin account (the first person to open the page does it, so do it right after installing). Everything lives in `~/.config/containers/volumes/jotty/` (`data`, `config`, `cache`).

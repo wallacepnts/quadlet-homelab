@@ -1,0 +1,1 @@
+A primeira conta registrada vira administradora, então crie a sua logo depois de instalar. O endereço em `OG_EXTERNAL_URL` é o que o app usa para montar os links de clone e o domínio das chaves de acesso (WebAuthn). O clone funciona por HTTP; o servidor SSH de dentro escuta na 2222, mas essa porta não é publicada (publique você mesmo se quiser `git clone` por SSH).

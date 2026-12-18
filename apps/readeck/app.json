@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Readeck",
+  "short_desc": {
+    "en": "Saves web pages to read later, with highlights.",
+    "pt": "Guarda páginas da web para ler depois, com destaques."
+  },
+  "description": {
+    "en": "Saves the readable content of web pages, images and videos, with labels, collections, highlights, full-text search, an e-book export and a browser extension",
+    "pt": "Guarda o conteúdo legível de páginas, imagens e vídeos da web, com etiquetas, coleções, destaques, busca em todo o texto, exportação para e-book e uma extensão de navegador"
+  },
+  "author": "Readeck",
+  "source": "https://codeberg.org/readeck/readeck",
+  "docs": "https://readeck.org/en/docs/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["reading", "notes"],
+  "config": { ".env.example": "%h/.config/containers/env/readeck.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "readeck": { "upstream": "-" } }
+}

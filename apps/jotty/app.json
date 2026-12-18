@@ -1,0 +1,19 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Jotty",
+  "short_desc": { "en": "Self-hosted checklists and notes.", "pt": "Listas de tarefas e notas na sua casa." },
+  "description": {
+    "en": "Checklists, task lists and markdown notes in one light app, with sharing between users, an admin panel and an API",
+    "pt": "Listas de tarefas, checklists e notas em markdown num app leve, com compartilhamento entre usuários, painel de administração e API"
+  },
+  "author": "fccview",
+  "source": "https://github.com/fccview/jotty",
+  "docs": "https://github.com/fccview/jotty/tree/main/howto",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["tasks", "notes"],
+  "config": { ".env.example": "%h/.config/containers/env/jotty.env" },
+  "icon": { "bg": "#1b1b1f", "bg2": "#0e0e10" },
+  "units": {}
+}

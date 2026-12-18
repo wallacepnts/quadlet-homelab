@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Opengist",
+  "short_desc": {
+    "en": "Your own Gist: share snippets as Git repos.",
+    "pt": "Seu próprio Gist: compartilhe trechos como repositórios Git."
+  },
+  "description": {
+    "en": "Share code snippets and notes as Git repositories with history, search, topics, forks and likes, readable on the web and clonable by HTTP",
+    "pt": "Compartilhe trechos de código e notas como repositórios Git com histórico, busca, tópicos, forks e curtidas, legíveis na web e clonáveis por HTTP"
+  },
+  "author": "Thomas Miceli",
+  "source": "https://github.com/thomiceli/opengist",
+  "docs": "https://opengist.io",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["developer", "notes"],
+  "config": { ".env.example": "%h/.config/containers/env/opengist.env" },
+  "icon": { "bg": "#ffffff" },
+  "units": {}
+}

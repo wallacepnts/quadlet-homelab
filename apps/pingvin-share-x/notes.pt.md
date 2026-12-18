@@ -1,0 +1,1 @@
+Este é o fork mantido do Pingvin Share (o projeto original foi arquivado em 2026). A primeira conta criada vira administradora, então crie a sua logo depois de instalar; depois desligue o cadastro na área de administração se só você deve criar compartilhamentos. Os dados (banco SQLite e uploads) ficam em `~/.config/containers/volumes/pingvin-share-x/data`.

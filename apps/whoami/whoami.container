@@ -1,0 +1,31 @@
+[Unit]
+Description=whoami (shows the request it received, to test the network)
+
+[Container]
+Image=docker.io/traefik/whoami
+ContainerName=whoami
+
+Network=tsdproxy-net.network
+PublishPort=8295:8080
+
+EnvironmentFile=%h/.config/containers/env/whoami.env
+
+ReadOnly=true
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+# check: ignore health the image is one static binary with no shell, so no probe can run inside it; ExecStartPost asks the published port from the host.
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=whoami
+Label=tsdproxy.port.web=443/https:8080/http
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+ExecStartPost=/usr/bin/bash -c 'for i in $$(seq 1 40); do /usr/bin/curl -sf -o /dev/null http://127.0.0.1:8295/ && exit 0; sleep 1; done; exit 1'
+
+[Install]
+WantedBy=default.target

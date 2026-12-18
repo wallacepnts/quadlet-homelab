@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Papra",
+  "short_desc": {
+    "en": "A minimalist archive for your documents.",
+    "pt": "Um arquivo minimalista para seus documentos."
+  },
+  "description": {
+    "en": "Stores and finds your important documents (PDF, scans, images) with tags, full-text search, OCR, e-mail ingestion and organizations for sharing",
+    "pt": "Guarda e encontra seus documentos importantes (PDF, digitalizações, imagens) com etiquetas, busca em todo o texto, OCR, entrada por e-mail e organizações para compartilhar"
+  },
+  "author": "Papra",
+  "source": "https://github.com/papra-hq/papra",
+  "docs": "https://docs.papra.app",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "tags": ["documents"],
+  "secrets": { "papra-auth-secret": "rand-hex 32" },
+  "config": { ".env.example": "%h/.config/containers/env/papra.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "papra": { "upstream": "-" } }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "JupyterLab",
+  "short_desc": {
+    "en": "Notebooks to run Python and write up the results.",
+    "pt": "Notebooks para rodar Python e documentar os resultados."
+  },
+  "description": {
+    "en": "The Jupyter notebook environment with JupyterLab: code, text and charts in one document, a terminal and a file browser, with Python and the usual scientific packages",
+    "pt": "O ambiente de notebooks Jupyter com o JupyterLab: código, texto e gráficos num só documento, terminal e navegador de arquivos, com Python e os pacotes científicos usuais"
+  },
+  "author": "Project Jupyter",
+  "source": "https://github.com/jupyter/docker-stacks",
+  "docs": "https://jupyter-docker-stacks.readthedocs.io",
+  "license": "BSD-3-Clause",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["developer"],
+  "secrets": { "jupyterlab-token": "rand-hex 32" },
+  "config": { ".env.example": "%h/.config/containers/env/jupyterlab.env" },
+  "login": { "password": "jupyterlab-token" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "jupyterlab": { "upstream": "-" } }
+}

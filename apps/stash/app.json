@@ -1,0 +1,35 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Stash",
+  "short_desc": {
+    "en": "Organizes and plays your video collection.",
+    "pt": "Organiza e toca sua coleção de vídeos."
+  },
+  "description": {
+    "en": "Scans a folder of videos and images, builds a tagged and searchable library with scrapers for metadata, previews and a player",
+    "pt": "Varre uma pasta de vídeos e imagens e monta uma biblioteca com etiquetas e busca, com scrapers de metadados, prévias e um player"
+  },
+  "author": "stashapp",
+  "source": "https://github.com/stashapp/stash",
+  "docs": "https://docs.stashapp.cc",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["video"],
+  "config": { ".env.example": "%h/.config/containers/env/stash.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#30404d", "bg2": "#1c262e" },
+  "backup": { "mode": "stop" },
+  "units": { "stash": { "image": "v{version}" } }
+}
