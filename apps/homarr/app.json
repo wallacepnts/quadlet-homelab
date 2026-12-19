@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Homarr",
+  "short_desc": {
+    "en": "A dashboard with a drag-and-drop editor.",
+    "pt": "Um painel com editor de arrastar e soltar."
+  },
+  "description": {
+    "en": "A dashboard for your services with a visual editor, many integrations (Sonarr, Radarr, Jellyfin, Pi-hole and more), user accounts and boards",
+    "pt": "Um painel para os seus serviços com editor visual, muitas integrações (Sonarr, Radarr, Jellyfin, Pi-hole e outras), contas de usuário e quadros"
+  },
+  "author": "homarr-labs",
+  "website": "https://homarr.dev",
+  "source": "https://github.com/homarr-labs/homarr",
+  "docs": "https://homarr.dev/docs/getting-started/",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["dashboard"],
+  "secrets": { "homarr-encryption-key": "rand-hex 32" },
+  "config": { ".env.example": "%h/.config/containers/env/homarr.env" },
+  "icon": { "bg": "#1a1b1e" },
+  "backup": { "mode": "stop" },
+  "units": { "homarr": { "image": "v{version}" } }
+}

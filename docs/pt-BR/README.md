@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-305 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+309 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (488 das 501 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (492 das 505 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -228,6 +228,7 @@ aqui.
 | <img src="../../apps/copyparty/icon.svg" width="48" height="48" alt=""> | [CopyParty](../../apps/copyparty) | Um servidor de arquivos que aceita envios de qualquer aparelho. |
 | <img src="../../apps/cups/icon.svg" width="48" height="48" alt=""> | [CUPS](../../apps/cups) | Um servidor de impressão para as impressoras da sua rede. |
 | <img src="../../apps/dashbrr/icon.svg" width="48" height="48" alt=""> | [Dashbrr](../../apps/dashbrr) | Um painel para os seus apps *arr e servidores de mídia. |
+| <img src="../../apps/dashy/icon.png" width="48" height="48" alt=""> | [Dashy](../../apps/dashy) | Uma página inicial personalizável para os seus serviços. |
 | <img src="../../apps/deck-lotus/icon.png" width="48" height="48" alt=""> | [Deck Lotus](../../apps/deck-lotus) | Monte, teste e dê preço aos seus decks de Magic: The Gathering. |
 | <img src="../../apps/deluge/icon.svg" width="48" height="48" alt=""> | [Deluge](../../apps/deluge) | Um cliente de torrent com interface web. |
 | <img src="../../apps/dispatcharr/icon.svg" width="48" height="48" alt=""> | [Dispatcharr](../../apps/dispatcharr) | Gerencie e redirecione seus streams de IPTV. |
@@ -269,6 +270,7 @@ aqui.
 | <img src="../../apps/ghostfolio/icon.svg" width="48" height="48" alt=""> | [Ghostfolio](../../apps/ghostfolio) | Acompanhe ações, ETFs e criptomoedas numa carteira só. |
 | <img src="../../apps/gitea/icon.svg" width="48" height="48" alt=""> | [Gitea](../../apps/gitea) | Um servidor Git simples para o seu código. |
 | <img src="../../apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](../../apps/gitea-runner) | Executa os fluxos automáticos do seu Gitea. |
+| <img src="../../apps/glance/icon.svg" width="48" height="48" alt=""> | [Glance](../../apps/glance) | Um painel de feeds e informações numa página só. |
 | <img src="../../apps/glitchtip/icon.svg" width="48" height="48" alt=""> | [GlitchTip](../../apps/glitchtip) | Rastreamento de erros compatível com o Sentry, uptime e logs. |
 | <img src="../../apps/gluetun/icon.svg" width="48" height="48" alt=""> | [Gluetun](../../apps/gluetun) | Um cliente de VPN em container para outros containers. |
 | <img src="../../apps/gotify/icon.svg" width="48" height="48" alt=""> | [Gotify](../../apps/gotify) | Um servidor simples para enviar e receber notificações push. |
@@ -281,11 +283,13 @@ aqui.
 | <img src="../../apps/headscale/icon.svg" width="48" height="48" alt=""> | [Headscale](../../apps/headscale) | O seu próprio servidor para uma rede privada. |
 | <img src="../../apps/healthchecks/icon.svg" width="48" height="48" alt=""> | [Healthchecks](../../apps/healthchecks) | Avisa quando uma tarefa agendada deixa de rodar. |
 | <img src="../../apps/hedgedoc/icon.svg" width="48" height="48" alt=""> | [HedgeDoc](../../apps/hedgedoc) | Escreva notas em markdown em conjunto, ao vivo. |
+| <img src="../../apps/heimdall/icon.svg" width="48" height="48" alt=""> | [Heimdall](../../apps/heimdall) | Uma página inicial com links para os seus apps. |
 | <img src="../../apps/hermes-agent/icon.svg" width="48" height="48" alt=""> | [Hermes Agent](../../apps/hermes-agent) | Um assistente de IA pessoal. |
 | <img src="../../apps/heyform/icon.svg" width="48" height="48" alt=""> | [HeyForm](../../apps/heyform) | Crie formulários, pesquisas e quizzes sem programar. |
 | <img src="../../apps/hi-events/icon.svg" width="48" height="48" alt=""> | [Hi.Events](../../apps/hi-events) | Gestão de eventos e venda de ingressos. |
 | <img src="../../apps/hishtory-server/icon.svg" width="48" height="48" alt=""> | [hiSHtory Server](../../apps/hishtory-server) | Sincroniza o histórico do terminal entre máquinas. |
 | <img src="../../apps/holyarrs/icon.svg" width="48" height="48" alt=""> | [HolyArrs](../../apps/holyarrs) | Séries, filmes e música num só app. |
+| <img src="../../apps/homarr/icon.svg" width="48" height="48" alt=""> | [Homarr](../../apps/homarr) | Um painel com editor de arrastar e soltar. |
 | <img src="../../apps/home-assistant/icon.svg" width="48" height="48" alt=""> | [Home Assistant](../../apps/home-assistant) | Controle todos os seus dispositivos de casa inteligente num só lugar. |
 | <img src="../../apps/homebox/icon.svg" width="48" height="48" alt=""> | [HomeBox](../../apps/homebox) | Mantenha um inventário de tudo o que você tem. |
 | <img src="../../apps/homebridge/icon.svg" width="48" height="48" alt=""> | [Homebridge](../../apps/homebridge) | Leva dispositivos inteligentes para o Apple HomeKit. |

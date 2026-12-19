@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Heimdall",
+  "short_desc": {
+    "en": "A start page of links to your apps.",
+    "pt": "Uma página inicial com links para os seus apps."
+  },
+  "description": {
+    "en": "An application dashboard: tiles that open your services, with live stats for many of them (enhanced apps), tags, users and a search bar",
+    "pt": "Um painel de aplicativos: blocos que abrem os seus serviços, com estatísticas ao vivo para vários deles (apps aprimorados), etiquetas, usuários e barra de busca"
+  },
+  "author": "linuxserver.io",
+  "website": "https://heimdall.site",
+  "source": "https://github.com/linuxserver/Heimdall",
+  "docs": "https://github.com/linuxserver/Heimdall/blob/master/README.md",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["dashboard"],
+  "config": { ".env.example": "%h/.config/containers/env/heimdall.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "heimdall": { "upstream": "linuxserver/Heimdall", "image": "{version}" } }
+}

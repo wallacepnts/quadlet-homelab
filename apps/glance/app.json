@@ -1,0 +1,26 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Glance",
+  "short_desc": {
+    "en": "A feed and dashboard in one page.",
+    "pt": "Um painel de feeds e informações numa página só."
+  },
+  "description": {
+    "en": "A self-hosted dashboard that puts feeds, weather, markets, videos, bookmarks and the state of your services on one fast page, set up in a YAML file",
+    "pt": "Um painel que reúne feeds, clima, mercados, vídeos, favoritos e o estado dos seus serviços numa página rápida, configurado num arquivo YAML"
+  },
+  "author": "glanceapp",
+  "source": "https://github.com/glanceapp/glance",
+  "docs": "https://github.com/glanceapp/glance/blob/main/docs/configuration.md",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["dashboard"],
+  "config": {
+    ".env.example": "%h/.config/containers/env/glance.env",
+    "glance.yml": "%h/.config/containers/volumes/glance/config/glance.yml"
+  },
+  "icon": { "bg": "#1c1d21" },
+  "backup": { "mode": "stop" },
+  "units": { "glance": { "image": "v{version}" } }
+}

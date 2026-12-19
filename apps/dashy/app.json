@@ -1,0 +1,27 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Dashy",
+  "short_desc": {
+    "en": "A customizable start page for your services.",
+    "pt": "Uma página inicial personalizável para os seus serviços."
+  },
+  "description": {
+    "en": "A dashboard for your services and bookmarks, with a visual editor, themes, status checks, widgets and search, configured in one YAML file",
+    "pt": "Um painel para os seus serviços e favoritos, com editor visual, temas, verificação de estado, widgets e busca, configurado num arquivo YAML"
+  },
+  "author": "Lissy93",
+  "website": "https://dashy.to",
+  "source": "https://github.com/Lissy93/dashy",
+  "docs": "https://dashy.to/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["dashboard"],
+  "config": {
+    ".env.example": "%h/.config/containers/env/dashy.env",
+    "conf.yml": "%h/.config/containers/volumes/dashy/user-data/conf.yml"
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "dashy": { "upstream": "Lissy93/dashy", "image": "{version}" } }
+}

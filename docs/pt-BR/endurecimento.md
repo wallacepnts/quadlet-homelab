@@ -339,6 +339,10 @@ motivo — e se mantém na mão.
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `jackett` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `transmission` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `glance` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `dashy` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `homarr` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `heimdall` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) + `User=0:0` |
 | `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -1983,6 +1987,22 @@ A build da linuxserver.io (`lscr.io/linuxserver/jackett`, tags de release `0.25.
 ### transmission
 
 A build da linuxserver.io (`lscr.io/linuxserver/transmission`, tags de release `4.1.5` do `transmission/transmission`; o projeto não publica imagem; web e RPC na 9091, pares na 51413 TCP e UDP). Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): como root sob o s6-overlay (`PUID=0`/`PGID=0`) `DropCapability=ALL` com `CHOWN`, `SETUID` e `SETGID` funciona (a unit do Deluge também põe `NET_BIND_SERVICE`, que não faz falta); a interface web respondeu 401 sem o login e o RPC 409 (o aperto de mão do CSRF) com ele, usando `USER=admin` e o secret gerado como `PASS`. O log tem `mkdir: cannot create directory '/transmissionic'` (e `/combustion-release`): as interfaces web alternativas opcionais da imagem, que ela não consegue instalar no caminho raiz; a interface embutida não é afetada. `ReadOnly=true` não foi tentado pelo mesmo motivo das outras imagens da linuxserver.io. O health check aceita 200 ou 401 no caminho web, então funciona com o login ligado.
+
+### glance
+
+Um binário em Go (`docker.io/glanceapp/glance`, tags `v0.8.8`; porta 8080, configuração `/app/config/glance.yml`). Medido (2026-12-19, a imagem à mão e pela linha de comando do gerador do Quadlet): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=16M` e `UserNS=keep-id:uid=1000,gid=1000` funcionam, com a pasta de configuração montada só para leitura; a página respondeu 200. A imagem não inicia sem o arquivo de configuração, então o app leva um `glance.yml` inicial pequeno que o `qh` copia uma vez. O Glance relê o arquivo sozinho.
+
+### dashy
+
+Um app Vue servido pelo Node (`docker.io/lissy93/dashy`, a release do GitHub `4.10.0`; o Docker Hub tem também tags de correção como a `4.10.4`, que não são releases). Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): o usuário da própria imagem é o 1000, e `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=64M` e `UserNS=keep-id:uid=1000,gid=1000` funcionam, com `/app/user-data` como único volume (gravável: o editor de configuração da página salva o `conf.yml` ali). Um `conf.yml` inicial é copiado uma vez.
+
+### homarr
+
+Um app Next.js atrás do nginx (`ghcr.io/homarr-labs/homarr`, tags `v2.16.0`; porta 7575; SQLite em `/appdata`). Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): `ReadOnly=true` é recusado porque o `run.sh` grava `/etc/nginx/nginx.conf` (`cannot create /etc/nginx/nginx.conf: Read-only file system`); um usuário sem root falha nos logs do nginx (`open() "/var/log/nginx/error.log" failed (13: Permission denied)`). Como root (o usuário do host no rootless) `DropCapability=ALL` pede `CHOWN` (`chown("/var/cache/nginx/proxy_temp", 33) failed`), `DAC_OVERRIDE` e `FOWNER` (os arquivos de log do nginx), `SETUID` e `SETGID`; com elas a página respondeu com o redirecionamento da configuração inicial. `SECRET_ENCRYPTION_KEY` é um secret gerado. Nenhum socket do Docker é montado.
+
+### heimdall
+
+O projeto próprio da linuxserver.io (`lscr.io/linuxserver/heimdall`, tags de release `2.8.6` do `linuxserver/Heimdall`; PHP e nginx sob o s6-overlay; porta 80). Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): como root (`PUID=0`) o php-fpm se recusa a iniciar (`[pool www] please specify user and group other than root`) e a página dá 502; só o `UserNS=keep-id:uid=1000,gid=1000` faz o s6-overlay rodar como 1000 e falhar (`/run belongs to uid 0 instead of 1000`), então a unit põe também `User=0:0` com `PUID=1000`/`PGID=1000`: o root do container é um subuid, o usuário do app é o seu. Com `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETUID`, `SETGID` e `NET_BIND_SERVICE` (o nginx na porta 80) a página respondeu 200 e a pasta de configuração é do usuário do host. `ReadOnly=true` não foi tentado: o s6-overlay grava no sistema de arquivos raiz.
 
 ### unpackerr
 

@@ -338,6 +338,10 @@ and is maintained by hand.
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `jackett` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `transmission` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `glance` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `dashy` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `homarr` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `heimdall` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) + `User=0:0` |
 | `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -1982,6 +1986,22 @@ The linuxserver.io build (`lscr.io/linuxserver/jackett`, release tags `0.25.221`
 ### transmission
 
 The linuxserver.io build (`lscr.io/linuxserver/transmission`, release tags `4.1.5` from `transmission/transmission`; the project publishes no image; web and RPC on 9091, peers on 51413 TCP and UDP). Measured (2026-12-19, by hand and through the Quadlet generator's command line): as root under s6-overlay (`PUID=0`/`PGID=0`) `DropCapability=ALL` with `CHOWN`, `SETUID` and `SETGID` works (Deluge's unit also adds `NET_BIND_SERVICE`, which is not needed); the web UI answered 401 without the login and the RPC 409 (the CSRF handshake) with it, using `USER=admin` and the generated secret as `PASS`. The log has `mkdir: cannot create directory '/transmissionic'` (and `/combustion-release`): the image's optional alternative web UIs, which it cannot install into the root path; the built-in UI is unaffected. `ReadOnly=true` was not tried for the same reason as the other linuxserver.io images. The health check accepts 200 or 401 on the web path, so it works with the login on.
+
+### glance
+
+A Go binary (`docker.io/glanceapp/glance`, tags `v0.8.8`; port 8080, config `/app/config/glance.yml`). Measured (2026-12-19, the image by hand and through the Quadlet generator's command line): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=16M` and `UserNS=keep-id:uid=1000,gid=1000` work, with the config folder mounted read-only; the page answered 200. The image does not start without the config file, so the app ships a small starter `glance.yml` that `qh` copies once. Glance rereads the file on its own.
+
+### dashy
+
+A Vue app served by Node (`docker.io/lissy93/dashy`, the GitHub release `4.10.0`; Docker Hub also has patch tags such as `4.10.4` that are not releases). Measured (2026-12-19, by hand and through the Quadlet generator's command line): the image's own user is 1000, and `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `UserNS=keep-id:uid=1000,gid=1000` work with `/app/user-data` as the only volume (writable: the in-page config editor saves `conf.yml` there). A starter `conf.yml` is copied once.
+
+### homarr
+
+A Next.js app behind nginx (`ghcr.io/homarr-labs/homarr`, tags `v2.16.0`; port 7575; SQLite in `/appdata`). Measured (2026-12-19, by hand and through the Quadlet generator's command line): `ReadOnly=true` is refused because `run.sh` writes `/etc/nginx/nginx.conf` (`cannot create /etc/nginx/nginx.conf: Read-only file system`); a non-root user fails on nginx's logs (`open() "/var/log/nginx/error.log" failed (13: Permission denied)`). As root (the host user in rootless) `DropCapability=ALL` needs `CHOWN` (`chown("/var/cache/nginx/proxy_temp", 33) failed`), `DAC_OVERRIDE` and `FOWNER` (the nginx log files), `SETUID` and `SETGID`; with those the page answered with the onboarding redirect. `SECRET_ENCRYPTION_KEY` is a generated secret. No Docker socket is mounted.
+
+### heimdall
+
+The linuxserver.io's own project (`lscr.io/linuxserver/heimdall`, release tags `2.8.6` from `linuxserver/Heimdall`; PHP and nginx under s6-overlay; port 80). Measured (2026-12-19, by hand and through the Quadlet generator's command line): as root (`PUID=0`) php-fpm refuses to start (`[pool www] please specify user and group other than root`) and the page is a 502; `UserNS=keep-id:uid=1000,gid=1000` alone makes s6-overlay run as 1000 and fail (`/run belongs to uid 0 instead of 1000`), so the unit also sets `User=0:0` with `PUID=1000`/`PGID=1000`: root in the container is a subuid, the app's user is your own. With `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETUID`, `SETGID` and `NET_BIND_SERVICE` (nginx on port 80) the page answered 200 and the config folder belongs to the host user. `ReadOnly=true` was not tried: s6-overlay writes into the root filesystem.
 
 ### unpackerr
 

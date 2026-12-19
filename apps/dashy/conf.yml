@@ -1,0 +1,21 @@
+pageInfo:
+  title: Dashy
+  description: Welcome to your dashboard
+
+appConfig:
+  theme: colorful
+  layout: auto
+  iconSize: medium
+
+sections:
+  - name: Getting started
+    icon: fas fa-rocket
+    items:
+      - title: Dashy documentation
+        description: Configuration, widgets and themes
+        icon: hl-dashy
+        url: https://dashy.to/docs
+      - title: Edit this page
+        description: Use the config button in the top right corner
+        icon: fas fa-pen
+        url: '#'

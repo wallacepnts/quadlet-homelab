@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-305 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+309 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (488 of the 501 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (492 of the 505 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -227,6 +227,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/copyparty/icon.svg" width="48" height="48" alt=""> | [CopyParty](./apps/copyparty) | A file server you can upload to from any device. |
 | <img src="./apps/cups/icon.svg" width="48" height="48" alt=""> | [CUPS](./apps/cups) | A print server for the printers of your network. |
 | <img src="./apps/dashbrr/icon.svg" width="48" height="48" alt=""> | [Dashbrr](./apps/dashbrr) | One dashboard for your *arr apps and media servers. |
+| <img src="./apps/dashy/icon.png" width="48" height="48" alt=""> | [Dashy](./apps/dashy) | A customizable start page for your services. |
 | <img src="./apps/deck-lotus/icon.png" width="48" height="48" alt=""> | [Deck Lotus](./apps/deck-lotus) | Build, test and price your Magic: The Gathering decks. |
 | <img src="./apps/deluge/icon.svg" width="48" height="48" alt=""> | [Deluge](./apps/deluge) | A torrent client with a web interface. |
 | <img src="./apps/dispatcharr/icon.svg" width="48" height="48" alt=""> | [Dispatcharr](./apps/dispatcharr) | Manage and proxy your IPTV streams. |
@@ -268,6 +269,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/ghostfolio/icon.svg" width="48" height="48" alt=""> | [Ghostfolio](./apps/ghostfolio) | Track stocks, ETFs and crypto in one portfolio. |
 | <img src="./apps/gitea/icon.svg" width="48" height="48" alt=""> | [Gitea](./apps/gitea) | A simple Git server for your code. |
 | <img src="./apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](./apps/gitea-runner) | Runs the automated workflows of your Gitea. |
+| <img src="./apps/glance/icon.svg" width="48" height="48" alt=""> | [Glance](./apps/glance) | A feed and dashboard in one page. |
 | <img src="./apps/glitchtip/icon.svg" width="48" height="48" alt=""> | [GlitchTip](./apps/glitchtip) | Sentry-compatible error tracking, uptime and logs. |
 | <img src="./apps/gluetun/icon.svg" width="48" height="48" alt=""> | [Gluetun](./apps/gluetun) | A VPN client container for other containers. |
 | <img src="./apps/gotify/icon.svg" width="48" height="48" alt=""> | [Gotify](./apps/gotify) | A simple server for sending and receiving push notifications. |
@@ -280,11 +282,13 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/headscale/icon.svg" width="48" height="48" alt=""> | [Headscale](./apps/headscale) | Your own server for a private network. |
 | <img src="./apps/healthchecks/icon.svg" width="48" height="48" alt=""> | [Healthchecks](./apps/healthchecks) | Tells you when a cron job stops running. |
 | <img src="./apps/hedgedoc/icon.svg" width="48" height="48" alt=""> | [HedgeDoc](./apps/hedgedoc) | Write markdown notes together, live. |
+| <img src="./apps/heimdall/icon.svg" width="48" height="48" alt=""> | [Heimdall](./apps/heimdall) | A start page of links to your apps. |
 | <img src="./apps/hermes-agent/icon.svg" width="48" height="48" alt=""> | [Hermes Agent](./apps/hermes-agent) | A personal AI assistant. |
 | <img src="./apps/heyform/icon.svg" width="48" height="48" alt=""> | [HeyForm](./apps/heyform) | Build forms, surveys and quizzes without code. |
 | <img src="./apps/hi-events/icon.svg" width="48" height="48" alt=""> | [Hi.Events](./apps/hi-events) | Event management and ticket selling. |
 | <img src="./apps/hishtory-server/icon.svg" width="48" height="48" alt=""> | [hiSHtory Server](./apps/hishtory-server) | Syncs your shell history between machines. |
 | <img src="./apps/holyarrs/icon.svg" width="48" height="48" alt=""> | [HolyArrs](./apps/holyarrs) | Shows, movies and music in one app. |
+| <img src="./apps/homarr/icon.svg" width="48" height="48" alt=""> | [Homarr](./apps/homarr) | A dashboard with a drag-and-drop editor. |
 | <img src="./apps/home-assistant/icon.svg" width="48" height="48" alt=""> | [Home Assistant](./apps/home-assistant) | Control all your smart home devices in one place. |
 | <img src="./apps/homebox/icon.svg" width="48" height="48" alt=""> | [HomeBox](./apps/homebox) | Keep an inventory of everything you own. |
 | <img src="./apps/homebridge/icon.svg" width="48" height="48" alt=""> | [Homebridge](./apps/homebridge) | Adds smart devices to Apple HomeKit. |
