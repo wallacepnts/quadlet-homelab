@@ -1,0 +1,68 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Forgejo",
+  "short_desc": { "en": "A self-hosted Git forge.", "pt": "Uma forja Git na sua casa." },
+  "description": {
+    "en": "A lightweight Git forge with repositories, issues, pull requests, a package registry and Actions CI, a community-run fork of Gitea",
+    "pt": "Uma forja Git leve com repositórios, issues, pull requests, registro de pacotes e CI com Actions, um fork do Gitea mantido pela comunidade"
+  },
+  "author": "Forgejo",
+  "website": "https://forgejo.org",
+  "source": "https://codeberg.org/forgejo/forgejo",
+  "docs": "https://forgejo.org/docs/latest/",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["developer"],
+  "secrets": {
+    "forgejo-secret-key": "rand-base64 32",
+    "forgejo-internal-token": "rand-base64 48",
+    "forgejo-db-password": "rand-hex 32"
+  },
+  "config": {
+    ".env.example": "%h/.config/containers/env/forgejo.env",
+    "forgejo-postgres.env.example": "%h/.config/containers/env/forgejo-postgres.env"
+  },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "sqlite",
+      "values": {
+        "sqlite": {
+          "label": {
+            "en": "SQLite (the project's default: one container, a backup is a copy of a folder)",
+            "pt": "SQLite (o padrão do projeto: um container, o backup é a cópia de uma pasta)"
+          }
+        },
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 18 (the project documents PostgreSQL as the other choice; its docs still show version 14, which is end of life)",
+            "pt": "PostgreSQL 18 (o projeto documenta o PostgreSQL como a outra escolha; a documentação ainda mostra a versão 14, que já saiu de suporte)"
+          },
+          "units": ["forgejo-postgres"],
+          "secrets": ["forgejo-db-password:FORGEJO__database__PASSWD"]
+        }
+      }
+    }
+  },
+  "scripts": [
+    {
+      "name": { "en": "Create an administrator", "pt": "Criar um administrador" },
+      "command": "bash -c 'read -p \"User name: \" u; read -p \"Email: \" e; read -s -p \"Password: \" p; echo; forgejo admin user create --admin --username \"$u\" --email \"$e\" --password \"$p\"'"
+    }
+  ],
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "forgejo": { "upstream": "-" },
+    "forgejo-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "forgejo",
+        "database": "forgejo",
+        "password": "forgejo-db-password"
+      }
+    }
+  }
+}

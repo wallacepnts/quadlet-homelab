@@ -114,6 +114,8 @@ motivo — e se mantém na mão.
 | `fmd-server` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `foldergram` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `folderhost` | yes | **none** |
+| `forgejo` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `forgejo-postgres` | yes | **none** + `User=70` |
 | `freshrss` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `freshrss-postgres` | yes | **none** + `User=70` |
 | `frigate` | no | 5 (`chown`, `fowner`, `kill`, `setgid`, `setuid`) |
@@ -122,6 +124,7 @@ motivo — e se mantém na mão.
 | `gitea-mysql` | yes | **none** + `User=999:999` |
 | `gitea-postgres` | yes | **none** + `User=70` |
 | `gitea-runner` | yes | **none** |
+| `glances` | yes | **none** + `User=1000:1000` |
 | `glitchtip` | yes | **none** + `UserNS=keep-id:uid=5000,gid=5000` |
 | `glitchtip-postgres` | yes | **none** + `User=70` |
 | `glitchtip-valkey` | yes | **none** + `User=999` |
@@ -415,6 +418,7 @@ motivo — e se mantém na mão.
 | `n8n-worker` | no | **none** + `UserNS=keep-id` |
 | `neko` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `netbootxyz` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
+| `netdata` | yes | **none** + `UserNS=keep-id:uid=201,gid=201` |
 | `nextcloud` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `nextcloud-cron` | no | 2 (`setgid`, `setuid`) |
 | `nextcloud-mariadb` | yes | **none** + `User=999` |
@@ -2081,3 +2085,15 @@ Não testado: um agente de verdade, nem o navegador pelo tsdproxy.
 ### grimorio
 
 Um container com Python, Java e o motor de regras Forge. Aceitou todas as flags, testadas com o app rodando e uma partida real do Forge jogada nele (um 1 contra 1 pelo "Laboratório", que terminou sem queda): `ReadOnly=true` com `/tmp` de 256 MB em tmpfs, `DropCapability=ALL`, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000` (o usuário `ubuntu` da própria imagem, dono de `/data`). `RunInit=true` porque o servidor é o PID 1 e ignora o SIGTERM: sem um init, parar o container esperava os dez segundos e o matava. `Memory=4g`: uma partida do Forge chegou a 937 MB no pico aqui, e o compose do próprio projeto limita o container a 4 GB. A imagem tem 471 MB.
+
+### forgejo
+
+A imagem rootless (`codeberg.org/forgejo/forgejo`, tag `17.0.4-rootless`, as releases ficam no Codeberg, sem release do GitHub para acompanhar, então a tag é fixada na unit; porta 3000, dados em `/var/lib/gitea`). Medido (2026-12-19, na mão e pelo gerador do Quadlet): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp` e `UserNS=keep-id:uid=1000,gid=1000` foram aceitos, nada adicionado; as variáveis `FORGEJO__seção__CHAVE` do `.env` valem no início. O padrão é SQLite, como o app gitea; a opção `postgres` acrescenta o `forgejo-postgres` (`postgres:18.7-alpine`, `User=70`, volume em `/var/lib/postgresql`; a documentação do Forgejo ainda mostra o 14, que está fora de suporte) numa rede própria (`forgejo-net`, apelido `db`), com a senha num secret gerado (`forgejo-db-password`); a tela de instalação então abre em `db:5432`. O servidor SSH embutido fica desligado: clone por HTTPS.
+
+### glances
+
+O modo web do Glances (`docker.io/nicolargo/glances`, tag `5.0.0.1`, que não é a release `v5.0.0` do GitHub, então a versão é acompanhada no registry; porta 61208, `GLANCES_OPT=-w`). Medido (2026-12-19, na mão): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp` e `User=1000:1000` foram aceitos, nada adicionado. Ele enxerga CPU, memória e rede do host, mas só os processos do próprio container (sem `Pid=host`: isso entregaria a lista de processos de toda a sessão do usuário a uma API REST sem senha, o que o próprio Glances avisa no início). Só se alcança pelo endereço da tailnet.
+
+### netdata
+
+A imagem do agente (`docker.io/netdata/netdata`, tags `v2.13.1`; porta 19999; configuração `/etc/netdata`, dados em `/var/lib/netdata` e `/var/cache/netdata`). Medido (2026-12-19, na mão e pelo gerador do Quadlet): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp` e `Tmpfs=/run` e `UserNS=keep-id:uid=201,gid=201` (o usuário `netdata` da imagem) foram aceitos, nada adicionado; o início leva uns 25 s. Sem root ele coleta os gráficos do sistema e os serviços que acha na própria rede, mas não o que pede root ou o pid do host (por processo, `cgroups` de outros usuários, SMART dos discos): a instalação completa da documentação do projeto pede `--pid=host`, `SYS_PTRACE`, `SYS_ADMIN` e montagens de `/proc`, `/sys` e do socket do Docker, que este repositório não dá. `DO_NOT_TRACK=1` está no `.env`; nenhum vínculo com o Netdata Cloud é feito.

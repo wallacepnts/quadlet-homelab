@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Netdata",
+  "short_desc": {
+    "en": "Real-time monitoring with per-second charts.",
+    "pt": "Monitoramento em tempo real com gráficos por segundo."
+  },
+  "description": {
+    "en": "A monitoring agent that collects thousands of metrics per second from the system and from the services it finds, draws them in live charts and raises alerts with no setup",
+    "pt": "Um agente de monitoramento que coleta milhares de métricas por segundo do sistema e dos serviços que encontra, desenha gráficos ao vivo e dispara alertas sem configuração"
+  },
+  "author": "netdata",
+  "website": "https://www.netdata.cloud/",
+  "source": "https://github.com/netdata/netdata",
+  "docs": "https://learn.netdata.cloud/docs/netdata-agent/",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "tags": ["monitoring"],
+  "config": { ".env.example": "%h/.config/containers/env/netdata.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "netdata": { "image": "v{version}" } }
+}

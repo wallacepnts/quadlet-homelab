@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-309 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+312 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (492 das 505 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (496 das 509 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -264,6 +264,7 @@ aqui.
 | <img src="../../apps/fmd-server/icon.svg" width="48" height="48" alt=""> | [FMD Server](../../apps/fmd-server) | Encontre o seu celular Android pelo navegador. |
 | <img src="../../apps/foldergram/icon.svg" width="48" height="48" alt=""> | [Foldergram](../../apps/foldergram) | Uma galeria de fotos e vídeos para as suas pastas. |
 | <img src="../../apps/folderhost/icon.svg" width="48" height="48" alt=""> | [FolderHost](../../apps/folderhost) | Um gerenciador de arquivos web com usuários e permissões. |
+| <img src="../../apps/forgejo/icon.svg" width="48" height="48" alt=""> | [Forgejo](../../apps/forgejo) | Uma forja Git na sua casa. |
 | <img src="../../apps/freshrss/icon.svg" width="48" height="48" alt=""> | [FreshRSS](../../apps/freshrss) | Leia todos os seus feeds de notícias num só lugar. |
 | <img src="../../apps/frigate/icon.svg" width="48" height="48" alt=""> | [Frigate](../../apps/frigate) | Um gravador de câmeras de segurança que reconhece pessoas e objetos. |
 | <img src="../../apps/ghost/icon.webp" width="48" height="48" alt=""> | [Ghost](../../apps/ghost) | Uma plataforma de blog e newsletter. |
@@ -271,6 +272,7 @@ aqui.
 | <img src="../../apps/gitea/icon.svg" width="48" height="48" alt=""> | [Gitea](../../apps/gitea) | Um servidor Git simples para o seu código. |
 | <img src="../../apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](../../apps/gitea-runner) | Executa os fluxos automáticos do seu Gitea. |
 | <img src="../../apps/glance/icon.svg" width="48" height="48" alt=""> | [Glance](../../apps/glance) | Um painel de feeds e informações numa página só. |
+| <img src="../../apps/glances/icon.svg" width="48" height="48" alt=""> | [Glances](../../apps/glances) | Um monitor de sistema no navegador. |
 | <img src="../../apps/glitchtip/icon.svg" width="48" height="48" alt=""> | [GlitchTip](../../apps/glitchtip) | Rastreamento de erros compatível com o Sentry, uptime e logs. |
 | <img src="../../apps/gluetun/icon.svg" width="48" height="48" alt=""> | [Gluetun](../../apps/gluetun) | Um cliente de VPN em container para outros containers. |
 | <img src="../../apps/gotify/icon.svg" width="48" height="48" alt=""> | [Gotify](../../apps/gotify) | Um servidor simples para enviar e receber notificações push. |
@@ -346,6 +348,7 @@ aqui.
 | <img src="../../apps/navidrome/icon.svg" width="48" height="48" alt=""> | [Navidrome](../../apps/navidrome) | Sua música, para qualquer app Subsonic. |
 | <img src="../../apps/neko/icon.svg" width="48" height="48" alt=""> | [neko](../../apps/neko) | Um navegador compartilhado para usar em conjunto. |
 | <img src="../../apps/netbootxyz/icon.svg" width="48" height="48" alt=""> | [netboot.xyz](../../apps/netbootxyz) | Instale um sistema operacional pela rede. |
+| <img src="../../apps/netdata/icon.svg" width="48" height="48" alt=""> | [Netdata](../../apps/netdata) | Monitoramento em tempo real com gráficos por segundo. |
 | <img src="../../apps/nextcloud/icon.svg" width="48" height="48" alt=""> | [Nextcloud](../../apps/nextcloud) | Sua nuvem própria: arquivos, agenda, contatos e mais. |
 | <img src="../../apps/nginx/icon.svg" width="48" height="48" alt=""> | [nginx](../../apps/nginx) | Um servidor web para arquivos estáticos. |
 | <img src="../../apps/nginx-proxy-manager/icon.svg" width="48" height="48" alt=""> | [Nginx Proxy Manager](../../apps/nginx-proxy-manager) | Um proxy reverso com interface web e Let's Encrypt. |

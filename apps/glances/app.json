@@ -1,0 +1,20 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Glances",
+  "short_desc": { "en": "A system monitor in the browser.", "pt": "Um monitor de sistema no navegador." },
+  "description": {
+    "en": "A cross-platform monitoring tool that shows CPU, memory, load, disks, network and processes in a web page and a REST API, refreshed every few seconds",
+    "pt": "Uma ferramenta de monitoramento que mostra CPU, memória, carga, discos, rede e processos numa página web e numa API REST, atualizada a cada poucos segundos"
+  },
+  "author": "nicolargo",
+  "source": "https://github.com/nicolargo/glances",
+  "docs": "https://glances.readthedocs.io/",
+  "license": "LGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "tags": ["monitoring"],
+  "config": { ".env.example": "%h/.config/containers/env/glances.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "glances": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+(\\.[0-9]+)?$" } }
+}
