@@ -1,0 +1,38 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Transmission",
+  "short_desc": {
+    "en": "A light torrent client with a web interface.",
+    "pt": "Um cliente de torrent leve com interface web."
+  },
+  "description": {
+    "en": "A fast, light BitTorrent client with a web interface and an RPC API, driven by Sonarr, Radarr and Lidarr or used on its own",
+    "pt": "Um cliente BitTorrent rápido e leve com interface web e API RPC, comandado pelo Sonarr, Radarr e Lidarr ou usado sozinho"
+  },
+  "author": "Transmission",
+  "website": "https://transmissionbt.com",
+  "source": "https://github.com/transmission/transmission",
+  "docs": "https://github.com/transmission/transmission/blob/main/docs/README.md",
+  "license": "GPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["download"],
+  "secrets": { "transmission-password": "rand-alnum 24" },
+  "config": { ".env.example": "%h/.config/containers/env/transmission.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "login": { "user": "admin", "password": "transmission-password" },
+  "icon": { "bg": "#fdecea", "bg2": "#f7cfca" },
+  "backup": { "exclude": ["downloads"] },
+  "units": { "transmission": { "upstream": "transmission/transmission", "image": "{version}" } }
+}

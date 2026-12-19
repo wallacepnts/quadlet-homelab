@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-303 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+305 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (486 of the 499 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (488 of the 501 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -296,6 +296,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/invio/icon.svg" width="48" height="48" alt=""> | [Invio](./apps/invio) | Create and track invoices. |
 | <img src="./apps/invoiceninja/icon.svg" width="48" height="48" alt=""> | [Invoice Ninja](./apps/invoiceninja) | Invoicing, quotes and expenses for freelancers and small businesses. |
 | <img src="./apps/it-tools/icon.svg" width="48" height="48" alt=""> | [IT Tools](./apps/it-tools) | Handy tools for developers, in the browser. |
+| <img src="./apps/jackett/icon.svg" width="48" height="48" alt=""> | [Jackett](./apps/jackett) | One API for many torrent trackers. |
 | <img src="./apps/jellydash/icon.svg" width="48" height="48" alt=""> | [Jellydash](./apps/jellydash) | A dashboard for Jellyfin: sessions, history and stats. |
 | <img src="./apps/jellyfin/icon.svg" width="48" height="48" alt=""> | [Jellyfin](./apps/jellyfin) | A media server for your home collection. |
 | <img src="./apps/jellyglance/icon.svg" width="48" height="48" alt=""> | [JellyGlance](./apps/jellyglance) | A dashboard for your Jellyfin server. |
@@ -445,6 +446,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/torqvoice/icon.svg" width="48" height="48" alt=""> | [Torqvoice](./apps/torqvoice) | Workshop management for car service shops. |
 | <img src="./apps/traccar/icon.svg" width="48" height="48" alt=""> | [Traccar](./apps/traccar) | Track vehicles and devices by GPS. |
 | <img src="./apps/traceway/icon.svg" width="48" height="48" alt=""> | [Traceway](./apps/traceway) | OpenTelemetry-native logs, traces, metrics and errors. |
+| <img src="./apps/transmission/icon.svg" width="48" height="48" alt=""> | [Transmission](./apps/transmission) | A light torrent client with a web interface. |
 | <img src="./apps/trilium/icon.svg" width="48" height="48" alt=""> | [Trilium Notes](./apps/trilium) | A tree of notes for building a personal knowledge base. |
 | <img src="./apps/tsdproxy/icon.svg" width="48" height="48" alt=""> | [tsdproxy](./apps/tsdproxy) | Puts your apps on your tailnet automatically. |
 | <img src="./apps/tvheadend/icon.svg" width="48" height="48" alt=""> | [Tvheadend](./apps/tvheadend) | A TV streaming and recording server. |

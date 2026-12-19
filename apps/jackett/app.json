@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Jackett",
+  "short_desc": {
+    "en": "One API for many torrent trackers.",
+    "pt": "Uma API só para vários trackers de torrent."
+  },
+  "description": {
+    "en": "A proxy that translates queries from Sonarr, Radarr and other apps into searches on many torrent trackers, with a Torznab and a Potato feed for each",
+    "pt": "Um proxy que traduz as buscas do Sonarr, do Radarr e de outros apps em pesquisas em vários trackers de torrent, com um feed Torznab e um Potato para cada"
+  },
+  "author": "Jackett",
+  "source": "https://github.com/Jackett/Jackett",
+  "docs": "https://github.com/Jackett/Jackett/wiki",
+  "license": "GPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Downloads",
+  "tags": ["download", "search"],
+  "config": { ".env.example": "%h/.config/containers/env/jackett.env" },
+  "icon": { "bg": "#f4f1e6", "bg2": "#e5dfc7" },
+  "backup": { "mode": "stop" },
+  "units": { "jackett": { "upstream": "Jackett/Jackett", "image": "{version}" } }
+}

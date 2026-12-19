@@ -337,6 +337,8 @@ motivo — e se mantém na mão.
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
+| `jackett` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `transmission` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -1973,6 +1975,14 @@ O Plex Media Server (`docker.io/plexinc/pms-docker`, a imagem do projeto, tag `1
 ### emby
 
 O servidor Emby (`docker.io/emby/embyserver`, tags `4.10.3.0`; a linha estável, a tag `beta` é mais nova; o repositório no GitHub é `MediaBrowser/Emby.Releases`). Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): o caminho sem root do s6-overlay (`--user 1000`) é recusado: `/run belongs to uid 0 instead of 1000, has insecure and/or unworkable permissions, and we're lacking the privileges to fix it` (um tmpfs com `uid=` é recusado pelo Podman). Como root (o usuário do host no rootless, `PUID=0`/`PGID=0`) `DropCapability=ALL` com `CHOWN`, `SETUID`, `SETGID` e `ReadOnly=true` com `Tmpfs=/tmp:size=64M` e `Tmpfs=/run:size=16M,exec` funcionam; o `/System/Info/Public` respondeu 200. A porta do host é a 8321 porque o Jellyfin fica com a 8096. Só CPU.
+
+### jackett
+
+A build da linuxserver.io (`lscr.io/linuxserver/jackett`, tags de release `0.25.221` do `Jackett/Jackett`; o projeto não publica imagem; porta 9117, `/UI/Dashboard`). Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): sob o s6-overlay como root (o usuário do host no rootless, `PUID=0`/`PGID=0`) `DropCapability=ALL` com `CHOWN`, `SETUID` e `SETGID` funciona; o painel respondeu (o caminho raiz redireciona). `ReadOnly=true` não foi tentado: toda imagem da linuxserver.io grava no sistema de arquivos raiz no início (s6-overlay), como os apps arr daqui já registram. O painel começa sem senha de administrador; a primeira coisa a fazer é definir uma.
+
+### transmission
+
+A build da linuxserver.io (`lscr.io/linuxserver/transmission`, tags de release `4.1.5` do `transmission/transmission`; o projeto não publica imagem; web e RPC na 9091, pares na 51413 TCP e UDP). Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): como root sob o s6-overlay (`PUID=0`/`PGID=0`) `DropCapability=ALL` com `CHOWN`, `SETUID` e `SETGID` funciona (a unit do Deluge também põe `NET_BIND_SERVICE`, que não faz falta); a interface web respondeu 401 sem o login e o RPC 409 (o aperto de mão do CSRF) com ele, usando `USER=admin` e o secret gerado como `PASS`. O log tem `mkdir: cannot create directory '/transmissionic'` (e `/combustion-release`): as interfaces web alternativas opcionais da imagem, que ela não consegue instalar no caminho raiz; a interface embutida não é afetada. `ReadOnly=true` não foi tentado pelo mesmo motivo das outras imagens da linuxserver.io. O health check aceita 200 ou 401 no caminho web, então funciona com o login ligado.
 
 ### unpackerr
 
