@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ONLYOFFICE Docs",
+  "short_desc": {
+    "en": "Document editors for Nextcloud and others.",
+    "pt": "Editores de documentos para o Nextcloud e outros."
+  },
+  "description": {
+    "en": "The ONLYOFFICE Document Server: online editors for text documents, spreadsheets and presentations, with real-time co-editing and good Microsoft Office format support, to plug into Nextcloud, Seafile and similar apps",
+    "pt": "O ONLYOFFICE Document Server: editores online de documentos de texto, planilhas e apresentações, com coedição em tempo real e bom suporte aos formatos do Microsoft Office, para ligar ao Nextcloud, Seafile e apps parecidos"
+  },
+  "author": "ONLYOFFICE",
+  "website": "https://www.onlyoffice.com/",
+  "source": "https://github.com/ONLYOFFICE/DocumentServer",
+  "docs": "https://helpcenter.onlyoffice.com/docs/installation/docs-community-install-docker.aspx",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "tags": ["documents"],
+  "secrets": { "onlyoffice-jwt-secret": "rand-hex 32" },
+  "config": { ".env.example": "%h/.config/containers/env/onlyoffice.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "onlyoffice": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$" } }
+}
