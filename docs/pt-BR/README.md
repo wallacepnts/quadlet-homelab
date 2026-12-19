@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-296 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+298 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (479 das 492 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (481 das 494 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -215,6 +215,7 @@ aqui.
 | <img src="../../apps/checkmate/icon.svg" width="48" height="48" alt=""> | [Checkmate](../../apps/checkmate) | Monitoramento de disponibilidade e servidores, com páginas de status. |
 | <img src="../../apps/chibisafe/icon.svg" width="48" height="48" alt=""> | [chibisafe](../../apps/chibisafe) | Envie arquivos e compartilhe por link. |
 | <img src="../../apps/chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](../../apps/chromeos) | ChromeOS Flex num container. |
+| <img src="../../apps/cjdns/icon.svg" width="48" height="48" alt=""> | [cjdns](../../apps/cjdns) | Um nó de rede mesh IPv6 cifrada. |
 | <img src="../../apps/cleanuparr/icon.svg" width="48" height="48" alt=""> | [Cleanuparr](../../apps/cleanuparr) | Remove downloads travados e maliciosos dos apps arr. |
 | <img src="../../apps/code-server/icon.png" width="48" height="48" alt=""> | [code-server](../../apps/code-server) | VS Code no navegador, no seu próprio servidor. |
 | <img src="../../apps/collabora/icon.svg" width="48" height="48" alt=""> | [Collabora](../../apps/collabora) | Edite documentos no navegador. |
@@ -404,6 +405,7 @@ aqui.
 | <img src="../../apps/readeck/icon.svg" width="48" height="48" alt=""> | [Readeck](../../apps/readeck) | Guarda páginas da web para ler depois, com destaques. |
 | <img src="../../apps/recyclarr/icon.svg" width="48" height="48" alt=""> | [Recyclarr](../../apps/recyclarr) | Perfis do TRaSH Guides para o Sonarr e o Radarr. |
 | <img src="../../apps/resilio-sync/icon.svg" width="48" height="48" alt=""> | [Resilio Sync](../../apps/resilio-sync) | Sincroniza pastas entre aparelhos, sem nuvem. |
+| <img src="../../apps/reticulum/icon.svg" width="48" height="48" alt=""> | [Reticulum](../../apps/reticulum) | Uma pilha de rede mesh que funciona sobre qualquer enlace. |
 | <img src="../../apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](../../apps/retrom) | Uma biblioteca para os seus jogos retrô. |
 | <img src="../../apps/romarr/icon.svg" width="48" height="48" alt=""> | [ROMarr](../../apps/romarr) | O *arr dos jogos: acha e organiza ROMs. |
 | <img src="../../apps/romm/icon.svg" width="48" height="48" alt=""> | [RomM](../../apps/romm) | Sua biblioteca de ROMs de jogos, com um player no navegador. |

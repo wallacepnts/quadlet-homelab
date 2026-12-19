@@ -1,0 +1,26 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "cjdns",
+  "short_desc": { "en": "An encrypted IPv6 mesh network node.", "pt": "Um nó de rede mesh IPv6 cifrada." },
+  "description": {
+    "en": "A node of cjdns, the encrypted IPv6 network where each address comes from the node's own key and routing is by distributed hash table; the software behind Hyperboria",
+    "pt": "Um nó do cjdns, a rede IPv6 cifrada em que cada endereço vem da chave do próprio nó e o roteamento é por tabela hash distribuída; o software por trás da Hyperboria"
+  },
+  "author": "cjdelisle",
+  "website": "https://github.com/cjdelisle/cjdns",
+  "source": "https://github.com/cjdelisle/cjdns",
+  "docs": "https://github.com/cjdelisle/cjdns/blob/master/doc/configure.md",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network", "vpn"],
+  "scripts": [
+    {
+      "name": { "en": "Show this node's address", "pt": "Mostrar o endereço deste nó" },
+      "command": "ip -6 addr show tun0"
+    }
+  ],
+  "icon": { "bg": "#2a2140" },
+  "backup": { "mode": "stop" },
+  "units": { "cjdns": { "upstream": "-" } }
+}

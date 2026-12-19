@@ -1,0 +1,34 @@
+[Unit]
+Description=cjdns (encrypted IPv6 mesh network node)
+
+[Container]
+Image=cjdns.build
+ContainerName=cjdns
+
+PublishPort=51821:51821/udp
+
+Volume=%h/.config/containers/volumes/cjdns/data:/etc/cjdns:Z
+
+AddDevice=/dev/net/tun
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+DropCapability=ALL
+AddCapability=NET_ADMIN
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL ip -6 addr show tun0 | grep -q 'inet6 fc' || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=3630
+
+[Install]
+WantedBy=default.target

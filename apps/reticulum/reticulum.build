@@ -1,0 +1,12 @@
+[Unit]
+Description=Reticulum image (the project's pip package on Python)
+
+[Build]
+ImageTag=localhost/reticulum:1.6.2
+File=%h/.config/containers/volumes/reticulum/build/Containerfile
+SetWorkingDirectory=%h/.config/containers/volumes/reticulum/build
+BuildArg=RETICULUM_VERSION=1.6.2
+
+[Service]
+ExecStartPre=/bin/sh -c 'n=0; until curl -s -o /dev/null --max-time 5 https://registry-1.docker.io/v2/ && curl -s -o /dev/null --max-time 5 https://pypi.org/; do n=$$((n+1)); [ $$n -lt 100 ] || exit 0; sleep 3; done'
+TimeoutStartSec=1200

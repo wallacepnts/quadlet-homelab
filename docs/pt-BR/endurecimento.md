@@ -330,6 +330,8 @@ motivo — e se mantém na mão.
 | `nginx-proxy-manager` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `zoraxy` | yes | 1 (`net_bind_service`) |
 | `yggdrasil` | yes | 1 (`net_admin`) |
+| `reticulum` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `cjdns` | yes | 1 (`net_admin`) |
 | `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -1938,6 +1940,14 @@ Um proxy reverso em Go (`docker.io/zoraxydocker/zoraxy`, tag `v3.3.5` fixa no `I
 ### yggdrasil
 
 Um nó de rede mesh em Go (`yggdrasil-network/yggdrasil-go`, tag `0.5.15`). O projeto não publica uma imagem atual (a `yggdrasilnetwork/yggdrasil-go` do Docker Hub é de 2021, e o próprio `contrib/docker/Dockerfile` avisa que rodar sem privilégio não funciona), então a unit constrói uma (`yggdrasil.build`, `Containerfile`: `go install` da versão marcada em `golang:1.26-alpine`, depois Alpine com `jq`; cerca de um minuto e meio). Medido (2026-12-19, a imagem construída à mão e pela linha de comando do gerador do Quadlet): `ReadOnly=true` com `Tmpfs=/tmp:size=16M`, `DropCapability=ALL` só com `NET_ADMIN` e `/dev/net/tun` funcionam como root (o usuário do host no rootless); conectou a dois peers públicos e recebeu o endereço `200::/7` e a sub-rede `300::/64`. O script de início cria a configuração uma vez (`yggdrasil -genconf -json`, `Peers` de `YGG_PEERS`, o socket de administração na pasta de dados) e o health check consulta esse socket (`yggdrasilctl getSelf`). Nenhuma porta é publicada: o nó conecta para fora; a interface existe só no namespace de rede do container.
+
+### reticulum
+
+O daemon da pilha de rede Reticulum (`rnsd`, pacote `rns` 1.6.2 do PyPI; o projeto não publica imagem, então o `reticulum.build` constrói uma sobre `python:3.13-slim` com um usuário `rns` de uid 1000). Medido (2026-12-19, a imagem construída à mão e pela linha de comando do gerador do Quadlet): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=16M` e `UserNS=keep-id:uid=1000,gid=1000` funcionam, com `/home/rns/.reticulum` (configuração, chaves, storage) como único volume: o Reticulum é uma pilha em espaço de usuário e não precisa de `/dev/net/tun` nem de capability. O script de início escreve a configuração uma vez: um servidor TCP na 4242, um cliente TCP para `RNS_CONNECT` se definido, transporte (repassar para os outros) desligado. A conexão a um nó público da comunidade ficou `Up` e trafegou; o comando de status mostrou a instância compartilhada e as interfaces, e é o health check (`rnstatus`). A instância compartilhada (37428, 37429) escuta no loopback do container e não é publicada.
+
+### cjdns
+
+O nó cjdns (`cjdelisle/cjdns`, tag `cjdns-v22.4`; o projeto tem tags mas não tem página de release no GitHub, e não tem imagem: o `cjdns.build` constrói uma). A construção é em dois estágios: `rust:1.99-trixie` (o cjdns 22 pede `rustc` 1.88 ou mais nova nas partes em Rust; a 1.85 do Debian trixie falha com `cjdnstool@0.1.0 requires rustc 1.88`) com `nodejs` e `python3`, rodando o `./do` do projeto, e depois `debian:trixie-slim` com o binário `cjdroute`, o `iproute2` e o `jq`; cerca de dez minutos na primeira vez. Medido (2026-12-19, a imagem construída à mão e pela linha de comando do gerador do Quadlet): `ReadOnly=true` com `Tmpfs=/tmp:size=16M`, `DropCapability=ALL` só com `NET_ADMIN` e `/dev/net/tun` funcionam como root (o usuário do host no rootless); o `tun0` subiu com o endereço `fc…/8` do nó e o UDP abriu na 51821. O script de início cria a configuração uma vez (`cjdroute --genconf`, limpa e com as portas UDP em 51821); a interface de administração fica no padrão gerado, no loopback do container. O nó não tem peers até a pessoa acrescentar (cada um pede senha e chave pública do dono do peer). A saúde é a presença do endereço `fc` no `tun0`. O log é verboso (o código UDP em Rust registra em nível debug).
 
 ### unpackerr
 

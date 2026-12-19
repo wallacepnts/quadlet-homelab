@@ -1,0 +1,12 @@
+[Unit]
+Description=cjdns image (built from the project's source, tag by tag)
+
+[Build]
+ImageTag=localhost/cjdns:22.4
+File=%h/.config/containers/volumes/cjdns/build/Containerfile
+SetWorkingDirectory=%h/.config/containers/volumes/cjdns/build
+BuildArg=CJDNS_VERSION=22.4
+
+[Service]
+ExecStartPre=/bin/sh -c 'n=0; until curl -s -o /dev/null --max-time 5 https://registry-1.docker.io/v2/ && curl -s -o /dev/null --max-time 5 https://github.com/ && curl -s -o /dev/null --max-time 5 https://static.crates.io/; do n=$$((n+1)); [ $$n -lt 100 ] || exit 0; sleep 3; done'
+TimeoutStartSec=3600

@@ -1,0 +1,28 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Reticulum",
+  "short_desc": {
+    "en": "A mesh network stack that works over any link.",
+    "pt": "Uma pilha de rede mesh que funciona sobre qualquer enlace."
+  },
+  "description": {
+    "en": "The Reticulum Network Stack daemon: encrypted, self-configuring mesh networking over TCP, LAN, radio and serial links, the base for apps like NomadNet, Sideband and LXMF messaging",
+    "pt": "O daemon da pilha de rede Reticulum: rede mesh cifrada e autoconfigurável sobre TCP, rede local, rádio e serial, a base de apps como NomadNet, Sideband e mensagens LXMF"
+  },
+  "author": "Mark Qvist",
+  "website": "https://reticulum.network",
+  "source": "https://github.com/markqvist/Reticulum",
+  "docs": "https://reticulum.network/manual/",
+  "license": "Reticulum License",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network", "privacy"],
+  "config": { ".env.example": "%h/.config/containers/env/reticulum.env" },
+  "scripts": [
+    { "name": { "en": "Show the interfaces", "pt": "Mostrar as interfaces" }, "command": "rnstatus" },
+    { "name": { "en": "Show known paths", "pt": "Mostrar os caminhos conhecidos" }, "command": "rnpath -t" }
+  ],
+  "icon": { "bg": "#20242c" },
+  "backup": { "mode": "stop" },
+  "units": { "reticulum": { "upstream": "markqvist/Reticulum" } }
+}

@@ -1,0 +1,17 @@
+FROM docker.io/library/rust:1.99-trixie AS builder
+
+ARG CJDNS_VERSION
+
+RUN apt-get update && apt-get install --no-install-recommends -y nodejs python3 \
+    && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth 1 --branch "cjdns-v${CJDNS_VERSION}" https://github.com/cjdelisle/cjdns /src
+WORKDIR /src
+RUN ./do
+
+FROM docker.io/library/debian:trixie-slim
+
+RUN apt-get update && apt-get install --no-install-recommends -y iproute2 jq && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /src/cjdroute /usr/bin/cjdroute
+COPY cjdns-start.sh /usr/local/bin/cjdns-start.sh
+
+ENTRYPOINT [ "/usr/local/bin/cjdns-start.sh" ]

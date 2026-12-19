@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-296 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+298 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (479 of the 492 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (481 of the 494 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -214,6 +214,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/checkmate/icon.svg" width="48" height="48" alt=""> | [Checkmate](./apps/checkmate) | Uptime and server monitoring with status pages. |
 | <img src="./apps/chibisafe/icon.svg" width="48" height="48" alt=""> | [chibisafe](./apps/chibisafe) | Upload files and share them by link. |
 | <img src="./apps/chromeos/icon.svg" width="48" height="48" alt=""> | [ChromeOS Flex](./apps/chromeos) | ChromeOS Flex in a container. |
+| <img src="./apps/cjdns/icon.svg" width="48" height="48" alt=""> | [cjdns](./apps/cjdns) | An encrypted IPv6 mesh network node. |
 | <img src="./apps/cleanuparr/icon.svg" width="48" height="48" alt=""> | [Cleanuparr](./apps/cleanuparr) | Removes stalled and malicious downloads from the arr apps. |
 | <img src="./apps/code-server/icon.png" width="48" height="48" alt=""> | [code-server](./apps/code-server) | VS Code in the browser, on your own server. |
 | <img src="./apps/collabora/icon.svg" width="48" height="48" alt=""> | [Collabora](./apps/collabora) | Edit documents in your browser. |
@@ -403,6 +404,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/readeck/icon.svg" width="48" height="48" alt=""> | [Readeck](./apps/readeck) | Saves web pages to read later, with highlights. |
 | <img src="./apps/recyclarr/icon.svg" width="48" height="48" alt=""> | [Recyclarr](./apps/recyclarr) | TRaSH Guides profiles for Sonarr and Radarr. |
 | <img src="./apps/resilio-sync/icon.svg" width="48" height="48" alt=""> | [Resilio Sync](./apps/resilio-sync) | Sync folders between devices, no cloud. |
+| <img src="./apps/reticulum/icon.svg" width="48" height="48" alt=""> | [Reticulum](./apps/reticulum) | A mesh network stack that works over any link. |
 | <img src="./apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](./apps/retrom) | A library for your retro games. |
 | <img src="./apps/romarr/icon.svg" width="48" height="48" alt=""> | [ROMarr](./apps/romarr) | The *arr for games: finds and files ROMs. |
 | <img src="./apps/romm/icon.svg" width="48" height="48" alt=""> | [RomM](./apps/romm) | Your game ROM library, with a browser player. |
