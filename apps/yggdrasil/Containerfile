@@ -1,0 +1,17 @@
+FROM docker.io/library/golang:1.26-alpine AS builder
+
+ARG YGGDRASIL_VERSION
+
+ENV CGO_ENABLED=0
+RUN GOBIN=/out go install -trimpath -ldflags="-s -w" \
+    github.com/yggdrasil-network/yggdrasil-go/cmd/yggdrasil@v${YGGDRASIL_VERSION} \
+    github.com/yggdrasil-network/yggdrasil-go/cmd/yggdrasilctl@v${YGGDRASIL_VERSION}
+
+FROM docker.io/library/alpine:3.22
+
+RUN apk add --no-cache jq
+COPY --from=builder /out/yggdrasil /usr/bin/yggdrasil
+COPY --from=builder /out/yggdrasilctl /usr/bin/yggdrasilctl
+COPY yggdrasil-start.sh /usr/local/bin/yggdrasil-start.sh
+
+ENTRYPOINT [ "/usr/local/bin/yggdrasil-start.sh" ]

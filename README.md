@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-295 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+296 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (478 of the 491 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (479 of the 492 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -461,6 +461,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/wordpress/icon.svg" width="48" height="48" alt=""> | [WordPress](./apps/wordpress) | The website and blog platform. |
 | <img src="./apps/wud/icon.svg" width="48" height="48" alt=""> | [WUD (What's Up Docker)](./apps/wud) | Tells you when your containers have updates. |
 | <img src="./apps/xbackbone/icon.svg" width="48" height="48" alt=""> | [XBackBone](./apps/xbackbone) | Receives screenshots and files, shares links. |
+| <img src="./apps/yggdrasil/icon.svg" width="48" height="48" alt=""> | [Yggdrasil](./apps/yggdrasil) | An encrypted IPv6 mesh network node. |
 | <img src="./apps/zabbix/icon.svg" width="48" height="48" alt=""> | [Zabbix](./apps/zabbix) | Monitors your servers and network. |
 | <img src="./apps/zennotes/icon.png" width="48" height="48" alt=""> | [ZenNotes](./apps/zennotes) | Markdown notes in plain files, keyboard first. |
 | <img src="./apps/zerobyte/icon.svg" width="48" height="48" alt=""> | [Zerobyte](./apps/zerobyte) | Backs up your apps' data. |

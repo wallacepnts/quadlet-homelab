@@ -329,6 +329,7 @@ motivo — e se mantém na mão.
 | `zerotier` | yes | 1 (`net_admin`) |
 | `nginx-proxy-manager` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `zoraxy` | yes | 1 (`net_bind_service`) |
+| `yggdrasil` | yes | 1 (`net_admin`) |
 | `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -1933,6 +1934,10 @@ nginx com uma API de administração em Node e o certbot (`docker.io/jc21/nginx-
 ### zoraxy
 
 Um proxy reverso em Go (`docker.io/zoraxydocker/zoraxy`, tag `v3.3.5` fixa no `Image=`: a release mais nova no GitHub é a `v3.3.6-rc1`, uma candidata). Medido (2026-12-19, a imagem à mão e pela linha de comando do gerador do Quadlet): `DropCapability=ALL` só com `NET_BIND_SERVICE`, `ReadOnly=true` com `Tmpfs=/tmp:size=64M` e `Tmpfs=/etc/ssl/certs:size=16M` funcionam. O entrypoint roda `update-ca-certificates` como root, que grava em `/etc/ssl/certs` (sem o tmpfs: `Failed to open temporary file /etc/ssl/certs/bundleXXXXXX`); ele refaz o pacote a cada início. A porta de administração padrão na imagem é a 8000 (`PORT`), não a 8564 do binário do projeto. `DOCKER=false` (não há socket) e `MDNS=false`. A página de administração respondeu com o redirecionamento para a de criar a primeira conta. Mesmo limite de 80/443 do outro proxy: a unit publica a 8319 e a 8320.
+
+### yggdrasil
+
+Um nó de rede mesh em Go (`yggdrasil-network/yggdrasil-go`, tag `0.5.15`). O projeto não publica uma imagem atual (a `yggdrasilnetwork/yggdrasil-go` do Docker Hub é de 2021, e o próprio `contrib/docker/Dockerfile` avisa que rodar sem privilégio não funciona), então a unit constrói uma (`yggdrasil.build`, `Containerfile`: `go install` da versão marcada em `golang:1.26-alpine`, depois Alpine com `jq`; cerca de um minuto e meio). Medido (2026-12-19, a imagem construída à mão e pela linha de comando do gerador do Quadlet): `ReadOnly=true` com `Tmpfs=/tmp:size=16M`, `DropCapability=ALL` só com `NET_ADMIN` e `/dev/net/tun` funcionam como root (o usuário do host no rootless); conectou a dois peers públicos e recebeu o endereço `200::/7` e a sub-rede `300::/64`. O script de início cria a configuração uma vez (`yggdrasil -genconf -json`, `Peers` de `YGG_PEERS`, o socket de administração na pasta de dados) e o health check consulta esse socket (`yggdrasilctl getSelf`). Nenhuma porta é publicada: o nó conecta para fora; a interface existe só no namespace de rede do container.
 
 ### unpackerr
 

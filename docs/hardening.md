@@ -328,6 +328,7 @@ and is maintained by hand.
 | `zerotier` | yes | 1 (`net_admin`) |
 | `nginx-proxy-manager` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `zoraxy` | yes | 1 (`net_bind_service`) |
+| `yggdrasil` | yes | 1 (`net_admin`) |
 | `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -1932,6 +1933,10 @@ nginx with a Node admin API and certbot (`docker.io/jc21/nginx-proxy-manager`, t
 ### zoraxy
 
 A Go reverse proxy (`docker.io/zoraxydocker/zoraxy`, tag `v3.3.5` pinned in `Image=`: the newest GitHub release is `v3.3.6-rc1`, a candidate). Measured (2026-12-19, the image by hand and through the Quadlet generator's command line): `DropCapability=ALL` with only `NET_BIND_SERVICE`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `Tmpfs=/etc/ssl/certs:size=16M` work. The entrypoint runs `update-ca-certificates` as root, which writes `/etc/ssl/certs` (without the tmpfs: `Failed to open temporary file /etc/ssl/certs/bundleXXXXXX`); it regenerates the bundle at each start. The admin port defaults to 8000 in the image (`PORT`), not the 8564 of the project's binary. `DOCKER=false` (there is no socket) and `MDNS=false`. The admin page answered with the redirect to its first-account page. Same 80/443 limit as the other proxy: the unit publishes 8319 and 8320.
+
+### yggdrasil
+
+A Go mesh-network node (`yggdrasil-network/yggdrasil-go`, tag `0.5.15`). The project publishes no current image (`yggdrasilnetwork/yggdrasil-go` on Docker Hub is from 2021, and its own `contrib/docker/Dockerfile` notes that running unprivileged does not work), so the unit builds one (`yggdrasil.build`, `Containerfile`: `go install` of the tagged version in `golang:1.26-alpine`, then Alpine with `jq`; about a minute and a half). Measured (2026-12-19, the built image by hand and through the Quadlet generator's command line): `ReadOnly=true` with `Tmpfs=/tmp:size=16M`, `DropCapability=ALL` with only `NET_ADMIN` and `/dev/net/tun` work as root (the host user in rootless); it connected to two public peers and got its `200::/7` address and `300::/64` subnet. The start script makes the config once (`yggdrasil -genconf -json`, `Peers` from `YGG_PEERS`, the admin socket in the data folder) and the health check asks that socket (`yggdrasilctl getSelf`). No port is published: the node connects outward; the interface exists only in the container's network namespace.
 
 ### unpackerr
 

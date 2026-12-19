@@ -1,0 +1,31 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Yggdrasil",
+  "short_desc": { "en": "An encrypted IPv6 mesh network node.", "pt": "Um nó de rede mesh IPv6 cifrada." },
+  "description": {
+    "en": "A node of the Yggdrasil network: an end-to-end encrypted IPv6 overlay where every node gets an address from its own key and finds routes by itself",
+    "pt": "Um nó da rede Yggdrasil: uma sobreposição IPv6 cifrada de ponta a ponta, em que cada nó recebe um endereço da própria chave e acha as rotas sozinho"
+  },
+  "author": "Yggdrasil Network",
+  "website": "https://yggdrasil-network.github.io",
+  "source": "https://github.com/yggdrasil-network/yggdrasil-go",
+  "docs": "https://yggdrasil-network.github.io/documentation.html",
+  "license": "LGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network", "vpn"],
+  "config": { ".env.example": "%h/.config/containers/env/yggdrasil.env" },
+  "scripts": [
+    {
+      "name": { "en": "Show this node's address", "pt": "Mostrar o endereço deste nó" },
+      "command": "yggdrasilctl -endpoint unix:///etc/yggdrasil-network/yggdrasil.sock getSelf"
+    },
+    {
+      "name": { "en": "Show the peers", "pt": "Mostrar os peers" },
+      "command": "yggdrasilctl -endpoint unix:///etc/yggdrasil-network/yggdrasil.sock getPeers"
+    }
+  ],
+  "icon": { "bg": "#1d2b25" },
+  "backup": { "mode": "stop" },
+  "units": { "yggdrasil": { "upstream": "yggdrasil-network/yggdrasil-go" } }
+}
