@@ -1,0 +1,38 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Duplicati",
+  "short_desc": {
+    "en": "Encrypted backups to the cloud or a disk.",
+    "pt": "Backups cifrados para a nuvem ou um disco."
+  },
+  "description": {
+    "en": "A backup client with a web UI: incremental, encrypted and deduplicated backups, on a schedule, to S3, Google Drive, OneDrive, SFTP, WebDAV and local disks",
+    "pt": "Um cliente de backup com interface web: backups incrementais, cifrados e deduplicados, agendados, para S3, Google Drive, OneDrive, SFTP, WebDAV e discos locais"
+  },
+  "author": "Duplicati",
+  "website": "https://duplicati.com",
+  "source": "https://github.com/duplicati/duplicati",
+  "docs": "https://docs.duplicati.com",
+  "license": "LGPL-2.1",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "tags": ["backup"],
+  "secrets": { "duplicati-webservice-password": "rand-alnum 24", "duplicati-settings-key": "rand-hex 32" },
+  "config": { ".env.example": "%h/.config/containers/env/duplicati.env" },
+  "vars": { "DUPLICATI_SOURCE_DIR": "~/data" },
+  "ask": {
+    "DUPLICATI_SOURCE_DIR": {
+      "type": "path",
+      "label": { "en": "Folder to back up", "pt": "Pasta para fazer backup" },
+      "hint": {
+        "en": "Mounted read-only at /source: pick it as the source of a backup.",
+        "pt": "Montada só para leitura em /source: escolha-a como origem de um backup."
+      },
+      "required": true
+    }
+  },
+  "login": { "user": "admin", "password": "duplicati-webservice-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "duplicati": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+-stable$" } }
+}

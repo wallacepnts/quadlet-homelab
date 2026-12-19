@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-298 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+303 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (481 of the 494 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (486 of the 499 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -240,10 +240,13 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/dozzle/icon.svg" width="48" height="48" alt=""> | [Dozzle](./apps/dozzle) | Read your containers' logs in the browser. |
 | <img src="./apps/draftila/icon.svg" width="48" height="48" alt=""> | [Draftila](./apps/draftila) | A collaborative interface design tool. |
 | <img src="./apps/duckdns/icon.svg" width="48" height="48" alt=""> | [DuckDNS](./apps/duckdns) | Keeps your DuckDNS name on your current IP. |
+| <img src="./apps/duplicati/icon.svg" width="48" height="48" alt=""> | [Duplicati](./apps/duplicati) | Encrypted backups to the cloud or a disk. |
 | <img src="./apps/ech0/icon.svg" width="48" height="48" alt=""> | [Ech0](./apps/ech0) | A personal microblog for your own ideas. |
 | <img src="./apps/edentext/icon.svg" width="48" height="48" alt=""> | [EdenText](./apps/edentext) | A word processor in the browser, for docx and odt. |
+| <img src="./apps/emby/icon.svg" width="48" height="48" alt=""> | [Emby Server](./apps/emby) | A media server for your own library. |
 | <img src="./apps/esphome/icon.svg" width="48" height="48" alt=""> | [ESPHome](./apps/esphome) | Build firmware for ESP32 and ESP8266 devices. |
 | <img src="./apps/excalidash/icon.svg" width="48" height="48" alt=""> | [ExcaliDash](./apps/excalidash) | A place to organize and share Excalidraw drawings. |
+| <img src="./apps/excalidraw/icon.svg" width="48" height="48" alt=""> | [Excalidraw](./apps/excalidraw) | A virtual whiteboard with a hand-drawn look. |
 | <img src="./apps/excaliself/icon.svg" width="48" height="48" alt=""> | [Excaliself](./apps/excaliself) | Excalidraw with accounts, folders and live collaboration. |
 | <img src="./apps/faster-whisper/icon.svg" width="48" height="48" alt=""> | [Faster Whisper](./apps/faster-whisper) | Offline speech-to-text for Home Assistant. |
 | <img src="./apps/faved/icon.svg" width="48" height="48" alt=""> | [Faved](./apps/faved) | A simple place to save bookmarks. |
@@ -386,6 +389,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/pixelfed/icon.svg" width="48" height="48" alt=""> | [Pixelfed](./apps/pixelfed) | Photo sharing, a self-hosted Instagram. |
 | <img src="./apps/pkvault/icon.svg" width="48" height="48" alt=""> | [PKVault](./apps/pkvault) | Manage your Pokémon save files. |
 | <img src="./apps/planka/icon.svg" width="48" height="48" alt=""> | [Planka](./apps/planka) | A kanban board for projects and teams. |
+| <img src="./apps/plex/icon.svg" width="48" height="48" alt=""> | [Plex Media Server](./apps/plex) | Stream your media to any device. |
 | <img src="./apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](./apps/postfix) | Sends email on behalf of your other apps. |
 | <img src="./apps/postiz/icon.svg" width="48" height="48" alt=""> | [Postiz](./apps/postiz) | Schedule your social media posts. |
 | <img src="./apps/privatebin/icon.svg" width="48" height="48" alt=""> | [PrivateBin](./apps/privatebin) | A pastebin where the server knows nothing. |
@@ -432,6 +436,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/sure/icon.svg" width="48" height="48" alt=""> | [Sure](./apps/sure) | A personal finance app for accounts and budgets. |
 | <img src="./apps/syncthing/icon.svg" width="48" height="48" alt=""> | [Syncthing](./apps/syncthing) | Sync files between your devices. |
 | <img src="./apps/dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](./apps/dsm) | Synology DSM in a container. |
+| <img src="./apps/tautulli/icon.svg" width="48" height="48" alt=""> | [Tautulli](./apps/tautulli) | Statistics and monitoring for a Plex server. |
 | <img src="./apps/tdarr/icon.svg" width="48" height="48" alt=""> | [Tdarr](./apps/tdarr) | Transcodes and checks your media library automatically. |
 | <img src="./apps/thelounge/icon.svg" width="48" height="48" alt=""> | [The Lounge](./apps/thelounge) | A web IRC client that stays connected. |
 | <img src="./apps/tirreno/icon.svg" width="48" height="48" alt=""> | [tirreno](./apps/tirreno) | Watches your app's users for fraud and abuse. |

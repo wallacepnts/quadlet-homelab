@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Tautulli",
+  "short_desc": {
+    "en": "Statistics and monitoring for a Plex server.",
+    "pt": "Estatísticas e monitoramento de um servidor Plex."
+  },
+  "description": {
+    "en": "Watches a Plex Media Server: who is watching what now, play history, statistics per user and library, and notifications when something starts or is added",
+    "pt": "Vigia um Plex Media Server: quem está assistindo o quê agora, histórico de reproduções, estatísticas por usuário e biblioteca, e avisos quando algo começa ou é adicionado"
+  },
+  "author": "Tautulli",
+  "website": "https://tautulli.com",
+  "source": "https://github.com/Tautulli/Tautulli",
+  "docs": "https://github.com/Tautulli/Tautulli/wiki",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["monitoring", "streaming"],
+  "config": { ".env.example": "%h/.config/containers/env/tautulli.env" },
+  "icon": { "bg": "#1e1e1e" },
+  "backup": { "mode": "stop" },
+  "units": { "tautulli": { "image": "v{version}" } }
+}

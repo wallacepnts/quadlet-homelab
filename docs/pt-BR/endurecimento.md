@@ -332,6 +332,11 @@ motivo — e se mantém na mão.
 | `yggdrasil` | yes | 1 (`net_admin`) |
 | `reticulum` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `cjdns` | yes | 1 (`net_admin`) |
+| `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `tautulli` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -1948,6 +1953,26 @@ O daemon da pilha de rede Reticulum (`rnsd`, pacote `rns` 1.6.2 do PyPI; o proje
 ### cjdns
 
 O nó cjdns (`cjdelisle/cjdns`, tag `cjdns-v22.4`; o projeto tem tags mas não tem página de release no GitHub, e não tem imagem: o `cjdns.build` constrói uma). A construção é em dois estágios: `rust:1.99-trixie` (o cjdns 22 pede `rustc` 1.88 ou mais nova nas partes em Rust; a 1.85 do Debian trixie falha com `cjdnstool@0.1.0 requires rustc 1.88`) com `nodejs` e `python3`, rodando o `./do` do projeto, e depois `debian:trixie-slim` com o binário `cjdroute`, o `iproute2` e o `jq`; cerca de dez minutos na primeira vez. Medido (2026-12-19, a imagem construída à mão e pela linha de comando do gerador do Quadlet): `ReadOnly=true` com `Tmpfs=/tmp:size=16M`, `DropCapability=ALL` só com `NET_ADMIN` e `/dev/net/tun` funcionam como root (o usuário do host no rootless); o `tun0` subiu com o endereço `fc…/8` do nó e o UDP abriu na 51821. O script de início cria a configuração uma vez (`cjdroute --genconf`, limpa e com as portas UDP em 51821); a interface de administração fica no padrão gerado, no loopback do container. O nó não tem peers até a pessoa acrescentar (cada um pede senha e chave pública do dono do peer). A saúde é a presença do endereço `fc` no `tun0`. O log é verboso (o código UDP em Rust registra em nível debug).
+
+### excalidraw
+
+Um editor estático servido pelo nginx (`docker.io/excalidraw/excalidraw`; o projeto publica só `latest` para ele, construída em 2026-05-06, então a unit fixa o digest). Medido (2026-12-19, a imagem à mão e pela linha de comando do gerador do Quadlet): `ReadOnly=true` com `Tmpfs=/tmp:size=16M`, `/var/cache/nginx:size=32M` e `/var/run:size=4M`, `DropCapability=ALL` com `CHOWN`, `SETUID`, `SETGID` e `NET_BIND_SERVICE` funcionam (o nginx roda como root e passa a `nginx`; sem `CHOWN`: `chown("/var/cache/nginx/client_temp", 101) failed`). É só o editor: sem salvamento no servidor e sem sala de colaboração.
+
+### tautulli
+
+Um app Python (`ghcr.io/tautulli/tautulli`, tags `v2.19.2`; porta 8181, `/status`). O `start.sh` da imagem roda `groupmod`/`usermod` e `gosu` como root (`groupmod: cannot lock /etc/group` e `failed switching to "tautulli": operation not permitted` com todas as capabilities tiradas), então a unit põe `Entrypoint=python` e `Exec=Tautulli.py --datadir /config`. Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): assim `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=32M` e `UserNS=keep-id:uid=1000,gid=1000` funcionam, com `/config` como único volume.
+
+### duplicati
+
+Um cliente de backup em .NET (`docker.io/duplicati/duplicati`, tag estável `2.4.1.2-stable`; o projeto publica também as tags `beta` e `canary`, que não são usadas; porta 8200). Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=64M` e `UserNS=keep-id:uid=1000,gid=1000` funcionam, com `/data` (banco de configurações e logs) e a pasta de origem em `/source` montada só para leitura. `SETTINGS_ENCRYPTION_KEY` (um secret) cifra as configurações salvas, e `DUPLICATI__WEBSERVICE_PASSWORD` (um secret) é a senha da web. O início registra que as chaves de proteção de dados ficam na memória, então as sessões da web acabam num reinício.
+
+### plex
+
+O Plex Media Server (`docker.io/plexinc/pms-docker`, a imagem do projeto, tag `1.43.6.11212-fa660d0cd`; as releases do repositório no GitHub são charts do Helm, então a versão vem do registro). Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): sob o s6-overlay como root (o usuário do host no rootless, `PUID=0`/`PGID=0`) ele pede `SETUID` e `SETGID` (`s6-applyuidgid: unable to set supplementary group list: Operation not permitted` sem elas) e `CHOWN`; com elas o `/identity` respondeu 200. `ReadOnly=true` é recusado: `s6-chown: fatal: unable to chown /var/run/s6/etc/cont-init.d/40-plex-first-run: Read-only file system`. O `touch: cannot touch '/.firstRunComplete'` é registrado e não importa. `PidsLimit=1024` porque o transcodificador multiplica processos. Só CPU: a transcodificação por hardware pede `/dev/dri` e um Plex Pass. A pasta de mídia fica só para leitura em `/data`.
+
+### emby
+
+O servidor Emby (`docker.io/emby/embyserver`, tags `4.10.3.0`; a linha estável, a tag `beta` é mais nova; o repositório no GitHub é `MediaBrowser/Emby.Releases`). Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): o caminho sem root do s6-overlay (`--user 1000`) é recusado: `/run belongs to uid 0 instead of 1000, has insecure and/or unworkable permissions, and we're lacking the privileges to fix it` (um tmpfs com `uid=` é recusado pelo Podman). Como root (o usuário do host no rootless, `PUID=0`/`PGID=0`) `DropCapability=ALL` com `CHOWN`, `SETUID`, `SETGID` e `ReadOnly=true` com `Tmpfs=/tmp:size=64M` e `Tmpfs=/run:size=16M,exec` funcionam; o `/System/Info/Public` respondeu 200. A porta do host é a 8321 porque o Jellyfin fica com a 8096. Só CPU.
 
 ### unpackerr
 

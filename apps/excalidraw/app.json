@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Excalidraw",
+  "short_desc": {
+    "en": "A virtual whiteboard with a hand-drawn look.",
+    "pt": "Um quadro branco virtual com traço de mão."
+  },
+  "description": {
+    "en": "The Excalidraw editor itself: a whiteboard for sketches and diagrams that looks hand-drawn, saved in the browser and exported as PNG, SVG or a file",
+    "pt": "O próprio editor do Excalidraw: um quadro branco para esboços e diagramas com ar de desenho à mão, salvo no navegador e exportado em PNG, SVG ou arquivo"
+  },
+  "author": "Excalidraw",
+  "website": "https://excalidraw.com",
+  "source": "https://github.com/excalidraw/excalidraw",
+  "docs": "https://docs.excalidraw.com",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["design"],
+  "icon": { "bg": "#ffffff" },
+  "units": { "excalidraw": { "upstream": "-" } }
+}

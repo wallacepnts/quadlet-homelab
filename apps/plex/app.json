@@ -1,0 +1,36 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Plex Media Server",
+  "short_desc": {
+    "en": "Stream your media to any device.",
+    "pt": "Transmita a sua mídia para qualquer aparelho."
+  },
+  "description": {
+    "en": "The Plex media server: your movies, shows, music and photos organized with artwork and metadata, streamed to apps on phones, TVs and browsers, with transcoding",
+    "pt": "O servidor de mídia Plex: seus filmes, séries, músicas e fotos organizados com capas e metadados, transmitidos para apps em celulares, TVs e navegadores, com transcodificação"
+  },
+  "author": "Plex",
+  "website": "https://www.plex.tv",
+  "source": "https://github.com/plexinc/pms-docker",
+  "docs": "https://support.plex.tv/articles/",
+  "license": "Proprietary (free)",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["streaming", "video", "music"],
+  "config": { ".env.example": "%h/.config/containers/env/plex.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#1f1f1f" },
+  "backup": { "exclude": ["transcode", "config/Library/Application Support/Plex Media Server/Cache"] },
+  "units": { "plex": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+-[0-9a-f]+$" } }
+}

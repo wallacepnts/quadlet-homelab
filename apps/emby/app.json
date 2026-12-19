@@ -1,0 +1,36 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Emby Server",
+  "short_desc": {
+    "en": "A media server for your own library.",
+    "pt": "Um servidor de mídia para a sua biblioteca."
+  },
+  "description": {
+    "en": "The Emby media server: movies, shows, music and photos organized with metadata, streamed to apps on phones, TVs and browsers, with live TV, DVR and parental controls",
+    "pt": "O servidor de mídia Emby: filmes, séries, músicas e fotos organizados com metadados, transmitidos para apps em celulares, TVs e navegadores, com TV ao vivo, gravação e controle parental"
+  },
+  "author": "Emby",
+  "website": "https://emby.media",
+  "source": "https://github.com/MediaBrowser/Emby.Releases",
+  "docs": "https://emby.media/support/articles/Home.html",
+  "license": "Proprietary (free)",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["streaming", "video", "music"],
+  "config": { ".env.example": "%h/.config/containers/env/emby.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "ask": {
+    "MEDIA_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Media folder", "pt": "Pasta de mídia" },
+      "hint": {
+        "en": "Where the library lives; every media app reads it.",
+        "pt": "Onde fica a biblioteca; todos os apps de mídia leem dela."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#1b1b1b" },
+  "backup": { "mode": "stop" },
+  "units": { "emby": { "upstream": "MediaBrowser/Emby.Releases" } }
+}

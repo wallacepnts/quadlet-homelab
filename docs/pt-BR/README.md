@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-298 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+303 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (481 das 494 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (486 das 499 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -241,10 +241,13 @@ aqui.
 | <img src="../../apps/dozzle/icon.svg" width="48" height="48" alt=""> | [Dozzle](../../apps/dozzle) | Leia os logs dos seus containers no navegador. |
 | <img src="../../apps/draftila/icon.svg" width="48" height="48" alt=""> | [Draftila](../../apps/draftila) | Uma ferramenta colaborativa de design de interfaces. |
 | <img src="../../apps/duckdns/icon.svg" width="48" height="48" alt=""> | [DuckDNS](../../apps/duckdns) | Mantém seu nome do DuckDNS no seu IP atual. |
+| <img src="../../apps/duplicati/icon.svg" width="48" height="48" alt=""> | [Duplicati](../../apps/duplicati) | Backups cifrados para a nuvem ou um disco. |
 | <img src="../../apps/ech0/icon.svg" width="48" height="48" alt=""> | [Ech0](../../apps/ech0) | Um microblog pessoal para as suas ideias. |
 | <img src="../../apps/edentext/icon.svg" width="48" height="48" alt=""> | [EdenText](../../apps/edentext) | Um editor de texto no navegador, para docx e odt. |
+| <img src="../../apps/emby/icon.svg" width="48" height="48" alt=""> | [Emby Server](../../apps/emby) | Um servidor de mídia para a sua biblioteca. |
 | <img src="../../apps/esphome/icon.svg" width="48" height="48" alt=""> | [ESPHome](../../apps/esphome) | Crie firmware para dispositivos ESP32 e ESP8266. |
 | <img src="../../apps/excalidash/icon.svg" width="48" height="48" alt=""> | [ExcaliDash](../../apps/excalidash) | Um lugar para organizar e compartilhar desenhos do Excalidraw. |
+| <img src="../../apps/excalidraw/icon.svg" width="48" height="48" alt=""> | [Excalidraw](../../apps/excalidraw) | Um quadro branco virtual com traço de mão. |
 | <img src="../../apps/excaliself/icon.svg" width="48" height="48" alt=""> | [Excaliself](../../apps/excaliself) | Excalidraw com contas, pastas e colaboração ao vivo. |
 | <img src="../../apps/faster-whisper/icon.svg" width="48" height="48" alt=""> | [Faster Whisper](../../apps/faster-whisper) | Fala para texto sem internet, para o Home Assistant. |
 | <img src="../../apps/faved/icon.svg" width="48" height="48" alt=""> | [Faved](../../apps/faved) | Um lugar simples para guardar favoritos. |
@@ -387,6 +390,7 @@ aqui.
 | <img src="../../apps/pixelfed/icon.svg" width="48" height="48" alt=""> | [Pixelfed](../../apps/pixelfed) | Rede de fotos, um Instagram auto-hospedado. |
 | <img src="../../apps/pkvault/icon.svg" width="48" height="48" alt=""> | [PKVault](../../apps/pkvault) | Gerencie os seus arquivos de save de Pokémon. |
 | <img src="../../apps/planka/icon.svg" width="48" height="48" alt=""> | [Planka](../../apps/planka) | Um quadro kanban para projetos e equipes. |
+| <img src="../../apps/plex/icon.svg" width="48" height="48" alt=""> | [Plex Media Server](../../apps/plex) | Transmita a sua mídia para qualquer aparelho. |
 | <img src="../../apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](../../apps/postfix) | Envia e-mail em nome dos seus outros apps. |
 | <img src="../../apps/postiz/icon.svg" width="48" height="48" alt=""> | [Postiz](../../apps/postiz) | Agende as suas publicações nas redes sociais. |
 | <img src="../../apps/privatebin/icon.svg" width="48" height="48" alt=""> | [PrivateBin](../../apps/privatebin) | Um pastebin em que o servidor não sabe de nada. |
@@ -433,6 +437,7 @@ aqui.
 | <img src="../../apps/sure/icon.svg" width="48" height="48" alt=""> | [Sure](../../apps/sure) | Um app de finanças pessoais para contas e orçamentos. |
 | <img src="../../apps/syncthing/icon.svg" width="48" height="48" alt=""> | [Syncthing](../../apps/syncthing) | Sincronize arquivos entre os seus dispositivos. |
 | <img src="../../apps/dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](../../apps/dsm) | Synology DSM num container. |
+| <img src="../../apps/tautulli/icon.svg" width="48" height="48" alt=""> | [Tautulli](../../apps/tautulli) | Estatísticas e monitoramento de um servidor Plex. |
 | <img src="../../apps/tdarr/icon.svg" width="48" height="48" alt=""> | [Tdarr](../../apps/tdarr) | Transcodifica e confere sua biblioteca de mídia automaticamente. |
 | <img src="../../apps/thelounge/icon.svg" width="48" height="48" alt=""> | [The Lounge](../../apps/thelounge) | Um cliente IRC web que fica sempre conectado. |
 | <img src="../../apps/tirreno/icon.svg" width="48" height="48" alt=""> | [tirreno](../../apps/tirreno) | Vigia os usuários do seu app contra fraude e abuso. |
