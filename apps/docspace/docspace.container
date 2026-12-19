@@ -1,0 +1,56 @@
+[Unit]
+Description=ONLYOFFICE DocSpace (rooms, files and forms)
+Requires=docspace-mysql.service docspace-opensearch.service docspace-docs.service
+After=docspace-mysql.service docspace-opensearch.service docspace-docs.service
+
+[Container]
+Image=docker.io/onlyoffice/apps:4.0.2.1
+ContainerName=docspace
+Exec=-c "set -- $$(grep -m1 ^nameserver /etc/resolv.conf); export DNS_NAMESERVER=$$2; exec /docker-entrypoint.sh"
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+Network=docspace-net.network
+PublishPort=8342:80
+
+EnvironmentFile=%h/.config/containers/env/docspace.env
+Secret=docspace-mysql-password,type=env,target=MYSQL_PASSWORD
+Secret=docspace-mysql-password,type=env,target=JDBC_PASSWORD
+Secret=docspace-mysql-root-password,type=env,target=MYSQL_ROOT_PASSWORD
+Secret=docspace-jwt-secret,type=env,target=DOCUMENT_SERVER_JWT_SECRET
+
+Volume=%h/.config/containers/volumes/docspace/data:/app/onlyoffice/data:Z
+Volume=%h/.config/containers/volumes/docspace/logs:/var/log/onlyoffice:Z
+
+Sysctl=net.ipv4.ip_unprivileged_port_start=0
+
+Tmpfs=/tmp:size=256M
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=SETGID
+AddCapability=SETUID
+AddCapability=SYS_NICE
+PidsLimit=2048
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -sf -o /dev/null http://127.0.0.1:80/api/2.0/settings/version/build || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=300s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=docspace
+Label=tsdproxy.port.web=443/https:80/http
+
+[Service]
+Restart=always
+TimeoutStartSec=330
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,5 @@
+[Unit]
+Description=ONLYOFFICE DocSpace network
+
+[Network]
+NetworkName=docspace-net

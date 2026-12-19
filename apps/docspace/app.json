@@ -1,0 +1,39 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ONLYOFFICE DocSpace",
+  "short_desc": {
+    "en": "Rooms to store, share and co-edit files.",
+    "pt": "Salas para guardar, compartilhar e coeditar arquivos."
+  },
+  "description": {
+    "en": "ONLYOFFICE's collaboration platform: rooms for teams, clients and public sharing, file storage, form-filling rooms and virtual data rooms, with the ONLYOFFICE editors built in for documents, spreadsheets, presentations and PDF forms",
+    "pt": "A plataforma de colaboração da ONLYOFFICE: salas para equipes, clientes e compartilhamento público, armazenamento de arquivos, salas de preenchimento de formulários e salas de dados virtuais, com os editores da ONLYOFFICE embutidos para documentos, planilhas, apresentações e formulários em PDF"
+  },
+  "author": "ONLYOFFICE",
+  "website": "https://www.onlyoffice.com/docspace",
+  "source": "https://github.com/ONLYOFFICE/DocSpace",
+  "docs": "https://helpcenter.onlyoffice.com/docspace/index.aspx",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64"],
+  "category": "Files",
+  "tags": ["documents", "cloud"],
+  "secrets": {
+    "docspace-mysql-password": "rand-hex 32",
+    "docspace-mysql-root-password": "rand-hex 32",
+    "docspace-jwt-secret": "rand-hex 32"
+  },
+  "config": {
+    ".env.example": "%h/.config/containers/env/docspace.env",
+    "docspace-mysql.env.example": "%h/.config/containers/env/docspace-mysql.env",
+    "docspace-opensearch.env.example": "%h/.config/containers/env/docspace-opensearch.env",
+    "docspace-docs.env.example": "%h/.config/containers/env/docspace-docs.env"
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "docspace": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "docspace-docs": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "docspace-mysql": { "upstream": "-", "db": { "kind": "mysql" } },
+    "docspace-opensearch": { "upstream": "-" }
+  }
+}
