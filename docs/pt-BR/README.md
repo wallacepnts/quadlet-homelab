@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-322 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+324 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (516 das 529 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (525 das 538 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -267,6 +267,7 @@ aqui.
 | <img src="../../apps/foldergram/icon.svg" width="48" height="48" alt=""> | [Foldergram](../../apps/foldergram) | Uma galeria de fotos e vídeos para as suas pastas. |
 | <img src="../../apps/folderhost/icon.svg" width="48" height="48" alt=""> | [FolderHost](../../apps/folderhost) | Um gerenciador de arquivos web com usuários e permissões. |
 | <img src="../../apps/forgejo/icon.svg" width="48" height="48" alt=""> | [Forgejo](../../apps/forgejo) | Uma forja Git na sua casa. |
+| <img src="../../apps/formbricks/icon.svg" width="48" height="48" alt=""> | [Formbricks](../../apps/formbricks) | Pesquisas e feedback dentro do produto, no seu servidor. |
 | <img src="../../apps/freshrss/icon.svg" width="48" height="48" alt=""> | [FreshRSS](../../apps/freshrss) | Leia todos os seus feeds de notícias num só lugar. |
 | <img src="../../apps/frigate/icon.svg" width="48" height="48" alt=""> | [Frigate](../../apps/frigate) | Um gravador de câmeras de segurança que reconhece pessoas e objetos. |
 | <img src="../../apps/ghost/icon.webp" width="48" height="48" alt=""> | [Ghost](../../apps/ghost) | Uma plataforma de blog e newsletter. |
@@ -391,6 +392,7 @@ aqui.
 | <img src="../../apps/pairdrop/icon.svg" width="48" height="48" alt=""> | [PairDrop](../../apps/pairdrop) | Mande arquivos entre seus aparelhos pelo navegador. |
 | <img src="../../apps/paperless-ngx/icon.svg" width="48" height="48" alt=""> | [Paperless-ngx](../../apps/paperless-ngx) | Digitalize e pesquise os seus documentos de papel. |
 | <img src="../../apps/papra/icon.svg" width="48" height="48" alt=""> | [Papra](../../apps/papra) | Um arquivo minimalista para seus documentos. |
+| <img src="../../apps/passbolt/icon.svg" width="48" height="48" alt=""> | [Passbolt](../../apps/passbolt) | Um gerenciador de senhas para equipes. |
 | <img src="../../apps/penpot/icon.svg" width="48" height="48" alt=""> | [Penpot](../../apps/penpot) | A ferramenta de design e prototipagem de código aberto. |
 | <img src="../../apps/phase/icon.svg" width="48" height="48" alt=""> | [Phase](../../apps/phase) | Segredos e chaves de API dos seus apps, no seu servidor. |
 | <img src="../../apps/phase-rs/icon.png" width="48" height="48" alt=""> | [phase.rs](../../apps/phase-rs) | Jogue Magic: The Gathering no navegador, com amigos. |

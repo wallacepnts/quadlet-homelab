@@ -1,0 +1,57 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Formbricks",
+  "short_desc": {
+    "en": "Surveys and in-product feedback you host yourself.",
+    "pt": "Pesquisas e feedback dentro do produto, no seu servidor."
+  },
+  "description": {
+    "en": "An open source survey and experience management platform. Build surveys with a visual editor (rating, choice, free text, NPS and more), share them as a link or show them inside a website or app with a small script, target them to the users who should see them, and read the answers in the dashboard with filters and charts. Team members, projects and environments keep surveys apart. It runs on your own server, so the answers never leave it. Seven containers: the app, PostgreSQL with pgvector, Valkey, SpiceDB (access control), the Hub (the feedback API) with its worker, and Cube (the analytics layer)",
+    "pt": "Uma plataforma open source de pesquisas e gestão de experiência. Monte pesquisas num editor visual (nota, escolha, texto livre, NPS e mais), compartilhe como link ou mostre dentro de um site ou app com um pequeno script, direcione para quem deve vê-las e leia as respostas no painel, com filtros e gráficos. Membros da equipe, projetos e ambientes mantêm as pesquisas separadas. Roda no seu próprio servidor, então as respostas não saem dele. Sete containers: o app, o PostgreSQL com pgvector, o Valkey, o SpiceDB (controle de acesso), o Hub (a API de feedback) com o seu worker e o Cube (a camada de análise)"
+  },
+  "author": "Formbricks",
+  "website": "https://formbricks.com/",
+  "source": "https://github.com/formbricks/formbricks",
+  "docs": "https://formbricks.com/docs",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["tracking", "automation"],
+  "secrets": {
+    "formbricks-db-password": "rand-hex 32",
+    "formbricks-nextauth-secret": "rand-hex 32",
+    "formbricks-encryption-key": "rand-hex 32",
+    "formbricks-cron-secret": "rand-hex 32",
+    "formbricks-hub-api-key": "rand-hex 32",
+    "formbricks-cube-secret": "rand-hex 32",
+    "formbricks-spicedb-db-password": "rand-hex 32",
+    "formbricks-authzed-token": "rand-hex 32"
+  },
+  "config": {
+    "formbricks-postgres.env.example": "%h/.config/containers/env/formbricks-postgres.env",
+    "formbricks-cube.env.example": "%h/.config/containers/env/formbricks-cube.env",
+    "cube/cube.js": "%h/.config/containers/volumes/formbricks/cube/cube.js",
+    "cube/FeedbackRecords.js": "%h/.config/containers/volumes/formbricks/cube/FeedbackRecords.js",
+    "formbricks-spicedb.env.example": "%h/.config/containers/env/formbricks-spicedb.env",
+    "formbricks-postgres-init.sh": "%h/.config/containers/volumes/formbricks/initdb/10-spicedb.sh"
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "formbricks": { "upstream": "formbricks/formbricks" },
+    "formbricks-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "formbricks",
+        "database": "formbricks",
+        "password": "formbricks-db-password"
+      }
+    },
+    "formbricks-valkey": { "upstream": "-", "db": { "kind": "redis" } },
+    "formbricks-hub": { "upstream": "formbricks/hub" },
+    "formbricks-hub-worker": { "upstream": "formbricks/hub" },
+    "formbricks-cube": { "upstream": "-" },
+    "formbricks-spicedb": { "upstream": "compose:formbricks/formbricks:docker/docker-compose.yml" }
+  }
+}

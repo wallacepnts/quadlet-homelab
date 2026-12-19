@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-322 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+324 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (516 of the 529 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (525 of the 538 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -266,6 +266,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/foldergram/icon.svg" width="48" height="48" alt=""> | [Foldergram](./apps/foldergram) | A photo and video gallery for your folders. |
 | <img src="./apps/folderhost/icon.svg" width="48" height="48" alt=""> | [FolderHost](./apps/folderhost) | A web file manager with users and permissions. |
 | <img src="./apps/forgejo/icon.svg" width="48" height="48" alt=""> | [Forgejo](./apps/forgejo) | A self-hosted Git forge. |
+| <img src="./apps/formbricks/icon.svg" width="48" height="48" alt=""> | [Formbricks](./apps/formbricks) | Surveys and in-product feedback you host yourself. |
 | <img src="./apps/freshrss/icon.svg" width="48" height="48" alt=""> | [FreshRSS](./apps/freshrss) | Read all your news feeds in one place. |
 | <img src="./apps/frigate/icon.svg" width="48" height="48" alt=""> | [Frigate](./apps/frigate) | A security camera recorder that spots people and objects. |
 | <img src="./apps/ghost/icon.webp" width="48" height="48" alt=""> | [Ghost](./apps/ghost) | A blog and newsletter platform. |
@@ -390,6 +391,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/pairdrop/icon.svg" width="48" height="48" alt=""> | [PairDrop](./apps/pairdrop) | Send files between your devices from the browser. |
 | <img src="./apps/paperless-ngx/icon.svg" width="48" height="48" alt=""> | [Paperless-ngx](./apps/paperless-ngx) | Scan and search your paper documents. |
 | <img src="./apps/papra/icon.svg" width="48" height="48" alt=""> | [Papra](./apps/papra) | A minimalist archive for your documents. |
+| <img src="./apps/passbolt/icon.svg" width="48" height="48" alt=""> | [Passbolt](./apps/passbolt) | A password manager for teams. |
 | <img src="./apps/penpot/icon.svg" width="48" height="48" alt=""> | [Penpot](./apps/penpot) | The open source design and prototyping tool. |
 | <img src="./apps/phase/icon.svg" width="48" height="48" alt=""> | [Phase](./apps/phase) | Secrets and API keys for your apps, self-hosted. |
 | <img src="./apps/phase-rs/icon.png" width="48" height="48" alt=""> | [phase.rs](./apps/phase-rs) | Play Magic: The Gathering in the browser, with friends. |

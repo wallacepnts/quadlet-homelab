@@ -1,0 +1,34 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Passbolt",
+  "short_desc": { "en": "A password manager for teams.", "pt": "Um gerenciador de senhas para equipes." },
+  "description": {
+    "en": "An open source password manager made for teams: end-to-end encrypted with OpenPGP, with shared folders, groups and permissions per secret, and browser extensions and mobile apps",
+    "pt": "Um gerenciador de senhas de código aberto feito para equipes: criptografado de ponta a ponta com OpenPGP, com pastas compartilhadas, grupos e permissões por segredo, e extensões de navegador e apps de celular"
+  },
+  "author": "Passbolt SA",
+  "website": "https://www.passbolt.com/",
+  "source": "https://github.com/passbolt/passbolt_api",
+  "docs": "https://www.passbolt.com/docs/hosting/install/ce/docker/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["passwords", "security"],
+  "secrets": { "passbolt-db-password": "rand-hex 32" },
+  "config": {
+    ".env.example": "%h/.config/containers/env/passbolt.env",
+    "passbolt-mariadb.env.example": "%h/.config/containers/env/passbolt-mariadb.env"
+  },
+  "scripts": [
+    {
+      "name": { "en": "Create the first administrator", "pt": "Criar o primeiro administrador" },
+      "command": "bash -c 'read -p \"Email: \" e; read -p \"First name: \" f; read -p \"Last name: \" l; cd /usr/share/php/passbolt && ./bin/cake passbolt register_user -u \"$e\" -f \"$f\" -l \"$l\" -r admin'"
+    }
+  ],
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "passbolt": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+-[0-9]+-ce-non-root$" },
+    "passbolt-mariadb": { "upstream": "-", "db": { "kind": "mysql" } }
+  }
+}

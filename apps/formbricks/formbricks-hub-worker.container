@@ -1,0 +1,35 @@
+[Unit]
+Description=Formbricks Hub worker (background jobs of the Hub)
+After=formbricks-hub.service
+Requires=formbricks-hub.service
+
+[Container]
+Image=ghcr.io/formbricks/hub
+ContainerName=formbricks-hub-worker
+Exec=-c "export DATABASE_URL=postgresql://formbricks:$$DB_PASSWORD@postgres:5432/formbricks?sslmode=disable && exec /app/hub-worker"
+Entrypoint=/bin/sh
+
+Network=formbricks-net.network
+
+Secret=formbricks-db-password,type=env,target=DB_PASSWORD
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pgrep -f hub-worker >/dev/null || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=20s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

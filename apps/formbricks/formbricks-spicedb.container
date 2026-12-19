@@ -1,0 +1,38 @@
+[Unit]
+Description=Formbricks SpiceDB (the access-control service; migrates its database before it starts)
+After=formbricks-postgres.service
+Requires=formbricks-postgres.service
+
+[Container]
+Image=docker.io/authzed/spicedb:v1.57.1
+ContainerName=formbricks-spicedb
+Exec=serve
+
+Network=formbricks-net.network
+NetworkAlias=spicedb
+
+EnvironmentFile=%h/.config/containers/env/formbricks-spicedb.env
+Secret=formbricks-spicedb-db-password,type=env,target=PGPASSWORD
+Secret=formbricks-authzed-token,type=env,target=SPICEDB_GRPC_PRESHARED_KEY
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD /usr/local/bin/grpc_health_probe -addr=127.0.0.1:50051
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=20s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+ExecStartPre=/usr/bin/podman run --rm --network formbricks-net --env-file %h/.config/containers/env/formbricks-spicedb.env --secret formbricks-spicedb-db-password,type=env,target=PGPASSWORD docker.io/authzed/spicedb:v1.57.1 datastore migrate head
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

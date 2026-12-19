@@ -1,0 +1,5 @@
+[Unit]
+Description=Passbolt network
+
+[Network]
+NetworkName=passbolt-net

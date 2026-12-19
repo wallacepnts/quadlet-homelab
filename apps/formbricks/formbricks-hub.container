@@ -1,0 +1,37 @@
+[Unit]
+Description=Formbricks Hub (the feedback API; runs its own migrations)
+After=formbricks-postgres.service formbricks.service
+Requires=formbricks-postgres.service
+
+[Container]
+Image=ghcr.io/formbricks/hub
+ContainerName=formbricks-hub
+Exec=-c "export DATABASE_URL=postgresql://formbricks:$$DB_PASSWORD@postgres:5432/formbricks?sslmode=disable && goose -dir /app/migrations postgres $$DATABASE_URL up && river migrate-up --database-url $$DATABASE_URL && exec /app/hub-api"
+Entrypoint=/bin/sh
+
+Network=formbricks-net.network
+NetworkAlias=hub
+
+Secret=formbricks-db-password,type=env,target=DB_PASSWORD
+Secret=formbricks-hub-api-key,type=env,target=API_KEY
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=40s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

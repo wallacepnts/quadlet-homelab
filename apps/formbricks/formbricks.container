@@ -1,0 +1,56 @@
+[Unit]
+Description=Formbricks (open source survey and experience management)
+After=formbricks-postgres.service formbricks-valkey.service formbricks-spicedb.service
+Requires=formbricks-postgres.service formbricks-valkey.service formbricks-spicedb.service
+Wants=formbricks-hub.service formbricks-hub-worker.service formbricks-cube.service
+
+[Container]
+Image=ghcr.io/formbricks/formbricks
+ContainerName=formbricks
+Exec=-c "export DATABASE_URL=postgresql://formbricks:$$DB_PASSWORD@postgres:5432/formbricks?schema=public && exec /home/nextjs/start.sh"
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+Network=formbricks-net.network
+PublishPort=8344:3000
+
+EnvironmentFile=%h/.config/containers/env/formbricks.env
+Secret=formbricks-db-password,type=env,target=DB_PASSWORD
+Secret=formbricks-nextauth-secret,type=env,target=NEXTAUTH_SECRET
+Secret=formbricks-nextauth-secret,type=env,target=BETTER_AUTH_SECRET
+Secret=formbricks-encryption-key,type=env,target=ENCRYPTION_KEY
+Secret=formbricks-cron-secret,type=env,target=CRON_SECRET
+Secret=formbricks-hub-api-key,type=env,target=HUB_API_KEY
+Secret=formbricks-cube-secret,type=env,target=CUBEJS_API_SECRET
+Secret=formbricks-authzed-token,type=env,target=AUTHZED_TOKEN
+
+Volume=%h/.config/containers/volumes/formbricks/uploads:/home/nextjs/apps/web/uploads:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+Tmpfs=/home/nextjs/packages/database/.prisma-migrations:size=64M,mode=1777
+DropCapability=ALL
+UserNS=keep-id:uid=1001,gid=101
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL node -e "require('http').get('http://127.0.0.1:3000/health', (r) => { r.resume(); process.exit(r.statusCode === 200 ? 0 : 1); }).on('error', () => process.exit(1))"
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=120s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=formbricks
+Label=tsdproxy.port.web=443/https:3000/http
+Label=tsdproxy.dash.icon=sh/formbricks
+
+[Service]
+Restart=always
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target
