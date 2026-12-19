@@ -1,0 +1,21 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Baikal",
+  "short_desc": { "en": "A CalDAV and CardDAV server.", "pt": "Um servidor CalDAV e CardDAV." },
+  "description": {
+    "en": "A lightweight calendar and contacts server built on sabre/dav, with a web admin to manage users and calendars, to sync with phones, Thunderbird and DAVx5",
+    "pt": "Um servidor leve de agenda e contatos baseado no sabre/dav, com uma administração web para gerenciar usuários e agendas, para sincronizar com celulares, Thunderbird e DAVx5"
+  },
+  "author": "sabre-io (image by ckulka)",
+  "website": "https://sabre.io/baikal/",
+  "source": "https://github.com/sabre-io/Baikal",
+  "docs": "https://github.com/ckulka/baikal-docker",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["calendar", "sync"],
+  "config": { ".env.example": "%h/.config/containers/env/baikal.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "baikal": { "upstream": "-" } }
+}

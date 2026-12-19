@@ -1,0 +1,34 @@
+[Unit]
+Description=Your Spotify MongoDB
+
+[Container]
+Image=docker.io/library/mongo:8.0.20
+ContainerName=your-spotify-mongodb
+Exec=mongod --noauth
+
+Network=your-spotify-net.network
+NetworkAlias=mongo
+
+Volume=%h/.config/containers/volumes/your-spotify/mongodb:/data/db:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=999:999
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL mongosh --quiet --eval "quit(db.adminCommand({ping:1}).ok ? 0 : 1)" || exit 1
+HealthInterval=10s
+HealthTimeout=10s
+HealthRetries=6
+HealthStartPeriod=20s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

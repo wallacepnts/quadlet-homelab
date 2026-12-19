@@ -1,0 +1,43 @@
+[Unit]
+Description=Mastodon streaming (live timelines)
+Requires=mastodon-postgres.service mastodon-redis.service
+After=mastodon-postgres.service mastodon-redis.service
+
+[Container]
+Image=ghcr.io/mastodon/mastodon-streaming
+ContainerName=mastodon-streaming
+Exec=node ./streaming/index.js
+
+Network=tsdproxy-net.network
+Network=mastodon-net.network
+PublishPort=8340:4000
+
+EnvironmentFile=%h/.config/containers/env/mastodon.env
+Secret=mastodon-db-password,type=env,target=DB_PASS
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+UserNS=keep-id:uid=991,gid=991
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -s http://127.0.0.1:4000/api/v1/streaming/health | grep -q OK || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=mastodon-streaming
+Label=tsdproxy.port.web=443/https:4000/http
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

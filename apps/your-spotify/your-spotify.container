@@ -1,0 +1,37 @@
+[Unit]
+Description=Your Spotify (web app with your listening statistics)
+Requires=your-spotify-server.service
+After=your-spotify-server.service
+
+[Container]
+Image=docker.io/yooooomi/your_spotify_client
+ContainerName=your-spotify
+
+Network=tsdproxy-net.network
+PublishPort=8336:3000
+
+EnvironmentFile=%h/.config/containers/env/your-spotify.env
+
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=your-spotify
+Label=tsdproxy.port.web=443/https:3000/http
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

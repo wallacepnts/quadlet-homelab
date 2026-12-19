@@ -1,0 +1,45 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Diskover",
+  "short_desc": {
+    "en": "Index and search the files of a disk.",
+    "pt": "Indexa e busca os arquivos de um disco."
+  },
+  "description": {
+    "en": "A file system indexer with a web app: it crawls a folder into Elasticsearch, then you search it, see what takes the space, find duplicates and old files, and tag data, with charts of the whole tree",
+    "pt": "Um indexador de arquivos com aplicativo web: varre uma pasta para o Elasticsearch, e então você a pesquisa, vê o que ocupa espaço, acha duplicados e arquivos antigos e marca dados, com gráficos de toda a árvore"
+  },
+  "author": "diskoverdata",
+  "website": "https://diskoverdata.com/",
+  "source": "https://github.com/diskoverdata/diskover-community",
+  "docs": "https://docs.diskoverdata.com/",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["storage", "search"],
+  "config": {
+    ".env.example": "%h/.config/containers/env/diskover.env",
+    "diskover-elasticsearch.env.example": "%h/.config/containers/env/diskover-elasticsearch.env"
+  },
+  "vars": { "DISKOVER_DATA_DIR": "~/data" },
+  "ask": {
+    "DISKOVER_DATA_DIR": {
+      "type": "path",
+      "label": { "en": "Folder to index", "pt": "Pasta a indexar" },
+      "hint": {
+        "en": "Mounted read-only at /data: the crawler indexes it.",
+        "pt": "Montada só para leitura em /data: o indexador a varre."
+      },
+      "required": true
+    }
+  },
+  "scripts": [
+    {
+      "name": { "en": "Index the folder now", "pt": "Indexar a pasta agora" },
+      "command": "s6-setuidgid abc python3 /app/diskover/diskover.py -i diskover-$(date +%Y%m%d-%H%M) /data"
+    }
+  ],
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "diskover": { "upstream": "-" }, "diskover-elasticsearch": { "upstream": "-" } }
+}

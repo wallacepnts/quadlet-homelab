@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-316 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+320 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (500 of the 513 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (511 of the 524 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -196,6 +196,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/authentik/icon.svg" width="48" height="48" alt=""> | [Authentik](./apps/authentik) | A login and single sign-on server. |
 | <img src="./apps/autobrr/icon.svg" width="48" height="48" alt=""> | [autobrr](./apps/autobrr) | Grabs new torrent releases the moment they are announced. |
 | <img src="./apps/babybuddy/icon.png" width="48" height="48" alt=""> | [Baby Buddy](./apps/babybuddy) | Tracks your baby's sleep and feedings. |
+| <img src="./apps/baikal/icon.svg" width="48" height="48" alt=""> | [Baikal](./apps/baikal) | A CalDAV and CardDAV server. |
 | <img src="./apps/bazarr/icon.svg" width="48" height="48" alt=""> | [Bazarr](./apps/bazarr) | Subtitles for your movies and series. |
 | <img src="./apps/beaverhabits/icon.svg" width="48" height="48" alt=""> | [Beaver Habits](./apps/beaverhabits) | A simple habit tracker. |
 | <img src="./apps/beets/icon.svg" width="48" height="48" alt=""> | [beets](./apps/beets) | Organizes and tags your music library. |
@@ -230,6 +231,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/dashy/icon.png" width="48" height="48" alt=""> | [Dashy](./apps/dashy) | A customizable start page for your services. |
 | <img src="./apps/deck-lotus/icon.png" width="48" height="48" alt=""> | [Deck Lotus](./apps/deck-lotus) | Build, test and price your Magic: The Gathering decks. |
 | <img src="./apps/deluge/icon.svg" width="48" height="48" alt=""> | [Deluge](./apps/deluge) | A torrent client with a web interface. |
+| <img src="./apps/diskover/icon.svg" width="48" height="48" alt=""> | [Diskover](./apps/diskover) | Index and search the files of a disk. |
 | <img src="./apps/dispatcharr/icon.svg" width="48" height="48" alt=""> | [Dispatcharr](./apps/dispatcharr) | Manage and proxy your IPTV streams. |
 | <img src="./apps/docmost/icon.svg" width="48" height="48" alt=""> | [Docmost](./apps/docmost) | A wiki that a team writes together, live. |
 | <img src="./apps/docusaurus/icon.svg" width="48" height="48" alt=""> | [Docusaurus](./apps/docusaurus) | Write a documentation site and see it live. |
@@ -335,6 +337,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](./apps/mailpit) | Catches the emails your apps send so you can read them. |
 | <img src="./apps/manavault/icon.svg" width="48" height="48" alt=""> | [ManaVault](./apps/manavault) | Your Magic collection and decks, self-hosted. |
 | <img src="./apps/manyfold/icon.svg" width="48" height="48" alt=""> | [Manyfold](./apps/manyfold) | Organizes your 3D printing models. |
+| <img src="./apps/mastodon/icon.svg" width="48" height="48" alt=""> | [Mastodon](./apps/mastodon) | A federated social network. |
 | <img src="./apps/mattermost/icon.svg" width="48" height="48" alt=""> | [Mattermost](./apps/mattermost) | Team chat for secure collaboration. |
 | <img src="./apps/may/icon.svg" width="48" height="48" alt=""> | [May](./apps/may) | Fuel, costs and maintenance for your vehicles. |
 | <img src="./apps/mdrop/icon.svg" width="48" height="48" alt=""> | [mdrop](./apps/mdrop) | Turn documents into Markdown. |
@@ -482,6 +485,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/wud/icon.svg" width="48" height="48" alt=""> | [WUD (What's Up Docker)](./apps/wud) | Tells you when your containers have updates. |
 | <img src="./apps/xbackbone/icon.svg" width="48" height="48" alt=""> | [XBackBone](./apps/xbackbone) | Receives screenshots and files, shares links. |
 | <img src="./apps/yggdrasil/icon.svg" width="48" height="48" alt=""> | [Yggdrasil](./apps/yggdrasil) | An encrypted IPv6 mesh network node. |
+| <img src="./apps/your-spotify/icon.svg" width="48" height="48" alt=""> | [Your Spotify](./apps/your-spotify) | Your own Spotify listening statistics. |
 | <img src="./apps/zabbix/icon.svg" width="48" height="48" alt=""> | [Zabbix](./apps/zabbix) | Monitors your servers and network. |
 | <img src="./apps/zennotes/icon.png" width="48" height="48" alt=""> | [ZenNotes](./apps/zennotes) | Markdown notes in plain files, keyboard first. |
 | <img src="./apps/zerobyte/icon.svg" width="48" height="48" alt=""> | [Zerobyte](./apps/zerobyte) | Backs up your apps' data. |

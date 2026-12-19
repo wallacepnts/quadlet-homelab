@@ -1,0 +1,33 @@
+[Unit]
+Description=Diskover Elasticsearch (the index)
+
+[Container]
+Image=docker.elastic.co/elasticsearch/elasticsearch:8.19.26
+ContainerName=diskover-elasticsearch
+
+Network=diskover-net.network
+NetworkAlias=elasticsearch
+
+EnvironmentFile=%h/.config/containers/env/diskover-elasticsearch.env
+
+Volume=%h/.config/containers/volumes/diskover/elasticsearch:/usr/share/elasticsearch/data:Z
+
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=1024
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -sf http://127.0.0.1:9200/_cluster/health | grep -q '"status":"\(green\|yellow\)"'
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=90s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

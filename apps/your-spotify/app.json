@@ -1,0 +1,31 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Your Spotify",
+  "short_desc": {
+    "en": "Your own Spotify listening statistics.",
+    "pt": "Suas próprias estatísticas de audição do Spotify."
+  },
+  "description": {
+    "en": "A self-hosted app that records what you listen to on Spotify and shows your top artists, albums and tracks, listening time, and when and how you listen, with no time limit on the history",
+    "pt": "Um app que registra o que você ouve no Spotify e mostra seus artistas, álbuns e músicas mais ouvidos, o tempo de audição e quando e como você ouve, sem limite de tempo no histórico"
+  },
+  "author": "Yooooomi",
+  "source": "https://github.com/Yooooomi/your_spotify",
+  "docs": "https://github.com/Yooooomi/your_spotify#readme",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["music", "tracking"],
+  "secrets": {
+    "your-spotify-client-id": "manual the Client ID of your app in developer.spotify.com/dashboard (its redirect URI is the API_ENDPOINT of the .env plus /oauth/spotify/callback)",
+    "your-spotify-client-secret": "manual the Client Secret of that same Spotify app"
+  },
+  "config": { ".env.example": "%h/.config/containers/env/your-spotify.env" },
+  "icon": { "bg": "#191414" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "your-spotify": { "upstream": "Yooooomi/your_spotify" },
+    "your-spotify-server": { "upstream": "Yooooomi/your_spotify" },
+    "your-spotify-mongodb": { "upstream": "-", "db": { "kind": "mongo" } }
+  }
+}

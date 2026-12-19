@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-316 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+320 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (500 das 513 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (511 das 524 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -197,6 +197,7 @@ aqui.
 | <img src="../../apps/authentik/icon.svg" width="48" height="48" alt=""> | [Authentik](../../apps/authentik) | Um servidor de login e de login único. |
 | <img src="../../apps/autobrr/icon.svg" width="48" height="48" alt=""> | [autobrr](../../apps/autobrr) | Pega lançamentos de torrent no momento em que são anunciados. |
 | <img src="../../apps/babybuddy/icon.png" width="48" height="48" alt=""> | [Baby Buddy](../../apps/babybuddy) | Registra o sono e as mamadas do bebê. |
+| <img src="../../apps/baikal/icon.svg" width="48" height="48" alt=""> | [Baikal](../../apps/baikal) | Um servidor CalDAV e CardDAV. |
 | <img src="../../apps/bazarr/icon.svg" width="48" height="48" alt=""> | [Bazarr](../../apps/bazarr) | Legendas para seus filmes e séries. |
 | <img src="../../apps/beaverhabits/icon.svg" width="48" height="48" alt=""> | [Beaver Habits](../../apps/beaverhabits) | Um acompanhador de hábitos simples. |
 | <img src="../../apps/beets/icon.svg" width="48" height="48" alt=""> | [beets](../../apps/beets) | Organiza e etiqueta sua biblioteca de músicas. |
@@ -231,6 +232,7 @@ aqui.
 | <img src="../../apps/dashy/icon.png" width="48" height="48" alt=""> | [Dashy](../../apps/dashy) | Uma página inicial personalizável para os seus serviços. |
 | <img src="../../apps/deck-lotus/icon.png" width="48" height="48" alt=""> | [Deck Lotus](../../apps/deck-lotus) | Monte, teste e dê preço aos seus decks de Magic: The Gathering. |
 | <img src="../../apps/deluge/icon.svg" width="48" height="48" alt=""> | [Deluge](../../apps/deluge) | Um cliente de torrent com interface web. |
+| <img src="../../apps/diskover/icon.svg" width="48" height="48" alt=""> | [Diskover](../../apps/diskover) | Indexa e busca os arquivos de um disco. |
 | <img src="../../apps/dispatcharr/icon.svg" width="48" height="48" alt=""> | [Dispatcharr](../../apps/dispatcharr) | Gerencie e redirecione seus streams de IPTV. |
 | <img src="../../apps/docmost/icon.svg" width="48" height="48" alt=""> | [Docmost](../../apps/docmost) | Uma wiki que a equipe escreve junta, ao vivo. |
 | <img src="../../apps/docusaurus/icon.svg" width="48" height="48" alt=""> | [Docusaurus](../../apps/docusaurus) | Escreva um site de documentação e veja ao vivo. |
@@ -336,6 +338,7 @@ aqui.
 | <img src="../../apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](../../apps/mailpit) | Captura os e-mails que seus apps enviam para você lê-los. |
 | <img src="../../apps/manavault/icon.svg" width="48" height="48" alt=""> | [ManaVault](../../apps/manavault) | Sua coleção e seus decks de Magic, no seu servidor. |
 | <img src="../../apps/manyfold/icon.svg" width="48" height="48" alt=""> | [Manyfold](../../apps/manyfold) | Organiza seus modelos de impressão 3D. |
+| <img src="../../apps/mastodon/icon.svg" width="48" height="48" alt=""> | [Mastodon](../../apps/mastodon) | Uma rede social federada. |
 | <img src="../../apps/mattermost/icon.svg" width="48" height="48" alt=""> | [Mattermost](../../apps/mattermost) | Chat de equipe para colaboração segura. |
 | <img src="../../apps/may/icon.svg" width="48" height="48" alt=""> | [May](../../apps/may) | Combustível, custos e manutenção dos seus veículos. |
 | <img src="../../apps/mdrop/icon.svg" width="48" height="48" alt=""> | [mdrop](../../apps/mdrop) | Transforme documentos em Markdown. |
@@ -483,6 +486,7 @@ aqui.
 | <img src="../../apps/wud/icon.svg" width="48" height="48" alt=""> | [WUD (What's Up Docker)](../../apps/wud) | Avisa quando os seus containers têm atualizações. |
 | <img src="../../apps/xbackbone/icon.svg" width="48" height="48" alt=""> | [XBackBone](../../apps/xbackbone) | Recebe capturas e arquivos, gera links. |
 | <img src="../../apps/yggdrasil/icon.svg" width="48" height="48" alt=""> | [Yggdrasil](../../apps/yggdrasil) | Um nó de rede mesh IPv6 cifrada. |
+| <img src="../../apps/your-spotify/icon.svg" width="48" height="48" alt=""> | [Your Spotify](../../apps/your-spotify) | Suas próprias estatísticas de audição do Spotify. |
 | <img src="../../apps/zabbix/icon.svg" width="48" height="48" alt=""> | [Zabbix](../../apps/zabbix) | Monitora os seus servidores e a sua rede. |
 | <img src="../../apps/zennotes/icon.png" width="48" height="48" alt=""> | [ZenNotes](../../apps/zennotes) | Notas em Markdown, em arquivos comuns, pelo teclado. |
 | <img src="../../apps/zerobyte/icon.svg" width="48" height="48" alt=""> | [Zerobyte](../../apps/zerobyte) | Faz backup dos dados dos seus apps. |

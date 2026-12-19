@@ -46,6 +46,7 @@ motivo — e se mantém na mão.
 | `authentik-postgres` | yes | **none** + `User=70` |
 | `authentik-worker` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) + `User=0` |
 | `babybuddy` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
+| `baikal` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
 | `beaverhabits` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `beets` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `bentopdf` | yes | **none** |
@@ -79,6 +80,8 @@ motivo — e se mantém na mão.
 | `dashbrr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `dashbrr-postgres` | yes | **none** + `User=70` |
 | `deck-lotus` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `diskover` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) + `User=0:0` |
+| `diskover-elasticsearch` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `dokuwiki` | yes | **none** + `User=33:33` |
 | `draftila` | yes | **none** |
 | `duckdns` | no | 3 (`chown`, `setgid`, `setuid`) |
@@ -197,6 +200,11 @@ motivo — e se mantém na mão.
 | `lubelogger` | no | **none** |
 | `mailpit` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `manyfold` | no | 4 (`chown`, `kill`, `setgid`, `setuid`) |
+| `mastodon` | yes | **none** + `UserNS=keep-id:uid=991,gid=991` |
+| `mastodon-postgres` | yes | **none** + `User=70` |
+| `mastodon-redis` | yes | **none** + `User=999` |
+| `mastodon-sidekiq` | yes | **none** + `UserNS=keep-id:uid=991,gid=991` |
+| `mastodon-streaming` | yes | **none** + `UserNS=keep-id:uid=991,gid=991` |
 | `mattermost` | no | **none** + `UserNS=keep-id:uid=2000,gid=2000` |
 | `mattermost-postgres` | yes | **none** + `User=70` |
 | `may` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -330,6 +338,9 @@ motivo — e se mantém na mão.
 | `lychee` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) + `UserNS=keep-id:uid=1000,gid=1000` |
 | `hedgedoc` | yes | **none** + `UserNS=keep-id:uid=10000,gid=10000` |
 | `hedgedoc-postgres` | yes | **none** + `User=70` |
+| `your-spotify` | no | **none** |
+| `your-spotify-mongodb` | yes | **none** + `User=999:999` |
+| `your-spotify-server` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `znc` | yes | **none** + `UserNS=keep-id:uid=100,gid=101` |
 | `resilio-sync` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `openssh-server` | no | 4 (`chown`, `setgid`, `setuid`, `sys_chroot`) |
@@ -2117,3 +2128,19 @@ Um app Python (`docker.io/kometateam/kometa`, tags `v2.5.5`; sem porta, roda por
 ### rsnapshot
 
 `lscr.io/linuxserver/rsnapshot` (tags `1.4.5-r0-ls172`; sem porta; cron do busybox sob o s6). Medido (2026-12-19, na mão e pelo gerador do Quadlet): precisa de `CHOWN`, `SETGID`, `SETUID` e `PUID=0`; um `rsnapshot alpha` por `podman exec` copiou a origem para `alpha.0` e os arquivos de configuração são do usuário do host. **`ReadOnly=true` recusado de propósito:** sobe, mas então o `PUID` é ignorado, a configuração fica do usuário `abc` da imagem (id 911 no namespace) e o `rsnapshot.log` não abre para escrita (`Could not open logfile /config/rsnapshot.log for writing`). O `crontabs/root` padrão não tem linha do rsnapshot: o agendamento é você quem acrescenta. A checagem de saúde é `pgrep -f "busybox crond"`.
+
+### baikal
+
+A imagem da comunidade (`docker.io/ckulka/baikal`, tag `0.10.1-nginx`; o projeto não publica nenhuma, e esta para na 0.10.1 enquanto a última do próprio Baikal é a 0.13.1; porta 80, dados em `/var/www/baikal/Specific` e `config`). **Sem opção de instalação** (regra 22): a imagem é a única distribuição e o SQLite é o padrão do Baikal (o MySQL é a outra, escolhida na página de instalação). Medido (2026-12-19, na mão e pelo gerador do Quadlet): precisa de `CHOWN`, `DAC_OVERRIDE`, `NET_BIND_SERVICE`, `SETGID` e `SETUID`, rodando como root no namespace de usuário. Recusado: `ReadOnly=true` (o script de início roda `chown -R nginx:nginx /var/www/baikal`: `Read-only file system` em cada arquivo); `BAIKAL_SKIP_CHOWN=1` com `UserNS=keep-id:uid=101,gid=101` e tmpfs em `/run`, `/var/log`, `/var/lib/nginx` e `/var/cache/nginx` (modo 1777) sobe o nginx com `Sysctl=net.ipv4.ip_unprivileged_port_start`, mas o script de init do PHP-FPM não roda como `nginx` (a pasta do pool `/run/php` nasce do `www-data` e o arquivo de pid não pode ser escrito), então toda página dá 502; com `DropCapability=ALL` mais as quatro primeiras capabilities dá o mesmo 502 até acrescentar `DAC_OVERRIDE` (`Unable to create the PID file (/run/php/php8.1-fpm.pid)`). As pastas de dados ficam com o usuário `nginx` da imagem (id 101 no namespace).
+
+### your-spotify
+
+Três contêineres do compose do projeto: `your-spotify` (o cliente, `docker.io/yooooomi/your_spotify_client`, tags `1.20.0`; porta 3000), `your-spotify-server` (`docker.io/yooooomi/your_spotify_server`, porta 8080) e `your-spotify-mongodb` (`mongo:8.0.20`, `User=999:999`, volume `/data/db`, sem autenticação, numa rede própria com o apelido `mongo`; o compose usa `mongo:8`). **Sem opção de instalação** (regra 22): o compose tem exatamente esses três; a build da linuxserver.io (um contêiner, a API sob `/api`) não é oferecida. Medido (2026-12-19, na mão e pelo gerador do Quadlet): o servidor aceita `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp` e `UserNS=keep-id:uid=1000,gid=1000`. O cliente aceita `DropCapability=ALL` e mais nada: **`ReadOnly=true` recusado**, o script de início reescreve `variables.js`, `index.html` e `serve.json` dentro da imagem (`sed: can't create temp file '/app/apps/client/scripts/run/serve.jsonXXXXXX': Read-only file system`), e um tmpfs sobre a pasta de build esconderia o app. Roda como root no namespace de usuário, sem capabilities. O cliente recebe `API_ENDPOINT` no início, então os dois endereços públicos (`your-spotify` e `your-spotify-api`) ficam no `.env`; a URI de redirecionamento do app do Spotify é o endereço da API mais `/oauth/spotify/callback`.
+
+### diskover
+
+`lscr.io/linuxserver/diskover` (a build para a qual o guia de instalação do projeto aponta; tag `v2.3.5-ls253`; web na 80) mais `diskover-elasticsearch` (`docker.elastic.co/elasticsearch/elasticsearch:8.19.26`; o projeto exige Elasticsearch 8.x, e o compose da imagem ainda mostra o 7.17). **Sem opção de instalação** (regra 22): o Elasticsearch é o único armazenamento do Diskover. Medido (2026-12-19, na mão e pelo gerador do Quadlet): o **diskover** precisa de `User=0:0` + `UserNS=keep-id:uid=1000,gid=1000` + `PUID=1000`/`PGID=1000` e das seis capabilities `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `NET_BIND_SERVICE`, `SETGID`, `SETUID`: com `PUID=0` o php-fpm se recusa (`please specify user and group other than root`), e o nginx não abre a porta 80 sem `NET_BIND_SERVICE`. `ReadOnly=true` não foi tentado (s6-overlay). **A tag está segurada de propósito:** a partir da `v2.3.5-ls254` a imagem é feita com Python 3.14 e o indexador morre no `import confuse` (`AttributeError: module 'pkgutil' has no attribute 'get_loader'`; a `ls253` é Python 3.12 e indexa). O **diskover-elasticsearch** aceita `DropCapability=ALL` e `UserNS=keep-id:uid=1000,gid=1000` com a pasta de dados do usuário do host (dar a ela o dono do id do contêiner falhou com `failed to obtain node locks`), um nó só, sem segurança, heap de 512 MB; **`ReadOnly=true` recusado**: `java.nio.file.FileSystemException: /usr/share/elasticsearch/config/elasticsearch.keystore.tmp: Read-only file system`. O `vm.max_map_count` do host já era alto o bastante; num host em que não seja, o Elasticsearch vai pedir que suba.
+
+### mastodon
+
+As cinco peças do `docker-compose.yml` do projeto (`v5.0.4`): `mastodon` (web, puma, porta 3000; roda `rails db:prepare` antes do puma, o que o compose deixa como passo manual), `mastodon-streaming` (`ghcr.io/mastodon/mastodon-streaming`, porta 4000), `mastodon-sidekiq`, `mastodon-postgres` e `mastodon-redis`, numa rede própria (`mastodon-net`, apelidos `db` e `redis`). Versões: o compose tem `postgres:14-alpine` e `redis:7-alpine`; este repositório usa `postgres:18.7-alpine` (o 14 saiu de suporte; o Mastodon pede 14 ou mais) e `redis:7.4-alpine`; o banco rodou as migrações no 18. **Sem opção de instalação** (regra 22): o Elasticsearch é a única peça opcional e o compose a tem comentada (`ES_ENABLED=false` aqui), então não há o que ligar. Medido (2026-12-19, na mão e pelo gerador do Quadlet): os três contêineres do Mastodon aceitam `DropCapability=ALL`, `ReadOnly=true` e `UserNS=keep-id:uid=991,gid=991` (o usuário `mastodon` da imagem), a web e o Sidekiq com `Tmpfs=/tmp` e `Tmpfs=/mastodon/tmp:size=256M,mode=1777`: a pasta tem 106 MB de cache pré-compilado que o tmpfs copia (um tmpfs de `size=64M` falha com `crun: write: No space left on device`), e sem `mode=1777` a pasta é do root e o puma não escreve o pid. O `public/system` (envios) é compartilhado pela web e pelo Sidekiq, então é `:z`. As checagens de saúde usam `/health` (web) e `/api/v1/streaming/health`; a do Sidekiq é `ps aux | grep '[s]idekiq 8'`. O `HostAuthorization` da web registra `Blocked hosts` para o IP do contêiner nas sondas do proxy: inofensivo. **Precisa de um domínio de e-mail real no cadastro:** o `tootctl accounts create` recusou `owner@example.invalid` (`email unreachable`, a checagem de MX). Os cinco secrets são gerados; o par VAPID das notificações push é feito sob demanda por um botão, porque o Mastodon (5.0.4) não o gera.

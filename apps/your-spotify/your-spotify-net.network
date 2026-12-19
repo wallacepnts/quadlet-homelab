@@ -1,0 +1,5 @@
+[Unit]
+Description=Your Spotify network
+
+[Network]
+NetworkName=your-spotify-net

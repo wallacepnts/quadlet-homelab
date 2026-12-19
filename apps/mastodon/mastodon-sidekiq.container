@@ -1,0 +1,44 @@
+[Unit]
+Description=Mastodon Sidekiq (background jobs)
+Requires=mastodon-postgres.service mastodon-redis.service
+After=mastodon-postgres.service mastodon-redis.service mastodon.service
+
+[Container]
+Image=ghcr.io/mastodon/mastodon
+ContainerName=mastodon-sidekiq
+Exec=bundle exec sidekiq
+
+Network=tsdproxy-net.network
+Network=mastodon-net.network
+
+EnvironmentFile=%h/.config/containers/env/mastodon.env
+Secret=mastodon-db-password,type=env,target=DB_PASS
+Secret=mastodon-secret-key-base,type=env,target=SECRET_KEY_BASE
+Secret=mastodon-encryption-primary-key,type=env,target=ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY
+Secret=mastodon-encryption-deterministic-key,type=env,target=ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY
+Secret=mastodon-encryption-key-salt,type=env,target=ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT
+
+Volume=%h/.config/containers/volumes/mastodon/system:/mastodon/public/system:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+Tmpfs=/mastodon/tmp:size=256M,mode=1777
+DropCapability=ALL
+UserNS=keep-id:uid=991,gid=991
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL ps aux | grep '[s]idekiq 8' >/dev/null || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

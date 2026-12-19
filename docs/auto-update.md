@@ -107,3 +107,8 @@ Some images are not on the latest release, and not by accident:
 - **toolbx-arch** has only `latest`, so it is pinned by digest and moved by hand; **toolbx-fedora** uses
   `registry:latest`, because Fedora numbers its prereleases too and publishes the stable release, the branched one
   and rawhide side by side, so the highest number is not the stable one.
+- **diskover** is pinned to build `v2.3.5-ls253`, the last of the linuxserver.io image on Python 3.12: from `ls254` the crawler dies on Python 3.14
+  (`pkgutil.get_loader` is gone). `upstream` is `-`; move it up only when the image works again. **diskover-elasticsearch** stays on 8.x, the
+  only major Diskover supports.
+- **baikal** is on the community image `ckulka/baikal` `0.10.1-nginx`: it stops at Baikal 0.10.1 while Baikal's own latest is 0.13.1, and there is no
+  newer image to follow. `upstream` is `-`.

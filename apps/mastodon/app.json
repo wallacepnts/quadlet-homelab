@@ -1,0 +1,47 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Mastodon",
+  "short_desc": { "en": "A federated social network.", "pt": "Uma rede social federada." },
+  "description": {
+    "en": "The decentralized microblogging platform: your own server with posts, follows, lists, media and moderation tools, able to talk to the rest of the fediverse when it is on a public domain",
+    "pt": "A plataforma descentralizada de microblog: o seu próprio servidor com posts, seguidores, listas, mídia e ferramentas de moderação, capaz de conversar com o resto do fediverso quando está num domínio público"
+  },
+  "author": "Mastodon gGmbH",
+  "website": "https://joinmastodon.org/",
+  "source": "https://github.com/mastodon/mastodon",
+  "docs": "https://docs.joinmastodon.org/admin/prerequisites/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Personal",
+  "tags": ["social"],
+  "secrets": {
+    "mastodon-db-password": "rand-hex 32",
+    "mastodon-secret-key-base": "rand-hex 64",
+    "mastodon-encryption-primary-key": "rand-alnum 32",
+    "mastodon-encryption-deterministic-key": "rand-alnum 32",
+    "mastodon-encryption-key-salt": "rand-alnum 32"
+  },
+  "config": {
+    "mastodon.env.example": "%h/.config/containers/env/mastodon.env",
+    "mastodon-postgres.env.example": "%h/.config/containers/env/mastodon-postgres.env"
+  },
+  "scripts": [
+    {
+      "name": { "en": "Make push-notification keys", "pt": "Gerar chaves de notificação push" },
+      "command": "bin/rails mastodon:webpush:generate_vapid_key"
+    },
+    {
+      "name": { "en": "Create the owner account", "pt": "Criar a conta de dono" },
+      "command": "bash -c 'read -p \"Username: \" u; read -p \"Email: \" e; bin/tootctl accounts create \"$u\" --email \"$e\" --confirmed --role Owner'"
+    }
+  ],
+  "icon": { "bg": "#563acc" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "mastodon": { "upstream": "mastodon/mastodon", "image": "v{version}" },
+    "mastodon-sidekiq": { "upstream": "mastodon/mastodon", "image": "v{version}" },
+    "mastodon-streaming": { "upstream": "mastodon/mastodon", "image": "v{version}" },
+    "mastodon-postgres": { "upstream": "-", "db": { "kind": "postgres" } },
+    "mastodon-redis": { "upstream": "-" }
+  }
+}

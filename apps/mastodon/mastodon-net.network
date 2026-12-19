@@ -1,0 +1,5 @@
+[Unit]
+Description=Mastodon network
+
+[Network]
+NetworkName=mastodon-net
