@@ -1,0 +1,37 @@
+[Unit]
+Description=HedgeDoc PostgreSQL
+
+[Container]
+Image=docker.io/library/postgres:18.6-alpine
+ContainerName=hedgedoc-postgres
+
+Network=hedgedoc-net.network
+NetworkAlias=db
+
+EnvironmentFile=%h/.config/containers/env/hedgedoc-postgres.env
+Secret=hedgedoc-db-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/hedgedoc/postgres:/var/lib/postgresql:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=70
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -d hedgedoc -U hedgedoc
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=15s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

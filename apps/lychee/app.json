@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Lychee",
+  "short_desc": {
+    "en": "A photo gallery for your own server.",
+    "pt": "Uma galeria de fotos no seu servidor."
+  },
+  "description": {
+    "en": "A photo management and gallery app: albums, tags, sharing by link, EXIF data, maps and smart albums, on a single SQLite file",
+    "pt": "Gerenciador e galeria de fotos: álbuns, etiquetas, compartilhamento por link, dados EXIF, mapas e álbuns inteligentes, num único arquivo SQLite"
+  },
+  "author": "LycheeOrg",
+  "website": "https://lycheeorg.dev",
+  "source": "https://github.com/LycheeOrg/Lychee",
+  "docs": "https://lycheeorg.dev/docs/",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["photos"],
+  "secrets": { "lychee-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"" },
+  "config": { ".env.example": "%h/.config/containers/env/lychee.env" },
+  "icon": { "bg": "#1d2a3a", "bg2": "#111a26" },
+  "backup": { "mode": "stop" },
+  "units": { "lychee": { "upstream": "LycheeOrg/Lychee", "image": "v{version}" } }
+}

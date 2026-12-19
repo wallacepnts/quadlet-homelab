@@ -1,0 +1,35 @@
+[Unit]
+Description=OpenSSH server (SSH access to a container)
+
+[Container]
+Image=lscr.io/linuxserver/openssh-server
+ContainerName=openssh-server
+
+PublishPort=2222:2222
+
+EnvironmentFile=%h/.config/containers/env/openssh-server.env
+
+Volume=%h/.config/containers/volumes/openssh-server/config:/config:Z
+
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=SETGID
+AddCapability=SETUID
+AddCapability=SYS_CHROOT
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL nc -z 127.0.0.1 2222 || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,31 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Healthchecks",
+  "short_desc": {
+    "en": "Tells you when a cron job stops running.",
+    "pt": "Avisa quando uma tarefa agendada deixa de rodar."
+  },
+  "description": {
+    "en": "Monitors cron jobs and scheduled tasks: each job pings a URL when it runs, and you get an alert (email, Telegram, ntfy, webhooks) when a ping is late",
+    "pt": "Vigia tarefas agendadas: cada tarefa chama uma URL quando roda, e você recebe um alerta (e-mail, Telegram, ntfy, webhooks) quando uma chamada atrasa"
+  },
+  "author": "Healthchecks.io",
+  "website": "https://healthchecks.io",
+  "source": "https://github.com/healthchecks/healthchecks",
+  "docs": "https://healthchecks.io/docs/self_hosted_configuration/",
+  "license": "BSD-3-Clause",
+  "architectures": ["amd64", "arm64"],
+  "category": "Monitoring",
+  "tags": ["monitoring"],
+  "secrets": { "healthchecks-secret-key": "rand-hex 32" },
+  "config": { ".env.example": "%h/.config/containers/env/healthchecks.env" },
+  "scripts": [
+    {
+      "name": { "en": "Create an account", "pt": "Criar uma conta" },
+      "command": "bash -c 'read -p \"Email: \" e; read -s -p \"Password: \" p; echo; ./manage.py createsuperuser --email \"$e\" --password \"$p\"'"
+    }
+  ],
+  "icon": { "bg": "#f4fbf4", "bg2": "#dcefdc" },
+  "backup": { "mode": "stop" },
+  "units": { "healthchecks": { "image": "v{version}" } }
+}

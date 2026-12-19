@@ -1,0 +1,21 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "OpenSSH Server",
+  "short_desc": { "en": "An SSH door into a container.", "pt": "Uma porta SSH para dentro de um container." },
+  "description": {
+    "en": "An OpenSSH server in a container, with key-only sign-in: a jump point or a place for tunnels and file copies that is not the host's own SSH",
+    "pt": "Um servidor OpenSSH num container, com entrada só por chave: um ponto de salto, ou um lugar para túneis e cópias de arquivo que não é o SSH do próprio host"
+  },
+  "author": "OpenSSH",
+  "website": "https://www.openssh.com",
+  "source": "https://github.com/linuxserver/docker-openssh-server",
+  "docs": "https://docs.linuxserver.io/images/docker-openssh-server/",
+  "license": "BSD-2-Clause",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network", "security"],
+  "config": { ".env.example": "%h/.config/containers/env/openssh-server.env" },
+  "icon": { "bg": "#1b2430" },
+  "backup": { "mode": "stop" },
+  "units": { "openssh-server": { "upstream": "linuxserver/docker-openssh-server" } }
+}

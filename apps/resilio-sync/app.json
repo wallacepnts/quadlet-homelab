@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Resilio Sync",
+  "short_desc": {
+    "en": "Sync folders between devices, no cloud.",
+    "pt": "Sincroniza pastas entre aparelhos, sem nuvem."
+  },
+  "description": {
+    "en": "Peer-to-peer file sync: folders are shared between your devices by link or key, with no cloud server in the middle",
+    "pt": "Sincronização de arquivos ponto a ponto: as pastas são compartilhadas entre os seus aparelhos por link ou chave, sem servidor de nuvem no meio"
+  },
+  "author": "Resilio",
+  "website": "https://www.resilio.com/individuals/",
+  "source": "https://github.com/resilio-sync-docker/sync",
+  "docs": "https://help.resilio.com/hc/en-us/categories/200297006-Sync-Home",
+  "license": "Proprietary (free)",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "tags": ["sync", "storage"],
+  "config": { ".env.example": "%h/.config/containers/env/resilio-sync.env" },
+  "icon": { "bg": "#1e88e5" },
+  "backup": { "mode": "stop" },
+  "units": { "resilio-sync": { "upstream": "-" } }
+}

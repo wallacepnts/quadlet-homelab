@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-286 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+292 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (468 das 481 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (475 das 488 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -275,6 +275,8 @@ aqui.
 | <img src="../../apps/hammer/icon.svg" width="48" height="48" alt=""> | [Hammer Sync Server](../../apps/hammer) | Sincroniza o editor de histórias Hammer entre aparelhos. |
 | <img src="../../apps/haproxy-manager/icon.svg" width="48" height="48" alt=""> | [HAProxy Manager](../../apps/haproxy-manager) | Uma interface web para o HAProxy e seus certificados. |
 | <img src="../../apps/headscale/icon.svg" width="48" height="48" alt=""> | [Headscale](../../apps/headscale) | O seu próprio servidor para uma rede privada. |
+| <img src="../../apps/healthchecks/icon.svg" width="48" height="48" alt=""> | [Healthchecks](../../apps/healthchecks) | Avisa quando uma tarefa agendada deixa de rodar. |
+| <img src="../../apps/hedgedoc/icon.svg" width="48" height="48" alt=""> | [HedgeDoc](../../apps/hedgedoc) | Escreva notas em markdown em conjunto, ao vivo. |
 | <img src="../../apps/hermes-agent/icon.svg" width="48" height="48" alt=""> | [Hermes Agent](../../apps/hermes-agent) | Um assistente de IA pessoal. |
 | <img src="../../apps/heyform/icon.svg" width="48" height="48" alt=""> | [HeyForm](../../apps/heyform) | Crie formulários, pesquisas e quizzes sem programar. |
 | <img src="../../apps/hi-events/icon.svg" width="48" height="48" alt=""> | [Hi.Events](../../apps/hi-events) | Gestão de eventos e venda de ingressos. |
@@ -316,6 +318,7 @@ aqui.
 | <img src="../../apps/linkwarden/icon.svg" width="48" height="48" alt=""> | [Linkwarden](../../apps/linkwarden) | Guarde links e uma cópia de cada página. |
 | <img src="../../apps/lubelogger/icon.svg" width="48" height="48" alt=""> | [LubeLogger](../../apps/lubelogger) | Acompanhe a manutenção dos seus veículos. |
 | <img src="../../apps/lunalytics/icon.svg" width="48" height="48" alt=""> | [Lunalytics](../../apps/lunalytics) | Monitoramento de disponibilidade com páginas de status. |
+| <img src="../../apps/lychee/icon.svg" width="48" height="48" alt=""> | [Lychee](../../apps/lychee) | Uma galeria de fotos no seu servidor. |
 | <img src="../../apps/macos/icon.svg" width="48" height="48" alt=""> | [macOS](../../apps/macos) | macOS num container, visto pelo navegador. |
 | <img src="../../apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](../../apps/mailpit) | Captura os e-mails que seus apps enviam para você lê-los. |
 | <img src="../../apps/manavault/icon.svg" width="48" height="48" alt=""> | [ManaVault](../../apps/manavault) | Sua coleção e seus decks de Magic, no seu servidor. |
@@ -354,6 +357,7 @@ aqui.
 | <img src="../../apps/opengist/icon.svg" width="48" height="48" alt=""> | [Opengist](../../apps/opengist) | Seu próprio Gist: compartilhe trechos como repositórios Git. |
 | <img src="../../apps/opengym/icon.svg" width="48" height="48" alt=""> | [openGym](../../apps/opengym) | Um registro de treinos e de peso: rotinas e exercícios. |
 | <img src="../../apps/openresto/icon.svg" width="48" height="48" alt=""> | [OpenResto](../../apps/openresto) | Reservas de mesa para restaurantes, bares e cafés. |
+| <img src="../../apps/openssh-server/icon.svg" width="48" height="48" alt=""> | [OpenSSH Server](../../apps/openssh-server) | Uma porta SSH para dentro de um container. |
 | <img src="../../apps/opentodo/icon.svg" width="48" height="48" alt=""> | [OpenTodo](../../apps/opentodo) | Suas tarefas, no seu próprio servidor. |
 | <img src="../../apps/openwa/icon.svg" width="48" height="48" alt=""> | [OpenWA](../../apps/openwa) | Envie mensagens de WhatsApp a partir dos seus outros apps. |
 | <img src="../../apps/opnform/icon.svg" width="48" height="48" alt=""> | [OpnForm](../../apps/opnform) | Um construtor de formulários: pesquisas, quizzes e inscrições. |
@@ -398,6 +402,7 @@ aqui.
 | <img src="../../apps/rclone/icon.svg" width="48" height="48" alt=""> | [rclone](../../apps/rclone) | Mova arquivos entre as suas contas na nuvem. |
 | <img src="../../apps/readeck/icon.svg" width="48" height="48" alt=""> | [Readeck](../../apps/readeck) | Guarda páginas da web para ler depois, com destaques. |
 | <img src="../../apps/recyclarr/icon.svg" width="48" height="48" alt=""> | [Recyclarr](../../apps/recyclarr) | Perfis do TRaSH Guides para o Sonarr e o Radarr. |
+| <img src="../../apps/resilio-sync/icon.svg" width="48" height="48" alt=""> | [Resilio Sync](../../apps/resilio-sync) | Sincroniza pastas entre aparelhos, sem nuvem. |
 | <img src="../../apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](../../apps/retrom) | Uma biblioteca para os seus jogos retrô. |
 | <img src="../../apps/romarr/icon.svg" width="48" height="48" alt=""> | [ROMarr](../../apps/romarr) | O *arr dos jogos: acha e organiza ROMs. |
 | <img src="../../apps/romm/icon.svg" width="48" height="48" alt=""> | [RomM](../../apps/romm) | Sua biblioteca de ROMs de jogos, com um player no navegador. |
@@ -461,6 +466,7 @@ aqui.
 | <img src="../../apps/zerobyte/icon.svg" width="48" height="48" alt=""> | [Zerobyte](../../apps/zerobyte) | Faz backup dos dados dos seus apps. |
 | <img src="../../apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](../../apps/zigbee2mqtt) | Use dispositivos Zigbee sem o hub do fabricante. |
 | <img src="../../apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](../../apps/zima) | ZimaOS, um sistema de servidor doméstico, num container. |
+| <img src="../../apps/znc/icon.svg" width="48" height="48" alt=""> | [ZNC](../../apps/znc) | Um bouncer de IRC que mantém você conectado. |
 | <img src="../../apps/zublo/icon.svg" width="48" height="48" alt=""> | [Zublo](../../apps/zublo) | Controle suas assinaturas e quanto custam. |
 
 <!-- services:end -->

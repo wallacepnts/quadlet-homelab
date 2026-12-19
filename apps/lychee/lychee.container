@@ -1,0 +1,47 @@
+[Unit]
+Description=Lychee (photo gallery)
+
+[Container]
+Image=docker.io/lycheeorg/lychee
+ContainerName=lychee
+
+Network=tsdproxy-net.network
+PublishPort=8311:8000
+
+EnvironmentFile=%h/.config/containers/env/lychee.env
+Secret=lychee-app-key,type=env,target=APP_KEY
+
+Volume=%h/.config/containers/volumes/lychee/conf:/conf:Z
+Volume=%h/.config/containers/volumes/lychee/uploads:/app/public/uploads:Z
+
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=SETGID
+AddCapability=SETUID
+AddCapability=NET_BIND_SERVICE
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -s -o /dev/null http://127.0.0.1:8000/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=150s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=lychee
+Label=tsdproxy.port.web=443/https:8000/http
+
+[Service]
+ExecStartPre=/usr/bin/touch %h/.config/containers/volumes/lychee/conf/database.sqlite
+Restart=always
+TimeoutStartSec=165
+
+[Install]
+WantedBy=default.target

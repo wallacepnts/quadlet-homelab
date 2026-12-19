@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-286 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+292 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (468 of the 481 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (475 of the 488 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -274,6 +274,8 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/hammer/icon.svg" width="48" height="48" alt=""> | [Hammer Sync Server](./apps/hammer) | Syncs the Hammer story editor between devices. |
 | <img src="./apps/haproxy-manager/icon.svg" width="48" height="48" alt=""> | [HAProxy Manager](./apps/haproxy-manager) | A web UI for HAProxy and its certificates. |
 | <img src="./apps/headscale/icon.svg" width="48" height="48" alt=""> | [Headscale](./apps/headscale) | Your own server for a private network. |
+| <img src="./apps/healthchecks/icon.svg" width="48" height="48" alt=""> | [Healthchecks](./apps/healthchecks) | Tells you when a cron job stops running. |
+| <img src="./apps/hedgedoc/icon.svg" width="48" height="48" alt=""> | [HedgeDoc](./apps/hedgedoc) | Write markdown notes together, live. |
 | <img src="./apps/hermes-agent/icon.svg" width="48" height="48" alt=""> | [Hermes Agent](./apps/hermes-agent) | A personal AI assistant. |
 | <img src="./apps/heyform/icon.svg" width="48" height="48" alt=""> | [HeyForm](./apps/heyform) | Build forms, surveys and quizzes without code. |
 | <img src="./apps/hi-events/icon.svg" width="48" height="48" alt=""> | [Hi.Events](./apps/hi-events) | Event management and ticket selling. |
@@ -315,6 +317,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/linkwarden/icon.svg" width="48" height="48" alt=""> | [Linkwarden](./apps/linkwarden) | Save links and keep a copy of every page. |
 | <img src="./apps/lubelogger/icon.svg" width="48" height="48" alt=""> | [LubeLogger](./apps/lubelogger) | Track maintenance for your vehicles. |
 | <img src="./apps/lunalytics/icon.svg" width="48" height="48" alt=""> | [Lunalytics](./apps/lunalytics) | Uptime monitoring with status pages. |
+| <img src="./apps/lychee/icon.svg" width="48" height="48" alt=""> | [Lychee](./apps/lychee) | A photo gallery for your own server. |
 | <img src="./apps/macos/icon.svg" width="48" height="48" alt=""> | [macOS](./apps/macos) | macOS in a container, seen in the browser. |
 | <img src="./apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](./apps/mailpit) | Catches the emails your apps send so you can read them. |
 | <img src="./apps/manavault/icon.svg" width="48" height="48" alt=""> | [ManaVault](./apps/manavault) | Your Magic collection and decks, self-hosted. |
@@ -353,6 +356,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/opengist/icon.svg" width="48" height="48" alt=""> | [Opengist](./apps/opengist) | Your own Gist: share snippets as Git repos. |
 | <img src="./apps/opengym/icon.svg" width="48" height="48" alt=""> | [openGym](./apps/opengym) | A gym and body-weight tracker: routines and workouts. |
 | <img src="./apps/openresto/icon.svg" width="48" height="48" alt=""> | [OpenResto](./apps/openresto) | Table booking for restaurants, bars and cafes. |
+| <img src="./apps/openssh-server/icon.svg" width="48" height="48" alt=""> | [OpenSSH Server](./apps/openssh-server) | An SSH door into a container. |
 | <img src="./apps/opentodo/icon.svg" width="48" height="48" alt=""> | [OpenTodo](./apps/opentodo) | Your tasks, on your own server. |
 | <img src="./apps/openwa/icon.svg" width="48" height="48" alt=""> | [OpenWA](./apps/openwa) | Send WhatsApp messages from your other apps. |
 | <img src="./apps/opnform/icon.svg" width="48" height="48" alt=""> | [OpnForm](./apps/opnform) | A form builder: surveys, quizzes and sign-ups. |
@@ -397,6 +401,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/rclone/icon.svg" width="48" height="48" alt=""> | [rclone](./apps/rclone) | Move files between your cloud accounts. |
 | <img src="./apps/readeck/icon.svg" width="48" height="48" alt=""> | [Readeck](./apps/readeck) | Saves web pages to read later, with highlights. |
 | <img src="./apps/recyclarr/icon.svg" width="48" height="48" alt=""> | [Recyclarr](./apps/recyclarr) | TRaSH Guides profiles for Sonarr and Radarr. |
+| <img src="./apps/resilio-sync/icon.svg" width="48" height="48" alt=""> | [Resilio Sync](./apps/resilio-sync) | Sync folders between devices, no cloud. |
 | <img src="./apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](./apps/retrom) | A library for your retro games. |
 | <img src="./apps/romarr/icon.svg" width="48" height="48" alt=""> | [ROMarr](./apps/romarr) | The *arr for games: finds and files ROMs. |
 | <img src="./apps/romm/icon.svg" width="48" height="48" alt=""> | [RomM](./apps/romm) | Your game ROM library, with a browser player. |
@@ -460,6 +465,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/zerobyte/icon.svg" width="48" height="48" alt=""> | [Zerobyte](./apps/zerobyte) | Backs up your apps' data. |
 | <img src="./apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](./apps/zigbee2mqtt) | Use Zigbee devices without the maker's hub. |
 | <img src="./apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](./apps/zima) | ZimaOS, a home server system, in a container. |
+| <img src="./apps/znc/icon.svg" width="48" height="48" alt=""> | [ZNC](./apps/znc) | An IRC bouncer that keeps you online. |
 | <img src="./apps/zublo/icon.svg" width="48" height="48" alt=""> | [Zublo](./apps/zublo) | Track your subscriptions and what they cost. |
 
 <!-- services:end -->

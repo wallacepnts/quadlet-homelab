@@ -1,0 +1,26 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ZNC",
+  "short_desc": {
+    "en": "An IRC bouncer that keeps you online.",
+    "pt": "Um bouncer de IRC que mantém você conectado."
+  },
+  "description": {
+    "en": "An IRC bouncer: it stays connected to your networks and channels and replays what you missed when a client reconnects, with a web admin",
+    "pt": "Um bouncer de IRC: fica conectado às suas redes e canais e repete o que você perdeu quando um cliente reconecta, com administração pela web"
+  },
+  "author": "ZNC",
+  "website": "https://znc.in",
+  "source": "https://github.com/znc/znc",
+  "docs": "https://wiki.znc.in/ZNC",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["chat"],
+  "secrets": { "znc-admin-password": "rand-alnum 24" },
+  "config": { ".env.example": "%h/.config/containers/env/znc.env" },
+  "login": { "user": "admin", "password": "znc-admin-password" },
+  "icon": { "bg": "#2b3a4f" },
+  "backup": { "mode": "stop" },
+  "units": { "znc": { "upstream": "-" } }
+}

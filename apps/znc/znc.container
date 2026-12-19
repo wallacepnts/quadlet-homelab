@@ -1,0 +1,42 @@
+[Unit]
+Description=ZNC (IRC bouncer)
+
+[Container]
+Image=docker.io/library/znc:1.10.3
+ContainerName=znc
+Exec=sh -c 'if [ ! -f /znc-data/configs/znc.conf ]; then p=$$(cat /run/secrets/znc-admin-password); printf "6501\\nno\\nno\\nadmin\\n%%s\\n%%s\\n\\n\\n\\n\\n\\nno\\nno\\n" "$$p" "$$p" | /opt/znc/bin/znc --makeconf --datadir /znc-data >/dev/null || exit 1; fi; exec /sbin/tini -- /opt/znc/bin/znc --foreground --datadir /znc-data'
+
+Network=tsdproxy-net.network
+PublishPort=8313:6501
+
+EnvironmentFile=%h/.config/containers/env/znc.env
+Secret=znc-admin-password,type=mount,mode=0444
+
+Volume=%h/.config/containers/volumes/znc:/znc-data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+UserNS=keep-id:uid=100,gid=101
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q -O /dev/null http://127.0.0.1:6501/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=znc
+Label=tsdproxy.port.web=443/https:6501/http
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

@@ -319,6 +319,13 @@ motivo — e se mantém na mão.
 | `bitmagnet-postgres` | yes | **none** + `User=999` |
 | `jupyterlab` | yes | **none** + `UserNS=keep-id:uid=1000,gid=100` |
 | `influxdb` | no | **none** + `UserNS=keep-id:uid=1500,gid=1500` |
+| `healthchecks` | yes | **none** + `UserNS=keep-id:uid=999,gid=999` |
+| `lychee` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) + `UserNS=keep-id:uid=1000,gid=1000` |
+| `hedgedoc` | yes | **none** + `UserNS=keep-id:uid=10000,gid=10000` |
+| `hedgedoc-postgres` | yes | **none** + `User=70` |
+| `znc` | yes | **none** + `UserNS=keep-id:uid=100,gid=101` |
+| `resilio-sync` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `openssh-server` | no | 4 (`chown`, `setgid`, `setuid`, `sys_chroot`) |
 | `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -1883,6 +1890,34 @@ PostgreSQL 16 (`postgres:16.16-alpine`, o compose do projeto usa a 16). Medido (
 ### influxdb
 
 InfluxDB 3 Core (`docker.io/library/influxdb`, tags `3.12.3-core`; a release é `v3.12.3`, então a unit declara o upstream e o formato de tag `{version}-core`; porta 8181). Sem interface web. Medido (2026-12-18, a imagem à mão com as flags da unit): `DropCapability=ALL` e `UserNS=keep-id:uid=1500,gid=1500` funcionam; `ReadOnly=true` é recusado: `Serve command failed: Python environment initialization failed: Package manager not available: pip package manager is not available` (o motor de processamento monta um ambiente Python no home). O token de administrador é dado como um arquivo offline (`INFLUXDB3_ADMIN_TOKEN_FILE`, JSON com `token` e `name`), gerado pela instalação a partir de um valor `apiv3_` aleatório e montado como `Secret=`; o servidor aceitou um token que não gerou. `INFLUXDB3_DISABLE_AUTHZ=health,ping` deixa a sonda chamar `/health` (senão responde 401). Uma escrita em line protocol e uma consulta SQL pela API funcionaram. ~90 MB em repouso.
+
+### healthchecks
+
+Um app Django (`docker.io/healthchecks/healthchecks`, tags de release `v5.1`, então `image` é `v{version}`; porta 8000). Medido (2026-12-19, a imagem à mão com as flags da unit): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=64M` e `UserNS=keep-id:uid=999,gid=999` funcionam, com `/data` como único volume (o banco SQLite, `DB=sqlite`); a web respondeu 200. Sem o keep-id (volume criado pelo usuário do host) o banco não abre: `unable to open database file`. O compose do projeto tem o PostgreSQL como opção, não como padrão da imagem; o SQLite é o que a documentação de Docker mostra para uma instância só. O cadastro fica fechado (`REGISTRATION_OPEN=False`); a primeira conta se cria com `manage.py createsuperuser`, que o painel roda por um botão.
+
+### lychee
+
+Um app Laravel em FrankenPHP (`docker.io/lycheeorg/lychee`, tags `v7.13.2`; porta 8000). O padrão do projeto é MariaDB ou PostgreSQL; esta instalação usa o SQLite que a imagem também aceita, um arquivo só, porque o próprio compose do projeto o lista para uma instalação pequena. Medido (2026-12-19, a imagem à mão com as flags da unit): `DropCapability=ALL` pede `CHOWN`, `SETUID`, `SETGID` (o entrypoint faz do `www-data` o usuário que o keep-id mapeia e passa a ele), `DAC_OVERRIDE` e `FOWNER` (sem eles `usermod: cannot lock /etc/passwd`) e `NET_BIND_SERVICE` (sem ela o binário do FrankenPHP, que tem uma capability no arquivo, falha com `exec: /usr/local/bin/frankenphp: Operation not permitted`). `ReadOnly=true` é recusado: com `/app/storage` como volume o esqueleto da imagem (`framework/`, `debugbar/`) fica escondido e o `chown` do entrypoint falha com `No such file or directory`, e com tmpfs nesses caminhos ainda falha com `Read-only file system` em `/app/storage/bootstrap`. O SQLite precisa existir antes de o app subir (`Database file at path [...] does not exist`), então a unit roda um `touch` nele antes de cada início. O primeiro acesso roda o instalador; o primeiro início aplica as migrações e leva cerca de um minuto e meio.
+
+### hedgedoc
+
+Um app Node (`quay.io/hedgedoc/hedgedoc`, tags `1.12.3`; o release está no GitHub, o registro é o Quay, então o `upstream` é declarado; porta 3000, `/status`). A instalação padrão é o compose do projeto: HedgeDoc e PostgreSQL 18; o SQLite é a opção (um container a menos, o banco num arquivo só; o projeto o guarda para testes e instalações pequenas), ligada por `CMD_DB_URL`. Medido (2026-12-19, as imagens à mão com as flags das units): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=64M` e `UserNS=keep-id:uid=10000,gid=10000` funcionam com os dois bancos (volumes `/data` para o SQLite e `/hedgedoc/public/uploads`); um usuário se cadastrou, entrou e criou uma nota. A senha vem do secret gerado, como `CMD_DB_PASSWORD`, não dentro de uma URL de conexão.
+
+### hedgedoc-postgres
+
+PostgreSQL 18 (`postgres:18.6-alpine`, o que o compose do projeto usa). Medido (2026-12-19): `ReadOnly=true` com `Tmpfs=/tmp:size=64M` e `Tmpfs=/var/run/postgresql:size=16M`, `DropCapability=ALL` e `User=70` (o postgres da imagem alpine) funcionam. O PostgreSQL 18 mudou onde ficam os dados: o volume vai em `/var/lib/postgresql`, não em `/var/lib/postgresql/data`, e a imagem cria a pasta `18/docker` dentro dele. O `--data-checksums` vale só na primeira subida.
+
+### znc
+
+Um bouncer de IRC (`docker.io/library/znc`, a imagem oficial, tag `1.10.3` fixa no `Image=` porque o ZNC publica só tags no GitHub; administração web e IRC na mesma porta 6501). Medido (2026-12-19, pela linha de comando do gerador do Quadlet com um secret de verdade): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=64M` e `UserNS=keep-id:uid=100,gid=101` (o usuário `znc` da imagem) funcionam, com `/znc-data` como único volume. A imagem não cria configuração sozinha (`znc --foreground` sem ela não sobe), então o `Exec` da unit roda `znc --makeconf` uma vez, com as respostas dadas (porta, sem TLS, o usuário `admin`, a senha do secret `znc-admin-password` montado no caminho padrão, nenhuma rede) e só então inicia o ZNC; o login na web com essa senha abriu a página de configurações. O volume tem de ser do usuário do host (com `keep-id`, um `podman unshare chown` faz o app falhar ao gravar). A porta de escuta é sem TLS: o ZNC saberia fazer, mas a tailnet é a cifra.
+
+### resilio-sync
+
+Resilio Sync (`docker.io/resilio/sync`, imagem oficial, de código fechado, tag `2.8.1` fixa no `Image=`, sem release no GitHub para seguir; interface web 8888, porta de sincronização 55555 TCP e UDP). Medido (2026-12-19): `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=64M` e `UserNS=keep-id:uid=1000,gid=1000` funcionam, com `/mnt/sync` (configuração) e `/mnt/mounted_folders` como volumes; a interface web respondeu 200 e o arquivo de configuração que a imagem grava é `/mnt/sync/sync.conf`. A imagem não tem `curl`, `wget` nem `nc`, então o health check lê `/proc/net/tcp` atrás de um ouvinte na 8888 (hex `22B8`). O programa manda eventos anônimos de uso ao iniciar; a configuração gerada não tem chave para isso.
+
+### openssh-server
+
+A build da linuxserver.io (`lscr.io/linuxserver/openssh-server`, tags de release `10.3_p1-r2-ls247`; o projeto não publica imagem). Medido (2026-12-19, ssh do host com uma chave): `DropCapability=ALL` pede `CHOWN`, `SETUID`, `SETGID` (s6-overlay) e `SYS_CHROOT` (a separação de privilégio do sshd; sem ela toda conexão acaba em `chroot("/var/empty"): Operation not permitted [preauth]` e `Connection reset by peer`). `PUID=0`/`PGID=0` é o usuário do host no rootless, como nos outros apps da linuxserver. `ReadOnly=true` é recusado: `usermod: /etc/passwd.87: Read-only file system`. A entrada por senha e o `sudo` ficam desligados; a chave pública vem de `PUBLIC_KEY`. O sshd da imagem escuta na 2222, publicada no host como 2222 (o SSH do próprio host continua na 22).
 
 ### unpackerr
 
