@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "SWAG",
+  "short_desc": {
+    "en": "An nginx proxy with free HTTPS certificates.",
+    "pt": "Um proxy nginx com certificados HTTPS grátis."
+  },
+  "description": {
+    "en": "Secure Web Application Gateway: nginx with Certbot to get and renew Let's Encrypt certificates, plus ready-made proxy configs for many apps, for putting your services on your own domain",
+    "pt": "Secure Web Application Gateway: nginx com Certbot para obter e renovar certificados Let's Encrypt, mais configurações de proxy prontas para muitos apps, para pôr seus serviços no seu próprio domínio"
+  },
+  "author": "linuxserver.io",
+  "website": "https://docs.linuxserver.io/general/swag/",
+  "source": "https://github.com/linuxserver/docker-swag",
+  "docs": "https://docs.linuxserver.io/general/swag/",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network"],
+  "config": { ".env.example": "%h/.config/containers/env/swag.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "swag": { "upstream": "linuxserver/docker-swag" } }
+}

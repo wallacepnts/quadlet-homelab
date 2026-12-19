@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "LDAP Auth",
+  "short_desc": {
+    "en": "A login page and LDAP check for nginx.",
+    "pt": "Uma página de login e checagem LDAP para o nginx."
+  },
+  "description": {
+    "en": "The nginx reference auth daemon for LDAP: it answers the auth_request of a reverse proxy such as SWAG and shows a login form, so any app behind it asks for an LDAP user and password first",
+    "pt": "O daemon de autenticação de referência do nginx para LDAP: responde ao auth_request de um proxy reverso como o SWAG e mostra um formulário de login, de modo que qualquer app atrás dele peça antes um usuário e senha do LDAP"
+  },
+  "author": "linuxserver.io",
+  "source": "https://github.com/linuxserver/docker-ldap-auth",
+  "docs": "https://github.com/linuxserver/docker-ldap-auth#readme",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network", "security"],
+  "config": { ".env.example": "%h/.config/containers/env/ldap-auth.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "ldap-auth": { "upstream": "linuxserver/docker-ldap-auth" } }
+}

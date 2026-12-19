@@ -175,8 +175,10 @@ and is maintained by hand.
 | `kimai-mysql` | yes | **none** + `User=999:999` |
 | `kiwix` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
 | `koffan` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `kometa` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `komga` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `lazylibrarian` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `ldap-auth` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `librechat` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `librechat-admin-panel` | yes | **none** |
 | `librechat-meilisearch` | yes | **none** + `User=1000:1000` |
@@ -274,6 +276,7 @@ and is maintained by hand.
 | `raneto` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `romm` | yes | **none** + `UserNS=keep-id` |
 | `romm-mariadb` | yes | **none** + `User=999` |
+| `rsnapshot` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `rsshub` | yes | **none** + `User=1000:1000` |
 | `rsshub-browserless` | no | **none** |
 | `rsshub-redis` | yes | **none** + `User=999` |
@@ -296,6 +299,7 @@ and is maintained by hand.
 | `sure-postgres` | yes | **none** + `User=70` |
 | `sure-redis` | yes | **none** + `User=999` |
 | `sure-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `swag` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `tirreno` | no | 5 (`chown`, `dac_override`, `net_bind_service`, `setgid`, `setuid`) |
 | `tirreno-postgres` | yes | **none** + `User=999` |
 | `traceway` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -2096,3 +2100,19 @@ The web mode of Glances (`docker.io/nicolargo/glances`, tag `5.0.0.1`, which is 
 ### netdata
 
 The agent image (`docker.io/netdata/netdata`, tags `v2.13.1`; port 19999; config `/etc/netdata`, data `/var/lib/netdata` and `/var/cache/netdata`). Measured (2026-12-19, by hand and through the Quadlet generator): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp` and `Tmpfs=/run` and `UserNS=keep-id:uid=201,gid=201` (the `netdata` user of the image) all accepted, nothing added; the start takes about 25 s. Rootless it collects the system charts and the services it finds on its own network, but not what needs root or the host's pid namespace (per-process, `cgroups` of other users, disks' SMART): the full-host install of the project's docs asks for `--pid=host`, `SYS_PTRACE`, `SYS_ADMIN` and mounts of `/proc`, `/sys` and the Docker socket, which this repo does not give. `DO_NOT_TRACK=1` is in the `.env`; no Netdata Cloud claim is made.
+
+### kometa
+
+A Python app (`docker.io/kometateam/kometa`, tags `v2.5.5`; no port, it runs on a schedule; config and logs in `/config`). Measured (2026-12-19, by hand and through the Quadlet generator): `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp` and `UserNS=keep-id:uid=1000,gid=1000` all accepted, nothing added. Without a config the image downloads a template `config.yml` into `/config` at start and stays up waiting for the time in `KOMETA_TIMES`; the unit ships that template as the starter, so it needs the network at install only for the image. The health check looks at pid 1 (`tini … kometa.py`) because the image has no `pgrep` and no port.
+
+### swag
+
+`lscr.io/linuxserver/swag` (tags `5.12.1-ls510`; nginx 80 and 443 inside, published on 8332 and 8333). Measured (2026-12-19, by hand and through the Quadlet generator): needs `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `NET_BIND_SERVICE`, `SETGID` and `SETUID` with `PUID=0`. With no `VALIDATION` it serves a self-signed certificate and answers 200 on 443; with `VALIDATION=http` and a made-up domain Certbot fails (`Cert does not exist!`) and nginx never starts, which is the expected behavior until a real domain is set. **`ReadOnly=true` refused on purpose:** the image does start read-only (200 on 443), but then ignores `PUID`/`PGID` (its banner says so) and the config folder ends up owned by the image's `abc` user, id 911 in the user namespace (100910 on the host), which the host user cannot edit without `podman unshare`; the whole point of the app is editing `proxy-confs`. Fail2ban is not set up (rootless has no access to the host's firewall).
+
+### ldap-auth
+
+`lscr.io/linuxserver/ldap-auth` (tags `3.4.8-ls19`; daemon on 9000, login form on 8888, published on 8334). Measured (2026-12-19, by hand and through the Quadlet generator): `ReadOnly=true` with `Tmpfs=/run` and `Tmpfs=/tmp` and `PUID=0` accepted; with no capability s6 fails (`s6-applyuidgid: fatal: unable to set supplementary group list: Operation not permitted`), so `CHOWN`, `SETGID` and `SETUID` stay. The daemon answers 200 on port 9000 and the form answers 401 until nginx sends the LDAP headers.
+
+### rsnapshot
+
+`lscr.io/linuxserver/rsnapshot` (tags `1.4.5-r0-ls172`; no port; busybox cron under s6). Measured (2026-12-19, by hand and through the Quadlet generator): needs `CHOWN`, `SETGID`, `SETUID` and `PUID=0`; an `rsnapshot alpha` through `podman exec` copied the source into `alpha.0` and the config files belong to the host user. **`ReadOnly=true` refused on purpose:** it starts, but then `PUID` is ignored, the config belongs to the image's `abc` user (id 911 in the namespace) and the `rsnapshot.log` cannot be opened for writing (`Could not open logfile /config/rsnapshot.log for writing`). The default `crontabs/root` has no rsnapshot line: the schedule is yours to add. The health check is `pgrep -f "busybox crond"`.

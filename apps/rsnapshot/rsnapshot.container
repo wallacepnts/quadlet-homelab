@@ -1,0 +1,35 @@
+[Unit]
+Description=rsnapshot (scheduled snapshots of a folder, hard-linked)
+
+[Container]
+Image=lscr.io/linuxserver/rsnapshot
+ContainerName=rsnapshot
+
+EnvironmentFile=%h/.config/containers/env/rsnapshot.env
+
+Volume=%h/.config/containers/volumes/rsnapshot/config:/config:Z
+Volume=${RSNAPSHOT_DEST_DIR}:/.snapshots:Z
+Volume=${RSNAPSHOT_SOURCE_DIR}:/data:ro,z
+
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=SETGID
+AddCapability=SETUID
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pgrep -f "busybox crond" >/dev/null || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

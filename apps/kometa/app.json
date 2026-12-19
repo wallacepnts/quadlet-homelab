@@ -1,0 +1,27 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Kometa",
+  "short_desc": {
+    "en": "Collections, overlays and metadata for Plex.",
+    "pt": "Coleções, overlays e metadados para o Plex."
+  },
+  "description": {
+    "en": "Builds and keeps up to date the collections, overlays, posters and metadata of a Plex library from lists such as IMDb, TMDb, Trakt and the Plex charts, on a schedule you set in one YAML file",
+    "pt": "Monta e mantém atualizados as coleções, overlays, pôsteres e metadados de uma biblioteca do Plex a partir de listas como IMDb, TMDb, Trakt e os rankings do Plex, num horário definido em um arquivo YAML"
+  },
+  "author": "Kometa-Team",
+  "website": "https://kometa.wiki/",
+  "source": "https://github.com/Kometa-Team/Kometa",
+  "docs": "https://kometa.wiki/en/latest/",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["streaming", "video"],
+  "config": {
+    ".env.example": "%h/.config/containers/env/kometa.env",
+    "config.yml": "%h/.config/containers/volumes/kometa/config/config.yml"
+  },
+  "icon": { "bg": "#1f1f2e" },
+  "backup": { "mode": "stop" },
+  "units": { "kometa": { "image": "v{version}", "upstream": "Kometa-Team/Kometa" } }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "rsnapshot",
+  "short_desc": { "en": "Scheduled snapshots of a folder.", "pt": "Cópias agendadas de uma pasta." },
+  "description": {
+    "en": "A filesystem snapshot tool built on rsync: hourly, daily, weekly and monthly copies of a folder, where unchanged files are hard links, so each snapshot looks complete and takes little extra space",
+    "pt": "Uma ferramenta de snapshots de pasta baseada no rsync: cópias por hora, dia, semana e mês, em que os arquivos que não mudaram são hard links, então cada snapshot parece completo e ocupa pouco espaço a mais"
+  },
+  "author": "linuxserver.io",
+  "website": "https://rsnapshot.org/",
+  "source": "https://github.com/linuxserver/docker-rsnapshot",
+  "docs": "https://rsnapshot.org/rsnapshot/docs/docbook/rest.html",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["backup"],
+  "config": { ".env.example": "%h/.config/containers/env/rsnapshot.env" },
+  "vars": { "RSNAPSHOT_SOURCE_DIR": "~/data", "RSNAPSHOT_DEST_DIR": "~/snapshots" },
+  "ask": {
+    "RSNAPSHOT_SOURCE_DIR": {
+      "type": "path",
+      "label": { "en": "Folder to copy", "pt": "Pasta a copiar" },
+      "hint": {
+        "en": "Mounted read-only at /data: rsnapshot.conf copies it.",
+        "pt": "Montada só para leitura em /data: o rsnapshot.conf a copia."
+      },
+      "required": true
+    },
+    "RSNAPSHOT_DEST_DIR": {
+      "type": "path",
+      "label": { "en": "Where the snapshots go", "pt": "Onde ficam os snapshots" },
+      "hint": {
+        "en": "Mounted at /.snapshots. Use a different disk from the source if you can.",
+        "pt": "Montada em /.snapshots. Use um disco diferente do da origem, se puder."
+      },
+      "required": true
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "rsnapshot": { "upstream": "linuxserver/docker-rsnapshot" } }
+}

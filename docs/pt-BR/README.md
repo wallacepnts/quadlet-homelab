@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-312 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+316 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (496 das 509 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (500 das 513 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -317,8 +317,10 @@ aqui.
 | <img src="../../apps/kimai/icon.svg" width="48" height="48" alt=""> | [Kimai](../../apps/kimai) | Controle de horas para autônomos e equipes. |
 | <img src="../../apps/kiwix/icon.svg" width="48" height="48" alt=""> | [Kiwix](../../apps/kiwix) | Leia a Wikipédia e outras bibliotecas sem internet. |
 | <img src="../../apps/koffan/icon.webp" width="48" height="48" alt=""> | [Koffan](../../apps/koffan) | Uma lista de compras compartilhada. |
+| <img src="../../apps/kometa/icon.svg" width="48" height="48" alt=""> | [Kometa](../../apps/kometa) | Coleções, overlays e metadados para o Plex. |
 | <img src="../../apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](../../apps/komga) | Leia seus quadrinhos e mangás. |
 | <img src="../../apps/lazylibrarian/icon.png" width="48" height="48" alt=""> | [LazyLibrarian](../../apps/lazylibrarian) | Acompanha autores e baixa os livros deles. |
+| <img src="../../apps/ldap-auth/icon.svg" width="48" height="48" alt=""> | [LDAP Auth](../../apps/ldap-auth) | Uma página de login e checagem LDAP para o nginx. |
 | <img src="../../apps/librechat/icon.svg" width="48" height="48" alt=""> | [LibreChat](../../apps/librechat) | Uma interface de chat para vários provedores de IA, num lugar só. |
 | <img src="../../apps/librenms/icon.svg" width="48" height="48" alt=""> | [LibreNMS](../../apps/librenms) | Monitoramento de rede por SNMP: aparelhos, gráficos e alertas. |
 | <img src="../../apps/librespeed/icon.svg" width="48" height="48" alt=""> | [LibreSpeed](../../apps/librespeed) | Um teste de velocidade da sua própria rede. |
@@ -421,6 +423,7 @@ aqui.
 | <img src="../../apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](../../apps/retrom) | Uma biblioteca para os seus jogos retrô. |
 | <img src="../../apps/romarr/icon.svg" width="48" height="48" alt=""> | [ROMarr](../../apps/romarr) | O *arr dos jogos: acha e organiza ROMs. |
 | <img src="../../apps/romm/icon.svg" width="48" height="48" alt=""> | [RomM](../../apps/romm) | Sua biblioteca de ROMs de jogos, com um player no navegador. |
+| <img src="../../apps/rsnapshot/icon.svg" width="48" height="48" alt=""> | [rsnapshot](../../apps/rsnapshot) | Cópias agendadas de uma pasta. |
 | <img src="../../apps/rsshub/icon.svg" width="48" height="48" alt=""> | [RSSHub](../../apps/rsshub) | Feeds RSS para sites que não têm. |
 | <img src="../../apps/rsspub/icon.svg" width="48" height="48" alt=""> | [rsspub](../../apps/rsspub) | Seus feeds como um jornal diário para o e-reader. |
 | <img src="../../apps/sabnzbd/icon.svg" width="48" height="48" alt=""> | [SABnzbd](../../apps/sabnzbd) | Um baixador de Usenet. |
@@ -443,6 +446,7 @@ aqui.
 | <img src="../../apps/stirling-pdf/icon.svg" width="48" height="48" alt=""> | [Stirling-PDF](../../apps/stirling-pdf) | Edite e converta arquivos PDF. |
 | <img src="../../apps/supertokens/icon.svg" width="48" height="48" alt=""> | [SuperTokens](../../apps/supertokens) | O núcleo de autenticação com o qual o seu backend conversa. |
 | <img src="../../apps/sure/icon.svg" width="48" height="48" alt=""> | [Sure](../../apps/sure) | Um app de finanças pessoais para contas e orçamentos. |
+| <img src="../../apps/swag/icon.svg" width="48" height="48" alt=""> | [SWAG](../../apps/swag) | Um proxy nginx com certificados HTTPS grátis. |
 | <img src="../../apps/syncthing/icon.svg" width="48" height="48" alt=""> | [Syncthing](../../apps/syncthing) | Sincronize arquivos entre os seus dispositivos. |
 | <img src="../../apps/dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](../../apps/dsm) | Synology DSM num container. |
 | <img src="../../apps/tautulli/icon.svg" width="48" height="48" alt=""> | [Tautulli](../../apps/tautulli) | Estatísticas e monitoramento de um servidor Plex. |

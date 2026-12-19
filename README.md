@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-312 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+316 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (496 of the 509 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (500 of the 513 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -316,8 +316,10 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/kimai/icon.svg" width="48" height="48" alt=""> | [Kimai](./apps/kimai) | Time tracking for freelancers and teams. |
 | <img src="./apps/kiwix/icon.svg" width="48" height="48" alt=""> | [Kiwix](./apps/kiwix) | Read Wikipedia and other libraries offline. |
 | <img src="./apps/koffan/icon.webp" width="48" height="48" alt=""> | [Koffan](./apps/koffan) | A shared shopping list. |
+| <img src="./apps/kometa/icon.svg" width="48" height="48" alt=""> | [Kometa](./apps/kometa) | Collections, overlays and metadata for Plex. |
 | <img src="./apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](./apps/komga) | Read your comics and manga. |
 | <img src="./apps/lazylibrarian/icon.png" width="48" height="48" alt=""> | [LazyLibrarian](./apps/lazylibrarian) | Follows authors and downloads their books. |
+| <img src="./apps/ldap-auth/icon.svg" width="48" height="48" alt=""> | [LDAP Auth](./apps/ldap-auth) | A login page and LDAP check for nginx. |
 | <img src="./apps/librechat/icon.svg" width="48" height="48" alt=""> | [LibreChat](./apps/librechat) | A chat interface for many AI providers, in one place. |
 | <img src="./apps/librenms/icon.svg" width="48" height="48" alt=""> | [LibreNMS](./apps/librenms) | Network monitoring by SNMP: devices, graphs and alerts. |
 | <img src="./apps/librespeed/icon.svg" width="48" height="48" alt=""> | [LibreSpeed](./apps/librespeed) | A speed test of your own network. |
@@ -420,6 +422,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](./apps/retrom) | A library for your retro games. |
 | <img src="./apps/romarr/icon.svg" width="48" height="48" alt=""> | [ROMarr](./apps/romarr) | The *arr for games: finds and files ROMs. |
 | <img src="./apps/romm/icon.svg" width="48" height="48" alt=""> | [RomM](./apps/romm) | Your game ROM library, with a browser player. |
+| <img src="./apps/rsnapshot/icon.svg" width="48" height="48" alt=""> | [rsnapshot](./apps/rsnapshot) | Scheduled snapshots of a folder. |
 | <img src="./apps/rsshub/icon.svg" width="48" height="48" alt=""> | [RSSHub](./apps/rsshub) | RSS feeds for sites that do not have one. |
 | <img src="./apps/rsspub/icon.svg" width="48" height="48" alt=""> | [rsspub](./apps/rsspub) | Your feeds as a daily newspaper for your e-reader. |
 | <img src="./apps/sabnzbd/icon.svg" width="48" height="48" alt=""> | [SABnzbd](./apps/sabnzbd) | A Usenet downloader. |
@@ -442,6 +445,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/stirling-pdf/icon.svg" width="48" height="48" alt=""> | [Stirling-PDF](./apps/stirling-pdf) | Edit and convert PDF files. |
 | <img src="./apps/supertokens/icon.svg" width="48" height="48" alt=""> | [SuperTokens](./apps/supertokens) | The authentication core that your own backend talks to. |
 | <img src="./apps/sure/icon.svg" width="48" height="48" alt=""> | [Sure](./apps/sure) | A personal finance app for accounts and budgets. |
+| <img src="./apps/swag/icon.svg" width="48" height="48" alt=""> | [SWAG](./apps/swag) | An nginx proxy with free HTTPS certificates. |
 | <img src="./apps/syncthing/icon.svg" width="48" height="48" alt=""> | [Syncthing](./apps/syncthing) | Sync files between your devices. |
 | <img src="./apps/dsm/icon.svg" width="48" height="48" alt=""> | [Synology DSM](./apps/dsm) | Synology DSM in a container. |
 | <img src="./apps/tautulli/icon.svg" width="48" height="48" alt=""> | [Tautulli](./apps/tautulli) | Statistics and monitoring for a Plex server. |

@@ -1,0 +1,34 @@
+[Unit]
+Description=Kometa (collections, overlays and metadata for Plex)
+
+[Container]
+Image=docker.io/kometateam/kometa
+ContainerName=kometa
+
+Network=tsdproxy-net.network
+
+EnvironmentFile=%h/.config/containers/env/kometa.env
+
+Volume=%h/.config/containers/volumes/kometa/config:/config:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL grep -q kometa /proc/1/cmdline
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target
