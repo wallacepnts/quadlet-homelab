@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Zoraxy",
+  "short_desc": {
+    "en": "A reverse proxy with a web UI and TLS.",
+    "pt": "Um proxy reverso com interface web e TLS."
+  },
+  "description": {
+    "en": "A reverse proxy and traffic tool managed from a web page: virtual hosts, automatic certificates, redirection, an uptime monitor, access rules and plugins",
+    "pt": "Um proxy reverso e ferramenta de tráfego gerenciado por uma página web: hosts virtuais, certificados automáticos, redirecionamento, monitor de disponibilidade, regras de acesso e plugins"
+  },
+  "author": "tobychui",
+  "website": "https://zoraxy.arozos.com",
+  "source": "https://github.com/tobychui/zoraxy",
+  "docs": "https://github.com/tobychui/zoraxy/wiki",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network"],
+  "config": { ".env.example": "%h/.config/containers/env/zoraxy.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "zoraxy": { "upstream": "-" } }
+}

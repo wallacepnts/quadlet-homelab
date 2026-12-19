@@ -326,6 +326,8 @@ and is maintained by hand.
 | `resilio-sync` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `openssh-server` | no | 4 (`chown`, `setgid`, `setuid`, `sys_chroot`) |
 | `zerotier` | yes | 1 (`net_admin`) |
+| `nginx-proxy-manager` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `zoraxy` | yes | 1 (`net_bind_service`) |
 | `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -1922,6 +1924,14 @@ The linuxserver.io build (`lscr.io/linuxserver/openssh-server`, release tags `10
 ### zerotier
 
 A ZeroTier node (`docker.io/zyclonite/zerotier`, tags `1.16.2`; the official `zerotier/zerotier` image stopped at 1.14.2 in November 2024, the project's release is 1.16.2). Measured (2026-12-19, the image by hand and then through the Quadlet generator's command line): `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `Tmpfs=/run:size=16M`, `DropCapability=ALL` with only `NET_ADMIN` and `/dev/net/tun` work as root (the host user in rootless); the node came `ONLINE`, joined a network from the empty `networks.d/<id>.conf` file the unit's `Exec` makes for each ID in `ZT_NETWORKS`, and created its `zt…` interface. The interface exists only in the container's network namespace: peers reach the container, not the host or the other apps (nothing routes into the host in rootless). Health is `zerotier-cli info` reporting `ONLINE`. The identity (`identity.secret`) and the node's token are in the volume. Port 9993/udp is published for direct peer connections; without it the node still works through ZeroTier's relays.
+
+### nginx-proxy-manager
+
+nginx with a Node admin API and certbot (`docker.io/jc21/nginx-proxy-manager`, tags `2.17.1`; the repository is `NginxProxyManager/nginx-proxy-manager`, so `upstream` is declared; admin on 81, `/api/`). Measured (2026-12-19, the image by hand and through the Quadlet generator's command line): `DropCapability=ALL` needs `CHOWN`, `SETUID`, `SETGID` (s6-overlay and the nginx workers) and `NET_BIND_SERVICE` (without it `nginx: [emerg] bind() to 0.0.0.0:80 failed (13: Permission denied)`, even though the container's own port 80 is free); `DAC_OVERRIDE` and `FOWNER` are not needed. `ReadOnly=true` is refused: `cannot create /etc/s6-overlay/s6-rc.d/user/type: Read-only file system`. Runs as root (`PUID=0`, the host user in rootless). SQLite, the project's default. The admin answered 200 and the proxy port served its default page. The host cannot bind 80/443 as a user (the lowest is 1024), so the unit publishes 8316 and 8317; those two are for forwarding from the router.
+
+### zoraxy
+
+A Go reverse proxy (`docker.io/zoraxydocker/zoraxy`, tag `v3.3.5` pinned in `Image=`: the newest GitHub release is `v3.3.6-rc1`, a candidate). Measured (2026-12-19, the image by hand and through the Quadlet generator's command line): `DropCapability=ALL` with only `NET_BIND_SERVICE`, `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `Tmpfs=/etc/ssl/certs:size=16M` work. The entrypoint runs `update-ca-certificates` as root, which writes `/etc/ssl/certs` (without the tmpfs: `Failed to open temporary file /etc/ssl/certs/bundleXXXXXX`); it regenerates the bundle at each start. The admin port defaults to 8000 in the image (`PORT`), not the 8564 of the project's binary. `DOCKER=false` (there is no socket) and `MDNS=false`. The admin page answered with the redirect to its first-account page. Same 80/443 limit as the other proxy: the unit publishes 8319 and 8320.
 
 ### unpackerr
 

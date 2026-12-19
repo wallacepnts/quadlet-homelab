@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Nginx Proxy Manager",
+  "short_desc": {
+    "en": "A reverse proxy with a web UI and Let's Encrypt.",
+    "pt": "Um proxy reverso com interface web e Let's Encrypt."
+  },
+  "description": {
+    "en": "A reverse proxy managed from a web page: proxy hosts, redirections, streams, access lists and free Let's Encrypt certificates",
+    "pt": "Um proxy reverso gerenciado por uma página web: hosts de proxy, redirecionamentos, streams, listas de acesso e certificados grátis do Let's Encrypt"
+  },
+  "author": "Nginx Proxy Manager",
+  "website": "https://nginxproxymanager.com",
+  "source": "https://github.com/NginxProxyManager/nginx-proxy-manager",
+  "docs": "https://nginxproxymanager.com/guide/",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["network"],
+  "config": { ".env.example": "%h/.config/containers/env/nginx-proxy-manager.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "nginx-proxy-manager": { "upstream": "NginxProxyManager/nginx-proxy-manager" } }
+}

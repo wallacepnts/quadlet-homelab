@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-293 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+295 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (476 das 489 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (478 das 491 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -339,6 +339,7 @@ aqui.
 | <img src="../../apps/netbootxyz/icon.svg" width="48" height="48" alt=""> | [netboot.xyz](../../apps/netbootxyz) | Instale um sistema operacional pela rede. |
 | <img src="../../apps/nextcloud/icon.svg" width="48" height="48" alt=""> | [Nextcloud](../../apps/nextcloud) | Sua nuvem própria: arquivos, agenda, contatos e mais. |
 | <img src="../../apps/nginx/icon.svg" width="48" height="48" alt=""> | [nginx](../../apps/nginx) | Um servidor web para arquivos estáticos. |
+| <img src="../../apps/nginx-proxy-manager/icon.svg" width="48" height="48" alt=""> | [Nginx Proxy Manager](../../apps/nginx-proxy-manager) | Um proxy reverso com interface web e Let's Encrypt. |
 | <img src="../../apps/ngircd/icon.svg" width="48" height="48" alt=""> | [ngIRCd](../../apps/ngircd) | Um servidor de IRC pequeno. |
 | <img src="../../apps/nocodb/icon.svg" width="48" height="48" alt=""> | [NocoDB](../../apps/nocodb) | Uma interface de planilha para os seus bancos de dados. |
 | <img src="../../apps/node-red/icon.svg" width="48" height="48" alt=""> | [Node-RED](../../apps/node-red) | Automatize coisas ligando blocos. |
@@ -468,6 +469,7 @@ aqui.
 | <img src="../../apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](../../apps/zigbee2mqtt) | Use dispositivos Zigbee sem o hub do fabricante. |
 | <img src="../../apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](../../apps/zima) | ZimaOS, um sistema de servidor doméstico, num container. |
 | <img src="../../apps/znc/icon.svg" width="48" height="48" alt=""> | [ZNC](../../apps/znc) | Um bouncer de IRC que mantém você conectado. |
+| <img src="../../apps/zoraxy/icon.svg" width="48" height="48" alt=""> | [Zoraxy](../../apps/zoraxy) | Um proxy reverso com interface web e TLS. |
 | <img src="../../apps/zublo/icon.svg" width="48" height="48" alt=""> | [Zublo](../../apps/zublo) | Controle suas assinaturas e quanto custam. |
 
 <!-- services:end -->
