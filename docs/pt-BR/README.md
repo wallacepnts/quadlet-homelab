@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-292 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+293 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (475 das 488 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (476 das 489 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -464,6 +464,7 @@ aqui.
 | <img src="../../apps/zabbix/icon.svg" width="48" height="48" alt=""> | [Zabbix](../../apps/zabbix) | Monitora os seus servidores e a sua rede. |
 | <img src="../../apps/zennotes/icon.png" width="48" height="48" alt=""> | [ZenNotes](../../apps/zennotes) | Notas em Markdown, em arquivos comuns, pelo teclado. |
 | <img src="../../apps/zerobyte/icon.svg" width="48" height="48" alt=""> | [Zerobyte](../../apps/zerobyte) | Faz backup dos dados dos seus apps. |
+| <img src="../../apps/zerotier/icon.svg" width="48" height="48" alt=""> | [ZeroTier](../../apps/zerotier) | Um nó ZeroTier para as suas redes virtuais. |
 | <img src="../../apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](../../apps/zigbee2mqtt) | Use dispositivos Zigbee sem o hub do fabricante. |
 | <img src="../../apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](../../apps/zima) | ZimaOS, um sistema de servidor doméstico, num container. |
 | <img src="../../apps/znc/icon.svg" width="48" height="48" alt=""> | [ZNC](../../apps/znc) | Um bouncer de IRC que mantém você conectado. |

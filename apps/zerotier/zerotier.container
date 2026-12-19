@@ -1,0 +1,38 @@
+[Unit]
+Description=ZeroTier (virtual network node)
+
+[Container]
+Image=docker.io/zyclonite/zerotier
+ContainerName=zerotier
+Exec=sh -c 'mkdir -p /var/lib/zerotier-one/networks.d; for n in $${ZT_NETWORKS}; do touch /var/lib/zerotier-one/networks.d/$$n.conf; done; exec zerotier-one'
+
+PublishPort=9993:9993/udp
+
+EnvironmentFile=%h/.config/containers/env/zerotier.env
+
+Volume=%h/.config/containers/volumes/zerotier:/var/lib/zerotier-one:Z
+
+AddDevice=/dev/net/tun
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/run:size=16M
+DropCapability=ALL
+AddCapability=NET_ADMIN
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL zerotier-cli info | grep -q ONLINE || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

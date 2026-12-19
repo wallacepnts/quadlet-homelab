@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-292 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+293 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (475 of the 488 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (476 of the 489 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -463,6 +463,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/zabbix/icon.svg" width="48" height="48" alt=""> | [Zabbix](./apps/zabbix) | Monitors your servers and network. |
 | <img src="./apps/zennotes/icon.png" width="48" height="48" alt=""> | [ZenNotes](./apps/zennotes) | Markdown notes in plain files, keyboard first. |
 | <img src="./apps/zerobyte/icon.svg" width="48" height="48" alt=""> | [Zerobyte](./apps/zerobyte) | Backs up your apps' data. |
+| <img src="./apps/zerotier/icon.svg" width="48" height="48" alt=""> | [ZeroTier](./apps/zerotier) | A ZeroTier node for your virtual networks. |
 | <img src="./apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](./apps/zigbee2mqtt) | Use Zigbee devices without the maker's hub. |
 | <img src="./apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](./apps/zima) | ZimaOS, a home server system, in a container. |
 | <img src="./apps/znc/icon.svg" width="48" height="48" alt=""> | [ZNC](./apps/znc) | An IRC bouncer that keeps you online. |

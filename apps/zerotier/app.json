@@ -1,0 +1,28 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "ZeroTier",
+  "short_desc": {
+    "en": "A ZeroTier node for your virtual networks.",
+    "pt": "Um nó ZeroTier para as suas redes virtuais."
+  },
+  "description": {
+    "en": "A ZeroTier node: it joins the virtual networks you name and is a member of them, reachable from your other devices on the network",
+    "pt": "Um nó ZeroTier: entra nas redes virtuais que você indicar e é membro delas, alcançável pelos seus outros aparelhos da rede"
+  },
+  "author": "ZeroTier",
+  "website": "https://www.zerotier.com",
+  "source": "https://github.com/zerotier/ZeroTierOne",
+  "docs": "https://docs.zerotier.com",
+  "license": "MPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["vpn", "network"],
+  "config": { ".env.example": "%h/.config/containers/env/zerotier.env" },
+  "scripts": [
+    { "name": { "en": "Show networks", "pt": "Mostrar as redes" }, "command": "zerotier-cli listnetworks" },
+    { "name": { "en": "Show this node's ID", "pt": "Mostrar o ID deste nó" }, "command": "zerotier-cli info" }
+  ],
+  "icon": { "bg": "#ffb354" },
+  "backup": { "mode": "stop" },
+  "units": { "zerotier": { "upstream": "zerotier/ZeroTierOne" } }
+}

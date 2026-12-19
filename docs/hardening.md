@@ -325,6 +325,7 @@ and is maintained by hand.
 | `znc` | yes | **none** + `UserNS=keep-id:uid=100,gid=101` |
 | `resilio-sync` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `openssh-server` | no | 4 (`chown`, `setgid`, `setuid`, `sys_chroot`) |
+| `zerotier` | yes | 1 (`net_admin`) |
 | `wikijs` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `wikijs-postgres` | yes | **none** + `User=70` |
 | `outline` | yes | **none** + `UserNS=keep-id:uid=1001,gid=1001` |
@@ -1917,6 +1918,10 @@ Resilio Sync (`docker.io/resilio/sync`, official image, closed-source, tag `2.8.
 ### openssh-server
 
 The linuxserver.io build (`lscr.io/linuxserver/openssh-server`, release tags `10.3_p1-r2-ls247`; the project publishes no image). Measured (2026-12-19, ssh from the host with a key): `DropCapability=ALL` needs `CHOWN`, `SETUID`, `SETGID` (s6-overlay) and `SYS_CHROOT` (sshd's privilege separation; without it every connection ends in `chroot("/var/empty"): Operation not permitted [preauth]` and `Connection reset by peer`). `PUID=0`/`PGID=0` is the host user in rootless, as in the other linuxserver apps. `ReadOnly=true` is refused: `usermod: /etc/passwd.87: Read-only file system`. Password sign-in and `sudo` are off by default; the public key comes from `PUBLIC_KEY`. The image's own sshd listens on 2222, published on the host as 2222 (the host's own SSH keeps 22).
+
+### zerotier
+
+A ZeroTier node (`docker.io/zyclonite/zerotier`, tags `1.16.2`; the official `zerotier/zerotier` image stopped at 1.14.2 in November 2024, the project's release is 1.16.2). Measured (2026-12-19, the image by hand and then through the Quadlet generator's command line): `ReadOnly=true` with `Tmpfs=/tmp:size=64M` and `Tmpfs=/run:size=16M`, `DropCapability=ALL` with only `NET_ADMIN` and `/dev/net/tun` work as root (the host user in rootless); the node came `ONLINE`, joined a network from the empty `networks.d/<id>.conf` file the unit's `Exec` makes for each ID in `ZT_NETWORKS`, and created its `zt…` interface. The interface exists only in the container's network namespace: peers reach the container, not the host or the other apps (nothing routes into the host in rootless). Health is `zerotier-cli info` reporting `ONLINE`. The identity (`identity.secret`) and the node's token are in the volume. Port 9993/udp is published for direct peer connections; without it the node still works through ZeroTier's relays.
 
 ### unpackerr
 
