@@ -1,0 +1,45 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Libredesk",
+  "short_desc": {
+    "en": "A support desk with a shared inbox and live chat.",
+    "pt": "Uma central de suporte com caixa compartilhada e chat."
+  },
+  "description": {
+    "en": "An open source customer support desk, a lightweight alternative to Zendesk, Intercom and Chatwoot. Customer e-mail and chat land in one shared inbox where agents handle them as conversations: assign them to people or teams, tag, prioritize, snooze, add private notes and canned replies, and follow SLAs. It has a live chat widget for your site, automation rules, round-robin auto-assignment, roles and permissions, a knowledge-style macro library, webhooks, a REST API, OIDC sign-in and an optional AI assistant. Three containers: Libredesk (a single Go binary), PostgreSQL and Redis",
+    "pt": "Uma central de suporte ao cliente open source, alternativa leve ao Zendesk, Intercom e Chatwoot. Os e-mails e chats dos clientes caem numa só caixa compartilhada, onde a equipe os trata como conversas: atribua a pessoas ou times, marque, priorize, adie, adicione notas privadas e respostas prontas e acompanhe SLAs. Tem um widget de chat ao vivo para o seu site, regras de automação, atribuição automática em rodízio, papéis e permissões, uma biblioteca de macros, webhooks, uma API REST, login por OIDC e um assistente de IA opcional. Três containers: o Libredesk (um único binário em Go), o PostgreSQL e o Redis"
+  },
+  "author": "Abhinav Raut",
+  "website": "https://libredesk.io/",
+  "source": "https://github.com/abhinavxd/libredesk",
+  "docs": "https://docs.libredesk.io/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["chat", "email"],
+  "secrets": {
+    "libredesk-db-password": "rand-hex 24",
+    "libredesk-encryption-key": "rand-alnum 32",
+    "libredesk-system-password": "shell printf 'Ld1!%s' \"$(openssl rand -hex 10)\""
+  },
+  "config": {
+    ".env.example": "%h/.config/containers/env/libredesk.env",
+    "libredesk-postgres.env.example": "%h/.config/containers/env/libredesk-postgres.env"
+  },
+  "login": { "user": "System", "password": "libredesk-system-password" },
+  "icon": { "bg": "#27272a" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "libredesk": { "upstream": "abhinavxd/libredesk", "image": "v{version}" },
+    "libredesk-postgres": {
+      "upstream": "compose:abhinavxd/libredesk:docker-compose.yml",
+      "db": {
+        "kind": "postgres",
+        "user": "libredesk",
+        "database": "libredesk",
+        "password": "libredesk-db-password"
+      }
+    },
+    "libredesk-redis": { "upstream": "-", "db": { "kind": "redis" } }
+  }
+}

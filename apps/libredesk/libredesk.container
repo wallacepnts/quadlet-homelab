@@ -1,0 +1,47 @@
+[Unit]
+Description=Libredesk (customer support desk: shared inbox, tickets and live chat)
+After=libredesk-postgres.service libredesk-redis.service
+Requires=libredesk-postgres.service libredesk-redis.service
+
+[Container]
+Image=docker.io/libredesk/libredesk
+ContainerName=libredesk
+Exec=-c "./libredesk --install --idempotent-install --yes && ./libredesk --upgrade --yes && exec ./libredesk"
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+Network=libredesk-net.network
+PublishPort=8351:9000
+
+EnvironmentFile=%h/.config/containers/env/libredesk.env
+Secret=libredesk-db-password,type=env,target=LIBREDESK_DB__PASSWORD
+Secret=libredesk-encryption-key,type=env,target=LIBREDESK_APP__ENCRYPTION_KEY
+Secret=libredesk-system-password,type=env,target=LIBREDESK_SYSTEM_USER_PASSWORD
+
+Volume=%h/.config/containers/volumes/libredesk/uploads:/libredesk/uploads:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q -O /dev/null http://127.0.0.1:9000/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=90s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=libredesk
+Label=tsdproxy.port.web=443/https:9000/http
+
+[Service]
+Restart=always
+TimeoutStartSec=150
+
+[Install]
+WantedBy=default.target

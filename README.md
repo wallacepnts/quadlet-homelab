@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-329 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+330 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (542 of the 555 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (545 of the 558 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -324,6 +324,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/lazylibrarian/icon.png" width="48" height="48" alt=""> | [LazyLibrarian](./apps/lazylibrarian) | Follows authors and downloads their books. |
 | <img src="./apps/ldap-auth/icon.svg" width="48" height="48" alt=""> | [LDAP Auth](./apps/ldap-auth) | A login page and LDAP check for nginx. |
 | <img src="./apps/librechat/icon.svg" width="48" height="48" alt=""> | [LibreChat](./apps/librechat) | A chat interface for many AI providers, in one place. |
+| <img src="./apps/libredesk/icon.png" width="48" height="48" alt=""> | [Libredesk](./apps/libredesk) | A support desk with a shared inbox and live chat. |
 | <img src="./apps/librenms/icon.svg" width="48" height="48" alt=""> | [LibreNMS](./apps/librenms) | Network monitoring by SNMP: devices, graphs and alerts. |
 | <img src="./apps/librespeed/icon.svg" width="48" height="48" alt=""> | [LibreSpeed](./apps/librespeed) | A speed test of your own network. |
 | <img src="./apps/libretranslate/icon.svg" width="48" height="48" alt=""> | [LibreTranslate](./apps/libretranslate) | A translation service that runs on your own server. |

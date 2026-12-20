@@ -1,0 +1,34 @@
+[Unit]
+Description=Libredesk Redis (queues and cache)
+
+[Container]
+Image=docker.io/library/redis:7.4.8-alpine
+ContainerName=libredesk-redis
+Exec=redis-server --save "" --appendonly yes --dir /data
+
+Network=libredesk-net.network
+NetworkAlias=redis
+
+Volume=%h/.config/containers/volumes/libredesk/redis:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=16M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL redis-cli -h 127.0.0.1 -p 6379 ping | grep -q PONG || exit 1
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=5s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target
