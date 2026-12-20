@@ -1144,6 +1144,23 @@ def scenario_import(tmp):
     r = run("--import-image", "a b", "--name", "zzimg", "--prefix", home, expected=1)
     check("image" in r.stdout + r.stderr, "import-image: a bad image is refused")
     check(not (ROOT / "apps" / "zzimg").exists(), "import-image: leaves no folder")
+    # several services: a network of their own, <name>-<service> units, the dependency, a secret shared by what reads the same value
+    varios = Path(tmp, "varios.yml")
+    varios.write_text("services:\n  web:\n    image: nginx:1.27\n    ports: ['8090:80']\n    depends_on: [db]\n    environment:\n      DB_HOST: db\n"
+                      "  db:\n    image: postgres:16.4\n    environment:\n      POSTGRES_PASSWORD: secretvalue\n    volumes: [pg:/var/lib/postgresql/data]\n"
+                      "volumes:\n  pg:\n")
+    r = run("--import", str(varios), "--name", "zzmulti", "--apply", "--prefix", home)
+    pasta = Path(home, ".config/containers/systemd/zzmulti")
+    web = (pasta / "zzmulti.container").read_text() if (pasta / "zzmulti.container").is_file() else ""
+    db = (pasta / "zzmulti-db.container").read_text() if (pasta / "zzmulti-db.container").is_file() else ""
+    check((pasta / "zzmulti-net.network").is_file() and "Network=zzmulti-net.network" in db, "import: several services get a network of their own")
+    check("ContainerName=zzmulti-db" in db and "zzmulti-db.service" in web, "import: the second service is <name>-<service>, and the first waits for it")
+    check("NetworkAlias=db" in db and "PublishPort" not in db, "import: services reach each other by the compose's name; only the published one has a port")
+    check("Secret=zzmulti-db-postgres-password" in db, "import: the database password becomes a secret")
+    check("volumes/zzmulti/pg" in db, "import: the named volume is a folder of the app")
+    check(("PidsLimit=" in web and "PidsLimit=" in db) and "NoNewPrivileges=true" in db, "import: every unit has the base hardening")
+    run("zzmulti", "--remove", "--purge", "--apply", "--prefix", home, stdin="zzmulti\n")
+    check(not (ROOT / "apps" / "zzmulti").exists() and not pasta.exists(), "import: removing the stack takes every unit and the folder")
     for nome, corpo, msg in (("zzbuild", "services:\n  a:\n    build: .\n", "build"),
                              ("zzpriv", "services:\n  a:\n    image: nginx:1.27\n    privileged: true\n", "privileged"),
                              ("zzsock", "services:\n  a:\n    image: nginx:1.27\n    volumes: ['/var/run/docker.sock:/s']\n", "sock")):

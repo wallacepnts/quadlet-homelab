@@ -1786,6 +1786,47 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   aplicarRede.listeners.click(); await esperar(1200);
   const envNet = posts.slice(antesNet).find((x) => x.rota === "/api/network");
   confere(envNet && envNet.corpo.mode === "headscale" && envNet.corpo.tailnet === "casa" && envNet.corpo.server_url === "http://192.168.1.10:8093", `Rede: Aplicar manda a escolha (${JSON.stringify(envNet && envNet.corpo)})`);
+  // install from a compose file or an image: the form writes the compose, the preview and the install take the box as it is
+  { const bloco = [...$("s-body").walk()].find((e) => e.tag === "div" && e.kids.some((c) => c.tag === "strong" && /Instalar a partir de um arquivo Docker Compose/.test(c.textContent)));
+    confere(!!bloco && /ou comece por uma imagem/.test(bloco.textContent), "Importar: o bloco de compose e o formulário de imagem existem");
+    const por = (rot) => [...bloco.walk()].find((e) => e.attrs["aria-label"] === rot);
+    const caixa = por("compose.yml"), nomeApp = por("Nome do app (minúsculas, dígitos, -)");
+    rotas["/api/import/search"] = { results: [{ name: "Nginx/Web", description: "x", stars: 5, official: true }] };
+    porTexto(bloco, "Buscar")[0].listeners.click(); await esperar(60);
+    confere(posts.some((x) => x.rota === "/api/import/search") && porTexto(bloco, "Nginx/Web ★5 ✓").length === 1, "Importar: a busca no Docker Hub lista o resultado");
+    porTexto(bloco, "Nginx/Web ★5 ✓")[0].listeners.click();
+    confere(por("Imagem (nome:tag)").value === "Nginx/Web:latest" && nomeApp.value === "web", "Importar: escolher um resultado preenche a imagem e o nome");
+    por("Imagem (nome:tag)").value = "nginx:1.27";
+    por("Portas, uma por linha (host:container)").value = "8080:80\n";
+    por("Volumes, um por linha (nome:/caminho no container)").value = "data:/data";
+    por("Variáveis, uma por linha (CHAVE=valor)").value = "A=b\n\nC=d";
+    por("Limite de memória (512m)").value = "256m";
+    rotas["/api/import/compose"] = { compose: "services:\n  app:\n    image: \"nginx:1.27\"\n" };
+    const antesI = posts.length;
+    porTexto(bloco, "Escrever o compose")[0].listeners.click(); await esperar(60);
+    const env1 = posts.slice(antesI).find((x) => x.rota === "/api/import/compose");
+    confere(env1 && env1.corpo.image === "nginx:1.27" && env1.corpo.ports.join() === "8080:80" && env1.corpo.env.join() === "A=b,C=d" && env1.corpo.volumes.join() === "data:/data" && env1.corpo.memory === "256m",
+      `Importar: o formulário manda imagem, portas, volumes e variáveis, sem linhas vazias (${JSON.stringify(env1 && env1.corpo)})`);
+    confere(/image: "nginx:1.27"/.test(caixa.value), "Importar: o compose gerado vai para a caixa");
+    nomeApp.value = "meuweb";
+    rotas["/api/import/preview"] = { ok: true, text: "meuweb: 1 service(s), main unit `meuweb`" };
+    const antesP = posts.length;
+    porTexto(bloco, "Prévia")[0].listeners.click(); await esperar(60);
+    const env2 = posts.slice(antesP).find((x) => x.rota === "/api/import/preview");
+    confere(env2 && env2.corpo.name === "meuweb" && env2.corpo.compose === caixa.value && /1 service/.test(bloco.textContent), "Importar: a prévia manda o nome e a caixa, e mostra a resposta");
+    rotas["/api/import/install"] = { job: "ji" }; rotas["/api/job/ji"] = { output: "meuweb: pronto\n", next: 1, rc: 0 };
+    const antesJ = posts.length;
+    porTexto(bloco, "Instalar")[0].listeners.click(); await esperar(1200);
+    confere(posts.slice(antesJ).some((x) => x.rota === "/api/import/install" && x.corpo.name === "meuweb") && /meuweb: pronto/.test(bloco.textContent), "Importar: Instalar roda o job e mostra o que ele diz");
+    rotas["/api/import/harden"] = { job: "jh" }; rotas["/api/job/jh"] = { output: "meuweb: accepted 2\n", next: 1, rc: 0 };
+    const antesH = posts.length;
+    porTexto(bloco, "Testar endurecimento")[0].listeners.click(); await esperar(1200);
+    confere(posts.slice(antesH).some((x) => x.rota === "/api/import/harden" && x.corpo.name === "meuweb") && /accepted 2/.test(bloco.textContent), "Importar: Testar endurecimento roda a sonda do app nomeado");
+    rotas["/api/import/preview"] = null;
+    delete rotas["/api/import/preview"];
+    porTexto(bloco, "Prévia")[0].listeners.click(); await esperar(60);
+    confere(/404/.test(bloco.textContent), "Importar: um erro do servidor aparece no lugar da prévia");
+  }
   rotas["/api/network"] = { ...rotas["/api/network"], mode: "tailscale" };
   // appearance: picking applies at once, on <html>, and is saved on the server
   confere(/Aparência/.test($("s-body").textContent) && /Cor de destaque/.test($("s-body").textContent) && /Imagem de fundo/.test($("s-body").textContent), "Configurações: seção de aparência");
