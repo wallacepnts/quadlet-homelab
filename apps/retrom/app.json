@@ -13,7 +13,7 @@
   "architectures": ["amd64", "arm64"],
   "category": "Media",
   "tags": ["games"],
-  "icon": { "bg": "#0e0d1c" },
+  "icon": { "tone": "full" },
   "backup": { "mode": "stop" },
   "units": { "retrom": { "upstream": "JMBeresford/retrom" } }
 }

@@ -433,7 +433,7 @@ aqui.
 | <img src="../../apps/recyclarr/icon.svg" width="48" height="48" alt=""> | [Recyclarr](../../apps/recyclarr) | Perfis do TRaSH Guides para o Sonarr e o Radarr. |
 | <img src="../../apps/resilio-sync/icon.svg" width="48" height="48" alt=""> | [Resilio Sync](../../apps/resilio-sync) | Sincroniza pastas entre aparelhos, sem nuvem. |
 | <img src="../../apps/reticulum/icon.svg" width="48" height="48" alt=""> | [Reticulum](../../apps/reticulum) | Uma pilha de rede mesh que funciona sobre qualquer enlace. |
-| <img src="../../apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](../../apps/retrom) | Uma biblioteca para os seus jogos retrô. |
+| <img src="../../apps/retrom/icon.svg" width="48" height="48" alt=""> | [Retrom](../../apps/retrom) | Uma biblioteca para os seus jogos retrô. |
 | <img src="../../apps/romarr/icon.svg" width="48" height="48" alt=""> | [ROMarr](../../apps/romarr) | O *arr dos jogos: acha e organiza ROMs. |
 | <img src="../../apps/romm/icon.svg" width="48" height="48" alt=""> | [RomM](../../apps/romm) | Sua biblioteca de ROMs de jogos, com um player no navegador. |
 | <img src="../../apps/rsnapshot/icon.svg" width="48" height="48" alt=""> | [rsnapshot](../../apps/rsnapshot) | Cópias agendadas de uma pasta. |

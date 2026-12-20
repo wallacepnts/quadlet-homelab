@@ -432,7 +432,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/recyclarr/icon.svg" width="48" height="48" alt=""> | [Recyclarr](./apps/recyclarr) | TRaSH Guides profiles for Sonarr and Radarr. |
 | <img src="./apps/resilio-sync/icon.svg" width="48" height="48" alt=""> | [Resilio Sync](./apps/resilio-sync) | Sync folders between devices, no cloud. |
 | <img src="./apps/reticulum/icon.svg" width="48" height="48" alt=""> | [Reticulum](./apps/reticulum) | A mesh network stack that works over any link. |
-| <img src="./apps/retrom/icon.webp" width="48" height="48" alt=""> | [Retrom](./apps/retrom) | A library for your retro games. |
+| <img src="./apps/retrom/icon.svg" width="48" height="48" alt=""> | [Retrom](./apps/retrom) | A library for your retro games. |
 | <img src="./apps/romarr/icon.svg" width="48" height="48" alt=""> | [ROMarr](./apps/romarr) | The *arr for games: finds and files ROMs. |
 | <img src="./apps/romm/icon.svg" width="48" height="48" alt=""> | [RomM](./apps/romm) | Your game ROM library, with a browser player. |
 | <img src="./apps/rsnapshot/icon.svg" width="48" height="48" alt=""> | [rsnapshot](./apps/rsnapshot) | Scheduled snapshots of a folder. |

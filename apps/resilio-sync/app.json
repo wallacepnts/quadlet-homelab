@@ -18,7 +18,6 @@
   "category": "Files",
   "tags": ["sync", "storage"],
   "config": { ".env.example": "%h/.config/containers/env/resilio-sync.env" },
-  "icon": { "bg": "#1e88e5" },
   "backup": { "mode": "stop" },
   "units": { "resilio-sync": { "upstream": "-" } }
 }
