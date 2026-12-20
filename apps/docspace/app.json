@@ -28,7 +28,7 @@
     "docspace-opensearch.env.example": "%h/.config/containers/env/docspace-opensearch.env",
     "docspace-docs.env.example": "%h/.config/containers/env/docspace-docs.env"
   },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "tone": "full" },
   "backup": { "mode": "stop" },
   "units": {
     "docspace": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$" },

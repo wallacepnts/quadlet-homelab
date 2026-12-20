@@ -374,7 +374,7 @@ aqui.
 | <img src="../../apps/ombi/icon.svg" width="48" height="48" alt=""> | [Ombi](../../apps/ombi) | Deixa seus usuários pedirem filmes e séries. |
 | <img src="../../apps/omni-tools/icon.png" width="48" height="48" alt=""> | [Omni Tools](../../apps/omni-tools) | Ferramentas úteis que rodam no seu navegador. |
 | <img src="../../apps/onlyoffice/icon.svg" width="48" height="48" alt=""> | [ONLYOFFICE Docs](../../apps/onlyoffice) | Editores de documentos para o Nextcloud e outros. |
-| <img src="../../apps/docspace/icon.svg" width="48" height="48" alt=""> | [ONLYOFFICE DocSpace](../../apps/docspace) | Salas para guardar, compartilhar e coeditar arquivos. |
+| <img src="../../apps/docspace/icon.png" width="48" height="48" alt=""> | [ONLYOFFICE DocSpace](../../apps/docspace) | Salas para guardar, compartilhar e coeditar arquivos. |
 | <img src="../../apps/openwebui/icon.svg" width="48" height="48" alt=""> | [Open WebUI](../../apps/openwebui) | Uma interface de chat para modelos de IA. |
 | <img src="../../apps/opengist/icon.svg" width="48" height="48" alt=""> | [Opengist](../../apps/opengist) | Seu próprio Gist: compartilhe trechos como repositórios Git. |
 | <img src="../../apps/opengym/icon.svg" width="48" height="48" alt=""> | [openGym](../../apps/opengym) | Um registro de treinos e de peso: rotinas e exercícios. |

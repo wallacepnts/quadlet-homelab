@@ -373,7 +373,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/ombi/icon.svg" width="48" height="48" alt=""> | [Ombi](./apps/ombi) | Lets your users request movies and shows. |
 | <img src="./apps/omni-tools/icon.png" width="48" height="48" alt=""> | [Omni Tools](./apps/omni-tools) | Handy tools that run in your browser. |
 | <img src="./apps/onlyoffice/icon.svg" width="48" height="48" alt=""> | [ONLYOFFICE Docs](./apps/onlyoffice) | Document editors for Nextcloud and others. |
-| <img src="./apps/docspace/icon.svg" width="48" height="48" alt=""> | [ONLYOFFICE DocSpace](./apps/docspace) | Rooms to store, share and co-edit files. |
+| <img src="./apps/docspace/icon.png" width="48" height="48" alt=""> | [ONLYOFFICE DocSpace](./apps/docspace) | Rooms to store, share and co-edit files. |
 | <img src="./apps/openwebui/icon.svg" width="48" height="48" alt=""> | [Open WebUI](./apps/openwebui) | A chat interface for AI models. |
 | <img src="./apps/opengist/icon.svg" width="48" height="48" alt=""> | [Opengist](./apps/opengist) | Your own Gist: share snippets as Git repos. |
 | <img src="./apps/opengym/icon.svg" width="48" height="48" alt=""> | [openGym](./apps/opengym) | A gym and body-weight tracker: routines and workouts. |
