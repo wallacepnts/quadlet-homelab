@@ -1,0 +1,48 @@
+[Unit]
+Description=Orcah Studio (video knowledge base: search your videos and scenes in plain language)
+After=orcah-studio-postgres.service orcah-studio-redis.service orcah-studio-chroma.service
+Requires=orcah-studio-postgres.service orcah-studio-redis.service orcah-studio-chroma.service
+Wants=orcah-studio-jobs.service orcah-studio-ml.service
+
+[Container]
+Image=ghcr.io/iliashad/edit-mind-web:latest@sha256:40f5a94d96a9aa0e40fcadb80d09b9c82684455ce2c22d301182e8c9cbf6d6c8
+ContainerName=orcah-studio
+Exec=-c "export DATABASE_URL=postgresql://orcah:$$DB_PASSWORD@postgres:5432/app && pnpm --filter prisma migrate:deploy && pnpm --filter db seed && exec pnpm --filter web start --host 0.0.0.0 --port 3745"
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+Network=orcah-studio-net.network
+NetworkAlias=web
+PublishPort=8345:3745
+
+EnvironmentFile=%h/.config/containers/env/orcah-studio.env
+Secret=orcah-studio-db-password,type=env,target=DB_PASSWORD
+Secret=orcah-studio-session-secret,type=env,target=SESSION_SECRET
+Secret=orcah-studio-encryption-key,type=env,target=ENCRYPTION_KEY
+
+Volume=${ORCAH_STUDIO_MEDIA_DIR}:/media/videos:ro,z
+Volume=%h/.config/containers/volumes/orcah-studio/data:/app/data:z
+
+DropCapability=ALL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3745/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=120s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=orcah-studio
+Label=tsdproxy.port.web=443/https:3745/http
+
+[Service]
+Restart=always
+TimeoutStartSec=200
+
+[Install]
+WantedBy=default.target

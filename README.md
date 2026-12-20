@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-324 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+325 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (525 of the 538 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (531 of the 544 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -382,6 +382,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/openwa/icon.svg" width="48" height="48" alt=""> | [OpenWA](./apps/openwa) | Send WhatsApp messages from your other apps. |
 | <img src="./apps/opnform/icon.svg" width="48" height="48" alt=""> | [OpnForm](./apps/opnform) | A form builder: surveys, quizzes and sign-ups. |
 | <img src="./apps/optistack/icon.svg" width="48" height="48" alt=""> | [OptiStack](./apps/optistack) | Track supplements and check for interactions. |
+| <img src="./apps/orcah-studio/icon.svg" width="48" height="48" alt=""> | [Orcah Studio](./apps/orcah-studio) | Search your videos and scenes in plain language. |
 | <img src="./apps/outline/icon.svg" width="48" height="48" alt=""> | [Outline](./apps/outline) | A fast, collaborative knowledge base for your team. |
 | <img src="./apps/overtchat/icon.svg" width="48" height="48" alt=""> | [OvertChat](./apps/overtchat) | A simpler self-hosted chat for your own models. |
 | <img src="./apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](./apps/owncloud) | Your own cloud for files. |

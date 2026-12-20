@@ -1,0 +1,35 @@
+[Unit]
+Description=Orcah Studio ML service (transcription, faces and objects in the videos)
+
+[Container]
+Image=ghcr.io/iliashad/edit-mind-ml:latest@sha256:98245f9a94020a43c557da02e0c501103fe32086875951609dacd01465b920b4
+ContainerName=orcah-studio-ml
+
+Network=orcah-studio-net.network
+NetworkAlias=ml
+
+EnvironmentFile=%h/.config/containers/env/orcah-studio.env
+EnvironmentFile=%h/.config/containers/env/orcah-studio-ml.env
+
+Volume=${ORCAH_STUDIO_MEDIA_DIR}:/media/videos:ro,z
+Volume=%h/.config/containers/volumes/orcah-studio/data:/app/data:z
+Volume=%h/.config/containers/volumes/orcah-studio/models:/ml-models:z
+
+DropCapability=ALL
+PidsLimit=1024
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL python -c "import socket; socket.create_connection(('127.0.0.1', 8765), 3)"
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=900s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=930
+
+[Install]
+WantedBy=default.target

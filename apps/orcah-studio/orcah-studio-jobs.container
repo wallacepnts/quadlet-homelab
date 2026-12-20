@@ -1,0 +1,42 @@
+[Unit]
+Description=Orcah Studio background jobs (the queue that indexes the videos)
+After=orcah-studio-postgres.service orcah-studio-redis.service orcah-studio-chroma.service orcah-studio-ml.service
+Requires=orcah-studio-postgres.service orcah-studio-redis.service orcah-studio-chroma.service orcah-studio-ml.service
+
+[Container]
+Image=ghcr.io/iliashad/edit-mind-background-jobs:latest@sha256:5a4e05a90bc5d261629396433742a76c8015b7cb4d13ec057be9188b3760fce9
+ContainerName=orcah-studio-jobs
+Exec=-c "export DATABASE_URL=postgresql://orcah:$$DB_PASSWORD@postgres:5432/app && exec pnpm --filter background-jobs start"
+Entrypoint=/bin/sh
+
+Network=orcah-studio-net.network
+NetworkAlias=background-jobs
+
+EnvironmentFile=%h/.config/containers/env/orcah-studio.env
+Secret=orcah-studio-db-password,type=env,target=DB_PASSWORD
+Secret=orcah-studio-session-secret,type=env,target=SESSION_SECRET
+Secret=orcah-studio-encryption-key,type=env,target=ENCRYPTION_KEY
+
+Volume=${ORCAH_STUDIO_MEDIA_DIR}:/media/videos:rw,z
+Volume=%h/.config/containers/volumes/orcah-studio/data:/app/data:z
+Volume=%h/.config/containers/volumes/orcah-studio/models:/app/ml-models:z
+Volume=%h/.config/containers/volumes/orcah-studio/models:/ml-models:z
+
+DropCapability=ALL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:4000/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=120s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=200
+
+[Install]
+WantedBy=default.target

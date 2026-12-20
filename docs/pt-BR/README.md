@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-324 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+325 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (525 das 538 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (531 das 544 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -383,6 +383,7 @@ aqui.
 | <img src="../../apps/openwa/icon.svg" width="48" height="48" alt=""> | [OpenWA](../../apps/openwa) | Envie mensagens de WhatsApp a partir dos seus outros apps. |
 | <img src="../../apps/opnform/icon.svg" width="48" height="48" alt=""> | [OpnForm](../../apps/opnform) | Um construtor de formulários: pesquisas, quizzes e inscrições. |
 | <img src="../../apps/optistack/icon.svg" width="48" height="48" alt=""> | [OptiStack](../../apps/optistack) | Controle suplementos e confira interações. |
+| <img src="../../apps/orcah-studio/icon.svg" width="48" height="48" alt=""> | [Orcah Studio](../../apps/orcah-studio) | Busque em seus vídeos e cenas com linguagem natural. |
 | <img src="../../apps/outline/icon.svg" width="48" height="48" alt=""> | [Outline](../../apps/outline) | Uma base de conhecimento rápida e colaborativa para a equipe. |
 | <img src="../../apps/overtchat/icon.svg" width="48" height="48" alt=""> | [OvertChat](../../apps/overtchat) | Um chat auto-hospedado mais simples para os seus modelos. |
 | <img src="../../apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](../../apps/owncloud) | A sua própria nuvem de arquivos. |

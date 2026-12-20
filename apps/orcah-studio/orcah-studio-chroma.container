@@ -1,0 +1,32 @@
+[Unit]
+Description=Orcah Studio Chroma (the vector database of the embeddings)
+
+[Container]
+Image=docker.io/chromadb/chroma:1.3.5
+ContainerName=orcah-studio-chroma
+
+Network=orcah-studio-net.network
+NetworkAlias=chroma
+
+EnvironmentFile=%h/.config/containers/env/orcah-studio-chroma.env
+
+Volume=%h/.config/containers/volumes/orcah-studio/chroma:/data:Z
+
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL bash -c 'exec 3<>/dev/tcp/127.0.0.1/8000' || exit 1
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=20s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target
