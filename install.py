@@ -6615,6 +6615,105 @@ def run_import(origem, nome, home, apply, texto=None):
     return nome
 
 
+def probe_health(unit, cname):
+    """unit_health, with a container that has no healthcheck ('up') counted as running, which wait_healthy takes as good after a few quiet seconds."""
+    h = unit_health(unit, cname)
+    return "running" if h == "up" else h
+
+
+HARDEN_STEPS = (("DropCapability=ALL",), ("ReadOnly=true", "Tmpfs=/tmp:size=64M"))
+
+
+def refusal_reason(unit, desde):
+    """What the unit said when it did not come up: the lines of its journal that name an error, else the last ones."""
+    r = subprocess.run(["journalctl", "--user", "-u", unit, "--since", desde, "-n", "40", "--no-pager", "-o", "cat"],
+                       capture_output=True, text=True)
+    linhas = [l.strip() for l in r.stdout.splitlines() if l.strip()]
+    ruins = [l for l in linhas if re.search(r"error|denied|not permitted|read-only|cannot|failed|fatal|panic", l, re.I)]
+    return " | ".join((ruins or linhas)[-3:])[:300] or "did not become healthy"
+
+
+def run_harden(app, home, apply):
+    """`qh <app> --harden`: tries, unit by unit, DropCapability=ALL and ReadOnly=true+Tmpfs on the running app, keeps what comes
+    up healthy and records what was refused with the error (the measurement of CLAUDE.md's "Hardening de serviço novo")."""
+    reg = instances.load(home)
+    rec = reg.get(app)
+    if not rec or "import" not in rec:
+        raise SystemExit(f"{app}: " + loc("--harden is for apps made by --import"))
+    svc = Service(app, home if SANDBOX else None)
+    unidades = [u for u in svc.units if u.suffix == ".container"]
+    say(f"{app}: " + loc("will try, one unit at a time:") + " " + "; ".join("+".join(x) for x in HARDEN_STEPS))
+    if not apply or SANDBOX:
+        say(loc("(dry run: add --apply to restart the units and measure)") if not apply else "(sandbox, not executed)")
+        return 0
+    instalados = {p.name: p for p in svc.installed()}
+    principal = app
+    aceito, recusado = {}, {}
+    for u in unidades:
+        nome = u.stem
+        host = instalados.get(u.name)
+        if host is None:
+            raise SystemExit(f"{nome}: " + loc("not installed; install the app first"))
+        texto = host.read_text()
+        m = re.search(r"^ContainerName=(\S+)", texto, re.M)
+        cname = m.group(1) if m else nome
+        tm = re.search(r"^TimeoutStartSec=(\d+)", texto, re.M)
+        espera = (int(tm.group(1)) if tm else 60) + 15
+        dropin = host.parent / f"{u.name}.d"
+        arq = dropin / "95-probe.conf"
+        ok = []
+        for passo in HARDEN_STEPS:
+            candidatas = [*ok, *passo]
+            dropin.mkdir(exist_ok=True)
+            arq.write_text("[Container]\n" + "\n".join(candidatas) + "\n")
+            desde = time.strftime("%Y-%m-%d %H:%M:%S")
+            say(f"  {nome}: " + "+".join(passo) + " ...")
+            run(["systemctl", "--user", "daemon-reload"])
+            subprocess.run(["systemctl", "--user", "reset-failed", nome], capture_output=True)
+            subprocess.run(["systemctl", "--user", "restart", nome], capture_output=True)
+            subprocess.run(["systemctl", "--user", "start", principal], capture_output=True)
+            bom, porque = wait_healthy({nome: cname}, espera, health=probe_health)
+            if bom:
+                ok = candidatas
+                say("    " + green(loc("accepted")))
+            else:
+                motivo = refusal_reason(nome, desde)
+                recusado.setdefault(nome, {})["+".join(passo)] = motivo
+                say("    " + red(loc("refused")) + f": {motivo}")
+        shutil.rmtree(dropin, ignore_errors=True)
+        run(["systemctl", "--user", "daemon-reload"])
+        if ok:
+            aceito[u.name] = ok
+    # keep what came up: into the record (the folder is rebuilt from it) and into the unit on the host
+    files = dict(rec["import"]["files"])
+    for arquivo, linhas in aceito.items():
+        corpo = files[arquivo].rstrip("\n")
+        corpo = corpo.replace("\n[Install]", "\n" + "\n".join(linhas) + "\n\n[Install]", 1) if "\n[Install]" in corpo else corpo + "\n" + "\n".join(linhas)
+        files[arquivo] = qhui.format_unit(corpo + "\n")
+    files["hardening.json"] = json.dumps({"tested": time.strftime("%Y-%m-%d"), "accepted": aceito, "refused": recusado}, indent=2) + "\n"
+    antigo = {n: p.read_text() for n, p in instalados.items()}
+    rec["import"]["files"] = files
+    instances.save(home, reg)
+    write_import(APPS / app, files)
+    for arquivo in aceito:
+        instalados[arquivo].write_text(files[arquivo])
+    run(["systemctl", "--user", "daemon-reload"])
+    if aceito:
+        for u in unidades:
+            subprocess.run(["systemctl", "--user", "restart", u.stem], capture_output=True)
+        subprocess.run(["systemctl", "--user", "start", principal], capture_output=True)
+        bom, porque = wait_healthy({u.stem: u.stem for u in unidades}, 180, health=probe_health)
+        if not bom:
+            for n, t in antigo.items():
+                instalados[n].write_text(t)
+            run(["systemctl", "--user", "daemon-reload"])
+            subprocess.run(["systemctl", "--user", "restart", principal], capture_output=True)
+            raise SystemExit(f"{app}: " + loc("the units together did not come up with the accepted hardening; the previous units were put back") + f" ({porque})")
+    say(f"{app}: " + loc("accepted") + f" {sum(len(v) for v in aceito.values())}, " + loc("refused") + f" {sum(len(v) for v in recusado.values())}"
+        + " (" + loc("recorded in the app folder") + ": hardening.json)")
+    return 0
+
+
 def forget_instance(home, nome):
     reg = instances.load(home)
     if reg.pop(nome, None) is not None:
@@ -7377,6 +7476,8 @@ def main():
     ap.add_argument("--import", dest="import_file", metavar="FILE",
                     help=loc("install a Docker Compose file (or - for stdin) as an app of its own; needs --name"))
     ap.add_argument("--name", metavar="NAME", help=loc("with --import or --import-image: the name of the new app"))
+    ap.add_argument("--harden", action="store_true",
+                    help=loc("an app made by --import: try DropCapability=ALL and ReadOnly on each unit, keep what stays healthy, record what is refused; use with --apply"))
     ap.add_argument("--import-image", dest="import_image", metavar="IMAGE",
                     help=loc("install one image as an app of its own (a one-service compose is made for it); needs --name"))
     ap.add_argument("--port", action="append", default=[], metavar="HOST:CONTAINER", help=loc("with --import-image: a published port"))
@@ -7479,6 +7580,11 @@ def main():
         if a.update or a.backup or a.restore or a.remove:
             ap.error(loc("--instance creates an instance; to act on one, name it: <app>-NAME"))
         a.app = [create_instance(find_app(a.app[0])[0], a.instance, casa_inst, a.apply, draft=bool(variante) and not a.apply)]
+
+    if a.harden:
+        if len(a.app) != 1:
+            ap.error(loc("--harden takes exactly one app"))
+        return run_harden(a.app[0], casa_inst, a.apply)
 
     if a.status:
         return show_status(a.app or None, a.prefix)

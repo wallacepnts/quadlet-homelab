@@ -483,3 +483,10 @@ The record is kept in `instances.json` (the folder is rebuilt from it on every r
 From an image, with no compose file: the same panel block has **…or start from an image** (search Docker Hub, then image,
 ports, volumes, variables, restart and limits; it writes the compose into the box and the rest is the same), and in the
 terminal `qh --import-image nginx:1.27 --name myapp --port 8080:80 --volume data:/data --env KEY=value --mem-limit 512m --cpu-limit 1 --apply`.
+
+**Hardening probe.** `qh <name> --harden --apply` (panel: **Test hardening**) tries, unit by unit, `DropCapability=ALL` and
+`ReadOnly=true` + `Tmpfs=/tmp`, restarts the unit and waits for it to be healthy; what stays healthy is kept in the unit
+(and in the app's record), what fails is recorded with the error in `hardening.json` in the app folder. Run it on an
+installed app: it restarts its containers. It does not try `User=` (it needs a `podman unshare chown` of each volume) and
+does not add capabilities back (a container that binds a port below 1024 is refused for `DropCapability=ALL`; add
+`AddCapability=NET_BIND_SERVICE` by hand, as in the conventions).

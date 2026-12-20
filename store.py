@@ -5625,6 +5625,15 @@ class Handler(BaseHTTPRequestHandler):
                     d.get("memory") or "", d.get("cpus") or "")})
             except (CI.Unsupported, ValueError, OSError) as e:
                 return self._json(400, {"error": str(e)})
+        if url.path == "/api/import/harden":
+            # The probe of an imported app: DropCapability=ALL and ReadOnly tried unit by unit, what stays healthy is kept.
+            nome = d.get("name")
+            if not isinstance(nome, str) or not NOME.match(nome) or "import" not in I.instances.load(Path(PREFIX) if PREFIX else Path.home()).get(nome, {}):
+                return self._json(400, {"error": loc("unknown service")})
+            job = start_job(nome, "harden", qh(nome, "--harden", "--apply"), lang, origem=self.client_address[0])
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
         if url.path in ("/api/import/preview", "/api/import/install"):
             # A Docker Compose file turned into an app of its own (`qh --import -`): the preview is the engine's dry run, the
             # install is the same command with --apply, as a job, so verification and the tailnet node work as for any app.
@@ -7296,6 +7305,7 @@ def selftest():
             assert rp[0] == 400 and "build" in json.loads(rp[2])["error"], rp
             assert pedir("/api/import/preview", json.dumps({"compose": "x", "name": "Bad Name"}).encode(), api)[0] == 400
             assert not (I.APPS / "zzcmp").exists()
+            assert pedir("/api/import/harden", json.dumps({"name": "zzcmp"}).encode(), api)[0] == 400, "only an imported app can be probed"
             rc_ = pedir("/api/import/compose", json.dumps({"image": "nginx:1.27", "ports": ["8091:80"], "volumes": ["data:/data"], "env": ["A=b"], "memory": "256m"}).encode(), api)
             assert rc_[0] == 200 and "mem_limit" in json.loads(rc_[2])["compose"], rc_
             assert pedir("/api/import/compose", json.dumps({"image": "a b"}).encode(), api)[0] == 400

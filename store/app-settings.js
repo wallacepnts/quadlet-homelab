@@ -483,8 +483,25 @@ async function networkSection(aoMudar) {
       } catch (e) { pre.textContent += e.status === 409 ? t("busy") : (String(e.message)); }
       ir.disabled = false;
     } }, t("impRun"));
+    const runJob = async (url, corpo2) => {
+      pre.hidden = false; pre.textContent = "";
+      try {
+        const { job } = await api(url, corpo2);
+        let next = 0, st;
+        do {
+          await new Promise((r) => setTimeout(r, 900));
+          st = await api(`/api/job/${job}?from=${next}`);
+          next = st.next;
+          if (st.output) pre.textContent += st.output;
+        } while (st.rc === null);
+        if (st.rc !== 0) pre.textContent += `\n${t("failed")} (${st.rc}).\n`;
+      } catch (e) { pre.textContent += e.status === 409 ? t("busy") : String(e.message); }
+    };
+    const sonda = h("button", { type: "button", class: "ghost", onclick: async () => {
+      sonda.disabled = true; await runJob("/api/import/harden", { name: nome.value.trim() }); sonda.disabled = false;
+    } }, t("impHarden"));
     return h("div", { class: "note" }, h("strong", {}, t("impTitle")), h("p", { class: "muted" }, t("impDesc")),
-      nome, doImagem, texto, h("div", { class: "row" }, ver, ir), pre);
+      nome, doImagem, texto, h("div", { class: "row" }, ver, ir, sonda), h("small", { class: "muted" }, t("impHardenHint")), pre);
   };
   const arrLigar = () => {
     const pre = h("pre", { class: "log", hidden: true });

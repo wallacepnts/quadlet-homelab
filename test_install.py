@@ -1129,6 +1129,10 @@ def scenario_import(tmp):
     check(not probs, f"import: the generated app.json is valid {probs}")
     r = run("--import", str(um), "--name", "zzimp", "--prefix", home, expected=1)
     check("already" in r.stdout + r.stderr, "import: the same name twice is refused")
+    r = run("zzimp", "--harden", "--prefix", home)
+    check("DropCapability=ALL" in r.stdout and "ReadOnly=true" in r.stdout, "harden: the dry run says what it would try")
+    r = run(APP, "--harden", "--prefix", home, expected=1)
+    check("--import" in r.stdout + r.stderr, "harden: only an app made by --import")
     run("zzimp", "--remove", "--purge", "--apply", "--prefix", home, stdin="zzimp\n")
     check(not (ROOT / "apps" / "zzimp").exists() and "zzimp" not in Path(home, ".config/quadlet-homelab/instances.json").read_text(),
           "import: removing forgets the record and the folder")

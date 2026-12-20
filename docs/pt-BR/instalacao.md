@@ -478,3 +478,10 @@ O registro fica em `instances.json` (a pasta é refeita a partir dele a cada exe
 A partir de uma imagem, sem arquivo compose: o mesmo bloco do painel tem **…ou comece por uma imagem** (busca no Docker Hub,
 depois imagem, portas, volumes, variáveis, reinício e limites; escreve o compose na caixa e o resto é igual), e no terminal
 `qh --import-image nginx:1.27 --name meuapp --port 8080:80 --volume data:/data --env CHAVE=valor --mem-limit 512m --cpu-limit 1 --apply`.
+
+**Sonda de endurecimento.** `qh <nome> --harden --apply` (painel: **Testar endurecimento**) tenta, unit por unit,
+`DropCapability=ALL` e `ReadOnly=true` + `Tmpfs=/tmp`, reinicia a unit e espera ficar saudável; o que continua saudável
+fica na unit (e no registro do app), o que falha é gravado com o erro em `hardening.json` na pasta do app. Rode num app
+instalado: ele reinicia os containers. Não tenta `User=` (pede um `podman unshare chown` de cada volume) e não devolve
+capabilities (container que escuta porta abaixo de 1024 é recusado no `DropCapability=ALL`; acrescente
+`AddCapability=NET_BIND_SERVICE` à mão, como nas convenções).
