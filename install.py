@@ -6583,13 +6583,14 @@ def write_import(dest, files):
     (dest / ".gitignore").write_text("*\n")
 
 
-def run_import(origem, nome, home, apply):
+def run_import(origem, nome, home, apply, texto=None):
     """`--import FILE --name NAME`: turns a compose file into the folder of an ordinary app and returns its name."""
     import composeimport as CI
     if not nome:
         raise SystemExit(loc("--import needs --name: the name of the app that will be created"))
     try:
-        texto = sys.stdin.read() if origem == "-" else Path(origem).read_text()
+        if texto is None:
+            texto = sys.stdin.read() if origem == "-" else Path(origem).read_text()
     except OSError as e:
         raise SystemExit(f"{origem}: {e}")
     if nome in taken_names(home):
@@ -7375,7 +7376,15 @@ def main():
                     help=loc("install the app once more, as <app>-NAME: its own units, volumes, secrets and port"))
     ap.add_argument("--import", dest="import_file", metavar="FILE",
                     help=loc("install a Docker Compose file (or - for stdin) as an app of its own; needs --name"))
-    ap.add_argument("--name", metavar="NAME", help=loc("with --import: the name of the new app"))
+    ap.add_argument("--name", metavar="NAME", help=loc("with --import or --import-image: the name of the new app"))
+    ap.add_argument("--import-image", dest="import_image", metavar="IMAGE",
+                    help=loc("install one image as an app of its own (a one-service compose is made for it); needs --name"))
+    ap.add_argument("--port", action="append", default=[], metavar="HOST:CONTAINER", help=loc("with --import-image: a published port"))
+    ap.add_argument("--volume", action="append", default=[], metavar="NAME:/PATH", help=loc("with --import-image: a volume (a folder of its own)"))
+    ap.add_argument("--env", action="append", default=[], metavar="KEY=VALUE", help=loc("with --import-image: an environment variable"))
+    ap.add_argument("--restart", default="unless-stopped", metavar="POLICY", help=loc("with --import-image: no, always, on-failure or unless-stopped"))
+    ap.add_argument("--mem-limit", dest="mem_limit", default="", metavar="SIZE", help=loc("with --import-image: memory limit, e.g. 512m"))
+    ap.add_argument("--cpu-limit", dest="cpu_limit", default="", metavar="N", help=loc("with --import-image: CPU limit, e.g. 1.5"))
     ap.add_argument("--option", action="append", default=[], metavar="KEY=VALUE",
                     help=loc("an install option of the app (app.json options), e.g. database=postgres; asked for in a terminal when left out"))
     ap.add_argument("--choice", action="append", default=[], metavar="[UNIT:]KEY=VALUE",
@@ -7451,10 +7460,17 @@ def main():
                     say(red(f"{_pasta} " + loc("is installed from before its variants: run") + f" `qh --migrate {_pasta} --apply` " + loc("first, so it becomes") + f" {_pasta}-{_velho['inst']}"))
                     return 1
                 a.instance = variante["name"]
-    if a.import_file:
-        if a.app or a.all:
+    if a.import_file or a.import_image:
+        if a.app or a.all or (a.import_file and a.import_image):
             ap.error(loc("--import takes no app: the file is the app"))
-        a.app = [run_import(a.import_file, a.name, casa_inst, a.apply)]
+        texto_img = None
+        if a.import_image:
+            import composeimport as CI
+            try:
+                texto_img = CI.compose_from_image(a.import_image, a.port, a.volume, a.env, a.restart, a.mem_limit, a.cpu_limit)
+            except CI.Unsupported as e:
+                raise SystemExit(f"{a.import_image}: {e}")
+        a.app = [run_import(a.import_file or a.import_image, a.name, casa_inst, a.apply, texto_img)]
         if not a.apply:
             return 0
     if a.instance:

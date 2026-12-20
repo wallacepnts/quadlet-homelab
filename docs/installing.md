@@ -479,3 +479,7 @@ network and `<name>-<service>` units; `healthcheck` becomes the unit's health bl
 Refused, with the reason: `build`, `extends`, `profiles`, `privileged`, `pid`/`ipc` of the host, the Docker socket,
 top-level `secrets`/`configs`, volumes under `/etc`, `/proc`, `/usr`… Anchors and aliases of YAML are not read.
 The record is kept in `instances.json` (the folder is rebuilt from it on every run).
+
+From an image, with no compose file: the same panel block has **…or start from an image** (search Docker Hub, then image,
+ports, volumes, variables, restart and limits; it writes the compose into the box and the rest is the same), and in the
+terminal `qh --import-image nginx:1.27 --name myapp --port 8080:80 --volume data:/data --env KEY=value --mem-limit 512m --cpu-limit 1 --apply`.

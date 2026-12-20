@@ -1132,6 +1132,14 @@ def scenario_import(tmp):
     run("zzimp", "--remove", "--purge", "--apply", "--prefix", home, stdin="zzimp\n")
     check(not (ROOT / "apps" / "zzimp").exists() and "zzimp" not in Path(home, ".config/quadlet-homelab/instances.json").read_text(),
           "import: removing forgets the record and the folder")
+    r = run("--import-image", "nginx:1.27", "--name", "zzimg", "--port", "8089:80", "--volume", "data:/data", "--env", "A=b",
+            "--mem-limit", "256m", "--cpu-limit", "1", "--apply", "--prefix", home)
+    texto = path(home, "systemd", "zzimg.container").read_text() if path(home, "systemd", "zzimg.container").is_file() else ""
+    check("--memory=256m" in texto and "--cpus=1" in texto and "volumes/zzimg/data" in texto, "import-image: the form's limits and volume reach the unit")
+    run("zzimg", "--remove", "--purge", "--apply", "--prefix", home, stdin="zzimg\n")
+    r = run("--import-image", "a b", "--name", "zzimg", "--prefix", home, expected=1)
+    check("image" in r.stdout + r.stderr, "import-image: a bad image is refused")
+    check(not (ROOT / "apps" / "zzimg").exists(), "import-image: leaves no folder")
     for nome, corpo, msg in (("zzbuild", "services:\n  a:\n    build: .\n", "build"),
                              ("zzpriv", "services:\n  a:\n    image: nginx:1.27\n    privileged: true\n", "privileged"),
                              ("zzsock", "services:\n  a:\n    image: nginx:1.27\n    volumes: ['/var/run/docker.sock:/s']\n", "sock")):

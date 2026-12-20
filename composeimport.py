@@ -536,6 +536,10 @@ def convert(text, name, head=None, tags=None, taken=None, free=lambda p: True, l
                 c.append(f"Sysctl={a}={b}")
         if s.get("mem_limit"):
             c.append(f"PodmanArgs=--memory={s['mem_limit']}")
+        if s.get("cpus") not in (None, "", False):
+            if not re.fullmatch(r"\d+(\.\d+)?", str(expand(str(s["cpus"]), [])).strip()):
+                raise Unsupported(f"service {n}: cpus `{s['cpus']}` is not a number")
+            c.append(f"PodmanArgs=--cpus={str(s['cpus']).strip()}")
         # hardening: the base only; the probe (5.1.4) measures the rest
         if s.get("read_only") is True:
             c.append("ReadOnly=true")
@@ -583,7 +587,7 @@ def convert(text, name, head=None, tags=None, taken=None, free=lambda p: True, l
             c.append(f"Label=tsdproxy.port.web=443/https:{publica[0][1]}/http")
         if s.get("labels"):
             r.warnings.append(f"{n}: the compose's labels are not carried over")
-        for k in ("deploy", "links", "networks", "ulimits", "cpus", "cpu_shares", "mem_reservation", "logging", "tty", "stdin_open", "dns_search",
+        for k in ("deploy", "links", "networks", "ulimits", "cpu_shares", "mem_reservation", "logging", "tty", "stdin_open", "dns_search",
                   "container_name", "security_opt", "ports_mode", "stop_grace_period", "platform", "pull_policy", "environment_files"):
             if s.get(k) not in (None, False, [], {}):
                 if k not in ("container_name", "networks", "links", "logging", "tty", "stdin_open", "stop_grace_period", "platform", "pull_policy"):
@@ -651,6 +655,56 @@ def convert(text, name, head=None, tags=None, taken=None, free=lambda p: True, l
     return r
 
 
+def _q(v):
+    """A value as a double-quoted YAML scalar (what parse_yaml reads back)."""
+    return '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def compose_from_image(image, ports=(), volumes=(), env=(), restart="unless-stopped", memory="", cpus=""):
+    """The one-service compose of the image form. Raises Unsupported on a value that cannot be a compose line."""
+    for v in (image, *ports, *volumes, *env, restart, memory, cpus):
+        if not isinstance(v, str) or "\n" in v or "\r" in v:
+            raise Unsupported("a value is not a single line of text")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/:@-]*", image or ""):
+        raise Unsupported("the image is a name like `nginx:1.27` or `ghcr.io/org/app:1.2`")
+    if restart not in ("no", "always", "on-failure", "unless-stopped"):
+        raise Unsupported("restart is no, always, on-failure or unless-stopped")
+    if memory and not re.fullmatch(r"\d+[kmgKMG]?", memory):
+        raise Unsupported("memory is a number with k, m or g (512m)")
+    if cpus and not re.fullmatch(r"\d+(\.\d+)?", cpus):
+        raise Unsupported("cpus is a number (0.5, 2)")
+    out = ["services:", "  app:", f"    image: {_q(image)}", f"    restart: {restart}"]
+    for chave, itens, ok in (("ports", ports, r"(\d{1,5}:)?\d{1,5}(/(tcp|udp))?"),
+                             ("volumes", volumes, r"[A-Za-z0-9._-]+:/[^\s:]*(:(ro|rw|z|Z))?"),
+                             ("environment", env, r"[A-Za-z_][A-Za-z0-9_]*=.*")):
+        itens = [i.strip() for i in itens if i.strip()]
+        for i in itens:
+            if not re.fullmatch(ok, i):
+                raise Unsupported(f"{chave}: `{i}` is not valid" + (" (a volume is NAME:/path inside the container)" if chave == "volumes" else ""))
+        if itens:
+            out.append(f"    {chave}:")
+            out += [f"      - {_q(i)}" for i in itens]
+    if memory:
+        out.append(f"    mem_limit: {_q(memory)}")
+    if cpus:
+        out.append(f"    cpus: {_q(cpus)}")
+    top = sorted({v.split(":")[0] for v in volumes if v.strip()})
+    if top:
+        out += ["volumes:", *[f"  {t}:" for t in top]]
+    return "\n".join(out) + "\n"
+
+
+def hub_search(query, fetch):
+    """Docker Hub search -> [{name, description, stars, official}]. `fetch(url)` returns the JSON text (injected: the selftest has no network)."""
+    from urllib.parse import quote
+    q = (query or "").strip()
+    if not q or len(q) > 100:
+        raise Unsupported("type what to search for")
+    d = json.loads(fetch("https://hub.docker.com/v2/search/repositories/?page_size=20&query=" + quote(q)))
+    return [{"name": x.get("repo_name", ""), "description": (x.get("short_description") or "")[:200], "stars": x.get("star_count", 0),
+             "official": bool(x.get("is_official"))} for x in d.get("results", []) if x.get("repo_name")]
+
+
 def render(r, lang="en"):
     """The preview of a conversion, as text."""
     saida = [f"{r.name}: {len(r.services)} service(s), main unit `{r.name}`"]
@@ -664,6 +718,19 @@ def render(r, lang="en"):
 
 
 def selftest():
+    t = compose_from_image("nginx:1.27", ["8080:80"], ["data:/data"], ["A=b c", 'Q="x"'], "always", "512m", "1.5")
+    d = parse_yaml(t)["services"]["app"]
+    assert d["ports"] == ["8080:80"] and d["environment"] == ["A=b c", 'Q="x"'] and d["mem_limit"] == "512m" and d["restart"] == "always", d
+    rr = convert(t, "img")
+    assert "PodmanArgs=--cpus=1.5" in rr.files["img.container"] and "PodmanArgs=--memory=512m" in rr.files["img.container"]
+    for ruim in (dict(image="a b"), dict(image="x", volumes=["/etc:/x"]), dict(image="x", ports=["a"]), dict(image="x", memory="9x"), dict(image="x", env=["1A=b"])):
+        try:
+            compose_from_image(**ruim)
+        except Unsupported:
+            pass
+        else:
+            raise AssertionError(ruim)
+    assert hub_search("ng", lambda u: '{"results":[{"repo_name":"nginx","short_description":"web","star_count":9,"is_official":true}]}')[0]["official"]
     # the YAML reader
     y = parse_yaml("""
 services:

@@ -474,3 +474,7 @@ units `<nome>-<serviço>`; `healthcheck` vira o bloco de saúde da unit. Toda un
 Recusado, com o motivo: `build`, `extends`, `profiles`, `privileged`, `pid`/`ipc` do host, o socket do Docker,
 `secrets`/`configs` de topo, volumes em `/etc`, `/proc`, `/usr`… Âncoras e aliases do YAML não são lidos.
 O registro fica em `instances.json` (a pasta é refeita a partir dele a cada execução).
+
+A partir de uma imagem, sem arquivo compose: o mesmo bloco do painel tem **…ou comece por uma imagem** (busca no Docker Hub,
+depois imagem, portas, volumes, variáveis, reinício e limites; escreve o compose na caixa e o resto é igual), e no terminal
+`qh --import-image nginx:1.27 --name meuapp --port 8080:80 --volume data:/data --env CHAVE=valor --mem-limit 512m --cpu-limit 1 --apply`.

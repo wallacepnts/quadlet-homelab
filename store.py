@@ -5606,6 +5606,25 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": erro}) if erro else self._json(200, {"look": look_load().get(app, {}), "icon": True})
             erros = look_save(app, {k: d[k] for k in ("title", "icon_bg", "icon_bg2", "icon_theme", "webui") if k in d})
             return self._json(400, {"error": "; ".join(erros)}) if erros else self._json(200, {"look": look_load().get(app, {})})
+        if url.path in ("/api/import/compose", "/api/import/search"):
+            # The image form: the one-service compose the engine makes from it (what the preview and the install then read), and
+            # the search of Docker Hub (the only registry with a public one).
+            import composeimport as CI
+            try:
+                if url.path.endswith("/search"):
+                    if PREFIX and "QH_HUB_FETCH" not in os.environ:
+                        return self._json(400, {"error": loc("a sandbox does not reach the network")})
+
+                    def baixa(u):
+                        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "qh-store"}), timeout=20) as f:
+                            return f.read(1_000_000).decode()
+                    return self._json(200, {"results": CI.hub_search(d.get("q"), baixa)})
+                lista = lambda k: d.get(k) if isinstance(d.get(k), list) else []
+                return self._json(200, {"compose": CI.compose_from_image(
+                    d.get("image") or "", lista("ports"), lista("volumes"), lista("env"), d.get("restart") or "unless-stopped",
+                    d.get("memory") or "", d.get("cpus") or "")})
+            except (CI.Unsupported, ValueError, OSError) as e:
+                return self._json(400, {"error": str(e)})
         if url.path in ("/api/import/preview", "/api/import/install"):
             # A Docker Compose file turned into an app of its own (`qh --import -`): the preview is the engine's dry run, the
             # install is the same command with --apply, as a job, so verification and the tailnet node work as for any app.
@@ -7277,6 +7296,10 @@ def selftest():
             assert rp[0] == 400 and "build" in json.loads(rp[2])["error"], rp
             assert pedir("/api/import/preview", json.dumps({"compose": "x", "name": "Bad Name"}).encode(), api)[0] == 400
             assert not (I.APPS / "zzcmp").exists()
+            rc_ = pedir("/api/import/compose", json.dumps({"image": "nginx:1.27", "ports": ["8091:80"], "volumes": ["data:/data"], "env": ["A=b"], "memory": "256m"}).encode(), api)
+            assert rc_[0] == 200 and "mem_limit" in json.loads(rc_[2])["compose"], rc_
+            assert pedir("/api/import/compose", json.dumps({"image": "a b"}).encode(), api)[0] == 400
+            assert pedir("/api/import/search", json.dumps({"q": "nginx"}).encode(), api)[0] == 400, "a sandbox does not search"
             assert pedir("/api/tailnet-clean", headers={})[0] in (401, 403), "the cleanup needs the account"
             assert json.loads(pedir("/api/tailnet-clean", headers=ok)[2]) == {"mode": "tailscale", "key": False, "tag": "tag:tsdproxy", "days": 14}
             assert pedir("/api/tailnet-clean", json.dumps({"action": "key", "value": "tskey-auth-abcdefgh12"}).encode(), api)[0] == 400, "an auth key cannot delete devices"

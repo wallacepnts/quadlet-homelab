@@ -427,6 +427,41 @@ async function networkSection(aoMudar) {
     const nome = h("input", { type: "text", spellcheck: "false", maxlength: "30", placeholder: t("impName"), "aria-label": t("impName") });
     const texto = h("textarea", { rows: "10", spellcheck: "false", class: "mono", placeholder: "services:\n  web:\n    image: nginx:1.27\n    ports: [\"8080:80\"]", "aria-label": t("impCompose") });
     const corpo = () => ({ compose: texto.value, name: nome.value.trim() });
+    // the image form: it only writes the compose into the box; preview and install are the same as for a pasted file
+    const linhas = (el) => el.value.split("\n").map((x) => x.trim()).filter(Boolean);
+    const campo = (rot, el) => h("label", { class: "field" }, rot, el);
+    const imagem = h("input", { type: "text", spellcheck: "false", placeholder: "nginx:1.27", "aria-label": t("impImage") });
+    const portas = h("textarea", { rows: "2", spellcheck: "false", placeholder: "8080:80", "aria-label": t("impPorts") });
+    const volumes = h("textarea", { rows: "2", spellcheck: "false", placeholder: "data:/data", "aria-label": t("impVolumes") });
+    const vars = h("textarea", { rows: "3", spellcheck: "false", placeholder: "KEY=value", "aria-label": t("impEnv") });
+    const reinicio = h("select", { "aria-label": t("impRestart") }, ...["unless-stopped", "always", "on-failure", "no"].map((v) => h("option", { value: v }, v)));
+    const mem = h("input", { type: "text", spellcheck: "false", placeholder: "512m", "aria-label": t("impMemory") });
+    const cpu = h("input", { type: "text", spellcheck: "false", placeholder: "1.5", "aria-label": t("impCpus") });
+    const busca = h("input", { type: "search", spellcheck: "false", placeholder: t("impSearch"), "aria-label": t("impSearch") });
+    const achados = h("div", { class: "muted" });
+    const procura = h("button", { type: "button", class: "ghost", onclick: async () => {
+      procura.disabled = true;
+      try {
+        const { results } = await api("/api/import/search", { q: busca.value.trim() });
+        fill(achados, ...(results.length ? results.map((x) => h("button", { type: "button", class: "ghost", title: x.description,
+          onclick: () => { imagem.value = x.name + ":latest"; if (!nome.value) nome.value = x.name.split("/").pop().toLowerCase().replace(/[^a-z0-9-]+/g, "-").slice(0, 30); } },
+          `${x.name} ★${x.stars}${x.official ? " ✓" : ""}`)) : [h("span", {}, t("impNone"))]));
+      } catch (e) { fill(achados, h("span", {}, String(e.message))); }
+      procura.disabled = false;
+    } }, t("impSearchGo"));
+    const gera = h("button", { type: "button", onclick: async () => {
+      gera.disabled = true;
+      try {
+        const r = await api("/api/import/compose", { image: imagem.value.trim(), ports: linhas(portas), volumes: linhas(volumes), env: linhas(vars),
+          restart: reinicio.value, memory: mem.value.trim(), cpus: cpu.value.trim() });
+        texto.value = r.compose; pre.hidden = true;
+      } catch (e) { pre.hidden = false; pre.textContent = String(e.message); }
+      gera.disabled = false;
+    } }, t("impMake"));
+    const doImagem = h("details", {}, h("summary", {}, t("impFromImage")),
+      h("div", { class: "row" }, busca, procura), achados,
+      campo(t("impImage"), imagem), campo(t("impPorts"), portas), campo(t("impVolumes"), volumes), campo(t("impEnv"), vars),
+      campo(t("impRestart"), reinicio), campo(t("impMemory"), mem), campo(t("impCpus"), cpu), h("div", { class: "row" }, gera));
     const ver = h("button", { type: "button", class: "ghost", onclick: async () => {
       ver.disabled = true; pre.hidden = false; pre.textContent = "";
       try { pre.textContent = (await api("/api/import/preview", corpo())).text; }
@@ -449,7 +484,7 @@ async function networkSection(aoMudar) {
       ir.disabled = false;
     } }, t("impRun"));
     return h("div", { class: "note" }, h("strong", {}, t("impTitle")), h("p", { class: "muted" }, t("impDesc")),
-      nome, texto, h("div", { class: "row" }, ver, ir), pre);
+      nome, doImagem, texto, h("div", { class: "row" }, ver, ir), pre);
   };
   const arrLigar = () => {
     const pre = h("pre", { class: "log", hidden: true });
