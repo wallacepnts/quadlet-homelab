@@ -265,6 +265,19 @@ def variant_plan(home, found, *, I, manifest_mod, apps_dir, active=None, masked=
         alvo.parent.mkdir(parents=True, exist_ok=True)
         I.write_unit(fonte, alvo, modo, href)
     passos.append((f"write the unit {novo}  (from the instance's folder, with the access rule {app} was installed with)", escrever))
+
+    def portas_de(texto):
+        return sorted({(h, c) for h, c, _ in re.findall(r"^\s*(?:#[^\n]*?)?PublishPort=(?:[^:\s]+:)?(\d+):(\d+)(/\w+)?", texto, re.M)})
+    antes = portas_de(caminho.read_text())
+
+    def avisar_portas():
+        depois = portas_de(next((home / ".config/containers/systemd").rglob(f"{novo}.container")).read_text())
+        mudou = [(a, b) for a, b in zip(antes, depois) if a[0] != b[0]]
+        for (h0, c0), (h1, c1) in mudou:
+            print(f"  !  host port {h0} -> {h1} (container {c0}): a bookmark, an RDP client or a firewall rule that used {h0} has to use {h1}")
+        if not mudou:
+            print("  the host ports stay the same")
+    passos.append(("report the host ports that change (the instance takes the next free ones: an RDP client, a bookmark or a firewall rule must follow)", avisar_portas))
     if drop_velho.is_dir():
         passos.append((f"mv {drop_velho} -> {drop_novo}", lambda: shutil.move(drop_velho, drop_novo)))
     passos.append((f"rm {caminho}", lambda: caminho.unlink(missing_ok=True)))

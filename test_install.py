@@ -1313,13 +1313,14 @@ def scenario_migrate_variant(tmp):
     (c / "volumes/windows/storage/data.img").write_text("disk")
     (c / "env/windows.env").write_text("VERSION=xp\nRAM_SIZE=4G\n")
     (c / "systemd/windows.container").write_text("[Unit]\nDescription=old\n\n[Container]\nImage=x\nContainerName=windows\n"
-                                                 "EnvironmentFile=%h/.config/containers/env/windows.env\n")
+                                                 "EnvironmentFile=%h/.config/containers/env/windows.env\nPublishPort=8006:8006\nPublishPort=3389:3389/tcp\nPublishPort=3389:3389/udp\n")
     (c / "systemd/windows.container.d").mkdir()
     (c / "systemd/windows.container.d/10-image.conf").write_text("[Container]\nImage=dockurr/windows:5.0\n")
     seco = run("--migrate", "windows", "--prefix", str(home))
     check("windows-xp" in seco.stdout and (c / "systemd/windows.container").exists(), "--migrate without --apply only says what it would do")
     try:
-        run("--migrate", "windows", "--apply", "--prefix", str(home))
+        feito = run("--migrate", "windows", "--apply", "--prefix", str(home))
+        check("host port 8006 ->" in feito.stdout and "RDP client" in feito.stdout, "the migration says which host ports changed (an RDP client must follow)")
         check((c / "volumes/windows-xp/storage/data.img").read_text() == "disk" and not (c / "volumes/windows").exists(),
               "the data folder is renamed to the instance's")
         check((c / "env/windows-xp.env").read_text() == "VERSION=xp\nRAM_SIZE=4G\n", "the settings follow, as they were")
