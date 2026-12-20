@@ -113,7 +113,25 @@ HTTPS e põe o token do servidor como bearer. O token é um secret do Podman só
 sandbox. Com `--mcp-tools`, um `tools/call` de outro nome é recusado no gateway (as ferramentas continuam aparecendo na lista); as
 chamadas vão para o log do gateway, pelo nome. Num sandbox `claude` os servidores são escritos no `~/.claude.json` dele; nos outros kits
 adicione o endereço à mão (a chave está em `$SANDBOX_MCP_TOKEN`). Pare e ligue o sandbox depois de mudar. Só servidores por HTTP com
-token fixo: sem servidores locais (stdio) e sem login OAuth. O que o agente manda para as ferramentas de um servidor sai da sua máquina.
+token fixo: sem login OAuth. O que o agente manda para as ferramentas de um servidor sai da sua máquina.
+
+### Servidores locais (stdio)
+
+Um servidor que fala stdio (a maioria das imagens `mcp/*`, servidores `uvx` e `npx`) roda num container próprio, atrás de uma ponte HTTP
+pequena (`sandboxes/mcp_bridge.py`, só biblioteca padrão, montada somente leitura), e o gateway o alcança pelo nome:
+
+```bash
+qh --sandbox mcp NOME --mcp-stdio fetch=docker.io/mcp/fetch:1.0 --mcp-cmd 'mcp-server-fetch' --mcp-tools fetch --apply
+qh --sandbox mcp NOME --mcp-stdio gh=docker.io/org/gh-mcp:2.1 --mcp-cmd 'gh-mcp' --mcp-env GITHUB_TOKEN --apply   # o valor é pedido, ou lido da entrada padrão
+```
+
+A imagem é fixada (versão ou digest, nunca `latest`) e precisa ter Python 3 (a ponte roda com o `python` da própria imagem). A unit é
+endurecida (`DropCapability=ALL`, `ReadOnly=true`, `NoNewPrivileges`, `PidsLimit`) e fica numa rede, `sandbox-NOME-mcpnet`, que só o gateway
+compartilha: o sandbox não resolve nem alcança o servidor, só pelo `/mcp/<nome>` do gateway, com a chave dele e a lista de ferramentas.
+O token (`--mcp-env`) é um secret do Podman do container do servidor, não do gateway. O servidor tem saída para a internet, porque é para
+isso que um servidor como o `fetch` serve: o que o agente pede a ele pode sair da sua máquina. Medido com o `mcp/fetch`: initialize,
+tools/list, um fetch de verdade pelo gateway, ferramenta fora da lista recusada, chave errada recusada e a rede do sandbox sem resolver o servidor.
+Servidor em Node também precisa de Python na imagem (não testado); a ponte em Node não existe.
 
 ## O que ele não faz
 

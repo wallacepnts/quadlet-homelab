@@ -7183,9 +7183,10 @@ def run_sandbox(a):
             say(f"attached to sandbox-{nome}: the container's terminal. Leave without stopping it with Ctrl-P then Ctrl-Q is OFF here: close the console and it stays up.")
             os.execvp("podman", ["podman", "attach", "--detach-keys=", f"sandbox-{nome}"])
         # the gateway comes up with the sandbox (Requires=) and has to go with it: it is the sandbox's own
-        run(["systemctl", "--user", verbo, *(["sandbox-" + nome, "sandbox-" + nome + "-gw"] if verbo == "stop" else ["sandbox-" + nome])])
+        locais = [f"sandbox-{nome}-mcp-{x}" for x, m in sorted((sandbox.load_record(home).get(nome, {}).get("mcp") or {}).items()) if m.get("stdio")]
+        run(["systemctl", "--user", verbo, *(["sandbox-" + nome, "sandbox-" + nome + "-gw", *locais] if verbo == "stop" else ["sandbox-" + nome])])
         if verbo == "stop":
-            run_lenient(["systemctl", "--user", "reset-failed", f"sandbox-{nome}", f"sandbox-{nome}-gw"])
+            run_lenient(["systemctl", "--user", "reset-failed", f"sandbox-{nome}", f"sandbox-{nome}-gw", *locais])
         say(f"sandbox {nome}: {verbo} done" + ("  (the first start builds the image, minutes)" if verbo == "start" else ""))
         return 0
     if verbo == "allow":
@@ -7205,17 +7206,33 @@ def run_sandbox(a):
                 say(f"  {yellow('!')}  {w}")
         return 0
     if verbo == "mcp":
-        if not a.mcp and not a.mcp_rm:
+        if not a.mcp and not a.mcp_rm and not a.mcp_stdio:
             r = sandbox.load_record(home).get(nome)
             if r is None:
                 say(f"  {red('!')}  no sandbox called {nome} (qh --sandbox ls)", file=sys.stderr)
                 return 1
             for n, m in sorted((r.get("mcp") or {}).items()):
-                say(f"  {n:<16} {m['url']}  tools: {', '.join(m['tools']) if m.get('tools') else 'all'}{'  (with token)' if m.get('token') else ''}")
+                say(f"  {n:<16} {('local: ' + m['stdio']['image']) if m.get('stdio') else m['url']}  tools: {', '.join(m['tools']) if m.get('tools') else 'all'}{'  (with token)' if m.get('token') else ''}")
             if not r.get("mcp"):
                 say(f"no MCP server: qh --sandbox mcp {nome} --mcp NAME=https://... --apply")
             return 0
-        add = None
+        add = local = None
+        if a.mcp_stdio:
+            if a.mcp:
+                ap.error(loc("--mcp and --mcp-stdio are two ways to add a server: one at a time"))
+            alias, sep, imagem = a.mcp_stdio.partition("=")
+            if not sep or not a.mcp_cmd:
+                say(f"  {red('!')}  --mcp-stdio NAME=IMAGE --mcp-cmd 'server command'", file=sys.stderr)
+                return 2
+            tools = [t.strip() for t in a.mcp_tools.split(",") if t.strip()] if a.mcp_tools is not None else None
+            token = ""
+            if a.mcp_env:
+                if sys.stdin.isatty():
+                    import getpass
+                    token = getpass.getpass(f"value of {a.mcp_env} for the server (empty: none): ").strip()
+                else:
+                    token = sys.stdin.readline().strip()
+            local = (alias, imagem, shlex.split(a.mcp_cmd), a.mcp_env or None, tools, token)
         if a.mcp:
             alias, sep, url = a.mcp.partition("=")
             if not sep:
@@ -7232,7 +7249,7 @@ def run_sandbox(a):
         def ler_segredo(n):
             f = home / ".config/containers/secrets/sandbox" / f"{n}.txt"
             return f.read_text() if f.is_file() else None
-        passos, avisos, erros = sandbox.plan_mcp(home, nome, add=add, remove=a.mcp_rm, store_secret=lambda n, v: store_sandbox_secret(home, n, v),
+        passos, avisos, erros = sandbox.plan_mcp(home, nome, add=add, remove=a.mcp_rm, stdio=local, store_secret=lambda n, v: store_sandbox_secret(home, n, v),
                                                  drop_secret=lambda n: drop_sandbox_secret(home, n), read_secret=ler_segredo)
         if erros:
             for e in erros:
@@ -7282,7 +7299,8 @@ def run_sandbox(a):
         passos, avisos, erros = sandbox.plan_remove(home, nome, purge=a.purge, rmi=lambda tag: run_lenient(["podman", "rmi", tag]),
                                                     drop_secret=lambda n: drop_sandbox_secret(home, n))
         if not erros:
-            unidades = [f"sandbox-{nome}", f"sandbox-{nome}-gw", f"sandbox-{nome}-net-network"]
+            unidades = [f"sandbox-{nome}", f"sandbox-{nome}-gw", f"sandbox-{nome}-net-network",
+                        *(f"sandbox-{nome}-mcp-{x}" for x, m in sorted((sandbox.load_record(home).get(nome, {}).get("mcp") or {}).items()) if m.get("stdio"))]
             passos = [(f"systemctl --user stop {' '.join(unidades)}", lambda: run_lenient(["systemctl", "--user", "stop", *unidades])),
                       (f"systemctl --user reset-failed {' '.join(unidades)}", lambda: run_lenient(["systemctl", "--user", "reset-failed", *unidades]))] + passos
     if erros:
@@ -7460,6 +7478,9 @@ def main():
     ap.add_argument("--clone", metavar="PATH", help=loc("with --sandbox create: the agent works on a COPY of this folder (a git repository is cloned); bring its work back with --sandbox pull"))
     ap.add_argument("--engine", action="store_true", help=loc("with --sandbox create: a private engine (`docker` is Podman) inside the microVM, with a disk of its own"))
     ap.add_argument("--mcp", metavar="NAME=URL", help=loc("with --sandbox mcp: add a remote MCP server (https); its token, if any, is read from stdin"))
+    ap.add_argument("--mcp-stdio", metavar="NAME=IMAGE", help=loc("with --sandbox mcp: add a local MCP server (stdio) that runs in a container of its own from IMAGE (pinned); needs --mcp-cmd"))
+    ap.add_argument("--mcp-cmd", metavar="COMMAND", help=loc("with --mcp-stdio: the server's command inside the image, e.g. 'mcp-server-fetch'"))
+    ap.add_argument("--mcp-env", metavar="VAR", help=loc("with --mcp-stdio: the variable that carries the server's token, which is read from stdin"))
     ap.add_argument("--mcp-tools", metavar="A,B", help=loc("with --mcp: only these tools of the server may be called"))
     ap.add_argument("--mcp-rm", metavar="NAME", help=loc("with --sandbox mcp: take a server out"))
     ap.add_argument("--no-credential", action="store_true", help=loc("with --sandbox create: no key in the unit; sign in inside the sandbox (/login, a subscription works)"))

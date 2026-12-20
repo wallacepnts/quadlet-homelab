@@ -31,6 +31,8 @@ const SBX_T = {
     needName: "Dê um nome ao sandbox.", needPath: "Diga o caminho da pasta.",
     mcpDesc: "Servidores MCP remotos (HTTPS). A credencial fica no gateway; o sandbox nunca a vê. A lista de ferramentas, se preenchida, é o que pode ser chamado; as chamadas aparecem nos Logs do gateway. Vale depois de parar e ligar o sandbox.",
     mcpNone: "Nenhum servidor MCP.", mcpName: "Nome", mcpUrl: "https://…", mcpTools: "Ferramentas permitidas (vírgulas; vazio = todas)", mcpToken: "Token do servidor (opcional)", mcpAdd: "Adicionar", mcpDel: "Tirar", mcpAll: "todas as ferramentas", mcpHasToken: "com token",
+    mcpLocal: "Servidor local (stdio)", mcpLocalTag: "local", mcpLocalDesc: "Um servidor MCP que fala por stdio roda num container próprio, de uma imagem com versão fixa, atrás de uma ponte HTTP que só o gateway alcança (o sandbox não está nessa rede). O servidor tem saída para a internet: o que o agente manda às ferramentas dele pode sair da máquina. A imagem precisa ter Python 3.",
+    mcpImage: "Imagem (nome:versão ou @sha256)", mcpCmd: "Comando do servidor (ex.: mcp-server-fetch)", mcpEnv: "Variável do token (opcional, ex.: API_TOKEN)", mcpEnvValue: "Valor do token (opcional)",
     mcpAdding: (n) => `Adicionando um servidor MCP em ${n}`, mcpRemoving: (n) => `Tirando um servidor MCP de ${n}`,
     nEngine: "Docker Engine privado (Podman dentro da microVM; `docker` funciona)", nEngineHint: "um disco próprio de até 20 GiB (ocupa o que usar). Os registries de imagens entram na lista de hosts; a primeira ligada constrói a imagem (minutos)", engineTag: "motor",
     nClone: "Trabalhar numa cópia de uma pasta minha (um repositório git é clonado)", nCloneHint: "o agente nunca vê a original; o trabalho volta só quando você pede (Trazer mudanças)",
@@ -65,6 +67,8 @@ const SBX_T = {
     needName: "Give the sandbox a name.", needPath: "Say the path of the folder.",
     mcpDesc: "Remote MCP servers (HTTPS). The credential stays in the gateway; the sandbox never sees it. The tool list, if filled, is what may be called; calls show in the gateway's logs. It takes effect after stopping and starting the sandbox.",
     mcpNone: "No MCP server.", mcpName: "Name", mcpUrl: "https://…", mcpTools: "Allowed tools (commas; empty = all)", mcpToken: "Server token (optional)", mcpAdd: "Add", mcpDel: "Remove", mcpAll: "all tools", mcpHasToken: "with token",
+    mcpLocal: "Local server (stdio)", mcpLocalTag: "local", mcpLocalDesc: "An MCP server that speaks stdio runs in a container of its own, from a pinned image, behind an HTTP bridge only the gateway reaches (the sandbox is not on that network). The server has a route out to the internet: what the agent sends to its tools can leave the machine. The image needs Python 3.",
+    mcpImage: "Image (name:version or @sha256)", mcpCmd: "Server command (e.g. mcp-server-fetch)", mcpEnv: "Token variable (optional, e.g. API_TOKEN)", mcpEnvValue: "Token value (optional)",
     mcpAdding: (n) => `Adding an MCP server to ${n}`, mcpRemoving: (n) => `Removing an MCP server from ${n}`,
     nEngine: "A private Docker Engine (Podman inside the microVM; `docker` works)", nEngineHint: "a disk of its own, up to 20 GiB (it takes what is used). Image registries are added to the hosts list; the first start builds the image (minutes)", engineTag: "engine",
     nClone: "Work on a copy of a folder of mine (a git repository is cloned)", nCloneHint: "the agent never sees the original; the work comes back only when you ask (Bring the changes)",
@@ -122,10 +126,20 @@ function sbxCard(b) {
       token.value = "";
       sbxJob(ts("mcpAdding")(b.name), corpo);
     } }, ts("mcpAdd"));
+    // a local server (stdio): its own container from a pinned image, behind a bridge; only the gateway reaches it
+    const lnm = campo(ts("mcpName")), limg = campo(ts("mcpImage")), lcmd = campo(ts("mcpCmd")), lenv = campo(ts("mcpEnv")), ltools = campo(ts("mcpTools")), ltok = campo(ts("mcpEnvValue"), { type: "password", autocomplete: "new-password" });
+    const ladd = h("button", { type: "button", onclick: () => {
+      const corpo = { action: "mcp_stdio", name: b.name, alias: lnm.value.trim(), image: limg.value.trim(), command: lcmd.value.trim(), env: lenv.value.trim(), tools: ltools.value.trim(), token: ltok.value.trim() };
+      if (!corpo.alias || !corpo.image || !corpo.command) { (!corpo.alias ? lnm : !corpo.image ? limg : lcmd).focus(); return; }
+      ltok.value = "";
+      sbxJob(ts("mcpAdding")(b.name), corpo);
+    } }, ts("mcpAdd"));
+    const local = h("details", { class: "sbx-mcplocal" }, h("summary", {}, ts("mcpLocal")), h("p", { class: "muted" }, ts("mcpLocalDesc")),
+      h("div", { class: "sbx-mcpform" }, lnm, limg, lcmd, lenv, ltok, ltools, ladd));
     return h("div", { class: "sbx-panel" }, h("p", { class: "muted" }, ts("mcpDesc")),
-      ...((b.mcp || []).length ? b.mcp.map((m) => h("div", { class: "sbx-mcp" }, h("strong", {}, m.name), h("code", {}, m.url), h("span", { class: "muted" }, `${m.tools ? m.tools.join(", ") : ts("mcpAll")}${m.token ? ` · ${ts("mcpHasToken")}` : ""}`),
+      ...((b.mcp || []).length ? b.mcp.map((m) => h("div", { class: "sbx-mcp" }, h("strong", {}, m.name), h("code", {}, m.local ? `${ts("mcpLocalTag")}: ${m.local}` : m.url), h("span", { class: "muted" }, `${m.tools ? m.tools.join(", ") : ts("mcpAll")}${m.token ? ` · ${ts("mcpHasToken")}` : ""}`),
         h("button", { type: "button", class: "ghost danger", onclick: () => sbxJob(ts("mcpRemoving")(b.name), { action: "mcp_rm", name: b.name, alias: m.name }) }, ts("mcpDel")))) : [h("p", { class: "muted" }, ts("mcpNone"))]),
-      h("div", { class: "sbx-mcpform" }, nm, url, tools, token, add));
+      h("div", { class: "sbx-mcpform" }, nm, url, tools, token, add), local);
   })();
   const alterna = (qual) => { S.sbxOpen = { ...(S.sbxOpen || {}), [b.name]: (S.sbxOpen || {})[b.name] === qual ? null : qual }; sbxDrawList(); };
   return h("div", { class: "sbx-card" },

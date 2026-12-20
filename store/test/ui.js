@@ -980,6 +980,13 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   porTexto($("sbx-list"), "Adicionar")[0].listeners.click(); await esperar(60);
   const pm = posts.filter((x) => (x.rota || x.url || "").includes("sandboxes")).pop();
   confere(pm && pm.corpo.action === "mcp" && pm.corpo.alias === "docs" && pm.corpo.url === "https://docs.example.com/mcp", `sandboxes: adicionar manda o servidor (${JSON.stringify(pm && pm.corpo)})`);
+  { const ent = (rot) => [...$("sbx-list").walk()].filter((e) => e.tag === "input" && e.attrs["aria-label"] === rot).pop();      // the local form comes after the remote one
+    confere(/Servidor local \(stdio\)/.test($("sbx-list").textContent) && !!ent("Imagem (nome:versão ou @sha256)"), "sandboxes: o formulário do servidor local (stdio) existe");
+    ent("Nome").value = "fetch"; ent("Imagem (nome:versão ou @sha256)").value = "docker.io/mcp/fetch:1.0"; ent("Comando do servidor (ex.: mcp-server-fetch)").value = "mcp-server-fetch";
+    const adds = porTexto($("sbx-list"), "Adicionar");
+    adds[adds.length - 1].listeners.click(); await esperar(60);
+    const pl = posts.filter((x) => (x.rota || x.url || "").includes("sandboxes")).pop();
+    confere(pl && pl.corpo.action === "mcp_stdio" && pl.corpo.alias === "fetch" && pl.corpo.image === "docker.io/mcp/fetch:1.0" && pl.corpo.command === "mcp-server-fetch", `sandboxes: o servidor local manda imagem e comando (${JSON.stringify(pl && pl.corpo)})`); }
   $("sbx-engine").checked = true;
   confere(/motor/.test($("sbx-list").textContent), "sandboxes: o cartão marca quem tem o motor");
   $("sbx-clone").checked = true; $("sbx-clone").listeners.change(); $("sbx-path").value = "/home/u/proj"; $("sbx-name").value = "novo";

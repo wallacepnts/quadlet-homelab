@@ -166,7 +166,9 @@ async def handle_mcp(leitor, escritor, metodo, alvo, cab, cfg):
     if not isinstance(srv, dict):
         return await responder(escritor, 404, "Not Found", "no MCP server of that name in this sandbox\n")
     u = urllib.parse.urlsplit(str(srv.get("url", "")))
-    if u.scheme not in ("https", "http") or not u.hostname or (u.scheme == "http" and cfg.get("tls", True)):
+    # a local (stdio) server is a container on a network of its own, reached by name over plain http; nothing else may be
+    interno = srv.get("stdio") is True
+    if u.scheme not in ("https", "http") or not u.hostname or (u.scheme == "http" and cfg.get("tls", True) and not interno):
         return await responder(escritor, 502, "Bad Gateway", "the server's address is not https\n")
     if (header(cab, "transfer-encoding") or "").strip():
         return await responder(escritor, 411, "Length Required")
@@ -194,12 +196,13 @@ async def handle_mcp(leitor, escritor, metodo, alvo, cab, cfg):
     porta = u.port or (443 if seguro else 80)
     try:
         ctx = ssl.create_default_context() if seguro else None
-        up_l, up_e = await asyncio.wait_for(asyncio.open_connection(await resolve(u.hostname), porta, ssl=ctx, server_hostname=u.hostname if seguro else None), 15)
+        destino_ip = u.hostname if interno else await resolve(u.hostname)       # the name of a local server is the network's, not GATEWAY_DNS's
+        up_l, up_e = await asyncio.wait_for(asyncio.open_connection(destino_ip, porta, ssl=ctx, server_hostname=u.hostname if seguro else None), 15)
     except (OSError, asyncio.TimeoutError, ssl.SSLError):
         log(f"mcp {nome} unreachable")
         return await responder(escritor, 502, "Bad Gateway")
     destino = (u.path or "/") + (f"?{u.query}" if u.query else "")
-    cred = cfg.get("mcp_credentials", {}).get(nome) or env(mcp_env(nome))
+    cred = None if interno else (cfg.get("mcp_credentials", {}).get(nome) or env(mcp_env(nome)))
     up_e.write(mcp_head(metodo, destino, cab, u.hostname, porta, cred, len(corpo)) + corpo)
     await up_e.drain()
     # the answer streams back as it comes (it may be an event stream); the client leaving ends it
@@ -608,6 +611,15 @@ def selftest():
             r = await pedir(chamada("nada", ferramenta("x")))
             assert r.startswith("HTTP/1.1 404")
             assert mcp_env("my-gh") == "MCP_TOKEN_MY_GH"
+            # a local server (stdio): plain http is allowed for it only, and it never gets a credential from the gateway
+            json.dump({"gh": {"url": f"http://127.0.0.1:{api.getsockname()[1]}/x"}, "local": {"url": f"http://127.0.0.1:{api.getsockname()[1]}/mcp", "stdio": True}}, open(arq_mcp, "w"))
+            tls_antes, cfg["tls"] = cfg.get("tls", True), True
+            visto.clear()
+            r = await pedir(chamada("gh", ferramenta("x")))
+            assert r.startswith("HTTP/1.1 502") and not visto, "plain http to anything but a local server stays refused"
+            r = await pedir(chamada("local", ferramenta("x")))
+            assert "data: um" in r and "Authorization" not in visto[-1][0], r
+            cfg["tls"] = tls_antes
             # the list is read again at each request: a host added while it runs is allowed at once
             open(lista, "w").write("127.0.0.1\nexample.com\n")
             assert host_allowed("example.com", allowed_hosts(lista))

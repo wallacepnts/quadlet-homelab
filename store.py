@@ -3221,7 +3221,7 @@ def sandboxes_state():
         egress = [l.strip() for l in arq.read_text().splitlines() if l.strip()] if arq.is_file() else []
         caixas.append({"name": n, "kit": r.get("kit"), "agent": r.get("agent"), "mode": r.get("mode"), "state": estado, "workspace": r.get("workspace"),
                        "cpus": r.get("cpus"), "ram_mib": r.get("ram_mib"), "egress": egress, "clone": (r.get("clone") or {}).get("source"), "engine": bool(r.get("engine")),
-                       "mcp": [{"name": a, "url": m.get("url"), "tools": m.get("tools"), "token": bool(m.get("token"))} for a, m in sorted((r.get("mcp") or {}).items())]})
+                       "mcp": [{"name": a, "url": m.get("url"), "tools": m.get("tools"), "token": bool(m.get("token")), "local": (m.get("stdio") or {}).get("image")} for a, m in sorted((r.get("mcp") or {}).items())]})
     return {"krun": bool(shutil.which("krun") or Path("/usr/bin/krun").exists()), "kits": kits, "sandboxes": caixas, "prefix": bool(PREFIX)}
 
 
@@ -4503,7 +4503,7 @@ class Handler(BaseHTTPRequestHandler):
 
         def erro(msg):
             return self._json(400, {"error": msg})
-        if acao in ("start", "stop", "rm", "allow", "pull", "mcp", "mcp_rm") and nome not in rec:
+        if acao in ("start", "stop", "rm", "allow", "pull", "mcp", "mcp_rm", "mcp_stdio") and nome not in rec:
             return erro(loc("unknown sandbox"))
         entrada = None
         if acao == "create":
@@ -4568,6 +4568,24 @@ class Handler(BaseHTTPRequestHandler):
                 return erro(loc("the token is one word"))
             args = ["--sandbox", "mcp", nome, "--mcp", f"{alias}={url}", *(["--mcp-tools", ",".join(tools)] if tools else []), "--apply"]
             entrada = token or "\n"          # qh reads one line: an empty one is "no token" (and nothing at all would be no stdin)
+        elif acao == "mcp_stdio":
+            # a local MCP server: its own container from a pinned image; the token (the value of one variable) goes to that container
+            import shlex
+            alias, imagem, var = str(d.get("alias") or "").strip(), str(d.get("image") or "").strip(), str(d.get("env") or "").strip() or None
+            tools = [t.strip() for t in str(d.get("tools") or "").split(",") if t.strip()] or None
+            token = str(d.get("token") or "").strip()
+            try:
+                comando = shlex.split(str(d.get("command") or ""))
+            except ValueError:
+                return erro(loc("the command does not read"))
+            e = SBX.check_mcp_stdio(alias, imagem, comando, var, tools)
+            if e:
+                return erro(e)
+            if any(c.isspace() for c in token) or len(token) > 4096 or (token and not var):
+                return erro(loc("the token is one word, and needs the variable that carries it"))
+            args = ["--sandbox", "mcp", nome, "--mcp-stdio", f"{alias}={imagem}", "--mcp-cmd", " ".join(comando), *(["--mcp-env", var] if var else []),
+                    *(["--mcp-tools", ",".join(tools)] if tools else []), "--apply"]
+            entrada = (token or "\n") if var else None
         elif acao == "mcp_rm":
             alias = str(d.get("alias") or "")
             if alias not in (rec[nome].get("mcp") or {}):
@@ -7368,6 +7386,25 @@ def selftest():
                         break
                     time.sleep(0.2)
                 assert est["rc"] == 0 and sorted(SBX.load_record(Path(tmp))["caixa"].get("mcp", {})) == esperado, est["output"][-300:]
+            # a local (stdio) server: refused with an unpinned image or a command that is not words; accepted, it shows in the list as local and goes out again
+            for ruim in ({"action": "mcp_stdio", "name": "caixa", "alias": "f", "image": "mcp/fetch", "command": "mcp-server-fetch"},
+                         {"action": "mcp_stdio", "name": "caixa", "alias": "f", "image": "mcp/fetch:1.0", "command": "a;b"},
+                         {"action": "mcp_stdio", "name": "caixa", "alias": "f", "image": "mcp/fetch:1.0", "command": "x", "token": "t"},
+                         {"action": "mcp_stdio", "name": "ghost", "alias": "f", "image": "mcp/fetch:1.0", "command": "x"}):
+                assert sbp(ruim)[0] == 400, ruim
+            for corpo, esperado in (({"action": "mcp_stdio", "name": "caixa", "alias": "fetch", "image": "docker.io/mcp/fetch:1.0", "command": "mcp-server-fetch", "env": "API_TOKEN", "token": "abc", "tools": "fetch"}, ["fetch"]),
+                                    ({"action": "mcp_rm", "name": "caixa", "alias": "fetch"}, [])):
+                st, _, c = sbp(corpo)
+                assert st in (200, 202), c
+                for _ in range(150):
+                    est = json.loads(pedir(f"/api/job/{json.loads(c)['job']}", headers=ok)[2])
+                    if est["rc"] is not None:
+                        break
+                    time.sleep(0.2)
+                assert est["rc"] == 0 and sorted(SBX.load_record(Path(tmp))["caixa"].get("mcp", {})) == esperado, est["output"][-300:]
+                if esperado:
+                    lista = json.loads(pedir("/api/sandboxes", headers=ok)[2])
+                    assert [m["local"] for b in lista["sandboxes"] for m in b.get("mcp", []) if b["name"] == "caixa"] == ["docker.io/mcp/fetch:1.0"], lista
             kits_api = [k["name"] for k in json.loads(pedir("/api/sandboxes", headers=ok)[2])["kits"]]
             assert kits_api == ["claude", "codex", "gemini", "shell"], kits_api
             apagados_ts = []

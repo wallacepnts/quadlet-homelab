@@ -118,7 +118,25 @@ over HTTPS and puts the server's token in as a bearer. The token is a Podman sec
 folder or environment. With `--mcp-tools`, a `tools/call` of any other name is refused at the gateway (the tools are still listed);
 calls are written to the gateway's log, by name. In a `claude` sandbox the servers are written into its `~/.claude.json`; for the other
 kits add the address yourself (the key is `$SANDBOX_MCP_TOKEN`). Stop and start the sandbox after a change. Only servers over HTTP
-with a fixed bearer token: no local (stdio) servers and no OAuth sign-in. What the agent sends to a server's tools leaves your machine.
+with a fixed bearer token: no OAuth sign-in. What the agent sends to a server's tools leaves your machine.
+
+### Local servers (stdio)
+
+A server that speaks stdio (most of the `mcp/*` images, `uvx` and `npx` servers) runs in a container of its own, behind a small HTTP bridge
+(`sandboxes/mcp_bridge.py`, standard library, mounted read-only), and the gateway reaches it by name:
+
+```bash
+qh --sandbox mcp NAME --mcp-stdio fetch=docker.io/mcp/fetch:1.0 --mcp-cmd 'mcp-server-fetch' --mcp-tools fetch --apply
+qh --sandbox mcp NAME --mcp-stdio gh=docker.io/org/gh-mcp:2.1 --mcp-cmd 'gh-mcp' --mcp-env GITHUB_TOKEN --apply   # the value is asked, or read from stdin
+```
+
+The image is pinned (a version or a digest, never `latest`) and needs Python 3 (the bridge runs with the image's own `python`). The unit is
+hardened (`DropCapability=ALL`, `ReadOnly=true`, `NoNewPrivileges`, `PidsLimit`) and sits on a network, `sandbox-NAME-mcpnet`, that only the
+gateway shares: the sandbox cannot resolve or reach the server except through the gateway's `/mcp/<name>`, with its key and the tool list.
+The token (`--mcp-env`) is a Podman secret of the server's container, not of the gateway. The server does have a route out, because
+that is what a server such as `fetch` is for: what the agent asks it to do can leave your machine. Measured with `mcp/fetch`: initialize,
+tools/list, a real fetch through the gateway, a tool off the list refused, a wrong key refused, and the sandbox's network not resolving the server.
+A server written in Node needs a Python in its image too (not tested); the Node bridge is not there.
 
 ## What it does not do
 

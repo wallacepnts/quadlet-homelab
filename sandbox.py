@@ -203,6 +203,8 @@ def paths(home, nome):
         "volumes": home / ".config/containers/volumes" / f"sandbox-{nome}",
         "egress": home / ".config/containers/volumes" / f"sandbox-{nome}" / "gateway/egress.txt",
         "gateway_code": home / ".config/containers/volumes/sandbox-gateway/gateway.py",
+        "bridge_code": home / ".config/containers/volumes/sandbox-gateway/mcp_bridge.py",
+        "mcp_network": home / ".config/containers/systemd/sandbox" / f"sandbox-{nome}-mcpnet.network",
         "record": home / ".config/quadlet-homelab/sandboxes.json",
     }
 
@@ -285,11 +287,14 @@ def render_gateway(nome, kit, d, inject_secret=None, mcp=None):
     montagem = ""
     if mcp:
         segredos += f"Secret={mcp_key_secret(nome)},type=env,target=GATEWAY_MCP_TOKEN\n"
-        segredos += "".join(f"Secret={mcp_secret(nome, a)},type=env,target=MCP_TOKEN_{a.upper().replace('-', '_')}\n" for a, m in sorted(mcp.items()) if m.get("token"))
+        segredos += "".join(f"Secret={mcp_secret(nome, a)},type=env,target=MCP_TOKEN_{a.upper().replace('-', '_')}\n" for a, m in sorted(mcp.items()) if m.get("token") and not m.get("stdio"))
         montagem = f"Volume=%h/.config/containers/volumes/sandbox-{nome}/gateway/mcp.json:/etc/gateway/mcp.json:ro,Z\n"
+    stdio = sorted(a for a, m in (mcp or {}).items() if m.get("stdio"))
+    depende = "".join(f"Requires=sandbox-{nome}-mcp-{a}.service\nAfter=sandbox-{nome}-mcp-{a}.service\n" for a in stdio)
+    rede_mcp = f"Network=sandbox-{nome}-mcpnet.network\n" if stdio else ""
     return f"""[Unit]
 Description=Gateway of the sandbox {nome} (the model API with the credential put in, tunnels to the allowed hosts)
-
+{depende}
 [Container]
 Image={gw['image']}
 ContainerName=sandbox-{nome}-gw
@@ -297,7 +302,7 @@ Exec=python /gateway.py
 
 Network=sandbox-{nome}-net.network
 Network=podman
-
+{rede_mcp}
 EnvironmentFile=%h/.config/containers/env/sandbox-{nome}-gw.env
 {segredos}
 Volume=%h/.config/containers/volumes/sandbox-gateway/gateway.py:/gateway.py:ro,z
@@ -571,6 +576,76 @@ MCP_ALIAS = re.compile(r"[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?")
 MCP_TOOL = re.compile(r"[A-Za-z0-9_.-]{1,64}")
 
 
+MCP_ENV = re.compile(r"[A-Z_][A-Z0-9_]{0,63}")
+MCP_WORD = re.compile(r"[A-Za-z0-9_@./:=+,~-]{1,200}")
+MCP_IMAGE = re.compile(r"[a-z0-9][a-z0-9._/-]{0,120}(:[A-Za-z0-9._-]{1,100})?(@sha256:[0-9a-f]{64})?")
+
+
+def check_mcp_stdio(alias, image, command, env_name, tools):
+    """The reason a local (stdio) MCP server is refused, or None. The image is pinned (a tag that is not `latest`, or a digest): the unit runs it."""
+    base = check_mcp(alias, "https://x.invalid/", tools)
+    if base:
+        return base
+    if not MCP_IMAGE.fullmatch(image or ""):
+        return "the image is a name like `mcp/fetch:1.0` or `docker.io/org/server@sha256:...`"
+    nome, _, resto = image.partition("@")[0].rpartition("/")[2].partition(":")
+    if "@" not in image and (not resto or resto == "latest"):
+        return "pin the image: a version tag (not `latest`) or a digest"
+    if not command or len(command) > 40 or not all(MCP_WORD.fullmatch(w) for w in command):
+        return "the command is the server's own (words of letters, digits and . / : = + , ~ - _ @), as in `mcp-server-fetch` or `uvx some-server`"
+    if env_name is not None and not MCP_ENV.fullmatch(env_name):
+        return "the variable that carries the server's token is in capitals, like `API_TOKEN`"
+    return None
+
+
+def render_mcp_network(nome):
+    """The network the gateway shares with the local MCP servers, and the sandbox does not. Unlike the sandbox's, it has a route out: a server such as
+    `fetch` exists to reach the internet for the agent (the same exposure as a remote server: what the agent sends to its tools leaves the machine)."""
+    return f"""[Unit]
+Description=Network of the local MCP servers of the sandbox {nome}: the gateway reaches them, the sandbox does not
+
+[Network]
+NetworkName=sandbox-{nome}-mcpnet
+"""
+
+
+def render_mcp_container(nome, alias, m, token_secret_name=None):
+    """The unit of a local (stdio) MCP server: its own image, the bridge (stdlib Python) mounted in, hardened, reachable only from the gateway."""
+    st = m["stdio"]
+    segredo = f"Secret={token_secret_name},type=env,target={st['env']}\n" if token_secret_name and st.get("env") else ""
+    return f"""[Unit]
+Description=Local MCP server {alias} of the sandbox {nome} (stdio behind an HTTP bridge, reached by the gateway only)
+
+[Container]
+Image={st['image']}
+ContainerName=sandbox-{nome}-mcp-{alias}
+Entrypoint=python
+Exec=/bridge.py -- {' '.join(st['command'])}
+
+Network=sandbox-{nome}-mcpnet.network
+{segredo}
+Volume=%h/.config/containers/volumes/sandbox-gateway/mcp_bridge.py:/bridge.py:ro,z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=20s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+"""
+
+
 def check_mcp(alias, url, tools):
     import urllib.parse
     if not MCP_ALIAS.fullmatch(alias or "") or alias == "key":
@@ -621,9 +696,11 @@ def claude_mcp_config(home, nome, mcp, chave):
     return None
 
 
-def plan_mcp(home, nome, add=None, remove=None, root=None, store_secret=None, drop_secret=None, read_secret=None):
+def plan_mcp(home, nome, add=None, remove=None, root=None, store_secret=None, drop_secret=None, read_secret=None, stdio=None):
     """([(description, fn)], [warnings], [errors]) for adding an MCP server (`add` = (alias, url, tools or None, token or "")) or taking one out.
-    The server stays outside: the gateway speaks to it with the credential, the sandbox speaks to the gateway with a key of its own."""
+    The server stays outside: the gateway speaks to it with the credential, the sandbox speaks to the gateway with a key of its own.
+    A local server is `stdio` = (alias, image, command, env name or None, tools or None, token or ""): it runs in a container of its own that only the
+    gateway reaches, and its token goes to that container, not to the gateway."""
     home = Path(home)
     rec = load_record(home)
     r = rec.get(nome)
@@ -635,7 +712,16 @@ def plan_mcp(home, nome, add=None, remove=None, root=None, store_secret=None, dr
         return [], [], [str(e)]
     mcp = dict(r.get("mcp") or {})
     avisos = []
-    if add:
+    if stdio:
+        alias, imagem, comando, env_nome, tools, token = stdio
+        e = check_mcp_stdio(alias, imagem, comando, env_nome, tools) or ("the token is one word" if token and any(c.isspace() for c in token) else None) \
+            or ("a token needs the variable that carries it" if token and not env_nome else None)
+        if e:
+            return [], [], [e]
+        antigo = mcp.get(alias)
+        url = f"http://sandbox-{nome}-mcp-{alias}:8080/mcp"
+        mcp[alias] = {"url": url, "tools": tools, "token": bool(token), "stdio": {"image": imagem, "command": list(comando), "env": env_nome}}
+    elif add:
         alias, url, tools, token = add
         e = check_mcp(alias, url, tools) or ("the token is one word" if token and any(c.isspace() for c in token) else None)
         if e:
@@ -664,14 +750,28 @@ def plan_mcp(home, nome, add=None, remove=None, root=None, store_secret=None, dr
     if mcp and not chave:
         chave = new_token("mcp-")
         passos.append((f"podman secret create {chave_nome}  (what the sandbox presents on the gateway's /mcp/)", lambda: store_secret(chave_nome, chave) if store_secret else None))
-    if add and token:
-        passos.append((f"podman secret create {mcp_secret(nome, alias)}  (the server's credential: the gateway's only)", lambda: store_secret(mcp_secret(nome, alias), token) if store_secret else None))
-    if antigo and antigo.get("token") and not (add and token) and drop_secret:
+    if (add or stdio) and token:
+        passos.append((f"podman secret create {mcp_secret(nome, alias)}  (the server's credential: " + ("the server's container only)" if stdio else "the gateway's only)"),
+                       lambda: store_secret(mcp_secret(nome, alias), token) if store_secret else None))
+    if antigo and antigo.get("token") and not ((add or stdio) and token) and drop_secret:
         passos.append((f"podman secret rm {mcp_secret(nome, alias)}", lambda: drop_secret(mcp_secret(nome, alias))))
     mcp_json = p["volumes"] / "gateway/mcp.json"
     passos.append((f"write {mcp_json}  (addresses and allowed tools, no credential)",
-                   lambda: gravar(mcp_json, json.dumps({a: {"url": m["url"], "tools": m.get("tools")} for a, m in sorted(mcp.items())}, indent=2) + "\n")))
+                   lambda: gravar(mcp_json, json.dumps({a: {"url": m["url"], "tools": m.get("tools"), **({"stdio": True} if m.get("stdio") else {})} for a, m in sorted(mcp.items())}, indent=2) + "\n")))
     passos.append((f"copy sandboxes/gateway.py -> {p['gateway_code']}", lambda: gravar(p["gateway_code"], ((Path(root) if root else KITS) / "gateway.py").read_text())))
+    locais = {a: m for a, m in mcp.items() if m.get("stdio")}
+    if locais:
+        passos.append((f"copy sandboxes/mcp_bridge.py -> {p['bridge_code']}", lambda: gravar(p["bridge_code"], ((Path(root) if root else KITS) / "mcp_bridge.py").read_text())))
+        passos.append((f"write {p['mcp_network']}  (the gateway and the local servers; the sandbox is not on it)", lambda: gravar(p["mcp_network"], render_mcp_network(nome))))
+        for a, m in sorted(locais.items()):
+            unidade = p["units"] / f"sandbox-{nome}-mcp-{a}.container"
+            passos.append((f"write {unidade}", lambda a=a, m=m, unidade=unidade: gravar(unidade, render_mcp_container(nome, a, m, mcp_secret(nome, a) if m.get("token") else None))))
+    for a, m in sorted((r.get("mcp") or {}).items()):
+        if m.get("stdio") and a not in locais:
+            unidade = p["units"] / f"sandbox-{nome}-mcp-{a}.container"
+            passos.append((f"rm {unidade}  (the server is out)", lambda unidade=unidade: unidade.unlink(missing_ok=True)))
+    if not locais and p["mcp_network"].exists():
+        passos.append((f"rm {p['mcp_network']}", lambda: p["mcp_network"].unlink()))
     passos.append((f"write {p['gateway']} and {p['gateway_env']}", lambda: (
         gravar(p["gateway"], render_gateway(nome, r["kit"], d, inject_secret=inject_secret, mcp=mcp)),
         gravar(p["gateway_env"], render_gateway_env(d, login, cred_env, mcp=mcp), 0o600))))
@@ -688,7 +788,11 @@ def plan_mcp(home, nome, add=None, remove=None, root=None, store_secret=None, dr
     elif mcp:
         avisos.append(f"add each server in the agent yourself: http://sandbox-{nome}-gw:8080/mcp/<name>, header `Authorization: Bearer $SANDBOX_MCP_TOKEN` (the variable is in the sandbox)")
     passos.append((f"record it in {p['record']}", lambda: save_record(home, {**load_record(home), nome: {**load_record(home)[nome], "mcp": mcp}})))
-    if add:
+    if stdio:
+        avisos.append(f"{alias} runs from {imagem} in a container of its own: the sandbox reaches it only through the gateway, but the server itself has a route out, "
+                      "and what the agent sends to its tools can leave your machine"
+                      + ("" if tools else "; every tool of the server is allowed (--mcp-tools narrows it)"))
+    elif add:
         avisos.append(f"the sandbox reaches {url.split('/')[2]} only through the gateway and only on this address; what the agent sends to that server's tools leaves your machine"
                       + ("" if tools else "; every tool of the server is allowed (--mcp-tools narrows it)"))
     avisos.append(f"stop and start the sandbox for the units to take effect: qh --sandbox stop {nome}; qh --sandbox start {nome}")
@@ -710,9 +814,12 @@ def plan_remove(home, nome, purge=False, root=None, rmi=None, drop_secret=None):
     img = image_name(kit, motor)
     ultimo = len(rec) == 1
     passos = []
-    for chave in ("container", "gateway", "network", "env", "gateway_env"):
+    for chave in ("container", "gateway", "network", "mcp_network", "env", "gateway_env"):
         if p[chave].exists():
             passos.append((f"rm {p[chave]}", lambda f=p[chave]: f.unlink()))
+    for a, m in sorted((rec[nome].get("mcp") or {}).items()):
+        if m.get("stdio"):
+            passos.append((f"rm sandbox-{nome}-mcp-{a}.container", lambda a=a: (p["units"] / f"sandbox-{nome}-mcp-{a}.container").unlink(missing_ok=True)))
     if rec[nome].get("mode") == "inject" and drop_secret:
         passos.append((f"podman secret rm {token_secret(nome)}", lambda: drop_secret(token_secret(nome))))
     if rec[nome].get("mcp") and drop_secret:
@@ -1173,6 +1280,41 @@ def _selftest_mcp():
         for desc, fn in plan_remove(home, "m", drop_secret=tirados.append)[0]:
             fn()
         assert sorted(tirados) == ["sandbox-m-mcp-gh", "sandbox-m-mcp-key"], tirados
+        for desc, fn in plan_create(home, "m", "claude")[0]:
+            fn()
+        # a local (stdio) server: a unit of its own on a network the sandbox is not on, its token in that unit and not in the gateway's
+        for ruim in (("fetch", "mcp/fetch", ["mcp-server-fetch"], None, None), ("fetch", "mcp/fetch:latest", ["mcp-server-fetch"], None, None),
+                     ("fetch", "mcp/fetch:1", [], None, None), ("fetch", "mcp/fetch:1", ["a b;c"], None, None), ("fetch", "mcp/fetch:1", ["x"], "lower", None),
+                     ("Fetch", "mcp/fetch:1", ["x"], None, None)):
+            assert check_mcp_stdio(*ruim), ruim
+        assert check_mcp_stdio("fetch", "docker.io/mcp/fetch@sha256:" + "a" * 64, ["mcp-server-fetch"], "API_TOKEN", ["fetch"]) is None
+        assert fazer(stdio=("f", "mcp/fetch:1", ["x"], None, None, "tok"))[2], "a token needs its variable"
+        passos, avisos, erros = fazer(stdio=("fetch", "docker.io/mcp/fetch:1.0", ["mcp-server-fetch", "--ignore-robots-txt"], "API_TOKEN", ["fetch"], "tok-local-999"))
+        assert not erros, erros
+        for desc, fn in passos:
+            if "claude.json" not in desc:
+                fn()
+        un = (p["units"] / "sandbox-m-mcp-fetch.container").read_text()
+        gw = p["gateway"].read_text()
+        assert "Exec=/bridge.py -- mcp-server-fetch --ignore-robots-txt" in un and "Network=sandbox-m-mcpnet.network" in un and "Image=docker.io/mcp/fetch:1.0" in un
+        assert "Secret=sandbox-m-mcp-fetch,type=env,target=API_TOKEN" in un and "DropCapability=ALL" in un and "ReadOnly=true" in un and "mcp_bridge.py:/bridge.py:ro" in un
+        assert "Requires=sandbox-m-mcp-fetch.service" in gw and "Network=sandbox-m-mcpnet.network" in gw and "MCP_TOKEN_FETCH" not in gw, "the token never reaches the gateway"
+        assert "mcpnet" not in p["container"].read_text() and "mcp-fetch" not in p["container"].read_text(), "the sandbox is not on the servers' network"
+        assert "Internal=true" not in p["mcp_network"].read_text() and p["bridge_code"].read_text().startswith("#!/usr/bin/env python3")
+        assert json.loads((p["volumes"] / "gateway/mcp.json").read_text())["fetch"] == {"url": "http://sandbox-m-mcp-fetch:8080/mcp", "tools": ["fetch"], "stdio": True}
+        assert cofre["sandbox-m-mcp-fetch"] == "tok-local-999"
+        assert any("route out" in a for a in avisos)
+        for desc, fn in fazer(remove="fetch")[0]:
+            if "claude.json" not in desc:
+                fn()
+        assert not (p["units"] / "sandbox-m-mcp-fetch.container").exists() and not p["mcp_network"].exists() and "sandbox-m-mcp-fetch" not in cofre
+        for desc, fn in fazer(stdio=("fetch", "docker.io/mcp/fetch:1.0", ["mcp-server-fetch"], None, None, ""))[0]:
+            if "claude.json" not in desc:
+                fn()
+        tirados = []
+        for desc, fn in plan_remove(home, "m", drop_secret=tirados.append)[0]:
+            fn()
+        assert not (p["units"] / "sandbox-m-mcp-fetch.container").exists() and "sandbox-m-mcp-key" in tirados
 
 
 def _selftest_engine():
