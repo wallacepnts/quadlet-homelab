@@ -1,0 +1,1 @@
+**Primeiro acesso:** a primeira visita abre o instalador do Piwigo. Preencha o banco assim: servidor `db`, usuário `piwigo`, banco `piwigo` e, como senha, a que a instalação mostra; depois escolha ali o nome e a senha do administrador. O instalador grava as configurações na pasta `config`.

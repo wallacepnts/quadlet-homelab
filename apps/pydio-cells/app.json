@@ -1,0 +1,40 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Pydio Cells",
+  "short_desc": {
+    "en": "Share and sync files with your team and clients.",
+    "pt": "Compartilhe e sincronize arquivos com sua equipe e clientes."
+  },
+  "description": {
+    "en": "A file sharing and collaboration platform for teams. Files stay as plain files on disk, shown in workspaces with permissions per user, role and folder; share a folder or file with a link (password, expiry, download limit) or with other users, comment, tag and version them, run workflows on uploads, and open documents in an editor. Desktop and mobile apps sync and upload, and WebDAV, S3 and a REST API are built in. Two containers: Cells (v5) and MySQL. Cells serves two addresses here: the tailnet name (the one to use) and a local one on port 8350 for recovery",
+    "pt": "Uma plataforma de compartilhamento e colaboração de arquivos para equipes. Os arquivos continuam sendo arquivos comuns em disco, exibidos em espaços de trabalho com permissões por usuário, papel e pasta; compartilhe uma pasta ou arquivo por link (senha, validade, limite de downloads) ou com outros usuários, comente, marque e versione, rode fluxos de trabalho nos envios e abra documentos num editor. Apps de desktop e de celular sincronizam e enviam, e WebDAV, S3 e uma API REST já vêm prontos. Dois containers: o Cells (v5) e o MySQL. O Cells atende dois endereços aqui: o nome na tailnet (o que se usa) e um local na porta 8350, para recuperação"
+  },
+  "author": "Pydio",
+  "website": "https://pydio.com/",
+  "source": "https://github.com/pydio/cells",
+  "docs": "https://docs.pydio.com/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Files",
+  "tags": ["storage", "cloud", "sync"],
+  "secrets": {
+    "pydio-cells-db-password": "rand-hex 24",
+    "pydio-cells-db-root-password": "rand-hex 24",
+    "pydio-cells-admin-password": "rand-alnum 24"
+  },
+  "config": {
+    ".env.example": "%h/.config/containers/env/pydio-cells.env",
+    "pydio-cells-mysql.env.example": "%h/.config/containers/env/pydio-cells-mysql.env",
+    "install.yml.tpl": "%h/.config/containers/volumes/pydio-cells/install.yml.tpl"
+  },
+  "login": { "user": "admin", "password": "pydio-cells-admin-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "pydio-cells": { "upstream": "registry:^5\\.[0-9]+\\.[0-9]+$" },
+    "pydio-cells-mysql": {
+      "upstream": "-",
+      "db": { "kind": "mysql", "user": "pydio", "database": "cells", "password": "pydio-cells-db-password" }
+    }
+  }
+}

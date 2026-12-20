@@ -1,0 +1,1 @@
+**First access:** the first visit opens the installer. Fill in the database as: host `db`, user `projectsend`, database `projectsend`, and as the password the one the install shows; click Check and then Start; the next screen asks for the administrator. The settings are written into the `config` folder.

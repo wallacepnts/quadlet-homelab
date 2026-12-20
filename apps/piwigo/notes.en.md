@@ -1,0 +1,1 @@
+**First access:** the first visit opens Piwigo's installer. Fill in the database as: host `db`, user `piwigo`, database `piwigo`, and as the password the one the install shows; then choose the administrator's name and password there. The installer writes the settings into the `config` folder.

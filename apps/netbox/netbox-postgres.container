@@ -1,0 +1,37 @@
+[Unit]
+Description=NetBox PostgreSQL
+
+[Container]
+Image=docker.io/library/postgres:18.4-alpine
+ContainerName=netbox-postgres
+
+Network=netbox-net.network
+NetworkAlias=postgres
+
+EnvironmentFile=%h/.config/containers/env/netbox-postgres.env
+Secret=netbox-db-password,target=db_password
+
+Volume=%h/.config/containers/volumes/netbox/postgres:/var/lib/postgresql:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=70
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -q -d netbox -U netbox
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=20s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,5 @@
+[Unit]
+Description=Piwigo network
+
+[Network]
+NetworkName=piwigo-net

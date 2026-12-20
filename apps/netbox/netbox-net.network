@@ -1,0 +1,5 @@
+[Unit]
+Description=NetBox network
+
+[Network]
+NetworkName=netbox-net

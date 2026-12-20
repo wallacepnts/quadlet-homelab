@@ -1,0 +1,44 @@
+[Unit]
+Description=NetBox worker (background jobs: webhooks, scripts, reports)
+After=netbox.service
+Requires=netbox-postgres.service netbox-valkey.service netbox-valkey-cache.service
+
+[Container]
+Image=docker.io/netboxcommunity/netbox:v4.7-5.1.2
+ContainerName=netbox-worker
+Exec=/opt/netbox/venv/bin/python /opt/netbox/netbox/manage.py rqworker
+
+Network=netbox-net.network
+
+EnvironmentFile=%h/.config/containers/env/netbox.env
+Secret=netbox-db-password,target=db_password
+Secret=netbox-redis-password,target=redis_password
+Secret=netbox-redis-cache-password,target=redis_cache_password
+Secret=netbox-secret-key,target=secret_key
+Secret=netbox-api-token-pepper,target=api_token_pepper_1
+
+Volume=%h/.config/containers/volumes/netbox/media:/opt/netbox/netbox/media:z
+Volume=%h/.config/containers/volumes/netbox/reports:/opt/netbox/netbox/reports:z
+Volume=%h/.config/containers/volumes/netbox/scripts:/opt/netbox/netbox/scripts:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL ps -aux | grep -v grep | grep -q rqworker || exit 1
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

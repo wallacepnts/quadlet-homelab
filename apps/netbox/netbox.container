@@ -1,0 +1,52 @@
+[Unit]
+Description=NetBox (infrastructure resource modeling: IPAM and DCIM)
+After=netbox-postgres.service netbox-valkey.service netbox-valkey-cache.service
+Requires=netbox-postgres.service netbox-valkey.service netbox-valkey-cache.service
+Wants=netbox-worker.service
+
+[Container]
+Image=docker.io/netboxcommunity/netbox:v4.7-5.1.2
+ContainerName=netbox
+
+Network=tsdproxy-net.network
+Network=netbox-net.network
+PublishPort=8346:8080
+
+EnvironmentFile=%h/.config/containers/env/netbox.env
+Secret=netbox-db-password,target=db_password
+Secret=netbox-redis-password,target=redis_password
+Secret=netbox-redis-cache-password,target=redis_cache_password
+Secret=netbox-secret-key,target=secret_key
+Secret=netbox-api-token-pepper,target=api_token_pepper_1
+Secret=netbox-superuser-password,target=superuser_password
+
+Volume=%h/.config/containers/volumes/netbox/media:/opt/netbox/netbox/media:z
+Volume=%h/.config/containers/volumes/netbox/reports:/opt/netbox/netbox/reports:z
+Volume=%h/.config/containers/volumes/netbox/scripts:/opt/netbox/netbox/scripts:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=999
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD /opt/netbox/health.sh
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=420s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=netbox
+Label=tsdproxy.port.web=443/https:8080/http
+
+[Service]
+Restart=always
+TimeoutStartSec=600
+
+[Install]
+WantedBy=default.target

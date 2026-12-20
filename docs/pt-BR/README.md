@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-325 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+329 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (531 das 544 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (542 das 555 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -354,6 +354,7 @@ aqui.
 | <img src="../../apps/navidrome/icon.svg" width="48" height="48" alt=""> | [Navidrome](../../apps/navidrome) | Sua música, para qualquer app Subsonic. |
 | <img src="../../apps/neko/icon.svg" width="48" height="48" alt=""> | [neko](../../apps/neko) | Um navegador compartilhado para usar em conjunto. |
 | <img src="../../apps/netbootxyz/icon.svg" width="48" height="48" alt=""> | [netboot.xyz](../../apps/netbootxyz) | Instale um sistema operacional pela rede. |
+| <img src="../../apps/netbox/icon.svg" width="48" height="48" alt=""> | [NetBox](../../apps/netbox) | A fonte da verdade da sua rede e dos seus equipamentos. |
 | <img src="../../apps/netdata/icon.svg" width="48" height="48" alt=""> | [Netdata](../../apps/netdata) | Monitoramento em tempo real com gráficos por segundo. |
 | <img src="../../apps/nextcloud/icon.svg" width="48" height="48" alt=""> | [Nextcloud](../../apps/nextcloud) | Sua nuvem própria: arquivos, agenda, contatos e mais. |
 | <img src="../../apps/nginx/icon.svg" width="48" height="48" alt=""> | [nginx](../../apps/nginx) | Um servidor web para arquivos estáticos. |
@@ -405,6 +406,7 @@ aqui.
 | <img src="../../apps/pinchflat/icon.png" width="48" height="48" alt=""> | [Pinchflat](../../apps/pinchflat) | Espelhe canais e playlists do YouTube na sua biblioteca. |
 | <img src="../../apps/pingvin-share-x/icon.svg" width="48" height="48" alt=""> | [Pingvin Share X](../../apps/pingvin-share-x) | Seu próprio serviço de compartilhar arquivos, estilo WeTransfer. |
 | <img src="../../apps/piper/icon.svg" width="48" height="48" alt=""> | [Piper](../../apps/piper) | Texto para fala sem internet, para o Home Assistant. |
+| <img src="../../apps/piwigo/icon.svg" width="48" height="48" alt=""> | [Piwigo](../../apps/piwigo) | Uma galeria de fotos para seus álbuns, públicos ou privados. |
 | <img src="../../apps/pixelfed/icon.svg" width="48" height="48" alt=""> | [Pixelfed](../../apps/pixelfed) | Rede de fotos, um Instagram auto-hospedado. |
 | <img src="../../apps/pkvault/icon.svg" width="48" height="48" alt=""> | [PKVault](../../apps/pkvault) | Gerencie os seus arquivos de save de Pokémon. |
 | <img src="../../apps/planka/icon.svg" width="48" height="48" alt=""> | [Planka](../../apps/planka) | Um quadro kanban para projetos e equipes. |
@@ -412,9 +414,11 @@ aqui.
 | <img src="../../apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](../../apps/postfix) | Envia e-mail em nome dos seus outros apps. |
 | <img src="../../apps/postiz/icon.svg" width="48" height="48" alt=""> | [Postiz](../../apps/postiz) | Agende as suas publicações nas redes sociais. |
 | <img src="../../apps/privatebin/icon.svg" width="48" height="48" alt=""> | [PrivateBin](../../apps/privatebin) | Um pastebin em que o servidor não sabe de nada. |
+| <img src="../../apps/projectsend/icon.svg" width="48" height="48" alt=""> | [ProjectSend](../../apps/projectsend) | Compartilhe arquivos com clientes numa área privada. |
 | <img src="../../apps/prometheus/icon.svg" width="48" height="48" alt=""> | [Prometheus](../../apps/prometheus) | Coleta números sobre como os seus serviços funcionam. |
 | <img src="../../apps/prowlarr/icon.svg" width="48" height="48" alt=""> | [Prowlarr](../../apps/prowlarr) | Gerenciador de indexadores para Sonarr, Radarr e Lidarr. |
 | <img src="../../apps/proxmox/icon.svg" width="48" height="48" alt=""> | [Proxmox VE](../../apps/proxmox) | Experimente o sistema de virtualização Proxmox. |
+| <img src="../../apps/pydio-cells/icon.svg" width="48" height="48" alt=""> | [Pydio Cells](../../apps/pydio-cells) | Compartilhe e sincronize arquivos com sua equipe e clientes. |
 | <img src="../../apps/pyload-ng/icon.svg" width="48" height="48" alt=""> | [pyLoad-ng](../../apps/pyload-ng) | Um gerenciador de downloads de sites de arquivos. |
 | <img src="../../apps/qbittorrent/icon.svg" width="48" height="48" alt=""> | [qBittorrent](../../apps/qbittorrent) | Um cliente de torrent com interface web. |
 | <img src="../../apps/qemu/icon.svg" width="48" height="48" alt=""> | [QEMU](../../apps/qemu) | Linux ou qualquer ISO num container, visto pelo navegador. |

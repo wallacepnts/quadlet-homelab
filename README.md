@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-325 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+329 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (531 of the 544 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (542 of the 555 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -353,6 +353,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/navidrome/icon.svg" width="48" height="48" alt=""> | [Navidrome](./apps/navidrome) | Your music, streamed to any Subsonic app. |
 | <img src="./apps/neko/icon.svg" width="48" height="48" alt=""> | [neko](./apps/neko) | A shared browser you can use together. |
 | <img src="./apps/netbootxyz/icon.svg" width="48" height="48" alt=""> | [netboot.xyz](./apps/netbootxyz) | Install an operating system over the network. |
+| <img src="./apps/netbox/icon.svg" width="48" height="48" alt=""> | [NetBox](./apps/netbox) | The source of truth for your network and its devices. |
 | <img src="./apps/netdata/icon.svg" width="48" height="48" alt=""> | [Netdata](./apps/netdata) | Real-time monitoring with per-second charts. |
 | <img src="./apps/nextcloud/icon.svg" width="48" height="48" alt=""> | [Nextcloud](./apps/nextcloud) | Your own cloud: files, calendar, contacts and more. |
 | <img src="./apps/nginx/icon.svg" width="48" height="48" alt=""> | [nginx](./apps/nginx) | A web server for static files. |
@@ -404,6 +405,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/pinchflat/icon.png" width="48" height="48" alt=""> | [Pinchflat](./apps/pinchflat) | Mirror YouTube channels and playlists to your media library. |
 | <img src="./apps/pingvin-share-x/icon.svg" width="48" height="48" alt=""> | [Pingvin Share X](./apps/pingvin-share-x) | Your own file sharing service, WeTransfer style. |
 | <img src="./apps/piper/icon.svg" width="48" height="48" alt=""> | [Piper](./apps/piper) | Offline text-to-speech for Home Assistant. |
+| <img src="./apps/piwigo/icon.svg" width="48" height="48" alt=""> | [Piwigo](./apps/piwigo) | A photo gallery for your albums, shared or private. |
 | <img src="./apps/pixelfed/icon.svg" width="48" height="48" alt=""> | [Pixelfed](./apps/pixelfed) | Photo sharing, a self-hosted Instagram. |
 | <img src="./apps/pkvault/icon.svg" width="48" height="48" alt=""> | [PKVault](./apps/pkvault) | Manage your Pokémon save files. |
 | <img src="./apps/planka/icon.svg" width="48" height="48" alt=""> | [Planka](./apps/planka) | A kanban board for projects and teams. |
@@ -411,9 +413,11 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](./apps/postfix) | Sends email on behalf of your other apps. |
 | <img src="./apps/postiz/icon.svg" width="48" height="48" alt=""> | [Postiz](./apps/postiz) | Schedule your social media posts. |
 | <img src="./apps/privatebin/icon.svg" width="48" height="48" alt=""> | [PrivateBin](./apps/privatebin) | A pastebin where the server knows nothing. |
+| <img src="./apps/projectsend/icon.svg" width="48" height="48" alt=""> | [ProjectSend](./apps/projectsend) | Share files with clients through a private area. |
 | <img src="./apps/prometheus/icon.svg" width="48" height="48" alt=""> | [Prometheus](./apps/prometheus) | Collects numbers about how your services run. |
 | <img src="./apps/prowlarr/icon.svg" width="48" height="48" alt=""> | [Prowlarr](./apps/prowlarr) | Indexer manager for Sonarr, Radarr and Lidarr. |
 | <img src="./apps/proxmox/icon.svg" width="48" height="48" alt=""> | [Proxmox VE](./apps/proxmox) | Try the Proxmox virtualization system. |
+| <img src="./apps/pydio-cells/icon.svg" width="48" height="48" alt=""> | [Pydio Cells](./apps/pydio-cells) | Share and sync files with your team and clients. |
 | <img src="./apps/pyload-ng/icon.svg" width="48" height="48" alt=""> | [pyLoad-ng](./apps/pyload-ng) | A download manager for file hosters. |
 | <img src="./apps/qbittorrent/icon.svg" width="48" height="48" alt=""> | [qBittorrent](./apps/qbittorrent) | A torrent client with a web interface. |
 | <img src="./apps/qemu/icon.svg" width="48" height="48" alt=""> | [QEMU](./apps/qemu) | Linux or any ISO in a container, seen in the browser. |

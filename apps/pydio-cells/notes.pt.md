@@ -1,0 +1,3 @@
+**Primeiro acesso:** abra o endereço da tailnet e entre como `admin` com a senha gerada. O primeiro início instala o Cells (o banco, os índices): leva alguns minutos. A conta admin e o banco são definidos só nessa primeira instalação; para mudá-los depois, use o próprio Cells.
+
+**Dois endereços:** o Cells monta os links a partir do endereço do site, então cada endereço é um "site" com o seu próprio bind: o nome da tailnet (`PYDIO_URL` no `.env`, porta 8080) e `http://localhost:8350` para recuperação na própria máquina. Outro nome (o endereço da LAN, um domínio) pede outro site, acrescentado em *Settings → Sites* no console de administração, mais uma porta publicada.

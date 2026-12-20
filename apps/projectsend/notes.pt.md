@@ -1,0 +1,1 @@
+**Primeiro acesso:** a primeira visita abre o instalador. Preencha o banco assim: servidor `db`, usuário `projectsend`, banco `projectsend` e, como senha, a que a instalação mostra; clique em Check e depois em Start; a tela seguinte pede o administrador. As configurações são gravadas na pasta `config`.

@@ -1,0 +1,5 @@
+[Unit]
+Description=Pydio Cells network
+
+[Network]
+NetworkName=pydio-cells-net

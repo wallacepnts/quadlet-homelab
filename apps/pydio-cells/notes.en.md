@@ -1,0 +1,3 @@
+**First access:** open the tailnet address and sign in as `admin` with the generated password. The first start installs Cells (the database, the indexes): it takes a few minutes. The admin and database settings are applied only at that first install; to change them later use Cells itself.
+
+**Two addresses:** Cells builds its links from the site's address, so each address is a "site" with its own bind: the tailnet name (`PYDIO_URL` in `.env`, port 8080) and `http://localhost:8350` for recovery on the machine itself. Another name (the LAN address, a domain) needs another site, added under *Settings → Sites* in the admin console, plus a published port.

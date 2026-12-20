@@ -1,0 +1,36 @@
+[Unit]
+Description=NetBox Valkey (the cache, nothing is kept)
+
+[Container]
+Image=docker.io/valkey/valkey:9.1.1-alpine
+ContainerName=netbox-valkey-cache
+Exec=-c "exec valkey-server --save "" --dir /data --requirepass \"$$(cat /run/secrets/redis_cache_password)\""
+Entrypoint=/bin/sh
+
+Network=netbox-net.network
+NetworkAlias=redis-cache
+
+Secret=netbox-redis-cache-password,target=redis_cache_password
+
+ReadOnly=true
+Tmpfs=/data:size=64M
+Tmpfs=/tmp:size=16M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL valkey-cli --pass "$$(cat /run/secrets/redis_cache_password)" ping 2>/dev/null | grep -q PONG || exit 1
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=10s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target
