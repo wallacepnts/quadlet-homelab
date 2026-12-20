@@ -32,6 +32,7 @@ jobs:
           python3 resources.py --selftest
           python3 hostctl.py --selftest
           python3 migrate.py --selftest
+          python3 composeimport.py --selftest
           python3 ctrinfo.py --selftest
           python3 wsterm.py --selftest
           python3 imagepin.py --selftest

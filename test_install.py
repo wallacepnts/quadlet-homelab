@@ -1109,6 +1109,39 @@ def scenario_options(tmp):
                   "options: an install made before the option keeps the build it runs (the repository says which)")
 
 
+def scenario_import(tmp):
+    """`--import`: a compose file becomes an ordinary app (outside git), and is refused when it cannot be one."""
+    home = str(Path(tmp, "imp-home"))
+    um = Path(tmp, "um.yml")
+    um.write_text("services:\n  web:\n    image: nginx:1.27\n    ports: ['8089:80']\n    environment:\n      API_TOKEN: abc\n"
+                  "    volumes: [data:/data]\nvolumes:\n  data:\n")
+    r = run("--import", str(um), "--name", "zzimp", "--prefix", home)
+    check("zzimp" in r.stdout and not Path(home, ".config/quadlet-homelab/instances.json").exists(), "import: a dry run records nothing")
+    check(not (ROOT / "apps" / "zzimp").exists(), "import: and leaves no folder in apps/")
+    run("--import", str(um), "--name", "zzimp", "--apply", "--prefix", home)
+    u = path(home, "systemd", "zzimp.container")
+    texto = u.read_text() if u.is_file() else ""
+    check("ContainerName=zzimp" in texto and "Restart=always" in texto and "NoNewPrivileges=true" in texto, "import: the unit has the repository's skeleton")
+    check("Secret=zzimp-web-api-token" in texto, "import: a secret-like variable becomes a secret")
+    import manifest as MF
+    from qhui import GRUPOS, TAGS
+    probs = MF.problems(MF.load(ROOT / "apps" / "zzimp"), tuple(GRUPOS), None, tuple(TAGS))
+    check(not probs, f"import: the generated app.json is valid {probs}")
+    r = run("--import", str(um), "--name", "zzimp", "--prefix", home, expected=1)
+    check("already" in r.stdout + r.stderr, "import: the same name twice is refused")
+    run("zzimp", "--remove", "--purge", "--apply", "--prefix", home, stdin="zzimp\n")
+    check(not (ROOT / "apps" / "zzimp").exists() and "zzimp" not in Path(home, ".config/quadlet-homelab/instances.json").read_text(),
+          "import: removing forgets the record and the folder")
+    for nome, corpo, msg in (("zzbuild", "services:\n  a:\n    build: .\n", "build"),
+                             ("zzpriv", "services:\n  a:\n    image: nginx:1.27\n    privileged: true\n", "privileged"),
+                             ("zzsock", "services:\n  a:\n    image: nginx:1.27\n    volumes: ['/var/run/docker.sock:/s']\n", "sock")):
+        f = Path(tmp, nome + ".yml")
+        f.write_text(corpo)
+        r = run("--import", str(f), "--name", nome, "--prefix", home, expected=1)
+        check(msg in r.stdout + r.stderr, f"import: {msg} is refused")
+        check(not (ROOT / "apps" / nome).exists(), f"import: {msg} leaves no folder")
+
+
 def scenario_instances(tmp):
     """`--instance`: the app a second time, under its own names, volumes, secrets and port."""
     home = str(Path(tmp) / "inst")
@@ -1524,6 +1557,7 @@ def main():
         print("own .container:");      scenario_custom_unit(tmp)
         print("install options:");    scenario_options(tmp)
         print("instances:");          scenario_instances(tmp)
+        print("import:");             scenario_import(tmp)
         print("rollback:");           scenario_rollback(tmp)
         print("network:");            scenario_network(tmp)
         print("tailnet nodes:");      scenario_tailnet_nodes(tmp)

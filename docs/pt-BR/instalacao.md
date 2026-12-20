@@ -452,3 +452,25 @@ ignora e o `check.py` a pula), e a refaz a partir do app base a cada execução,
 instâncias. O registro é `~/.config/quadlet-homelab/instances.json`. Um app que usa a rede do host ou uma faixa de
 portas não pode ter instância, e nomes internos de container não são reescritos. As opções de instalação
 (`--option`) valem por instância.
+
+## A partir de um arquivo Docker Compose
+
+No painel: **Configurações → Instalar a partir de um arquivo Docker Compose**. Cole o arquivo, dê um nome ao app,
+veja a prévia e instale. No terminal (avançado):
+
+```bash
+qh --import compose.yml --name meuapp           # prévia: o que seria escrito e o que não deu para trazer
+qh --import compose.yml --name meuapp --apply   # instala; `-` lê o arquivo da entrada padrão
+```
+
+O resultado é um app comum, `apps/<nome>/` (o git o ignora e o `check.py` o pula, como numa instância), com
+`app.json` próprio, então atualizar, backup e remover funcionam como em qualquer outro. A conversão: a imagem ganha
+tag e digest fixados (sem tag ou `latest` se resolve no registry); portas viram `PublishPort=` na próxima porta livre
+do host; volumes nomeados viram pastas em `~/.config/containers/volumes/<nome>/` com `:Z`; `environment` vai para um
+`.env`, e nomes de senha viram secrets do Podman com um valor aleatório novo; vários serviços ganham rede própria e
+units `<nome>-<serviço>`; `healthcheck` vira o bloco de saúde da unit. Toda unit leva `NoNewPrivileges` e
+`PidsLimit`; o endurecimento além disso fica por sua conta, testando.
+
+Recusado, com o motivo: `build`, `extends`, `profiles`, `privileged`, `pid`/`ipc` do host, o socket do Docker,
+`secrets`/`configs` de topo, volumes em `/etc`, `/proc`, `/usr`… Âncoras e aliases do YAML não são lidos.
+O registro fica em `instances.json` (a pasta é refeita a partir dele a cada execução).

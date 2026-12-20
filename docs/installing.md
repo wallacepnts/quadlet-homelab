@@ -457,3 +457,25 @@ How it works: `qh` writes a derived copy of the app's folder beside it, `apps/<a
 instances. The record is `~/.config/quadlet-homelab/instances.json`. An app that uses the host network or a range
 of ports cannot be instanced, and an app with several containers is best left to one instance unless you need
 both: container-internal names are not rewritten. Install options (`--option`) work per instance.
+
+## From a Docker Compose file
+
+In the panel: **Settings → Install from a Docker Compose file**. Paste the file, give the app a name, look at the
+preview, install. In the terminal (advanced):
+
+```bash
+qh --import compose.yml --name myapp           # preview: what would be written, and what could not be carried over
+qh --import compose.yml --name myapp --apply   # installs; `-` reads the file from stdin
+```
+
+The result is an ordinary app, `apps/<name>/` (git ignores it, `check.py` skips it, like an instance), with its own
+`app.json`, so update, backup and removal work as for any other. What the conversion does: the image gets a pinned tag
+and digest (a missing tag or `latest` is resolved in the registry); ports become `PublishPort=` on the next free host
+port; named volumes become folders under `~/.config/containers/volumes/<name>/` with `:Z`; `environment` goes to a
+`.env`, and password-like names become Podman secrets with a new random value; several services get their own
+network and `<name>-<service>` units; `healthcheck` becomes the unit's health block. Every unit gets
+`NoNewPrivileges` and a `PidsLimit`; deeper hardening is up to you, by testing.
+
+Refused, with the reason: `build`, `extends`, `profiles`, `privileged`, `pid`/`ipc` of the host, the Docker socket,
+top-level `secrets`/`configs`, volumes under `/etc`, `/proc`, `/usr`… Anchors and aliases of YAML are not read.
+The record is kept in `instances.json` (the folder is rebuilt from it on every run).

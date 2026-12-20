@@ -422,6 +422,35 @@ async function networkSection(aoMudar) {
     carregar();
     return h("div", { class: "note" }, h("strong", {}, t("varsTitle")), h("p", { class: "muted" }, t("varsDesc")), caixa, pre);
   };
+  const importaCompose = () => {
+    const pre = h("pre", { class: "log", hidden: true });
+    const nome = h("input", { type: "text", spellcheck: "false", maxlength: "30", placeholder: t("impName"), "aria-label": t("impName") });
+    const texto = h("textarea", { rows: "10", spellcheck: "false", class: "mono", placeholder: "services:\n  web:\n    image: nginx:1.27\n    ports: [\"8080:80\"]", "aria-label": t("impCompose") });
+    const corpo = () => ({ compose: texto.value, name: nome.value.trim() });
+    const ver = h("button", { type: "button", class: "ghost", onclick: async () => {
+      ver.disabled = true; pre.hidden = false; pre.textContent = "";
+      try { pre.textContent = (await api("/api/import/preview", corpo())).text; }
+      catch (e) { pre.textContent = String(e.message); }
+      ver.disabled = false;
+    } }, t("impPreview"));
+    const ir = h("button", { type: "button", onclick: async () => {
+      ir.disabled = true; pre.hidden = false; pre.textContent = "";
+      try {
+        const { job } = await api("/api/import/install", corpo());
+        let next = 0, st;
+        do {
+          await new Promise((r) => setTimeout(r, 900));
+          st = await api(`/api/job/${job}?from=${next}`);
+          next = st.next;
+          if (st.output) pre.textContent += st.output;
+        } while (st.rc === null);
+        if (st.rc !== 0) pre.textContent += `\n${t("failed")} (${st.rc}).\n`;
+      } catch (e) { pre.textContent += e.status === 409 ? t("busy") : (String(e.message)); }
+      ir.disabled = false;
+    } }, t("impRun"));
+    return h("div", { class: "note" }, h("strong", {}, t("impTitle")), h("p", { class: "muted" }, t("impDesc")),
+      nome, texto, h("div", { class: "row" }, ver, ir), pre);
+  };
   const arrLigar = () => {
     const pre = h("pre", { class: "log", hidden: true });
     const usuario = h("input", { type: "text", autocomplete: "off", placeholder: t("arrLinkUser") });
@@ -505,7 +534,7 @@ async function networkSection(aoMudar) {
         !ts.installed ? h("div", { class: "row" }, h("button", { type: "button", onclick: () => {
           S.termPreload = n.commands.install[0].split("   #")[0]; S.logTab = "console"; S.logMounted = null; setView("logs"); } }, t("netInstallTs")),
           h("small", { class: "muted" }, t("netInstallTsHint"))) : null) : null,
-      arrLigar(), modo === "tailscale" ? limpaTailnet() : null, pastasComuns());
+      importaCompose(), arrLigar(), modo === "tailscale" ? limpaTailnet() : null, pastasComuns());
   };
   const botoes = ["local", "tailscale", "headscale"].map((m) => {
     const b = h("button", { type: "button", "aria-pressed": String(modo === m), onclick: () => {

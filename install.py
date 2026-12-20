@@ -6513,6 +6513,9 @@ def sync_instances(home, prune=True):
     reg = instances.load(home)
     mudou = False
     for nome, rec in reg.items():
+        if "import" in rec:
+            write_import(APPS / nome, rec["import"]["files"])
+            continue
         base, dest = APPS / rec["app"], APPS / nome
         if not base.is_dir():
             continue
@@ -6562,6 +6565,52 @@ def create_instance(app, inst, home, record, draft=False):
         reg = instances.load(home)
         reg[nome] = {"app": app, "name": inst, "ports": ports}
         instances.save(home, reg)
+    return nome
+
+
+def write_import(dest, files):
+    """Writes the folder of an imported compose (outside git, skipped by check.py) unless it already holds exactly this."""
+    import hashlib
+    fp = hashlib.sha1(json.dumps(files, sort_keys=True).encode()).hexdigest()[:16]
+    if dest.is_dir() and instances.current(dest, fp):
+        return
+    shutil.rmtree(dest, ignore_errors=True)
+    for rel, texto in files.items():
+        f = dest / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(texto)
+    (dest / instances.MARKER).write_text(f"import\n{fp}\n")
+    (dest / ".gitignore").write_text("*\n")
+
+
+def run_import(origem, nome, home, apply):
+    """`--import FILE --name NAME`: turns a compose file into the folder of an ordinary app and returns its name."""
+    import composeimport as CI
+    if not nome:
+        raise SystemExit(loc("--import needs --name: the name of the app that will be created"))
+    try:
+        texto = sys.stdin.read() if origem == "-" else Path(origem).read_text()
+    except OSError as e:
+        raise SystemExit(f"{origem}: {e}")
+    if nome in taken_names(home):
+        raise SystemExit(f"{nome}: " + loc("there is already an app or instance with this name"))
+    head = tags = None
+    if not SANDBOX:
+        import updates as U
+        head, tags = U._manifest_head, U.registry_tags
+    try:
+        r = CI.convert(texto, nome, head, tags, all_host_ports(), instances.port_free)
+    except CI.Unsupported as e:
+        raise SystemExit(f"{origem}: {e}")
+    say(CI.render(r))
+    r.files["compose.yml"] = texto
+    write_import(APPS / nome, r.files)
+    if apply:
+        reg = instances.load(home)
+        reg[nome] = {"import": {"files": r.files}}
+        instances.save(home, reg)
+    else:
+        shutil.rmtree(APPS / nome, ignore_errors=True)
     return nome
 
 
@@ -7324,6 +7373,9 @@ def main():
     ap.add_argument("--login-server", metavar="URL", help=loc("with --network headscale: the address of the Headscale server"))
     ap.add_argument("--instance", metavar="NAME",
                     help=loc("install the app once more, as <app>-NAME: its own units, volumes, secrets and port"))
+    ap.add_argument("--import", dest="import_file", metavar="FILE",
+                    help=loc("install a Docker Compose file (or - for stdin) as an app of its own; needs --name"))
+    ap.add_argument("--name", metavar="NAME", help=loc("with --import: the name of the new app"))
     ap.add_argument("--option", action="append", default=[], metavar="KEY=VALUE",
                     help=loc("an install option of the app (app.json options), e.g. database=postgres; asked for in a terminal when left out"))
     ap.add_argument("--choice", action="append", default=[], metavar="[UNIT:]KEY=VALUE",
@@ -7399,6 +7451,12 @@ def main():
                     say(red(f"{_pasta} " + loc("is installed from before its variants: run") + f" `qh --migrate {_pasta} --apply` " + loc("first, so it becomes") + f" {_pasta}-{_velho['inst']}"))
                     return 1
                 a.instance = variante["name"]
+    if a.import_file:
+        if a.app or a.all:
+            ap.error(loc("--import takes no app: the file is the app"))
+        a.app = [run_import(a.import_file, a.name, casa_inst, a.apply)]
+        if not a.apply:
+            return 0
     if a.instance:
         if len(a.app) != 1 or a.all:
             ap.error(loc("--instance takes exactly one app"))

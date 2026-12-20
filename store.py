@@ -5606,6 +5606,26 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": erro}) if erro else self._json(200, {"look": look_load().get(app, {}), "icon": True})
             erros = look_save(app, {k: d[k] for k in ("title", "icon_bg", "icon_bg2", "icon_theme", "webui") if k in d})
             return self._json(400, {"error": "; ".join(erros)}) if erros else self._json(200, {"look": look_load().get(app, {})})
+        if url.path in ("/api/import/preview", "/api/import/install"):
+            # A Docker Compose file turned into an app of its own (`qh --import -`): the preview is the engine's dry run, the
+            # install is the same command with --apply, as a job, so verification and the tailnet node work as for any app.
+            texto, nome = d.get("compose"), d.get("name")
+            if (not isinstance(texto, str) or not texto.strip() or len(texto) > 200_000 or not isinstance(nome, str)
+                    or not NOME.match(nome) or len(nome) > 30):
+                return self._json(400, {"error": loc("unknown action")})
+            if url.path.endswith("/preview"):
+                try:
+                    r = subprocess.run(qh("--import", "-", "--name", nome), input=texto, capture_output=True, text=True,
+                                       env=qh_env(lang), cwd=ROOT, timeout=120)
+                except (OSError, subprocess.SubprocessError):
+                    return self._json(500, {"error": loc("could not read the draft")})
+                saida = (r.stdout + r.stderr).strip()
+                return self._json(200 if r.returncode == 0 else 400, {"ok": r.returncode == 0, "text": saida, "error": None if r.returncode == 0 else saida})
+            job = start_job(nome, "install", qh("--import", "-", "--name", nome, "--apply"), lang, entrada=texto,
+                            origem=self.client_address[0])
+            if job is None:
+                return self._json(409, {"error": loc("another job is running")})
+            return self._json(202, {"job": job.id})
         if url.path in ("/api/instance/draft", "/api/instance/discard"):
             # The folder of an instance that does not exist yet, so the sheet can customize it before the install: kept in the
             # user's cache (never in the repository), unrecorded (nothing is installed, no unit is written), dropped by `discard`
@@ -7248,6 +7268,15 @@ def selftest():
             N.save(Path(tmp), {"mode": "tailscale", "server_url": "", "tailnet": ""})
             pedir("/api/settings", json.dumps({"access": "tailnet"}).encode(), api)
             # the tailnet cleanup: the account is needed, a token that is not an API token is refused, and the three jobs (keep the token, see, delete) talk to the API
+            # the compose import: the preview is the engine's dry run (nothing recorded), a refused file says why
+            ymlok = json.dumps({"compose": "services:\n  a:\n    image: nginx:1.27\n    ports: ['8091:80']\n", "name": "zzcmp"}).encode()
+            assert pedir("/api/import/preview", ymlok, {})[0] in (401, 403), "the import needs the account"
+            rp = pedir("/api/import/preview", ymlok, api)
+            assert rp[0] == 200 and "zzcmp" in json.loads(rp[2])["text"], rp
+            rp = pedir("/api/import/preview", json.dumps({"compose": "services:\n  a:\n    build: .\n", "name": "zzcmp"}).encode(), api)
+            assert rp[0] == 400 and "build" in json.loads(rp[2])["error"], rp
+            assert pedir("/api/import/preview", json.dumps({"compose": "x", "name": "Bad Name"}).encode(), api)[0] == 400
+            assert not (I.APPS / "zzcmp").exists()
             assert pedir("/api/tailnet-clean", headers={})[0] in (401, 403), "the cleanup needs the account"
             assert json.loads(pedir("/api/tailnet-clean", headers=ok)[2]) == {"mode": "tailscale", "key": False, "tag": "tag:tsdproxy", "days": 14}
             assert pedir("/api/tailnet-clean", json.dumps({"action": "key", "value": "tskey-auth-abcdefgh12"}).encode(), api)[0] == 400, "an auth key cannot delete devices"
