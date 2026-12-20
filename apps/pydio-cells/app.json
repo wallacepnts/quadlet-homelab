@@ -28,7 +28,7 @@
     "install.yml.tpl": "%h/.config/containers/volumes/pydio-cells/install.yml.tpl"
   },
   "login": { "user": "admin", "password": "pydio-cells-admin-password" },
-  "icon": { "bg": "#ffffff" },
+  "icon": { "tone": "full" },
   "backup": { "mode": "stop" },
   "units": {
     "pydio-cells": { "upstream": "registry:^5\\.[0-9]+\\.[0-9]+$" },

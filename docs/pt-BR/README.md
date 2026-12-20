@@ -418,7 +418,7 @@ aqui.
 | <img src="../../apps/prometheus/icon.svg" width="48" height="48" alt=""> | [Prometheus](../../apps/prometheus) | Coleta números sobre como os seus serviços funcionam. |
 | <img src="../../apps/prowlarr/icon.svg" width="48" height="48" alt=""> | [Prowlarr](../../apps/prowlarr) | Gerenciador de indexadores para Sonarr, Radarr e Lidarr. |
 | <img src="../../apps/proxmox/icon.svg" width="48" height="48" alt=""> | [Proxmox VE](../../apps/proxmox) | Experimente o sistema de virtualização Proxmox. |
-| <img src="../../apps/pydio-cells/icon.svg" width="48" height="48" alt=""> | [Pydio Cells](../../apps/pydio-cells) | Compartilhe e sincronize arquivos com sua equipe e clientes. |
+| <img src="../../apps/pydio-cells/icon.png" width="48" height="48" alt=""> | [Pydio Cells](../../apps/pydio-cells) | Compartilhe e sincronize arquivos com sua equipe e clientes. |
 | <img src="../../apps/pyload-ng/icon.svg" width="48" height="48" alt=""> | [pyLoad-ng](../../apps/pyload-ng) | Um gerenciador de downloads de sites de arquivos. |
 | <img src="../../apps/qbittorrent/icon.svg" width="48" height="48" alt=""> | [qBittorrent](../../apps/qbittorrent) | Um cliente de torrent com interface web. |
 | <img src="../../apps/qemu/icon.svg" width="48" height="48" alt=""> | [QEMU](../../apps/qemu) | Linux ou qualquer ISO num container, visto pelo navegador. |

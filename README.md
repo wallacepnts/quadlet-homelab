@@ -417,7 +417,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/prometheus/icon.svg" width="48" height="48" alt=""> | [Prometheus](./apps/prometheus) | Collects numbers about how your services run. |
 | <img src="./apps/prowlarr/icon.svg" width="48" height="48" alt=""> | [Prowlarr](./apps/prowlarr) | Indexer manager for Sonarr, Radarr and Lidarr. |
 | <img src="./apps/proxmox/icon.svg" width="48" height="48" alt=""> | [Proxmox VE](./apps/proxmox) | Try the Proxmox virtualization system. |
-| <img src="./apps/pydio-cells/icon.svg" width="48" height="48" alt=""> | [Pydio Cells](./apps/pydio-cells) | Share and sync files with your team and clients. |
+| <img src="./apps/pydio-cells/icon.png" width="48" height="48" alt=""> | [Pydio Cells](./apps/pydio-cells) | Share and sync files with your team and clients. |
 | <img src="./apps/pyload-ng/icon.svg" width="48" height="48" alt=""> | [pyLoad-ng](./apps/pyload-ng) | A download manager for file hosters. |
 | <img src="./apps/qbittorrent/icon.svg" width="48" height="48" alt=""> | [qBittorrent](./apps/qbittorrent) | A torrent client with a web interface. |
 | <img src="./apps/qemu/icon.svg" width="48" height="48" alt=""> | [QEMU](./apps/qemu) | Linux or any ISO in a container, seen in the browser. |
