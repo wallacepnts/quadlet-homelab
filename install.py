@@ -7299,7 +7299,7 @@ def run_sandbox(a):
         passos, avisos, erros = sandbox.plan_remove(home, nome, purge=a.purge, rmi=lambda tag: run_lenient(["podman", "rmi", tag]),
                                                     drop_secret=lambda n: drop_sandbox_secret(home, n))
         if not erros:
-            unidades = [f"sandbox-{nome}", f"sandbox-{nome}-gw", f"sandbox-{nome}-net-network",
+            unidades = [f"sandbox-{nome}", f"sandbox-{nome}-gw", f"sandbox-{nome}-net-network", f"sandbox-{nome}-mcpnet-network",
                         *(f"sandbox-{nome}-mcp-{x}" for x, m in sorted((sandbox.load_record(home).get(nome, {}).get("mcp") or {}).items()) if m.get("stdio"))]
             passos = [(f"systemctl --user stop {' '.join(unidades)}", lambda: run_lenient(["systemctl", "--user", "stop", *unidades])),
                       (f"systemctl --user reset-failed {' '.join(unidades)}", lambda: run_lenient(["systemctl", "--user", "reset-failed", *unidades]))] + passos
@@ -7311,6 +7311,7 @@ def run_sandbox(a):
     if verbo == "rm":
         # the network service stays `active (exited)` and the network itself stays in Podman after its unit is gone: both go with the sandbox
         passos.append((f"podman network rm sandbox-{nome}-net", lambda: run_lenient(["podman", "network", "rm", "-f", f"sandbox-{nome}-net"])))
+        passos.append((f"podman network rm sandbox-{nome}-mcpnet  (if there were local MCP servers)", lambda: run_lenient(["podman", "network", "rm", "-f", f"sandbox-{nome}-mcpnet"])))
     say(f"sandbox {verbo} {nome}: {len(passos)} steps" + ("" if a.apply else "  (dry-run)"))
     for desc, _ in passos:
         say(f"  {'->' if a.apply else '  '} {desc}")

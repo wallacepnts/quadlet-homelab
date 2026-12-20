@@ -121,16 +121,18 @@ Um servidor que fala stdio (a maioria das imagens `mcp/*`, servidores `uvx` e `n
 pequena (`sandboxes/mcp_bridge.py`, só biblioteca padrão, montada somente leitura), e o gateway o alcança pelo nome:
 
 ```bash
-qh --sandbox mcp NOME --mcp-stdio fetch=docker.io/mcp/fetch:1.0 --mcp-cmd 'mcp-server-fetch' --mcp-tools fetch --apply
+qh --sandbox mcp NOME --mcp-stdio fetch=docker.io/mcp/fetch@sha256:<digest> --mcp-cmd 'mcp-server-fetch' --mcp-tools fetch --apply
 qh --sandbox mcp NOME --mcp-stdio gh=docker.io/org/gh-mcp:2.1 --mcp-cmd 'gh-mcp' --mcp-env GITHUB_TOKEN --apply   # o valor é pedido, ou lido da entrada padrão
 ```
+
+As imagens `mcp/*` só publicam `latest`, então se fixam pelo digest: `podman pull docker.io/mcp/fetch && podman image inspect docker.io/mcp/fetch --format '{{index .RepoDigests 0}}'`.
 
 A imagem é fixada (versão ou digest, nunca `latest`) e precisa ter Python 3 (a ponte roda com o `python` da própria imagem). A unit é
 endurecida (`DropCapability=ALL`, `ReadOnly=true`, `NoNewPrivileges`, `PidsLimit`) e fica numa rede, `sandbox-NOME-mcpnet`, que só o gateway
 compartilha: o sandbox não resolve nem alcança o servidor, só pelo `/mcp/<nome>` do gateway, com a chave dele e a lista de ferramentas.
 O token (`--mcp-env`) é um secret do Podman do container do servidor, não do gateway. O servidor tem saída para a internet, porque é para
-isso que um servidor como o `fetch` serve: o que o agente pede a ele pode sair da sua máquina. Medido com o `mcp/fetch`: initialize,
-tools/list, um fetch de verdade pelo gateway, ferramenta fora da lista recusada, chave errada recusada e a rede do sandbox sem resolver o servidor.
+isso que um servidor como o `fetch` serve: o que o agente pede a ele pode sair da sua máquina. Medido com o `mcp/fetch` num sandbox `shell` de verdade (microVM, ligado, parado e removido): initialize, um fetch real pelo gateway
+chamado de dentro da microVM, ferramenta fora da lista recusada, chave errada recusada e o sandbox sem resolver o servidor.
 Servidor em Node também precisa de Python na imagem (não testado); a ponte em Node não existe.
 
 ## O que ele não faz
