@@ -242,6 +242,7 @@ motivo — e se mantém na mão.
 | `nzbget` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `nzbhydra2` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `obsidian` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
+| `libreoffice` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `linkwarden` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `linkwarden-meilisearch` | yes | **none** |
 | `linkwarden-postgres` | yes | **none** + `User=70` |
@@ -1669,6 +1670,10 @@ O app aceita `ReadOnly=true` com `/tmp` de 128M, `DropCapability=ALL` e `UserNS=
 ### obsidian
 
 A build da linuxserver.io (o projeto não publica imagem), um desktop Selkies transmitido ao navegador: s6 como root e depois a sessão como o usuário `abc`. O `DropCapability=ALL` deixa `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID` e `SETUID`; sem `DAC_OVERRIDE` e `FOWNER` a sessão não mexe no próprio `/config` (`Permission denied`, `chmod: Operation not permitted`) e o Obsidian nunca abre, embora o container fique healthy. `ReadOnly=true` e `User=` estão fora (o s6 e o desktop gravam por toda a raiz e precisam de root para começar). O `ShmSize=1g` é exigência da própria imagem para o Chromium; o `seccomp=unconfined` não foi preciso, porque o wrapper abre o Obsidian com `--no-sandbox`. A página pede HTTP Basic (`CUSTOM_USER` e o secret `PASSWORD`): sem ele 401, com senha errada 401. Um erro inofensivo de `mknod /dev/input/js0` aparece no log. Medido: healthy, a senha gerada recebe 200, o processo `/opt/obsidian/obsidian` roda como `abc` depois da primeira requisição e sobrevive a um restart. Abrir de fato o desktop num navegador (o stream por websocket) não foi exercitado.
+
+### libreoffice
+
+A build da linuxserver.io (o projeto não publica imagem), um desktop Selkies (labwc em Wayland, Xwayland) transmitido para o navegador: s6 como root, depois a sessão como o usuário `abc`, do mesmo jeito que o obsidian, e a instalação o segue (`ShmSize=1g`, HTTP Basic com o secret `PASSWORD`). Medido na 25.8.7: só `DropCapability=ALL` falha (`chown: changing ownership of '/config': Operation not permitted`); `CHOWN`, `SETGID` e `SETUID` sobem a página (200), mas a sessão não consegue criar `/config/.config` (`Permission denied`), então `DAC_OVERRIDE` e `FOWNER` voltam: cinco capabilities. `ReadOnly=true` fica de fora (`selkies-session: cannot make a runtime directory: Permission denied`), e `User=` também (s6). **`SecurityLabelType=container_runtime_t` é o que não é óbvio**: com o rótulo SELinux padrão o Writer abre e morre na hora (`Gtk:ERROR ... Failed to load .../image-missing.svg: Loader process exited early`), porque o carregador de ícones (glycin) roda dentro de `bwrap --dev /dev`, que não consegue montar o `devpts` (`bwrap: Can't mount devpts on /dev/pts: Permission denied`). Medido com um container descartável: falha com o rótulo padrão, com `seccomp=unconfined`, com `unmask` e como root, funciona com `label=disable`, `container_runtime_t` e `container_engine_t`, e falha com `container_kvm_t`; a unit usa `container_runtime_t`, como o agente do beszel, e não `label=disable`. Exercitado: a página responde 200 à senha e 401 a uma errada; o `soffice --headless` converteu um texto em PDF e um CSV em XLSX; o Writer abriu no display da sessão (forcei X11 só para o `xdotool` poder guiá-lo), recebeu texto digitado e salvou `/tmp/doc1.odt` com ele. A transmissão do desktop para um navegador de verdade (o websocket) não foi exercitada.
 
 ### docusaurus
 

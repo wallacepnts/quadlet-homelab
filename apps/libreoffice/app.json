@@ -1,0 +1,25 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "LibreOffice",
+  "short_desc": {
+    "en": "The LibreOffice suite, in your browser.",
+    "pt": "O pacote LibreOffice, no navegador."
+  },
+  "description": {
+    "en": "The LibreOffice desktop suite (Writer, Calc, Impress, Draw, Base) running in a container and streamed to your browser, so your documents open the same from any device. It is the full suite, not an online clone: you open and save files in the container's `config` folder. This image is the linuxserver.io build (the project publishes none), which has a desktop session of its own that uses more memory than a normal service",
+    "pt": "O pacote de desktop LibreOffice (Writer, Calc, Impress, Draw, Base) rodando num container e transmitido para o navegador, então seus documentos abrem do mesmo jeito em qualquer dispositivo. É o pacote completo, não um clone online: você abre e salva arquivos na pasta `config` do container. Esta imagem é a build da linuxserver.io (o projeto não publica nenhuma), que tem uma sessão de desktop própria e usa mais memória que um serviço comum"
+  },
+  "author": "The Document Foundation",
+  "website": "https://www.libreoffice.org",
+  "source": "https://github.com/LibreOffice/core",
+  "docs": "https://github.com/linuxserver/docker-libreoffice",
+  "license": "MPL-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["documents"],
+  "secrets": { "libreoffice-password": "rand-alnum 24" },
+  "config": { "libreoffice.env.example": "%h/.config/containers/env/libreoffice.env" },
+  "login": { "user": "admin", "password": "libreoffice-password" },
+  "backup": { "mode": "stop" },
+  "units": { "libreoffice": { "upstream": "linuxserver/docker-libreoffice", "image": "{version}" } }
+}

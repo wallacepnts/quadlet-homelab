@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-330 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+331 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (545 das 558 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (546 das 559 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -327,6 +327,7 @@ aqui.
 | <img src="../../apps/librechat/icon.svg" width="48" height="48" alt=""> | [LibreChat](../../apps/librechat) | Uma interface de chat para vários provedores de IA, num lugar só. |
 | <img src="../../apps/libredesk/icon.png" width="48" height="48" alt=""> | [Libredesk](../../apps/libredesk) | Uma central de suporte com caixa compartilhada e chat. |
 | <img src="../../apps/librenms/icon.svg" width="48" height="48" alt=""> | [LibreNMS](../../apps/librenms) | Monitoramento de rede por SNMP: aparelhos, gráficos e alertas. |
+| <img src="../../apps/libreoffice/icon.svg" width="48" height="48" alt=""> | [LibreOffice](../../apps/libreoffice) | O pacote LibreOffice, no navegador. |
 | <img src="../../apps/librespeed/icon.svg" width="48" height="48" alt=""> | [LibreSpeed](../../apps/librespeed) | Um teste de velocidade da sua própria rede. |
 | <img src="../../apps/libretranslate/icon.svg" width="48" height="48" alt=""> | [LibreTranslate](../../apps/libretranslate) | Um serviço de tradução que roda no seu próprio servidor. |
 | <img src="../../apps/lidarr/icon.svg" width="48" height="48" alt=""> | [Lidarr](../../apps/lidarr) | Gerenciador de coleção de música. |
@@ -380,7 +381,7 @@ aqui.
 | <img src="../../apps/opengist/icon.svg" width="48" height="48" alt=""> | [Opengist](../../apps/opengist) | Seu próprio Gist: compartilhe trechos como repositórios Git. |
 | <img src="../../apps/opengym/icon.svg" width="48" height="48" alt=""> | [openGym](../../apps/opengym) | Um registro de treinos e de peso: rotinas e exercícios. |
 | <img src="../../apps/openresto/icon.svg" width="48" height="48" alt=""> | [OpenResto](../../apps/openresto) | Reservas de mesa para restaurantes, bares e cafés. |
-| <img src="../../apps/openssh-server/icon.svg" width="48" height="48" alt=""> | [OpenSSH Server](../../apps/openssh-server) | Uma porta SSH para dentro de um container. |
+| <img src="../../apps/openssh-server/icon.png" width="48" height="48" alt=""> | [OpenSSH Server](../../apps/openssh-server) | Uma porta SSH para dentro de um container. |
 | <img src="../../apps/opentodo/icon.svg" width="48" height="48" alt=""> | [OpenTodo](../../apps/opentodo) | Suas tarefas, no seu próprio servidor. |
 | <img src="../../apps/openwa/icon.svg" width="48" height="48" alt=""> | [OpenWA](../../apps/openwa) | Envie mensagens de WhatsApp a partir dos seus outros apps. |
 | <img src="../../apps/opnform/icon.svg" width="48" height="48" alt=""> | [OpnForm](../../apps/opnform) | Um construtor de formulários: pesquisas, quizzes e inscrições. |
@@ -503,7 +504,7 @@ aqui.
 | <img src="../../apps/zerotier/icon.svg" width="48" height="48" alt=""> | [ZeroTier](../../apps/zerotier) | Um nó ZeroTier para as suas redes virtuais. |
 | <img src="../../apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](../../apps/zigbee2mqtt) | Use dispositivos Zigbee sem o hub do fabricante. |
 | <img src="../../apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](../../apps/zima) | ZimaOS, um sistema de servidor doméstico, num container. |
-| <img src="../../apps/znc/icon.svg" width="48" height="48" alt=""> | [ZNC](../../apps/znc) | Um bouncer de IRC que mantém você conectado. |
+| <img src="../../apps/znc/icon.png" width="48" height="48" alt=""> | [ZNC](../../apps/znc) | Um bouncer de IRC que mantém você conectado. |
 | <img src="../../apps/zoraxy/icon.svg" width="48" height="48" alt=""> | [Zoraxy](../../apps/zoraxy) | Um proxy reverso com interface web e TLS. |
 | <img src="../../apps/zublo/icon.svg" width="48" height="48" alt=""> | [Zublo](../../apps/zublo) | Controle suas assinaturas e quanto custam. |
 

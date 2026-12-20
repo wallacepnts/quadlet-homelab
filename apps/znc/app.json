@@ -20,7 +20,7 @@
   "secrets": { "znc-admin-password": "rand-alnum 24" },
   "config": { ".env.example": "%h/.config/containers/env/znc.env" },
   "login": { "user": "admin", "password": "znc-admin-password" },
-  "icon": { "bg": "#2b3a4f" },
+  "icon": { "tone": "full" },
   "backup": { "mode": "stop" },
   "units": { "znc": { "upstream": "-" } }
 }

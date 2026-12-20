@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-330 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+331 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (545 of the 558 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (546 of the 559 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -326,6 +326,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/librechat/icon.svg" width="48" height="48" alt=""> | [LibreChat](./apps/librechat) | A chat interface for many AI providers, in one place. |
 | <img src="./apps/libredesk/icon.png" width="48" height="48" alt=""> | [Libredesk](./apps/libredesk) | A support desk with a shared inbox and live chat. |
 | <img src="./apps/librenms/icon.svg" width="48" height="48" alt=""> | [LibreNMS](./apps/librenms) | Network monitoring by SNMP: devices, graphs and alerts. |
+| <img src="./apps/libreoffice/icon.svg" width="48" height="48" alt=""> | [LibreOffice](./apps/libreoffice) | The LibreOffice suite, in your browser. |
 | <img src="./apps/librespeed/icon.svg" width="48" height="48" alt=""> | [LibreSpeed](./apps/librespeed) | A speed test of your own network. |
 | <img src="./apps/libretranslate/icon.svg" width="48" height="48" alt=""> | [LibreTranslate](./apps/libretranslate) | A translation service that runs on your own server. |
 | <img src="./apps/lidarr/icon.svg" width="48" height="48" alt=""> | [Lidarr](./apps/lidarr) | Music collection manager. |
@@ -379,7 +380,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/opengist/icon.svg" width="48" height="48" alt=""> | [Opengist](./apps/opengist) | Your own Gist: share snippets as Git repos. |
 | <img src="./apps/opengym/icon.svg" width="48" height="48" alt=""> | [openGym](./apps/opengym) | A gym and body-weight tracker: routines and workouts. |
 | <img src="./apps/openresto/icon.svg" width="48" height="48" alt=""> | [OpenResto](./apps/openresto) | Table booking for restaurants, bars and cafes. |
-| <img src="./apps/openssh-server/icon.svg" width="48" height="48" alt=""> | [OpenSSH Server](./apps/openssh-server) | An SSH door into a container. |
+| <img src="./apps/openssh-server/icon.png" width="48" height="48" alt=""> | [OpenSSH Server](./apps/openssh-server) | An SSH door into a container. |
 | <img src="./apps/opentodo/icon.svg" width="48" height="48" alt=""> | [OpenTodo](./apps/opentodo) | Your tasks, on your own server. |
 | <img src="./apps/openwa/icon.svg" width="48" height="48" alt=""> | [OpenWA](./apps/openwa) | Send WhatsApp messages from your other apps. |
 | <img src="./apps/opnform/icon.svg" width="48" height="48" alt=""> | [OpnForm](./apps/opnform) | A form builder: surveys, quizzes and sign-ups. |
@@ -502,7 +503,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/zerotier/icon.svg" width="48" height="48" alt=""> | [ZeroTier](./apps/zerotier) | A ZeroTier node for your virtual networks. |
 | <img src="./apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](./apps/zigbee2mqtt) | Use Zigbee devices without the maker's hub. |
 | <img src="./apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](./apps/zima) | ZimaOS, a home server system, in a container. |
-| <img src="./apps/znc/icon.svg" width="48" height="48" alt=""> | [ZNC](./apps/znc) | An IRC bouncer that keeps you online. |
+| <img src="./apps/znc/icon.png" width="48" height="48" alt=""> | [ZNC](./apps/znc) | An IRC bouncer that keeps you online. |
 | <img src="./apps/zoraxy/icon.svg" width="48" height="48" alt=""> | [Zoraxy](./apps/zoraxy) | A reverse proxy with a web UI and TLS. |
 | <img src="./apps/zublo/icon.svg" width="48" height="48" alt=""> | [Zublo](./apps/zublo) | Track your subscriptions and what they cost. |
 

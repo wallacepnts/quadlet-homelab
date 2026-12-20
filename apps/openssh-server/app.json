@@ -15,7 +15,7 @@
   "category": "Network & Security",
   "tags": ["network", "security"],
   "config": { ".env.example": "%h/.config/containers/env/openssh-server.env" },
-  "icon": { "bg": "#1b2430" },
+  "icon": { "tone": "full" },
   "backup": { "mode": "stop" },
   "units": { "openssh-server": { "upstream": "linuxserver/docker-openssh-server" } }
 }
