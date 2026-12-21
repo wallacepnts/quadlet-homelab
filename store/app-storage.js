@@ -258,7 +258,7 @@ function renderStorage() {
     if (!m) return h("span", { class: "muted" }, t("stNotMounted"));
     const u = m.total ? (m.used / m.total) * 100 : null;
     return h("div", { class: "dsk-m" }, h("code", {}, m.mount), " ", h("small", { class: "muted" }, m.type),
-      u === null ? null : h("div", { class: "bar" + (u > 90 ? " bad" : u > 75 ? " warn" : "") }, h("i", { style: `width:${u.toFixed(0)}%` })),
+      u === null ? null : h("div", { class: "bar" + (u > 90 ? " bad" : u > 75 ? " warn" : "") }, ((i) => { i.style.width = `${u.toFixed(0)}%`; return i; })(h("i"))),   // not a style="" attribute: the CSP (style-src 'self') refuses it
       u === null ? null : h("small", { class: "muted" }, `${bytes(m.total - m.used)} ${t("stFreeOf")} ${bytes(m.total)}`));
   };
   const dk = st.disks;

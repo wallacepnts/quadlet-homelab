@@ -30,7 +30,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); return; }
     if (d.method === "Runtime.exceptionThrown") erros.push("EXCEÇÃO: " + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text));
     if (d.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(d.params.type)) erros.push(`console.${d.params.type}: ` + d.params.args.map((a) => a.value ?? a.description).join(" "));
-    if (d.method === "Log.entryAdded" && ["error", "warning"].includes(d.params.entry.level)) erros.push(`log ${d.params.entry.level}: ${d.params.entry.text} ${d.params.entry.url || ""}`.slice(0, 220));
+    if (d.method === "Log.entryAdded" && ["error", "warning"].includes(d.params.entry.level)) erros.push(`log ${d.params.entry.level}: ${d.params.entry.text.slice(0, 110)} @ ${d.params.entry.url || ""}:${d.params.entry.lineNumber ?? ""}`.slice(0, 260));
   };
   const send = (method, params = {}) => new Promise((res) => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
   const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }); return r.result?.result?.value; };
@@ -45,8 +45,10 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   const tab = async (idt) => { await ev(`document.getElementById('${idt}').click()`); await esperar(500); };
   const grupo = (titulo) => `[...document.querySelectorAll('.cust-group')].find((x) => x.querySelector('h4').textContent.startsWith(${JSON.stringify(titulo)}))`;
   const maisLinha = (titulo) => ev(`(() => { const g = ${grupo(titulo)}; g.querySelector('h4 button').click(); return g.querySelectorAll('.cust-row').length; })()`);
-  const poeLinha = (titulo, i, valores) => ev(`(() => { const r = ${grupo(titulo)}.querySelectorAll('.cust-row')[${i}]; const ins = r.querySelectorAll('input'); ${JSON.stringify(valores)}.forEach((v, k) => { ins[k].value = v; }); return ins.length; })()`);
+  const poeLinha = (titulo, i, valores) => ev(`(() => { const r = ${grupo(titulo)}.querySelectorAll('.cust-row')[${i}]; const ins = r.querySelectorAll('input'); ${JSON.stringify(valores)}.forEach((v, k) => { ins[k].value = v; ins[k].dispatchEvent(new Event('input', { bubbles: true })); ins[k].dispatchEvent(new Event('change', { bubbles: true })); }); return ins.length; })()`);
   const clicaForm = (texto) => ev(`(() => { const b = [...document.querySelectorAll('#custom button')].find((x) => x.textContent === ${JSON.stringify(texto)}); if (!b) return false; b.click(); return true; })()`);
+  // the preview button turns into "Hide" once it is open: hide first, so that each call shows what the form holds now
+  const previa = async () => { await clicaForm("Esconder o que será escrito"); await esperar(200); return clicaForm("Ver o que será escrito"); };
   const formTexto = () => ev("document.getElementById('custom').textContent");
 
   // login: a wrong password first, through the real form, then the real one; a panel with no account yet asks to make it
@@ -786,28 +788,35 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
 
   // Customize, on the first installed app that offers it
   const app = MODO === "sandbox" ? "HomeBox" : "Actual Budget";
-  await abrir(app); await ate("document.getElementById('p-info').textContent.includes('Disco') && !document.getElementById('p-info').textContent.includes('calculando')", 25000);
+  // the installed app's tile in My apps (the store grid is paginated and its cards are not where the app is): right click → Manage
+  await tab("tab-apps"); await ate("document.querySelectorAll('.tile').length > 0", 15000); await esperar(800);
+  await ev(`(() => { const t = [...document.querySelectorAll('.tile')].find((x) => ${MODO === "sandbox" ? "/HomeBox/" : "/Actual/"}.test(x.textContent)); if (!t) return false; t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 300 })); return true; })()`); await esperar(400);
+  console.log("abrir", app + ":", await ev("(() => { const g = [...document.querySelectorAll('#ctx button')].find((b) => /Gerenciar/.test(b.textContent)); if (!g) return false; g.click(); return true; })()")); await esperar(1200);
+  await ate("document.getElementById('p-info').textContent.includes('Disco') && !document.getElementById('p-info').textContent.includes('calculando')", 25000);
   console.log("botões:", await ev("[...document.querySelectorAll('#p-actions button')].map(b=>b.textContent).join(' | ')"));
   await ate("document.querySelectorAll('#p-project a').length > 2", 8000);
   console.log("links do projeto:", mascara(await ev("[...document.querySelectorAll('#p-project a')].map((a) => a.textContent.replace(' ↗', '') + '=' + a.href).join('  |  ')")));
   await foto("00-painel-links");
-  console.log("Personalizar:", await botao("Personalizar")); await ate("!!document.querySelector('#custom .cust')", 10000); await esperar(400);
+  await ev("[...document.querySelectorAll('#p-tabs button')].find((b) => b.textContent.trim() === 'Configurar').click()"); await esperar(600);   // Customize lives in the Configure tab
+  console.log("Personalizar:", await ev("(() => { const b = [...document.querySelectorAll('#p-section button, #p-actions button')].find((x) => /^Personalizar/.test(x.textContent.trim())); if (!b) return false; b.click(); return true; })()")); await ate("!!document.querySelector('#custom .cust')", 10000); await esperar(400);
   console.log("grupos:", await ev("[...document.querySelectorAll('.cust-group h4')].map(h => h.firstChild.textContent).join(' | ')"));
-  console.log("linhas:", await ev("[...document.querySelectorAll('.cust-group')].map(g => g.querySelector('h4').firstChild.textContent + '=' + g.querySelectorAll('.cust-row').length).join(' ')"), "| restart:", await ev("[...document.querySelectorAll('#custom .cust-group')].pop().querySelector('select').value"));
+  console.log("linhas:", await ev("[...document.querySelectorAll('.cust-group')].map((g) => { const h = g.querySelector('h4'); return (h ? h.textContent.replace('+ Adicionar', '').trim() : '?') + '=' + g.querySelectorAll('.cust-row').length; }).join(' ')"), "| restart:", await ev("(() => { const g = [...document.querySelectorAll('#custom .cust-group')].find((x) => /^Política de reinício/.test(x.textContent)); const sel = g && g.querySelector('select'); return sel ? sel.value : 'sem select'; })()"));
   console.log("limites avisados:", await ev("/indisponível aqui/.test(document.getElementById('custom').textContent)"), "| 'null' solto:", await ev("/null|undefined/.test(document.getElementById('custom').textContent)"));
   await ev("document.getElementById('custom').scrollIntoView()"); await esperar(300); await foto("02-personalizar");
-  await clicaForm("Pré-visualizar"); await esperar(1500);
+  await previa(); await esperar(1500);
   console.log("pré-visualização sem mudança:", (await formTexto()).includes("Nada diferente da unit do repositório."));
   // a port and a variable, previewed: the file that would be written, and what Quadlet makes of it
-  await maisLinha("Portas"); await poeLinha("Portas", await ev(`${grupo("Portas")}.querySelectorAll('.cust-row').length - 1`), ["", "8199", "3000"]);
+  await maisLinha("Portas"); if (process.env.QH_DEBUG) console.log("PORTAS>>", await ev(`${grupo("Portas")}.outerHTML.replace(/\\s+/g, " ").slice(0, 1400)`));
+  await poeLinha("Portas", await ev(`${grupo("Portas")}.querySelectorAll('.cust-row').length - 1`), ["", "8199", "3000"]);
   await maisLinha("Variáveis"); await poeLinha("Variáveis", await ev(`${grupo("Variáveis")}.querySelectorAll('.cust-row').length - 1`), ["NOVA", 'a b $x 100%']);
-  await clicaForm("Pré-visualizar"); await esperar(2000);
+  await previa(); await esperar(2000);
   const t1 = await formTexto();
+  if (process.env.QH_DEBUG) console.log("PREVIA>>", t1.replace(/\s+/g, " ").slice(-900));
   console.log("prévia com porta e variável:", "PublishPort=8199:3000:", t1.includes("PublishPort=8199:3000"), "| escape:", t1.includes('NOVA="a b $$x 100%%"'), "| aviso da rede local:", t1.includes("rede local"), "| comando gerado:", /--publish 8199:3000/.test(t1));
   await ev("document.querySelector('.cust-out').scrollIntoView()"); await esperar(300); await foto("03-personalizar-previa");
   // a refusal: a folder outside the permitted roots
   await maisLinha("Volumes"); await poeLinha("Volumes", await ev(`${grupo("Volumes")}.querySelectorAll('.cust-row').length - 1`), ["/etc", "/e"]);
-  await clicaForm("Pré-visualizar"); await esperar(1500);
+  await previa(); await esperar(1500);
   console.log("volume em /etc recusado:", (await formTexto()).includes("fora das pastas permitidas"));
   await foto("04-personalizar-recusa");
 

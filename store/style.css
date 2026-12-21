@@ -1485,3 +1485,6 @@ form.stack { display: grid; gap: var(--s-2); max-width: 24rem; margin: var(--s-3
 .sbx-mcp { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); } .sbx-mcp code { font-size: var(--fs-xs); overflow-wrap: anywhere; } .sbx-mcp button { margin-left: auto; }
 .sbx-mcpform { display: grid; grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr); gap: var(--s-2); } .sbx-mcpform button { grid-column: 2; justify-self: end; }
 @media (max-width: 720px) { .sbx-mcpform { grid-template-columns: 1fr; } .sbx-mcpform button { grid-column: 1; } }
+
+/* a settings summary is a click target: never under 24 px (the design audit) */
+#settings-page details > summary { min-height: 1.75rem; box-sizing: border-box; }

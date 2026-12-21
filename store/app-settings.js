@@ -505,8 +505,8 @@ async function networkSection(aoMudar) {
   };
   const arrLigar = () => {
     const pre = h("pre", { class: "log", hidden: true });
-    const usuario = h("input", { type: "text", autocomplete: "off", placeholder: t("arrLinkUser") });
-    const senha = h("input", { type: "password", autocomplete: "new-password", placeholder: t("arrLinkPass") });
+    const usuario = h("input", { type: "text", autocomplete: "off", placeholder: t("arrLinkUser"), "aria-label": t("arrLinkUser") });
+    const senha = h("input", { type: "password", autocomplete: "new-password", placeholder: t("arrLinkPass"), "aria-label": t("arrLinkPass") });
     const ir = h("button", { type: "button", onclick: async () => {
       ir.disabled = true; pre.hidden = false; pre.textContent = "";
       try {
