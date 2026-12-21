@@ -4654,18 +4654,23 @@ def selftest():
         s = Service("vm", prefix=d, only="vm-windows")
         assert s.exclusive_envs() == [str(Path(d) / ".config/containers/env/vm-windows.env")]
         assert [f.name for f in s.secret_files()] == ["windows-password.txt"]
-        # authentik's .env is read by its worker too, so it is nobody's alone
-        assert Service("authentik", prefix=d, only="authentik-worker").exclusive_envs() == []
+        # authentik's worker has its own env file now (`authentik-worker.env`), which the
+        # main unit does not read, so it is the worker's alone; the main one's is not shared either
+        assert Service("authentik", prefix=d, only="authentik-worker").exclusive_envs() == [
+            str(Path(d) / ".config/containers/env/authentik-worker.env")]
         # and a unit that shares a directory is still refused by the caller
         assert Service("authentik", prefix=d, only="authentik-worker").shared_volumes()
         assert Service("vm", prefix=d, only="vm-windows").shared_volumes() == []
+
+    # --harden refuses a hardening under which the container answers but most of its processes are gone
+    assert lost_processes(20, 8) and not lost_processes(20, 15) and not lost_processes(3, 1) and not lost_processes(None, 2) and not lost_processes(20, None)
 
     # a [config] destination is a file, even with no .example next to it
     ot = Service("owntracks")
     js = next(c for c, _ in ot.volumes() if c.endswith("frontend-config.js"))
     assert dict(ot.volumes())[js] is True, "senão o mkdir cria um diretório com o nome do arquivo"
     assert js in ot.config_dests()
-    assert Service("memos").config_dests() == set(), "sem [config], nada"
+    assert Service("actual-budget").config_dests() == set(), "sem [config], nada"
 
     # in sync means the file matches AND a container answers for it
     with tempfile.TemporaryDirectory() as d:
@@ -4818,7 +4823,7 @@ def selftest():
         assert passos == [] and avisos, (passos, avisos)
 
     # --update creates a [config] file the host lacks — Postiz's nginx.conf, which
-    # the new unit mounts — owned by the unit's User=, and never rewrites one it has
+    # the new unit mounts — left to the host user (UserNS=keep-id, no chown), and never rewrites one it has
     with tempfile.TemporaryDirectory() as d:
         h = Path(d)
         un = h / ".config/containers/systemd/postiz"
@@ -4828,7 +4833,7 @@ def selftest():
         alvo = h / ".config/containers/volumes/postiz/config/nginx.conf"
         passos, _ = plan_update(Service("postiz", h))
         cps = [t for t, _ in passos if "nginx.conf" in t and t.startswith("cp ")]
-        assert len(cps) == 1 and "(new in this version)" in cps[0] and "chown 33:33" in cps[0], cps
+        assert len(cps) == 1 and "(new in this version)" in cps[0] and "chown" not in cps[0], cps  # keep-id: the file is the host user's, no chown
         alvo.parent.mkdir(parents=True)
         alvo.write_text("do usuário\n")
         passos, _ = plan_update(Service("postiz", h))
@@ -6621,6 +6626,18 @@ def probe_health(unit, cname):
     return "running" if h == "up" else h
 
 
+def process_count(cname):
+    """How many processes the container runs (`podman top`), or None when it cannot be read."""
+    r = subprocess.run(["podman", "top", cname, "pid"], capture_output=True, text=True)
+    return len(r.stdout.split("\n")) - 2 if r.returncode == 0 and r.stdout.strip() else None
+
+
+def lost_processes(antes, agora):
+    """A hardened container that answers healthy but runs far fewer processes than before has part of the app dead
+    (libreoffice and inkscape answered 200 on the page with the desktop's app already gone): 60% of the baseline is the line."""
+    return antes is not None and agora is not None and antes >= 5 and agora < antes * 0.6
+
+
 HARDEN_STEPS = (("DropCapability=ALL",), ("ReadOnly=true", "Tmpfs=/tmp:size=64M"))
 
 
@@ -6662,6 +6679,7 @@ def run_harden(app, home, apply):
         dropin = host.parent / f"{u.name}.d"
         arq = dropin / "95-probe.conf"
         ok = []
+        base_procs = process_count(cname)
         for passo in HARDEN_STEPS:
             candidatas = [*ok, *passo]
             dropin.mkdir(exist_ok=True)
@@ -6674,10 +6692,16 @@ def run_harden(app, home, apply):
             subprocess.run(["systemctl", "--user", "start", principal], capture_output=True)
             bom, porque = wait_healthy({nome: cname}, espera, health=probe_health)
             if bom:
+                time.sleep(8)       # the app a session starts on its own (a desktop's window) can die a few seconds after the page answers
+                agora = process_count(cname)
+                if lost_processes(base_procs, agora):
+                    bom = False
+                    porque = f"{agora} processes where there were {base_procs}"
+            if bom:
                 ok = candidatas
                 say("    " + green(loc("accepted")))
             else:
-                motivo = refusal_reason(nome, desde)
+                motivo = refusal_reason(nome, desde) if "processes where" not in str(porque) else str(porque)
                 recusado.setdefault(nome, {})["+".join(passo)] = motivo
                 say("    " + red(loc("refused")) + f": {motivo}")
         shutil.rmtree(dropin, ignore_errors=True)

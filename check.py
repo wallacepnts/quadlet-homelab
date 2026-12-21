@@ -368,6 +368,31 @@ def image_template_problemas(folder):
     return saida
 
 
+def selkies_problems(texto, env_texto):
+    """A desktop streamed by Selkies (its env file sets CUSTOM_USER) is the same unit in every app.
+
+    The page needs shared memory (`ShmSize=`), a password (`Secret=...target=PASSWORD`), and the three places that
+    name its port (the published container port, the health probe, the proxy label) must agree: the calibre unit
+    once shipped probing 3000 while the image listens on 8080 (`CUSTOM_PORT`), and the container stayed
+    `starting` for good. `# check: ignore selkies <reason>` waives it."""
+    if "CUSTOM_USER=" not in env_texto or "selkies" in exemptions(texto):
+        return []
+    ds = directives(texto)
+    c = dict(ds)
+    erros = []
+    if not any(k == "ShmSize" for k, _ in ds):
+        erros.append("a Selkies desktop needs ShmSize= (the browser inside it crashes on the default 64 MB)")
+    if not any(k == "Secret" and "target=PASSWORD" in v for k, v in ds):
+        erros.append("a Selkies desktop needs `Secret=<app>-password,type=env,target=PASSWORD` (without it the page is open)")
+    portas = {int(m.group(1)) for k, v in ds if k == "PublishPort" for m in [re.search(r":(\d+)(?:/\w+)?$", v)] if m}
+    sonda = {int(m.group(1)) for m in re.finditer(r"127\.0\.0\.1:(\d+)", c.get("HealthCmd", ""))}
+    rotulo = {int(m.group(1)) for k, v in ds if k == "Label" for m in [re.search(r"tsdproxy\.port\.web=\S*?:(\d+)/http", v)] if m}
+    if portas and (sonda != portas or (rotulo and rotulo != portas)):
+        erros.append(f"the published port {sorted(portas)}, the health probe {sorted(sonda)} and the proxy label "
+                     f"{sorted(rotulo)} must name the same port (the image's `CUSTOM_PORT` decides it)")
+    return erros
+
+
 def check_container(path, folder):
     text = path.read_text()
     ds = directives(text)
@@ -375,6 +400,10 @@ def check_container(path, folder):
     ref = f"apps/{folder.name}/{path.name}"
 
     check_podman_args(text, ref)
+
+    env_ex = path.with_name(path.stem + ".env.example")
+    for problema in selkies_problems(text, env_ex.read_text() if env_ex.exists() else ""):
+        error("selkies", f"{ref}: {problema}")
 
     # Rule 9. Nothing in this repository updates on its own: AutoUpdate= is refused, and an image is
     # either pinned here (a tag or a digest) or has NO tag and a `[image]` template in app.json —
@@ -1251,6 +1280,12 @@ def selftest():
     assert environment_problems("[Container]\nEnvironment=A=https://x.${TAILNET}.ts.net\n", "a.container") == [], "systemd's own expansion stays inline"
     assert environment_problems("# check: ignore environment why\n[Container]\nEnvironment=A=1\n", "a.container") == []
     base = "[Container]\nNoNewPrivileges=true\nDropCapability=ALL\nPidsLimit=256\n"
+    _sk = "[Container]\nImage=lscr.io/linuxserver/x\nPublishPort=8300:8080\nSecret=x-password,type=env,target=PASSWORD\nShmSize=1g\nHealthCmd=CMD-SHELL curl -s http://127.0.0.1:8080/\nLabel=tsdproxy.port.web=443/https:8080/http\n"
+    assert selkies_problems(_sk, "CUSTOM_USER=admin\n") == [] and selkies_problems(_sk, "") == [], "only a unit whose env sets CUSTOM_USER is a Selkies desktop"
+    assert selkies_problems(_sk.replace("127.0.0.1:8080", "127.0.0.1:3000"), "CUSTOM_USER=a\n"), "the probe must name the published port"
+    assert selkies_problems(_sk.replace("https:8080", "https:3000"), "CUSTOM_USER=a\n"), "the proxy label must name it too"
+    assert selkies_problems(_sk.replace("ShmSize=1g\n", ""), "CUSTOM_USER=a\n") and selkies_problems(_sk.replace("target=PASSWORD", "target=X"), "CUSTOM_USER=a\n")
+    assert selkies_problems("# check: ignore selkies it is a test\n" + _sk.replace("ShmSize=1g\n", ""), "CUSTOM_USER=a\n") == []
     assert baseline_problems(base, "a.container") == []
     assert len(baseline_problems("[Container]\nImage=x\n", "a.container")) == 3
     assert len(baseline_problems(base.replace("DropCapability=ALL\n", ""), "a.container")) == 1

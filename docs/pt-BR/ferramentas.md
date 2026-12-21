@@ -40,6 +40,8 @@ com o mesmo gerador antes de gravá-lo.
 Porta publicada em `127.0.0.1` é uma exceção à regra de acesso pela LAN, então o `check.py` pede
 `# check: ignore loopback <motivo>`.
 
+**Desktops Selkies** (os apps cujo arquivo de env define `CUSTOM_USER`, como obsidian, libreoffice e calibre): o `check.py` exige `ShmSize=`, o secret `PASSWORD` e que a porta publicada, a do `HealthCmd` e a do rótulo `tsdproxy.port.web` sejam a mesma (quem decide é o `CUSTOM_PORT` da imagem: o calibre escuta na 8080, os outros na 3000); `# check: ignore selkies <motivo>` dispensa.
+
 Pra dispensar uma regra de propósito, a unit diz isso e o motivo é obrigatório:
 
 ```ini

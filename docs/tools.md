@@ -38,6 +38,8 @@ the keys need). The generator does not interpret every value (`Notify=maybe` pas
 floor under the other checks, not a substitute for them. The store's Customize screen already
 validates a drop-in with the same generator before it writes it.
 
+**Selkies desktops** (the apps whose env file sets `CUSTOM_USER`, such as obsidian, libreoffice, calibre): `check.py` requires `ShmSize=`, the `PASSWORD` secret, and that the published port, the `HealthCmd` port and the `tsdproxy.port.web` label name the same port (the image's `CUSTOM_PORT` decides it: calibre listens on 8080, the others on 3000); `# check: ignore selkies <reason>` waives it.
+
 **The Podman floor** (rule 23): `check.py` also reads each unit's Quadlet keys against `QUADLET_KEY_SINCE`
 (`qhui.py`, the release that introduced each key newer than the minimum) and fails an app whose newest key is above 6.0 without a
 `min_podman` in `app.json` at least that high, and an app that declares one below 6.0. `qh` takes the same table as the service's floor and refuses an
