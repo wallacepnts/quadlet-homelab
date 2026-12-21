@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Blender",
+  "short_desc": { "en": "Blender, in your browser.", "pt": "Blender, no navegador." },
+  "description": {
+    "en": "Blender, a 3D creation suite: modeling, animation and rendering, running as a desktop app in a container and streamed to your browser, so it is the same from any device. It is the full desktop app, not a web clone. This image is the linuxserver.io build, which has a desktop session of its own that uses more memory than a normal service",
+    "pt": "Blender, uma suíte de criação 3D: modelagem, animação e renderização, rodando como app de desktop num container e transmitido para o navegador, então é igual em qualquer dispositivo. É o app de desktop completo, não um clone web. Esta imagem é a build da linuxserver.io, que tem uma sessão de desktop própria e usa mais memória que um serviço comum"
+  },
+  "author": "Blender Foundation",
+  "website": "https://www.blender.org",
+  "source": "https://projects.blender.org/blender/blender",
+  "docs": "https://github.com/linuxserver/docker-blender",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["design"],
+  "secrets": { "blender-password": "rand-alnum 24" },
+  "config": { "blender.env.example": "%h/.config/containers/env/blender.env" },
+  "login": { "user": "admin", "password": "blender-password" },
+  "backup": { "mode": "stop" },
+  "units": { "blender": { "upstream": "linuxserver/docker-blender", "image": "{version}" } }
+}

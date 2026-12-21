@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "RustDesk",
+  "short_desc": { "en": "RustDesk, in your browser.", "pt": "RustDesk, no navegador." },
+  "description": {
+    "en": "RustDesk, the RustDesk remote-desktop client, as a desktop in the browser, running as a desktop app in a container and streamed to your browser, so it is the same from any device. It is the full desktop app, not a web clone. This image is the linuxserver.io build, which has a desktop session of its own that uses more memory than a normal service",
+    "pt": "RustDesk, o cliente de área de trabalho remota RustDesk, como um desktop no navegador, rodando como app de desktop num container e transmitido para o navegador, então é igual em qualquer dispositivo. É o app de desktop completo, não um clone web. Esta imagem é a build da linuxserver.io, que tem uma sessão de desktop própria e usa mais memória que um serviço comum"
+  },
+  "author": "RustDesk",
+  "website": "https://rustdesk.com",
+  "source": "https://github.com/rustdesk/rustdesk",
+  "docs": "https://github.com/linuxserver/docker-rustdesk",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["network"],
+  "secrets": { "rustdesk-password": "rand-alnum 24" },
+  "config": { "rustdesk.env.example": "%h/.config/containers/env/rustdesk.env" },
+  "login": { "user": "admin", "password": "rustdesk-password" },
+  "backup": { "mode": "stop" },
+  "units": { "rustdesk": { "upstream": "rustdesk/rustdesk", "image": "{version}" } }
+}

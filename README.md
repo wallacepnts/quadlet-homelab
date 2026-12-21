@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-332 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+346 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (547 of the 560 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (561 of the 574 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -204,6 +204,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/beszel/icon.svg" width="48" height="48" alt=""> | [Beszel](./apps/beszel) | Shows how busy your server is. |
 | <img src="./apps/bield/icon.svg" width="48" height="48" alt=""> | [Bield](./apps/bield) | A control plane for every machine on your tailnet. |
 | <img src="./apps/bitmagnet/icon.svg" width="48" height="48" alt=""> | [bitmagnet](./apps/bitmagnet) | Builds a searchable torrent index from the DHT. |
+| <img src="./apps/blender/icon.svg" width="48" height="48" alt=""> | [Blender](./apps/blender) | Blender, in your browser. |
 | <img src="./apps/bookorbit/icon.svg" width="48" height="48" alt=""> | [BookOrbit](./apps/bookorbit) | A reading space for ebooks and audiobooks. |
 | <img src="./apps/bookstack/icon.svg" width="48" height="48" alt=""> | [BookStack](./apps/bookstack) | A wiki organised like a library of books. |
 | <img src="./apps/calibre/icon.svg" width="48" height="48" alt=""> | [Calibre](./apps/calibre) | The Calibre e-book manager, in your browser. |
@@ -268,10 +269,12 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/folderhost/icon.svg" width="48" height="48" alt=""> | [FolderHost](./apps/folderhost) | A web file manager with users and permissions. |
 | <img src="./apps/forgejo/icon.svg" width="48" height="48" alt=""> | [Forgejo](./apps/forgejo) | A self-hosted Git forge. |
 | <img src="./apps/formbricks/icon.svg" width="48" height="48" alt=""> | [Formbricks](./apps/formbricks) | Surveys and in-product feedback you host yourself. |
+| <img src="./apps/freecad/icon.svg" width="48" height="48" alt=""> | [FreeCAD](./apps/freecad) | FreeCAD, in your browser. |
 | <img src="./apps/freshrss/icon.svg" width="48" height="48" alt=""> | [FreshRSS](./apps/freshrss) | Read all your news feeds in one place. |
 | <img src="./apps/frigate/icon.svg" width="48" height="48" alt=""> | [Frigate](./apps/frigate) | A security camera recorder that spots people and objects. |
 | <img src="./apps/ghost/icon.webp" width="48" height="48" alt=""> | [Ghost](./apps/ghost) | A blog and newsletter platform. |
 | <img src="./apps/ghostfolio/icon.svg" width="48" height="48" alt=""> | [Ghostfolio](./apps/ghostfolio) | Track stocks, ETFs and crypto in one portfolio. |
+| <img src="./apps/gimp/icon.svg" width="48" height="48" alt=""> | [GIMP](./apps/gimp) | GIMP, in your browser. |
 | <img src="./apps/gitea/icon.svg" width="48" height="48" alt=""> | [Gitea](./apps/gitea) | A simple Git server for your code. |
 | <img src="./apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](./apps/gitea-runner) | Runs the automated workflows of your Gitea. |
 | <img src="./apps/glance/icon.svg" width="48" height="48" alt=""> | [Glance](./apps/glance) | A feed and dashboard in one page. |
@@ -284,6 +287,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/grimorio/icon.svg" width="48" height="48" alt=""> | [Grimório](./apps/grimorio) | Build, test and play your Magic: The Gathering decks. |
 | <img src="./apps/grocy/icon.svg" width="48" height="48" alt=""> | [Grocy](./apps/grocy) | Groceries, stock and chores for the household. |
 | <img src="./apps/hammer/icon.svg" width="48" height="48" alt=""> | [Hammer Sync Server](./apps/hammer) | Syncs the Hammer story editor between devices. |
+| <img src="./apps/handbrake/icon.png" width="48" height="48" alt=""> | [HandBrake](./apps/handbrake) | HandBrake, in your browser. |
 | <img src="./apps/haproxy-manager/icon.svg" width="48" height="48" alt=""> | [HAProxy Manager](./apps/haproxy-manager) | A web UI for HAProxy and its certificates. |
 | <img src="./apps/headscale/icon.svg" width="48" height="48" alt=""> | [Headscale](./apps/headscale) | Your own server for a private network. |
 | <img src="./apps/healthchecks/icon.svg" width="48" height="48" alt=""> | [Healthchecks](./apps/healthchecks) | Tells you when a cron job stops running. |
@@ -301,6 +305,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/homepage/icon.svg" width="48" height="48" alt=""> | [homepage](./apps/homepage) | A start page for your home server. |
 | <img src="./apps/immich/icon.svg" width="48" height="48" alt=""> | [Immich](./apps/immich) | Back up and browse your photos and videos. |
 | <img src="./apps/influxdb/icon.svg" width="48" height="48" alt=""> | [InfluxDB](./apps/influxdb) | A time-series database for metrics and sensors. |
+| <img src="./apps/inkscape/icon.svg" width="48" height="48" alt=""> | [Inkscape](./apps/inkscape) | Inkscape, in your browser. |
 | <img src="./apps/inkvoice/icon.svg" width="48" height="48" alt=""> | [Inkvoice](./apps/inkvoice) | Invoices, quotes and online payments for freelancers. |
 | <img src="./apps/instagram-monitor/icon.svg" width="48" height="48" alt=""> | [Instagram Monitor](./apps/instagram-monitor) | Watches Instagram profiles and shows their activity. |
 | <img src="./apps/invio/icon.svg" width="48" height="48" alt=""> | [Invio](./apps/invio) | Create and track invoices. |
@@ -310,18 +315,22 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/jellydash/icon.svg" width="48" height="48" alt=""> | [Jellydash](./apps/jellydash) | A dashboard for Jellyfin: sessions, history and stats. |
 | <img src="./apps/jellyfin/icon.svg" width="48" height="48" alt=""> | [Jellyfin](./apps/jellyfin) | A media server for your home collection. |
 | <img src="./apps/jellyglance/icon.svg" width="48" height="48" alt=""> | [JellyGlance](./apps/jellyglance) | A dashboard for your Jellyfin server. |
+| <img src="./apps/joplin/icon.svg" width="48" height="48" alt=""> | [Joplin](./apps/joplin) | Joplin, in your browser. |
 | <img src="./apps/jotty/icon.svg" width="48" height="48" alt=""> | [Jotty](./apps/jotty) | Self-hosted checklists and notes. |
 | <img src="./apps/jupyterlab/icon.svg" width="48" height="48" alt=""> | [JupyterLab](./apps/jupyterlab) | Notebooks to run Python and write up the results. |
 | <img src="./apps/karakeep/icon.svg" width="48" height="48" alt=""> | [Karakeep](./apps/karakeep) | Save and search your bookmarks. |
 | <img src="./apps/karaoke-eternal/icon.png" width="48" height="48" alt=""> | [Karaoke Eternal](./apps/karaoke-eternal) | Run karaoke parties from your own songs. |
 | <img src="./apps/kavita/icon.svg" width="48" height="48" alt=""> | [Kavita](./apps/kavita) | A fast reader for comics, manga and books. |
+| <img src="./apps/keepassxc/icon.svg" width="48" height="48" alt=""> | [KeePassXC](./apps/keepassxc) | KeePassXC, in your browser. |
 | <img src="./apps/keeper/icon.svg" width="48" height="48" alt=""> | [Keeper.sh](./apps/keeper) | Keeps your calendars in sync with each other. |
 | <img src="./apps/kept/icon.png" width="48" height="48" alt=""> | [Kept](./apps/kept) | Google Keep-style notes that sync across your devices. |
+| <img src="./apps/kicad/icon.png" width="48" height="48" alt=""> | [KiCad](./apps/kicad) | KiCad, in your browser. |
 | <img src="./apps/kimai/icon.svg" width="48" height="48" alt=""> | [Kimai](./apps/kimai) | Time tracking for freelancers and teams. |
 | <img src="./apps/kiwix/icon.svg" width="48" height="48" alt=""> | [Kiwix](./apps/kiwix) | Read Wikipedia and other libraries offline. |
 | <img src="./apps/koffan/icon.webp" width="48" height="48" alt=""> | [Koffan](./apps/koffan) | A shared shopping list. |
 | <img src="./apps/kometa/icon.svg" width="48" height="48" alt=""> | [Kometa](./apps/kometa) | Collections, overlays and metadata for Plex. |
 | <img src="./apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](./apps/komga) | Read your comics and manga. |
+| <img src="./apps/krita/icon.png" width="48" height="48" alt=""> | [Krita](./apps/krita) | Krita, in your browser. |
 | <img src="./apps/lazylibrarian/icon.png" width="48" height="48" alt=""> | [LazyLibrarian](./apps/lazylibrarian) | Follows authors and downloads their books. |
 | <img src="./apps/ldap-auth/icon.svg" width="48" height="48" alt=""> | [LDAP Auth](./apps/ldap-auth) | A login page and LDAP check for nginx. |
 | <img src="./apps/librechat/icon.svg" width="48" height="48" alt=""> | [LibreChat](./apps/librechat) | A chat interface for many AI providers, in one place. |
@@ -440,6 +449,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/rsnapshot/icon.svg" width="48" height="48" alt=""> | [rsnapshot](./apps/rsnapshot) | Scheduled snapshots of a folder. |
 | <img src="./apps/rsshub/icon.svg" width="48" height="48" alt=""> | [RSSHub](./apps/rsshub) | RSS feeds for sites that do not have one. |
 | <img src="./apps/rsspub/icon.svg" width="48" height="48" alt=""> | [rsspub](./apps/rsspub) | Your feeds as a daily newspaper for your e-reader. |
+| <img src="./apps/rustdesk/icon.svg" width="48" height="48" alt=""> | [RustDesk](./apps/rustdesk) | RustDesk, in your browser. |
 | <img src="./apps/sabnzbd/icon.svg" width="48" height="48" alt=""> | [SABnzbd](./apps/sabnzbd) | A Usenet downloader. |
 | <img src="./apps/savapage/icon.png" width="48" height="48" alt=""> | [SavaPage](./apps/savapage) | A print portal: web print queue, quotas and accounting. |
 | <img src="./apps/seafile/icon.svg" width="48" height="48" alt=""> | [Seafile](./apps/seafile) | File sync and sharing with libraries and a web app. |
@@ -466,6 +476,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/tautulli/icon.svg" width="48" height="48" alt=""> | [Tautulli](./apps/tautulli) | Statistics and monitoring for a Plex server. |
 | <img src="./apps/tdarr/icon.svg" width="48" height="48" alt=""> | [Tdarr](./apps/tdarr) | Transcodes and checks your media library automatically. |
 | <img src="./apps/thelounge/icon.svg" width="48" height="48" alt=""> | [The Lounge](./apps/thelounge) | A web IRC client that stays connected. |
+| <img src="./apps/thunderbird/icon.svg" width="48" height="48" alt=""> | [Thunderbird](./apps/thunderbird) | Thunderbird, in your browser. |
 | <img src="./apps/tirreno/icon.svg" width="48" height="48" alt=""> | [tirreno](./apps/tirreno) | Watches your app's users for fraud and abuse. |
 | <img src="./apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](./apps/toolbx) | Throwaway Linux shells for trying things. |
 | <img src="./apps/tor/icon.svg" width="48" height="48" alt=""> | [Tor](./apps/tor) | A proxy that sends your traffic through Tor. |
@@ -485,8 +496,10 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/vaultwarden/icon.svg" width="48" height="48" alt=""> | [Vaultwarden](./apps/vaultwarden) | A password manager you host yourself. |
 | <img src="./apps/vaultzap/icon.svg" width="48" height="48" alt=""> | [VaultZap](./apps/vaultzap) | Browse your exported WhatsApp chats. |
 | <img src="./apps/vikunja/icon.svg" width="48" height="48" alt=""> | [Vikunja](./apps/vikunja) | A to-do list for tasks and projects. |
+| <img src="./apps/vscodium/icon.svg" width="48" height="48" alt=""> | [VSCodium](./apps/vscodium) | VSCodium, in your browser. |
 | <img src="./apps/wallos/icon.svg" width="48" height="48" alt=""> | [Wallos](./apps/wallos) | Keep track of your subscriptions and what they cost. |
 | <img src="./apps/wealthfolio/icon.svg" width="48" height="48" alt=""> | [Wealthfolio](./apps/wealthfolio) | Track your investments without handing over your data. |
+| <img src="./apps/webtop/icon.png" width="48" height="48" alt=""> | [Webtop](./apps/webtop) | Webtop, in your browser. |
 | <img src="./apps/wger/icon.svg" width="48" height="48" alt=""> | [wger](./apps/wger) | Plan and track your workouts. |
 | <img src="./apps/whoami/icon.svg" width="48" height="48" alt=""> | [whoami](./apps/whoami) | Shows the request it got: host, IP and headers. |
 | <img src="./apps/wikijs/icon.svg" width="48" height="48" alt=""> | [Wiki.js](./apps/wikijs) | A modern wiki with a fast editor and a clean look. |
@@ -506,6 +519,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](./apps/zima) | ZimaOS, a home server system, in a container. |
 | <img src="./apps/znc/icon.png" width="48" height="48" alt=""> | [ZNC](./apps/znc) | An IRC bouncer that keeps you online. |
 | <img src="./apps/zoraxy/icon.svg" width="48" height="48" alt=""> | [Zoraxy](./apps/zoraxy) | A reverse proxy with a web UI and TLS. |
+| <img src="./apps/zotero/icon.svg" width="48" height="48" alt=""> | [Zotero](./apps/zotero) | Zotero, in your browser. |
 | <img src="./apps/zublo/icon.svg" width="48" height="48" alt=""> | [Zublo](./apps/zublo) | Track your subscriptions and what they cost. |
 
 <!-- services:end -->

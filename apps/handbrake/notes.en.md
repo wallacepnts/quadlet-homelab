@@ -1,0 +1,1 @@
+Sign in with `admin` and the password the store shows (HTTP Basic). Put the videos to convert in the `config` folder (or mount another folder in the unit) and save the result there. Encoding is on the CPU and takes all the cores while it runs. The page is a whole desktop session, so it takes about 1 GB of shared memory (`ShmSize=1g`) and a good amount of RAM while open.

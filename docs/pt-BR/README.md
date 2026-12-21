@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-332 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+346 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (547 das 560 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (561 das 574 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -205,6 +205,7 @@ aqui.
 | <img src="../../apps/beszel/icon.svg" width="48" height="48" alt=""> | [Beszel](../../apps/beszel) | Mostra o quanto o seu servidor está ocupado. |
 | <img src="../../apps/bield/icon.svg" width="48" height="48" alt=""> | [Bield](../../apps/bield) | Um painel de controle para todas as máquinas da sua tailnet. |
 | <img src="../../apps/bitmagnet/icon.svg" width="48" height="48" alt=""> | [bitmagnet](../../apps/bitmagnet) | Monta um índice de torrents pesquisável a partir do DHT. |
+| <img src="../../apps/blender/icon.svg" width="48" height="48" alt=""> | [Blender](../../apps/blender) | Blender, no navegador. |
 | <img src="../../apps/bookorbit/icon.svg" width="48" height="48" alt=""> | [BookOrbit](../../apps/bookorbit) | Um espaço de leitura para ebooks e audiolivros. |
 | <img src="../../apps/bookstack/icon.svg" width="48" height="48" alt=""> | [BookStack](../../apps/bookstack) | Uma wiki organizada como uma biblioteca de livros. |
 | <img src="../../apps/calibre/icon.svg" width="48" height="48" alt=""> | [Calibre](../../apps/calibre) | O gerenciador de e-books Calibre, no navegador. |
@@ -269,10 +270,12 @@ aqui.
 | <img src="../../apps/folderhost/icon.svg" width="48" height="48" alt=""> | [FolderHost](../../apps/folderhost) | Um gerenciador de arquivos web com usuários e permissões. |
 | <img src="../../apps/forgejo/icon.svg" width="48" height="48" alt=""> | [Forgejo](../../apps/forgejo) | Uma forja Git na sua casa. |
 | <img src="../../apps/formbricks/icon.svg" width="48" height="48" alt=""> | [Formbricks](../../apps/formbricks) | Pesquisas e feedback dentro do produto, no seu servidor. |
+| <img src="../../apps/freecad/icon.svg" width="48" height="48" alt=""> | [FreeCAD](../../apps/freecad) | FreeCAD, no navegador. |
 | <img src="../../apps/freshrss/icon.svg" width="48" height="48" alt=""> | [FreshRSS](../../apps/freshrss) | Leia todos os seus feeds de notícias num só lugar. |
 | <img src="../../apps/frigate/icon.svg" width="48" height="48" alt=""> | [Frigate](../../apps/frigate) | Um gravador de câmeras de segurança que reconhece pessoas e objetos. |
 | <img src="../../apps/ghost/icon.webp" width="48" height="48" alt=""> | [Ghost](../../apps/ghost) | Uma plataforma de blog e newsletter. |
 | <img src="../../apps/ghostfolio/icon.svg" width="48" height="48" alt=""> | [Ghostfolio](../../apps/ghostfolio) | Acompanhe ações, ETFs e criptomoedas numa carteira só. |
+| <img src="../../apps/gimp/icon.svg" width="48" height="48" alt=""> | [GIMP](../../apps/gimp) | GIMP, no navegador. |
 | <img src="../../apps/gitea/icon.svg" width="48" height="48" alt=""> | [Gitea](../../apps/gitea) | Um servidor Git simples para o seu código. |
 | <img src="../../apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](../../apps/gitea-runner) | Executa os fluxos automáticos do seu Gitea. |
 | <img src="../../apps/glance/icon.svg" width="48" height="48" alt=""> | [Glance](../../apps/glance) | Um painel de feeds e informações numa página só. |
@@ -285,6 +288,7 @@ aqui.
 | <img src="../../apps/grimorio/icon.svg" width="48" height="48" alt=""> | [Grimório](../../apps/grimorio) | Monte, teste e jogue os seus decks de Magic: The Gathering. |
 | <img src="../../apps/grocy/icon.svg" width="48" height="48" alt=""> | [Grocy](../../apps/grocy) | Mercado, estoque e tarefas da casa. |
 | <img src="../../apps/hammer/icon.svg" width="48" height="48" alt=""> | [Hammer Sync Server](../../apps/hammer) | Sincroniza o editor de histórias Hammer entre aparelhos. |
+| <img src="../../apps/handbrake/icon.png" width="48" height="48" alt=""> | [HandBrake](../../apps/handbrake) | HandBrake, no navegador. |
 | <img src="../../apps/haproxy-manager/icon.svg" width="48" height="48" alt=""> | [HAProxy Manager](../../apps/haproxy-manager) | Uma interface web para o HAProxy e seus certificados. |
 | <img src="../../apps/headscale/icon.svg" width="48" height="48" alt=""> | [Headscale](../../apps/headscale) | O seu próprio servidor para uma rede privada. |
 | <img src="../../apps/healthchecks/icon.svg" width="48" height="48" alt=""> | [Healthchecks](../../apps/healthchecks) | Avisa quando uma tarefa agendada deixa de rodar. |
@@ -302,6 +306,7 @@ aqui.
 | <img src="../../apps/homepage/icon.svg" width="48" height="48" alt=""> | [homepage](../../apps/homepage) | Uma página inicial para o seu servidor doméstico. |
 | <img src="../../apps/immich/icon.svg" width="48" height="48" alt=""> | [Immich](../../apps/immich) | Faça backup e navegue pelas suas fotos e vídeos. |
 | <img src="../../apps/influxdb/icon.svg" width="48" height="48" alt=""> | [InfluxDB](../../apps/influxdb) | Um banco de séries temporais para métricas e sensores. |
+| <img src="../../apps/inkscape/icon.svg" width="48" height="48" alt=""> | [Inkscape](../../apps/inkscape) | Inkscape, no navegador. |
 | <img src="../../apps/inkvoice/icon.svg" width="48" height="48" alt=""> | [Inkvoice](../../apps/inkvoice) | Faturas, orçamentos e pagamentos online para autônomos. |
 | <img src="../../apps/instagram-monitor/icon.svg" width="48" height="48" alt=""> | [Instagram Monitor](../../apps/instagram-monitor) | Acompanha perfis do Instagram e mostra a atividade deles. |
 | <img src="../../apps/invio/icon.svg" width="48" height="48" alt=""> | [Invio](../../apps/invio) | Crie e acompanhe faturas. |
@@ -311,18 +316,22 @@ aqui.
 | <img src="../../apps/jellydash/icon.svg" width="48" height="48" alt=""> | [Jellydash](../../apps/jellydash) | Um painel para o Jellyfin: sessões, histórico e estatísticas. |
 | <img src="../../apps/jellyfin/icon.svg" width="48" height="48" alt=""> | [Jellyfin](../../apps/jellyfin) | Um servidor de mídia para a sua coleção. |
 | <img src="../../apps/jellyglance/icon.svg" width="48" height="48" alt=""> | [JellyGlance](../../apps/jellyglance) | Um painel para o seu servidor Jellyfin. |
+| <img src="../../apps/joplin/icon.svg" width="48" height="48" alt=""> | [Joplin](../../apps/joplin) | Joplin, no navegador. |
 | <img src="../../apps/jotty/icon.svg" width="48" height="48" alt=""> | [Jotty](../../apps/jotty) | Listas de tarefas e notas na sua casa. |
 | <img src="../../apps/jupyterlab/icon.svg" width="48" height="48" alt=""> | [JupyterLab](../../apps/jupyterlab) | Notebooks para rodar Python e documentar os resultados. |
 | <img src="../../apps/karakeep/icon.svg" width="48" height="48" alt=""> | [Karakeep](../../apps/karakeep) | Guarde e pesquise seus favoritos. |
 | <img src="../../apps/karaoke-eternal/icon.png" width="48" height="48" alt=""> | [Karaoke Eternal](../../apps/karaoke-eternal) | Faça festas de karaokê com as suas próprias músicas. |
 | <img src="../../apps/kavita/icon.svg" width="48" height="48" alt=""> | [Kavita](../../apps/kavita) | Um leitor rápido de quadrinhos, mangás e livros. |
+| <img src="../../apps/keepassxc/icon.svg" width="48" height="48" alt=""> | [KeePassXC](../../apps/keepassxc) | KeePassXC, no navegador. |
 | <img src="../../apps/keeper/icon.svg" width="48" height="48" alt=""> | [Keeper.sh](../../apps/keeper) | Mantém seus calendários sincronizados entre si. |
 | <img src="../../apps/kept/icon.png" width="48" height="48" alt=""> | [Kept](../../apps/kept) | Notas no estilo do Keep que sincronizam entre os aparelhos. |
+| <img src="../../apps/kicad/icon.png" width="48" height="48" alt=""> | [KiCad](../../apps/kicad) | KiCad, no navegador. |
 | <img src="../../apps/kimai/icon.svg" width="48" height="48" alt=""> | [Kimai](../../apps/kimai) | Controle de horas para autônomos e equipes. |
 | <img src="../../apps/kiwix/icon.svg" width="48" height="48" alt=""> | [Kiwix](../../apps/kiwix) | Leia a Wikipédia e outras bibliotecas sem internet. |
 | <img src="../../apps/koffan/icon.webp" width="48" height="48" alt=""> | [Koffan](../../apps/koffan) | Uma lista de compras compartilhada. |
 | <img src="../../apps/kometa/icon.svg" width="48" height="48" alt=""> | [Kometa](../../apps/kometa) | Coleções, overlays e metadados para o Plex. |
 | <img src="../../apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](../../apps/komga) | Leia seus quadrinhos e mangás. |
+| <img src="../../apps/krita/icon.png" width="48" height="48" alt=""> | [Krita](../../apps/krita) | Krita, no navegador. |
 | <img src="../../apps/lazylibrarian/icon.png" width="48" height="48" alt=""> | [LazyLibrarian](../../apps/lazylibrarian) | Acompanha autores e baixa os livros deles. |
 | <img src="../../apps/ldap-auth/icon.svg" width="48" height="48" alt=""> | [LDAP Auth](../../apps/ldap-auth) | Uma página de login e checagem LDAP para o nginx. |
 | <img src="../../apps/librechat/icon.svg" width="48" height="48" alt=""> | [LibreChat](../../apps/librechat) | Uma interface de chat para vários provedores de IA, num lugar só. |
@@ -441,6 +450,7 @@ aqui.
 | <img src="../../apps/rsnapshot/icon.svg" width="48" height="48" alt=""> | [rsnapshot](../../apps/rsnapshot) | Cópias agendadas de uma pasta. |
 | <img src="../../apps/rsshub/icon.svg" width="48" height="48" alt=""> | [RSSHub](../../apps/rsshub) | Feeds RSS para sites que não têm. |
 | <img src="../../apps/rsspub/icon.svg" width="48" height="48" alt=""> | [rsspub](../../apps/rsspub) | Seus feeds como um jornal diário para o e-reader. |
+| <img src="../../apps/rustdesk/icon.svg" width="48" height="48" alt=""> | [RustDesk](../../apps/rustdesk) | RustDesk, no navegador. |
 | <img src="../../apps/sabnzbd/icon.svg" width="48" height="48" alt=""> | [SABnzbd](../../apps/sabnzbd) | Um baixador de Usenet. |
 | <img src="../../apps/savapage/icon.png" width="48" height="48" alt=""> | [SavaPage](../../apps/savapage) | Um portal de impressão: fila web, cotas e contabilidade. |
 | <img src="../../apps/seafile/icon.svg" width="48" height="48" alt=""> | [Seafile](../../apps/seafile) | Sincronização e compartilhamento de arquivos em bibliotecas. |
@@ -467,6 +477,7 @@ aqui.
 | <img src="../../apps/tautulli/icon.svg" width="48" height="48" alt=""> | [Tautulli](../../apps/tautulli) | Estatísticas e monitoramento de um servidor Plex. |
 | <img src="../../apps/tdarr/icon.svg" width="48" height="48" alt=""> | [Tdarr](../../apps/tdarr) | Transcodifica e confere sua biblioteca de mídia automaticamente. |
 | <img src="../../apps/thelounge/icon.svg" width="48" height="48" alt=""> | [The Lounge](../../apps/thelounge) | Um cliente IRC web que fica sempre conectado. |
+| <img src="../../apps/thunderbird/icon.svg" width="48" height="48" alt=""> | [Thunderbird](../../apps/thunderbird) | Thunderbird, no navegador. |
 | <img src="../../apps/tirreno/icon.svg" width="48" height="48" alt=""> | [tirreno](../../apps/tirreno) | Vigia os usuários do seu app contra fraude e abuso. |
 | <img src="../../apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](../../apps/toolbx) | Shells Linux descartáveis para experimentar coisas. |
 | <img src="../../apps/tor/icon.svg" width="48" height="48" alt=""> | [Tor](../../apps/tor) | Um proxy que passa o seu tráfego pela rede Tor. |
@@ -486,8 +497,10 @@ aqui.
 | <img src="../../apps/vaultwarden/icon.svg" width="48" height="48" alt=""> | [Vaultwarden](../../apps/vaultwarden) | Um gerenciador de senhas que você hospeda. |
 | <img src="../../apps/vaultzap/icon.svg" width="48" height="48" alt=""> | [VaultZap](../../apps/vaultzap) | Navegue pelas suas conversas exportadas do WhatsApp. |
 | <img src="../../apps/vikunja/icon.svg" width="48" height="48" alt=""> | [Vikunja](../../apps/vikunja) | Uma lista de afazeres para tarefas e projetos. |
+| <img src="../../apps/vscodium/icon.svg" width="48" height="48" alt=""> | [VSCodium](../../apps/vscodium) | VSCodium, no navegador. |
 | <img src="../../apps/wallos/icon.svg" width="48" height="48" alt=""> | [Wallos](../../apps/wallos) | Acompanhe suas assinaturas e quanto elas custam. |
 | <img src="../../apps/wealthfolio/icon.svg" width="48" height="48" alt=""> | [Wealthfolio](../../apps/wealthfolio) | Acompanhe seus investimentos sem entregar seus dados. |
+| <img src="../../apps/webtop/icon.png" width="48" height="48" alt=""> | [Webtop](../../apps/webtop) | Webtop, no navegador. |
 | <img src="../../apps/wger/icon.svg" width="48" height="48" alt=""> | [wger](../../apps/wger) | Planeje e acompanhe os seus treinos. |
 | <img src="../../apps/whoami/icon.svg" width="48" height="48" alt=""> | [whoami](../../apps/whoami) | Mostra a requisição que recebeu: host, IP e cabeçalhos. |
 | <img src="../../apps/wikijs/icon.svg" width="48" height="48" alt=""> | [Wiki.js](../../apps/wikijs) | Uma wiki moderna, com editor rápido e visual limpo. |
@@ -507,6 +520,7 @@ aqui.
 | <img src="../../apps/zima/icon.svg" width="48" height="48" alt=""> | [ZimaOS](../../apps/zima) | ZimaOS, um sistema de servidor doméstico, num container. |
 | <img src="../../apps/znc/icon.png" width="48" height="48" alt=""> | [ZNC](../../apps/znc) | Um bouncer de IRC que mantém você conectado. |
 | <img src="../../apps/zoraxy/icon.svg" width="48" height="48" alt=""> | [Zoraxy](../../apps/zoraxy) | Um proxy reverso com interface web e TLS. |
+| <img src="../../apps/zotero/icon.svg" width="48" height="48" alt=""> | [Zotero](../../apps/zotero) | Zotero, no navegador. |
 | <img src="../../apps/zublo/icon.svg" width="48" height="48" alt=""> | [Zublo](../../apps/zublo) | Controle suas assinaturas e quanto custam. |
 
 <!-- services:end -->

@@ -1,0 +1,1 @@
+Entre com `admin` e a senha que a loja mostra (HTTP Basic). Nenhuma GPU é passada, então a viewport e as renderizações usam a CPU e são lentas. Os projetos ficam na pasta `config` (o backup da loja a cobre). A página é uma sessão de desktop inteira, então usa cerca de 1 GB de memória compartilhada (`ShmSize=1g`) e bastante RAM enquanto aberta.

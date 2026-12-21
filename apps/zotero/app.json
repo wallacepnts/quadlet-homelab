@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Zotero",
+  "short_desc": { "en": "Zotero, in your browser.", "pt": "Zotero, no navegador." },
+  "description": {
+    "en": "Zotero, a reference manager for papers, with notes and citations, running as a desktop app in a container and streamed to your browser, so it is the same from any device. It is the full desktop app, not a web clone. This image is the linuxserver.io build, which has a desktop session of its own that uses more memory than a normal service",
+    "pt": "Zotero, um gerenciador de referências para artigos, com notas e citações, rodando como app de desktop num container e transmitido para o navegador, então é igual em qualquer dispositivo. É o app de desktop completo, não um clone web. Esta imagem é a build da linuxserver.io, que tem uma sessão de desktop própria e usa mais memória que um serviço comum"
+  },
+  "author": "Corporation for Digital Scholarship",
+  "website": "https://www.zotero.org",
+  "source": "https://github.com/zotero/zotero",
+  "docs": "https://github.com/linuxserver/docker-zotero",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Productivity",
+  "tags": ["documents"],
+  "secrets": { "zotero-password": "rand-alnum 24" },
+  "config": { "zotero.env.example": "%h/.config/containers/env/zotero.env" },
+  "login": { "user": "admin", "password": "zotero-password" },
+  "backup": { "mode": "stop" },
+  "units": { "zotero": { "upstream": "linuxserver/docker-zotero", "image": "{version}" } }
+}

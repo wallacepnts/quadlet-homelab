@@ -1,0 +1,1 @@
+Entre com `admin` e a senha que a loja mostra (HTTP Basic). Os projetos ficam na pasta `config` (o backup da loja a cobre). As vistas 3D da placa são desenhadas por software aqui, então são lentas. A página é uma sessão de desktop inteira, então usa cerca de 1 GB de memória compartilhada (`ShmSize=1g`) e bastante RAM enquanto aberta.

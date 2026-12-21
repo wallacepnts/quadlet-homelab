@@ -1,0 +1,1 @@
+Entre com `admin` e a senha que a loja mostra (HTTP Basic). Ponha os vídeos a converter na pasta `config` (ou monte outra pasta na unit) e grave o resultado lá. A codificação é na CPU e usa todos os núcleos enquanto roda. A página é uma sessão de desktop inteira, então usa cerca de 1 GB de memória compartilhada (`ShmSize=1g`) e bastante RAM enquanto aberta.

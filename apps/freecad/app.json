@@ -1,0 +1,21 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "FreeCAD",
+  "short_desc": { "en": "FreeCAD, in your browser.", "pt": "FreeCAD, no navegador." },
+  "description": {
+    "en": "FreeCAD, a parametric 3D CAD modeler, running as a desktop app in a container and streamed to your browser, so it is the same from any device. It is the full desktop app, not a web clone. This image is the linuxserver.io build, which has a desktop session of its own that uses more memory than a normal service",
+    "pt": "FreeCAD, um modelador CAD 3D paramétrico, rodando como app de desktop num container e transmitido para o navegador, então é igual em qualquer dispositivo. É o app de desktop completo, não um clone web. Esta imagem é a build da linuxserver.io, que tem uma sessão de desktop própria e usa mais memória que um serviço comum"
+  },
+  "author": "FreeCAD Team",
+  "website": "https://www.freecad.org",
+  "source": "https://github.com/FreeCAD/FreeCAD",
+  "docs": "https://github.com/linuxserver/docker-freecad",
+  "license": "LGPL-2.1",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tools",
+  "tags": ["design"],
+  "secrets": { "freecad-password": "rand-alnum 24" },
+  "config": { "freecad.env.example": "%h/.config/containers/env/freecad.env" },
+  "login": { "user": "admin", "password": "freecad-password" },
+  "backup": { "mode": "stop" }
+}

@@ -1,0 +1,1 @@
+Entre com `admin` e a senha que a loja mostra (HTTP Basic). A biblioteca fica na pasta `config`, que o backup da loja cobre; para sincronizar com o zotero.org, entre nas preferências do próprio Zotero. A página é uma sessão de desktop inteira, então usa cerca de 1 GB de memória compartilhada (`ShmSize=1g`) e bastante RAM enquanto aberta.

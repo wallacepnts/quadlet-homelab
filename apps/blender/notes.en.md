@@ -1,0 +1,1 @@
+Sign in with `admin` and the password the store shows (HTTP Basic). No GPU is passed in, so the viewport and renders use the CPU and are slow. Projects live in the `config` folder (the store's backup covers it). The page is a whole desktop session, so it takes about 1 GB of shared memory (`ShmSize=1g`) and a good amount of RAM while open.

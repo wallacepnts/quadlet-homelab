@@ -1,0 +1,21 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Inkscape",
+  "short_desc": { "en": "Inkscape, in your browser.", "pt": "Inkscape, no navegador." },
+  "description": {
+    "en": "Inkscape, a vector graphics editor for logos, diagrams and illustrations, running as a desktop app in a container and streamed to your browser, so it is the same from any device. It is the full desktop app, not a web clone. This image is the linuxserver.io build, which has a desktop session of its own that uses more memory than a normal service",
+    "pt": "Inkscape, um editor de gráficos vetoriais para logotipos, diagramas e ilustrações, rodando como app de desktop num container e transmitido para o navegador, então é igual em qualquer dispositivo. É o app de desktop completo, não um clone web. Esta imagem é a build da linuxserver.io, que tem uma sessão de desktop própria e usa mais memória que um serviço comum"
+  },
+  "author": "Inkscape Project",
+  "website": "https://inkscape.org",
+  "source": "https://gitlab.com/inkscape/inkscape",
+  "docs": "https://github.com/linuxserver/docker-inkscape",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["design"],
+  "secrets": { "inkscape-password": "rand-alnum 24" },
+  "config": { "inkscape.env.example": "%h/.config/containers/env/inkscape.env" },
+  "login": { "user": "admin", "password": "inkscape-password" },
+  "backup": { "mode": "stop" }
+}

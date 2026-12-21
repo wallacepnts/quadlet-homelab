@@ -62,6 +62,7 @@ and is maintained by hand.
 | `calibre-web-automated` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `casa` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `catalogit` | yes | **none** + `User=101:101` |
+| `blender` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `catalogit-api` | yes | **none** |
 | `catalogit-mcp` | yes | **none** |
 | `catalogit-postgres` | yes | **none** + `User=70` |
@@ -167,6 +168,7 @@ and is maintained by hand.
 | `invio` | no | **none** |
 | `invoiceninja` | yes | **none** + `UserNS=keep-id:uid=101,gid=101` |
 | `invoiceninja-app` | yes | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
+| `freecad` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `invoiceninja-mysql` | yes | **none** + `User=999:999` |
 | `invoiceninja-redis` | yes | **none** + `User=999` |
 | `it-tools` | yes | 1 (`net_bind_service`) + `User=101` |
@@ -174,6 +176,7 @@ and is maintained by hand.
 | `jellydash-mariadb` | yes | **none** + `User=999` |
 | `karakeep` | yes | **none** |
 | `karakeep-chrome` | yes | **none** |
+| `gimp` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `karakeep-meilisearch` | yes | **none** |
 | `karaoke-eternal` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `kavita` | yes | **none** |
@@ -191,6 +194,7 @@ and is maintained by hand.
 | `librechat-admin-panel` | yes | **none** |
 | `librechat-meilisearch` | yes | **none** + `User=1000:1000` |
 | `librechat-mongodb` | yes | **none** + `User=999:999` |
+| `handbrake` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `librechat-mongodb44` | yes | **none** + `User=999:999` |
 | `librechat-rag-api` | yes | **none** + `User=1000:1000` |
 | `librechat-vectordb` | yes | **none** + `User=999:999` |
@@ -217,6 +221,7 @@ and is maintained by hand.
 | `bazarr` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `deluge` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `dispatcharr` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
+| `inkscape` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `downtify` | no | **none** |
 | `gluetun` | no | 6 (`chown`, `net_admin`, `net_bind_service`, `net_raw`, `setgid`, `setuid`) |
 | `jellyfin` | no | **none** + `UserNS=keep-id` |
@@ -232,6 +237,7 @@ and is maintained by hand.
 | `nuvio` | yes | 1 (`net_bind_service`) |
 | `nuvio-auth` | no | **none** |
 | `nuvio-dashboard` | no | **none** |
+| `joplin` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `nuvio-db` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `nuvio-functions` | no | **none** |
 | `nuvio-imgproxy` | no | **none** |
@@ -239,14 +245,17 @@ and is maintained by hand.
 | `nuvio-pgweb` | yes | **none** |
 | `nuvio-rest` | no | **none** |
 | `nuvio-setup` | yes | **none** |
+| `keepassxc` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `nuvio-storage` | no | **none** |
 | `nzbget` | no | 3 (`chown`, `setgid`, `setuid`) |
+| `kicad` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `nzbhydra2` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `obsidian` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `libreoffice` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `linkwarden` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `linkwarden-meilisearch` | yes | **none** |
 | `linkwarden-postgres` | yes | **none** + `User=70` |
+| `krita` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `bookstack` | yes | 6 (`chown`, `dac_override`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
 | `bookstack-mariadb` | yes | **none** + `User=999` |
 | `docmost` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -475,6 +484,7 @@ and is maintained by hand.
 | `nextcloud-web` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `nginx` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `node-red` | no | **none** + `UserNS=keep-id` |
+| `rustdesk` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `ntfy` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `omni-tools` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `openwa` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
@@ -516,6 +526,7 @@ and is maintained by hand.
 | `postiz` | yes | **none** + `UserNS=keep-id:uid=33,gid=33` |
 | `postiz-postgres` | yes | **none** + `User=70` |
 | `postiz-redis` | yes | **none** + `User=999` |
+| `thunderbird` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `postiz-temporal` | no | **none** |
 | `postiz-temporal-postgres` | yes | **none** + `User=999` |
 | `prometheus` | yes | **none** + `UserNS=keep-id:uid=65534,gid=65534` |
@@ -545,8 +556,10 @@ and is maintained by hand.
 | `toolbx-ubuntu` | no | 6 (`chown`, `dac_override`, `fowner`, `setfcap`, `setgid`, `setuid`) + `UserNS=keep-id` |
 | `traccar` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `tsdproxy` | no | **none** |
+| `vscodium` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `uptime-kuma` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `uptime-kuma-mariadb` | yes | **none** + `User=999` |
+| `webtop` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `vaultwarden` | yes | 1 (`net_bind_service`) |
 | `vaultwarden-mariadb` | yes | **none** + `User=999` |
 | `vaultwarden-postgres` | yes | **none** + `User=70` |
@@ -575,6 +588,7 @@ and is maintained by hand.
 | `zabbix-server-mysql` | yes | **none** + `User=1997` |
 | `zerobyte` | yes | 1 (`dac_read_search`) |
 | `zigbee2mqtt` | yes | **none** |
+| `zotero` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `zigbee2mqtt-mosquitto` | yes | **none** + `User=1883` |
 
 ## Zero capabilities: who accepted, who refused
@@ -1680,6 +1694,62 @@ The linuxserver.io build (the project publishes none), the same Selkies desktop 
 ### libreoffice
 
 The linuxserver.io build (the project publishes none), a Selkies desktop (labwc on Wayland, Xwayland) streamed to the browser: s6 as root, then the session as the `abc` user, the same shape as obsidian, and the install follows it (`ShmSize=1g`, HTTP Basic with the secret `PASSWORD`). Measured on 25.8.7: `DropCapability=ALL` alone fails (`chown: changing ownership of '/config': Operation not permitted`); `CHOWN`, `SETGID` and `SETUID` start the page (200) but the session cannot create `/config/.config` (`Permission denied`), so `DAC_OVERRIDE` and `FOWNER` come back: five capabilities. `ReadOnly=true` is out (`selkies-session: cannot make a runtime directory: Permission denied`), and `User=` too (s6). **`SecurityLabelType=container_runtime_t` is the one that is not obvious**: with the default SELinux label Writer opens and dies at once (`Gtk:ERROR ... Failed to load .../image-missing.svg: Loader process exited early`), because the icon loader (glycin) runs inside `bwrap --dev /dev`, which cannot mount `devpts` (`bwrap: Can't mount devpts on /dev/pts: Permission denied`). Measured with a throwaway container: it fails with the default label, with `seccomp=unconfined`, with `unmask` and as root, works with `label=disable`, `container_runtime_t` and `container_engine_t`, and fails with `container_kvm_t`; the unit takes `container_runtime_t`, as the beszel agent does, not `label=disable`. Exercised: the page answers 200 to the password and 401 to a wrong one; `soffice --headless` turned a text file into a PDF and a CSV into an XLSX; Writer opened on the session's display (forcing X11 only so `xdotool` could drive it), took typed text and saved `/tmp/doc1.odt` with it. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### joplin
+
+The linuxserver.io build (`3.7.27`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` with `Tmpfs=/tmp:size=256M` works (the `/config` folder has to be a real volume, as in the unit). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and the Joplin desktop process runs as `abc` and wrote its profile (`database.sqlite`) under the read-only root. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### zotero
+
+The linuxserver.io build (`10.0.11`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` with `Tmpfs=/tmp:size=256M` works (the `/config` folder has to be a real volume, as in the unit). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and the Zotero process runs and its profile folder was created in `/config` under the read-only root. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### gimp
+
+The linuxserver.io build (`version-7129680d (and its digest)`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` with `Tmpfs=/tmp:size=256M` works (the `/config` folder has to be a real volume, as in the unit). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and the GIMP GUI process runs under the read-only root (a batch run from outside the session fails only for lack of a display). Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### krita
+
+The linuxserver.io build (`5.3.5`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` with `Tmpfs=/tmp:size=256M` works (the `/config` folder has to be a real volume, as in the unit). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and the Krita GUI process runs under the read-only root. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### freecad
+
+The linuxserver.io build (`version-26.3`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` with `Tmpfs=/tmp:size=256M` works (the `/config` folder has to be a real volume, as in the unit). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and the FreeCAD GUI process runs under the read-only root (the image has no `freecadcmd`). Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### handbrake
+
+The linuxserver.io build (`1.12.0`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` with `Tmpfs=/tmp:size=256M` works (the `/config` folder has to be a real volume, as in the unit). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and `HandBrakeCLI --version` runs (it only reports that NVENC could not load, since no GPU is passed) and the `ghb` GUI process runs under the read-only root. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### vscodium
+
+The linuxserver.io build (`1.143.17232`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` with `Tmpfs=/tmp:size=256M` works (the `/config` folder has to be a real volume, as in the unit). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and `codium --version` answers `1.143.17232` and the editor process runs under the read-only root. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### rustdesk
+
+The linuxserver.io build (`1.5.5`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` with `Tmpfs=/tmp:size=256M` works (the `/config` folder has to be a real volume, as in the unit). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and `rustdesk --version` answers `1.5.5` and the client process runs under the read-only root. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### keepassxc
+
+The linuxserver.io build (`version-2.8.0-r1`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` is out (`mkdir: cannot create directory ‘/etc/xdg/openbox’: Read-only file system`). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and `keepassxc-cli` created a database, added an entry and listed it, and the GUI process runs. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### thunderbird
+
+The linuxserver.io build (`version-1153.9.0build1-0ubuntu0.24.04.1mt1`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` is out (`mkdir: Read-only file system`). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and the Thunderbird process runs and created its profile (`installs.ini`, crash and pings folders) in `/config`. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### inkscape
+
+The linuxserver.io build (`version-1.4.2-r8`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` is out (`mkdir: cannot create directory ‘/etc/xdg/openbox’: Read-only file system`). **`SecurityLabelType=container_runtime_t` is needed**: with the default SELinux label the page answers 200 but Inkscape exits at once (`Failed to load image .../remove-color.png: Loader process exited early`), because the icon loader (glycin) runs inside `bwrap --dev /dev`, which cannot mount `devpts` (the same cause as libreoffice). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and Inkscape exported an SVG to a PNG from the command line and the GUI process stays up. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### kicad
+
+The linuxserver.io build (`version-10.0.8-r0`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` is out (`mkdir: cannot create directory ‘/etc/xdg/openbox’: Read-only file system`). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and `kicad-cli version` answers `10.0.8` and the KiCad process runs. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### blender
+
+The linuxserver.io build (`5.3.1`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` is out (`mkdir: Read-only file system`). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and Blender `5.3.1` ran a background render script (`blender -b`) to completion and the GUI process runs. Streaming the desktop to a real browser (the websocket) was not exercised.
+
+### webtop
+
+The linuxserver.io build (`version-dce0b051 (and its digest)`), a Selkies desktop like obsidian, libreoffice and calibre: s6 as root, the session as `abc`, `ShmSize=1g`, HTTP Basic with the secret `PASSWORD`. Measured: `DropCapability=ALL` alone fails (`chown: changing ownership of '/app': Operation not permitted`) and the five capabilities of obsidian start it. `ReadOnly=true` is out (`chmod: changing permissions of '/usr/bin/xdg-open': Read-only file system`). The default SELinux label is enough (the GUI process stays up with it; the page's 200 alone proves nothing, as libreoffice and inkscape show). Exercised through `qh` on the real host: 200 to the password and 401 to a wrong one, healthy through systemd and on the tailnet, and the Ubuntu desktop session (Ubuntu 26.04) comes up and answers the page. Streaming the desktop to a real browser (the websocket) was not exercised.
 
 ### docusaurus
 

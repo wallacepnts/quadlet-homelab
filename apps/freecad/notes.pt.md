@@ -1,0 +1,1 @@
+Entre com `admin` e a senha que a loja mostra (HTTP Basic). As vistas 3D são desenhadas por software aqui (nenhuma GPU é passada), então modelos grandes ficam lentos. Os arquivos ficam na pasta `config` (o backup da loja a cobre). A página é uma sessão de desktop inteira, então usa cerca de 1 GB de memória compartilhada (`ShmSize=1g`) e bastante RAM enquanto aberta.

@@ -1,0 +1,1 @@
+Sign in with `admin` and the password the store shows (HTTP Basic). The library lives in the `config` folder, which the store's backup covers; to sync with zotero.org, sign in inside Zotero's own preferences. The page is a whole desktop session, so it takes about 1 GB of shared memory (`ShmSize=1g`) and a good amount of RAM while open.

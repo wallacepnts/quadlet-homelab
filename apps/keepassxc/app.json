@@ -1,0 +1,21 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "KeePassXC",
+  "short_desc": { "en": "KeePassXC, in your browser.", "pt": "KeePassXC, no navegador." },
+  "description": {
+    "en": "KeePassXC, a password manager that keeps your passwords in a local file, running as a desktop app in a container and streamed to your browser, so it is the same from any device. It is the full desktop app, not a web clone. This image is the linuxserver.io build, which has a desktop session of its own that uses more memory than a normal service",
+    "pt": "KeePassXC, um gerenciador de senhas que guarda as senhas num arquivo local, rodando como app de desktop num container e transmitido para o navegador, então é igual em qualquer dispositivo. É o app de desktop completo, não um clone web. Esta imagem é a build da linuxserver.io, que tem uma sessão de desktop própria e usa mais memória que um serviço comum"
+  },
+  "author": "KeePassXC Team",
+  "website": "https://keepassxc.org",
+  "source": "https://github.com/keepassxreboot/keepassxc",
+  "docs": "https://github.com/linuxserver/docker-keepassxc",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network & Security",
+  "tags": ["passwords"],
+  "secrets": { "keepassxc-password": "rand-alnum 24" },
+  "config": { "keepassxc.env.example": "%h/.config/containers/env/keepassxc.env" },
+  "login": { "user": "admin", "password": "keepassxc-password" },
+  "backup": { "mode": "stop" }
+}
