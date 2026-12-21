@@ -57,6 +57,7 @@ and is maintained by hand.
 | `bookorbit` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `bookorbit-kokoro` | no | **none** |
 | `bookorbit-postgres` | yes | **none** + `User=999` |
+| `calibre` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
 | `calibre-web` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `calibre-web-automated` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `casa` | no | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
@@ -1671,6 +1672,10 @@ The app takes `ReadOnly=true` with a 128M `/tmp`, `DropCapability=ALL` and `User
 ### obsidian
 
 The linuxserver.io build (the project publishes none), a Selkies desktop streamed to the browser: s6 as root, then the session as the `abc` user. `DropCapability=ALL` leaves `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID` and `SETUID`; without `DAC_OVERRIDE` and `FOWNER` the session cannot touch its own `/config` (`Permission denied`, `chmod: Operation not permitted`) and Obsidian never starts, although the container is healthy. `ReadOnly=true` and `User=` are out (s6 and the desktop write all over the root and need root to start). `ShmSize=1g` is the image's own requirement for Chromium; `seccomp=unconfined` was not needed, because the wrapper starts Obsidian with `--no-sandbox`. The page asks for HTTP Basic (`CUSTOM_USER` and the secret `PASSWORD`): without it 401, a wrong one 401. A harmless `mknod /dev/input/js0` error appears in the log. Measured: healthy, the generated password gets 200, the `/opt/obsidian/obsidian` process runs as `abc` after the first request, and it survives a restart. Actually opening the desktop in a browser (the websocket stream) was not exercised.
+
+### calibre
+
+The linuxserver.io build (the project publishes none), the same Selkies desktop as obsidian and libreoffice, with Calibre's own GUI started by the session's autostart; the page is on **8080**, not 3000 (`CUSTOM_PORT=8080` in the image), and the unit publishes, checks and proxies that one. The release comes from `kovidgoyal/calibre` (`9.21.0`, the tag the image uses) and the books folder is the same `${MEDIA_DATA_DIR}/books` Calibre-Web reads (`:z`, two units on one folder). Measured on 9.21.0: `DropCapability=ALL` alone fails (`chown: changing ownership of '/config': Operation not permitted`, no Calibre process); the five capabilities of obsidian start it. **`ReadOnly=true` with `Tmpfs=/tmp:size=256M` works here**, unlike obsidian and libreoffice: the image prints its read-only banner (custom services and `PUID` disabled), logs `ln: failed to create symbolic link '/usr/bin/steam': Read-only file system` and `chmod ... /usr/bin/xdg-open`, all harmless, the session starts, the page answers 200, the GUI runs and `ebook-convert` writes through `/tmp` (the `/config` folder has to be a real volume, as in the unit; without one the root being read-only breaks everything). The default SELinux label is enough: Qt has no `bwrap` icon loader like libreoffice's (`container_runtime_t` was measured too and made no difference). Exercised: 200 to the password and 401 to a wrong one, `ebook-convert` of a text file to EPUB and EPUB to MOBI, and a library created in `/config/lib` with a book imported through Calibre's Python API (`calibredb` refuses while the GUI is open: one instance per user). The GUI window itself was not seen from a browser (Calibre runs on Wayland here, which `xdotool` cannot drive).
 
 ### libreoffice
 

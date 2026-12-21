@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-331 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+332 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -115,7 +115,7 @@ The measured state of each container, and what each image refused, is in [`docs/
   reference, and the 6.2.0 generator reads them the same). `qh` refuses to install or
   update on an older Podman, the store says so, and `check.py` holds the units to a
   generator of 6 or newer. **6.1.4 or later** is recommended: 6.1.1 to 6.1.3 are
-  security fixes. (546 of the 559 units use it, `Notify=healthy`, which is why 4.x was never
+  security fixes. (547 of the 560 units use it, `Notify=healthy`, which is why 4.x was never
   an option: the start returned before the app was ready.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -206,6 +206,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/bitmagnet/icon.svg" width="48" height="48" alt=""> | [bitmagnet](./apps/bitmagnet) | Builds a searchable torrent index from the DHT. |
 | <img src="./apps/bookorbit/icon.svg" width="48" height="48" alt=""> | [BookOrbit](./apps/bookorbit) | A reading space for ebooks and audiobooks. |
 | <img src="./apps/bookstack/icon.svg" width="48" height="48" alt=""> | [BookStack](./apps/bookstack) | A wiki organised like a library of books. |
+| <img src="./apps/calibre/icon.svg" width="48" height="48" alt=""> | [Calibre](./apps/calibre) | The Calibre e-book manager, in your browser. |
 | <img src="./apps/calibre-web/icon.svg" width="48" height="48" alt=""> | [Calibre-Web](./apps/calibre-web) | Read your Calibre library in the browser. |
 | <img src="./apps/calibre-web-automated/icon.svg" width="48" height="48" alt=""> | [Calibre-Web-Automated](./apps/calibre-web-automated) | Read and manage your ebook library in the browser. |
 | <img src="./apps/casa/icon.svg" width="48" height="48" alt=""> | [CasaOS](./apps/casa) | A home server dashboard. |
