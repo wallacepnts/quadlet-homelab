@@ -872,6 +872,10 @@ class Service:
                 if n not in seen:
                     seen.add(n)
                     names.append(n)
+        # a recipe may read another secret's value (influxdb's token file is made from its token): the manifest's
+        # order is the order of creation, not the order of the Secret= lines
+        ordem = list((self.manifest.get("secrets") or {}).keys())
+        names.sort(key=lambda n: ordem.index(n) if n in ordem else len(ordem))
         return names
 
     def login(self):
@@ -4045,6 +4049,8 @@ def image_pins(s, latest=False, major=False):
         if u.suffix != ".container" or u.stem not in tpls:
             continue
         repo_image = next((v for k, v in directives_of(u) if k == "Image"), "")
+        if repo_image.endswith((".build", ".image")):
+            continue                                   # an image the folder builds (`Image=x.build`): it has no registry tag to pin
         tpl = tpls[u.stem]
         variante = manifest.option_image(s.manifest, s.options) if s.manifest.get("options") and u == s.main_unit() else None
         if variante:
@@ -4661,6 +4667,9 @@ def selftest():
         # and a unit that shares a directory is still refused by the caller
         assert Service("authentik", prefix=d, only="authentik-worker").shared_volumes()
         assert Service("vm", prefix=d, only="vm-windows").shared_volumes() == []
+
+    # secrets are created in the manifest's order: influxdb's token file is made from its token, which must exist first
+    assert Service("influxdb").secrets() == ["influxdb-token", "influxdb-admin-token-file"]
 
     # --harden refuses a hardening under which the container answers but most of its processes are gone
     assert lost_processes(20, 8) and not lost_processes(20, 15) and not lost_processes(3, 1) and not lost_processes(None, 2) and not lost_processes(20, None)
