@@ -40,7 +40,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   const fim = async () => { console.log("\n=== erros e avisos do navegador:", erros.length); [...new Set(erros)].forEach((e) => console.log(" ", e)); ws.close(); chrome.kill(); await esperar(800); fs.rmSync(PERFIL, { recursive: true, force: true, maxRetries: 5 }); process.exit(0); };
   for (const d of ["Page", "Runtime", "Log", "Network"]) await send(d + ".enable");
 
-  const abrir = (nome) => ev(`(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('h3').textContent === ${JSON.stringify(nome)}); if (!c) return false; const m = c.querySelector('.more'); if (m) { m.click(); const g = [...document.querySelectorAll('#ctx .it')].find((x) => x.textContent === 'Gerenciar'); if (g) { g.click(); return true; } } (c.querySelector('.tile-open') || c).click(); return true; })()`);
+  const abrir = (nome) => ev(`(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('h3').textContent === ${JSON.stringify(nome)}); if (!c) return false; const m = c.querySelector('.more'); if (m) { m.click(); const g = [...document.querySelectorAll('#ctx .it')].find((x) => x.textContent === 'Gerenciar'); if (g) { g.click(); return true; } } (c.querySelector('.store-open, .tile-open') || c).click(); return true; })()`);
   const botao = (texto) => ev(`(() => { const b = [...document.querySelectorAll('#panel button')].find((x) => x.textContent === ${JSON.stringify(texto)}); if (!b) return false; b.click(); return true; })()`);
   const tab = async (idt) => { await ev(`document.getElementById('${idt}').click()`); await esperar(500); };
   const grupo = (titulo) => `[...document.querySelectorAll('.cust-group')].find((x) => x.querySelector('h4').textContent.startsWith(${JSON.stringify(titulo)}))`;
@@ -71,7 +71,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     // sandbox only: installs HomeBox through the panel and looks at the progress
     await esperar(1500);
     await ev("location.hash = '#store'"); await esperar(800);
-    await ev("(() => { const c = [...document.querySelectorAll('.card, #grid button, #grid .row, #grid > *')].find((x) => /HomeBox/i.test(x.textContent)); c.click(); })()"); await esperar(1500);
+    await ev("(() => { const c = [...document.querySelectorAll('.card, #grid button, #grid .row, #grid > *')].find((x) => /HomeBox/i.test(x.textContent)); (c.querySelector('.store-open, .tile-open') || c).click(); })()"); await esperar(1500);
     await ev("[...document.querySelectorAll('#p-actions button')].find((b) => b.textContent.trim().startsWith('Instalar')).click()"); await esperar(1500);
     await ev("(() => { for (const i of document.querySelectorAll('#p-form input[data-secret]')) i.value = 'tskey-auth-test'; })()");
     await ev("[...document.querySelectorAll('#p-form button')].find((b) => /Instalar agora/.test(b.textContent)).click()"); await esperar(4500);
@@ -125,7 +125,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     await esperar(2500);
     await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1500);
     console.log("cartões:", await ev("document.querySelectorAll('#grid .card, .card').length"));
-    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)') && /Copyparty/.test(x.textContent)); c.click(); })()"); await esperar(4000);
+    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)') && /Copyparty/i.test(x.textContent)); (c.querySelector('.store-open, .tile-open') || c).click(); })()"); await esperar(4000);
     console.log("filhos:", await ev("[...document.getElementById('panel').children].map((e) => { const r = e.getBoundingClientRect(); return e.id + ':' + Math.round(r.top) + '-' + Math.round(r.bottom); }).filter((x) => !/:0-0$/.test(x)).join(' ')"));
     console.log("grade:", await ev("(() => { const d = document.getElementById('panel'), c = getComputedStyle(d); const r = d.getBoundingClientRect(); return c.gridTemplateRows + ' | ' + Math.round(r.top) + '-' + Math.round(r.bottom) + ' | pad ' + c.paddingBottom + ' | minH ' + c.minHeight + ' | h ' + c.height + ' | over ' + d.scrollHeight; })()"));
     await foto("97-loja-app");
@@ -148,7 +148,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   if (MODO === "remover") {
     // reads only: opens the removal form of an installed app and looks at it; never confirms
     await esperar(2500);
-    await ev("(() => { const t = [...document.querySelectorAll('.tile')].find((x) => /Copyparty/.test(x.textContent)); t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 300 })); })()"); await esperar(400);
+    await ev("(() => { const t = [...document.querySelectorAll('.tile')].find((x) => /Copyparty/i.test(x.textContent)); t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 300 })); })()"); await esperar(400);
     await ev("[...document.querySelectorAll('#ctx button')].find((b) => /Gerenciar/.test(b.textContent)).click()"); await esperar(1200);
     await ev("document.querySelector('#p-danger button').click()"); await esperar(1500);
     console.log("form:", await ev("(() => { const f = document.getElementById('p-form'); const r = f.getBoundingClientRect(); return 'hidden=' + f.hidden + ' | ' + Math.round(r.top) + '-' + Math.round(r.bottom) + ' | ' + f.textContent.replace(/\\s+/g, ' ').slice(0, 200); })()"));
@@ -178,17 +178,17 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     // reads only: an installed app opened from the Store
     await esperar(2500);
     await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1500);
-    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get.got') && /Actual/.test(x.textContent)); c.click(); })()"); await esperar(2500);
+    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get.got') && /Actual/.test(x.textContent)); (c.querySelector('.store-open, .tile-open') || c).click(); })()"); await esperar(2500);
     console.log("acoes:", await ev("[...document.querySelectorAll('#p-actions button, #p-actions a')].map((b) => b.textContent.trim()).join(' | ')"));
     await foto("97-loja-instalado");
     console.log("alinhamento:", await ev("(() => { const k = [...document.querySelectorAll('#p-actions .facts .kv')]; return k.map((r) => getComputedStyle(r.lastChild).textAlign + ':' + Math.round(r.lastChild.getBoundingClientRect().right)).join(' '); })()"));
     console.log("cartao:", await ev("document.getElementById('p-actions').textContent.replace(/\\s+/g, ' ').slice(-170)"));
     await ev("document.getElementById('p-close').click()"); await esperar(300);
-    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => /Vaultwarden|Immich/i.test(x.textContent)); c.click(); })()"); await esperar(3500);
+    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => /Vaultwarden|Immich/i.test(x.textContent)); (c.querySelector('.store-open, .tile-open') || c).click(); })()"); await esperar(3500);
     console.log("cartao2:", await ev("document.getElementById('p-name').textContent + ' | ' + document.getElementById('p-actions').textContent.replace(/\\s+/g, ' ').slice(-190)"));
     await foto("97-loja-requer");
     await ev("document.getElementById('p-close').click()"); await esperar(300);
-    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => /Actual/.test(x.textContent)); c.click(); })()"); await esperar(1500);
+    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => /Actual/.test(x.textContent)); (c.querySelector('.store-open, .tile-open') || c).click(); })()"); await esperar(1500);
     await ev("document.querySelector('#p-actions .split-arrow').click()"); await esperar(400);
     await ev("[...document.querySelectorAll('.split-menu button')].find((b) => /^Nova inst/.test(b.textContent)).click()"); await esperar(500);
     console.log("instancia:", await ev("(() => { const i = document.querySelector('#p-section input'); return i.value + ' | ' + document.querySelector('#p-section .help').textContent; })()"));
@@ -270,7 +270,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     // reads only: the custom install sheet of an app that is not installed (never saves)
     await esperar(2500);
     await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1200);
-    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)')); c.click(); })()"); await esperar(2500);
+    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)')); (c.querySelector('.store-open, .tile-open') || c).click(); })()"); await esperar(2500);
     await ev("document.querySelector('#p-actions .split-arrow').click()"); await esperar(300);
     await ev("[...document.querySelectorAll('.split-menu button')].find((b) => /personalizada/i.test(b.textContent)).click()"); await esperar(4000);
     // the sections of the sheet: each tab, one at a time (a photo of each)
@@ -286,6 +286,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
     console.log("rede:", await ev("(() => { const i = document.querySelector('#custom input[aria-label=\"Rede\"]'); return i ? i.value + ' | combo ' + !!i.closest('.combo') : 'sem campo'; })()"));
     await ev("document.querySelector('#custom input[aria-label=\"Rede\"]').scrollIntoView({block: 'center'})"); await esperar(300);
     await foto("97-rede-combo");
+    await ev("[...document.querySelectorAll('#custom .cust-secs button')].find((b) => b.textContent === 'Geral').click()"); await esperar(400);   // the image field is on the General tab
     { // real clicks: after the text (at the top, at the bottom) the caret goes to the end; on the text it stays where it was clicked
       const caixa = await ev("(() => { const i = document.querySelector('#custom input[aria-label=\"Imagem do contêiner\"]'); i.scrollIntoView({block: 'center'}); const r = i.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, n: i.value.length }; })()");
       const clique = async (x, y) => { await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 }); await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 }); await esperar(150); };
@@ -472,7 +473,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   if (MODO === "volumes-form") {
     await esperar(2500);
     await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1200);
-    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)')); c.click(); })()"); await esperar(2500);
+    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)')); (c.querySelector('.store-open, .tile-open') || c).click(); })()"); await esperar(2500);
     await ev("document.querySelector('#p-actions .split-arrow').click()"); await esperar(300);
     await ev("[...document.querySelectorAll('.split-menu button')].find((b) => /personalizada/i.test(b.textContent)).click()"); await esperar(4000);
     console.log("linhas de volume:", await ev("document.querySelectorAll('#custom .cust-row[data-kind=volumes]').length"));
@@ -500,7 +501,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   if (MODO === "env-instalar") {
     await esperar(2500);
     await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1200);
-    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)') && /Bazarr|Jellyfin|Deluge|Sonarr|Radarr|Prowlarr|Lidarr/.test(x.textContent)); c.click(); })()"); await esperar(2500);
+    await ev("(() => { const c = [...document.querySelectorAll('.card')].find((x) => x.querySelector('.get:not(.got)') && /Bazarr|Jellyfin|Deluge|Sonarr|Radarr|Prowlarr|Lidarr/.test(x.textContent)); (c.querySelector('.store-open, .tile-open') || c).click(); })()"); await esperar(2500);
     console.log("app:", await ev("document.querySelector('#p-title, #panel h2').textContent"));
     await ev("document.querySelector('#p-actions .split-arrow').click()"); await esperar(300);
     await ev("[...document.querySelectorAll('.split-menu button')].find((b) => /personalizada/i.test(b.textContent)).click()"); await esperar(4000);
