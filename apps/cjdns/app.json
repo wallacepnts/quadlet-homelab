@@ -14,6 +14,10 @@
   "architectures": ["amd64", "arm64"],
   "category": "Network & Security",
   "tags": ["network", "vpn"],
+  "managed": {
+    "Containerfile": "%h/.config/containers/volumes/cjdns/build/Containerfile",
+    "cjdns-start.sh": "%h/.config/containers/volumes/cjdns/build/cjdns-start.sh"
+  },
   "scripts": [
     {
       "name": { "en": "Show this node's address", "pt": "Mostrar o endereço deste nó" },

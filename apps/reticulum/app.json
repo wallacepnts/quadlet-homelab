@@ -18,6 +18,10 @@
   "category": "Network & Security",
   "tags": ["network", "privacy"],
   "config": { ".env.example": "%h/.config/containers/env/reticulum.env" },
+  "managed": {
+    "Containerfile": "%h/.config/containers/volumes/reticulum/build/Containerfile",
+    "reticulum-start.sh": "%h/.config/containers/volumes/reticulum/build/reticulum-start.sh"
+  },
   "scripts": [
     { "name": { "en": "Show the interfaces", "pt": "Mostrar as interfaces" }, "command": "rnstatus" },
     { "name": { "en": "Show known paths", "pt": "Mostrar os caminhos conhecidos" }, "command": "rnpath -t" }

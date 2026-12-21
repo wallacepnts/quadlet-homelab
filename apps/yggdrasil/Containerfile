@@ -12,6 +12,6 @@ FROM docker.io/library/alpine:3.22
 RUN apk add --no-cache jq
 COPY --from=builder /out/yggdrasil /usr/bin/yggdrasil
 COPY --from=builder /out/yggdrasilctl /usr/bin/yggdrasilctl
-COPY yggdrasil-start.sh /usr/local/bin/yggdrasil-start.sh
+COPY --chmod=755 yggdrasil-start.sh /usr/local/bin/yggdrasil-start.sh
 
 ENTRYPOINT [ "/usr/local/bin/yggdrasil-start.sh" ]

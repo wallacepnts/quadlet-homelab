@@ -18,7 +18,7 @@
   "tags": ["automation", "developer"],
   "secrets": {
     "semaphore-admin-password": "rand-alnum 24",
-    "semaphore-access-key-encryption": "rand-base64 32"
+    "semaphore-access-key-encryption": "shell head -c 32 /dev/urandom | base64"
   },
   "config": { ".env.example": "%h/.config/containers/env/semaphore.env" },
   "login": { "user": "admin", "password": "semaphore-admin-password" },

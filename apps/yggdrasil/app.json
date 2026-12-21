@@ -15,6 +15,10 @@
   "category": "Network & Security",
   "tags": ["network", "vpn"],
   "config": { ".env.example": "%h/.config/containers/env/yggdrasil.env" },
+  "managed": {
+    "Containerfile": "%h/.config/containers/volumes/yggdrasil/build/Containerfile",
+    "yggdrasil-start.sh": "%h/.config/containers/volumes/yggdrasil/build/yggdrasil-start.sh"
+  },
   "scripts": [
     {
       "name": { "en": "Show this node's address", "pt": "Mostrar o endereço deste nó" },

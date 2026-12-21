@@ -4,7 +4,7 @@ ARG RETICULUM_VERSION
 
 RUN pip install --no-cache-dir "rns==${RETICULUM_VERSION}" \
     && useradd -m -u 1000 -s /usr/sbin/nologin rns
-COPY reticulum-start.sh /usr/local/bin/reticulum-start.sh
+COPY --chmod=755 reticulum-start.sh /usr/local/bin/reticulum-start.sh
 
 USER rns
 ENTRYPOINT [ "/usr/local/bin/reticulum-start.sh" ]
