@@ -1,0 +1,26 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Calibre",
+  "short_desc": {
+    "en": "The Calibre e-book manager, in your browser.",
+    "pt": "O gerenciador de e-books Calibre, no navegador."
+  },
+  "description": {
+    "en": "The Calibre desktop app (library, metadata editor, format conversion, e-reader sync) running in a container and streamed to your browser. It is the full app, not the content server: use it to edit the library and convert books, and let Calibre-Web serve them. The `books` folder under the media root is mounted at `/books`, the same one Calibre-Web reads, so point Calibre's library at `/books` and both see it. This image is the linuxserver.io build (the project publishes none), which has a desktop session of its own that uses more memory than a normal service",
+    "pt": "O app de desktop Calibre (biblioteca, editor de metadados, conversão de formatos, sincronização com leitores) rodando num container e transmitido para o navegador. É o app completo, não o servidor de conteúdo: use-o para editar a biblioteca e converter livros, e deixe o Calibre-Web servi-los. A pasta `books` da raiz de mídia fica montada em `/books`, a mesma que o Calibre-Web lê, então aponte a biblioteca do Calibre para `/books` e os dois a enxergam. Esta imagem é a build da linuxserver.io (o projeto não publica nenhuma), que tem uma sessão de desktop própria e usa mais memória que um serviço comum"
+  },
+  "author": "Kovid Goyal",
+  "website": "https://calibre-ebook.com",
+  "source": "https://github.com/kovidgoyal/calibre",
+  "docs": "https://github.com/linuxserver/docker-calibre",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media",
+  "tags": ["books"],
+  "secrets": { "calibre-password": "rand-alnum 24" },
+  "config": { "calibre.env.example": "%h/.config/containers/env/calibre.env" },
+  "vars": { "MEDIA_DATA_DIR": "~/data" },
+  "login": { "user": "admin", "password": "calibre-password" },
+  "backup": { "mode": "stop" },
+  "units": { "calibre": { "upstream": "kovidgoyal/calibre", "image": "{version}" } }
+}
