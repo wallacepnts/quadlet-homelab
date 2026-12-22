@@ -131,6 +131,101 @@ GRUPOS = {
     "Virtual Machines": "Máquinas Virtuais",
 }
 
+# The categories of the awesome-selfhosted list (https://awesomeselfhosted.dev), in the site's order: eight groups, each with its
+# categories, every name in English and in Portuguese. This is the one table; the group of an app comes from its category, never
+# written twice (docs/manifest.md, "Categories"). A category with no app here is hidden by the store, not removed from here.
+# GRUPOS above is the flat list this replaces: it goes when the manifests and check.py move over (STORE-PLAN.md, B5).
+TAXONOMIA = (
+    ("Media", "Mídia", (
+        ("Media Streaming", "Streaming de mídia"),
+        ("Games", "Jogos"),
+        ("Media Management", "Gerenciamento de mídia"),
+        ("Photo Galleries", "Galerias de fotos"),
+    )),
+    ("Files & documents", "Arquivos e documentos", (
+        ("File Transfer", "Transferência de arquivos"),
+        ("Document Management", "Gestão de documentos"),
+        ("Archiving & Digital Preservation", "Arquivamento e preservação digital"),
+        ("Office Suites", "Suítes de escritório"),
+    )),
+    ("Notes & knowledge", "Notas e conhecimento", (
+        ("Feed Readers", "Leitores de feeds"),
+        ("Note-taking & Editors", "Notas e editores"),
+        ("Wikis", "Wikis"),
+        ("Bookmarks & Link Sharing", "Favoritos e links"),
+        ("Learning and Courses", "Aprendizado e cursos"),
+        ("Knowledge Management Tools", "Gestão do conhecimento"),
+    )),
+    ("Communication", "Comunicação", (
+        ("Communication", "Comunicação"),
+        ("Calendar & Contacts", "Agenda e contatos"),
+    )),
+    ("Work & business", "Trabalho e negócios", (
+        ("Automation", "Automação"),
+        ("Tasks & To-do Lists", "Tarefas e listas"),
+        ("Ticketing", "Chamados"),
+        ("Polls & Events", "Enquetes e eventos"),
+        ("Groupware", "Groupware"),
+        ("Time Tracking", "Controle de tempo"),
+        ("Booking & Scheduling", "Reservas e agendamento"),
+        ("Resource Planning", "Planejamento de recursos"),
+        ("CRM", "CRM"),
+        ("Community-Supported Agriculture", "Agricultura apoiada pela comunidade"),
+        ("Conference Management", "Gestão de conferências"),
+        ("HR Management", "Recursos humanos"),
+    )),
+    ("Home & life", "Casa e vida", (
+        ("Miscellaneous", "Diversos"),
+        ("Money & Budgeting", "Dinheiro e orçamento"),
+        ("Home Automation & IoT", "Automação residencial e IoT"),
+        ("Maps & GPS", "Mapas e GPS"),
+        ("Inventory Management", "Inventário"),
+        ("Recipe Management", "Receitas"),
+        ("Health and Fitness", "Saúde e exercício"),
+        ("Manufacturing", "Manufatura"),
+        ("Password Managers", "Gerenciadores de senhas"),
+        ("Video Surveillance", "Videovigilância"),
+        ("Genealogy", "Genealogia"),
+        ("Travel Organization", "Organização de viagens"),
+    )),
+    ("Web & publishing", "Web e publicação", (
+        ("Content Management Systems", "Sistemas de gerenciamento de conteúdo"),
+        ("Analytics", "Análise de acessos"),
+        ("E-commerce", "Comércio eletrônico"),
+        ("Search Engines", "Mecanismos de busca"),
+        ("Blogging Platforms", "Plataformas de blog"),
+        ("URL Shorteners", "Encurtadores de URL"),
+    )),
+    ("Dev & infrastructure", "Dev e infraestrutura", (
+        ("Software Development", "Desenvolvimento de software"),
+        ("Self-Hosting Platforms", "Plataformas de autohospedagem"),
+        ("Pastebins", "Pastebins"),
+        ("Database Management", "Gerenciamento de bancos de dados"),
+        ("Personal Dashboards", "Painéis pessoais"),
+        ("Web Servers", "Servidores web"),
+        ("Generative AI", "IA generativa"),
+        ("Remote Access", "Acesso remoto"),
+        ("Network Utilities", "Utilitários de rede"),
+        ("Proxy", "Proxy"),
+        ("DNS", "DNS"),
+    )),
+)
+# Derived, never edited: category (English) -> its Portuguese name, and -> the (English, Portuguese) of its group.
+CATEGORIAS = {en: pt for _, _, cats in TAXONOMIA for en, pt in cats}
+GRUPO_DA_CATEGORIA = {en: (g_en, g_pt) for g_en, g_pt, cats in TAXONOMIA for en, _ in cats}
+
+
+def arvore(usadas=None):
+    """The groups in the site's order, each with its categories: [(group en, group pt, [(category en, category pt), ...]), ...].
+    With `usadas` (the categories that have an app) a category with none is left out, and a group left with none goes too."""
+    saida = []
+    for g_en, g_pt, cats in TAXONOMIA:
+        ficam = [(en, pt) for en, pt in cats if usadas is None or en in usadas]
+        if ficam:
+            saida.append((g_en, g_pt, ficam))
+    return saida
+
+
 # What an app is about, across the categories: `tags` in app.json, at most MAX_TAGS, each one of these (key -> label in Portuguese; the English label is the key in words).
 MAX_TAGS = 5
 TAGS = {
@@ -586,6 +681,18 @@ Restart=always
     assert blocos[5:] == ["Label=wud.watch=true", "Label=tsdproxy.enable=true",
                           "Label=homepage.name=X"], "one block per label prefix, first-seen order"
     assert "\n\n[Service]\nRestart=always\n" in f and f.endswith("always\n")
+
+    # the awesome-selfhosted table: 8 groups, 57 categories, a name in each language, and no name twice
+    assert len(TAXONOMIA) == 8 and len(CATEGORIAS) == 57, (len(TAXONOMIA), len(CATEGORIAS))
+    nomes = [en for _, _, cats in TAXONOMIA for en, _ in cats]
+    assert len(nomes) == len(set(nomes)), "a category sits in one group only"
+    assert all(en and pt for _, _, cats in TAXONOMIA for en, pt in cats) and all(a and b for a, b, _ in TAXONOMIA)
+    assert GRUPO_DA_CATEGORIA["Wikis"] == ("Notes & knowledge", "Notas e conhecimento")
+    assert GRUPO_DA_CATEGORIA["DNS"][0] == "Dev & infrastructure"
+    assert [g[0] for g in arvore()][:2] == ["Media", "Files & documents"], "the site's order"
+    parcial = arvore({"Wikis", "Proxy"})
+    assert [(g, [c for c, _ in cs]) for g, _, cs in parcial] == [("Notes & knowledge", ["Wikis"]), ("Dev & infrastructure", ["Proxy"])]
+    assert arvore(set()) == [], "no app, no group"
 
     print("selftest: ok")
 
