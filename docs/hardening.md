@@ -107,6 +107,7 @@ and is maintained by hand.
 | `doory-realtime` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
 | `donetick` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `dozzle` | yes | **none** + `User=1000` |
+| `docker-android` | yes | **none** |
 | `esphome` | yes | **none** + `UserNS=keep-id` |
 | `excalidash` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `excalidash-backend` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
@@ -1253,6 +1254,16 @@ Healthy takes a few seconds and ~60 MB for the two. Tested through the tailnet a
 ### deck-lotus
 
 One Node container with SQLite. It took every flag, tested with the app running (sign-in through the API, the card data imported, the health check): `ReadOnly=true` with a 64 MB `/tmp` on tmpfs, `DropCapability=ALL`, `NoNewPrivileges` and `UserNS=keep-id:uid=1000,gid=1000` (the image's own `node` user; the engine does the `podman unshare chown` of the data folder). The image runs as root if `User=` is left out. The first start imports the MTGJSON card data into `/app/data` (about 550 MB, three to four minutes), so the health check waits 300 s before it counts.
+
+### docker-android
+
+`halimqarroum/docker-android:api-33` (API 33, Google APIs, x86_64, the emulator headless with `-ranchu`), pinned by digest because the project publishes no release and the tags are variants (`api-33`, `api-33-playstore`, `-cuda`) that are rebuilt in place. The image is 2.7 GB compressed and **11.3 GB** on disk; the host needs `/dev/kvm`.
+
+Measured on 2026-12-22: `ReadOnly=true` with `Tmpfs=/tmp` (48 KB used) and `Tmpfs=/root/.android` (3.5 MB), every capability dropped, `NoNewPrivileges=true`, `PidsLimit=1024` (187 at rest) — Android booted to the home screen in about a minute, `adb shell` answered and a screenshot came back. Still root in the container (the image keeps its SDK and keys under `/root`); the AVD lives in the `/data` volume and a setting changed in Android survived a restart.
+
+Refused, with the error: **SELinux confinement.** With the default label, and with `container_kvm_t`, `qemu-system-x86_64-headless` dies with `SIGSEGV` (`SEGV_ACCERR`, the instruction pointer in a data page) about 25 s after `Emulator is performing a full startup`; with `SecurityLabelDisable=true` it boots every time. It is the one trade-off of this unit (rule 16): the label is off for this container only.
+
+Things upstream does that do not fit: `SKIP_AUTH=true` is its default (any client may `adb connect`), so the port is published on `127.0.0.1` only; the start script forwards ADB from `eth0`, which the default rootless network (pasta) does not have, hence the unit's own network; and the emulator ignores SIGTERM, so a stop takes the full timeout and then kills it — the locks it leaves in the AVD (`multiinstance.lock`, `hardware-qemu.ini.lock`) make the next start fail with `Running multiple emulators with the same AVD`, which is why `ExecStartPre=` removes them. `-partition-size` takes a space, not `=` (`unknown option`). The image defaults to 8 GB of RAM and 4 cores; the unit asks for 4 GB and 2 (the emulator measured 5.4 GB at rest).
 
 ### doory
 

@@ -1,0 +1,42 @@
+[Unit]
+Description=Docker Android (the Android emulator, driven over ADB)
+# check: ignore loopback ADB is not HTTP and its authentication is off by default: the port stays on this machine (reach it from another one over an SSH tunnel), never on the LAN.
+# check: ignore structure one container, but a network of its own: the image looks for an `eth0` to forward ADB from, and the default rootless network (pasta) has no interface of that name.
+# check: ignore health-on-failure a long-lived guest whose probe can fail while the emulator still works inside (a slow boot); killing it would cut what it is doing.
+
+[Container]
+Image=docker.io/halimqarroum/docker-android:api-33@sha256:0804f0c30234db0fb711910c569f13312bc3cfa354cb66c8e0db6a4e66edfb95
+ContainerName=docker-android
+
+Network=docker-android-net.network
+PublishPort=127.0.0.1:5555:5555
+
+EnvironmentFile=%h/.config/containers/env/docker-android.env
+
+SecurityLabelDisable=true
+Volume=%h/.config/containers/volumes/docker-android/data:/data:Z
+
+AddDevice=/dev/kvm
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/root/.android:size=64M
+DropCapability=ALL
+PidsLimit=1024
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | grep -q 1 || exit 1
+HealthInterval=60s
+HealthTimeout=15s
+HealthRetries=3
+HealthStartPeriod=300s
+Notify=healthy
+
+[Service]
+ExecStartPre=-/usr/bin/rm -f %h/.config/containers/volumes/docker-android/data/android.avd/multiinstance.lock %h/.config/containers/volumes/docker-android/data/android.avd/hardware-qemu.ini.lock
+Restart=always
+TimeoutStartSec=900
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

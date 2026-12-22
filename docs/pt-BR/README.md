@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-346 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+347 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -115,7 +115,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
   referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
   atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
   gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (561 das 574 units usam `Notify=healthy`, e por isso a 4.x nunca foi
+  correções de segurança. (562 das 575 units usam `Notify=healthy`, e por isso a 4.x nunca foi
   opção: o start voltava antes de o app estar pronto.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -720,7 +720,7 @@ aqui.
 
 ### Dev e infraestrutura
 
-#### Desenvolvimento de software (13)
+#### Desenvolvimento de software (14)
 
 ##### Gerenciamento de APIs (1)
 
@@ -749,10 +749,11 @@ aqui.
 | <img src="../../apps/forgejo/icon.svg" width="48" height="48" alt=""> | [Forgejo](../../apps/forgejo) | Uma forja Git na sua casa. |
 | <img src="../../apps/gitea/icon.svg" width="48" height="48" alt=""> | [Gitea](../../apps/gitea) | Um servidor Git simples para o seu código. |
 
-##### Testes (1)
+##### Testes (2)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
+| <img src="../../apps/docker-android/icon.png" width="48" height="48" alt=""> | [Docker Android](../../apps/docker-android) | Um emulador de Android que você controla por ADB. |
 | <img src="../../apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](../../apps/mailpit) | Captura os e-mails que seus apps enviam para você lê-los. |
 
 #### Plataformas de autohospedagem (22)

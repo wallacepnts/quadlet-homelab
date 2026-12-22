@@ -107,6 +107,7 @@ motivo — e se mantém na mão.
 | `doory-realtime` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
 | `donetick` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `dozzle` | yes | **none** + `User=1000` |
+| `docker-android` | yes | **none** |
 | `esphome` | yes | **none** + `UserNS=keep-id` |
 | `excalidash` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `excalidash-backend` | no | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
@@ -1252,6 +1253,16 @@ Saudável leva alguns segundos e ~60 MB para os dois. Testado pelo endereço da 
 ### deck-lotus
 
 Um container Node com SQLite. Aceitou todas as flags, testadas com o app rodando (entrar pela API, os dados das cartas importados, o health check): `ReadOnly=true` com `/tmp` de 64 MB em tmpfs, `DropCapability=ALL`, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000` (o usuário `node` da própria imagem; o motor faz o `podman unshare chown` da pasta de dados). A imagem roda como root se o `User=` ficar de fora. O primeiro início importa os dados das cartas do MTGJSON para `/app/data` (uns 550 MB, de três a quatro minutos), então o health check espera 300 s antes de valer.
+
+### docker-android
+
+`halimqarroum/docker-android:api-33` (API 33, Google APIs, x86_64, o emulador sem tela com `-ranchu`), fixada por digest porque o projeto não publica release e as tags são variantes (`api-33`, `api-33-playstore`, `-cuda`) refeitas no lugar. A imagem tem 2,7 GB comprimida e **11,3 GB** em disco; o host precisa de `/dev/kvm`.
+
+Medido em 2026-12-22: `ReadOnly=true` com `Tmpfs=/tmp` (48 KB usados) e `Tmpfs=/root/.android` (3,5 MB), todas as capabilities removidas, `NoNewPrivileges=true`, `PidsLimit=1024` (187 em repouso) — o Android chegou à tela inicial em cerca de um minuto, o `adb shell` respondeu e uma captura de tela voltou. Continua root no container (a imagem guarda o SDK e as chaves em `/root`); o AVD fica no volume `/data` e uma configuração mudada no Android sobreviveu a um reinício.
+
+Recusado, com o erro: **o confinamento do SELinux.** Com o rótulo padrão, e com `container_kvm_t`, o `qemu-system-x86_64-headless` morre com `SIGSEGV` (`SEGV_ACCERR`, o ponteiro de instrução numa página de dados) uns 25 s depois de `Emulator is performing a full startup`; com `SecurityLabelDisable=true` ele sobe sempre. É o único trade-off desta unit (regra 16): o rótulo fica desligado só neste container.
+
+O que o projeto faz e não cabe: `SKIP_AUTH=true` é o padrão (qualquer cliente pode dar `adb connect`), então a porta é publicada só em `127.0.0.1`; o script de início encaminha o ADB a partir de `eth0`, que a rede rootless padrão (pasta) não tem, daí a rede própria da unit; e o emulador ignora o SIGTERM, então parar leva o tempo todo e depois mata — os travamentos que ele deixa no AVD (`multiinstance.lock`, `hardware-qemu.ini.lock`) fazem o próximo início falhar com `Running multiple emulators with the same AVD`, e por isso o `ExecStartPre=` os remove. `-partition-size` leva espaço, não `=` (`unknown option`). A imagem pede 8 GB de RAM e 4 núcleos por padrão; a unit pede 4 GB e 2 (o emulador mediu 5,4 GB em repouso).
 
 ### doory
 

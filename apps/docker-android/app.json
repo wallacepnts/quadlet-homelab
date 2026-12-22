@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Docker Android",
+  "short_desc": {
+    "en": "An Android emulator you drive over ADB.",
+    "pt": "Um emulador de Android que você controla por ADB."
+  },
+  "description": {
+    "en": "The Android emulator (API 33, Google APIs, x86_64) as a headless service in a container: connect with adb and watch the screen with scrcpy. No browser screen — needs KVM on the host",
+    "pt": "O emulador de Android (API 33, Google APIs, x86_64) como serviço sem tela num container: conecte com o adb e veja a tela com o scrcpy. Sem tela no navegador — exige KVM no host"
+  },
+  "author": "HQarroum",
+  "source": "https://github.com/HQarroum/docker-android",
+  "docs": "https://github.com/HQarroum/docker-android#readme",
+  "license": "MIT",
+  "architectures": ["amd64"],
+  "category": "Testing",
+  "tags": ["developer", "virtual-machine"],
+  "no_gui": true,
+  "icon": { "bg": "#eef7ee", "bg2": "#d6ecd6" },
+  "units": { "docker-android": { "upstream": "-" } }
+}
