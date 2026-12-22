@@ -264,7 +264,9 @@ tiles with the state, the version badge and CPU and memory: a tile opens the app
 in a new tab when it has a single address, and the gear beside it manages the
 service. An app with several web UIs (the media stack) or none has no single
 place to go, so its tile opens the panel. **Store** is the whole catalog, with
-categories and search, and marks what is already installed. The screen is kept
+search and a side bar of the awesome-selfhosted groups and categories (a group folds open to its categories, each with its
+count; the groups left open are remembered; on a phone they become chips), and marks what is already installed. **My apps** filters by
+the same groups and categories in the title. The screen is kept
 in the URL (`#apps` or `#store`), so a reload or a bookmark lands on the same
 one; with nothing installed yet it opens on the Store.
 

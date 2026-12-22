@@ -53,7 +53,7 @@ const S = {
   lang: localStorage.getItem("qh-lang") || (navigator.language.startsWith("pt") ? "pt" : "en"),
   backupFirst: localStorage.getItem("qh-backup-first") === "1",   // the box next to Update, remembered
   rule: "tailnet",          // the host's access rule (qh --set-access)
-  apps: [], group: null, filter: null, search: "", current: null, preCustom: {}, preAccess: {}, preLook: {}, preUnit: {}, preUnitAck: {}, preDrop: {}, preDropAck: {}, portaOk: {}, mh: {},
+  apps: [], sel: null, tree: [], filter: null, search: "", current: null, preCustom: {}, preAccess: {}, preLook: {}, preUnit: {}, preUnitAck: {}, preDrop: {}, preDropAck: {}, portaOk: {}, mh: {},
   order: ["name", "state", "recent", "cpu", "mem", "update"].includes(localStorage.getItem("qh-order")) ? localStorage.getItem("qh-order") : "name",
   recent: (() => { try { const r = JSON.parse(localStorage.getItem("qh-recent") || "[]"); return Array.isArray(r) ? r.slice(0, 8) : []; } catch (e) { return []; } })(),
   storeOrder: ["name", "installed", "notinstalled", "category", "added", "popular", "update"].includes(localStorage.getItem("qh-store-order")) ? localStorage.getItem("qh-store-order") : "name",
@@ -61,7 +61,8 @@ const S = {
   storeCols: [1, 2, 3].includes(Number(localStorage.getItem("qh-store-cols"))) ? Number(localStorage.getItem("qh-store-cols")) : 2,
   respostas: {},            // the install questions answered in the custom sheet, per app ({app: {"unit|key": value}})
   opcoes: {},               // the install choices made in the custom sheet, per app ({app: {option: value}})
-  cat: null,                // the category chosen in the title of My apps (null = all)    // how My apps is sorted
+  abertos: (() => { try { const r = JSON.parse(localStorage.getItem("qh-groups-open") || "[]"); return new Set(Array.isArray(r) ? r : []); } catch (e) { return new Set(); } })(),   // the groups open in the store's side bar
+  cat: null,                // the category chosen in the title of My apps: its English name, or "g:" and a group's (null = all)    // how My apps is sorted
   view: null,               // "apps" (what is installed) or "store" (the catalog); kept in the URL hash
   stats: {},                // unit -> {cpu, mem}, from /api/stats
   upd: {}, checked: null,   // unit -> qh-updates --host row; when it was asked
@@ -286,6 +287,22 @@ function trialWhen(tr) {
 const depReason = (a) => (a.deprecated ? a.deprecated[S.lang] || a.deprecated.en : null);
 
 const groupOf = (app) => (app.category ? app.category[S.lang] : t("other"));
+// The choice in the store's side bar: null (all), {g: group} (every category of a group), {c: category} or {none: true} (the apps with no
+// category). The names are the English ones, so the choice survives a change of language.
+const nomeDe = (o) => o[S.lang] || o.en;
+const casaSel = (a, sel = S.sel) => !sel || (sel.none ? !a.category : sel.c ? !!a.category && a.category.en === sel.c : sel.g ? !!a.group && a.group.en === sel.g : true);
+// What the title of My apps has chosen (S.cat) as a choice of the side bar.
+const selDeCat = () => (!S.cat ? null : S.cat === "none" ? { none: true } : S.cat.startsWith("g:") ? { g: S.cat.slice(2) } : { c: S.cat });
+const mesmaSel = (x, y) => JSON.stringify(x || null) === JSON.stringify(y || null);
+const grupoDaSel = (sel) => (sel && sel.g) || (sel && sel.c && (S.tree.find((g) => g.categories.some((c) => c.en === sel.c)) || {group: {}}).group.en) || null;
+function rotuloSel(sel = S.sel) {
+  if (!sel) return t("allApps");
+  if (sel.none) return t("other");
+  if (sel.g) return nomeDe((S.tree.find((g) => g.group.en === sel.g) || {group: {en: sel.g}}).group);
+  for (const g of S.tree) { const c = g.categories.find((x) => x.en === sel.c); if (c) return nomeDe(c); }
+  return sel.c;
+}
+const guardarAbertos = () => { try { localStorage.setItem("qh-groups-open", JSON.stringify([...S.abertos])); } catch (e) { /* session only */ } };
 // The Store is the catalog of the repository, untouched: an instance (another copy of an app, made by the person) lives in My apps only.
 const daLoja = () => S.apps.filter((a) => !a.instance_of);
 
@@ -360,7 +377,7 @@ function renderTabs() {
 
 function setView(view) {
   S.view = view;
-  S.group = null;
+  S.sel = null;
   S.filter = null;
   if (typeof history !== "undefined" && history.replaceState) history.replaceState(null, "", `#${view}`);
   renderTabs();
@@ -421,15 +438,32 @@ function renderGroups() {
   $("summary").hidden = true;
   $("groups").hidden = S.view !== "store";
   const loja = daLoja();
-  const groups = [...new Set(loja.map(groupOf))].sort((a, b) => a.localeCompare(b, S.lang));
-  const chip = (g, label, n) => h("button", {
-    type: "button", "aria-pressed": String(S.group === g),
-    onclick: () => { S.group = g; renderGroups(); renderGrid(); },
-  }, label, " ", h("span", { class: "count" }, String(n)));
+  const escolher = (sel) => {
+    S.sel = sel;
+    const g = grupoDaSel(sel);
+    if (g) { S.abertos.add(g); guardarAbertos(); }          // choosing a category opens its group
+    renderGroups(); renderGrid();
+  };
+  const botao = (rotulo, n, sel, classe) => h("button", {
+    type: "button", class: classe, "aria-pressed": String(mesmaSel(S.sel, sel)), onclick: () => escolher(sel),
+  }, h("span", { class: "label" }, rotulo), " ", h("span", { class: "count" }, String(n)));
+  const grupos = S.tree.map(({ group, categories }) => {
+    const cats = categories.map((c) => [c, loja.filter((a) => a.category && a.category.en === c.en).length]).filter(([, n]) => n);
+    if (!cats.length) return null;                                   // a category with no app here is not shown, and neither is a group of none
+    const aberto = S.abertos.has(group.en);
+    const escolhido = !!S.sel && grupoDaSel(S.sel) === group.en;
+    return h("div", { class: "grp" },
+      h("div", { class: "grp-row" },
+        h("button", { type: "button", class: "chev", "aria-expanded": String(aberto), "aria-label": t("groupToggle")(nomeDe(group)),
+          onclick: () => { if (aberto) S.abertos.delete(group.en); else S.abertos.add(group.en); guardarAbertos(); renderGroups(); } }, icone("chevron-right")),
+        botao(nomeDe(group), cats.reduce((x, [, n]) => x + n, 0), { g: group.en }, "grp-name")),
+      h("div", { class: `grp-body${aberto ? "" : " closed"}${escolhido ? " on" : ""}` }, ...cats.map(([c, n]) => botao(nomeDe(c), n, { c: c.en }, "cat"))));
+  }).filter(Boolean);
+  const sem = loja.filter((a) => !a.category).length;
   $("groups").classList.add("rail");            // a column beside the grid on a wide screen, the row of chips on a narrow one
   fill($("groups"),
     h("div", { class: "rail-h" }, h("small", {}, t("categories")), h("b", {}, t("tabStore"))),
-    chip(null, t("allApps"), loja.length), ...groups.map((g) => chip(g, g, loja.filter((a) => groupOf(a) === g).length)));
+    botao(t("allApps"), loja.length, null, "all"), ...grupos, sem ? botao(t("other"), sem, { none: true }, "grp-name") : null);
 }
 
 // Search: lower case, no accents, hyphens as spaces ("midia" finds Mídia, "home assistant" finds home-assistant); every word has to be somewhere in
@@ -1067,13 +1101,13 @@ async function pollWidgets() {
 
 const ORDENS_LOJA = ["name", "installed", "notinstalled", "category", "added", "popular", "update"];
 const FILTROS_LOJA = { all: () => true, installed: (a) => a.installed, notinstalled: (a) => !a.installed };
-const lojaMostrada = () => daLoja().filter((a) => (!S.group || groupOf(a) === S.group) && (FILTROS_LOJA[S.storeFilter] || FILTROS_LOJA.all)(a));
+const lojaMostrada = () => daLoja().filter((a) => casaSel(a) && (FILTROS_LOJA[S.storeFilter] || FILTROS_LOJA.all)(a));
 const ORDENS = ["name", "state", "recent", "cpu", "mem", "update"];
 function renderHome() {
   const el = $("home");
   const filtrando = !!S.search.trim() || !!S.filter;
   if (S.view === "store" && !S.search.trim()) {
-    const prateleiras = !S.group && S.storeFilter === "all" ? [
+    const prateleiras = !S.sel && S.storeFilter === "all" ? [
       ["sort_added", daLoja().filter((a) => a.added && !a.deprecated).sort((x, y) => y.added - x.added).slice(0, 8)],
       ["sort_popular", daLoja().filter((a) => a.stars && !a.deprecated).sort((x, y) => y.stars - x.stars).slice(0, 8)]].filter(([, l]) => l.length) : [];
     const faixa = ([titulo, lista]) => {
@@ -1086,7 +1120,7 @@ function renderHome() {
     const seg = (valor, atual, rotulo, ao) => h("button", { type: "button", "aria-pressed": String(valor === atual), onclick: () => ao(valor) }, rotulo);
     fill(el,
       ...prateleiras.map(faixa),
-      h("div", { class: "sect" }, h("span", { class: "title-text" }, S.group || t("allApps")), h("small", {}, `(${lojaMostrada().length})`),
+      h("div", { class: "sect" }, h("span", { class: "title-text" }, rotuloSel()), h("small", {}, `(${lojaMostrada().length})`),
         h("div", { class: "seg", role: "group", "aria-label": t("filterLabel") },
           ...[["all", t("all")], ["installed", t("fInstalled")], ["notinstalled", t("fNot")]].map(([k, r]) => seg(k, S.storeFilter, r, (v) => { S.storeFilter = v; renderGrid(); }))),
         h("label", { class: "order" }, t("sortBy"), h("select", { "aria-label": t("sortBy"), onchange: (ev) => { S.storeOrder = ev.target.value; try { localStorage.setItem("qh-store-order", S.storeOrder); } catch (e) { /* session only */ } renderGrid(); } },
@@ -1100,7 +1134,8 @@ function renderHome() {
   if (S.view !== "apps" || !installed().length || filtrando) { fill(el); return; }
   const mine = installed();
   const recentes = (S.recent || []).map((id) => mine.find((a) => a.id === id)).filter(Boolean).slice(0, 8);
-  const cats = [...new Set(mine.map(groupOf))].sort((x, y) => x.localeCompare(y, S.lang));
+  const grupos = S.tree.map(({ group, categories }) => ({ group, categories: categories.filter((c) => mine.some((a) => a.category && a.category.en === c.en)) })).filter((g) => g.categories.length);
+  const semCat = mine.some((a) => !a.category);
   let fila = el.querySelector && el.querySelector(".row-scroll[data-recentes]");       // the same row as before, so its covers (and the scroll) stay
   if (fila) reconciliar(fila, recentes.map(tile));
   else { fila = h("div", { class: "row-scroll", "data-recentes": "1" }); reconciliar(fila, recentes.map(tile)); }
@@ -1110,7 +1145,11 @@ function renderHome() {
       h("button", { type: "button", class: "arrow", "aria-label": t("scrollLeft"), onclick: rolar(-1) }, icone("chevron-left")),
       h("button", { type: "button", class: "arrow", "aria-label": t("scrollRight"), onclick: rolar(1) }, icone("chevron-right"))), fila) : null,
     h("div", { class: "sect" }, h("select", { class: "title-select", "aria-label": t("allApps"), onchange: (ev) => { S.cat = ev.target.value || null; renderGrid(); } },
-        h("option", { value: "", selected: !S.cat }, t("allApps")), ...cats.map((c) => h("option", { value: c, selected: S.cat === c }, c))),
+        h("option", { value: "", selected: !S.cat }, t("allApps")),
+        ...grupos.map(({ group, categories }) => h("optgroup", { label: nomeDe(group) },
+          h("option", { value: `g:${group.en}`, selected: S.cat === `g:${group.en}` }, t("allOf")(nomeDe(group))),
+          ...categories.map((c) => h("option", { value: c.en, selected: S.cat === c.en }, nomeDe(c))))),
+        semCat ? h("option", { value: "none", selected: S.cat === "none" }, t("other")) : null),
       h("small", {}, `(${mine.length})`), h("label", { class: "order" }, t("sortBy"),
       h("select", { "aria-label": t("sortBy"), onchange: (ev) => { S.order = ev.target.value; try { localStorage.setItem("qh-order", S.order); } catch (e) { /* session only */ } renderGrid(); } },
         ...ORDENS.map((k) => h("option", { value: k, selected: S.order === k }, t(`sort_${k}`))))), h("span", { class: "rule" })));
@@ -1147,7 +1186,7 @@ function renderGrid() {
   renderLegacy();
   const q = S.search.trim().toLowerCase();
   const meus = S.view === "apps";
-  const pool = meus ? installed().filter(FILTERS[S.filter] || (() => true)).filter((a) => !S.cat || groupOf(a) === S.cat)
+  const pool = meus ? installed().filter(FILTERS[S.filter] || (() => true)).filter((a) => casaSel(a, selDeCat()))
                     : lojaMostrada();
   const shown = pool.filter((a) => matches(a, q));
   if (!meus) {
@@ -1187,6 +1226,7 @@ function aplicarCatalogo(cat) {
   S.podmanOutdated = !!cat.podman_outdated;
   S.ociRuntime = cat.oci_runtime || "";
   S.legacy = cat.legacy || [];
+  S.tree = cat.categories || [];             // the groups and their categories, in the awesome-selfhosted order
   if (!S.view) {
     const hash = (location.hash || "").slice(1);
     S.view = ["apps", "store", "news", "metrics", "logs", "storage", "sandboxes"].includes(hash) ? hash : (installed().length ? "apps" : "store");
@@ -2882,7 +2922,6 @@ $("lang").addEventListener("click", async () => {
   S.lang = nova;
   localStorage.setItem("qh-lang", S.lang);
   document.cookie = `qh-lang=${S.lang}; path=/; max-age=31536000; SameSite=Lax`;
-  S.group = null;
   renderChrome();
   load();
 });

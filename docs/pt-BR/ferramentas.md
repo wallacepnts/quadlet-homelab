@@ -252,7 +252,9 @@ em azulejos com o estado, o selo de versão e CPU e memória: o azulejo abre o a
 em outra aba quando ele tem um endereço só, e a engrenagem ao lado gerencia o
 serviço. Um app com várias interfaces web (o `proxmox`, com os três produtos) ou nenhuma não tem um
 lugar único para ir, então o azulejo dele abre o painel. A **Loja** é o catálogo
-inteiro, com categorias e busca, e marca o que já está instalado. A tela fica
+inteiro, com busca e uma lateral com os grupos e categorias do awesome-selfhosted (o grupo abre para mostrar as categorias, cada uma
+com a contagem; os grupos deixados abertos são lembrados; no celular viram fichas), e marca o que já está instalado. **Meus apps** filtra
+pelos mesmos grupos e categorias no título. A tela fica
 guardada na URL (`#apps` ou `#store`), então um reload ou um favorito volta para
 a mesma; sem nada instalado ainda, abre na Loja.
 

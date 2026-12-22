@@ -146,7 +146,7 @@ nav#groups button[aria-pressed=true] .count { color: inherit; }
 nav#groups .count { color: var(--muted); font-size: var(--fs-xs); margin-left: .25rem; }
 nav#groups .rail-h { display: none; }
 @media (min-width: 900px) {
-  .page:has(nav#groups.rail:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; align-content: start; }
+  .page:has(nav#groups.rail:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; align-content: start; }
   .page:has(nav#groups.rail:not([hidden])) > * { grid-column: 1; }
   .page:has(nav#groups.rail:not([hidden])) > header.pagehead { grid-column: 1 / -1; }
   .page:has(nav#groups.rail:not([hidden])) > nav#groups.rail { grid-column: 2; grid-row: 2 / span 12; flex-direction: column; gap: .1rem; align-self: start; position: sticky; top: 1rem;
@@ -1488,3 +1488,23 @@ form.stack { display: grid; gap: var(--s-2); max-width: 24rem; margin: var(--s-3
 
 /* a settings summary is a click target: never under 24 px (the design audit) */
 #settings-page details > summary { min-height: 1.75rem; box-sizing: border-box; }
+
+/* The store's side bar: the groups of the awesome-selfhosted list, each with its categories. On a narrow screen the groups are chips and the
+   categories of the chosen group follow them; on a wide one the groups fold, and the ones left open are remembered. */
+nav#groups .grp, nav#groups .grp-row { display: contents; }
+nav#groups .chev { display: none; }
+nav#groups .grp-body:not(.on) { display: none; }
+nav#groups .grp-body.on { display: contents; }
+@media (min-width: 900px) {
+  nav#groups.rail .grp { display: block; }
+  nav#groups.rail .grp-row { display: flex; align-items: center; gap: .1rem; }
+  nav#groups.rail .chev { display: inline-flex; flex: none; width: 28px; min-height: 34px; padding: 0; justify-content: center; color: var(--muted); }
+  nav#groups.rail .chev svg { transition: transform .15s; }
+  nav#groups.rail .chev[aria-expanded=true] svg { transform: rotate(90deg); }
+  nav#groups.rail .grp-name { flex: 1; min-width: 0; }
+  nav#groups.rail .grp-body, nav#groups.rail .grp-body.on { display: block; margin-left: 28px; }
+  nav#groups.rail .grp-body.closed { display: none; }
+  nav#groups.rail .grp-body .cat { font-size: var(--fs-sm); }
+  nav#groups.rail .label { min-width: 0; overflow-wrap: break-word; }
+}
+@media (prefers-reduced-motion: reduce) { nav#groups.rail .chev svg { transition: none; } }

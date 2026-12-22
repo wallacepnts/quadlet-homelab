@@ -837,6 +837,14 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   await tab("tab-store");
   console.log("Loja → hash:", await ev("location.hash"), "| cartões:", await ev("document.querySelectorAll('#grid .card').length"), "| categorias visíveis:", await ev("getComputedStyle(document.getElementById('groups')).display !== 'none'"));
   await foto("06-loja");
+  // the side bar: open a group, choose one of its categories, and see the list narrow to it
+  const grupos0 = await ev("document.querySelectorAll('#groups .grp').length");
+  await ev("document.querySelector('#groups .chev').click()"); await esperar(300);
+  const aberto = await ev("document.querySelector('#groups .chev').getAttribute('aria-expanded') + '|' + getComputedStyle(document.querySelector('#groups .grp-body')).display");
+  await ev("document.querySelector('#groups .grp-body .cat').click()"); await esperar(500);
+  console.log("lateral da loja:", grupos0, "grupos | primeiro aberto:", aberto, "| lista filtrada:", await ev("document.querySelectorAll('#grid .card').length"), "cartões sob", JSON.stringify(await ev("document.querySelector('#home .title-text').textContent")));
+  await foto("06b-loja-categoria");
+  await ev("document.querySelector('#groups .all').click()"); await esperar(300);
   await ev("document.getElementById('tab-sandboxes').click()"); await esperar(1500);
   console.log("sandboxes:", await ev("document.querySelectorAll('#sandboxes-page .sbx-card').length + ' cartões, form ' + !!document.getElementById('sbx-name')"));
   await foto("98-sandboxes");
@@ -846,6 +854,11 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await esperar(800);
   console.log("celular Meus apps: scrollWidth", await ev("document.documentElement.scrollWidth"), "innerWidth", await ev("innerWidth"));
+  await tab("tab-store"); await esperar(500);
+  await ev("document.querySelector('#groups .grp-name:not(.all)').click()"); await esperar(500);
+  console.log("celular Loja: scrollWidth", await ev("document.documentElement.scrollWidth"), "| fichas visíveis:", await ev("[...document.querySelectorAll('#groups button')].filter((b) => b.offsetParent).length"), "| setas escondidas:", await ev("[...document.querySelectorAll('#groups .chev')].every((b) => !b.offsetParent)"));
+  await foto("07b-celular-loja");
+  await ev("document.querySelector('#groups .all').click()"); await tab("tab-apps"); await esperar(300);
   await abrir(app); await esperar(2500); await botao("Personalizar"); await ate("!!document.querySelector('#custom .cust')", 10000); await esperar(600);
   await ev("document.getElementById('custom').scrollIntoView()"); await esperar(300);
   console.log("celular Personalizar: scrollWidth", await ev("document.documentElement.scrollWidth"), "| diálogo cabe:", await ev("(() => { const r = document.getElementById('panel').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()"));
