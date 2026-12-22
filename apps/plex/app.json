@@ -15,7 +15,7 @@
   "docs": "https://support.plex.tv/articles/",
   "license": "Proprietary (free)",
   "architectures": ["amd64", "arm64"],
-  "category": "Media Streaming",
+  "category": "Media Servers",
   "tags": ["streaming", "video", "music"],
   "config": { ".env.example": "%h/.config/containers/env/plex.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

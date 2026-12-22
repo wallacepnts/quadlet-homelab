@@ -14,7 +14,7 @@
   "docs": "https://docs.stashapp.cc",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media Streaming",
+  "category": "Media Servers",
   "tags": ["video"],
   "config": { ".env.example": "%h/.config/containers/env/stash.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

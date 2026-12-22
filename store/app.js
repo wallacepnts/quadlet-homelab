@@ -288,22 +288,24 @@ const depReason = (a) => (a.deprecated ? a.deprecated[S.lang] || a.deprecated.en
 
 const groupOf = (app) => (app.category ? app.category[S.lang] : t("other"));
 // "Group › Category" as one line (the category alone for an app with no group, "Other" for one with none).
-const trilha = (a) => (a.category ? (a.group ? `${nomeDe(a.group)} › ${nomeDe(a.category)}` : nomeDe(a.category)) : t("other"));
+const trilha = (a) => (a.category ? [a.group, a.parent, a.category].filter(Boolean).map(nomeDe).join(" › ") : t("other"));
 // Where the app's category sits in the awesome-selfhosted order (the side bar's), the apps with none last.
-const posCategoria = (a) => { let i = 0; for (const g of S.tree) for (const c of g.categories) { if (a.category && c.en === a.category.en) return i; i += 1; } return 1e6; };
+const posCategoria = (a) => { let i = 0; for (const g of S.tree) for (const c of g.categories) for (const n of [c, ...c.children]) { if (a.category && n.en === a.category.en) return i; i += 1; } return 1e6; };
 // The choice in the store's side bar: null (all), {g: group} (every category of a group), {c: category} or {none: true} (the apps with no
 // category). The names are the English ones, so the choice survives a change of language.
 const nomeDe = (o) => o[S.lang] || o.en;
-const casaSel = (a, sel = S.sel) => !sel || (sel.none ? !a.category : sel.c ? !!a.category && a.category.en === sel.c : sel.g ? !!a.group && a.group.en === sel.g : true);
+const casaSel = (a, sel = S.sel) => !sel || (sel.none ? !a.category : sel.c ? !!a.category && (a.category.en === sel.c || (!!a.parent && a.parent.en === sel.c)) : sel.g ? !!a.group && a.group.en === sel.g : true);
 // What the title of My apps has chosen (S.cat) as a choice of the side bar.
 const selDeCat = () => (!S.cat ? null : S.cat === "none" ? { none: true } : S.cat.startsWith("g:") ? { g: S.cat.slice(2) } : { c: S.cat });
 const mesmaSel = (x, y) => JSON.stringify(x || null) === JSON.stringify(y || null);
-const grupoDaSel = (sel) => (sel && sel.g) || (sel && sel.c && (S.tree.find((g) => g.categories.some((c) => c.en === sel.c)) || {group: {}}).group.en) || null;
+// The category a choice sits under: itself, or its category when it is a kind (the site's third level).
+const catDaSel = (sel) => (sel && sel.c ? ((S.tree.flatMap((g) => g.categories).find((c) => c.children.some((k) => k.en === sel.c)) || {}).en || sel.c) : null);
+const grupoDaSel = (sel) => (sel && sel.g) || (sel && sel.c && (S.tree.find((g) => g.categories.some((c) => c.en === catDaSel(sel))) || {group: {}}).group.en) || null;
 function rotuloSel(sel = S.sel) {
   if (!sel) return t("allApps");
   if (sel.none) return t("other");
   if (sel.g) return nomeDe((S.tree.find((g) => g.group.en === sel.g) || {group: {en: sel.g}}).group);
-  for (const g of S.tree) { const c = g.categories.find((x) => x.en === sel.c); if (c) return nomeDe(c); }
+  for (const g of S.tree) for (const c of g.categories) { const n = [c, ...c.children].find((x) => x.en === sel.c); if (n) return nomeDe(n); }
   return sel.c;
 }
 const guardarAbertos = () => { try { localStorage.setItem("qh-groups-open", JSON.stringify([...S.abertos])); } catch (e) { /* session only */ } };
@@ -445,23 +447,36 @@ function renderGroups() {
   const escolher = (sel) => {
     S.sel = sel;
     const g = grupoDaSel(sel);
-    if (g) { S.abertos.add(g); guardarAbertos(); }          // choosing a category opens its group
+    if (g) { S.abertos.add(g); if (catDaSel(sel) !== (sel && sel.c)) S.abertos.add(`c:${catDaSel(sel)}`); guardarAbertos(); }          // choosing a category opens its group, and a kind its category
     renderGroups(); renderGrid();
   };
-  const botao = (rotulo, n, sel, classe) => h("button", {
+  const botao = (rotulo, n, sel, classe, icon) => h("button", {
     type: "button", class: classe, "aria-pressed": String(mesmaSel(S.sel, sel)), onclick: () => escolher(sel),
-  }, h("span", { class: "label" }, rotulo), " ", h("span", { class: "count" }, String(n)));
+  }, icon ? icone(`ph-${icon}`) : null, h("span", { class: "label" }, rotulo), " ", h("span", { class: "count" }, String(n)));
+  const conta = (en) => loja.filter((a) => a.category && a.category.en === en).length;
+  const alternar = (chave, aberto) => () => { if (aberto) S.abertos.delete(chave); else S.abertos.add(chave); guardarAbertos(); renderGroups();
+    const r = $("groups").querySelector(`.chev[data-k="${chave.replace(/"/g, "")}"]`); if (r) r.focus(); };
   const grupos = S.tree.map(({ group, categories }) => {
-    const cats = categories.map((c) => [c, loja.filter((a) => a.category && a.category.en === c.en).length]).filter(([, n]) => n);
-    if (!cats.length) return null;                                   // a category with no app here is not shown, and neither is a group of none
+    // a category counts its kinds; a kind or category with no app here is not shown, and neither is a group of none
+    const cats = categories.map((c) => {
+      const filhos = c.children.map((k) => [k, conta(k.en)]).filter(([, n]) => n);
+      return [c, conta(c.en) + filhos.reduce((x, [, n]) => x + n, 0), filhos];
+    }).filter(([, n]) => n);
+    if (!cats.length) return null;
     const aberto = S.abertos.has(group.en);
     const escolhido = !!S.sel && grupoDaSel(S.sel) === group.en;
     return h("div", { class: "grp" },
       h("div", { class: "grp-row" },
-        h("button", { type: "button", class: "chev", "aria-expanded": String(aberto), "aria-label": t("groupToggle")(nomeDe(group)),
-          onclick: () => { if (aberto) S.abertos.delete(group.en); else S.abertos.add(group.en); guardarAbertos(); renderGroups(); const r = [...$("groups").querySelectorAll(".chev")].find((b) => b.getAttribute("aria-label") === t("groupToggle")(nomeDe(group))); if (r) r.focus(); } }, icone("chevron-right")),
-        botao(nomeDe(group), cats.reduce((x, [, n]) => x + n, 0), { g: group.en }, "grp-name")),
-      h("div", { class: `grp-body${aberto ? "" : " closed"}${escolhido ? " on" : ""}` }, ...cats.map(([c, n]) => botao(nomeDe(c), n, { c: c.en }, "cat"))));
+        h("button", { type: "button", class: "chev", "data-k": group.en, "aria-expanded": String(aberto), "aria-label": t("groupToggle")(nomeDe(group)), onclick: alternar(group.en, aberto) }, icone("chevron-right")),
+        botao(nomeDe(group), cats.reduce((x, [, n]) => x + n, 0), { g: group.en }, "grp-name", group.icon)),
+      h("div", { class: `grp-body${aberto ? "" : " closed"}${escolhido ? " on" : ""}` }, ...cats.map(([c, n, filhos]) => {
+        if (!filhos.length) return botao(nomeDe(c), n, { c: c.en }, "cat", c.icon);
+        const chave = `c:${c.en}`, abre = S.abertos.has(chave), minha = catDaSel(S.sel) === c.en && !!S.sel;
+        return h("div", { class: "kinds" },
+          h("div", { class: "cat-row" }, botao(nomeDe(c), n, { c: c.en }, "cat", c.icon),
+            h("button", { type: "button", class: "chev", "data-k": chave, "aria-expanded": String(abre), "aria-label": t("kindToggle")(nomeDe(c)), onclick: alternar(chave, abre) }, icone("chevron-right"))),
+          h("div", { class: `sub-body${abre ? "" : " closed"}${minha ? " on" : ""}` }, ...filhos.map(([k, m]) => botao(nomeDe(k), m, { c: k.en }, "kind"))));
+      })));
   }).filter(Boolean);
   const sem = loja.filter((a) => !a.category).length;
   $("groups").classList.add("rail");            // a column beside the grid on a wide screen, the row of chips on a narrow one
@@ -473,7 +488,7 @@ function renderGroups() {
 // Search: lower case, no accents, hyphens as spaces ("midia" finds Mídia, "home assistant" finds home-assistant); every word has to be somewhere in
 // the name, id, description (both languages), category or developer.
 const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[-_.]+/g, " ");
-const palheiro = (a) => (a._busca ||= norm(`${a.name} ${a.id} ${a.description.en} ${a.description.pt} ${(a.category && (a.category.en + " " + a.category.pt)) || ""} ${(a.group && (a.group.en + " " + a.group.pt)) || ""} ${(a.tags || []).map((x) => x.en + " " + x.pt).join(" ")} ${a.author || ""}`));
+const palheiro = (a) => (a._busca ||= norm(`${a.name} ${a.id} ${a.description.en} ${a.description.pt} ${(a.category && (a.category.en + " " + a.category.pt)) || ""} ${(a.parent && (a.parent.en + " " + a.parent.pt)) || ""} ${(a.group && (a.group.en + " " + a.group.pt)) || ""} ${(a.tags || []).map((x) => x.en + " " + x.pt).join(" ")} ${a.author || ""}`));
 const matches = (a, q) => {
   if (!q) return true;
   const alvo = palheiro(a);
@@ -1138,7 +1153,7 @@ function renderHome() {
   if (S.view !== "apps" || !installed().length || filtrando) { fill(el); return; }
   const mine = installed();
   const recentes = (S.recent || []).map((id) => mine.find((a) => a.id === id)).filter(Boolean).slice(0, 8);
-  const grupos = S.tree.map(({ group, categories }) => ({ group, categories: categories.filter((c) => mine.some((a) => a.category && a.category.en === c.en)) })).filter((g) => g.categories.length);
+  const grupos = S.tree.map(({ group, categories }) => ({ group, categories: categories.filter((c) => mine.some((a) => casaSel(a, { c: c.en }))).map((c) => ({ ...c, children: c.children.filter((k) => mine.some((a) => casaSel(a, { c: k.en }))) })) })).filter((g) => g.categories.length);
   const semCat = mine.some((a) => !a.category);
   let fila = el.querySelector && el.querySelector(".row-scroll[data-recentes]");       // the same row as before, so its covers (and the scroll) stay
   if (fila) reconciliar(fila, recentes.map(tile));
@@ -1152,7 +1167,7 @@ function renderHome() {
         h("option", { value: "", selected: !S.cat }, t("allApps")),
         ...grupos.map(({ group, categories }) => h("optgroup", { label: nomeDe(group) },
           h("option", { value: `g:${group.en}`, selected: S.cat === `g:${group.en}` }, t("allOf")(nomeDe(group))),
-          ...categories.map((c) => h("option", { value: c.en, selected: S.cat === c.en }, nomeDe(c))))),
+          ...categories.flatMap((c) => [c, ...c.children.map((k) => ({ ...k, kind: true }))].map((n) => h("option", { value: n.en, selected: S.cat === n.en }, (n.kind ? "\u00a0\u00a0" : "") + nomeDe(n)))))),
         semCat ? h("option", { value: "none", selected: S.cat === "none" }, t("other")) : null),
       h("small", {}, `(${mine.length})`), h("label", { class: "order" }, t("sortBy"),
       h("select", { "aria-label": t("sortBy"), onchange: (ev) => { S.order = ev.target.value; try { localStorage.setItem("qh-order", S.order); } catch (e) { /* session only */ } renderGrid(); } },

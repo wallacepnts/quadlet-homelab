@@ -14,7 +14,7 @@
   "source": "https://github.com/schlagmichdoch/PairDrop",
   "docs": "https://github.com/schlagmichdoch/PairDrop/blob/master/docs/host-your-own.md",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "File Transfer",
+  "category": "Peer-to-Peer File Sharing",
   "tags": ["network", "privacy"],
   "icon": { "bg": "#285195", "bg2": "#4183f1" },
   "units": { "pairdrop": { "upstream": "schlagmichdoch/PairDrop", "image": "v{version}" } }

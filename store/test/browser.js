@@ -578,7 +578,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
       const todos = { contraste: [], pequeno: [], alvos: [], semNome: [] };
       for (const v of vistas) {
         await ev(`[...document.querySelectorAll('#nav .nav, nav button, aside button')].find((b) => b.textContent.trim().replace(/[0-9]+$/, '').trim() === '${v}').click()`); await esperar(v === "Configurações" || v === "Armazenamento" ? 3000 : 1800);
-        if (v === "Loja") { await ev("document.querySelector('#groups .chev') && document.querySelector('#groups .chev').click()"); await esperar(200); await ev("document.querySelector('#groups .grp-body .cat') && document.querySelector('#groups .grp-body .cat').click()"); await esperar(400); }     // the side bar open, a category chosen: those states are audited too
+        if (v === "Loja") { await ev("document.querySelector('#groups .chev') && document.querySelector('#groups .chev').click()"); await esperar(200); await ev("document.querySelector('#groups .grp-body .cat') && document.querySelector('#groups .grp-body .cat').click()"); await esperar(400); await ev("document.querySelector('#groups .kinds .chev') && document.querySelector('#groups .kinds .chev').click()"); await esperar(200); }     // the side bar open, a category chosen: those states are audited too
         const r = JSON.parse(await ev(auditoria));
         for (const k of Object.keys(todos)) todos[k].push(...r[k].map((x) => ({ ...x, v })));
       }
@@ -868,6 +868,14 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   await ev("document.querySelector('#groups .grp-body .cat').click()"); await esperar(500);
   console.log("lateral da loja:", grupos0, "grupos | primeiro aberto:", aberto, "| lista filtrada:", await ev("document.querySelectorAll('#grid .card').length"), "cartões sob", JSON.stringify(await ev("document.querySelector('#home .title-text').textContent")));
   await foto("06b-loja-categoria");
+  // the third level: the arrow of a category with kinds opens them under it, and a kind narrows the list to itself
+  const tipos0 = await ev("document.querySelectorAll('#groups .kinds').length");
+  await ev("document.querySelector('#groups .kinds .chev').click()"); await esperar(300);
+  const nTipos = await ev("[...document.querySelectorAll('#groups .sub-body:not(.closed) .kind')].filter((b) => b.getBoundingClientRect().height > 0).length");
+  await foto("06c-loja-tipos");
+  await ev("document.querySelector('#groups .sub-body:not(.closed) .kind').click()"); await esperar(500);
+  console.log("tipos: categorias com tipos", tipos0, "| tipos visíveis", nTipos, "| lista", await ev("document.querySelectorAll('#grid .card').length"), "cartões sob", JSON.stringify(await ev("document.querySelector('#home .title-text').textContent")), "| ícones na lateral:", await ev("document.querySelectorAll('#groups button > .i').length"));
+  await foto("06d-loja-tipo");
   await ev("document.querySelector('#groups .all').click()"); await esperar(300);
   await ev("document.getElementById('tab-sandboxes').click()"); await esperar(1500);
   console.log("sandboxes:", await ev("document.querySelectorAll('#sandboxes-page .sbx-card').length + ' cartões, form ' + !!document.getElementById('sbx-name')"));

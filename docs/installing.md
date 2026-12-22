@@ -135,7 +135,7 @@ the same `qh <app> --apply`, so there is one install path, not two. Name
 services to narrow it: `qh --catalog vaultwarden`, or name a category or a group (in English or Portuguese):
 `qh --catalog --category Wikis`, `qh --catalog --group "Notes & knowledge"`. The answer also carries `categories`, the tree of groups
 and categories with an app, in the awesome-selfhosted order, each with its count (the whole catalog, whatever the filter), and
-`without_category`, how many apps have none.
+`without_category`, how many apps have none. A category with kinds lists them in `children` (and counts them); an app in a kind has the kind as `category` and the category as `parent`; every node carries its `icon`. `--category` on a category takes its kinds too.
 
 ## The access rule
 

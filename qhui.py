@@ -195,6 +195,157 @@ TAXONOMIA = (
 CATEGORIAS = {en: pt for _, _, cats in TAXONOMIA for en, pt in cats}
 GRUPO_DA_CATEGORIA = {en: (g_en, g_pt) for g_en, g_pt, cats in TAXONOMIA for en, _ in cats}
 
+# The third level, as on the site: a category that splits in kinds. An app is in a kind (or, for Games, directly in the category); the category's count is the sum.
+SUBCATEGORIAS = {
+    "Communication": (
+        ("Chat & Team Messaging", "Chat e mensagens de equipe"),
+        ("Email Servers", "Servidores de e-mail"),
+        ("Mail Delivery Agents", "Agentes de entrega de e-mail"),
+        ("Mail Transfer Agents", "Agentes de transferência de e-mail"),
+        ("Mailing Lists & Newsletters", "Listas de e-mail e newsletters"),
+        ("Webmail", "Webmail"),
+        ("IRC", "IRC"),
+        ("SIP & VoIP", "SIP e VoIP"),
+        ("Social Networks & Forums", "Redes sociais e fóruns"),
+        ("Video Conferencing", "Videoconferência"),
+        ("XMPP Servers", "Servidores XMPP"),
+        ("XMPP Web Clients", "Clientes web XMPP"),
+    ),
+    "Document Management": (
+        ("E-books", "E-books"),
+        ("Digital Libraries", "Bibliotecas digitais"),
+        ("Library Systems", "Sistemas de biblioteca"),
+    ),
+    "File Transfer": (
+        ("File Sync & Sharing", "Sincronização e compartilhamento"),
+        ("Object Storage & File Servers", "Armazenamento de objetos e servidores de arquivos"),
+        ("Peer-to-Peer File Sharing", "Compartilhamento P2P"),
+        ("File Upload & Drop", "Envio e entrega de arquivos"),
+        ("Web File Managers", "Gerenciadores de arquivos web"),
+    ),
+    "Games": (
+        ("Game Server Panels", "Painéis de servidores de jogos"),
+    ),
+    "Media Streaming": (
+        ("Music & Audio Streaming", "Streaming de música e áudio"),
+        ("Media Servers", "Servidores de mídia"),
+        ("Video Streaming", "Streaming de vídeo"),
+    ),
+    "Software Development": (
+        ("API Management", "Gerenciamento de APIs"),
+        ("Feature Flags", "Feature flags"),
+        ("IDEs & Dev Tools", "IDEs e ferramentas de dev"),
+        ("Localization", "Localização"),
+        ("Low Code", "Low code"),
+        ("Project Management", "Gerenciamento de projetos"),
+        ("Testing", "Testes"),
+    ),
+}
+# The icon of each group, category and kind: the name of a Phosphor icon (MIT), the set the site draws with.
+ICONES = {
+    "Media": "film-strip",
+    "Files & documents": "folders",
+    "Notes & knowledge": "notebook",
+    "Communication": "chats-circle",
+    "Work & business": "briefcase",
+    "Home & life": "house-line",
+    "Web & publishing": "newspaper",
+    "Dev & infrastructure": "hard-drives",
+    "Document Management": "files",
+    "File Transfer": "arrows-left-right",
+    "Games": "game-controller",
+    "Media Streaming": "broadcast",
+    "Software Development": "code",
+    "Analytics": "chart-line-up",
+    "Archiving & Digital Preservation": "archive",
+    "Automation": "flow-arrow",
+    "Blogging Platforms": "pen-nib",
+    "Booking & Scheduling": "calendar-check",
+    "Bookmarks & Link Sharing": "bookmark-simple",
+    "Calendar & Contacts": "address-book",
+    "Chat & Team Messaging": "chat-teardrop-text",
+    "Email Servers": "envelope-simple",
+    "Mail Delivery Agents": "tray",
+    "Mail Transfer Agents": "paper-plane-tilt",
+    "Mailing Lists & Newsletters": "newspaper-clipping",
+    "Webmail": "envelope-open",
+    "IRC": "hash",
+    "SIP & VoIP": "phone-call",
+    "Social Networks & Forums": "users-three",
+    "Video Conferencing": "video-camera",
+    "XMPP Servers": "chat-centered-dots",
+    "XMPP Web Clients": "browser",
+    "Community-Supported Agriculture": "plant",
+    "Conference Management": "presentation",
+    "Content Management Systems": "layout",
+    "CRM": "handshake",
+    "DNS": "shield-check",
+    "Database Management": "database",
+    "E-books": "book-open",
+    "Digital Libraries": "books",
+    "Library Systems": "book-bookmark",
+    "E-commerce": "shopping-cart",
+    "Feed Readers": "rss",
+    "File Sync & Sharing": "cloud-arrow-up",
+    "Object Storage & File Servers": "hard-drives",
+    "Peer-to-Peer File Sharing": "share-network",
+    "File Upload & Drop": "upload-simple",
+    "Web File Managers": "folder-open",
+    "Game Server Panels": "sliders-horizontal",
+    "Genealogy": "tree-structure",
+    "Generative AI": "sparkle",
+    "Groupware": "users-four",
+    "Health and Fitness": "heartbeat",
+    "HR Management": "identification-card",
+    "Home Automation & IoT": "house-line",
+    "Inventory Management": "package",
+    "Knowledge Management Tools": "brain",
+    "Learning and Courses": "graduation-cap",
+    "Manufacturing": "cube",
+    "Maps & GPS": "map-trifold",
+    "Media Management": "film-strip",
+    "Music & Audio Streaming": "music-notes",
+    "Media Servers": "television-simple",
+    "Video Streaming": "play-circle",
+    "Miscellaneous": "dots-three-circle",
+    "Money & Budgeting": "wallet",
+    "Network Utilities": "network",
+    "Note-taking & Editors": "note-pencil",
+    "Office Suites": "file-doc",
+    "Password Managers": "password",
+    "Pastebins": "clipboard-text",
+    "Personal Dashboards": "squares-four",
+    "Photo Galleries": "images",
+    "Polls & Events": "check-square-offset",
+    "Proxy": "arrows-split",
+    "Recipe Management": "cooking-pot",
+    "Remote Access": "terminal-window",
+    "Resource Planning": "buildings",
+    "Search Engines": "magnifying-glass",
+    "Self-Hosting Platforms": "stack",
+    "API Management": "plugs-connected",
+    "Feature Flags": "flag",
+    "IDEs & Dev Tools": "code-block",
+    "Localization": "translate",
+    "Low Code": "puzzle-piece",
+    "Project Management": "kanban",
+    "Testing": "test-tube",
+    "Tasks & To-do Lists": "list-checks",
+    "Ticketing": "ticket",
+    "Time Tracking": "timer",
+    "Travel Organization": "airplane-tilt",
+    "URL Shorteners": "link",
+    "Video Surveillance": "security-camera",
+    "Web Servers": "globe",
+    "Wikis": "book-open-text",
+}
+# Derived: a kind -> its category; the kinds are categories too (a manifest's `category` may name one), in the group of their category.
+PAI = {sub: pai for pai, subs in SUBCATEGORIAS.items() for sub, _ in subs}
+for _pai, _subs in SUBCATEGORIAS.items():
+    for _en, _pt in _subs:
+        CATEGORIAS[_en] = _pt
+        GRUPO_DA_CATEGORIA[_en] = GRUPO_DA_CATEGORIA[_pai]
+
 def categoria(nome):
     """The category of an app as the catalog hands it out, {"en", "pt"} (None for infrastructure with none)."""
     return {"en": nome, "pt": CATEGORIAS.get(nome, nome)} if nome else None
@@ -206,12 +357,29 @@ def grupo_de(nome):
     return {"en": g[0], "pt": g[1]} if g else None
 
 
+def pai_de(nome):
+    """The category a kind belongs to, {"en", "pt"}; None for a category (or for what is not one)."""
+    p = PAI.get(nome)
+    return {"en": p, "pt": CATEGORIAS[p]} if p else None
+
+
+def com_filhas(nome):
+    """The category and its kinds, as the set of English names an app can carry to be counted in it."""
+    return {nome, *(en for en, _ in SUBCATEGORIAS.get(nome, ()))}
+
+
 def arvore(usadas=None):
-    """The groups in the site's order, each with its categories: [(group en, group pt, [(category en, category pt), ...]), ...].
-    With `usadas` (the categories that have an app) a category with none is left out, and a group left with none goes too."""
+    """The groups in the site's order, each with its categories and each category with its kinds:
+    [(group en, group pt, [(category en, category pt, [(kind en, kind pt), ...]), ...]), ...].
+    With `usadas` (the names that have an app) a kind with none is left out; so is a category with none of its own nor of its kinds,
+    and a group left with none goes too."""
     saida = []
     for g_en, g_pt, cats in TAXONOMIA:
-        ficam = [(en, pt) for en, pt in cats if usadas is None or en in usadas]
+        ficam = []
+        for en, pt in cats:
+            filhas = [(e, p) for e, p in SUBCATEGORIAS.get(en, ()) if usadas is None or e in usadas]
+            if usadas is None or en in usadas or filhas:
+                ficam.append((en, pt, filhas))
         if ficam:
             saida.append((g_en, g_pt, ficam))
     return saida
@@ -673,8 +841,8 @@ Restart=always
                           "Label=homepage.name=X"], "one block per label prefix, first-seen order"
     assert "\n\n[Service]\nRestart=always\n" in f and f.endswith("always\n")
 
-    # the awesome-selfhosted table: 8 groups, 57 categories, a name in each language, and no name twice
-    assert len(TAXONOMIA) == 8 and len(CATEGORIAS) == 57, (len(TAXONOMIA), len(CATEGORIAS))
+    # the awesome-selfhosted table: 8 groups, 57 categories, 31 kinds under 6 of them (88 topics), a name in each language, and no name twice
+    assert len(TAXONOMIA) == 8 and len(CATEGORIAS) == 88 and len(SUBCATEGORIAS) == 6 and len(PAI) == 31, (len(TAXONOMIA), len(CATEGORIAS))
     nomes = [en for _, _, cats in TAXONOMIA for en, _ in cats]
     assert len(nomes) == len(set(nomes)), "a category sits in one group only"
     assert all(en and pt for _, _, cats in TAXONOMIA for en, pt in cats) and all(a and b for a, b, _ in TAXONOMIA)
@@ -682,8 +850,13 @@ Restart=always
     assert GRUPO_DA_CATEGORIA["DNS"][0] == "Dev & infrastructure"
     assert [g[0] for g in arvore()][:2] == ["Media", "Files & documents"], "the site's order"
     parcial = arvore({"Wikis", "Proxy"})
-    assert [(g, [c for c, _ in cs]) for g, _, cs in parcial] == [("Notes & knowledge", ["Wikis"]), ("Dev & infrastructure", ["Proxy"])]
+    assert [(g, [c for c, _, _ in cs]) for g, _, cs in parcial] == [("Notes & knowledge", ["Wikis"]), ("Dev & infrastructure", ["Proxy"])]
     assert arvore(set()) == [], "no app, no group"
+    kinds = arvore({"Media Servers"})
+    assert [(g, [(c, [k for k, _ in ks]) for c, _, ks in cs]) for g, _, cs in kinds] == [("Media", [("Media Streaming", ["Media Servers"])])], "a kind brings its category"
+    assert GRUPO_DA_CATEGORIA["Media Servers"][0] == "Media" and pai_de("Media Servers") == {"en": "Media Streaming", "pt": "Streaming de mídia"} and pai_de("Wikis") is None
+    assert com_filhas("Games") == {"Games", "Game Server Panels"} and com_filhas("Wikis") == {"Wikis"}
+    assert all(n in ICONES for n in CATEGORIAS) and all(g in ICONES for g, _, _ in TAXONOMIA), "every group, category and kind has an icon"
 
     assert categoria("Wikis") == {"en": "Wikis", "pt": "Wikis"} and categoria("Proxy") == {"en": "Proxy", "pt": "Proxy"}
     assert categoria("Games") == {"en": "Games", "pt": "Jogos"} and categoria(None) is None

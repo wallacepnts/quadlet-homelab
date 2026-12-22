@@ -15,7 +15,7 @@
   "docs": "https://help.resilio.com/hc/en-us/categories/200297006-Sync-Home",
   "license": "Proprietary (free)",
   "architectures": ["amd64", "arm64"],
-  "category": "File Transfer",
+  "category": "Peer-to-Peer File Sharing",
   "tags": ["sync", "storage"],
   "config": { ".env.example": "%h/.config/containers/env/resilio-sync.env" },
   "backup": { "mode": "stop" },

@@ -788,13 +788,23 @@ def scenario_catalog(home):
     # the tree the panel draws its side bar from: the site's order, only categories with an app, each with its count
     arv = cat["categories"]
     contados = {c["en"]: c["count"] for g in arv for c in g["categories"]}
+    contados.update({k["en"]: k["count"] for g in arv for c in g["categories"] for k in c["children"]})     # a kind is counted too, and its category counts it
     check([g["group"]["en"] for g in arv][:2] == ["Media", "Files & documents"] and "Groupware" not in contados
-          and sum(contados.values()) + cat["without_category"] == len(apps)
+          and sum(c["count"] for g in arv for c in g["categories"]) + cat["without_category"] == len(apps)
           and all(contados[x["category"]["en"]] > 0 for x in apps.values() if x["category"]),
           "--catalog hands out the categories by group, with the count of each, and the apps that have none")
+    media = next(c for g in arv for c in g["categories"] if c["en"] == "Media Streaming")
+    check(sum(k["count"] for k in media["children"]) + sum(1 for x in apps.values() if x["category"] and x["category"]["en"] == "Media Streaming") == media["count"]
+          and apps["jellyfin"]["category"]["en"] == "Media Servers" and apps["jellyfin"]["parent"]["en"] == "Media Streaming"
+          and apps["jellyfin"]["group"]["en"] == "Media" and apps["jellyfin"]["category"]["en"] in {k["en"] for k in media["children"]}
+          and next(g for g in arv if g["group"]["en"] == "Media")["group"]["icon"] == "film-strip" and media["icon"] == "broadcast",
+          "--catalog hands out the kinds under their category: the app's category is the kind, `parent` is the category, the count sums, every node has an icon")
     def filtrado(*args):
         o = json.loads(run("--catalog", "--prefix", home, *args).stdout)
         return o, {x["id"] for x in o["apps"]}
+    check({"jellyfin", "plex"} <= filtrado("--category", "Media Streaming")[1] <= filtrado("--group", "Media")[1]
+          and "jellyfin" in filtrado("--category", "Media Servers")[1] and "navidrome" not in filtrado("--category", "Media Servers")[1],
+          "--category takes the kinds of the category, and --category with a kind takes only that kind")
     o1, so_wikis = filtrado("--category", "Wikis")
     o2, so_pt = filtrado("--category", "wikis")
     o3, grupo = filtrado("--group", "Notas e conhecimento")

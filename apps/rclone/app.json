@@ -14,7 +14,7 @@
   "docs": "https://rclone.org/rc/",
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm", "386"],
-  "category": "File Transfer",
+  "category": "Object Storage & File Servers",
   "tags": ["cloud", "sync", "backup"],
   "secrets": { "rclone-password": "rand-alnum 24" },
   "login": { "user": "admin", "password": "rclone-password" },

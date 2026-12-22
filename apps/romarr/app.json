@@ -15,7 +15,7 @@
   "docs": "https://github.com/BlizzHacker/romarr#readme",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Games",
+  "category": "Game Server Panels",
   "tags": ["games", "download"],
   "secrets": { "romarr-password": "rand-alnum 24" },
   "config": { "romarr.env.example": "%h/.config/containers/env/romarr.env" },

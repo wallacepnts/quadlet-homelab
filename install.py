@@ -70,7 +70,7 @@ de diretório.
 Sem dependências: só a stdlib.
 """
 from qhui import (translator, directives, directives_of, published_port,
-                  ref_parts, FLOATING, CATEGORIAS, TAXONOMIA, arvore, categoria, grupo_de, TAGS,
+                  ref_parts, FLOATING, CATEGORIAS, TAXONOMIA, ICONES, arvore, categoria, com_filhas, grupo_de, pai_de, TAGS,
                   RECOMMENDED_PODMAN, MIN_PODMAN, BASELINE_PODMAN, QUADLET_KEY_SINCE, parse_version, key_floor,
                   red, yellow, green, dim, bold)
 
@@ -5929,7 +5929,8 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
     return {
         "id": d,
         "name": vitrine.get("name", d),
-        "category": categoria(grupo),
+        "category": categoria(grupo),          # the kind when the app is in one (Media Servers), else the category
+        "parent": pai_de(grupo),               # the category of that kind (Media Streaming), None when the app is in a category itself
         "group": grupo_de(grupo),
         # What the app is about across the categories (app.json tags): key and the label in each language.
         "tags": [{"key": k, "en": k.replace("-", " ").capitalize(), "pt": TAGS.get(k, k)}
@@ -6078,12 +6079,12 @@ def category_filter(category=None, group=None):
         g = next((c for en, pt, c in TAXONOMIA if group.strip().casefold() in (en.casefold(), pt.casefold())), None)
         if g is None:
             return None, loc("no such group: ") + group + " (" + ", ".join(en for en, _, _ in TAXONOMIA) + ")"
-        ficam = {en for en, _ in g}
+        ficam = {n for en, _ in g for n in com_filhas(en)}
     if category:
         en = acha(category, [(e, p) for e, p in CATEGORIAS.items()])
         if en is None:
             return None, loc("no such category: ") + category
-        ficam = {en} if ficam is None else ficam & {en}
+        ficam = com_filhas(en) if ficam is None else ficam & com_filhas(en)
     return ficam, None
 
 
@@ -6118,12 +6119,15 @@ def show_catalog(apps=None, home=None, opcoes=None, category=None, group=None):
     falhas = {} if SANDBOX else unit_failures(sorted(
         u.stem for d in pastas for u in app_dir(d).glob("*.container") if u.stem in ativos))
     entradas = [catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas, opcoes if len(pastas) == 1 else None) for d in pastas]
-    # The categories with an app, grouped, in the awesome-selfhosted order, each with how many apps it has (the whole catalog, not the filter).
+    # The categories with an app, grouped, in the awesome-selfhosted order, each with its kinds and how many apps it has (a category counts its kinds; the whole catalog, not the filter).
     contagem = {}
     for e in entradas:
         if e["category"]:
             contagem[e["category"]["en"]] = contagem.get(e["category"]["en"], 0) + 1
-    arvore_loja = [{"group": {"en": g_en, "pt": g_pt}, "categories": [{"en": en_, "pt": pt_, "count": contagem[en_]} for en_, pt_ in cats]}
+    def no(en_, pt_, filhas=()):
+        kids = [no(e, p) for e, p in filhas]
+        return {"en": en_, "pt": pt_, "icon": ICONES[en_], "count": contagem.get(en_, 0) + sum(k["count"] for k in kids), "children": kids}
+    arvore_loja = [{"group": {"en": g_en, "pt": g_pt, "icon": ICONES[g_en]}, "categories": [no(en_, pt_, filhas) for en_, pt_, filhas in cats]}
                    for g_en, g_pt, cats in arvore(set(contagem))]
     if ficam is not None:
         entradas = [e for e in entradas if e["category"] and e["category"]["en"] in ficam]

@@ -91,6 +91,8 @@ Uma entrada por `.container` que precise, com a chave sendo o basename da unit:
 
 ## Categorias
 
+Seis categorias se dividem em **tipos**, como no site (Media Streaming: Music & Audio Streaming, Media Servers, Video Streaming; também File Transfer, Document Management, Communication, Games e Software Development; `SUBCATEGORIAS` em `qhui.py`). A `category` de um app pode nomear um tipo, e então ele também está na categoria: onde a categoria tem tipos, ponha o app no que cabe. Todo grupo, categoria e tipo tem um ícone (`ICONES`, nomes de ícones [Phosphor](https://phosphoricons.com), MIT, o conjunto que o site usa).
+
 As categorias da loja seguem a lista [awesome-selfhosted](https://awesomeselfhosted.dev): **oito grupos, cada um com as suas categorias** (Mídia; Arquivos e documentos; Notas e conhecimento; Comunicação; Trabalho e negócios; Casa e vida; Web e publicação; Dev e infraestrutura), com os mesmos nomes e a mesma ordem. Um app tem **uma** categoria, `category` no `app.json`; o grupo vem da categoria, então nunca se escreve duas vezes. A categoria sem app aqui é escondida pela loja, não tirada da tabela.
 
 A regra para escolher: a categoria é **para que o app serve**, não com o que ele é feito nem como roda. Quando duas servem, vale a que a própria descrição do projeto cita primeiro; *Miscellaneous* é o último recurso, não lugar para guardar o que ainda não foi lido.

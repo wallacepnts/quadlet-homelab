@@ -15,7 +15,7 @@
   "docs": "https://docs.duplicati.com",
   "license": "LGPL-2.1",
   "architectures": ["amd64", "arm64"],
-  "category": "File Transfer",
+  "category": "File Sync & Sharing",
   "tags": ["backup"],
   "secrets": { "duplicati-webservice-password": "rand-alnum 24", "duplicati-settings-key": "rand-hex 32" },
   "config": { ".env.example": "%h/.config/containers/env/duplicati.env" },

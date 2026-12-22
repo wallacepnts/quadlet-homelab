@@ -14,7 +14,7 @@
   "docs": "https://github.com/kagemomiji/airsonic-advanced",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media Streaming",
+  "category": "Music & Audio Streaming",
   "tags": ["music", "streaming"],
   "vars": { "MEDIA_DATA_DIR": "~/data" },
   "ask": {

@@ -15,7 +15,7 @@
   "docs": "https://gotify.net/docs/",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Communication",
+  "category": "Chat & Team Messaging",
   "tags": ["notifications"],
   "secrets": { "gotify-admin-password": "rand-alnum 24" },
   "config": { "gotify.env.example": "%h/.config/containers/env/gotify.env" },

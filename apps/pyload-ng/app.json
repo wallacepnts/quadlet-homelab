@@ -14,7 +14,7 @@
   "docs": "https://github.com/pyload/pyload",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "File Transfer",
+  "category": "Peer-to-Peer File Sharing",
   "tags": ["download"],
   "config": { "pyload-ng.env.example": "%h/.config/containers/env/pyload-ng.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

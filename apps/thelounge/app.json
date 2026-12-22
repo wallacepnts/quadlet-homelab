@@ -14,7 +14,7 @@
   "docs": "https://thelounge.chat/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Communication",
+  "category": "IRC",
   "tags": ["chat"],
   "config": { ".env.example": "%h/.config/containers/env/thelounge.env" },
   "scripts": [

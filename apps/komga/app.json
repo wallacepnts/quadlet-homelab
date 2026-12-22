@@ -11,7 +11,7 @@
   "docs": "https://komga.org/",
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Media Streaming",
+  "category": "E-books",
   "tags": ["books", "reading"],
   "vars": { "MEDIA_DATA_DIR": "~/data" },
   "ask": {

@@ -45,7 +45,7 @@ import re
 import sys
 from pathlib import Path
 
-from qhui import valid_template, TAXONOMIA
+from qhui import valid_template, TAXONOMIA, SUBCATEGORIAS
 
 FILE = "app.json"
 
@@ -889,10 +889,17 @@ def services_table(entries, lang):
     por_categoria = {}
     for e in entries:
         por_categoria.setdefault(e[1].get("category"), []).append(e)
-    grupos = []                                     # [(group title, [(category title, count, table)])]
+    grupos = []                                     # [(group title, [(category title, count, text)])]
     for g_en, g_pt, cats in TAXONOMIA:
-        blocos = [((c_en if lang == "en" else c_pt), len(por_categoria[c_en]), _table(por_categoria[c_en], lang))
-                  for c_en, c_pt in cats if c_en in por_categoria]
+        blocos = []
+        for c_en, c_pt in cats:
+            filhas = [(e, p) for e, p in SUBCATEGORIAS.get(c_en, ()) if e in por_categoria]
+            if c_en not in por_categoria and not filhas:
+                continue
+            n = len(por_categoria.get(c_en, [])) + sum(len(por_categoria[e]) for e, _ in filhas)
+            texto = [_table(por_categoria[c_en], lang)] if c_en in por_categoria else []
+            texto += [f"##### {e if lang == 'en' else p} ({len(por_categoria[e])})\n\n" + _table(por_categoria[e], lang) for e, p in filhas]
+            blocos.append(((c_en if lang == "en" else c_pt), n, "\n\n".join(texto)))
         if blocos:
             grupos.append((g_en if lang == "en" else g_pt, blocos))
     if None in por_categoria:

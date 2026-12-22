@@ -15,7 +15,7 @@
   "docs": "https://docs.phase.dev/self-hosting/docker-compose",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Software Development",
+  "category": "IDEs & Dev Tools",
   "tags": ["security", "developer"],
   "requires_https": true,
   "secrets": {

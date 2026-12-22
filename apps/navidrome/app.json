@@ -14,7 +14,7 @@
   "docs": "https://www.navidrome.org/docs",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64", "arm", "riscv64", "386"],
-  "category": "Media Streaming",
+  "category": "Music & Audio Streaming",
   "tags": ["music", "streaming"],
   "config": { ".env.example": "%h/.config/containers/env/navidrome.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

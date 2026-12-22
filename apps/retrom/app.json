@@ -11,7 +11,7 @@
   "docs": "https://github.com/JMBeresford/retrom/wiki",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Games",
+  "category": "Game Server Panels",
   "tags": ["games"],
   "icon": { "tone": "full" },
   "backup": { "mode": "stop" },

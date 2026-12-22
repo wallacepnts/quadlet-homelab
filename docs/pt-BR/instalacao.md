@@ -136,7 +136,7 @@ mesmo `qh <app> --apply`, então existe um caminho de instalação, não dois. P
 restringir, nomeie serviços: `qh --catalog vaultwarden`, ou uma categoria ou um grupo (em inglês ou português):
 `qh --catalog --category Wikis`, `qh --catalog --group "Notas e conhecimento"`. A resposta traz também `categories`, a árvore de
 grupos e categorias que têm app, na ordem do awesome-selfhosted, cada uma com a contagem (do catálogo inteiro, seja qual for o
-filtro), e `without_category`, quantos apps não têm categoria.
+filtro), e `without_category`, quantos apps não têm categoria. Uma categoria com tipos os lista em `children` (e os conta); o app num tipo tem o tipo como `category` e a categoria como `parent`; todo nó traz o `icon`. `--category` numa categoria leva os seus tipos junto.
 
 ## A regra de acesso
 

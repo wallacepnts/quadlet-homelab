@@ -14,7 +14,7 @@
   "docs": "https://github.com/tvheadend/tvheadend",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media Streaming",
+  "category": "Video Streaming",
   "tags": ["video", "streaming"],
   "config": { "tvheadend.env.example": "%h/.config/containers/env/tvheadend.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

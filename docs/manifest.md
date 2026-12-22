@@ -103,6 +103,8 @@ One entry per `.container` that needs one, keyed by the unit's basename:
 
 ## Categories
 
+Six categories split further into **kinds**, as on the site (Media Streaming: Music & Audio Streaming, Media Servers, Video Streaming; File Transfer, Document Management, Communication, Games, Software Development likewise; `SUBCATEGORIAS` in `qhui.py`). An app's `category` may name a kind, and then it is in the category too: where the category has kinds, put the app in the one that fits. Every group, category and kind has an icon (`ICONES`, the names of [Phosphor](https://phosphoricons.com) icons, MIT, the set the site draws with).
+
 The store's categories follow the [awesome-selfhosted](https://awesomeselfhosted.dev) list: **eight groups, each with its categories** (Media; Files & documents; Notes & knowledge; Communication; Work & business; Home & life; Web & publishing; Dev & infrastructure), in the same names and order. An app has **one** category, `category` in its `app.json`; the group comes from the category, so it is never written twice. A category with no app here is hidden by the store, not removed from the table.
 
 The rule for choosing: the category is **what the app is for**, not what it is made with or how it is run. When two fit, the one the project's own description names first; *Miscellaneous* is the last resort, not a place to park what has not been read.

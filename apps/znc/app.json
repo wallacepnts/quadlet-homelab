@@ -15,7 +15,7 @@
   "docs": "https://wiki.znc.in/ZNC",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Communication",
+  "category": "IRC",
   "tags": ["chat"],
   "secrets": { "znc-admin-password": "rand-alnum 24" },
   "config": { ".env.example": "%h/.config/containers/env/znc.env" },

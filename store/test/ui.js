@@ -70,7 +70,7 @@ const base = { screenshots: ["https://img.example/a.png", "https://img.example/b
   category: { en: "Inventory Management", pt: "Inventário" }, group: { en: "Home & life", pt: "Casa e vida" }, description: { en: "x", pt: "y" }, main_unit: "homebox", installed: true,
   has_login: false, has_env: true, access: { mode: "tailnet", exception: null }, requires: [], asks: { secrets: [], vars: [] },
   web: [{ unit: "homebox", local: null, tailnet: null }], units: [unidade("homebox")] };
-const gitea = { ...base, screenshots: [], id: "gitea", name: "Gitea", category: { en: "Software Development", pt: "Desenvolvimento de software" }, group: { en: "Dev & infrastructure", pt: "Dev e infraestrutura" }, main_unit: "gitea",
+const gitea = { ...base, screenshots: [], id: "gitea", name: "Gitea", category: { en: "Project Management", pt: "Gerenciamento de projetos" }, parent: { en: "Software Development", pt: "Desenvolvimento de software" }, group: { en: "Dev & infrastructure", pt: "Dev e infraestrutura" }, main_unit: "gitea",
   installed: false, has_env: false, web: [], units: [unidade("gitea", { installed: false, installed_image: null, service: null, container: null })] };
 const memos = { ...base, id: "memos", name: "Memos", category: { en: "Note-taking & Editors", pt: "Notas e editores" }, group: { en: "Notes & knowledge", pt: "Notas e conhecimento" }, main_unit: "memos",
   screenshots: [], has_env: false, web: [{ unit: "memos", local: null, tailnet: "https://memos.example.ts" }], units: [unidade("memos")] };
@@ -78,9 +78,9 @@ const memos = { ...base, id: "memos", name: "Memos", category: { en: "Note-takin
 const posts = [];
 const rotas = {
   "/api/catalog": { access: "tailnet", apps: [base, gitea, memos], without_category: 0, categories: [
-    { group: { en: "Notes & knowledge", pt: "Notas e conhecimento" }, categories: [{ en: "Note-taking & Editors", pt: "Notas e editores", count: 1 }] },
-    { group: { en: "Home & life", pt: "Casa e vida" }, categories: [{ en: "Inventory Management", pt: "Inventário", count: 1 }] },
-    { group: { en: "Dev & infrastructure", pt: "Dev e infraestrutura" }, categories: [{ en: "Software Development", pt: "Desenvolvimento de software", count: 1 }] }] },
+    { group: { en: "Notes & knowledge", pt: "Notas e conhecimento", icon: "notebook" }, categories: [{ en: "Note-taking & Editors", pt: "Notas e editores", icon: "note-pencil", count: 1, children: [] }] },
+    { group: { en: "Home & life", pt: "Casa e vida", icon: "house-line" }, categories: [{ en: "Inventory Management", pt: "Inventário", icon: "package", count: 1, children: [] }] },
+    { group: { en: "Dev & infrastructure", pt: "Dev e infraestrutura", icon: "hard-drives" }, categories: [{ en: "Software Development", pt: "Desenvolvimento de software", icon: "code", count: 1, children: [{ en: "Project Management", pt: "Gerenciamento de projetos", icon: "kanban", count: 1, children: [] }, { en: "Testing", pt: "Testes", icon: "test-tube", count: 0, children: [] }] }] }] },
   "/api/updates": { checked: null, rows: [] },
   "/api/stats": { stats: { homebox: { cpu: 1.5, mem: 150 * 1048576 } } },
   "/api/sandboxes": { krun: false, prefix: false, kits: [
@@ -131,7 +131,7 @@ global.fetch = async (url, opts = {}) => {
 // The page is app.js plus the files it fetches on demand (app-<name>.js): here they are all in one scope, as if already loaded.
 const pasta = path.join(__dirname, "..");
 const codigo = [path.join(pasta, "lang-pt.js"), path.join(pasta, "lang-en.js"), path.join(pasta, "app.js"), ...fs.readdirSync(pasta).filter((f) => /^app-.+\.js$/.test(f)).sort().map((f) => path.join(pasta, f))].map((f) => fs.readFileSync(f, "utf8")).join("\n");
-const api = new Function(codigo + "; return { S, renderGroups, renderSandboxes, termGridNew, termGridFeed, termGridPaint, termGridResize, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent, load, restaurar, showInstanceSheet };")();
+const api = new Function(codigo + "; return { S, renderGroups, trilha, renderSandboxes, termGridNew, termGridFeed, termGridPaint, termGridResize, openPanel, showEnv, current, renderGrid, pollStats, pollHost, openSettings, showLogs, showConsole, termNew, termFeed, termKey, hintClean, showHistory, abrirRegistros, setView, openFiles, renderFiles, uploadFiles, jobProgress, stepLabel, instalar, suggestInstanceName, showCustom, openUrl, opcoesAbrir, renderHome, renderMetrics, pollJobs, pollPerf, iconPlate, renderHome, touchRecent, load, restaurar, showInstanceSheet };")();
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 const confere = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU:", msg); } else console.log("ok   ", msg); };
@@ -776,7 +776,7 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     `Loja: os grupos na ordem do awesome-selfhosted, cada um com a contagem (${nomes.join(" | ")})`);
   const corpos = () => noGrupos().filter((e) => cls(e).split(" ").includes("grp-body"));
   confere(corpos().length === 3 && corpos().every((e) => cls(e).includes("closed")), "Loja: os grupos começam fechados");
-  const chevs = () => porClasse("chev");
+  const chevs = () => porClasse("chev").filter((b) => !(b.attrs["data-k"] || "").startsWith("c:"));      // the arrows of the groups (a category with kinds has its own)
   confere(chevs().length === 3 && chevs().every((b) => b.attrs["aria-expanded"] === "false" && /Mostrar ou esconder as categorias de/.test(b.attrs["aria-label"])),
     "Loja: a seta de cada grupo diz o que faz e começa fechada (aria-expanded)");
   chevs()[1].listeners.click();
@@ -793,6 +793,26 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     "Loja: escolher um grupo mostra os apps de todas as categorias dele");
   porClasse("all")[0].listeners.click();
   confere($("grid").kids.length === 3 && !/aria-pressed/.test("") && porClasse("all")[0].attrs["aria-pressed"] === "true", "Loja: 'Todos os apps' tira o filtro");
+  // the third level: a category with kinds has an arrow of its own, closed at first, and the kinds with no app are not listed
+  {
+    const subs = () => noGrupos().filter((e) => cls(e).split(" ").includes("sub-body"));
+    const kc = () => porClasse("chev").filter((b) => (b.attrs["data-k"] || "").startsWith("c:"));
+    confere(kc().length === 1 && kc()[0].attrs["aria-expanded"] === "false" && /Mostrar ou esconder os tipos de Desenvolvimento de software/.test(kc()[0].attrs["aria-label"])
+      && subs().length === 1 && cls(subs()[0]).includes("closed") && porClasse("kind").length === 1,
+      "Loja: a categoria com tipos tem a sua seta, fechada, e só lista o tipo que tem app");
+    kc()[0].listeners.click();
+    confere(!cls(subs()[0]).includes("closed") && kc()[0].attrs["aria-expanded"] === "true" && /^Gerenciamento de projetos 1$/.test(porClasse("kind")[0].textContent.trim()),
+      "Loja: a seta da categoria abre os tipos, com a contagem de cada um");
+    porClasse("kind")[0].listeners.click();
+    confere($("grid").kids.length === 1 && /Gitea/.test($("grid").textContent) && /Gerenciamento de projetos/.test($("home").textContent) && porClasse("kind")[0].attrs["aria-pressed"] === "true"
+      && !cls(subs()[0]).includes("closed") && /Desenvolvimento de software › Gerenciamento de projetos|Dev e infraestrutura › Desenvolvimento de software › Gerenciamento de projetos/.test(api.S.apps.find((x) => x.id === "gitea") && api.trilha(api.S.apps.find((x) => x.id === "gitea"))),
+      "Loja: escolher um tipo filtra por ele e a trilha do app é grupo › categoria › tipo");
+    porClasse("cat")[2].listeners.click();
+    confere($("grid").kids.length === 1 && /Gitea/.test($("grid").textContent), "Loja: a categoria inclui os apps dos seus tipos");
+    confere(porClasse("grp-name").every((b) => b.kids.some((k) => /\bi i-ph-/.test(cls(k)))) && porClasse("cat").every((b) => b.kids.some((k) => /\bi i-ph-/.test(cls(k)))),
+      "Loja: grupo e categoria levam o ícone Phosphor");
+    porClasse("all")[0].listeners.click();
+  }
   api.S.lang = "en"; api.renderGroups();
   confere(/^Home & life 1$/.test(porClasse("grp-name")[1].textContent.trim()), "Loja: o mesmo em inglês");
   api.S.lang = "pt"; api.renderGroups();

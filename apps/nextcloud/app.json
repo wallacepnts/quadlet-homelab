@@ -15,7 +15,7 @@
   "docs": "https://docs.nextcloud.com/server/latest/admin_manual/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "File Transfer",
+  "category": "File Sync & Sharing",
   "tags": ["cloud", "storage", "calendar", "sync"],
   "secrets": {
     "nextcloud-admin-password": "rand-alnum 24",

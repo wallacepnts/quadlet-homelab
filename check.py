@@ -24,7 +24,7 @@ import manifest
 import svcwidgets
 import instances
 from qhui import (translator, directives, directives_of, published_port, format_unit,
-                  red, yellow, green, dim, CATEGORIAS, TAGS, valid_template, ENV_TYPES, ENV_TYPE_LINE, env_value_problem,
+                  red, yellow, green, dim, CATEGORIAS, ICONES, TAGS, valid_template, ENV_TYPES, ENV_TYPE_LINE, env_value_problem,
                   MIN_PODMAN, BASELINE_PODMAN, QUADLET_KEY_SINCE, parse_version, key_floor)
 
 PT = {
@@ -866,6 +866,14 @@ def category_problems(app, category):
     return [] if category else ['"category" is missing: one of the categories in qhui.TAXONOMIA (docs/manifest.md, "Categories")']
 
 
+def check_icons():
+    """Every icon qhui.ICONES names (groups, categories, kinds) has its `.i-ph-<name>` rule in the store's stylesheet."""
+    css = (ROOT / "store" / "style.css").read_text()
+    for nome in sorted(set(ICONES.values())):
+        if f".i-ph-{nome} " not in css:
+            error("icons", f"store/style.css has no .i-ph-{nome} rule (qhui.ICONES names it; Phosphor, regular weight)")
+
+
 def check_manifest(folders):
     """Every Secret= has a recipe, and every .example has a known destination.
 
@@ -1664,6 +1672,7 @@ def main():
     check_loopback(folders)
     uses = check_ports(folders)
     check_manifest(folders)
+    check_icons()
     check_shared_labels(folders)
     check_socket_label()
     check_config_sources()

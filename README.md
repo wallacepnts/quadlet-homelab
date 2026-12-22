@@ -177,31 +177,39 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 ### Media
 
-#### Media Streaming (21)
+#### Media Streaming (14)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/mstream/icon.svg" width="48" height="48" alt=""> | [mStream](./apps/mstream) | Streams your music collection. |
+
+##### Music & Audio Streaming (6)
 
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/airsonic-advanced/icon.svg" width="48" height="48" alt=""> | [Airsonic-Advanced](./apps/airsonic-advanced) | A music server compatible with Subsonic apps. |
 | <img src="./apps/audiobookshelf/icon.svg" width="48" height="48" alt=""> | [Audiobookshelf](./apps/audiobookshelf) | A server for your audiobooks and podcasts. |
 | <img src="./apps/audiosilo/icon.svg" width="48" height="48" alt=""> | [AudioSilo](./apps/audiosilo) | Your audiobooks, streamed to any device. |
-| <img src="./apps/bookorbit/icon.svg" width="48" height="48" alt=""> | [BookOrbit](./apps/bookorbit) | A reading space for ebooks and audiobooks. |
-| <img src="./apps/calibre-web/icon.svg" width="48" height="48" alt=""> | [Calibre-Web](./apps/calibre-web) | Read your Calibre library in the browser. |
-| <img src="./apps/calibre-web-automated/icon.svg" width="48" height="48" alt=""> | [Calibre-Web-Automated](./apps/calibre-web-automated) | Read and manage your ebook library in the browser. |
-| <img src="./apps/cops/icon.png" width="48" height="48" alt=""> | [COPS](./apps/cops) | A light web catalog for a Calibre library. |
-| <img src="./apps/dispatcharr/icon.svg" width="48" height="48" alt=""> | [Dispatcharr](./apps/dispatcharr) | Manage and proxy your IPTV streams. |
+| <img src="./apps/karaoke-eternal/icon.png" width="48" height="48" alt=""> | [Karaoke Eternal](./apps/karaoke-eternal) | Run karaoke parties from your own songs. |
+| <img src="./apps/navidrome/icon.svg" width="48" height="48" alt=""> | [Navidrome](./apps/navidrome) | Your music, streamed to any Subsonic app. |
+| <img src="./apps/pikaraoke/icon.png" width="48" height="48" alt=""> | [PiKaraoke](./apps/pikaraoke) | A karaoke system that plays YouTube and your songs. |
+
+##### Media Servers (4)
+
+| Logo | Application | Description |
+| --- | --- | --- |
 | <img src="./apps/emby/icon.svg" width="48" height="48" alt=""> | [Emby Server](./apps/emby) | A media server for your own library. |
 | <img src="./apps/jellyfin/icon.svg" width="48" height="48" alt=""> | [Jellyfin](./apps/jellyfin) | A media server for your home collection. |
-| <img src="./apps/karaoke-eternal/icon.png" width="48" height="48" alt=""> | [Karaoke Eternal](./apps/karaoke-eternal) | Run karaoke parties from your own songs. |
-| <img src="./apps/kavita/icon.svg" width="48" height="48" alt=""> | [Kavita](./apps/kavita) | A fast reader for comics, manga and books. |
-| <img src="./apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](./apps/komga) | Read your comics and manga. |
-| <img src="./apps/mstream/icon.svg" width="48" height="48" alt=""> | [mStream](./apps/mstream) | Streams your music collection. |
-| <img src="./apps/navidrome/icon.svg" width="48" height="48" alt=""> | [Navidrome](./apps/navidrome) | Your music, streamed to any Subsonic app. |
-| <img src="./apps/nuvio/icon.png" width="48" height="48" alt=""> | [Nuvio](./apps/nuvio) | The backend of the Nuvio apps: accounts, library and sync. |
-| <img src="./apps/pikaraoke/icon.png" width="48" height="48" alt=""> | [PiKaraoke](./apps/pikaraoke) | A karaoke system that plays YouTube and your songs. |
 | <img src="./apps/plex/icon.svg" width="48" height="48" alt=""> | [Plex Media Server](./apps/plex) | Stream your media to any device. |
 | <img src="./apps/stash/icon.svg" width="48" height="48" alt=""> | [Stash](./apps/stash) | Organizes and plays your video collection. |
+
+##### Video Streaming (3)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/dispatcharr/icon.svg" width="48" height="48" alt=""> | [Dispatcharr](./apps/dispatcharr) | Manage and proxy your IPTV streams. |
+| <img src="./apps/nuvio/icon.png" width="48" height="48" alt=""> | [Nuvio](./apps/nuvio) | The backend of the Nuvio apps: accounts, library and sync. |
 | <img src="./apps/tvheadend/icon.svg" width="48" height="48" alt=""> | [Tvheadend](./apps/tvheadend) | A TV streaming and recording server. |
-| <img src="./apps/ubooquity/icon.png" width="48" height="48" alt=""> | [Ubooquity](./apps/ubooquity) | A home server for comics and e-books. |
 
 #### Games (8)
 
@@ -211,6 +219,11 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/grimorio/icon.svg" width="48" height="48" alt=""> | [Grimório](./apps/grimorio) | Build, test and play your Magic: The Gathering decks. |
 | <img src="./apps/manavault/icon.svg" width="48" height="48" alt=""> | [ManaVault](./apps/manavault) | Your Magic collection and decks, self-hosted. |
 | <img src="./apps/phase-rs/icon.png" width="48" height="48" alt=""> | [phase.rs](./apps/phase-rs) | Play Magic: The Gathering in the browser, with friends. |
+
+##### Game Server Panels (4)
+
+| Logo | Application | Description |
+| --- | --- | --- |
 | <img src="./apps/pkvault/icon.svg" width="48" height="48" alt=""> | [PKVault](./apps/pkvault) | Manage your Pokémon save files. |
 | <img src="./apps/retrom/icon.svg" width="48" height="48" alt=""> | [Retrom](./apps/retrom) | A library for your retro games. |
 | <img src="./apps/romarr/icon.svg" width="48" height="48" alt=""> | [ROMarr](./apps/romarr) | The *arr for games: finds and files ROMs. |
@@ -285,33 +298,55 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 #### File Transfer (23)
 
+##### File Sync & Sharing (11)
+
 | Logo | Application | Description |
 | --- | --- | --- |
-| <img src="./apps/chibisafe/icon.svg" width="48" height="48" alt=""> | [chibisafe](./apps/chibisafe) | Upload files and share them by link. |
-| <img src="./apps/copyparty/icon.svg" width="48" height="48" alt=""> | [CopyParty](./apps/copyparty) | A file server you can upload to from any device. |
 | <img src="./apps/duplicati/icon.svg" width="48" height="48" alt=""> | [Duplicati](./apps/duplicati) | Encrypted backups to the cloud or a disk. |
-| <img src="./apps/filebrowser/icon.svg" width="48" height="48" alt=""> | [FileBrowser Quantum](./apps/filebrowser) | A file manager in your browser. |
-| <img src="./apps/folderhost/icon.svg" width="48" height="48" alt=""> | [FolderHost](./apps/folderhost) | A web file manager with users and permissions. |
 | <img src="./apps/nextcloud/icon.svg" width="48" height="48" alt=""> | [Nextcloud](./apps/nextcloud) | Your own cloud: files, calendar, contacts and more. |
 | <img src="./apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](./apps/owncloud) | Your own cloud for files. |
 | <img src="./apps/oxicloud/icon.svg" width="48" height="48" alt=""> | [OxiCloud](./apps/oxicloud) | A light private cloud for files, calendars and contacts. |
-| <img src="./apps/pairdrop/icon.svg" width="48" height="48" alt=""> | [PairDrop](./apps/pairdrop) | Send files between your devices from the browser. |
 | <img src="./apps/phylum/icon.svg" width="48" height="48" alt=""> | [Phylum](./apps/phylum) | Cloud file storage with offline-first clients. |
-| <img src="./apps/pingvin-share-x/icon.svg" width="48" height="48" alt=""> | [Pingvin Share X](./apps/pingvin-share-x) | Your own file sharing service, WeTransfer style. |
-| <img src="./apps/projectsend/icon.svg" width="48" height="48" alt=""> | [ProjectSend](./apps/projectsend) | Share files with clients through a private area. |
 | <img src="./apps/pydio-cells/icon.png" width="48" height="48" alt=""> | [Pydio Cells](./apps/pydio-cells) | Share and sync files with your team and clients. |
-| <img src="./apps/pyload-ng/icon.svg" width="48" height="48" alt=""> | [pyLoad-ng](./apps/pyload-ng) | A download manager for file hosters. |
-| <img src="./apps/rclone/icon.svg" width="48" height="48" alt=""> | [rclone](./apps/rclone) | Move files between your cloud accounts. |
-| <img src="./apps/resilio-sync/icon.svg" width="48" height="48" alt=""> | [Resilio Sync](./apps/resilio-sync) | Sync folders between devices, no cloud. |
 | <img src="./apps/rsnapshot/icon.svg" width="48" height="48" alt=""> | [rsnapshot](./apps/rsnapshot) | Scheduled snapshots of a folder. |
 | <img src="./apps/seafile/icon.svg" width="48" height="48" alt=""> | [Seafile](./apps/seafile) | File sync and sharing with libraries and a web app. |
-| <img src="./apps/sharry/icon.svg" width="48" height="48" alt=""> | [Sharry](./apps/sharry) | Send files with links that expire. |
 | <img src="./apps/staaash/icon.svg" width="48" height="48" alt=""> | [Staaash](./apps/staaash) | A drive for your homelab: files, sync and share links. |
 | <img src="./apps/syncthing/icon.svg" width="48" height="48" alt=""> | [Syncthing](./apps/syncthing) | Sync files between your devices. |
-| <img src="./apps/xbackbone/icon.svg" width="48" height="48" alt=""> | [XBackBone](./apps/xbackbone) | Receives screenshots and files, shares links. |
 | <img src="./apps/zerobyte/icon.svg" width="48" height="48" alt=""> | [Zerobyte](./apps/zerobyte) | Backs up your apps' data. |
 
-#### Document Management (8)
+##### Object Storage & File Servers (1)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/rclone/icon.svg" width="48" height="48" alt=""> | [rclone](./apps/rclone) | Move files between your cloud accounts. |
+
+##### Peer-to-Peer File Sharing (3)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/pairdrop/icon.svg" width="48" height="48" alt=""> | [PairDrop](./apps/pairdrop) | Send files between your devices from the browser. |
+| <img src="./apps/pyload-ng/icon.svg" width="48" height="48" alt=""> | [pyLoad-ng](./apps/pyload-ng) | A download manager for file hosters. |
+| <img src="./apps/resilio-sync/icon.svg" width="48" height="48" alt=""> | [Resilio Sync](./apps/resilio-sync) | Sync folders between devices, no cloud. |
+
+##### File Upload & Drop (5)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/chibisafe/icon.svg" width="48" height="48" alt=""> | [chibisafe](./apps/chibisafe) | Upload files and share them by link. |
+| <img src="./apps/pingvin-share-x/icon.svg" width="48" height="48" alt=""> | [Pingvin Share X](./apps/pingvin-share-x) | Your own file sharing service, WeTransfer style. |
+| <img src="./apps/projectsend/icon.svg" width="48" height="48" alt=""> | [ProjectSend](./apps/projectsend) | Share files with clients through a private area. |
+| <img src="./apps/sharry/icon.svg" width="48" height="48" alt=""> | [Sharry](./apps/sharry) | Send files with links that expire. |
+| <img src="./apps/xbackbone/icon.svg" width="48" height="48" alt=""> | [XBackBone](./apps/xbackbone) | Receives screenshots and files, shares links. |
+
+##### Web File Managers (3)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/copyparty/icon.svg" width="48" height="48" alt=""> | [CopyParty](./apps/copyparty) | A file server you can upload to from any device. |
+| <img src="./apps/filebrowser/icon.svg" width="48" height="48" alt=""> | [FileBrowser Quantum](./apps/filebrowser) | A file manager in your browser. |
+| <img src="./apps/folderhost/icon.svg" width="48" height="48" alt=""> | [FolderHost](./apps/folderhost) | A web file manager with users and permissions. |
+
+#### Document Management (15)
 
 | Logo | Application | Description |
 | --- | --- | --- |
@@ -323,6 +358,18 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/papra/icon.svg" width="48" height="48" alt=""> | [Papra](./apps/papra) | A minimalist archive for your documents. |
 | <img src="./apps/savapage/icon.png" width="48" height="48" alt=""> | [SavaPage](./apps/savapage) | A print portal: web print queue, quotas and accounting. |
 | <img src="./apps/stirling-pdf/icon.svg" width="48" height="48" alt=""> | [Stirling-PDF](./apps/stirling-pdf) | Edit and convert PDF files. |
+
+##### E-books (7)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/bookorbit/icon.svg" width="48" height="48" alt=""> | [BookOrbit](./apps/bookorbit) | A reading space for ebooks and audiobooks. |
+| <img src="./apps/calibre-web/icon.svg" width="48" height="48" alt=""> | [Calibre-Web](./apps/calibre-web) | Read your Calibre library in the browser. |
+| <img src="./apps/calibre-web-automated/icon.svg" width="48" height="48" alt=""> | [Calibre-Web-Automated](./apps/calibre-web-automated) | Read and manage your ebook library in the browser. |
+| <img src="./apps/cops/icon.png" width="48" height="48" alt=""> | [COPS](./apps/cops) | A light web catalog for a Calibre library. |
+| <img src="./apps/kavita/icon.svg" width="48" height="48" alt=""> | [Kavita](./apps/kavita) | A fast reader for comics, manga and books. |
+| <img src="./apps/komga/icon.svg" width="48" height="48" alt=""> | [Komga](./apps/komga) | Read your comics and manga. |
+| <img src="./apps/ubooquity/icon.png" width="48" height="48" alt=""> | [Ubooquity](./apps/ubooquity) | A home server for comics and e-books. |
 
 #### Archiving & Digital Preservation (2)
 
@@ -408,19 +455,36 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 #### Communication (11)
 
+##### Chat & Team Messaging (5)
+
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/ferdium-server/icon.svg" width="48" height="48" alt=""> | [Ferdium Server](./apps/ferdium-server) | A sync server for the Ferdium app. |
 | <img src="./apps/gotify/icon.svg" width="48" height="48" alt=""> | [Gotify](./apps/gotify) | A simple server for sending and receiving push notifications. |
-| <img src="./apps/mastodon/icon.svg" width="48" height="48" alt=""> | [Mastodon](./apps/mastodon) | A federated social network. |
 | <img src="./apps/mattermost/icon.svg" width="48" height="48" alt=""> | [Mattermost](./apps/mattermost) | Team chat for secure collaboration. |
-| <img src="./apps/ngircd/icon.svg" width="48" height="48" alt=""> | [ngIRCd](./apps/ngircd) | A small IRC server. |
 | <img src="./apps/ntfy/icon.svg" width="48" height="48" alt=""> | [ntfy](./apps/ntfy) | Send notifications to your phone. |
-| <img src="./apps/postiz/icon.svg" width="48" height="48" alt=""> | [Postiz](./apps/postiz) | Schedule your social media posts. |
-| <img src="./apps/thelounge/icon.svg" width="48" height="48" alt=""> | [The Lounge](./apps/thelounge) | A web IRC client that stays connected. |
-| <img src="./apps/thunderbird/icon.svg" width="48" height="48" alt=""> | [Thunderbird](./apps/thunderbird) | Thunderbird, in your browser. |
 | <img src="./apps/vaultzap/icon.svg" width="48" height="48" alt=""> | [VaultZap](./apps/vaultzap) | Browse your exported WhatsApp chats. |
+
+##### Webmail (1)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/thunderbird/icon.svg" width="48" height="48" alt=""> | [Thunderbird](./apps/thunderbird) | Thunderbird, in your browser. |
+
+##### IRC (3)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/ngircd/icon.svg" width="48" height="48" alt=""> | [ngIRCd](./apps/ngircd) | A small IRC server. |
+| <img src="./apps/thelounge/icon.svg" width="48" height="48" alt=""> | [The Lounge](./apps/thelounge) | A web IRC client that stays connected. |
 | <img src="./apps/znc/icon.png" width="48" height="48" alt=""> | [ZNC](./apps/znc) | An IRC bouncer that keeps you online. |
+
+##### Social Networks & Forums (2)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/mastodon/icon.svg" width="48" height="48" alt=""> | [Mastodon](./apps/mastodon) | A federated social network. |
+| <img src="./apps/postiz/icon.svg" width="48" height="48" alt=""> | [Postiz](./apps/postiz) | Schedule your social media posts. |
 
 #### Calendar & Contacts (3)
 
@@ -651,19 +715,36 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 #### Software Development (11)
 
+##### API Management (1)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/supertokens/icon.svg" width="48" height="48" alt=""> | [SuperTokens](./apps/supertokens) | The authentication core that your own backend talks to. |
+
+##### IDEs & Dev Tools (7)
+
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/code-server/icon.png" width="48" height="48" alt=""> | [code-server](./apps/code-server) | VS Code in the browser, on your own server. |
-| <img src="./apps/forgejo/icon.svg" width="48" height="48" alt=""> | [Forgejo](./apps/forgejo) | A self-hosted Git forge. |
-| <img src="./apps/gitea/icon.svg" width="48" height="48" alt=""> | [Gitea](./apps/gitea) | A simple Git server for your code. |
 | <img src="./apps/glitchtip/icon.svg" width="48" height="48" alt=""> | [GlitchTip](./apps/glitchtip) | Sentry-compatible error tracking, uptime and logs. |
 | <img src="./apps/hishtory-server/icon.svg" width="48" height="48" alt=""> | [hiSHtory Server](./apps/hishtory-server) | Syncs your shell history between machines. |
 | <img src="./apps/it-tools/icon.svg" width="48" height="48" alt=""> | [IT Tools](./apps/it-tools) | Handy tools for developers, in the browser. |
 | <img src="./apps/jupyterlab/icon.svg" width="48" height="48" alt=""> | [JupyterLab](./apps/jupyterlab) | Notebooks to run Python and write up the results. |
-| <img src="./apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](./apps/mailpit) | Catches the emails your apps send so you can read them. |
 | <img src="./apps/phase/icon.svg" width="48" height="48" alt=""> | [Phase](./apps/phase) | Secrets and API keys for your apps, self-hosted. |
-| <img src="./apps/supertokens/icon.svg" width="48" height="48" alt=""> | [SuperTokens](./apps/supertokens) | The authentication core that your own backend talks to. |
 | <img src="./apps/vscodium/icon.svg" width="48" height="48" alt=""> | [VSCodium](./apps/vscodium) | VSCodium, in your browser. |
+
+##### Project Management (2)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/forgejo/icon.svg" width="48" height="48" alt=""> | [Forgejo](./apps/forgejo) | A self-hosted Git forge. |
+| <img src="./apps/gitea/icon.svg" width="48" height="48" alt=""> | [Gitea](./apps/gitea) | A simple Git server for your code. |
+
+##### Testing (1)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](./apps/mailpit) | Catches the emails your apps send so you can read them. |
 
 #### Self-Hosting Platforms (22)
 

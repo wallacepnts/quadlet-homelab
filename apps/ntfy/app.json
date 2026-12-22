@@ -11,7 +11,7 @@
   "docs": "https://ntfy.sh",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Communication",
+  "category": "Chat & Team Messaging",
   "tags": ["notifications"],
   "icon": { "bg": "#357f70", "bg2": "#1f5a4e" },
   "units": { "ntfy": { "image": "v{version}" } }

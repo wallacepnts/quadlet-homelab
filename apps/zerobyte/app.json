@@ -11,7 +11,7 @@
   "docs": "https://zerobyte.app",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "File Transfer",
+  "category": "File Sync & Sharing",
   "tags": ["backup"],
   "secrets": { "zerobyte-app-secret": "rand-hex 32" },
   "config": {
