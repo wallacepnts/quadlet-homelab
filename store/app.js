@@ -296,7 +296,15 @@ const posCategoria = (a) => { let i = 0; for (const g of S.tree) for (const c of
 const nomeDe = (o) => o[S.lang] || o.en;
 // "New on the list": the apps that entered the catalog in the last 30 days (`added` is the epoch of the commit that brought them).
 const ehNovo = (a) => !!a.added && a.added * 1000 >= Date.now() - 30 * 864e5;
-const casaSel = (a, sel = S.sel) => !sel || (sel.novos ? ehNovo(a) : sel.none ? !a.category : sel.c ? !!a.category && (a.category.en === sel.c || (!!a.parent && a.parent.en === sel.c)) : sel.g ? !!a.group && a.group.en === sel.g : true);
+// "Trending": the 30 apps that gained the most GitHub stars since `trending_since` (stars.json's history), the biggest gain first.
+const emAlta = () => {
+  if (S._altaDe !== S.apps) {
+    S._altaDe = S.apps;
+    S._alta = S.apps.filter((a) => !a.instance_of && a.stars_delta > 0 && !a.deprecated).sort((x, y) => y.stars_delta - x.stars_delta).slice(0, 30).map((a) => a.id);
+  }
+  return S._alta;
+};
+const casaSel = (a, sel = S.sel) => !sel || (sel.trend ? emAlta().includes(a.id) : sel.novos ? ehNovo(a) : sel.none ? !a.category : sel.c ? !!a.category && (a.category.en === sel.c || (!!a.parent && a.parent.en === sel.c)) : sel.g ? !!a.group && a.group.en === sel.g : true);
 // What the title of My apps has chosen (S.cat) as a choice of the side bar.
 const selDeCat = () => (!S.cat ? null : S.cat === "none" ? { none: true } : S.cat.startsWith("g:") ? { g: S.cat.slice(2) } : { c: S.cat });
 const mesmaSel = (x, y) => JSON.stringify(x || null) === JSON.stringify(y || null);
@@ -306,6 +314,7 @@ const grupoDaSel = (sel) => (sel && sel.g) || (sel && sel.c && (S.tree.find((g) 
 function rotuloSel(sel = S.sel) {
   if (!sel) return t("allApps");
   if (sel.novos) return t("newOnList");
+  if (sel.trend) return t("trending");
   if (sel.none) return t("other");
   if (sel.g) return nomeDe((S.tree.find((g) => g.group.en === sel.g) || {group: {en: sel.g}}).group);
   for (const g of S.tree) for (const c of g.categories) { const n = [c, ...c.children].find((x) => x.en === sel.c); if (n) return nomeDe(n); }
@@ -487,7 +496,8 @@ function renderGroups() {
   fill($("groups"),
     h("div", { class: "rail-h" }, h("small", {}, t("categories")), h("b", {}, t("tabStore"))),
     botao(t("allApps"), loja.length, null, "all", "squares-four"),
-    novos ? botao(t("newOnList"), novos, { novos: true }, "all novos", "sparkle") : null, ...grupos, sem ? botao(t("other"), sem, { none: true }, "grp-name") : null);
+    novos ? botao(t("newOnList"), novos, { novos: true }, "all novos", "sparkle") : null,
+    emAlta().length ? botao(t("trending"), emAlta().length, { trend: true }, "all trend", "trend-up") : null, ...grupos, sem ? botao(t("other"), sem, { none: true }, "grp-name") : null);
 }
 
 // Search: lower case, no accents, hyphens as spaces ("midia" finds Mídia, "home assistant" finds home-assistant); every word has to be somewhere in
@@ -1216,7 +1226,8 @@ function renderGrid() {
   if (!meus) {
     const chave = { installed: (a) => (a.installed ? 0 : 1), notinstalled: (a) => (a.installed ? 1 : 0), category: () => 0,
       added: (a) => -(a.added || 0), popular: (a) => -(a.stars || 0), update: (a) => (hasUpdate(a) ? 0 : 1) }[S.storeOrder] || (() => 0);
-    shown.sort((x, y) => chave(x) - chave(y) || (S.storeOrder === "category" ? posCategoria(x) - posCategoria(y) : 0) || x.name.localeCompare(y.name, S.lang));
+    const alta = S.sel && S.sel.trend ? (a) => emAlta().indexOf(a.id) : () => 0;        // the trending list is in the order of the gain
+    shown.sort((x, y) => alta(x) - alta(y) || chave(x) - chave(y) || (S.storeOrder === "category" ? posCategoria(x) - posCategoria(y) : 0) || x.name.localeCompare(y.name, S.lang));
   }
   if (meus) {
     const uso = (a, k) => { const r = resources(a); return r ? r[k] : -1; };
@@ -1250,6 +1261,7 @@ function aplicarCatalogo(cat) {
   S.podmanOutdated = !!cat.podman_outdated;
   S.ociRuntime = cat.oci_runtime || "";
   S.legacy = cat.legacy || [];
+  S.trendSince = cat.trending_since || null;
   S.tree = cat.categories || [];             // the groups and their categories, in the awesome-selfhosted order
   if (!S.view) {
     const hash = (location.hash || "").slice(1);
@@ -1428,7 +1440,7 @@ function renderFacts() {
     fato("factCategory", a.category && trilha(a)),
     fato("factAuthor", a.author),
     fato("factLicense", a.license),
-    fato("factStars", a.stars ? new Intl.NumberFormat(S.lang === "pt" ? "pt-BR" : "en", { notation: "compact", maximumFractionDigits: 1 }).format(a.stars) : null),
+    fato("factStars", a.stars ? new Intl.NumberFormat(S.lang === "pt" ? "pt-BR" : "en", { notation: "compact", maximumFractionDigits: 1 }).format(a.stars) + (a.stars_delta > 0 ? ` (+${a.stars_delta}${S.trendSince ? ` · ${t("since")(S.trendSince)}` : ""})` : "") : null),
     fato("factSize", arq.download ? `${sizeOf(arq.download)}` : null),
     fato("factArch", roda.length ? todas.join(", ") : null),
     fato("factVersion", versao),

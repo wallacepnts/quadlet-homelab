@@ -1345,6 +1345,17 @@ def star_counts():
     return _STARS
 
 
+_DELTAS = None
+
+
+def star_deltas():
+    """({app folder: stars gained}, the date they count from) from `stars.json`'s history: the store's "Trending"."""
+    global _DELTAS
+    if _DELTAS is None:
+        _DELTAS = stars.deltas(ROOT / "stars.json")
+    return _DELTAS
+
+
 def min_podman(s):
     """The oldest Podman this service runs on, as "6.0": the repository's minimum, or more when the service declares
     `[store] min_podman` or its units use a Quadlet key that arrived later (`QUADLET_KEY_SINCE`). The largest counts."""
@@ -5988,6 +5999,7 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         "min_podman": min_podman(s),
         "added": added_dates().get(d),
         "stars": star_counts().get(d),
+        "stars_delta": star_deltas()[0].get(d),          # stars gained since `trending_since` (the answer's top level)
         "requires_https": s.ini.get("store", "requires_https", fallback="") == "true" if s.ini.has_section("store") else False,
         "podman_too_old": bool(podman_too_old(s)),
         # A typed secret that stops working on its own (app.json `expires`): refused by the far end, or near its end.
@@ -6140,6 +6152,7 @@ def show_catalog(apps=None, home=None, opcoes=None, category=None, group=None):
         "podman_recommended": RECOMMENDED_PODMAN,
         "podman_outdated": bool(podman_outdated()),
         "oci_runtime": oci_runtime(),
+        "trending_since": star_deltas()[1],
         "categories": arvore_loja,
         "without_category": sum(1 for e in entradas if not e["category"]) if ficam is None else None,
         "apps": entradas,

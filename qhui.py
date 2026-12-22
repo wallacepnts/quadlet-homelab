@@ -339,6 +339,8 @@ ICONES = {
     "Web Servers": "globe",
     "Wikis": "book-open-text",
 }
+# The entries above the groups in the store's side bar: all apps, new on the list, trending this month.
+ICONES_TOPO = {"all": "squares-four", "new": "sparkle", "trending": "trend-up"}
 # Derived: a kind -> its category; the kinds are categories too (a manifest's `category` may name one), in the group of their category.
 PAI = {sub: pai for pai, subs in SUBCATEGORIAS.items() for sub, _ in subs}
 for _pai, _subs in SUBCATEGORIAS.items():

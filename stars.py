@@ -3,7 +3,9 @@
 
 The panel never asks GitHub: the numbers are a file in the repository, read like the rest of the catalog. This script refreshes
 it. It reads each app's `source` (a github.com address in `app.json`), asks for the repository's star count and writes
-`{"at": "YYYY-MM-DD", "stars": {app: n}}`. An app it cannot read this time keeps the number it had.
+`{"at": "YYYY-MM-DD", "stars": {app: n}, "history": {"YYYY-MM-DD": {app: n}}}`. An app it cannot read this time keeps the number it
+had. The `history` keeps the snapshots it replaced, at most one a week and none older than 90 days: the store's "Trending" is how many stars
+each app gained since the oldest snapshot within the last 30 days.
 
     python3 stars.py            # dry run: what would change
     python3 stars.py --apply    # write stars.json
@@ -68,6 +70,52 @@ def load(path=FILE):
         return {}
 
 
+WINDOW = 30         # days the trend looks back
+KEEP = 90           # days a snapshot is kept
+GAP = 7             # days between two kept snapshots
+
+
+def read(path=FILE):
+    """(date of the current snapshot, {app: n}, {date: {app: n}}) from the file; (None, {}, {}) when there is none."""
+    try:
+        d = json.loads(Path(path).read_text())
+        ok = lambda m: {k: v for k, v in (m or {}).items() if isinstance(v, int)}
+        return d.get("at"), ok(d.get("stars")), {k: ok(v) for k, v in (d.get("history") or {}).items()}
+    except (OSError, ValueError, AttributeError):
+        return None, {}, {}
+
+
+def deltas(path=FILE):
+    """({app: stars gained}, date it counts from): the current snapshot against the oldest one within the last WINDOW days that is at least
+    two days back. ({}, None) when the file has no such snapshot yet."""
+    at, atual, hist = read(path)
+    if not at:
+        return {}, None
+    try:
+        hoje = datetime.date.fromisoformat(at)
+        datas = [(datetime.date.fromisoformat(k), k) for k in hist]
+    except ValueError:
+        return {}, None
+    candidatas = sorted(d for d in datas if 2 <= (hoje - d[0]).days <= WINDOW)
+    if not candidatas:
+        return {}, None
+    base = hist[candidatas[0][1]]
+    return {a: n - base[a] for a, n in atual.items() if a in base}, candidatas[0][1]
+
+
+def rolled(hist, at, estrelas, hoje):
+    """The history after the snapshot `at` (`estrelas`) is replaced by one of `hoje`: it is kept when a week has passed since the newest kept
+    one, and what is older than KEEP days goes."""
+    novo = dict(hist)
+    if at and at != hoje:
+        d_at = datetime.date.fromisoformat(at)
+        ultimo = max((datetime.date.fromisoformat(k) for k in novo), default=None)
+        if ultimo is None or (d_at - ultimo).days >= GAP:
+            novo[at] = estrelas
+    corte = datetime.date.fromisoformat(hoje) - datetime.timedelta(days=KEEP)
+    return {k: v for k, v in sorted(novo.items()) if datetime.date.fromisoformat(k) >= corte}
+
+
 def refresh(mapa, antes, ler):
     """(new stars, failed apps): what `ler(repo)` answers, the old number where it answered nothing. One read per repository."""
     unicos = sorted(set(mapa.values()))
@@ -84,13 +132,21 @@ def refresh(mapa, antes, ler):
     return dict(sorted(novo.items())), falhas
 
 
-def dump(estrelas, hoje):
-    linhas = ",\n".join(f"    {json.dumps(k)}: {v}" for k, v in estrelas.items())
-    return f'{{\n  "at": "{hoje}",\n  "stars": {{\n{linhas}\n  }}\n}}\n'
+def _bloco(estrelas, recuo):
+    return ",\n".join(f'{recuo}{json.dumps(k)}: {v}' for k, v in estrelas.items())
+
+
+def dump(estrelas, hoje, historia=None):
+    texto = f'{{\n  "at": "{hoje}",\n  "stars": {{\n{_bloco(estrelas, "    ")}\n  }}'
+    if historia:
+        blocos = ",\n".join(f'    "{d}": {{\n{_bloco(m, "      ")}\n    }}' for d, m in sorted(historia.items()))
+        texto += f',\n  "history": {{\n{blocos}\n  }}'
+    return texto + "\n}\n"
 
 
 def main(argv):
     antes = load()
+    at, _, hist = read()
     token = os.environ.get("GITHUB_TOKEN")
     novo, falhas = refresh(repos(ROOT / "apps"), antes, lambda r: fetch(r, token))
     mudou = {a: (antes.get(a), n) for a, n in novo.items() if antes.get(a) != n}
@@ -100,7 +156,8 @@ def main(argv):
     if not novo:
         return 1
     if "--apply" in argv:
-        FILE.write_text(dump(novo, datetime.date.today().isoformat()))
+        hoje = datetime.date.today().isoformat()
+        FILE.write_text(dump(novo, hoje, rolled(hist, at, antes, hoje)))
     return 0
 
 
@@ -121,6 +178,15 @@ def selftest():
         assert novo == {"dois": 7, "tres": 1500, "um": 1500} and falhas == ["dois"] and sorted(chamadas) == ["o/dois", "o/um"], (novo, falhas, chamadas)
         texto = dump(novo, "2026-12-17")
         assert json.loads(texto) == {"at": "2026-12-17", "stars": novo}
+        # the trend: the current snapshot against the oldest one in the last 30 days (at least two days back)
+        hist = {"2026-11-01": {"um": 1}, "2026-12-01": {"um": 1000, "dois": 5}, "2026-12-16": {"um": 1400}}
+        (Path(d) / "t.json").write_text(dump({"um": 1500, "dois": 9, "novo": 3}, "2026-12-17", hist))
+        assert deltas(Path(d) / "t.json") == ({"um": 500, "dois": 4}, "2026-12-01"), deltas(Path(d) / "t.json")
+        assert deltas(Path(d) / "s.json") == ({}, None), "no snapshot behind it, no trend"
+        r = rolled({"2026-12-01": {"um": 1}}, "2026-12-05", {"um": 2}, "2026-12-12")
+        assert list(r) == ["2026-12-01"], "a snapshot a few days after the last one is not kept"
+        r = rolled({"2026-12-01": {"um": 1}}, "2026-12-09", {"um": 2}, "2026-12-16")
+        assert list(r) == ["2026-12-01", "2026-12-09"] and rolled({"2026-01-01": {"um": 1}}, None, {}, "2026-12-16") == {}, "a week keeps it, 90 days drop it"
         (Path(d) / "s.json").write_text(texto)
         assert load(Path(d) / "s.json") == novo and load(Path(d) / "nada.json") == {}
     assert PAGE.search('x"stargazerCount":7164,"watcherCount":103')[1] == "7164"

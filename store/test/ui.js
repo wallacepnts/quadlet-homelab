@@ -67,17 +67,17 @@ global.EventSource = class { constructor(url) { this.url = url; this.closed = fa
 const unidade = (nome, extra = {}) => ({ unit: nome, image: "x:1", installed_image: "x:1", installed: true,
   service: "active", container: "healthy", drift: null, override: false, ...extra });
 const base = { screenshots: ["https://img.example/a.png", "https://img.example/b.png"], id: "homebox", name: "Homebox", icon: "i.svg",
-  category: { en: "Inventory Management", pt: "Inventário" }, group: { en: "Home & life", pt: "Casa e vida" }, description: { en: "x", pt: "y" }, main_unit: "homebox", installed: true,
+  stars_delta: 120, category: { en: "Inventory Management", pt: "Inventário" }, group: { en: "Home & life", pt: "Casa e vida" }, description: { en: "x", pt: "y" }, main_unit: "homebox", installed: true,
   has_login: false, has_env: true, access: { mode: "tailnet", exception: null }, requires: [], asks: { secrets: [], vars: [] },
   web: [{ unit: "homebox", local: null, tailnet: null }], units: [unidade("homebox")] };
-const gitea = { ...base, screenshots: [], id: "gitea", name: "Gitea", category: { en: "Project Management", pt: "Gerenciamento de projetos" }, parent: { en: "Software Development", pt: "Desenvolvimento de software" }, group: { en: "Dev & infrastructure", pt: "Dev e infraestrutura" }, main_unit: "gitea",
+const gitea = { ...base, screenshots: [], id: "gitea", name: "Gitea", stars_delta: 0, category: { en: "Project Management", pt: "Gerenciamento de projetos" }, parent: { en: "Software Development", pt: "Desenvolvimento de software" }, group: { en: "Dev & infrastructure", pt: "Dev e infraestrutura" }, main_unit: "gitea",
   installed: false, has_env: false, web: [], units: [unidade("gitea", { installed: false, installed_image: null, service: null, container: null })] };
-const memos = { ...base, id: "memos", name: "Memos", added: Math.floor(Date.now() / 1000) - 86400, category: { en: "Note-taking & Editors", pt: "Notas e editores" }, group: { en: "Notes & knowledge", pt: "Notas e conhecimento" }, main_unit: "memos",
+const memos = { ...base, id: "memos", name: "Memos", stars_delta: 0, added: Math.floor(Date.now() / 1000) - 86400, category: { en: "Note-taking & Editors", pt: "Notas e editores" }, group: { en: "Notes & knowledge", pt: "Notas e conhecimento" }, main_unit: "memos",
   screenshots: [], has_env: false, web: [{ unit: "memos", local: null, tailnet: "https://memos.example.ts" }], units: [unidade("memos")] };
 
 const posts = [];
 const rotas = {
-  "/api/catalog": { access: "tailnet", apps: [base, gitea, memos], without_category: 0, categories: [
+  "/api/catalog": { access: "tailnet", apps: [base, gitea, memos], without_category: 0, trending_since: "2026-12-17", categories: [
     { group: { en: "Notes & knowledge", pt: "Notas e conhecimento", icon: "notebook" }, categories: [{ en: "Note-taking & Editors", pt: "Notas e editores", icon: "note-pencil", count: 1, children: [] }] },
     { group: { en: "Home & life", pt: "Casa e vida", icon: "house-line" }, categories: [{ en: "Inventory Management", pt: "Inventário", icon: "package", count: 1, children: [] }] },
     { group: { en: "Dev & infrastructure", pt: "Dev e infraestrutura", icon: "hard-drives" }, categories: [{ en: "Software Development", pt: "Desenvolvimento de software", icon: "code", count: 1, children: [{ en: "Project Management", pt: "Gerenciamento de projetos", icon: "kanban", count: 1, children: [] }, { en: "Testing", pt: "Testes", icon: "test-tube", count: 0, children: [] }] }] }] },
@@ -801,6 +801,14 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     novos.listeners.click();
     confere($("grid").kids.length === 1 && /Memos/.test($("grid").textContent) && /Novos na lista/.test($("home").textContent) && porClasse("novos")[0].attrs["aria-pressed"] === "true",
       "Loja: 'Novos na lista' mostra só o que entrou há menos de 30 dias");
+    porClasse("all")[0].listeners.click();
+  }
+  // "Trending this month": the apps that gained stars, the biggest gain first (only memos has a gain in the fixture)
+  {
+    const alta = porClasse("trend")[0];
+    confere(alta && /^Em alta no mês 1$/.test(alta.textContent.trim()) && alta.kids.some((k) => /i-ph-trend-up/.test(cls(k))), "Loja: 'Em alta no mês' no topo, com ícone e a contagem");
+    alta.listeners.click();
+    confere($("grid").kids.length === 1 && /Homebox/.test($("grid").textContent) && /Em alta no mês/.test($("home").textContent), "Loja: 'Em alta no mês' mostra só quem ganhou estrelas");
     porClasse("all")[0].listeners.click();
   }
   // the third level: a category with kinds has an arrow of its own, closed at first, and the kinds with no app are not listed

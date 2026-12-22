@@ -1631,3 +1631,4 @@ nav#groups button > .i { display: none; }
 
 /* the two entries above the groups ("All apps", "New on the list"): the icon and the count, like the site's */
 @media (min-width: 900px) { nav#groups.rail button.all { font-size: var(--fs-sm); } nav#groups.rail button.all + button.all { margin-top: 1px; } }
+.i-ph-trend-up { --g: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20256%20256'%20fill='currentColor'%3E%3Cpath%20d='M240%2C56v64a8%2C8%2C0%2C0%2C1-16%2C0V75.31l-82.34%2C82.35a8%2C8%2C0%2C0%2C1-11.32%2C0L96%2C123.31%2C29.66%2C189.66a8%2C8%2C0%2C0%2C1-11.32-11.32l72-72a8%2C8%2C0%2C0%2C1%2C11.32%2C0L136%2C140.69%2C212.69%2C64H168a8%2C8%2C0%2C0%2C1%2C0-16h64A8%2C8%2C0%2C0%2C1%2C240%2C56Z'/%3E%3C/svg%3E"); }

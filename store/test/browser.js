@@ -876,6 +876,9 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   await ev("document.querySelector('#groups .sub-body:not(.closed) .kind').click()"); await esperar(500);
   console.log("tipos: categorias com tipos", tipos0, "| tipos visíveis", nTipos, "| lista", await ev("document.querySelectorAll('#grid .card').length"), "cartões sob", JSON.stringify(await ev("document.querySelector('#home .title-text').textContent")), "| ícones na lateral:", await ev("document.querySelectorAll('#groups button > .i').length"));
   await foto("06d-loja-tipo");
+  await ev("document.querySelector('#groups .trend') && document.querySelector('#groups .trend').click()"); await esperar(500);
+  console.log("em alta:", await ev("document.querySelectorAll('#grid .card').length"), "cartões sob", JSON.stringify(await ev("document.querySelector('#home .title-text').textContent")), "| primeiros:", await ev("[...document.querySelectorAll('#grid .card h3, #grid .card .name')].slice(0, 4).map((e) => e.textContent.trim()).join(', ')"));
+  await foto("06e-loja-em-alta");
   await ev("document.querySelector('#groups .all').click()"); await esperar(300);
   await ev("document.getElementById('tab-sandboxes').click()"); await esperar(1500);
   console.log("sandboxes:", await ev("document.querySelectorAll('#sandboxes-page .sbx-card').length + ' cartões, form ' + !!document.getElementById('sbx-name')"));
