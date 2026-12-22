@@ -113,11 +113,34 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
   }
 
   if (MODO === "categorias") {
+    // reads only: the store's side bar of groups and categories, with the mouse, the keyboard and in both colour schemes
     await esperar(2500);
     await ev("[...document.querySelectorAll('nav button, aside button, .side button')].find((b) => /^Loja/.test(b.textContent.trim())).click()"); await esperar(1500);
-    await foto("99-loja-categorias");
-    await ev("[...document.querySelectorAll('nav#groups button')][2].click()"); await esperar(500);
-    await foto("99-loja-categoria-filtrada");
+    const rail = (js) => ev(js);
+    const total = await rail("document.querySelectorAll('#grid .card').length");
+    console.log("grupos:", await rail("[...document.querySelectorAll('#groups .grp-name:not(.all)')].map((b) => b.textContent.trim()).join(' | ')"));
+    console.log("todos fechados:", await rail("[...document.querySelectorAll('#groups .chev')].every((b) => b.getAttribute('aria-expanded') === 'false')"), "| cartões:", total);
+    // the keyboard: focus the first arrow, Enter opens its group, Tab reaches the group's name, then its categories
+    const tecla = async (key, code, vk) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key, code, windowsVirtualKeyCode: vk, text: key === "Enter" ? "\r" : undefined }); await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, windowsVirtualKeyCode: vk }); await esperar(200); };
+    await rail("document.querySelector('#groups .chev').focus()");
+    await tecla("Enter", "Enter", 13);
+    console.log("Enter na seta abre o grupo:", await rail("document.querySelector('#groups .chev').getAttribute('aria-expanded')"));
+    await tecla("Tab", "Tab", 9);
+    console.log("Tab leva ao nome do grupo:", await rail("document.activeElement.className + ' | ' + document.activeElement.textContent.trim().replace(/\\s+/g, ' ')"));
+    await tecla("Tab", "Tab", 9);
+    console.log("Tab leva à primeira categoria:", await rail("document.activeElement.className + ' | ' + document.activeElement.textContent.trim().replace(/\\s+/g, ' ')"));
+    await tecla("Enter", "Enter", 13); await esperar(400);
+    const filtrados = await rail("document.querySelectorAll('#grid .card').length");
+    console.log("Enter na categoria filtra:", filtrados, "cartões (de", total + ") sob", JSON.stringify(await rail("document.querySelector('#home .title-text').textContent")), "| marcada:", await rail("document.querySelector('#groups .cat[aria-pressed=true]') ? 'sim' : 'não'"));
+    console.log("nomes acessíveis (botões sem texto nem aria-label):", await rail("[...document.querySelectorAll('#groups button')].filter((b) => !b.textContent.trim() && !b.getAttribute('aria-label')).length"));
+    console.log("seta:", await rail("(() => { const b = document.querySelector('#groups .chev'); return b.getAttribute('aria-label') + ' | ' + Math.round(b.getBoundingClientRect().width) + 'x' + Math.round(b.getBoundingClientRect().height); })()"));
+    for (const esquema of ["light", "dark"]) {
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: esquema }] }); await esperar(500);
+      await foto(`99-loja-categorias-${esquema}`);
+    }
+    await send("Emulation.setEmulatedMedia", { features: [] });
+    await rail("document.querySelector('#groups .all').click()"); await esperar(300);
+    console.log("Todos os apps volta a", await rail("document.querySelectorAll('#grid .card').length"), "cartões");
   }
 
   if (MODO === "loja") {
@@ -555,6 +578,7 @@ const mascara = (s) => String(s).replace(/[a-z0-9-]+\.ts\.net/g, "<your-tailnet>
       const todos = { contraste: [], pequeno: [], alvos: [], semNome: [] };
       for (const v of vistas) {
         await ev(`[...document.querySelectorAll('#nav .nav, nav button, aside button')].find((b) => b.textContent.trim().replace(/[0-9]+$/, '').trim() === '${v}').click()`); await esperar(v === "Configurações" || v === "Armazenamento" ? 3000 : 1800);
+        if (v === "Loja") { await ev("document.querySelector('#groups .chev') && document.querySelector('#groups .chev').click()"); await esperar(200); await ev("document.querySelector('#groups .grp-body .cat') && document.querySelector('#groups .grp-body .cat').click()"); await esperar(400); }     // the side bar open, a category chosen: those states are audited too
         const r = JSON.parse(await ev(auditoria));
         for (const k of Object.keys(todos)) todos[k].push(...r[k].map((x) => ({ ...x, v })));
       }

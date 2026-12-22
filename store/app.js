@@ -459,7 +459,7 @@ function renderGroups() {
     return h("div", { class: "grp" },
       h("div", { class: "grp-row" },
         h("button", { type: "button", class: "chev", "aria-expanded": String(aberto), "aria-label": t("groupToggle")(nomeDe(group)),
-          onclick: () => { if (aberto) S.abertos.delete(group.en); else S.abertos.add(group.en); guardarAbertos(); renderGroups(); } }, icone("chevron-right")),
+          onclick: () => { if (aberto) S.abertos.delete(group.en); else S.abertos.add(group.en); guardarAbertos(); renderGroups(); const r = [...$("groups").querySelectorAll(".chev")].find((b) => b.getAttribute("aria-label") === t("groupToggle")(nomeDe(group))); if (r) r.focus(); } }, icone("chevron-right")),
         botao(nomeDe(group), cats.reduce((x, [, n]) => x + n, 0), { g: group.en }, "grp-name")),
       h("div", { class: `grp-body${aberto ? "" : " closed"}${escolhido ? " on" : ""}` }, ...cats.map(([c, n]) => botao(nomeDe(c), n, { c: c.en }, "cat"))));
   }).filter(Boolean);
