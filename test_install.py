@@ -1125,8 +1125,8 @@ def scenario_import(tmp):
     check("ContainerName=zzimp" in texto and "Restart=always" in texto and "NoNewPrivileges=true" in texto, "import: the unit has the repository's skeleton")
     check("Secret=zzimp-web-api-token" in texto, "import: a secret-like variable becomes a secret")
     import manifest as MF
-    from qhui import CATEGORIAS_ACEITAS, TAGS
-    probs = MF.problems(MF.load(ROOT / "apps" / "zzimp"), tuple(CATEGORIAS_ACEITAS), None, tuple(TAGS))
+    from qhui import CATEGORIAS, TAGS
+    probs = MF.problems(MF.load(ROOT / "apps" / "zzimp"), tuple(CATEGORIAS), None, tuple(TAGS))
     check(not probs, f"import: the generated app.json is valid {probs}")
     r = run("--import", str(um), "--name", "zzimp", "--prefix", home, expected=1)
     check("already" in r.stdout + r.stderr, "import: the same name twice is refused")

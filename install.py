@@ -70,7 +70,7 @@ de diretório.
 Sem dependências: só a stdlib.
 """
 from qhui import (translator, directives, directives_of, published_port,
-                  ref_parts, FLOATING, CATEGORIAS_ACEITAS, categoria, grupo_de, TAGS,
+                  ref_parts, FLOATING, CATEGORIAS, categoria, grupo_de, TAGS,
                   RECOMMENDED_PODMAN, MIN_PODMAN, BASELINE_PODMAN, QUADLET_KEY_SINCE, parse_version, key_floor,
                   red, yellow, green, dim, bold)
 
@@ -4483,7 +4483,7 @@ def selftest():
         (_vm / f"vm-{_u}.env.example").write_text("RAM_SIZE=4G\n")
     _opts = lambda *o: [{"value": x, "label": f"label {x}"} for x in o]
     (_vm / "app.json").write_text(json.dumps({
-        "title": "VM", "short_desc": {"en": "x", "pt": "x"}, "description": {"en": "x", "pt": "x"}, "category": "Virtual Machines",
+        "title": "VM", "short_desc": {"en": "x", "pt": "x"}, "description": {"en": "x", "pt": "x"}, "category": "Self-Hosting Platforms",
         "secrets": {"vm-windows-password": "rand-alnum 20", "vm-chromeos-password": "rand-alnum 20"},
         "units": {
             "vm-windows": {"login": {"user": "Docker", "password": "vm-windows-password"},
@@ -4651,7 +4651,7 @@ def selftest():
     for pasta in APPS.iterdir():
         if pasta.is_dir():
             g = (manifest.load(pasta).get("category") or "").strip()
-            assert not g or g in CATEGORIAS_ACEITAS, (pasta, g)
+            assert not g or g in CATEGORIAS, (pasta, g)
     for u in APPS.glob("*/*.container"):
         assert not re.search(r"(?m)^#?\s*Label=(homepage|wud)\.", u.read_text()), u
 

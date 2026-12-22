@@ -8375,7 +8375,7 @@ esac
             (I.APPS / "demo").mkdir()
             manifest.path_of(I.APPS / "demo").write_text(manifest.dump({"docs": "https://docs.example.org/demo"}))
             assert docs_url("demo") == "https://docs.example.org/demo", "read from [store] docs"
-            manifest.path_of(I.APPS / "demo").write_text(manifest.dump({"category": "Tools"}))
+            manifest.path_of(I.APPS / "demo").write_text(manifest.dump({"category": "Miscellaneous"}))
             assert docs_url("demo") is None and docs_url("nao-existe") is None
         finally:
             I.APPS = antes

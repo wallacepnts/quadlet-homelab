@@ -113,28 +113,9 @@ def published_port(value):
         return None
     return parts[-2], proto or "tcp"
 
-
-# Where an app sits in the catalog: `[store] group` in its app.json names one of these (English),
-# and the page shows the Portuguese beside it. Only here are the names a person can pick.
-GRUPOS = {
-    "AI": "IA",
-    "Automation": "Automação",
-    "Downloads": "Downloads",
-    "Files": "Arquivos",
-    "Home": "Casa",
-    "Media": "Mídia",
-    "Monitoring": "Monitoramento",
-    "Network & Security": "Rede e Segurança",
-    "Personal": "Pessoal",
-    "Productivity": "Produtividade",
-    "Tools": "Ferramentas",
-    "Virtual Machines": "Máquinas Virtuais",
-}
-
 # The categories of the awesome-selfhosted list (https://awesomeselfhosted.dev), in the site's order: eight groups, each with its
 # categories, every name in English and in Portuguese. This is the one table; the group of an app comes from its category, never
 # written twice (docs/manifest.md, "Categories"). A category with no app here is hidden by the store, not removed from here.
-# GRUPOS above is the flat list this replaces: it goes when the manifests and check.py move over (STORE-PLAN.md, B5).
 TAXONOMIA = (
     ("Media", "Mídia", (
         ("Media Streaming", "Streaming de mídia"),
@@ -214,13 +195,9 @@ TAXONOMIA = (
 CATEGORIAS = {en: pt for _, _, cats in TAXONOMIA for en, pt in cats}
 GRUPO_DA_CATEGORIA = {en: (g_en, g_pt) for g_en, g_pt, cats in TAXONOMIA for en, _ in cats}
 
-# Until the manifests have moved to TAXONOMIA (STORE-PLAN.md, B5) an app may name a category of either table.
-CATEGORIAS_ACEITAS = tuple(GRUPOS) + tuple(c for c in CATEGORIAS if c not in GRUPOS)
-
-
 def categoria(nome):
     """The category of an app as the catalog hands it out, {"en", "pt"} (None for infrastructure with none)."""
-    return {"en": nome, "pt": CATEGORIAS.get(nome) or GRUPOS.get(nome, nome)} if nome else None
+    return {"en": nome, "pt": CATEGORIAS.get(nome, nome)} if nome else None
 
 
 def grupo_de(nome):
@@ -708,9 +685,10 @@ Restart=always
     assert [(g, [c for c, _ in cs]) for g, _, cs in parcial] == [("Notes & knowledge", ["Wikis"]), ("Dev & infrastructure", ["Proxy"])]
     assert arvore(set()) == [], "no app, no group"
 
-    assert categoria("Wikis") == {"en": "Wikis", "pt": "Wikis"} and categoria("Tools") == {"en": "Tools", "pt": "Ferramentas"}
-    assert categoria(None) is None and grupo_de("Tools") is None and grupo_de("Proxy") == {"en": "Dev & infrastructure", "pt": "Dev e infraestrutura"}
-    assert "Tools" in CATEGORIAS_ACEITAS and "Proxy" in CATEGORIAS_ACEITAS and len(CATEGORIAS_ACEITAS) == len(set(CATEGORIAS_ACEITAS))
+    assert categoria("Wikis") == {"en": "Wikis", "pt": "Wikis"} and categoria("Proxy") == {"en": "Proxy", "pt": "Proxy"}
+    assert categoria("Games") == {"en": "Games", "pt": "Jogos"} and categoria(None) is None
+    assert grupo_de("Tools") is None and grupo_de(None) is None, "a name outside the table has no group"
+    assert grupo_de("Proxy") == {"en": "Dev & infrastructure", "pt": "Dev e infraestrutura"}
     print("selftest: ok")
 
 

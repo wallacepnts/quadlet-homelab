@@ -65,7 +65,7 @@ belongs in `docs/` (the measured hardening is in `docs/hardening.md`). The panel
 | `video` | no | A video that shows the project (a talk, a tour), an https URL. Shown with the links. |
 | `license` | no | The project's licence, as an SPDX identifier (`MIT`, `AGPL-3.0`, `Apache-2.0`…) or its name when it has none. Shown in the card of the app's store page. |
 | `architectures` | no | `["amd64", "arm64"]`: what the image runs on, when known (the panel asks the registry too). |
-| `category` | no | One of the categories in `qhui.TAXONOMIA` (the store's categories; the group above it comes from the table, never written here). While the apps move over, a category of the old flat list is still accepted. Infrastructure with no place among them (homepage, postfix, toolbx) has none. |
+| `category` | no | **Required.** One of the categories in `qhui.TAXONOMIA` (the store's categories; the group above it comes from the table, never written here); `check.py` refuses any other name. Infrastructure with no place among them (homepage, postfix, toolbx) has none. |
 | `tags` | no | `["network", "privacy"]`: what the app is about, across the categories: at most 5, each one of `TAGS` in `qhui.py` (the store shows them in the app's facts, a click searches for the tag, and the search finds them). The English label is the key in words; the Portuguese one is the table's. |
 | `min_podman` | no | `"6.1"`: a floor above the 6.0 every app already needs, for a unit that uses a Quadlet key newer than that. Never below 6.0 (`check.py` refuses it). |
 | `requires_https` | no | `true`: the app breaks over plain HTTP (a vault, a service worker). The panel warns when it is reached by the local network only. |
@@ -103,11 +103,11 @@ One entry per `.container` that needs one, keyed by the unit's basename:
 
 ## Categories
 
-The store's categories follow the [awesome-selfhosted](https://awesomeselfhosted.dev) list: **eight groups, each with its categories** (Media; Files & documents; Notes & knowledge; Communication; Work & business; Home & life; Web & publishing; Dev & infrastructure), in the same names and order. An app has **one** category, `category` in its `app.json`; the group comes from the category, so it is never written twice. A category with no app here is hidden by the store, not removed from the table. (The table is moving from the flat list of twelve to this one; the plan is `STORE-PLAN.md`, section B5.)
+The store's categories follow the [awesome-selfhosted](https://awesomeselfhosted.dev) list: **eight groups, each with its categories** (Media; Files & documents; Notes & knowledge; Communication; Work & business; Home & life; Web & publishing; Dev & infrastructure), in the same names and order. An app has **one** category, `category` in its `app.json`; the group comes from the category, so it is never written twice. A category with no app here is hidden by the store, not removed from the table.
 
 The rule for choosing: the category is **what the app is for**, not what it is made with or how it is run. When two fit, the one the project's own description names first; *Miscellaneous* is the last resort, not a place to park what has not been read.
 
-The twelve categories of the flat list have no place of their own and are spread by what each app does:
+The twelve categories of the old flat list (kept here for whoever comes from it) have no place of their own and were spread by what each app does:
 
 | Flat category | Where its apps go |
 | --- | --- |
@@ -121,7 +121,7 @@ The twelve categories of the flat list have no place of their own and are spread
 | Tools | by function; what is left goes to Miscellaneous |
 | Productivity, Media, Files, Automation | by function (Productivity is the largest and is split first) |
 
-Infrastructure with no place among the categories (homepage, postfix, toolbx, gitea-runner) has none, as before.
+Infrastructure with no place among the categories (homepage, postfix, toolbx, gitea-runner) has none, and is the only app allowed to have none: `check.py` keeps the list (`WITHOUT_CATEGORY`).
 
 ## Generated, not written
 

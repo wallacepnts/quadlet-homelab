@@ -53,7 +53,7 @@ vai em `docs/` (o endurecimento medido está em `docs/hardening.md`). O painel m
 | `website` | não | A página do projeto, uma URL https. |
 | `docs` | não | A documentação do projeto, uma URL https. |
 | `architectures` | não | `["amd64", "arm64"]`: onde a imagem roda, quando se sabe (o painel também pergunta ao registry). |
-| `category` | não | Uma das categorias de `qhui.TAXONOMIA` (as categorias da loja; o grupo acima dela vem da tabela, nunca se escreve aqui). Enquanto os apps migram, ainda vale uma categoria da lista plana antiga. Infraestrutura sem lugar entre elas (homepage, postfix, toolbx) não tem. |
+| `category` | não | **Obrigatório.** Uma das categorias de `qhui.TAXONOMIA` (as categorias da loja; o grupo acima dela vem da tabela, nunca se escreve aqui); o `check.py` recusa qualquer outro nome. Infraestrutura sem lugar entre elas (homepage, postfix, toolbx) não tem. |
 | `tags` | não | `["network", "privacy"]`: do que o app trata, atravessando as categorias: no máximo 5, cada uma de `TAGS` no `qhui.py` (a loja as mostra nos dados do app, um clique busca pela tag, e a busca as encontra). O nome em inglês é a chave em palavras; o em português é o da tabela. |
 | `min_podman` | não | `"6.1"`: um piso acima da 6.0 que todo app já exige, para uma unit que usa uma chave Quadlet mais nova. Nunca abaixo da 6.0 (o `check.py` recusa). |
 | `requires_https` | não | `true`: o app quebra em HTTP puro (um cofre, um service worker). O painel avisa quando ele é acessado só pela rede local. |
@@ -91,11 +91,11 @@ Uma entrada por `.container` que precise, com a chave sendo o basename da unit:
 
 ## Categorias
 
-As categorias da loja seguem a lista [awesome-selfhosted](https://awesomeselfhosted.dev): **oito grupos, cada um com as suas categorias** (Mídia; Arquivos e documentos; Notas e conhecimento; Comunicação; Trabalho e negócios; Casa e vida; Web e publicação; Dev e infraestrutura), com os mesmos nomes e a mesma ordem. Um app tem **uma** categoria, `category` no `app.json`; o grupo vem da categoria, então nunca se escreve duas vezes. A categoria sem app aqui é escondida pela loja, não tirada da tabela. (A tabela está saindo da lista plana de doze para esta; o plano é o `STORE-PLAN.md`, seção B5.)
+As categorias da loja seguem a lista [awesome-selfhosted](https://awesomeselfhosted.dev): **oito grupos, cada um com as suas categorias** (Mídia; Arquivos e documentos; Notas e conhecimento; Comunicação; Trabalho e negócios; Casa e vida; Web e publicação; Dev e infraestrutura), com os mesmos nomes e a mesma ordem. Um app tem **uma** categoria, `category` no `app.json`; o grupo vem da categoria, então nunca se escreve duas vezes. A categoria sem app aqui é escondida pela loja, não tirada da tabela.
 
 A regra para escolher: a categoria é **para que o app serve**, não com o que ele é feito nem como roda. Quando duas servem, vale a que a própria descrição do projeto cita primeiro; *Miscellaneous* é o último recurso, não lugar para guardar o que ainda não foi lido.
 
-As doze categorias da lista plana não têm lugar próprio e se espalham pelo que cada app faz:
+As doze categorias da lista plana antiga (guardadas aqui para quem vem dela) não tinham lugar próprio e se espalharam pelo que cada app faz:
 
 | Categoria plana | Para onde vão os apps |
 | --- | --- |
@@ -109,7 +109,7 @@ As doze categorias da lista plana não têm lugar próprio e se espalham pelo qu
 | Tools (Ferramentas) | pela função; o que sobrar vai para Miscellaneous |
 | Productivity, Media, Files, Automation | pela função (Produtividade é a maior e se divide primeiro) |
 
-Infraestrutura sem lugar entre as categorias (homepage, postfix, toolbx, gitea-runner) fica sem, como antes.
+Infraestrutura sem lugar entre as categorias (homepage, postfix, toolbx, gitea-runner) fica sem, e é o único app que pode ficar sem: o `check.py` guarda a lista (`WITHOUT_CATEGORY`).
 
 ## Gerado, não escrito
 

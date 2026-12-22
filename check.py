@@ -24,7 +24,7 @@ import manifest
 import svcwidgets
 import instances
 from qhui import (translator, directives, directives_of, published_port, format_unit,
-                  red, yellow, green, dim, CATEGORIAS_ACEITAS, TAGS, valid_template, ENV_TYPES, ENV_TYPE_LINE, env_value_problem,
+                  red, yellow, green, dim, CATEGORIAS, TAGS, valid_template, ENV_TYPES, ENV_TYPE_LINE, env_value_problem,
                   MIN_PODMAN, BASELINE_PODMAN, QUADLET_KEY_SINCE, parse_version, key_floor)
 
 PT = {
@@ -663,7 +663,7 @@ def check_layout(folders):
 def check_schema():
     """apps/app-schema.json is what `manifest.schema` builds, so the editor and `check.py` say the same."""
     f = APPS / "app-schema.json"
-    if not f.is_file() or f.read_text() != manifest.schema_text(tuple(CATEGORIAS_ACEITAS), tuple(TAGS)):
+    if not f.is_file() or f.read_text() != manifest.schema_text(tuple(CATEGORIAS), tuple(TAGS)):
         error("manifest", f"{f.relative_to(ROOT)} is out of date — run: python3 check.py --schema")
 
 
@@ -855,6 +855,17 @@ def check_shared_labels(folders):
                                      f"the private label locks one of them out; use :z")
 
 
+# Infrastructure that sits in none of the store's categories (docs/manifest.md, "Categories"): the only apps allowed no `category`.
+WITHOUT_CATEGORY = {"gitea-runner", "homepage", "postfix", "toolbx"}
+
+
+def category_problems(app, category):
+    """Every app has a category of the table, except the infrastructure that is listed as having none (and that one has none)."""
+    if app in WITHOUT_CATEGORY:
+        return [f'"category" must be absent: {app} is infrastructure with no place among the categories'] if category else []
+    return [] if category else ['"category" is missing: one of the categories in qhui.TAXONOMIA (docs/manifest.md, "Categories")']
+
+
 def check_manifest(folders):
     """Every Secret= has a recipe, and every .example has a known destination.
 
@@ -862,7 +873,9 @@ def check_manifest(folders):
     """
     for folder in folders:
         ini = manifest.view(folder)
-        for problema in manifest.problems(manifest.load(folder), tuple(CATEGORIAS_ACEITAS), folder, tuple(TAGS)):
+        for problema in manifest.problems(manifest.load(folder), tuple(CATEGORIAS), folder, tuple(TAGS)):
+            error("manifest", f"apps/{folder.name}/app.json: {problema}")
+        for problema in category_problems(folder.name, (manifest.load(folder) or {}).get("category")):
             error("manifest", f"apps/{folder.name}/app.json: {problema}")
         for problema in floor_problems(sorted(folder.glob("*.container")), (manifest.load(folder) or {}).get("min_podman")):
             error("podman", f"apps/{folder.name}: {problema}")
@@ -929,8 +942,8 @@ def check_manifest(folders):
             for key, valor in ini.items("store"):
                 for problema in (repo_problemas(valor) if key == "repo"
                                  else docs_problemas(valor) if key == "docs"
-                                 else [] if key == "group" and valor.strip() in CATEGORIAS_ACEITAS
-                                 else [f"is not one of: {', '.join(CATEGORIAS_ACEITAS)}"] if key == "group"
+                                 else [] if key == "group" and valor.strip() in CATEGORIAS
+                                 else [f"is not one of: {', '.join(CATEGORIAS)}"] if key == "group"
                                  else [] if key == "min_podman" and re.fullmatch(r"\d+\.\d+(\.\d+)?", valor.strip())
                                  else ["is not a version like 6.1"] if key == "min_podman"
                                  else [] if key == "requires_https"
@@ -1437,6 +1450,13 @@ def selftest():
                  "compose:", "karakeep", "karakeep/app/karakeep", ""):
         assert upstream_problema(ruim), ruim
 
+    # the category: one of the table, required, except for the infrastructure that is listed as having none
+    _m = {"title": "X", "short_desc": {"en": "a", "pt": "b"}, "description": {"en": "a", "pt": "b"}}
+    assert any("category" in x for x in manifest.problems({**_m, "category": "Productivity"}, tuple(CATEGORIAS))), "the old flat names are refused"
+    assert not any("category" in x for x in manifest.problems({**_m, "category": "Wikis"}, tuple(CATEGORIAS))) and category_problems("wikijs", "Wikis") == []
+    assert category_problems("wikijs", None) and category_problems("wikijs", ""), "an app with no category fails"
+    assert category_problems("postfix", None) == [] and category_problems("postfix", "Proxy"), "the infrastructure has none, and says so"
+    assert all(c in CATEGORIAS for c in ("Wikis", "Proxy", "Games")) and "Tools" not in CATEGORIAS
     print("selftest: ok")
 
 
@@ -1613,7 +1633,7 @@ def main():
         print(loc(f"{len(feitos)} README table(s) regenerated"))
         return 0
     if "--schema" in sys.argv:
-        (APPS / "app-schema.json").write_text(manifest.schema_text(tuple(CATEGORIAS_ACEITAS), tuple(TAGS)))
+        (APPS / "app-schema.json").write_text(manifest.schema_text(tuple(CATEGORIAS), tuple(TAGS)))
         print("  apps/app-schema.json")
         return 0
     if "--format" in sys.argv:

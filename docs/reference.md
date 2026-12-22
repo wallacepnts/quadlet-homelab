@@ -115,10 +115,9 @@ come out the same.
 
 A unit carries no dashboard or update-watcher labels (`homepage.*`, `wud.*`): the store's
 catalog reads what it shows from elsewhere. The name, icon and description come from the
-README tables; the category is `category` in the service's `app.json`, one of AI,
-Automation, Downloads, Files, Home, Media, Monitoring, Network & Security, Personal,
-Productivity, Tools and Virtual Machines. A value outside that set fails `check.py`, which is
-what keeps the catalog from growing a group of one. The tailnet address is derived from
+README tables; the category is `category` in the service's `app.json`, one of the categories of
+`qhui.TAXONOMIA` (the awesome-selfhosted ones, eight groups; see [the manifest](./manifest.md#categories)).
+A value outside the table, or none, fails `check.py`, which is what keeps the catalog from growing a category of one. The tailnet address is derived from
 `tsdproxy.name`.
 
 `%h` is the user's home, expanded by systemd. `${TAILNET}` comes from

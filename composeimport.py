@@ -639,7 +639,7 @@ def convert(text, name, head=None, tags=None, taken=None, free=lambda p: True, l
         "short_desc": {"en": "Imported from a compose file.", "pt": "Importado de um arquivo compose."},
         "description": {"en": f"{titulo}, imported from a Docker Compose file: {', '.join(nomes)}.",
                         "pt": f"{titulo}, importado de um arquivo Docker Compose: {', '.join(nomes)}."},
-        "author": "compose import", "category": "Tools", "architectures": ["amd64", "arm64"],
+        "author": "compose import", "category": "Miscellaneous", "architectures": ["amd64", "arm64"],
         "tags": [], "backup": {"mode": "stop"},
         "units": {unit_de[n]: {"upstream": "-"} for n in nomes},
     }

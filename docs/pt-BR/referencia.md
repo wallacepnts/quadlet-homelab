@@ -115,10 +115,9 @@ que o Quadlet gera para cada unit: os argumentos do podman saem os mesmos.
 
 Uma unit não leva labels de painel nem de vigia de atualização (`homepage.*`, `wud.*`): o
 catálogo da loja lê o que mostra de outro lugar. Nome, ícone e descrição vêm das tabelas dos
-README; a categoria é `category` no `app.json` do serviço, uma de AI, Automation,
-Downloads, Files, Home, Media, Monitoring, Network & Security, Personal, Productivity, Tools e
-Virtual Machines (a loja mostra o nome em português). Valor fora dessa lista reprova o
-`check.py`, que é o que impede o catálogo de criar um grupo de um item só. O endereço da
+README; a categoria é `category` no `app.json` do serviço, uma das categorias de
+`qhui.TAXONOMIA` (as do awesome-selfhosted, oito grupos; veja [o manifesto](./manifesto.md#categorias)).
+Valor fora da tabela, ou nenhum, reprova o `check.py`, que é o que impede o catálogo de criar uma categoria de um item só. O endereço da
 tailnet é derivado de `tsdproxy.name`.
 
 `%h` é a home do usuário, expandida pelo systemd. O `${TAILNET}` vem do
