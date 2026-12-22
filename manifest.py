@@ -11,7 +11,7 @@ carries its metadata, but in JSON of our own, beside the unit files instead of i
       "author": "usememos", "source": "https://github.com/usememos/memos",
       "website": "https://usememos.com", "docs": "https://www.usememos.com/docs",
       "architectures": ["amd64", "arm64"],            # optional: website, architectures
-      "category": "Productivity",                     # one of qhui.GRUPOS
+      "category": "Productivity",                     # one of qhui.TAXONOMIA (the group comes from it)
       "min_podman": "6.1",
       "requires_https": true,                         # the app breaks over plain HTTP (a vault, a service worker)
       "deprecated": "why it is discontinued",         # no install is offered
@@ -976,7 +976,7 @@ def selftest():
     assert problems({**d, "wat": 1}, ("Tools",)), "an unknown key is a typo"
     assert not problems({**d, "no_gui": True}, ("Tools",)) and problems({**d, "no_gui": False}, ("Tools",)), "no_gui is true or absent"
     assert problems({**d, "icon": "https://x/y.svg"}, ("Tools",)), "the logo is a file now, not a field"
-    assert problems({**d, "license": "MIT"}, ("Tools",)), "no licence field: the project's own repository says"
+    assert not problems({**d, "license": "MIT"}, ("Tools",)) and problems({**d, "license": ""}, ("Tools",)), "license is a short text, or absent"
     assert not expires_problems({"k": {"days": 90, "refused": "invalid key|expired"}}) and not expires_problems({"k": {"days": 1}})
     assert expires_problems({"k": {}}) and expires_problems({"k": {"days": 0}}) and expires_problems({"k": {"days": True}})
     assert expires_problems({"k": {"refused": "("}}) and expires_problems({"k": {"days": 9, "warn": 3}}) and expires_problems([])

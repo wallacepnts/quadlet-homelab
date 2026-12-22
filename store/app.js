@@ -285,7 +285,7 @@ function trialWhen(tr) {
 }
 const depReason = (a) => (a.deprecated ? a.deprecated[S.lang] || a.deprecated.en : null);
 
-const groupOf = (app) => (app.group ? app.group[S.lang] : t("other"));
+const groupOf = (app) => (app.category ? app.category[S.lang] : t("other"));
 // The Store is the catalog of the repository, untouched: an instance (another copy of an app, made by the person) lives in My apps only.
 const daLoja = () => S.apps.filter((a) => !a.instance_of);
 
@@ -435,7 +435,7 @@ function renderGroups() {
 // Search: lower case, no accents, hyphens as spaces ("midia" finds Mídia, "home assistant" finds home-assistant); every word has to be somewhere in
 // the name, id, description (both languages), category or developer.
 const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[-_.]+/g, " ");
-const palheiro = (a) => (a._busca ||= norm(`${a.name} ${a.id} ${a.description.en} ${a.description.pt} ${(a.group && (a.group.en + " " + a.group.pt)) || ""} ${(a.tags || []).map((x) => x.en + " " + x.pt).join(" ")} ${a.author || ""}`));
+const palheiro = (a) => (a._busca ||= norm(`${a.name} ${a.id} ${a.description.en} ${a.description.pt} ${(a.category && (a.category.en + " " + a.category.pt)) || ""} ${(a.group && (a.group.en + " " + a.group.pt)) || ""} ${(a.tags || []).map((x) => x.en + " " + x.pt).join(" ")} ${a.author || ""}`));
 const matches = (a, q) => {
   if (!q) return true;
   const alvo = palheiro(a);
@@ -1361,7 +1361,7 @@ function renderFacts() {
   const v = principal && tagOf(principal.image), versao = arq.version || (v && v !== "latest" ? v : null);   // the project's latest release, else the tag the unit pins
   const fato = (k, v) => v ? h("div", { class: "kv" }, h("span", {}, t(k)), h("span", {}, v)) : null;
   fill(caixa,
-    fato("factCategory", a.group && (a.group[S.lang] || a.group.en)),
+    fato("factCategory", a.category && (a.category[S.lang] || a.category.en)),
     fato("factAuthor", a.author),
     fato("factLicense", a.license),
     fato("factStars", a.stars ? new Intl.NumberFormat(S.lang === "pt" ? "pt-BR" : "en", { notation: "compact", maximumFractionDigits: 1 }).format(a.stars) : null),
@@ -1646,7 +1646,7 @@ function renderPanel() {
   decoratePlate($("p-plate"), a, $("p-icon"));
   logoEscuro($("p-plate"), a, $("p-icon"));
   $("p-name").textContent = a.name;
-  $("p-meta").textContent = [gerenciando(a) ? runDot(a)[1] : "", (a.group && a.group[S.lang]) || "", gerenciando(a) ? a.author : ""].filter(Boolean).join(" · ");   // the store card has the developer
+  $("p-meta").textContent = [gerenciando(a) ? runDot(a)[1] : "", (a.category && a.category[S.lang]) || "", gerenciando(a) ? a.author : ""].filter(Boolean).join(" · ");   // the store card has the developer
   // Two screens for one app. The store's (not installed) is about the app itself and about installing it: the long
   // description and the screenshots. The manager's (installed) is about running it: the short description, no screenshots.
   $("panel").classList.toggle("manage", gerenciando(a));

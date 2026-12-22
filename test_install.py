@@ -780,8 +780,8 @@ def scenario_catalog(home):
                  if not (x["icon"] and x["description"]["en"] and x["description"]["pt"]))
     check(not sem, "every app has an icon and both descriptions from the READMEs"
           + (f" (missing: {', '.join(sem)})" if sem else ""))
-    grupos = {x["group"]["en"] for x in apps.values() if x["group"]}
-    check(apps["windows"]["group"] == {"en": "Virtual Machines", "pt": "Máquinas Virtuais"}
+    grupos = {x["category"]["en"] for x in apps.values() if x["category"]}
+    check(apps["windows"]["category"] == {"en": "Virtual Machines", "pt": "Máquinas Virtuais"}
           and all(g and '"' not in g for g in grupos),
           "--catalog takes the category from app.json category, in both languages")
     check(apps[APP]["installed"] and all(u["installed"] for u in apps[APP]["units"]),
@@ -1124,8 +1124,8 @@ def scenario_import(tmp):
     check("ContainerName=zzimp" in texto and "Restart=always" in texto and "NoNewPrivileges=true" in texto, "import: the unit has the repository's skeleton")
     check("Secret=zzimp-web-api-token" in texto, "import: a secret-like variable becomes a secret")
     import manifest as MF
-    from qhui import GRUPOS, TAGS
-    probs = MF.problems(MF.load(ROOT / "apps" / "zzimp"), tuple(GRUPOS), None, tuple(TAGS))
+    from qhui import CATEGORIAS_ACEITAS, TAGS
+    probs = MF.problems(MF.load(ROOT / "apps" / "zzimp"), tuple(CATEGORIAS_ACEITAS), None, tuple(TAGS))
     check(not probs, f"import: the generated app.json is valid {probs}")
     r = run("--import", str(um), "--name", "zzimp", "--prefix", home, expected=1)
     check("already" in r.stdout + r.stderr, "import: the same name twice is refused")

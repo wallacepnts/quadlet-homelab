@@ -70,7 +70,7 @@ de diretório.
 Sem dependências: só a stdlib.
 """
 from qhui import (translator, directives, directives_of, published_port,
-                  ref_parts, FLOATING, GRUPOS, TAGS,
+                  ref_parts, FLOATING, CATEGORIAS_ACEITAS, categoria, grupo_de, TAGS,
                   RECOMMENDED_PODMAN, MIN_PODMAN, BASELINE_PODMAN, QUADLET_KEY_SINCE, parse_version, key_floor,
                   red, yellow, green, dim, bold)
 
@@ -4651,7 +4651,7 @@ def selftest():
     for pasta in APPS.iterdir():
         if pasta.is_dir():
             g = (manifest.load(pasta).get("category") or "").strip()
-            assert not g or g in GRUPOS, (pasta, g)
+            assert not g or g in CATEGORIAS_ACEITAS, (pasta, g)
     for u in APPS.glob("*/*.container"):
         assert not re.search(r"(?m)^#?\s*Label=(homepage|wud)\.", u.read_text()), u
 
@@ -5923,13 +5923,14 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
             "drift": (unit_deriva(s, p) or None) if p else None,
         })
     principal = s.main_unit()
-    # The category is `[store] group` in app.json. Infrastructure with no place in the
+    # The category is `[store] group` in app.json (the group above it, from qhui.TAXONOMIA, is derived). Infrastructure with no place in the
     # catalog's groups (homepage itself, postfix) has none, and says so.
     grupo = s.ini.get("store", "group", fallback="").strip() or None if s.ini.has_section("store") else None
     return {
         "id": d,
         "name": vitrine.get("name", d),
-        "group": {"en": grupo, "pt": GRUPOS.get(grupo, grupo)} if grupo else None,
+        "category": categoria(grupo),
+        "group": grupo_de(grupo),
         # What the app is about across the categories (app.json tags): key and the label in each language.
         "tags": [{"key": k, "en": k.replace("-", " ").capitalize(), "pt": TAGS.get(k, k)}
                  for k in (s.ini.get("store", "tags", fallback="").split(",") if s.ini.has_section("store") else []) if k],

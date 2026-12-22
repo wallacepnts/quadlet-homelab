@@ -65,7 +65,7 @@ belongs in `docs/` (the measured hardening is in `docs/hardening.md`). The panel
 | `video` | no | A video that shows the project (a talk, a tour), an https URL. Shown with the links. |
 | `license` | no | The project's licence, as an SPDX identifier (`MIT`, `AGPL-3.0`, `Apache-2.0`…) or its name when it has none. Shown in the card of the app's store page. |
 | `architectures` | no | `["amd64", "arm64"]`: what the image runs on, when known (the panel asks the registry too). |
-| `category` | no | One of the groups in `qhui.GRUPOS` (the store's categories). Infrastructure with no place among them (homepage, postfix, toolbx) has none. |
+| `category` | no | One of the categories in `qhui.TAXONOMIA` (the store's categories; the group above it comes from the table, never written here). While the apps move over, a category of the old flat list is still accepted. Infrastructure with no place among them (homepage, postfix, toolbx) has none. |
 | `tags` | no | `["network", "privacy"]`: what the app is about, across the categories: at most 5, each one of `TAGS` in `qhui.py` (the store shows them in the app's facts, a click searches for the tag, and the search finds them). The English label is the key in words; the Portuguese one is the table's. |
 | `min_podman` | no | `"6.1"`: a floor above the 6.0 every app already needs, for a unit that uses a Quadlet key newer than that. Never below 6.0 (`check.py` refuses it). |
 | `requires_https` | no | `true`: the app breaks over plain HTTP (a vault, a service worker). The panel warns when it is reached by the local network only. |

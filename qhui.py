@@ -214,6 +214,20 @@ TAXONOMIA = (
 CATEGORIAS = {en: pt for _, _, cats in TAXONOMIA for en, pt in cats}
 GRUPO_DA_CATEGORIA = {en: (g_en, g_pt) for g_en, g_pt, cats in TAXONOMIA for en, _ in cats}
 
+# Until the manifests have moved to TAXONOMIA (STORE-PLAN.md, B5) an app may name a category of either table.
+CATEGORIAS_ACEITAS = tuple(GRUPOS) + tuple(c for c in CATEGORIAS if c not in GRUPOS)
+
+
+def categoria(nome):
+    """The category of an app as the catalog hands it out, {"en", "pt"} (None for infrastructure with none)."""
+    return {"en": nome, "pt": CATEGORIAS.get(nome) or GRUPOS.get(nome, nome)} if nome else None
+
+
+def grupo_de(nome):
+    """The group of a category, {"en", "pt"}: None when the category is still one of the flat list or there is none."""
+    g = GRUPO_DA_CATEGORIA.get(nome)
+    return {"en": g[0], "pt": g[1]} if g else None
+
 
 def arvore(usadas=None):
     """The groups in the site's order, each with its categories: [(group en, group pt, [(category en, category pt), ...]), ...].
@@ -694,6 +708,9 @@ Restart=always
     assert [(g, [c for c, _ in cs]) for g, _, cs in parcial] == [("Notes & knowledge", ["Wikis"]), ("Dev & infrastructure", ["Proxy"])]
     assert arvore(set()) == [], "no app, no group"
 
+    assert categoria("Wikis") == {"en": "Wikis", "pt": "Wikis"} and categoria("Tools") == {"en": "Tools", "pt": "Ferramentas"}
+    assert categoria(None) is None and grupo_de("Tools") is None and grupo_de("Proxy") == {"en": "Dev & infrastructure", "pt": "Dev e infraestrutura"}
+    assert "Tools" in CATEGORIAS_ACEITAS and "Proxy" in CATEGORIAS_ACEITAS and len(CATEGORIAS_ACEITAS) == len(set(CATEGORIAS_ACEITAS))
     print("selftest: ok")
 
 

@@ -67,12 +67,12 @@ global.EventSource = class { constructor(url) { this.url = url; this.closed = fa
 const unidade = (nome, extra = {}) => ({ unit: nome, image: "x:1", installed_image: "x:1", installed: true,
   service: "active", container: "healthy", drift: null, override: false, ...extra });
 const base = { screenshots: ["https://img.example/a.png", "https://img.example/b.png"], id: "homebox", name: "Homebox", icon: "i.svg",
-  group: { en: "Home", pt: "Casa" }, description: { en: "x", pt: "y" }, main_unit: "homebox", installed: true,
+  category: { en: "Home", pt: "Casa" }, group: null, description: { en: "x", pt: "y" }, main_unit: "homebox", installed: true,
   has_login: false, has_env: true, access: { mode: "tailnet", exception: null }, requires: [], asks: { secrets: [], vars: [] },
   web: [{ unit: "homebox", local: null, tailnet: null }], units: [unidade("homebox")] };
-const gitea = { ...base, screenshots: [], id: "gitea", name: "Gitea", group: { en: "Tools", pt: "Ferramentas" }, main_unit: "gitea",
+const gitea = { ...base, screenshots: [], id: "gitea", name: "Gitea", category: { en: "Tools", pt: "Ferramentas" }, group: null, main_unit: "gitea",
   installed: false, has_env: false, web: [], units: [unidade("gitea", { installed: false, installed_image: null, service: null, container: null })] };
-const memos = { ...base, id: "memos", name: "Memos", group: { en: "Productivity", pt: "Produtividade" }, main_unit: "memos",
+const memos = { ...base, id: "memos", name: "Memos", category: { en: "Productivity", pt: "Produtividade" }, group: null, main_unit: "memos",
   screenshots: [], has_env: false, web: [{ unit: "memos", local: null, tailnet: "https://memos.example.ts" }], units: [unidade("memos")] };
 
 const posts = [];
