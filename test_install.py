@@ -785,6 +785,26 @@ def scenario_catalog(home):
           and apps["windows"]["group"] == {"en": "Dev & infrastructure", "pt": "Dev e infraestrutura"}
           and all(g and '"' not in g for g in grupos),
           "--catalog takes the category from app.json category, in both languages")
+    # the tree the panel draws its side bar from: the site's order, only categories with an app, each with its count
+    arv = cat["categories"]
+    contados = {c["en"]: c["count"] for g in arv for c in g["categories"]}
+    check([g["group"]["en"] for g in arv][:2] == ["Media", "Files & documents"] and "Groupware" not in contados
+          and sum(contados.values()) + cat["without_category"] == len(apps)
+          and all(contados[x["category"]["en"]] > 0 for x in apps.values() if x["category"]),
+          "--catalog hands out the categories by group, with the count of each, and the apps that have none")
+    def filtrado(*args):
+        o = json.loads(run("--catalog", "--prefix", home, *args).stdout)
+        return o, {x["id"] for x in o["apps"]}
+    o1, so_wikis = filtrado("--category", "Wikis")
+    o2, so_pt = filtrado("--category", "wikis")
+    o3, grupo = filtrado("--group", "Notas e conhecimento")
+    o4, ambos = filtrado("--group", "Notes & knowledge", "--category", "Proxy")
+    check(so_wikis and so_wikis == so_pt and all(apps[i]["category"]["en"] == "Wikis" for i in so_wikis)
+          and grupo >= so_wikis and all(apps[i]["group"]["en"] == "Notes & knowledge" for i in grupo)
+          and not ambos and o1["categories"] == arv,
+          "--catalog --category and --group filter the apps, in English or Portuguese, and leave the tree whole")
+    check(run("--catalog", "--prefix", home, "--category", "Nope", expected=1).returncode == 1
+          and run("--catalog", "--prefix", home, "--group", "Nope", expected=1).returncode == 1, "--catalog refuses a category or group that does not exist")
     check(apps[APP]["installed"] and all(u["installed"] for u in apps[APP]["units"]),
           "--catalog sees the sandbox install")
     check(not apps[STACK]["installed"], "--catalog does not see what was never installed")

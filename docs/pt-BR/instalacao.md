@@ -129,11 +129,14 @@ Sai com código diferente de zero quando há algo precisando de atenção.
 
 `qh --catalog` dá a mesma resposta em JSON, para uma interface. Ele traz também
 o que a vitrine precisa: nome, ícone e descrição (en/pt), lidos das tabelas dos
-READMEs, a imagem que cada unit fixa e a instalada, mais a categoria, que vem do `category`, os
+READMEs, a imagem que cada unit fixa e a instalada, mais a categoria, que vem do `category`, e o grupo acima dela (`category` e `group`, cada um `{en, pt}`), os
 endereços web e o que a instalação precisa perguntar (secrets `manual` e
 `vars` com o padrão). Só lê. Uma interface montada em cima dele instala com o
 mesmo `qh <app> --apply`, então existe um caminho de instalação, não dois. Para
-restringir, nomeie serviços: `qh --catalog vaultwarden`.
+restringir, nomeie serviços: `qh --catalog vaultwarden`, ou uma categoria ou um grupo (em inglês ou português):
+`qh --catalog --category Wikis`, `qh --catalog --group "Notas e conhecimento"`. A resposta traz também `categories`, a árvore de
+grupos e categorias que têm app, na ordem do awesome-selfhosted, cada uma com a contagem (do catálogo inteiro, seja qual for o
+filtro), e `without_category`, quantos apps não têm categoria.
 
 ## A regra de acesso
 

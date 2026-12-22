@@ -128,11 +128,14 @@ Customize screen, see [tools](./tools.md)); `--update` keeps it and says so.
 
 `qh --catalog` gives the same answer as JSON, for a front end. It also includes
 what the shop window needs: name, icon and description (en/pt), all read from
-the README tables, the image each unit pins and the one installed, plus the category from `category`, the web
+the README tables, the image each unit pins and the one installed, plus the category from `category` and the group above it (`category` and `group`, each `{en, pt}`), the web
 addresses, and what an install has to ask for (`manual` secrets and `vars`
 with their defaults). It is read-only. A front end built on it installs with
 the same `qh <app> --apply`, so there is one install path, not two. Name
-services to narrow it: `qh --catalog vaultwarden`.
+services to narrow it: `qh --catalog vaultwarden`, or name a category or a group (in English or Portuguese):
+`qh --catalog --category Wikis`, `qh --catalog --group "Notes & knowledge"`. The answer also carries `categories`, the tree of groups
+and categories with an app, in the awesome-selfhosted order, each with its count (the whole catalog, whatever the filter), and
+`without_category`, how many apps have none.
 
 ## The access rule
 

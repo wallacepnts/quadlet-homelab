@@ -70,7 +70,7 @@ de diretório.
 Sem dependências: só a stdlib.
 """
 from qhui import (translator, directives, directives_of, published_port,
-                  ref_parts, FLOATING, CATEGORIAS, categoria, grupo_de, TAGS,
+                  ref_parts, FLOATING, CATEGORIAS, TAXONOMIA, arvore, categoria, grupo_de, TAGS,
                   RECOMMENDED_PODMAN, MIN_PODMAN, BASELINE_PODMAN, QUADLET_KEY_SINCE, parse_version, key_floor,
                   red, yellow, green, dim, bold)
 
@@ -6063,7 +6063,31 @@ def run_migration(old_app, apply, prefix=None):
     return 0
 
 
-def show_catalog(apps=None, home=None, opcoes=None):
+def category_filter(category=None, group=None):
+    """(the English names of the categories asked for, or None for all; an error text or None) from --category and --group.
+
+    A name is matched in English or Portuguese without regard to case. --group takes every category of the group;
+    both together keep only the categories that are in both."""
+    def acha(nome, nomes):
+        nome = nome.strip().casefold()
+        return next((en for en, pt in nomes if nome in (en.casefold(), pt.casefold())), None)
+    if not category and not group:
+        return None, None
+    ficam = None
+    if group:
+        g = next((c for en, pt, c in TAXONOMIA if group.strip().casefold() in (en.casefold(), pt.casefold())), None)
+        if g is None:
+            return None, loc("no such group: ") + group + " (" + ", ".join(en for en, _, _ in TAXONOMIA) + ")"
+        ficam = {en for en, _ in g}
+    if category:
+        en = acha(category, [(e, p) for e, p in CATEGORIAS.items()])
+        if en is None:
+            return None, loc("no such category: ") + category
+        ficam = {en} if ficam is None else ficam & {en}
+    return ficam, None
+
+
+def show_catalog(apps=None, home=None, opcoes=None, category=None, group=None):
     """Every service as JSON on stdout: what a front end needs and nothing it must parse.
 
     Read-only, like --status: the store shows this and then calls the same
@@ -6086,9 +6110,23 @@ def show_catalog(apps=None, home=None, opcoes=None):
                     and any(x.glob("*.container")))
     if apps:          # a name asked for that is a store draft (a new instance being customized) is not in apps/: it is read from its own folder
         pastas = sorted({*pastas, *(x for x in apps if not (APPS / x).is_dir() and app_dir(x).is_dir() and any(app_dir(x).glob("*.container")))})
+    ficam, erro = category_filter(category, group)
+    if erro:
+        say(erro)
+        return 1
     en, pt = app_cards(pastas)
     falhas = {} if SANDBOX else unit_failures(sorted(
         u.stem for d in pastas for u in app_dir(d).glob("*.container") if u.stem in ativos))
+    entradas = [catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas, opcoes if len(pastas) == 1 else None) for d in pastas]
+    # The categories with an app, grouped, in the awesome-selfhosted order, each with how many apps it has (the whole catalog, not the filter).
+    contagem = {}
+    for e in entradas:
+        if e["category"]:
+            contagem[e["category"]["en"]] = contagem.get(e["category"]["en"], 0) + 1
+    arvore_loja = [{"group": {"en": g_en, "pt": g_pt}, "categories": [{"en": en_, "pt": pt_, "count": contagem[en_]} for en_, pt_ in cats]}
+                   for g_en, g_pt, cats in arvore(set(contagem))]
+    if ficam is not None:
+        entradas = [e for e in entradas if e["category"] and e["category"]["en"] in ficam]
     saida = {
         "access": saved_access(Path(home) if home else None) or "tailnet",
         "tailnet": bool(tailnet),
@@ -6098,7 +6136,9 @@ def show_catalog(apps=None, home=None, opcoes=None):
         "podman_recommended": RECOMMENDED_PODMAN,
         "podman_outdated": bool(podman_outdated()),
         "oci_runtime": oci_runtime(),
-        "apps": [catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas, opcoes if len(pastas) == 1 else None) for d in pastas],
+        "categories": arvore_loja,
+        "without_category": sum(1 for e in entradas if not e["category"]) if ficam is None else None,
+        "apps": entradas,
     }
     print(json.dumps(saida, ensure_ascii=False, indent=2))
     return 0
@@ -7451,6 +7491,10 @@ def main():
                     help=loc("move an install made under an app the repository split (media-stack) to the apps that replaced it"))
     ap.add_argument("--catalog", action="store_true",
                     help=loc("the services as JSON, for a front end (the app store)"))
+    ap.add_argument("--category", metavar="NAME",
+                    help=loc("with --catalog: only the apps of this category (its name in English or Portuguese)"))
+    ap.add_argument("--group", metavar="NAME",
+                    help=loc("with --catalog: only the apps of the categories of this group (its name in English or Portuguese)"))
     ap.add_argument("--set-access", choices=ACCESS_MODES + ("default",), metavar="MODE",
                     help=loc("save the rule every install and update follows "
                              "(local, tailnet or both), and exit") + "; "
@@ -7650,7 +7694,7 @@ def main():
 
     if a.catalog:
         escolhas = {k: v for k, _, v in (x.partition("=") for x in (a.option or []))} or None       # --catalog APP --option K=V: the units of that choice
-        return show_catalog(a.app or None, a.prefix, escolhas)
+        return show_catalog(a.app or None, a.prefix, escolhas, a.category, a.group)
 
     if a.trials:
         return show_trials(a.prefix)

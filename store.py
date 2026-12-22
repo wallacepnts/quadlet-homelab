@@ -6682,6 +6682,10 @@ def selftest():
             st, _, corpo = pedir("/api/catalog", headers=ok)
             hb = next(a for a in json.loads(corpo)["apps"] if a["id"] == "homebox")
             assert hb["installed"], "the install shows up in the catalog"
+            cat_api = json.loads(corpo)
+            assert hb["category"] == {"en": "Inventory Management", "pt": "Inventário"} and hb["group"] == {"en": "Home & life", "pt": "Casa e vida"}, "the app carries its category and the group above it"
+            assert any(g["group"]["en"] == "Home & life" and any(c["en"] == "Inventory Management" and c["count"] >= 1 for c in g["categories"])
+                       for g in cat_api["categories"]) and "without_category" in cat_api, "and the catalog carries the tree the side bar is drawn from"
             ts = next(a for a in json.loads(corpo)["apps"] if a["id"] == "tsdproxy")
             assert ts["installed"] and hb["requires"] == [], "and the owner came first"
 
