@@ -1650,3 +1650,5 @@ nav#groups button > .i { display: none; }
 .card.store h3.with-stars { display: flex; align-items: center; min-width: 0; }
 .card.store h3.with-stars .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .card.store h3.with-stars .stars-n, .card.store h3.with-stars .badge { flex: none; }
+/* the tags under a store card are plain words, not a bar of another colour across it */
+.card.store .tags .tag { background: transparent; padding-left: 0; padding-right: var(--s-2); }
