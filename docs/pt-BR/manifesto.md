@@ -114,8 +114,9 @@ Infraestrutura sem lugar entre as categorias (homepage, postfix, toolbx, gitea-r
 ## Gerado, não escrito
 
 A tabela de serviços do `README.md` e do `docs/pt-BR/README.md`, entre os marcadores `services:begin` e
-`services:end`, vem de `title`, do arquivo do logo e de `short_desc` (a tabela em português usa o `pt`). O `python3 check.py --readme` a reescreve, e o
-`check.py` reprova quando ela está desatualizada.
+`services:end`, vem de `title`, do arquivo do logo, de `short_desc` e de `category` (a tabela em português usa o `pt`): uma linha de links para os grupos, depois um título
+por grupo e um título e uma tabela por categoria, na ordem de `qhui.TAXONOMIA`, e os apps sem categoria por último, em *Infraestrutura*. Grupo ou
+categoria sem app fica de fora. O `python3 check.py --readme` a reescreve, e o `check.py` reprova quando ela está desatualizada.
 
 ## O que o formato do CasaOS tem e este não
 

@@ -45,7 +45,7 @@ import re
 import sys
 from pathlib import Path
 
-from qhui import valid_template
+from qhui import valid_template, TAXONOMIA
 
 FILE = "app.json"
 
@@ -861,13 +861,17 @@ def expiry(data, name):
 
 TABLE_BEGIN = "<!-- services:begin (generated from apps/*/app.json: python3 check.py --readme) -->"
 TABLE_END = "<!-- services:end -->"
+INFRA = {"en": "Infrastructure", "pt": "Infraestrutura"}      # the apps that sit in no category
 HEAD = {"en": ("Logo", "Application", "Description"), "pt": ("Logo", "Aplicativo", "Descrição")}   # the line itself is English in both
 
 
-def services_table(entries, lang):
-    """The markdown table of every app: logo, name linked to its folder, one-line description.
+def _slug(titulo):
+    """The anchor GitHub gives a heading: lower case, punctuation gone, each space a hyphen ("Files & documents" -> files--documents)."""
+    return re.sub(r"\s", "-", re.sub(r"[^\w\s-]", "", titulo.casefold()))
 
-    `entries` is [(folder name, manifest, logo file name)]; the logo is the file beside the manifest."""
+
+def _table(entries, lang):
+    """The markdown table of some apps: logo, name linked to its folder, one-line description, by title."""
     prefixo = "./apps/" if lang == "en" else "../../apps/"
     cab = HEAD[lang]
     linhas = [f"| {cab[0]} | {cab[1]} | {cab[2]} |", "| --- | --- | --- |"]
@@ -875,6 +879,33 @@ def services_table(entries, lang):
         linhas.append(f'| <img src="{prefixo}{nome}/{icon}" width="48" height="48" alt=""> | '
                       f'[{d["title"]}]({prefixo}{nome}) | {d["short_desc"][lang]} |')
     return "\n".join(linhas)
+
+
+def services_table(entries, lang):
+    """Every app, by group and category (qhui.TAXONOMIA, the awesome-selfhosted order): a heading per group, a heading and a table per category.
+
+    `entries` is [(folder name, manifest, logo file name)]; the logo is the file beside the manifest. A group or category with no app is
+    left out, and the apps with no category (the infrastructure) close the list. A line of links to the groups opens it."""
+    por_categoria = {}
+    for e in entries:
+        por_categoria.setdefault(e[1].get("category"), []).append(e)
+    grupos = []                                     # [(group title, [(category title, count, table)])]
+    for g_en, g_pt, cats in TAXONOMIA:
+        blocos = [((c_en if lang == "en" else c_pt), len(por_categoria[c_en]), _table(por_categoria[c_en], lang))
+                  for c_en, c_pt in cats if c_en in por_categoria]
+        if blocos:
+            grupos.append((g_en if lang == "en" else g_pt, blocos))
+    if None in por_categoria:
+        grupos.append((INFRA[lang], [(None, len(por_categoria[None]), _table(por_categoria[None], lang))]))
+    indice = " · ".join(f"[{g}](#{_slug(g)})" for g, _ in grupos)
+    partes = [indice]
+    for g, blocos in grupos:
+        partes.append(f"### {g}")
+        for c, n, tabela in blocos:
+            if c:
+                partes.append(f"#### {c} ({n})")
+            partes.append(tabela)
+    return "\n\n".join(partes)
 
 
 def splice(readme_text, tabela):
@@ -981,9 +1012,20 @@ def selftest():
     assert expires_problems({"k": {}}) and expires_problems({"k": {"days": 0}}) and expires_problems({"k": {"days": True}})
     assert expires_problems({"k": {"refused": "("}}) and expires_problems({"k": {"days": 9, "warn": 3}}) and expires_problems([])
     assert expiry({"expires": {"k": {"days": 90, "refused": "bad"}}}, "k")[0] == 90 and expiry({}, "k") == (None, None)
-    tab = services_table([("x", d, "icon.svg"), ("a", {**d, "title": "a-first", "short_desc": {"en": "p", "pt": "q"}}, "icon.png")], "pt")
-    assert tab.splitlines()[0] == "| Logo | Aplicativo | Descrição |", tab
-    assert '<img src="../../apps/a/icon.png"' in tab.splitlines()[2] and "[a-first](../../apps/a) | q |" in tab.splitlines()[2], tab
+    e1 = ("x", {**d, "category": "Wikis"}, "icon.svg")
+    e2 = ("a", {**d, "category": "Wikis", "title": "a-first", "short_desc": {"en": "p", "pt": "q"}}, "icon.png")
+    e3 = ("z", {**d, "category": "Proxy", "title": "Zed"}, "icon.svg")
+    e4 = ("i", {k: v for k, v in d.items() if k != "category"} | {"title": "Infra"}, "icon.svg")
+    tab = services_table([e1, e2, e3, e4], "pt")
+    linhas = tab.splitlines()
+    assert linhas[0] == "[Notas e conhecimento](#notas-e-conhecimento) · [Dev e infraestrutura](#dev-e-infraestrutura) · [Infraestrutura](#infraestrutura)", linhas[0]
+    assert "### Notas e conhecimento" in linhas and "#### Wikis (2)" in linhas and "#### Proxy (1)" in linhas and "### Infraestrutura" in linhas
+    assert linhas.index("### Notas e conhecimento") < linhas.index("### Dev e infraestrutura") < linhas.index("### Infraestrutura"), "the site's order, the infrastructure last"
+    assert "| Logo | Aplicativo | Descrição |" in linhas and "Media" not in tab, "a group with no app is left out"
+    ordem = [l for l in linhas if l.startswith("| <img")]
+    assert 'src="../../apps/a/icon.png"' in ordem[0] and "[a-first](../../apps/a) | q |" in ordem[0], ordem
+    assert _slug("Files & documents") == "files--documents" and _slug("Mídia") == "mídia"
+    assert "#### " not in services_table([e4], "en").split("### Infrastructure")[1], "the infrastructure has no category heading"
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         pasta = Path(tmp)

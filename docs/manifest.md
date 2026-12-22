@@ -126,8 +126,9 @@ Infrastructure with no place among the categories (homepage, postfix, toolbx, gi
 ## Generated, not written
 
 The services table in `README.md` and `docs/pt-BR/README.md`, between the `services:begin` and
-`services:end` markers, comes from `title`, the logo file and `short_desc`. `python3 check.py --readme` rewrites it, and
-`check.py` fails when it is out of date.
+`services:end` markers, comes from `title`, the logo file, `short_desc` and `category`: a line of links to the groups, then a heading per group and a
+heading and a table per category, in the order of `qhui.TAXONOMIA`, the apps with no category last, under *Infrastructure*. A group or
+category with no app is left out. `python3 check.py --readme` rewrites it, and `check.py` fails when it is out of date.
 
 ## What the CasaOS format has that this does not
 
