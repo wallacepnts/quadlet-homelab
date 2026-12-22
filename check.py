@@ -24,7 +24,7 @@ import manifest
 import svcwidgets
 import instances
 from qhui import (translator, directives, directives_of, published_port, format_unit,
-                  red, yellow, green, dim, CATEGORIAS, ICONES, ICONES_TOPO, TAGS, valid_template, ENV_TYPES, ENV_TYPE_LINE, env_value_problem,
+                  red, yellow, green, dim, CATEGORIAS, ICONES, ICONES_TOPO, ICONES_FICHA, TAGS, valid_template, ENV_TYPES, ENV_TYPE_LINE, env_value_problem,
                   MIN_PODMAN, BASELINE_PODMAN, QUADLET_KEY_SINCE, parse_version, key_floor)
 
 PT = {
@@ -863,7 +863,7 @@ def category_problems(app, category):
 def check_icons():
     """Every icon qhui.ICONES names (groups, categories, kinds) has its `.i-ph-<name>` rule in the store's stylesheet."""
     css = (ROOT / "store" / "style.css").read_text()
-    for nome in sorted(set(ICONES.values()) | set(ICONES_TOPO.values())):
+    for nome in sorted(set(ICONES.values()) | set(ICONES_TOPO.values()) | set(ICONES_FICHA.values())):
         if f".i-ph-{nome} " not in css:
             error("icons", f"store/style.css has no .i-ph-{nome} rule (qhui.ICONES names it; Phosphor, regular weight)")
 

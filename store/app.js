@@ -1067,13 +1067,16 @@ function etiquetasLoja(a) {
   return [groupOf(a), ...(a.installed ? [] : needs(a).map((x) => t("needsTag")(x.name))), ...(banco ? [t("tagDb")] : [])].slice(0, 3);
 }
 
+// 25414 -> "25k", 1530 -> "1.5k" (the card is narrow; the facts of the app give the whole number).
+const estrelasCurtas = (n) => new Intl.NumberFormat(S.lang === "pt" ? "pt-BR" : "en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+
 function storeCard(a) {
   const motivo = a.installed || a.deprecated ? null : indisponivel(a);
   return h("div", { class: `card store${motivo ? " off" : ""}`,
     onmouseenter: (ev) => mostrarCartaoLoja(ev.currentTarget || ev.target, a), onmouseleave: (ev) => agendarOcultar(ev) },
     h("button", { type: "button", class: "store-open", "aria-label": a.name, onclick: () => { ocultarCartao(); openPanel(a.id, true, "store"); } }),
     iconPlate(a, "lg"),
-    h("div", { class: "tx" }, h("h3", {}, a.name, a.deprecated ? h("span", { class: "badge warn" }, a.installed ? `${t("deprecatedBadge")} · ${t("installedBadge")}` : t("deprecatedBadge")) : null),
+    h("div", { class: "tx" }, h("h3", { class: "with-stars" }, h("span", { class: "nm" }, a.name), a.stars ? h("span", { class: "stars-n", title: `${t("factStars")}: ${new Intl.NumberFormat(S.lang === "pt" ? "pt-BR" : "en").format(a.stars)}` }, icone("ph-star"), estrelasCurtas(a.stars)) : null, a.deprecated ? h("span", { class: "badge warn" }, a.installed ? `${t("deprecatedBadge")} · ${t("installedBadge")}` : t("deprecatedBadge")) : null),
       h("p", { class: "desc" }, plain(a.description[S.lang] || a.description.en))),
     h("div", { class: "tags" }, ...etiquetasLoja(a).map((x) => h("span", { class: "tag", title: x }, x))),
     h("button", { type: "button", class: "more", title: t("moreLabel"), "aria-label": `${t("moreLabel")} ${a.name}`, onclick: (ev) => { ev.stopPropagation(); ocultarCartao(); storeMenu(ev.currentTarget || ev.target, a); } }, "···"),
@@ -1435,19 +1438,21 @@ function renderFacts() {
   const todas = [...ordem.filter((x) => roda.includes(x)), ...roda.filter((x) => !ordem.includes(x)).sort()];   // the usual ones first, then the rest
   const principal = a.units.find((u) => u.unit === a.main_unit) || a.units[0];
   const v = principal && tagOf(principal.image), versao = arq.version || (v && v !== "latest" ? v : null);   // the project's latest release, else the tag the unit pins
-  const fato = (k, v) => v ? h("div", { class: "kv" }, h("span", {}, t(k)), h("span", {}, v)) : null;
+  const ICONE = { factCategory: "folders", factAuthor: "user", factLicense: "scales", factStars: "star", factSize: "download-simple", factArch: "cpu", factVersion: "tag",
+    factUpdated: "clock-counter-clockwise", factRequires: "plugs", factAccess: "lock-simple", factTags: "hash" };      // qhui.ICONES_FICHA
+  const fato = (k, v) => v ? h("div", { class: "kv" }, h("span", { class: "k" }, ICONE[k] ? icone(`ph-${ICONE[k]}`) : null, t(k)), h("span", {}, v)) : null;
   fill(caixa,
     fato("factCategory", a.category && trilha(a)),
     fato("factAuthor", a.author),
     fato("factLicense", a.license),
-    fato("factStars", a.stars ? new Intl.NumberFormat(S.lang === "pt" ? "pt-BR" : "en", { notation: "compact", maximumFractionDigits: 1 }).format(a.stars) + (a.stars_delta > 0 ? ` (+${a.stars_delta}${S.trendSince ? ` · ${t("since")(S.trendSince)}` : ""})` : "") : null),
+    fato("factStars", a.stars ? new Intl.NumberFormat(S.lang === "pt" ? "pt-BR" : "en").format(a.stars) + (a.stars_delta > 0 ? ` (+${a.stars_delta}${S.trendSince ? ` · ${t("since")(S.trendSince)}` : ""})` : "") : null),
     fato("factSize", arq.download ? `${sizeOf(arq.download)}` : null),
     fato("factArch", roda.length ? todas.join(", ") : null),
     fato("factVersion", versao),
     fato("factUpdated", arq.updated ? dataCurta(arq.updated) : null),
     fato("factRequires", requer(a)),
     fato("factAccess", acesso(a)),
-    a.tags && a.tags.length ? h("div", { class: "kv tags-kv" }, h("span", {}, t("factTags")),
+    a.tags && a.tags.length ? h("div", { class: "kv tags-kv" }, h("span", { class: "k" }, icone("ph-hash"), t("factTags")),
       h("span", { class: "tag-chips" }, ...a.tags.map((x) => h("button", { type: "button", class: "tag tag-chip", title: t("tagSearch"), onclick: () => buscarTag(x) }, x[S.lang] || x.en)))) : null);
 }
 // A tag chip searches the store for that tag: the panel closes and the list shows the apps that carry it.

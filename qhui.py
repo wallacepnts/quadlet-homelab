@@ -341,6 +341,9 @@ ICONES = {
 }
 # The entries above the groups in the store's side bar: all apps, new on the list, trending this month.
 ICONES_TOPO = {"all": "squares-four", "new": "sparkle", "trending": "trend-up"}
+# The icon of each line of an app's facts (the card beside it in the store).
+ICONES_FICHA = {"category": "folders", "author": "user", "license": "scales", "stars": "star", "size": "download-simple", "arch": "cpu", "version": "tag",
+                "updated": "clock-counter-clockwise", "requires": "plugs", "access": "lock-simple", "tags": "hash"}
 # Derived: a kind -> its category; the kinds are categories too (a manifest's `category` may name one), in the group of their category.
 PAI = {sub: pai for pai, subs in SUBCATEGORIAS.items() for sub, _ in subs}
 for _pai, _subs in SUBCATEGORIAS.items():
