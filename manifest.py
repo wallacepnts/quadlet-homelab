@@ -401,6 +401,9 @@ def variant_problems(data, folder=None):
     return erros
 
 
+HOST_FEATURES = ("nvidia-gpu",)     # what a value can ask of the host (`requires`): the engine looks (`install.host_has`), the store warns
+
+
 def option_problems(data, folder=None):
     """What is wrong with `options`, as a list.
 
@@ -446,10 +449,12 @@ def option_problems(data, folder=None):
             if not isinstance(v, dict):
                 erros.append(f"{ov} must be an object")
                 continue
-            for k in set(v) - {"label", "units", "secrets", "image_suffix", "image"}:
+            for k in set(v) - {"label", "units", "secrets", "image_suffix", "image", "requires"}:
                 erros.append(f"{ov}: unknown key {k!r}")
             if not _text_ok(v.get("label")):
                 erros.append(f'{ov}: "label" is required (a text, or {{"en": "...", "pt": "..."}})')
+            if "requires" in v and v["requires"] not in HOST_FEATURES:
+                erros.append(f'{ov}: "requires" is one of {", ".join(HOST_FEATURES)}')
             for k in ("units", "secrets"):
                 if k in v and not (isinstance(v[k], list) and all(isinstance(x, str) and x for x in v[k])):
                     erros.append(f'{ov}: "{k}" is a list of names')

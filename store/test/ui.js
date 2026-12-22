@@ -1754,6 +1754,21 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
   gt.options = []; gt.installed = false;
   api.openPanel("gitea"); await esperar(30);
   confere($("p-options").hidden === true, "sem opções: nada");
+  // a value that needs the host (an NVIDIA GPU set up for containers) warns while the host lacks it, and not once it has it
+  gt.options = [{ key: "gpu", question: "Where?", default: "cpu", chosen: "cpu",
+                  values: [{ value: "cpu", label: "CPU" }, { value: "nvidia", label: "GPU", requires: "nvidia-gpu", available: false }] }];
+  api.openPanel("gitea"); await esperar(30);
+  porTexto($("p-actions"), "Instalar")[0].listeners.click(); await esperar(100);
+  { const sel = [...$("p-form").walk()].find((e) => e.tag === "select" && e.attrs["data-option"] === "gpu");
+    const aviso = () => [...$("p-form").walk()].find((e) => e.attrs && e.attrs.role === "alert" && /CDI/.test(e.textContent));
+    confere(aviso() && aviso().hidden === true, "a opção que exige GPU não avisa enquanto não é a escolhida");
+    sel.value = "nvidia"; sel.listeners.change(); 
+    confere(aviso().hidden === false, "escolher a GPU num host sem ela avisa");
+    gt.options[0].values[1].available = true; api.openPanel("gitea"); await esperar(30);
+    porTexto($("p-actions"), "Instalar")[0].listeners.click(); await esperar(100);
+    const sel2 = [...$("p-form").walk()].find((e) => e.tag === "select" && e.attrs["data-option"] === "gpu"); sel2.value = "nvidia"; sel2.listeners.change();
+    confere(aviso().hidden === true, "com a GPU configurada no host não avisa"); }
+  gt.options = [];
   $("panel").open = false;
 
   // the panel on its own: settings, update everything, delete the data

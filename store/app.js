@@ -2180,6 +2180,11 @@ function buildForm(a, action, file = "") {
         ...o.values.map((v) => h("option", { value: v.value, selected: v.value === o.chosen }, askText(v.label))));
       sel.value = o.chosen;
       campos.push(h("label", {}, `${askText(o.question)} `, sel));
+      // A value that needs something of the host (an NVIDIA GPU set up for containers) warns while the host lacks it
+      const falta = h("p", { class: "note warn", role: "alert", hidden: true }, t("hostLacks")(o.values.map((v) => v.requires).find(Boolean)));
+      const confere = () => { const v = o.values.find((x) => x.value === sel.value); falta.hidden = !(v && v.requires && v.available === false); };
+      sel.addEventListener("change", confere); confere();
+      campos.push(falta);
     }
   }
   if (action === "install") {

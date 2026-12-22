@@ -1606,6 +1606,28 @@ def scenario_sandbox_agents(tmp):
     run("--sandbox", "rm", "cx", "--apply", "--prefix", home)
 
 
+def scenario_requires(tmp):
+    """An option value that `requires` the NVIDIA GPU: warned about when the host has no CDI spec, quiet when it has."""
+    with tempfile.TemporaryDirectory() as raiz:
+        check(not I.host_has("nvidia-gpu", raiz), "an empty root has no NVIDIA CDI spec")
+        (Path(raiz) / "etc/cdi").mkdir(parents=True)
+        (Path(raiz) / "etc/cdi/nvidia.yaml").write_text("cdiVersion: 0.5.0\n")
+        check(I.host_has("nvidia-gpu", raiz), "a CDI spec in /etc/cdi is the NVIDIA GPU")
+    s = I.Service("comfyui", prefix=str(tmp), options={"gpu": "nvidia"})
+    antes = I.host_has
+    try:
+        I.host_has = lambda f, root="/": False
+        check(I.unmet_requirements(s) == [("gpu", "nvidia", "nvidia-gpu")], "the GPU value is unmet on a host without the spec")
+        _, avisos = I.plan_install(s, "x")
+        check(any("CDI" in a for a in avisos), "and the install warns about it")
+        s2 = I.Service("comfyui", prefix=str(tmp), options={"gpu": "cpu"})
+        check(I.unmet_requirements(s2) == [], "the CPU value needs nothing")
+        I.host_has = lambda f, root="/": True
+        check(I.unmet_requirements(s) == [], "and nothing is unmet once the host has it")
+    finally:
+        I.host_has = antes
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         home, out = str(Path(tmp) / "home"), str(Path(tmp) / "backups")
@@ -1647,6 +1669,7 @@ def main():
         print("backup exclude:");      scenario_backup_exclude(tmp)
         print("stopped on purpose:");  scenario_stopped(tmp)
         print("version pins:");        scenario_pins(tmp)
+        print("host requirements:");  scenario_requires(tmp)
         print("trials:");              scenario_trial(tmp)
         print("recovery:");           scenario_recovery(tmp)
 

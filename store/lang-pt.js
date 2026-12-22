@@ -131,6 +131,7 @@ T.pt = {
     alertKinds: { failed: "Unit falhou", unhealthy: "Container unhealthy", restart_loop: "Loop de reinício", backup: "Backup falhou",
                   update: "Versão nova do projeto", disk: "Disco cheio" },
     alertSave: "Salvar alertas", alertTest: "Enviar teste", alertSaved: "Alertas salvos.", alertTested: "Teste enviado.",
+    hostLacks: (x) => `O host não tem ${x === "nvidia-gpu" ? "GPU NVIDIA configurada para containers (sem spec CDI: instale o NVIDIA Container Toolkit e rode nvidia-ctk cdi generate)" : x}. O app não vai subir com esta escolha.`,
     optionsTitle: "Opções de instalação", optionLocked: "escolhido na instalação; mudar move os dados (remova o app com os dados e instale de novo)",
     newInstance: "Nova instância", customizeInstance: "Personalizar a instância",
     instanceOf: (b) => `instância de ${b}`,

@@ -22,6 +22,7 @@
       "default": "nvidia",
       "values": {
         "nvidia": {
+          "requires": "nvidia-gpu",
           "label": {
             "en": "NVIDIA GPU (needs the NVIDIA Container Toolkit on the host)",
             "pt": "GPU NVIDIA (precisa do NVIDIA Container Toolkit no host)"

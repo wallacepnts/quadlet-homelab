@@ -51,6 +51,7 @@
           "units": ["beszel-agent"]
         },
         "nvidia": {
+          "requires": "nvidia-gpu",
           "label": {
             "en": "The agent that also reads an NVIDIA GPU (the -nvidia image; needs the NVIDIA Container Toolkit on the host)",
             "pt": "O agente que também lê uma GPU NVIDIA (a imagem -nvidia; precisa do NVIDIA Container Toolkit no host)"

@@ -297,6 +297,8 @@ PT = {
     'the backup leaves out': 'o backup deixa de fora',
     'they rebuild themselves; the restore recreates the empty folders': 'eles se refazem; a restauração recria as pastas vazias',
     '[backup] exclude matches nothing here:': '[backup] exclude não casa com nada aqui:',
+    "the host has no NVIDIA GPU set up for containers (no CDI spec: install the NVIDIA Container Toolkit and run `nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml`); the unit will not start until then":
+        "o host não tem GPU NVIDIA configurada para containers (sem spec CDI: instale o NVIDIA Container Toolkit e rode `nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml`); a unit não sobe até lá",
     'could not find the version to pin: ': 'não achei a versão para fixar: ',
     'with --update: also move each image to its latest release (a major jump needs --major)': 'com --update: leva também cada imagem à última release (um salto de major exige --major)',
     'with --update --latest: allow the jump to a new major version': 'com --update --latest: permite o salto para uma versão major nova',
@@ -1661,6 +1663,25 @@ def parse_choices(itens):
     return saida
 
 
+def host_has(feature, root="/"):
+    """Whether the host has what an option value `requires` (manifest.HOST_FEATURES). `nvidia-gpu`: a CDI spec for the NVIDIA devices
+    (`nvidia-ctk cdi generate`), which is what `AddDevice=nvidia.com/gpu=all` needs."""
+    if feature == "nvidia-gpu":
+        return any((Path(root) / d / n).exists() for d in ("etc/cdi", "var/run/cdi") for n in ("nvidia.yaml", "nvidia.json"))
+    return True
+
+
+def unmet_requirements(s):
+    """`[(option, value, feature)]` of the chosen option values whose host requirement is not met."""
+    saida = []
+    for chave, o in (s.manifest.get("options") or {}).items():
+        escolhido = s.options.get(chave)
+        feature = (o["values"].get(escolhido) or {}).get("requires")
+        if feature and not host_has(feature):
+            saida.append((chave, escolhido, feature))
+    return saida
+
+
 def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
                  href_local=False, ask_secrets=False, choices=None):
     steps = []      # (description, callable, or None when it is only a warning)
@@ -1668,6 +1689,9 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
     razao = deprecation(s.ini)
     if razao:
         warnings.append("this service is marked deprecated: " + razao["pt" if qhui.PTBR else "en"])
+
+    for chave, valor, _ in unmet_requirements(s):
+        warnings.append(f"{chave}={valor}: " + loc("the host has no NVIDIA GPU set up for containers (no CDI spec: install the NVIDIA Container Toolkit and run `nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml`); the unit will not start until then"))
 
     pins, sem_versao = image_pins(s)
     if sem_versao:
@@ -5956,7 +5980,8 @@ def catalog_entry(d, home, tailnet, en, pt, ativos, saude, falhas=None, opcoes=N
         "architectures": vitrine.get("architectures"),
         # An install choice the developer offers (app.json options): asked on the first install, read-only after.
         "options": [{"key": k, "question": o["question"], "default": o["default"], "chosen": s.options[k], "group": o.get("group"),
-                     "values": [{"value": n, "label": v["label"], "image_suffix": v.get("image_suffix", ""), "units": v.get("units", [])} for n, v in o["values"].items()]}
+                     "values": [{"value": n, "label": v["label"], "image_suffix": v.get("image_suffix", ""), "units": v.get("units", []),
+                                 "requires": v.get("requires"), "available": host_has(v["requires"]) if v.get("requires") else True} for n, v in o["values"].items()]}
                     for k, o in (s.manifest.get("options") or {}).items()],
         "instance_of": (s.manifest.get("instance") or {}).get("of"),
         "icon_cfg": s.manifest.get("icon") or None,

@@ -131,6 +131,7 @@ T.en = {
     alertKinds: { failed: "Unit failed", unhealthy: "Container unhealthy", restart_loop: "Restart loop", backup: "Backup failed",
                   update: "New upstream release", disk: "Disk almost full" },
     alertSave: "Save alerts", alertTest: "Send a test", alertSaved: "Alerts saved.", alertTested: "Test sent.",
+    hostLacks: (x) => `The host has no ${x === "nvidia-gpu" ? "NVIDIA GPU set up for containers (no CDI spec: install the NVIDIA Container Toolkit and run nvidia-ctk cdi generate)" : x}. The app will not start with this choice.`,
     optionsTitle: "Install options", optionLocked: "chosen at the install; changing it moves the data (remove the app with its data and install again)",
     newInstance: "New instance", customizeInstance: "Customize the instance",
     instanceOf: (b) => `instance of ${b}`,
