@@ -287,6 +287,10 @@ function trialWhen(tr) {
 const depReason = (a) => (a.deprecated ? a.deprecated[S.lang] || a.deprecated.en : null);
 
 const groupOf = (app) => (app.category ? app.category[S.lang] : t("other"));
+// "Group › Category" as one line (the category alone for an app with no group, "Other" for one with none).
+const trilha = (a) => (a.category ? (a.group ? `${nomeDe(a.group)} › ${nomeDe(a.category)}` : nomeDe(a.category)) : t("other"));
+// Where the app's category sits in the awesome-selfhosted order (the side bar's), the apps with none last.
+const posCategoria = (a) => { let i = 0; for (const g of S.tree) for (const c of g.categories) { if (a.category && c.en === a.category.en) return i; i += 1; } return 1e6; };
 // The choice in the store's side bar: null (all), {g: group} (every category of a group), {c: category} or {none: true} (the apps with no
 // category). The names are the English ones, so the choice survives a change of language.
 const nomeDe = (o) => o[S.lang] || o.en;
@@ -894,7 +898,7 @@ function mostrarCartao(alvo, a) {
     const linha = (k, v) => v ? [h("dt", {}, k), h("dd", {}, v)] : [];
     fill(el, h("h4", {}, a.name),
       h("dl", {}, ...linha(t("capState"), h("span", { class: "cap-state", title: runDot(a)[1] }, h("i", { class: `led ${cor}`, "aria-hidden": "true" }), ` ${estado}`)), ...linha(t("capUsing"), res),
-        ...linha(t("capVersion"), principal ? `${tagOf(principal.installed_image)}${novo ? ` → ${S.upd[novo.unit].there}` : ""}` : ""), ...linha(t("capCategory"), groupOf(a))),
+        ...linha(t("capVersion"), principal ? `${tagOf(principal.installed_image)}${novo ? ` → ${S.upd[novo.unit].there}` : ""}` : ""), ...linha(t("capCategory"), trilha(a))),
       h("div", { class: "cap-btns" },
         h("button", { type: "button", class: "go", onclick: () => { ocultarCartao(); if (url) { touchRecent(a.id); window.open(url, "_blank", "noopener"); } else openPanel(a.id); } }, url ? t("open") : t("manage")),
         h("button", { type: "button", onclick: () => { ocultarCartao(); control(a, rodando ? "stop" : "play"); } }, rodando ? t("stopApp") : t("ctxStart")),
@@ -1041,7 +1045,7 @@ function storeCard(a) {
     iconPlate(a, "lg"),
     h("div", { class: "tx" }, h("h3", {}, a.name, a.deprecated ? h("span", { class: "badge warn" }, a.installed ? `${t("deprecatedBadge")} · ${t("installedBadge")}` : t("deprecatedBadge")) : null),
       h("p", { class: "desc" }, plain(a.description[S.lang] || a.description.en))),
-    h("div", { class: "tags" }, ...etiquetasLoja(a).map((x) => h("span", { class: "tag" }, x))),
+    h("div", { class: "tags" }, ...etiquetasLoja(a).map((x) => h("span", { class: "tag", title: x }, x))),
     h("button", { type: "button", class: "more", title: t("moreLabel"), "aria-label": `${t("moreLabel")} ${a.name}`, onclick: (ev) => { ev.stopPropagation(); ocultarCartao(); storeMenu(ev.currentTarget || ev.target, a); } }, "···"),
     a.deprecated ? null : botaoLoja(a));
 }
@@ -1192,7 +1196,7 @@ function renderGrid() {
   if (!meus) {
     const chave = { installed: (a) => (a.installed ? 0 : 1), notinstalled: (a) => (a.installed ? 1 : 0), category: () => 0,
       added: (a) => -(a.added || 0), popular: (a) => -(a.stars || 0), update: (a) => (hasUpdate(a) ? 0 : 1) }[S.storeOrder] || (() => 0);
-    shown.sort((x, y) => chave(x) - chave(y) || (S.storeOrder === "category" ? groupOf(x).localeCompare(groupOf(y), S.lang) : 0) || x.name.localeCompare(y.name, S.lang));
+    shown.sort((x, y) => chave(x) - chave(y) || (S.storeOrder === "category" ? posCategoria(x) - posCategoria(y) : 0) || x.name.localeCompare(y.name, S.lang));
   }
   if (meus) {
     const uso = (a, k) => { const r = resources(a); return r ? r[k] : -1; };
@@ -1401,7 +1405,7 @@ function renderFacts() {
   const v = principal && tagOf(principal.image), versao = arq.version || (v && v !== "latest" ? v : null);   // the project's latest release, else the tag the unit pins
   const fato = (k, v) => v ? h("div", { class: "kv" }, h("span", {}, t(k)), h("span", {}, v)) : null;
   fill(caixa,
-    fato("factCategory", a.category && (a.category[S.lang] || a.category.en)),
+    fato("factCategory", a.category && trilha(a)),
     fato("factAuthor", a.author),
     fato("factLicense", a.license),
     fato("factStars", a.stars ? new Intl.NumberFormat(S.lang === "pt" ? "pt-BR" : "en", { notation: "compact", maximumFractionDigits: 1 }).format(a.stars) : null),
@@ -1686,7 +1690,7 @@ function renderPanel() {
   decoratePlate($("p-plate"), a, $("p-icon"));
   logoEscuro($("p-plate"), a, $("p-icon"));
   $("p-name").textContent = a.name;
-  $("p-meta").textContent = [gerenciando(a) ? runDot(a)[1] : "", (a.category && a.category[S.lang]) || "", gerenciando(a) ? a.author : ""].filter(Boolean).join(" · ");   // the store card has the developer
+  $("p-meta").textContent = [gerenciando(a) ? runDot(a)[1] : "", (a.category && trilha(a)) || "", gerenciando(a) ? a.author : ""].filter(Boolean).join(" · ");   // the store card has the developer
   // Two screens for one app. The store's (not installed) is about the app itself and about installing it: the long
   // description and the screenshots. The manager's (installed) is about running it: the short description, no screenshots.
   $("panel").classList.toggle("manage", gerenciando(a));

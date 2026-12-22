@@ -2255,6 +2255,19 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     aGitea.added = 300; aMemos.added = 100; aHome.added = 200; api.S.storeOrder = "added"; api.renderGrid();
     const ordem = grade.kids.filter((x) => x.attrs && /card store/.test(x.attrs.class)).map((x) => /Gitea/.test(x.textContent) ? "g" : /Memos/.test(x.textContent) ? "m" : "h").join("");
     confere(ordem === "ghm", `Loja: ordenar por adicionados recentemente (${ordem})`);
+    api.S.storeOrder = "category"; api.renderGrid();
+    const porCat = grade.kids.filter((x) => x.attrs && /card store/.test(x.attrs.class)).map((x) => /Gitea/.test(x.textContent) ? "g" : /Memos/.test(x.textContent) ? "m" : "h").join("");
+    confere(porCat === "mhg", `Loja: ordenar por categoria segue a ordem do awesome-selfhosted, não a alfabética (${porCat})`);
+    const tagsCartao = [...grade.walk()].filter((e) => e.tag === "span" && cls(e) === "tag");
+    confere(tagsCartao.some((e) => /^Inventário$/.test(e.textContent) && e.attrs.title === "Inventário"), "Loja: a etiqueta do cartão é a categoria, com o nome inteiro no título");
+    for (const [busca, quem] of [["inventario", "Homebox"], ["casa e vida", "Homebox"], ["notas e conhecimento", "Memos"], ["note-taking", "Memos"], ["dev e infra", "Gitea"]]) {
+      api.S.search = busca; api.renderGrid();
+      confere(grade.textContent.includes(quem) && grade.kids.filter((x) => x.attrs && /card store/.test(x.attrs.class)).length === 1, `Loja: a busca por '${busca}' acha pelo nome da categoria ou do grupo (${quem})`);
+    }
+    api.S.search = "";
+    api.openPanel("homebox", true, "store"); await esperar(50);
+    confere(/Casa e vida › Inventário/.test($("p-meta").textContent + $("panel").textContent), "painel do app: a linha de fatos mostra grupo › categoria");
+    $("panel").open = false;
     api.S.storeOrder = "name";
     // the shelf of the newest and the columns
     api.renderHome();
