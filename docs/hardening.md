@@ -912,6 +912,10 @@ The default is the project's compose: the all-in-one image plus MongoDB 8.0. `Dr
 
 One image with s6, SQLite and two Node processes running as `node`. `CHOWN`, `SETUID` and `SETGID` are needed to start, and `KILL` to stop (without it, SIGKILL after 20 s). `ReadOnly=true` was not tried.
 
+### chromeos
+
+`dockurr/chromeos` (ChromeOS Flex in a QEMU VM), the same family as the Windows and macOS VMs, so it keeps Podman's default capabilities plus `NET_ADMIN` and no `DropCapability` (see the table). Installed through `qh` (2026-12-22): the container downloaded the Flex recovery image (stable 16868.39.0, 1.3 GB), QEMU started with `accel=kvm` (`/dev/kvm` works), and a screenshot taken through QEMU's monitor socket showed ChromeOS Flex at its "Welcome" screen, so the VM boots. **`/dev/dri` is passed but the VM does not use it on this host**: the only render node (`renderD128`) is the NVIDIA card's, and the image says `NVIDIA GPU at /dev/dri/renderD128 cannot be used for hardware rendering because the NVIDIA EGL driver is not available in the container; falling back`: QEMU runs `virtio-vga` without GL, drawing in software. `GPU=Y` only helps on an Intel or AMD render node (Mesa in the image). The password of the viewer is the `chromeos-password` secret (user `admin`).
+
 ### collabora
 
 One capability, `SYS_CHROOT`. Collabora runs each document in its own chroot
