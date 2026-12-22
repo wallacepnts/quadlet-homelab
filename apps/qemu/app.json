@@ -16,6 +16,7 @@
   "architectures": ["amd64"],
   "category": "Self-Hosting Platforms",
   "tags": ["virtual-machine"],
+  "secrets": { "qemu-modeset": "shell echo Y" },
   "choices": {
     "BOOT": {
       "question": "Which OS to install (downloaded on first boot)",
@@ -45,6 +46,28 @@
         { "value": "centos", "label": "CentOS — 7.0 GB" },
         { "value": "custom", "label": "My own ISO — you choose the file here" }
       ]
+    }
+  },
+  "options": {
+    "gpu": {
+      "question": { "en": "How should the VM draw its screen?", "pt": "Como a VM deve desenhar a tela?" },
+      "default": "auto",
+      "values": {
+        "auto": {
+          "label": {
+            "en": "What the image detects: hardware rendering on an Intel or AMD render node, software on anything else (the default); only a guest with a VirtIO GPU driver (a Linux desktop) uses it",
+            "pt": "O que a imagem detecta: renderização por hardware num render node Intel ou AMD, por software em qualquer outro (o padrão); só um guest com driver VirtIO GPU (um desktop Linux) usa"
+          }
+        },
+        "nvidia": {
+          "label": {
+            "en": "On an NVIDIA GPU (needs the NVIDIA Container Toolkit on the host)",
+            "pt": "Numa GPU NVIDIA (precisa do NVIDIA Container Toolkit no host)"
+          },
+          "requires": "nvidia-gpu",
+          "secrets": ["qemu-modeset"]
+        }
+      }
     }
   },
   "variants": {
