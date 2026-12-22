@@ -694,7 +694,7 @@ Measured by exercising each app with `DropCapability=ALL`, then taking each capa
 - **`proxmox-backup`** (login, backup, restore, garbage collection): `chpasswd` fails without `CHOWN`, the proxy exits without `KILL`, Postfix needs `DAC_OVERRIDE`, `FOWNER`, `SETUID`, `SETGID`, `NET_BIND_SERVICE` (port 25) and `SYS_CHROOT` (without it the server is up but mail fails).
 - **`nuvio-db`**: without `CHOWN` `chown: /var/lib/postgresql/data: Operation not permitted`; without `DAC_OVERRIDE` the second start fails; without `SETUID`/`SETGID` `failed switching to "postgres"`; `FOWNER` is kept for the `chmod` of the data folder. `KILL` is not needed.
 - **`toolbx-*`**: the shell itself needs none; the six are for installing packages with `podman exec --user root`. `apt`, `pacman` and `dnf` fail without `DAC_OVERRIDE` (and, on Ubuntu and Arch, without `CHOWN`, `SETUID`, `SETGID`), `httpd` without `SETFCAP` (file capabilities), `postgresql` without `FOWNER`.
-- **`beszel-agent-nvidia`** stays unmeasured: there is no GPU here.
+- **`beszel-agent-nvidia`**, measured on a GTX 1050 Ti (2026-12-22): the agent reads the GPU (`GPU data` with name, temperature, 547 MiB of memory) with the unit's `SecurityLabelType=container_runtime_t` and `NoNewPrivileges`. Careful with the opposite: with `label=disable` the agent saw **no GPU** (`GPU data=map[]`), and a bare `podman run --entrypoint nvidia-smi` under `container_runtime_t` is refused (`Permission denied` on the exec of the CDI-injected binary) while the agent itself, which reaches it another way, works, so test with the agent, not with `nvidia-smi` by hand. The unit sets no `User=` nor `UserNS=`, so the root is the host user and the device files open.
 
 ### ackee
 
