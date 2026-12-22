@@ -1019,6 +1019,19 @@ A escada inteira, medida: `ReadOnly=true` com `/tmp` em tmpfs, todas as capabili
 
 A imagem do projeto: `DropCapability=ALL` e `ReadOnly=true` funcionam. O modelo é baixado no primeiro início.
 
+`gpu=nvidia` troca para a imagem `-gpu-legacy` da linuxserver.io (a build para placas anteriores à Turing; cerca de
+1,5 GB para baixar), que precisa do servidor rodando como o seu usuário (`UserNS=keep-id`, `PUID`/`PGID` 1000) para
+abrir a placa, `ReadOnly=false` e `CHOWN`, `SETUID` e `SETGID`. Placas Pascal não têm float16 eficiente, então a opção
+define `WHISPER_COMPUTE_TYPE=int8`; sem isso o servidor não sobe.
+
+Medido numa GTX 1050 Ti com 36 s de fala sintética em português (CPU / GPU): `base-int8` 18 s / 4 s, `medium-int8`
+77 s / 24 s, `turbo` 56 s / 9 s. O `turbo` foi tão preciso quanto o `medium-int8` e é a melhor escolha para 4 GB. O
+`large-v3` carrega, mas fica sem memória ao transcrever.
+
+O modelo é baixado no primeiro início que o usa e um download interrompido recomeça do zero, por isso a unit dá 20
+minutos para subir: com os 5 minutos anteriores, um modelo grande entrava em loop. O projeto mudou para
+`OHF-Voice/wyoming-faster-whisper`; as releases são lidas de lá.
+
 ### faved
 
 O ladder inteiro, medido: `ReadOnly=true` com tmpfs em `/tmp`, `/var/run` e

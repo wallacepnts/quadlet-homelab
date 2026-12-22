@@ -10,8 +10,8 @@
     "pt": "Transcreve fala com o Whisper na sua máquina, pelo protocolo Wyoming"
   },
   "author": "rhasspy",
-  "source": "https://github.com/rhasspy/wyoming-faster-whisper",
-  "docs": "https://github.com/rhasspy/wyoming-faster-whisper",
+  "source": "https://github.com/OHF-Voice/wyoming-faster-whisper",
+  "docs": "https://github.com/OHF-Voice/wyoming-faster-whisper",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Home Automation & IoT",
@@ -24,9 +24,29 @@
         "en": { "label": { "en": "English", "pt": "Inglês" } },
         "pt": { "label": { "en": "Portuguese", "pt": "Português" } }
       }
+    },
+    "gpu": {
+      "question": { "en": "Where should it transcribe?", "pt": "Onde ele deve transcrever?" },
+      "default": "cpu",
+      "values": {
+        "cpu": {
+          "label": {
+            "en": "On the CPU (the project's image, the default)",
+            "pt": "Na CPU (a imagem do projeto, o padrão)"
+          }
+        },
+        "nvidia": {
+          "requires": "nvidia-gpu",
+          "image": { "repo": "lscr.io/linuxserver/faster-whisper", "tag": "{version}-gpu-legacy" },
+          "label": {
+            "en": "On an NVIDIA GPU: the linuxserver.io gpu-legacy image, about 1.5 GB (needs the NVIDIA Container Toolkit)",
+            "pt": "Numa GPU NVIDIA: a imagem gpu-legacy da linuxserver.io, cerca de 1,5 GB (precisa do NVIDIA Container Toolkit)"
+          }
+        }
+      }
     }
   },
   "icon": { "bg": "#f4f4f5" },
   "backup": { "mode": "stop" },
-  "units": { "faster-whisper": { "upstream": "rhasspy/wyoming-faster-whisper", "image": "{version}" } }
+  "units": { "faster-whisper": { "upstream": "OHF-Voice/wyoming-faster-whisper", "image": "{version}" } }
 }

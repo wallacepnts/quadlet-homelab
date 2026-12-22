@@ -10,8 +10,8 @@
     "pt": "Transforma texto em fala na sua máquina, pelo protocolo Wyoming"
   },
   "author": "rhasspy",
-  "source": "https://github.com/rhasspy/wyoming-piper",
-  "docs": "https://github.com/rhasspy/wyoming-piper",
+  "source": "https://github.com/OHF-Voice/wyoming-piper",
+  "docs": "https://github.com/OHF-Voice/wyoming-piper",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
   "category": "Home Automation & IoT",
@@ -27,5 +27,5 @@
     }
   },
   "backup": { "mode": "stop" },
-  "units": { "piper": { "upstream": "rhasspy/wyoming-piper" } }
+  "units": { "piper": { "upstream": "OHF-Voice/wyoming-piper" } }
 }

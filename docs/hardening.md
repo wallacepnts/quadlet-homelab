@@ -1020,6 +1020,19 @@ The whole ladder, measured: `ReadOnly=true` with `/tmp` as tmpfs, every capabili
 
 The project's image: `DropCapability=ALL` and `ReadOnly=true` work. The model is downloaded on the first start.
 
+`gpu=nvidia` switches to the linuxserver.io `-gpu-legacy` image (the build for cards older than Turing; about 1.5 GB to
+download), which needs the server to run as your own user (`UserNS=keep-id`, `PUID`/`PGID` 1000) to open the card,
+`ReadOnly=false` and `CHOWN`, `SETUID` and `SETGID`. Pascal cards have no efficient float16, so the option sets
+`WHISPER_COMPUTE_TYPE=int8`; without it the server never starts.
+
+Measured on a GTX 1050 Ti with 36 s of synthetic Portuguese speech (CPU / GPU): `base-int8` 18 s / 4 s, `medium-int8`
+77 s / 24 s, `turbo` 56 s / 9 s. `turbo` was as accurate as `medium-int8` and is the best choice for 4 GB. `large-v3`
+loads but runs out of memory while transcribing.
+
+A model is downloaded on the first start that uses it and an interrupted download starts over, so the unit allows 20
+minutes to start: with the previous 5 minutes, a large model looped forever. The project moved to
+`OHF-Voice/wyoming-faster-whisper`; releases are read from there.
+
 ### faved
 
 The whole ladder, measured: `ReadOnly=true` with tmpfs on `/tmp`, `/var/run`
