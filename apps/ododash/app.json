@@ -15,7 +15,7 @@
   "docs": "https://github.com/moshiur-hridoy/OdoDash#readme",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Miscellaneous",
   "tags": ["tracking", "finance"],
   "secrets": { "ododash-secret-key": "rand-hex 32", "ododash-admin-password": "rand-alnum 24" },
   "config": { "ododash.env.example": "%h/.config/containers/env/ododash.env" },

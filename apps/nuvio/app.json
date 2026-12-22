@@ -15,7 +15,7 @@
   "docs": "https://github.com/NuvioMedia/self-host/tree/main/docs",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Streaming",
   "tags": ["streaming", "video", "sync"],
   "requires_https": true,
   "secrets": {

@@ -781,7 +781,8 @@ def scenario_catalog(home):
     check(not sem, "every app has an icon and both descriptions from the READMEs"
           + (f" (missing: {', '.join(sem)})" if sem else ""))
     grupos = {x["category"]["en"] for x in apps.values() if x["category"]}
-    check(apps["windows"]["category"] == {"en": "Virtual Machines", "pt": "Máquinas Virtuais"}
+    check(apps["windows"]["category"] == {"en": "Self-Hosting Platforms", "pt": "Plataformas de autohospedagem"}
+          and apps["windows"]["group"] == {"en": "Dev & infrastructure", "pt": "Dev e infraestrutura"}
           and all(g and '"' not in g for g in grupos),
           "--catalog takes the category from app.json category, in both languages")
     check(apps[APP]["installed"] and all(u["installed"] for u in apps[APP]["units"]),

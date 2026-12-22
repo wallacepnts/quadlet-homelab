@@ -14,7 +14,7 @@
   "docs": "https://github.com/ridafkih/keeper.sh",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Calendar & Contacts",
   "tags": ["calendar", "sync"],
   "secrets": { "keeper-auth-secret": "rand-base64 32", "keeper-encryption-key": "rand-base64 32" },
   "config": {

@@ -15,7 +15,7 @@
   "docs": "https://docs.tracewayapp.com/server/duckdb",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Self-Hosting Platforms",
   "tags": ["monitoring"],
   "secrets": { "traceway-jwt-secret": "rand-hex 32" },
   "config": { "traceway.env.example": "%h/.config/containers/env/traceway.env" },

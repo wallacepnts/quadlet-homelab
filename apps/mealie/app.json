@@ -15,7 +15,7 @@
   "docs": "https://docs.mealie.io/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Home",
+  "category": "Recipe Management",
   "tags": ["tasks", "smart-home"],
   "secrets": { "mealie-db-password": "rand-hex 32" },
   "config": { "mealie-postgres.env.example": "%h/.config/containers/env/mealie-postgres.env" },

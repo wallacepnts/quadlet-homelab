@@ -15,7 +15,7 @@
   "docs": "https://docs.zerotier.com",
   "license": "MPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Remote Access",
   "tags": ["vpn", "network"],
   "config": { ".env.example": "%h/.config/containers/env/zerotier.env" },
   "scripts": [

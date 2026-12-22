@@ -15,7 +15,7 @@
   "docs": "https://docs.openres.to",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Booking & Scheduling",
   "tags": ["calendar"],
   "secrets": { "openresto-jwt-key": "rand-base64 48", "openresto-admin-password": "rand-alnum 24" },
   "config": {

@@ -15,7 +15,7 @@
   "docs": "https://github.com/TahaHydra/CompDesk/tree/main/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Ticketing",
   "tags": ["tasks"],
   "config": {
     "compdesk-init.env.example": "%h/.config/containers/env/compdesk-init.env",

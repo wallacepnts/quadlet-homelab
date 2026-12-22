@@ -12,7 +12,7 @@
   "docs": "https://docs.holyarrs.com",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Management",
   "tags": ["streaming", "download"],
   "secrets": { "holyarrs-owner-password": "rand-alnum 24" },
   "config": { "holyarrs.env.example": "%h/.config/containers/env/holyarrs.env" },

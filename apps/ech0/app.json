@@ -14,7 +14,7 @@
   "docs": "https://github.com/lin-snow/Ech0/blob/main/DEPLOYMENT.md",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Blogging Platforms",
   "tags": ["notes", "social"],
   "config": { "ech0.env.example": "%h/.config/containers/env/ech0.env" },
   "icon": { "bg": "#fff4e4" },

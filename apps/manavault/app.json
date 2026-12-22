@@ -14,7 +14,7 @@
   "docs": "https://github.com/cfbender/manavault/blob/main/docs/self-hosting.md",
   "license": "MPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Games",
   "tags": ["games", "tracking"],
   "requires_https": true,
   "secrets": { "manavault-secret-key": "rand-base64 48", "manavault-password": "rand-hex 12" },

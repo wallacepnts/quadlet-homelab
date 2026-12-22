@@ -11,7 +11,7 @@
   "docs": "https://github.com/ngircd/ngircd",
   "license": "GPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Communication",
   "tags": ["chat", "social"],
   "config": { "ngircd.env.example": "%h/.config/containers/env/ngircd.env" },
   "icon": { "bg": "#f4f4f5" },

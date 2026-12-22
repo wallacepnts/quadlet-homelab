@@ -14,7 +14,7 @@
   "docs": "https://github.com/Kobii-git/rackpad/tree/main/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Inventory Management",
   "tags": ["network", "monitoring"],
   "config": { "rackpad.env.example": "%h/.config/containers/env/rackpad.env" },
   "icon": { "bg": "#1f2937" },

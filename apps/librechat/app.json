@@ -15,7 +15,7 @@
   "docs": "https://www.librechat.ai/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "AI",
+  "category": "Generative AI",
   "tags": ["ai", "chat"],
   "secrets": {
     "librechat-creds-key": "rand-hex 32",

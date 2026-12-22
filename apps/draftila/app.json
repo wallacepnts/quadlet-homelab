@@ -14,7 +14,7 @@
   "docs": "https://github.com/draftila/draftila",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Media Management",
   "tags": ["design"],
   "secrets": { "draftila-auth-secret": "rand-base64 32" },
   "config": { "draftila.env.example": "%h/.config/containers/env/draftila.env" },

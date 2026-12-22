@@ -14,7 +14,7 @@
   "docs": "https://github.com/mikespub-org/seblucas-cops",
   "license": "GPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Streaming",
   "tags": ["books", "reading"],
   "config": { "cops.env.example": "%h/.config/containers/env/cops.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

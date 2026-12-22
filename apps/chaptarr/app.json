@@ -15,7 +15,7 @@
   "docs": "https://github.com/Chaptarr/chaptarr#readme",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["books", "download"],
   "secrets": { "chaptarr-db-password": "rand-hex 32" },
   "config": {

@@ -12,7 +12,7 @@
   "docs": "https://docs.linuxserver.io/images/docker-openssh-server/",
   "license": "BSD-2-Clause",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Remote Access",
   "tags": ["network", "security"],
   "config": { ".env.example": "%h/.config/containers/env/openssh-server.env" },
   "icon": { "tone": "full" },

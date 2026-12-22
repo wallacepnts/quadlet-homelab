@@ -15,7 +15,7 @@
   "docs": "https://github.com/shaongitbd/doory/tree/main/docs/self-hosting",
   "license": "AAL",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Media Management",
   "tags": ["design"],
   "requires_https": true,
   "secrets": {

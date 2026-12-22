@@ -14,7 +14,7 @@
   "docs": "https://github.com/ZhFahim/anchor",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Note-taking & Editors",
   "tags": ["notes", "sync"],
   "secrets": { "anchor-jwt-secret": "rand-hex 32" },
   "config": { "anchor.env.example": "%h/.config/containers/env/anchor.env" },

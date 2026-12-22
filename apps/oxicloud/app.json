@@ -14,7 +14,7 @@
   "docs": "https://github.com/AtalayaLabs/OxiCloud",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Files",
+  "category": "File Transfer",
   "tags": ["cloud", "storage", "sync", "calendar"],
   "secrets": {
     "oxicloud-db-password": "rand-hex 32",

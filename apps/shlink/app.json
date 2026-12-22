@@ -14,7 +14,7 @@
   "docs": "https://shlink.io/documentation",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "URL Shorteners",
   "tags": ["tracking", "developer"],
   "secrets": { "shlink-api-key": "rand-hex 32" },
   "config": { "shlink.env.example": "%h/.config/containers/env/shlink.env" },

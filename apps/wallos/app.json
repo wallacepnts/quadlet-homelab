@@ -15,7 +15,7 @@
   "docs": "https://github.com/ellite/Wallos#readme",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Personal",
+  "category": "Money & Budgeting",
   "tags": ["finance", "notifications"],
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
   "backup": { "mode": "stop" },

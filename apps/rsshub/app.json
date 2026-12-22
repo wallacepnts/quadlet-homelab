@@ -15,7 +15,7 @@
   "docs": "https://docs.rsshub.app/deploy/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Feed Readers",
   "tags": ["reading"],
   "config": {
     "rsshub.env.example": "%h/.config/containers/env/rsshub.env",

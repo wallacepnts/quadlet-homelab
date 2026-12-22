@@ -14,7 +14,7 @@
   "docs": "https://gitea.com",
   "license": "MIT",
   "architectures": ["amd64", "arm64", "riscv64"],
-  "category": "Tools",
+  "category": "Software Development",
   "tags": ["developer"],
   "secrets": {
     "gitea-secret-key": "rand-base64 32",

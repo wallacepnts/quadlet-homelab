@@ -15,7 +15,7 @@
   "docs": "https://netboxlabs.com/docs/netbox/",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Network Utilities",
   "tags": ["network", "containers"],
   "secrets": {
     "netbox-db-password": "rand-hex 32",

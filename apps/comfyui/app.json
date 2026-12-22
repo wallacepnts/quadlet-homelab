@@ -14,7 +14,7 @@
   "source": "https://github.com/lecode-official/comfyui-docker",
   "docs": "https://docs.comfy.org/",
   "architectures": ["amd64"],
-  "category": "AI",
+  "category": "Generative AI",
   "tags": ["ai"],
   "options": {
     "gpu": {

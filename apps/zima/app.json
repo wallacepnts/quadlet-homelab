@@ -14,7 +14,7 @@
   "docs": "https://github.com/dockur/zima#readme",
   "license": "MIT",
   "architectures": ["amd64"],
-  "category": "Virtual Machines",
+  "category": "Self-Hosting Platforms",
   "tags": ["virtual-machine", "dashboard"],
   "icon": { "bg": "#ffffff" },
   "units": { "zima": { "upstream": "dockur/zima" } }

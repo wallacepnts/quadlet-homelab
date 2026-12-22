@@ -14,7 +14,7 @@
   "docs": "https://github.com/phpmyadmin/phpmyadmin",
   "license": "GPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Database Management",
   "tags": ["developer"],
   "config": { "phpmyadmin.env.example": "%h/.config/containers/env/phpmyadmin.env" },
   "icon": { "bg": "#f4f4f5" },

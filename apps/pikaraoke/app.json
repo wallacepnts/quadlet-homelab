@@ -14,7 +14,7 @@
   "docs": "https://github.com/vicwomg/pikaraoke/wiki/Troubleshooting",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Streaming",
   "tags": ["music", "games"],
   "config": { "pikaraoke.env.example": "%h/.config/containers/env/pikaraoke.env" },
   "icon": { "bg": "#0b141b", "fit": 1.3 },

@@ -14,7 +14,7 @@
   "docs": "https://docs.ackee.electerious.com",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Analytics",
   "tags": ["tracking", "privacy"],
   "secrets": { "ackee-password": "rand-alnum 24" },
   "config": { "ackee.env.example": "%h/.config/containers/env/ackee.env" },

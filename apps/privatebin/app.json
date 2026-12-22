@@ -15,7 +15,7 @@
   "docs": "https://github.com/PrivateBin/docker-nginx-fpm-alpine#readme",
   "license": "Zlib",
   "architectures": ["amd64", "arm64", "arm", "386", "ppc64le", "s390x"],
-  "category": "Tools",
+  "category": "Pastebins",
   "tags": ["privacy", "notes"],
   "requires_https": true,
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },

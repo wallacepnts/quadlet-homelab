@@ -14,7 +14,7 @@
   "docs": "https://mailpit.axllent.org/docs/",
   "license": "MIT",
   "architectures": ["amd64", "arm64", "386"],
-  "category": "Tools",
+  "category": "Software Development",
   "tags": ["email", "developer"],
   "secrets": { "mailpit-ui-auth": "shell printf 'admin:%s' \"$(openssl rand -hex 12)\"" },
   "login": { "credentials": "mailpit-ui-auth" },

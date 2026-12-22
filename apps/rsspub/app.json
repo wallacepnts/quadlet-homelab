@@ -13,7 +13,7 @@
   "source": "https://github.com/harshit181/rsspub",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Feed Readers",
   "tags": ["reading", "books"],
   "secrets": { "rsspub-password": "rand-alnum 24" },
   "config": { "rsspub.env.example": "%h/.config/containers/env/rsspub.env" },

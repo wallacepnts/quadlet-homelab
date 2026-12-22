@@ -15,7 +15,7 @@
   "docs": "https://github.com/ArchiveBox/ArchiveBox/wiki",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Archiving & Digital Preservation",
   "tags": ["reading", "backup"],
   "secrets": { "archivebox-admin-password": "rand-alnum 24" },
   "login": { "user": "admin", "password": "archivebox-admin-password" },

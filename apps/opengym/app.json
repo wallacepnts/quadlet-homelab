@@ -15,7 +15,7 @@
   "docs": "https://github.com/DuarteSantos8/openGym/blob/main/docs/SELF_HOSTING.md",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Health and Fitness",
   "tags": ["health", "tracking"],
   "requires_https": true,
   "icon": { "bg": "#0d0f12", "bg2": "#0d0f12" },

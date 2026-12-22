@@ -11,7 +11,7 @@
   "docs": "https://github.com/getgrav/grav",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Content Management Systems",
   "tags": ["documents"],
   "config": { "grav.env.example": "%h/.config/containers/env/grav.env" },
   "icon": { "bg": "#f4f4f5" },

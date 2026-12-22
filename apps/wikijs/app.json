@@ -15,7 +15,7 @@
   "docs": "https://docs.js.wiki/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Wikis",
   "tags": ["notes", "documents"],
   "secrets": { "wikijs-postgres-password": "rand-hex 32" },
   "config": { "wikijs-postgres.env.example": "%h/.config/containers/env/wikijs-postgres.env" },

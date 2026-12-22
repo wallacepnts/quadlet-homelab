@@ -15,7 +15,7 @@
   "docs": "https://docmost.com/docs/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Wikis",
   "tags": ["notes", "documents"],
   "secrets": { "docmost-postgres-password": "rand-hex 32", "docmost-app-secret": "rand-hex 32" },
   "config": { "docmost-postgres.env.example": "%h/.config/containers/env/docmost-postgres.env" },

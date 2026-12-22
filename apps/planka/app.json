@@ -15,7 +15,7 @@
   "docs": "https://docs.planka.cloud/",
   "license": "PLANKA Community License",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Tasks & To-do Lists",
   "tags": ["tasks"],
   "secrets": {
     "planka-secret-key": "rand-hex 32",

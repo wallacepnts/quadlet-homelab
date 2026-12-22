@@ -15,7 +15,7 @@
   "docs": "https://www.kimai.org/documentation/docker.html",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Time Tracking",
   "tags": ["finance"],
   "secrets": {
     "kimai-app-secret": "rand-hex 32",

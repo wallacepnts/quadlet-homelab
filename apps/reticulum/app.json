@@ -15,7 +15,7 @@
   "docs": "https://reticulum.network/manual/",
   "license": "Reticulum License",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Remote Access",
   "tags": ["network", "privacy"],
   "config": { ".env.example": "%h/.config/containers/env/reticulum.env" },
   "managed": {

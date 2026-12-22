@@ -15,7 +15,7 @@
   "docs": "https://helpcenter.onlyoffice.com/docs/installation/docs-community-install-docker.aspx",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Files",
+  "category": "Office Suites",
   "tags": ["documents"],
   "secrets": { "onlyoffice-jwt-secret": "rand-hex 32" },
   "config": { ".env.example": "%h/.config/containers/env/onlyoffice.env" },

@@ -11,7 +11,7 @@
   "docs": "https://radicale.org/v3.html",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Calendar & Contacts",
   "tags": ["calendar", "sync"],
   "config": {
     "config/config": "%h/.config/containers/volumes/radicale/config/config",

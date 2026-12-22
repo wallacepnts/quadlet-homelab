@@ -15,7 +15,7 @@
   "docs": "https://docs.affine.pro/self-host-affine",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Note-taking & Editors",
   "tags": ["notes", "documents", "design"],
   "secrets": { "affine-postgres-password": "rand-hex 32" },
   "config": { "affine-postgres.env.example": "%h/.config/containers/env/affine-postgres.env" },

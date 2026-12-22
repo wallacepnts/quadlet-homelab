@@ -15,7 +15,7 @@
   "docs": "https://nginxproxymanager.com/guide/",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Proxy",
   "tags": ["network"],
   "config": { ".env.example": "%h/.config/containers/env/nginx-proxy-manager.env" },
   "icon": { "bg": "#ffffff" },

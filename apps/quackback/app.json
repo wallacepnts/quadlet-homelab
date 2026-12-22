@@ -14,7 +14,7 @@
   "docs": "https://github.com/QuackbackIO/quackback#readme",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Ticketing",
   "tags": ["chat"],
   "secrets": {
     "quackback-secret-key": "rand-base64 32",

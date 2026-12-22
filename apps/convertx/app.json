@@ -14,7 +14,7 @@
   "docs": "https://github.com/C4illin/ConvertX#readme",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Miscellaneous",
   "tags": ["documents", "developer"],
   "secrets": { "convertx-jwt-secret": "rand-hex 32" },
   "icon": { "bg": "#0f172a" },

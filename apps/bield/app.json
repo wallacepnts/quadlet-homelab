@@ -15,7 +15,7 @@
   "docs": "https://manasseh-fikadu.github.io/bield/docs/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Remote Access",
   "tags": ["vpn", "monitoring"],
   "config": { "bield.env.example": "%h/.config/containers/env/bield.env" },
   "icon": { "bg": "#0f172a" },

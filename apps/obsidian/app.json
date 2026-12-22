@@ -15,7 +15,7 @@
   "docs": "https://github.com/linuxserver/docker-obsidian",
   "license": "Proprietary",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Note-taking & Editors",
   "tags": ["notes"],
   "secrets": { "obsidian-password": "rand-alnum 24" },
   "config": { "obsidian.env.example": "%h/.config/containers/env/obsidian.env" },

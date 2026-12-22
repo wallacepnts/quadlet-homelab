@@ -14,7 +14,7 @@
   "docs": "https://actualbudget.org",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Money & Budgeting",
   "tags": ["finance"],
   "requires_https": true,
   "icon": { "bg": "#805ad5" },

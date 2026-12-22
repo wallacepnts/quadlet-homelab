@@ -14,7 +14,7 @@
   "docs": "https://wiki.kiwix.org/",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64", "arm", "386"],
-  "category": "Personal",
+  "category": "Archiving & Digital Preservation",
   "tags": ["reading", "search"],
   "icon": { "bg": "#f4f5f7", "bg2": "#e0e3e9" },
   "units": { "kiwix": { "upstream": "kiwix/kiwix-tools" } }

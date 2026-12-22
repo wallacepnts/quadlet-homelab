@@ -12,7 +12,7 @@
   "docs": "https://rsnapshot.org/rsnapshot/docs/docbook/rest.html",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "File Transfer",
   "tags": ["backup"],
   "config": { ".env.example": "%h/.config/containers/env/rsnapshot.env" },
   "vars": { "RSNAPSHOT_SOURCE_DIR": "~/data", "RSNAPSHOT_DEST_DIR": "~/snapshots" },

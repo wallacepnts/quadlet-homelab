@@ -15,7 +15,7 @@
   "docs": "https://github.com/autobrr/dashbrr/tree/develop/docs",
   "license": "GPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Media Management",
   "tags": ["dashboard", "monitoring"],
   "secrets": { "dashbrr-db-password": "rand-hex 32" },
   "config": {

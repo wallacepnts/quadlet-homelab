@@ -12,7 +12,7 @@
   "docs": "https://github.com/cjdelisle/cjdns/blob/master/doc/configure.md",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Remote Access",
   "tags": ["network", "vpn"],
   "managed": {
     "Containerfile": "%h/.config/containers/volumes/cjdns/build/Containerfile",

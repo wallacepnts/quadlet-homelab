@@ -15,7 +15,7 @@
   "docs": "https://wealthfolio.app/docs/guide/self-hosting/docker",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Money & Budgeting",
   "tags": ["finance", "privacy"],
   "secrets": {
     "wealthfolio-password": "rand-alnum 24",

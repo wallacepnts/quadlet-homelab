@@ -15,7 +15,7 @@
   "docs": "https://github.com/dullage/flatnotes/wiki",
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Productivity",
+  "category": "Note-taking & Editors",
   "tags": ["notes"],
   "secrets": { "flatnotes-password": "rand-alnum 24", "flatnotes-secret-key": "rand-hex 32" },
   "login": { "user": "admin", "password": "flatnotes-password" },

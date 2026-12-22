@@ -15,7 +15,7 @@
   "docs": "https://wiki.savapage.org/howto/docker",
   "license": "AGPL-3.0",
   "architectures": ["amd64"],
-  "category": "Tools",
+  "category": "Document Management",
   "tags": ["printing"],
   "secrets": { "savapage-admin-password": "rand-alnum 24" },
   "managed": {

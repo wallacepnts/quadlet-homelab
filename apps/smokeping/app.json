@@ -14,7 +14,7 @@
   "docs": "https://github.com/oetiker/SmokePing",
   "license": "GPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Network Utilities",
   "tags": ["monitoring", "network"],
   "config": { "smokeping.env.example": "%h/.config/containers/env/smokeping.env" },
   "icon": { "bg": "#f4f4f5" },

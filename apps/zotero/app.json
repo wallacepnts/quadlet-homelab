@@ -12,7 +12,7 @@
   "docs": "https://github.com/linuxserver/docker-zotero",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Knowledge Management Tools",
   "tags": ["documents"],
   "secrets": { "zotero-password": "rand-alnum 24" },
   "config": { "zotero.env.example": "%h/.config/containers/env/zotero.env" },

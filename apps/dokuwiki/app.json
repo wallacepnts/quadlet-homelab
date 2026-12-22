@@ -11,7 +11,7 @@
   "docs": "https://github.com/dokuwiki/dokuwiki",
   "license": "GPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Wikis",
   "tags": ["documents", "notes"],
   "icon": { "bg": "#f4f4f5" },
   "backup": { "mode": "stop" },

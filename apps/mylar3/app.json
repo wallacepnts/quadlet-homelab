@@ -11,7 +11,7 @@
   "docs": "https://github.com/MylarComics/mylar3",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["books", "download"],
   "config": { "mylar3.env.example": "%h/.config/containers/env/mylar3.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

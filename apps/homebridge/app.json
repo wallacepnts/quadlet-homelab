@@ -15,7 +15,7 @@
   "docs": "https://github.com/homebridge/docker-homebridge",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Home",
+  "category": "Home Automation & IoT",
   "tags": ["smart-home"],
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
   "backup": { "mode": "stop" },

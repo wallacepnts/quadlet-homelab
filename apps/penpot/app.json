@@ -15,7 +15,7 @@
   "docs": "https://help.penpot.app/technical-guide/getting-started/",
   "license": "MPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Media Management",
   "tags": ["design"],
   "secrets": { "penpot-secret-key": "rand-base64 48", "penpot-db-password": "rand-hex 32" },
   "config": {

@@ -15,7 +15,7 @@
   "docs": "https://helpcenter.onlyoffice.com/docspace/index.aspx",
   "license": "AGPL-3.0",
   "architectures": ["amd64"],
-  "category": "Files",
+  "category": "Document Management",
   "tags": ["documents", "cloud"],
   "secrets": {
     "docspace-mysql-password": "rand-hex 32",

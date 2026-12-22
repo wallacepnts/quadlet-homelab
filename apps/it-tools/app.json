@@ -15,7 +15,7 @@
   "docs": "https://github.com/CorentinTh/it-tools#readme",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Software Development",
   "tags": ["developer"],
   "icon": { "bg": "#18181b" },
   "units": { "it-tools": { "upstream": "CorentinTh/it-tools" } }

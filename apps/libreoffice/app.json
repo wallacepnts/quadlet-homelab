@@ -15,7 +15,7 @@
   "docs": "https://github.com/linuxserver/docker-libreoffice",
   "license": "MPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Office Suites",
   "tags": ["documents"],
   "secrets": { "libreoffice-password": "rand-alnum 24" },
   "config": { "libreoffice.env.example": "%h/.config/containers/env/libreoffice.env" },

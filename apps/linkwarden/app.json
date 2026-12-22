@@ -15,7 +15,7 @@
   "docs": "https://docs.linkwarden.app/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Bookmarks & Link Sharing",
   "tags": ["reading", "search"],
   "secrets": {
     "linkwarden-postgres-password": "rand-hex 32",

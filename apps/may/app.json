@@ -15,7 +15,7 @@
   "docs": "https://github.com/dannymcc/may#readme",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Miscellaneous",
   "tags": ["tracking", "finance"],
   "secrets": { "may-secret-key": "rand-hex 32", "may-admin-password": "rand-alnum 24" },
   "config": { "may.env.example": "%h/.config/containers/env/may.env" },

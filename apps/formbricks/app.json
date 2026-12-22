@@ -15,7 +15,7 @@
   "docs": "https://formbricks.com/docs",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Polls & Events",
   "tags": ["tracking", "automation"],
   "secrets": {
     "formbricks-db-password": "rand-hex 32",

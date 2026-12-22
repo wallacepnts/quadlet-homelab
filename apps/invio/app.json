@@ -11,7 +11,7 @@
   "docs": "https://github.com/kittendevv/Invio#readme",
   "license": "Unlicense",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Money & Budgeting",
   "tags": ["finance"],
   "secrets": { "invio-admin-pass": "rand-base64 18", "invio-jwt-secret": "rand-hex 32" },
   "login": { "user": "admin", "password": "invio-admin-pass" },

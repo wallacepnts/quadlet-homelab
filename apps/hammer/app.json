@@ -14,7 +14,7 @@
   "docs": "https://github.com/Darkrock-Studios/hammer-editor",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Note-taking & Editors",
   "tags": ["documents", "sync", "books"],
   "icon": { "bg": "#f4f4f5" },
   "backup": { "mode": "stop" },

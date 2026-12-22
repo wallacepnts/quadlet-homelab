@@ -15,7 +15,7 @@
   "docs": "https://github.com/OctoPrint/octoprint-docker",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Home",
+  "category": "Manufacturing",
   "tags": ["printing"],
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
   "backup": { "mode": "stop" },

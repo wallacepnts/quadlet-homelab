@@ -13,7 +13,7 @@
   "source": "https://github.com/danielalves96/zublo",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Money & Budgeting",
   "tags": ["finance"],
   "secrets": { "zublo-encryption-key": "rand-hex 32" },
   "config": { "zublo.env.example": "%h/.config/containers/env/zublo.env" },

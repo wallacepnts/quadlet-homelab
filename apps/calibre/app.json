@@ -15,7 +15,7 @@
   "docs": "https://github.com/linuxserver/docker-calibre",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Management",
   "tags": ["books"],
   "secrets": { "calibre-password": "rand-alnum 24" },
   "config": { "calibre.env.example": "%h/.config/containers/env/calibre.env" },

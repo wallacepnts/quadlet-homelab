@@ -15,7 +15,7 @@
   "docs": "https://docs.umami.is/",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Analytics",
   "tags": ["tracking"],
   "secrets": {
     "umami-app-secret": "rand-hex 32",

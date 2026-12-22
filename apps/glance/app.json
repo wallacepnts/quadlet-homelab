@@ -14,7 +14,7 @@
   "docs": "https://github.com/glanceapp/glance/blob/main/docs/configuration.md",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Personal Dashboards",
   "tags": ["dashboard"],
   "config": {
     ".env.example": "%h/.config/containers/env/glance.env",

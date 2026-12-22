@@ -14,7 +14,7 @@
   "docs": "https://bitmagnet.io",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["download", "search"],
   "secrets": { "bitmagnet-db-password": "rand-hex 32" },
   "config": {

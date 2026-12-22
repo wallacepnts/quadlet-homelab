@@ -14,7 +14,7 @@
   "docs": "https://docs.paperless-ngx.com/",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Files",
+  "category": "Document Management",
   "tags": ["documents", "search"],
   "secrets": { "paperless-ngx-secret-key": "rand-base64 64", "paperless-ngx-db-password": "rand-urlsafe 32" },
   "options": {

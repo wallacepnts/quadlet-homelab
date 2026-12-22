@@ -15,7 +15,7 @@
   "docs": "https://oxynote.io/blog/self-host-oxynote",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Wikis",
   "tags": ["documents", "monitoring"],
   "config": { "oxynote.env.example": "%h/.config/containers/env/oxynote.env" },
   "icon": { "bg": "#ffffff" },

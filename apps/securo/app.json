@@ -15,7 +15,7 @@
   "docs": "https://github.com/securo-finance/securo/tree/main/docs",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Money & Budgeting",
   "tags": ["finance"],
   "secrets": { "securo-db-password": "rand-hex 32", "securo-secret-key": "rand-hex 32" },
   "config": {

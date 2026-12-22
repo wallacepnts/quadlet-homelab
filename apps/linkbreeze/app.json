@@ -11,7 +11,7 @@
   "docs": "https://github.com/OmniRise/linkbreeze/tree/main/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Bookmarks & Link Sharing",
   "tags": ["social"],
   "secrets": { "linkbreeze-secret-key": "rand-hex 32" },
   "config": { "linkbreeze.env.example": "%h/.config/containers/env/linkbreeze.env" },

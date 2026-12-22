@@ -14,7 +14,7 @@
   "docs": "https://github.com/FlareSolverr/FlareSolverr#readme",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["download"],
   "no_gui": true,
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },

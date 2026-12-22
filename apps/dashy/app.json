@@ -15,7 +15,7 @@
   "docs": "https://dashy.to/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Personal Dashboards",
   "tags": ["dashboard"],
   "config": {
     ".env.example": "%h/.config/containers/env/dashy.env",

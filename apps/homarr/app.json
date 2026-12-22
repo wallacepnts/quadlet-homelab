@@ -15,7 +15,7 @@
   "docs": "https://homarr.dev/docs/getting-started/",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Personal Dashboards",
   "tags": ["dashboard"],
   "secrets": { "homarr-encryption-key": "rand-hex 32" },
   "config": { ".env.example": "%h/.config/containers/env/homarr.env" },

@@ -15,7 +15,7 @@
   "docs": "https://nocodb.com/docs/self-hosting",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Database Management",
   "tags": ["documents"],
   "secrets": { "nocodb-jwt-secret": "rand-hex 32", "nocodb-db-password": "rand-hex 32" },
   "config": {

@@ -12,7 +12,7 @@
   "docs": "https://github.com/linuxserver/docker-handbrake",
   "license": "GPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Management",
   "tags": ["video"],
   "secrets": { "handbrake-password": "rand-alnum 24" },
   "config": { "handbrake.env.example": "%h/.config/containers/env/handbrake.env" },

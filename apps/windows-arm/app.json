@@ -11,7 +11,7 @@
   "docs": "https://github.com/dockur/windows-arm#readme",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Virtual Machines",
+  "category": "Self-Hosting Platforms",
   "tags": ["virtual-machine"],
   "secrets": { "windows-arm-password": "rand-alnum 20" },
   "login": { "user": "Docker", "password": "windows-arm-password" },

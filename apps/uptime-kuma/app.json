@@ -11,7 +11,7 @@
   "docs": "https://uptime.kuma.pet",
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Monitoring",
+  "category": "Self-Hosting Platforms",
   "tags": ["monitoring", "notifications"],
   "secrets": { "uptime-kuma-db-password": "rand-hex 32" },
   "config": {

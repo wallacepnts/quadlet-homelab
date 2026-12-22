@@ -15,7 +15,7 @@
   "docs": "https://docs.photoprism.app/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Photo Galleries",
   "tags": ["photos", "privacy"],
   "secrets": { "photoprism-admin-password": "rand-alnum 24" },
   "login": { "user": "admin", "password": "photoprism-admin-password" },

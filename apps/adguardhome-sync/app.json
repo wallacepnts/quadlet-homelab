@@ -14,7 +14,7 @@
   "docs": "https://github.com/bakito/adguardhome-sync",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "DNS",
   "tags": ["network", "sync"],
   "secrets": {
     "adguardhome-sync-origin-password": "manual the password of the AdGuard Home you copy from",

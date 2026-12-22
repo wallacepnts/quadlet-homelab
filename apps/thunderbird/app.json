@@ -12,7 +12,7 @@
   "docs": "https://github.com/linuxserver/docker-thunderbird",
   "license": "MPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Communication",
   "tags": ["email"],
   "secrets": { "thunderbird-password": "rand-alnum 24" },
   "config": { "thunderbird.env.example": "%h/.config/containers/env/thunderbird.env" },

@@ -14,7 +14,7 @@
   "docs": "https://docs.checkmate.so",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Self-Hosting Platforms",
   "tags": ["monitoring", "notifications"],
   "secrets": { "checkmate-jwt-secret": "rand-hex 32", "checkmate-encryption-key": "rand-base64 32" },
   "config": { "checkmate.env.example": "%h/.config/containers/env/checkmate.env" },

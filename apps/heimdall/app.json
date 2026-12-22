@@ -15,7 +15,7 @@
   "docs": "https://github.com/linuxserver/Heimdall/blob/master/README.md",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Personal Dashboards",
   "tags": ["dashboard"],
   "config": { ".env.example": "%h/.config/containers/env/heimdall.env" },
   "icon": { "bg": "#ffffff" },

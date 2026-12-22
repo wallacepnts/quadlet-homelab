@@ -15,7 +15,7 @@
   "docs": "https://hi.events/docs",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Polls & Events",
   "tags": ["calendar"],
   "secrets": {
     "hi-events-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"",

@@ -15,7 +15,7 @@
   "docs": "https://ham.iothing.net/docs/install-docker/",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Proxy",
   "tags": ["network"],
   "secrets": { "haproxy-manager-password": "rand-alnum 24" },
   "config": { "haproxy-manager.env.example": "%h/.config/containers/env/haproxy-manager.env" },

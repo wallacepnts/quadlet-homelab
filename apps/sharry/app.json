@@ -11,7 +11,7 @@
   "docs": "https://eikek.github.io/sharry/",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Files",
+  "category": "File Transfer",
   "tags": ["sync"],
   "secrets": {
     "sharry-db-password": "rand-hex 32",

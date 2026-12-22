@@ -12,7 +12,7 @@
   "docs": "https://www.passbolt.com/docs/hosting/install/ce/docker/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Password Managers",
   "tags": ["passwords", "security"],
   "secrets": { "passbolt-db-password": "rand-hex 32" },
   "config": {

@@ -14,7 +14,7 @@
   "docs": "https://docs.tdarr.io",
   "license": "Proprietary (free)",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Management",
   "tags": ["video"],
   "config": { ".env.example": "%h/.config/containers/env/tdarr.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

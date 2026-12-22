@@ -14,7 +14,7 @@
   "docs": "https://beszel.dev",
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Monitoring",
+  "category": "Self-Hosting Platforms",
   "tags": ["monitoring", "containers"],
   "secrets": {
     "beszel-agent-key": "manual the SSH public key Beszel shows when adding the system",

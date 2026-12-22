@@ -11,7 +11,7 @@
   "docs": "https://github.com/nzbgetcom/nzbget",
   "license": "GPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["download"],
   "secrets": { "nzbget-password": "rand-alnum 24" },
   "config": { "nzbget.env.example": "%h/.config/containers/env/nzbget.env" },

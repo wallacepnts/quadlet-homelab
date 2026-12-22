@@ -14,7 +14,7 @@
   "docs": "https://github.com/yourselfhosted/slash",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "URL Shorteners",
   "tags": ["search", "sync"],
   "config": { "slash.env.example": "%h/.config/containers/env/slash.env" },
   "icon": { "bg": "#f4f4f5" },

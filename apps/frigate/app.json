@@ -14,7 +14,7 @@
   "docs": "https://frigate.video",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Home",
+  "category": "Video Surveillance",
   "tags": ["cameras", "smart-home"],
   "vars": { "FRIGATE_MEDIA_DIR": "~/frigate-media" },
   "ask": {

@@ -14,7 +14,7 @@
   "docs": "https://github.com/WebDecoy/FCaptcha#readme",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Network Utilities",
   "tags": ["security"],
   "secrets": { "fcaptcha-secret": "rand-hex 32", "fcaptcha-verify-secret": "rand-hex 32" },
   "config": { "fcaptcha.env.example": "%h/.config/containers/env/fcaptcha.env" },

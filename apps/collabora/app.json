@@ -11,7 +11,7 @@
   "docs": "https://sdk.collaboraonline.com/docs/installation/",
   "license": "MPL-2.0",
   "architectures": ["amd64", "arm64", "ppc64le"],
-  "category": "Files",
+  "category": "Office Suites",
   "tags": ["documents"],
   "icon": { "bg": "#f4edf8", "bg2": "#e3d5ef" },
   "units": { "collabora": { "upstream": "registry:^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$" } }

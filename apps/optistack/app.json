@@ -13,7 +13,7 @@
   "source": "https://github.com/tylermiranda/optistack",
   "license": "No license declared",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Health and Fitness",
   "tags": ["health", "ai"],
   "secrets": {
     "optistack-jwt-secret": "rand-hex 32",

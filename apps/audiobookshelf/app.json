@@ -14,7 +14,7 @@
   "docs": "https://audiobookshelf.org",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Streaming",
   "tags": ["books", "music", "streaming"],
   "icon": { "bg": "#4a3320", "bg2": "#2c1d12" }
 }

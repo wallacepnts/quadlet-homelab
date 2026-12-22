@@ -15,7 +15,7 @@
   "docs": "https://github.com/ericerkz/kept#readme",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Note-taking & Editors",
   "tags": ["notes"],
   "config": { "kept.env.example": "%h/.config/containers/env/kept.env" },
   "icon": { "bg": "#fff8e1", "bg2": "#ffecb3" },

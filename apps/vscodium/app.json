@@ -12,7 +12,7 @@
   "docs": "https://github.com/linuxserver/docker-vscodium",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Software Development",
   "tags": ["developer"],
   "secrets": { "vscodium-password": "rand-alnum 24" },
   "config": { "vscodium.env.example": "%h/.config/containers/env/vscodium.env" },

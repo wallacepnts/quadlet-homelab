@@ -15,7 +15,7 @@
   "docs": "https://github.com/stffnb/edentext/blob/main/docs/self-hosting.md",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Office Suites",
   "tags": ["documents", "notes"],
   "config": {
     "edentext-relay.env.example": "%h/.config/containers/env/edentext-relay.env",

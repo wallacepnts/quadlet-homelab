@@ -15,7 +15,7 @@
   "docs": "https://docs.foldergram.app/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Photo Galleries",
   "tags": ["photos"],
   "secrets": { "foldergram-admin-password": "rand-alnum 24" },
   "config": { "foldergram.env.example": "%h/.config/containers/env/foldergram.env" },

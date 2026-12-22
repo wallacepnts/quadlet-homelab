@@ -11,7 +11,7 @@
   "docs": "https://github.com/fccview/jotty/tree/main/howto",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Tasks & To-do Lists",
   "tags": ["tasks", "notes"],
   "config": { ".env.example": "%h/.config/containers/env/jotty.env" },
   "icon": { "bg": "#1b1b1f", "bg2": "#0e0e10" },

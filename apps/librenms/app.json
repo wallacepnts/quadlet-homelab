@@ -15,7 +15,7 @@
   "docs": "https://docs.librenms.org/",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Network Utilities",
   "tags": ["monitoring", "network"],
   "secrets": { "librenms-db-password": "rand-hex 32" },
   "config": {

@@ -15,7 +15,7 @@
   "docs": "https://docs.pi-hole.net/",
   "license": "EUPL-1.2",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Network & Security",
+  "category": "DNS",
   "tags": ["network", "privacy", "security"],
   "secrets": { "pihole-password": "rand-alnum 24" },
   "login": { "password": "pihole-password" },

@@ -14,7 +14,7 @@
   "docs": "https://unpackerr.zip",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["video", "download"],
   "config": { ".env.example": "%h/.config/containers/env/unpackerr.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

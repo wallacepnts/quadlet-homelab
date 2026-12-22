@@ -14,7 +14,7 @@
   "docs": "https://docs.tirreno.com",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Analytics",
   "tags": ["security", "monitoring"],
   "secrets": {
     "tirreno-db-password": "rand-hex 32",

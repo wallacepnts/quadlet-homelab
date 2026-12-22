@@ -14,7 +14,7 @@
   "docs": "https://wiki.servarr.com/prowlarr",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["download"],
   "config": { ".env.example": "%h/.config/containers/env/prowlarr.env" },
   "icon": { "bg": "#fff2e7", "bg2": "#ffdab9" }

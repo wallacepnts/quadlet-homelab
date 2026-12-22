@@ -14,7 +14,7 @@
   "docs": "https://recyclarr.dev",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["video", "download"],
   "secrets": { "recyclarr-api-key": "rand-hex 32" },
   "config": { ".env.example": "%h/.config/containers/env/recyclarr.env" },

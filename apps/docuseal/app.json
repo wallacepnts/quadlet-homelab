@@ -14,7 +14,7 @@
   "docs": "https://www.docuseal.com/docs",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Document Management",
   "tags": ["documents"],
   "icon": { "bg": "#f8f3ef", "bg2": "#ebe1d8" },
   "units": { "docuseal": { "upstream": "docusealco/docuseal" } }

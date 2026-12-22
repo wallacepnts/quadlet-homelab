@@ -11,7 +11,7 @@
   "docs": "https://github.com/SickGear/SickGear",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["video", "download"],
   "config": { "sickgear.env.example": "%h/.config/containers/env/sickgear.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

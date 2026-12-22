@@ -11,7 +11,7 @@
   "docs": "https://owncloud.com",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Files",
+  "category": "File Transfer",
   "tags": ["cloud", "storage", "sync"],
   "secrets": { "owncloud-admin-password": "rand-base64 18" },
   "login": { "user": "admin", "password": "owncloud-admin-password" },

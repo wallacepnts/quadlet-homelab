@@ -14,7 +14,7 @@
   "docs": "https://docs.anythingllm.com",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "AI",
+  "category": "Generative AI",
   "tags": ["ai", "chat"],
   "config": { ".env.example": "%h/.config/containers/env/anything-llm.env" },
   "icon": { "bg": "#1b1b1e" },

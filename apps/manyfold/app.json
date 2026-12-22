@@ -11,7 +11,7 @@
   "docs": "https://github.com/manyfold3d/manyfold",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Manufacturing",
   "tags": ["design", "storage"],
   "secrets": { "manyfold-secret-key": "rand-hex 64" },
   "config": { "manyfold.env.example": "%h/.config/containers/env/manyfold.env" },

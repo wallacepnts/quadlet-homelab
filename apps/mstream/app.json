@@ -11,7 +11,7 @@
   "docs": "https://github.com/IrosTheBeggar/mStream",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Streaming",
   "tags": ["music", "streaming"],
   "config": { "mstream.env.example": "%h/.config/containers/env/mstream.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

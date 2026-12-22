@@ -15,7 +15,7 @@
   "docs": "https://adventurelog.app/docs/install/getting_started.html",
   "license": "GPL-3.0",
   "architectures": ["amd64"],
-  "category": "Personal",
+  "category": "Travel Organization",
   "tags": ["travel", "tracking"],
   "secrets": {
     "adventurelog-postgres-password": "rand-hex 32",

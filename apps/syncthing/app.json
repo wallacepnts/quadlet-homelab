@@ -14,7 +14,7 @@
   "docs": "https://syncthing.net/",
   "license": "MPL-2.0",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Files",
+  "category": "File Transfer",
   "tags": ["sync", "storage"],
   "icon": { "bg": "#e5f3fa", "bg2": "#c9e5f4" }
 }

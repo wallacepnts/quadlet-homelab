@@ -15,7 +15,7 @@
   "docs": "https://coder.com/docs/code-server",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Software Development",
   "tags": ["developer"],
   "secrets": { "code-server-password": "rand-alnum 24" },
   "login": { "password": "code-server-password" },

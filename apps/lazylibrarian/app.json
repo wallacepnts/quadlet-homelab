@@ -14,7 +14,7 @@
   "docs": "https://gitlab.com/LazyLibrarian/LazyLibrarian",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["books", "download"],
   "config": { "lazylibrarian.env.example": "%h/.config/containers/env/lazylibrarian.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

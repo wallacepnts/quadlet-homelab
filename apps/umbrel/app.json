@@ -15,7 +15,7 @@
   "docs": "https://github.com/dockur/umbrel#readme",
   "license": "MIT",
   "architectures": ["amd64"],
-  "category": "Virtual Machines",
+  "category": "Self-Hosting Platforms",
   "tags": ["dashboard"],
   "managed": { "engine/umbrel-engine.service": "%h/.config/systemd/user/umbrel-engine.service" },
   "icon": { "bg": "#6b4fe0" },

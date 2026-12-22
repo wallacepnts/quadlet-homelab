@@ -11,7 +11,7 @@
   "docs": "https://donetick.com",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Personal",
+  "category": "Tasks & To-do Lists",
   "tags": ["tasks"],
   "config": { "selfhosted.yaml.example": "%h/.config/containers/volumes/donetick/config/selfhosted.yaml" },
   "icon": { "bg": "#4a3a28", "bg2": "#2b2117" },

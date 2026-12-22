@@ -15,7 +15,7 @@
   "docs": "https://docs.excalidraw.com",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Note-taking & Editors",
   "tags": ["design"],
   "icon": { "bg": "#ffffff" },
   "units": { "excalidraw": { "upstream": "-" } }

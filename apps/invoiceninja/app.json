@@ -15,7 +15,7 @@
   "docs": "https://invoiceninja.github.io/en/self-host-installation/",
   "license": "Elastic-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Money & Budgeting",
   "tags": ["finance"],
   "secrets": {
     "invoiceninja-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"",

@@ -13,7 +13,7 @@
   "source": "https://github.com/giorobert88/financial-dashboard",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Money & Budgeting",
   "tags": ["finance"],
   "config": { "financial-dashboard.env.example": "%h/.config/containers/env/financial-dashboard.env" },
   "icon": { "bg": "#16a34a" },

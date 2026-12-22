@@ -14,7 +14,7 @@
   "docs": "https://demo.cooklang.org",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Recipe Management",
   "tags": ["notes"],
   "config": {
     "aisle.conf.example": "%h/.config/containers/volumes/cookcli/recipes/config/aisle.conf",

@@ -15,7 +15,7 @@
   "docs": "https://docs.opnform.com",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Polls & Events",
   "tags": ["documents"],
   "secrets": {
     "opnform-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"",

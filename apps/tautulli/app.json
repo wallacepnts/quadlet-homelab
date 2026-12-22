@@ -15,7 +15,7 @@
   "docs": "https://github.com/Tautulli/Tautulli/wiki",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Management",
   "tags": ["monitoring", "streaming"],
   "config": { ".env.example": "%h/.config/containers/env/tautulli.env" },
   "icon": { "bg": "#1e1e1e" },

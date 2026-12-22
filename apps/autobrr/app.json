@@ -15,7 +15,7 @@
   "docs": "https://autobrr.com/introduction",
   "license": "GPL-2.0",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["download"],
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
   "backup": { "mode": "stop" },

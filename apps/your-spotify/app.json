@@ -14,7 +14,7 @@
   "docs": "https://github.com/Yooooomi/your_spotify#readme",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Management",
   "tags": ["music", "tracking"],
   "secrets": {
     "your-spotify-client-id": "manual the Client ID of your app in developer.spotify.com/dashboard (its redirect URI is the API_ENDPOINT of the .env plus /oauth/spotify/callback)",

@@ -15,7 +15,7 @@
   "docs": "https://docs.ollama.com/",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "AI",
+  "category": "Generative AI",
   "tags": ["ai"],
   "options": {
     "gpu": {

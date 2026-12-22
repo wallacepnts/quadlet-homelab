@@ -11,7 +11,7 @@
   "docs": "https://github.com/alexta69/metube#readme",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["download", "video"],
   "icon": { "bg": "#ffedeb", "bg2": "#ffd2cc" }
 }

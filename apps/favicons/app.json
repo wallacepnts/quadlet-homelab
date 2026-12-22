@@ -15,7 +15,7 @@
   "docs": "https://github.com/peleda-app/favicons/tree/main/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Miscellaneous",
   "tags": ["design", "developer"],
   "config": { "favicons.env.example": "%h/.config/containers/env/favicons.env" },
   "options": {

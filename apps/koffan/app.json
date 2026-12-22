@@ -11,7 +11,7 @@
   "docs": "https://github.com/PanSalut/Koffan#readme",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Home",
+  "category": "Inventory Management",
   "tags": ["tasks"],
   "secrets": { "koffan-password": "rand-base64 18" },
   "login": { "password": "koffan-password" },

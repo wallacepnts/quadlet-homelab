@@ -14,7 +14,7 @@
   "docs": "https://docs.heyform.net",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Polls & Events",
   "tags": ["tracking"],
   "secrets": { "heyform-session-key": "rand-hex 32", "heyform-form-key": "rand-hex 32" },
   "config": { "heyform.env.example": "%h/.config/containers/env/heyform.env" },

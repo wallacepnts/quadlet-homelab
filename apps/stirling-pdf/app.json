@@ -11,7 +11,7 @@
   "docs": "https://stirling.com",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Document Management",
   "tags": ["documents"],
   "icon": { "bg": "#8e3131" },
   "units": { "stirling-pdf": { "upstream": "Stirling-Tools/Stirling-PDF" } }

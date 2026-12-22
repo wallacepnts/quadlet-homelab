@@ -14,7 +14,7 @@
   "docs": "https://github.com/alexjustesen/speedtest-tracker",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Network Utilities",
   "tags": ["monitoring", "network"],
   "secrets": { "speedtest-tracker-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"" },
   "config": { "speedtest-tracker.env.example": "%h/.config/containers/env/speedtest-tracker.env" },

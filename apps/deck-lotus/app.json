@@ -14,7 +14,7 @@
   "docs": "https://github.com/madeofpendletonwool/deck-lotus#-configuration",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Games",
   "tags": ["games"],
   "secrets": { "deck-lotus-jwt-secret": "rand-hex 32", "deck-lotus-admin-password": "rand-alnum 24" },
   "login": { "user": "admin", "password": "deck-lotus-admin-password" },

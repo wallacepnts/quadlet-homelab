@@ -14,7 +14,7 @@
   "docs": "https://github.com/ZenNotes/zennotes",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Note-taking & Editors",
   "tags": ["notes", "documents"],
   "secrets": { "zennotes-auth-token": "rand-urlsafe 32" },
   "config": { "zennotes.env.example": "%h/.config/containers/env/zennotes.env" },

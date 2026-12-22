@@ -14,7 +14,7 @@
   "docs": "https://opengist.io",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Pastebins",
   "tags": ["developer", "notes"],
   "config": { ".env.example": "%h/.config/containers/env/opengist.env" },
   "icon": { "bg": "#ffffff" },

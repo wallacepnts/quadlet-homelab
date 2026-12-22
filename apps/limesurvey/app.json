@@ -14,7 +14,7 @@
   "docs": "https://manual.limesurvey.org",
   "license": "GPL-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Polls & Events",
   "tags": ["tracking", "developer"],
   "secrets": {
     "limesurvey-db-password": "rand-hex 32",

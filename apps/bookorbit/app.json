@@ -15,7 +15,7 @@
   "docs": "https://github.com/bookorbit/bookorbit/tree/main/docs",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Streaming",
   "tags": ["books", "reading"],
   "secrets": {
     "bookorbit-db-password": "rand-hex 32",

@@ -14,7 +14,7 @@
   "docs": "https://lubelogger.com",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Miscellaneous",
   "tags": ["tracking"],
   "icon": { "bg": "#404040", "fit": 1.2 },
   "units": { "lubelogger": { "upstream": "hargata/lubelog", "image": "v{version}" } }

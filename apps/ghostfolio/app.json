@@ -15,7 +15,7 @@
   "docs": "https://github.com/ghostfolio/ghostfolio#self-hosting",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Money & Budgeting",
   "tags": ["finance"],
   "secrets": {
     "ghostfolio-postgres-password": "rand-hex 32",

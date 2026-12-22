@@ -14,7 +14,7 @@
   "docs": "https://grafana.com/docs/grafana/latest/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Monitoring",
+  "category": "Self-Hosting Platforms",
   "tags": ["monitoring", "dashboard"],
   "secrets": { "grafana-admin-password": "rand-alnum 20", "grafana-db-password": "rand-hex 32" },
   "config": {

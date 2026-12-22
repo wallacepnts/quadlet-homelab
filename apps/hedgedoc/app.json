@@ -15,7 +15,7 @@
   "docs": "https://docs.hedgedoc.org",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Note-taking & Editors",
   "tags": ["notes", "documents"],
   "secrets": { "hedgedoc-session-secret": "rand-hex 32", "hedgedoc-db-password": "rand-hex 32" },
   "config": {

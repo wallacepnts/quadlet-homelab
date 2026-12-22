@@ -15,7 +15,7 @@
   "docs": "https://www.bookstackapp.com/docs/",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Wikis",
   "tags": ["notes", "documents"],
   "secrets": {
     "bookstack-mariadb-password": "rand-hex 32",

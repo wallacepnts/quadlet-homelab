@@ -11,7 +11,7 @@
   "docs": "https://glances.readthedocs.io/",
   "license": "LGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Self-Hosting Platforms",
   "tags": ["monitoring"],
   "config": { ".env.example": "%h/.config/containers/env/glances.env" },
   "icon": { "bg": "#ffffff" },

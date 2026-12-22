@@ -15,7 +15,7 @@
   "docs": "https://docs.pixelfed.org/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Photo Galleries",
   "tags": ["photos"],
   "requires_https": true,
   "secrets": {

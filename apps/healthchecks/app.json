@@ -15,7 +15,7 @@
   "docs": "https://healthchecks.io/docs/self_hosted_configuration/",
   "license": "BSD-3-Clause",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Self-Hosting Platforms",
   "tags": ["monitoring"],
   "secrets": { "healthchecks-secret-key": "rand-hex 32" },
   "config": { ".env.example": "%h/.config/containers/env/healthchecks.env" },

@@ -14,7 +14,7 @@
   "docs": "https://folderhost.org",
   "license": "GPL-3.0",
   "architectures": ["amd64"],
-  "category": "Files",
+  "category": "File Transfer",
   "tags": ["storage"],
   "icon": { "bg": "#f4f4f5" },
   "backup": { "mode": "stop" },

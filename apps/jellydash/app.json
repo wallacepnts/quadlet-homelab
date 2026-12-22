@@ -15,7 +15,7 @@
   "docs": "https://github.com/themartz90/jellydash/tree/main/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Media Management",
   "tags": ["monitoring", "streaming"],
   "secrets": { "jellydash-db-password": "rand-hex 32" },
   "config": {

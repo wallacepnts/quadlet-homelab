@@ -15,7 +15,7 @@
   "docs": "https://github.com/librespeed/speedtest/blob/master/doc_docker.md",
   "license": "LGPL-3.0",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Network & Security",
+  "category": "Network Utilities",
   "tags": ["network", "monitoring"],
   "icon": { "bg": "#0f172a" },
   "backup": { "mode": "stop" },

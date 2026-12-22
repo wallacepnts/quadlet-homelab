@@ -14,7 +14,7 @@
   "docs": "https://chibisafe.app/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Files",
+  "category": "File Transfer",
   "tags": ["storage", "photos"],
   "secrets": { "chibisafe-jwt-secret": "rand-hex 32", "chibisafe-admin-password": "rand-alnum 24" },
   "config": { "chibisafe.env.example": "%h/.config/containers/env/chibisafe.env" },

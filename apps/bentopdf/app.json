@@ -15,7 +15,7 @@
   "docs": "https://github.com/alam00000/bentopdf#readme",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Document Management",
   "tags": ["documents"],
   "icon": { "bg": "#111827" },
   "units": { "bentopdf": { "upstream": "alam00000/bentopdf" } }

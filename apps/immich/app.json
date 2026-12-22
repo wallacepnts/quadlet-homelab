@@ -14,7 +14,7 @@
   "docs": "https://immich.app",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Photo Galleries",
   "tags": ["photos", "backup"],
   "secrets": { "immich-db-password": "rand-base64 24" },
   "options": {

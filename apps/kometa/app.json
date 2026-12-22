@@ -15,7 +15,7 @@
   "docs": "https://kometa.wiki/en/latest/",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Management",
   "tags": ["streaming", "video"],
   "config": {
     ".env.example": "%h/.config/containers/env/kometa.env",

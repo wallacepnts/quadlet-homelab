@@ -14,7 +14,7 @@
   "docs": "https://github.com/linuxserver/docker-ldap-auth#readme",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Network & Security",
+  "category": "Network Utilities",
   "tags": ["network", "security"],
   "config": { ".env.example": "%h/.config/containers/env/ldap-auth.env" },
   "icon": { "bg": "#ffffff" },

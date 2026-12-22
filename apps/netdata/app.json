@@ -15,7 +15,7 @@
   "docs": "https://learn.netdata.cloud/docs/netdata-agent/",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Self-Hosting Platforms",
   "tags": ["monitoring"],
   "config": { ".env.example": "%h/.config/containers/env/netdata.env" },
   "icon": { "bg": "#ffffff" },

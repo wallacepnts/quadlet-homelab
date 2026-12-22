@@ -14,7 +14,7 @@
   "docs": "https://github.com/dockur/windows#readme",
   "license": "MIT",
   "architectures": ["amd64"],
-  "category": "Virtual Machines",
+  "category": "Self-Hosting Platforms",
   "tags": ["virtual-machine"],
   "secrets": { "windows-password": "rand-alnum 20" },
   "login": { "user": "Docker", "password": "windows-password" },

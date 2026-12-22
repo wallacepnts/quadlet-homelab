@@ -11,7 +11,7 @@
   "docs": "https://filebrowserquantum.com/en/docs/",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Files",
+  "category": "File Transfer",
   "tags": ["storage"],
   "secrets": { "filebrowser-admin-password": "rand-alnum 20", "filebrowser-jwt-secret": "rand-hex 32" },
   "config": { "config.yaml.example": "%h/.config/containers/volumes/filebrowser/data/config.yaml" },

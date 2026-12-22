@@ -13,7 +13,7 @@
   "source": "https://github.com/misiektoja/instagram_monitor",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Monitoring",
+  "category": "Miscellaneous",
   "tags": ["social", "monitoring"],
   "config": {
     "instagram_monitor.conf": "%h/.config/containers/volumes/instagram-monitor/data/instagram_monitor.conf"

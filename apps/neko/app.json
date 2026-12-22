@@ -14,7 +14,7 @@
   "docs": "https://neko.m1k1o.net/",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Remote Access",
   "tags": ["privacy"],
   "secrets": { "neko-user-password": "rand-alnum 20", "neko-admin-password": "rand-alnum 20" },
   "login": { "user": "neko", "password": "neko-user-password" },

@@ -15,7 +15,7 @@
   "docs": "https://getattic.dev",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Inventory Management",
   "tags": ["storage", "tracking"],
   "secrets": {
     "attic-db-password": "rand-hex 32",

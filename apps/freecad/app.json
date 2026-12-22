@@ -12,7 +12,7 @@
   "docs": "https://github.com/linuxserver/docker-freecad",
   "license": "LGPL-2.1",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Manufacturing",
   "tags": ["design"],
   "secrets": { "freecad-password": "rand-alnum 24" },
   "config": { "freecad.env.example": "%h/.config/containers/env/freecad.env" },

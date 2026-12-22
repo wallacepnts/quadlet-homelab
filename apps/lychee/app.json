@@ -15,7 +15,7 @@
   "docs": "https://lycheeorg.dev/docs/",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Photo Galleries",
   "tags": ["photos"],
   "secrets": { "lychee-app-key": "shell printf 'base64:%s' \"$(openssl rand -base64 32)\"" },
   "config": { ".env.example": "%h/.config/containers/env/lychee.env" },

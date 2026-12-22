@@ -12,7 +12,7 @@
   "docs": "https://github.com/linuxserver/docker-webtop",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Remote Access",
   "tags": ["developer"],
   "secrets": { "webtop-password": "rand-alnum 24" },
   "config": { "webtop.env.example": "%h/.config/containers/env/webtop.env" },

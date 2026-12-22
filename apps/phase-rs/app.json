@@ -15,7 +15,7 @@
   "docs": "https://github.com/phase-rs/phase#dedicated-server",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Games",
   "tags": ["games"],
   "requires_https": true,
   "config": {

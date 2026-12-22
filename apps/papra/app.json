@@ -14,7 +14,7 @@
   "docs": "https://docs.papra.app",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Files",
+  "category": "Document Management",
   "tags": ["documents"],
   "secrets": { "papra-auth-secret": "rand-hex 32" },
   "config": { ".env.example": "%h/.config/containers/env/papra.env" },

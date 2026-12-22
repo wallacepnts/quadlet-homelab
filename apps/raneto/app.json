@@ -14,7 +14,7 @@
   "docs": "https://github.com/ryanlelek/Raneto",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Knowledge Management Tools",
   "tags": ["documents", "notes"],
   "config": { "raneto.env.example": "%h/.config/containers/env/raneto.env" },
   "icon": { "bg": "#f4f4f5" },

@@ -15,7 +15,7 @@
   "docs": "https://github.com/pigontech/inkvoice/tree/main/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Money & Budgeting",
   "tags": ["finance"],
   "secrets": { "inkvoice-jwt-secret": "rand-base64 48", "inkvoice-admin-password": "rand-alnum 24" },
   "config": { "inkvoice.env.example": "%h/.config/containers/env/inkvoice.env" },

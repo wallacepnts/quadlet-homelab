@@ -14,7 +14,7 @@
   "docs": "https://github.com/kieraneglin/pinchflat/wiki",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Management",
   "tags": ["video", "download"],
   "secrets": { "pinchflat-password": "rand-alnum 24" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

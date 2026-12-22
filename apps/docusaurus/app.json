@@ -15,7 +15,7 @@
   "docs": "https://docusaurus.io/docs",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Content Management Systems",
   "tags": ["developer", "documents"],
   "managed": {
     "Containerfile": "%h/.config/containers/volumes/docusaurus/build/Containerfile",

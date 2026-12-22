@@ -12,7 +12,7 @@
   "docs": "https://github.com/ckulka/baikal-docker",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Calendar & Contacts",
   "tags": ["calendar", "sync"],
   "config": { ".env.example": "%h/.config/containers/env/baikal.env" },
   "icon": { "bg": "#ffffff" },

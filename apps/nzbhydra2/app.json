@@ -14,7 +14,7 @@
   "docs": "https://github.com/theotherp/nzbhydra2",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["search", "download"],
   "config": { "nzbhydra2.env.example": "%h/.config/containers/env/nzbhydra2.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

@@ -15,7 +15,7 @@
   "docs": "https://docs.diskoverdata.com/",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Search Engines",
   "tags": ["storage", "search"],
   "config": {
     ".env.example": "%h/.config/containers/env/diskover.env",

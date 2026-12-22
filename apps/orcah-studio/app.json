@@ -15,7 +15,7 @@
   "docs": "https://github.com/IliasHad/orcah-studio#readme",
   "license": "AGPL-3.0",
   "architectures": ["amd64"],
-  "category": "AI",
+  "category": "Media Management",
   "tags": ["ai", "video", "search"],
   "secrets": {
     "orcah-studio-db-password": "rand-hex 32",

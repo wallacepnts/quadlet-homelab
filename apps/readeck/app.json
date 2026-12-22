@@ -14,7 +14,7 @@
   "docs": "https://readeck.org/en/docs/",
   "license": "AGPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Bookmarks & Link Sharing",
   "tags": ["reading", "notes"],
   "config": { ".env.example": "%h/.config/containers/env/readeck.env" },
   "icon": { "bg": "#ffffff" },

@@ -11,7 +11,7 @@
   "docs": "https://wiki.servarr.com/lidarr",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Downloads",
+  "category": "Media Management",
   "tags": ["music", "download"],
   "config": { ".env.example": "%h/.config/containers/env/lidarr.env" },
   "vars": { "MEDIA_DATA_DIR": "~/data" },

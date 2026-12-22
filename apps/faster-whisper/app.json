@@ -14,7 +14,7 @@
   "docs": "https://github.com/rhasspy/wyoming-faster-whisper",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "AI",
+  "category": "Home Automation & IoT",
   "tags": ["ai", "smart-home"],
   "options": {
     "language": {

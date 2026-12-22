@@ -11,7 +11,7 @@
   "docs": "https://github.com/dockur/chromeos#readme",
   "license": "MIT",
   "architectures": ["amd64"],
-  "category": "Virtual Machines",
+  "category": "Self-Hosting Platforms",
   "tags": ["virtual-machine"],
   "secrets": { "chromeos-password": "rand-alnum 20" },
   "login": { "user": "admin", "password": "chromeos-password" },

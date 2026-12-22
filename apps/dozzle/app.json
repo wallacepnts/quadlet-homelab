@@ -14,7 +14,7 @@
   "docs": "https://dozzle.dev/",
   "license": "MIT",
   "architectures": ["amd64", "arm64", "arm"],
-  "category": "Monitoring",
+  "category": "Self-Hosting Platforms",
   "tags": ["monitoring", "containers"],
   "icon": { "bg": "#fff7de", "bg2": "#ffeaaa" },
   "units": { "dozzle": { "image": "v{version}" } }

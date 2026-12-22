@@ -14,7 +14,7 @@
   "docs": "https://github.com/traefik/whoami#readme",
   "license": "Apache-2.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Tools",
+  "category": "Network Utilities",
   "tags": ["network", "developer"],
   "config": { ".env.example": "%h/.config/containers/env/whoami.env" },
   "icon": { "bg": "#1d3a44", "bg2": "#10222a" },

@@ -14,7 +14,7 @@
   "docs": "https://github.com/babybuddy/babybuddy",
   "license": "BSD-2-Clause",
   "architectures": ["amd64", "arm64"],
-  "category": "Personal",
+  "category": "Health and Fitness",
   "tags": ["health", "tracking"],
   "config": { "babybuddy.env.example": "%h/.config/containers/env/babybuddy.env" },
   "icon": { "bg": "#f4f4f5" },

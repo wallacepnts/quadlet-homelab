@@ -15,7 +15,7 @@
   "docs": "https://docs.linuxserver.io/images/docker-grocy/",
   "license": "MIT",
   "architectures": ["amd64", "arm64"],
-  "category": "Home",
+  "category": "Inventory Management",
   "tags": ["tasks", "smart-home"],
   "icon": { "bg": "#ffffff", "bg2": "#e8eef5" },
   "backup": { "mode": "stop" },

@@ -15,7 +15,7 @@
   "docs": "https://esphome.io/guides/getting_started_command_line/",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Home",
+  "category": "Home Automation & IoT",
   "tags": ["smart-home"],
   "icon": { "bg": "#ffffff", "bg2": "#e5e7eb" },
   "backup": { "mode": "stop" },

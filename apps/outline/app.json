@@ -15,7 +15,7 @@
   "docs": "https://docs.getoutline.com/s/hosting/",
   "license": "BUSL-1.1",
   "architectures": ["amd64", "arm64"],
-  "category": "Productivity",
+  "category": "Wikis",
   "tags": ["notes", "documents"],
   "secrets": {
     "outline-postgres-password": "rand-hex 32",

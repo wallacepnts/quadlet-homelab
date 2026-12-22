@@ -12,7 +12,7 @@
   "docs": "https://github.com/linuxserver/docker-inkscape",
   "license": "GPL-3.0",
   "architectures": ["amd64", "arm64"],
-  "category": "Media",
+  "category": "Media Management",
   "tags": ["design"],
   "secrets": { "inkscape-password": "rand-alnum 24" },
   "config": { "inkscape.env.example": "%h/.config/containers/env/inkscape.env" },
