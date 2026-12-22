@@ -174,7 +174,7 @@ aqui.
 
 <!-- services:begin (generated from apps/*/app.json: python3 check.py --readme) -->
 
-[Mídia](#mídia) · [Arquivos e documentos](#arquivos-e-documentos) · [Notas e conhecimento](#notas-e-conhecimento) · [Comunicação](#comunicação) · [Trabalho e negócios](#trabalho-e-negócios) · [Casa e vida](#casa-e-vida) · [Web e publicação](#web-e-publicação) · [Dev e infraestrutura](#dev-e-infraestrutura) · [Infraestrutura](#infraestrutura)
+[Mídia](#mídia) · [Arquivos e documentos](#arquivos-e-documentos) · [Notas e conhecimento](#notas-e-conhecimento) · [Comunicação](#comunicação) · [Trabalho e negócios](#trabalho-e-negócios) · [Casa e vida](#casa-e-vida) · [Web e publicação](#web-e-publicação) · [Dev e infraestrutura](#dev-e-infraestrutura)
 
 ### Mídia
 
@@ -454,7 +454,7 @@ aqui.
 
 ### Comunicação
 
-#### Comunicação (11)
+#### Comunicação (12)
 
 ##### Chat e mensagens de equipe (5)
 
@@ -465,6 +465,12 @@ aqui.
 | <img src="../../apps/mattermost/icon.svg" width="48" height="48" alt=""> | [Mattermost](../../apps/mattermost) | Chat de equipe para colaboração segura. |
 | <img src="../../apps/ntfy/icon.svg" width="48" height="48" alt=""> | [ntfy](../../apps/ntfy) | Envie notificações para o seu celular. |
 | <img src="../../apps/vaultzap/icon.svg" width="48" height="48" alt=""> | [VaultZap](../../apps/vaultzap) | Navegue pelas suas conversas exportadas do WhatsApp. |
+
+##### Agentes de transferência de e-mail (1)
+
+| Logo | Aplicativo | Descrição |
+| --- | --- | --- |
+| <img src="../../apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](../../apps/postfix) | Envia e-mail em nome dos seus outros apps. |
 
 ##### Webmail (1)
 
@@ -714,7 +720,7 @@ aqui.
 
 ### Dev e infraestrutura
 
-#### Desenvolvimento de software (11)
+#### Desenvolvimento de software (13)
 
 ##### Gerenciamento de APIs (1)
 
@@ -722,16 +728,18 @@ aqui.
 | --- | --- | --- |
 | <img src="../../apps/supertokens/icon.svg" width="48" height="48" alt=""> | [SuperTokens](../../apps/supertokens) | O núcleo de autenticação com o qual o seu backend conversa. |
 
-##### IDEs e ferramentas de dev (7)
+##### IDEs e ferramentas de dev (9)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
 | <img src="../../apps/code-server/icon.png" width="48" height="48" alt=""> | [code-server](../../apps/code-server) | VS Code no navegador, no seu próprio servidor. |
+| <img src="../../apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](../../apps/gitea-runner) | Executa os fluxos automáticos do seu Gitea. |
 | <img src="../../apps/glitchtip/icon.svg" width="48" height="48" alt=""> | [GlitchTip](../../apps/glitchtip) | Rastreamento de erros compatível com o Sentry, uptime e logs. |
 | <img src="../../apps/hishtory-server/icon.svg" width="48" height="48" alt=""> | [hiSHtory Server](../../apps/hishtory-server) | Sincroniza o histórico do terminal entre máquinas. |
 | <img src="../../apps/it-tools/icon.svg" width="48" height="48" alt=""> | [IT Tools](../../apps/it-tools) | Ferramentas úteis para desenvolvedores, no navegador. |
 | <img src="../../apps/jupyterlab/icon.svg" width="48" height="48" alt=""> | [JupyterLab](../../apps/jupyterlab) | Notebooks para rodar Python e documentar os resultados. |
 | <img src="../../apps/phase/icon.svg" width="48" height="48" alt=""> | [Phase](../../apps/phase) | Segredos e chaves de API dos seus apps, no seu servidor. |
+| <img src="../../apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](../../apps/toolbx) | Shells Linux descartáveis para experimentar coisas. |
 | <img src="../../apps/vscodium/icon.svg" width="48" height="48" alt=""> | [VSCodium](../../apps/vscodium) | VSCodium, no navegador. |
 
 ##### Gerenciamento de projetos (2)
@@ -789,7 +797,7 @@ aqui.
 | <img src="../../apps/nocodb/icon.svg" width="48" height="48" alt=""> | [NocoDB](../../apps/nocodb) | Uma interface de planilha para os seus bancos de dados. |
 | <img src="../../apps/phpmyadmin/icon.svg" width="48" height="48" alt=""> | [phpMyAdmin](../../apps/phpmyadmin) | Administre MySQL e MariaDB pelo navegador. |
 
-#### Painéis pessoais (5)
+#### Painéis pessoais (6)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
@@ -798,6 +806,7 @@ aqui.
 | <img src="../../apps/glance/icon.svg" width="48" height="48" alt=""> | [Glance](../../apps/glance) | Um painel de feeds e informações numa página só. |
 | <img src="../../apps/heimdall/icon.svg" width="48" height="48" alt=""> | [Heimdall](../../apps/heimdall) | Uma página inicial com links para os seus apps. |
 | <img src="../../apps/homarr/icon.svg" width="48" height="48" alt=""> | [Homarr](../../apps/homarr) | Um painel com editor de arrastar e soltar. |
+| <img src="../../apps/homepage/icon.svg" width="48" height="48" alt=""> | [homepage](../../apps/homepage) | Uma página inicial para o seu servidor doméstico. |
 
 #### Servidores web (1)
 
@@ -869,15 +878,6 @@ aqui.
 | <img src="../../apps/adguardhome-sync/icon.svg" width="48" height="48" alt=""> | [AdGuard Home Sync](../../apps/adguardhome-sync) | Copia a configuração de um AdGuard Home para outro. |
 | <img src="../../apps/duckdns/icon.svg" width="48" height="48" alt=""> | [DuckDNS](../../apps/duckdns) | Mantém seu nome do DuckDNS no seu IP atual. |
 | <img src="../../apps/pihole/icon.svg" width="48" height="48" alt=""> | [Pi-hole](../../apps/pihole) | Bloqueia anúncios e rastreadores na rede toda. |
-
-### Infraestrutura
-
-| Logo | Aplicativo | Descrição |
-| --- | --- | --- |
-| <img src="../../apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](../../apps/gitea-runner) | Executa os fluxos automáticos do seu Gitea. |
-| <img src="../../apps/homepage/icon.svg" width="48" height="48" alt=""> | [homepage](../../apps/homepage) | Uma página inicial para o seu servidor doméstico. |
-| <img src="../../apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](../../apps/postfix) | Envia e-mail em nome dos seus outros apps. |
-| <img src="../../apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](../../apps/toolbx) | Shells Linux descartáveis para experimentar coisas. |
 
 <!-- services:end -->
 

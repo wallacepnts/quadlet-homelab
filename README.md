@@ -173,7 +173,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 <!-- services:begin (generated from apps/*/app.json: python3 check.py --readme) -->
 
-[Media](#media) · [Files & documents](#files--documents) · [Notes & knowledge](#notes--knowledge) · [Communication](#communication) · [Work & business](#work--business) · [Home & life](#home--life) · [Web & publishing](#web--publishing) · [Dev & infrastructure](#dev--infrastructure) · [Infrastructure](#infrastructure)
+[Media](#media) · [Files & documents](#files--documents) · [Notes & knowledge](#notes--knowledge) · [Communication](#communication) · [Work & business](#work--business) · [Home & life](#home--life) · [Web & publishing](#web--publishing) · [Dev & infrastructure](#dev--infrastructure)
 
 ### Media
 
@@ -453,7 +453,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 ### Communication
 
-#### Communication (11)
+#### Communication (12)
 
 ##### Chat & Team Messaging (5)
 
@@ -464,6 +464,12 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/mattermost/icon.svg" width="48" height="48" alt=""> | [Mattermost](./apps/mattermost) | Team chat for secure collaboration. |
 | <img src="./apps/ntfy/icon.svg" width="48" height="48" alt=""> | [ntfy](./apps/ntfy) | Send notifications to your phone. |
 | <img src="./apps/vaultzap/icon.svg" width="48" height="48" alt=""> | [VaultZap](./apps/vaultzap) | Browse your exported WhatsApp chats. |
+
+##### Mail Transfer Agents (1)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](./apps/postfix) | Sends email on behalf of your other apps. |
 
 ##### Webmail (1)
 
@@ -713,7 +719,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 ### Dev & infrastructure
 
-#### Software Development (11)
+#### Software Development (13)
 
 ##### API Management (1)
 
@@ -721,16 +727,18 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | --- | --- | --- |
 | <img src="./apps/supertokens/icon.svg" width="48" height="48" alt=""> | [SuperTokens](./apps/supertokens) | The authentication core that your own backend talks to. |
 
-##### IDEs & Dev Tools (7)
+##### IDEs & Dev Tools (9)
 
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/code-server/icon.png" width="48" height="48" alt=""> | [code-server](./apps/code-server) | VS Code in the browser, on your own server. |
+| <img src="./apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](./apps/gitea-runner) | Runs the automated workflows of your Gitea. |
 | <img src="./apps/glitchtip/icon.svg" width="48" height="48" alt=""> | [GlitchTip](./apps/glitchtip) | Sentry-compatible error tracking, uptime and logs. |
 | <img src="./apps/hishtory-server/icon.svg" width="48" height="48" alt=""> | [hiSHtory Server](./apps/hishtory-server) | Syncs your shell history between machines. |
 | <img src="./apps/it-tools/icon.svg" width="48" height="48" alt=""> | [IT Tools](./apps/it-tools) | Handy tools for developers, in the browser. |
 | <img src="./apps/jupyterlab/icon.svg" width="48" height="48" alt=""> | [JupyterLab](./apps/jupyterlab) | Notebooks to run Python and write up the results. |
 | <img src="./apps/phase/icon.svg" width="48" height="48" alt=""> | [Phase](./apps/phase) | Secrets and API keys for your apps, self-hosted. |
+| <img src="./apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](./apps/toolbx) | Throwaway Linux shells for trying things. |
 | <img src="./apps/vscodium/icon.svg" width="48" height="48" alt=""> | [VSCodium](./apps/vscodium) | VSCodium, in your browser. |
 
 ##### Project Management (2)
@@ -788,7 +796,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/nocodb/icon.svg" width="48" height="48" alt=""> | [NocoDB](./apps/nocodb) | A spreadsheet-like interface for your databases. |
 | <img src="./apps/phpmyadmin/icon.svg" width="48" height="48" alt=""> | [phpMyAdmin](./apps/phpmyadmin) | Manage MySQL and MariaDB in the browser. |
 
-#### Personal Dashboards (5)
+#### Personal Dashboards (6)
 
 | Logo | Application | Description |
 | --- | --- | --- |
@@ -797,6 +805,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/glance/icon.svg" width="48" height="48" alt=""> | [Glance](./apps/glance) | A feed and dashboard in one page. |
 | <img src="./apps/heimdall/icon.svg" width="48" height="48" alt=""> | [Heimdall](./apps/heimdall) | A start page of links to your apps. |
 | <img src="./apps/homarr/icon.svg" width="48" height="48" alt=""> | [Homarr](./apps/homarr) | A dashboard with a drag-and-drop editor. |
+| <img src="./apps/homepage/icon.svg" width="48" height="48" alt=""> | [homepage](./apps/homepage) | A start page for your home server. |
 
 #### Web Servers (1)
 
@@ -868,15 +877,6 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/adguardhome-sync/icon.svg" width="48" height="48" alt=""> | [AdGuard Home Sync](./apps/adguardhome-sync) | Copies your AdGuard Home settings to another. |
 | <img src="./apps/duckdns/icon.svg" width="48" height="48" alt=""> | [DuckDNS](./apps/duckdns) | Keeps your DuckDNS name on your current IP. |
 | <img src="./apps/pihole/icon.svg" width="48" height="48" alt=""> | [Pi-hole](./apps/pihole) | Blocks ads and trackers for the whole network. |
-
-### Infrastructure
-
-| Logo | Application | Description |
-| --- | --- | --- |
-| <img src="./apps/gitea-runner/icon.svg" width="48" height="48" alt=""> | [Gitea Runner](./apps/gitea-runner) | Runs the automated workflows of your Gitea. |
-| <img src="./apps/homepage/icon.svg" width="48" height="48" alt=""> | [homepage](./apps/homepage) | A start page for your home server. |
-| <img src="./apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](./apps/postfix) | Sends email on behalf of your other apps. |
-| <img src="./apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](./apps/toolbx) | Throwaway Linux shells for trying things. |
 
 <!-- services:end -->
 

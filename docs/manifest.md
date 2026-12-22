@@ -123,7 +123,7 @@ The twelve categories of the old flat list (kept here for whoever comes from it)
 | Tools | by function; what is left goes to Miscellaneous |
 | Productivity, Media, Files, Automation | by function (Productivity is the largest and is split first) |
 
-Infrastructure with no place among the categories (homepage, postfix, toolbx, gitea-runner) has none, and is the only app allowed to have none: `check.py` keeps the list (`WITHOUT_CATEGORY`).
+The infrastructure has a category like any other app (homepage is a Personal Dashboard, postfix a Mail Transfer Agent, toolbx and gitea-runner IDEs & Dev Tools): there is no app without one.
 
 ## Generated, not written
 

@@ -855,14 +855,8 @@ def check_shared_labels(folders):
                                      f"the private label locks one of them out; use :z")
 
 
-# Infrastructure that sits in none of the store's categories (docs/manifest.md, "Categories"): the only apps allowed no `category`.
-WITHOUT_CATEGORY = {"gitea-runner", "homepage", "postfix", "toolbx"}
-
-
 def category_problems(app, category):
-    """Every app has a category of the table, except the infrastructure that is listed as having none (and that one has none)."""
-    if app in WITHOUT_CATEGORY:
-        return [f'"category" must be absent: {app} is infrastructure with no place among the categories'] if category else []
+    """Every app has a category of the table (docs/manifest.md, "Categories"), the infrastructure too."""
     return [] if category else ['"category" is missing: one of the categories in qhui.TAXONOMIA (docs/manifest.md, "Categories")']
 
 
@@ -1458,12 +1452,12 @@ def selftest():
                  "compose:", "karakeep", "karakeep/app/karakeep", ""):
         assert upstream_problema(ruim), ruim
 
-    # the category: one of the table, required, except for the infrastructure that is listed as having none
+    # the category: one of the table, required
     _m = {"title": "X", "short_desc": {"en": "a", "pt": "b"}, "description": {"en": "a", "pt": "b"}}
     assert any("category" in x for x in manifest.problems({**_m, "category": "Productivity"}, tuple(CATEGORIAS))), "the old flat names are refused"
     assert not any("category" in x for x in manifest.problems({**_m, "category": "Wikis"}, tuple(CATEGORIAS))) and category_problems("wikijs", "Wikis") == []
     assert category_problems("wikijs", None) and category_problems("wikijs", ""), "an app with no category fails"
-    assert category_problems("postfix", None) == [] and category_problems("postfix", "Proxy"), "the infrastructure has none, and says so"
+    assert category_problems("postfix", None) and category_problems("postfix", "Mail Transfer Agents") == [], "the infrastructure has a category like any other"
     assert all(c in CATEGORIAS for c in ("Wikis", "Proxy", "Games")) and "Tools" not in CATEGORIAS
     print("selftest: ok")
 

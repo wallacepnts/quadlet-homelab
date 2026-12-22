@@ -111,7 +111,7 @@ As doze categorias da lista plana antiga (guardadas aqui para quem vem dela) nã
 | Tools (Ferramentas) | pela função; o que sobrar vai para Miscellaneous |
 | Productivity, Media, Files, Automation | pela função (Produtividade é a maior e se divide primeiro) |
 
-Infraestrutura sem lugar entre as categorias (homepage, postfix, toolbx, gitea-runner) fica sem, e é o único app que pode ficar sem: o `check.py` guarda a lista (`WITHOUT_CATEGORY`).
+A infraestrutura tem categoria como qualquer app (homepage é Personal Dashboards, postfix é Mail Transfer Agents, toolbx e gitea-runner são IDEs & Dev Tools): não há app sem categoria.
 
 ## Gerado, não escrito
 
