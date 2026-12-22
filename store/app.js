@@ -294,7 +294,9 @@ const posCategoria = (a) => { let i = 0; for (const g of S.tree) for (const c of
 // The choice in the store's side bar: null (all), {g: group} (every category of a group), {c: category} or {none: true} (the apps with no
 // category). The names are the English ones, so the choice survives a change of language.
 const nomeDe = (o) => o[S.lang] || o.en;
-const casaSel = (a, sel = S.sel) => !sel || (sel.none ? !a.category : sel.c ? !!a.category && (a.category.en === sel.c || (!!a.parent && a.parent.en === sel.c)) : sel.g ? !!a.group && a.group.en === sel.g : true);
+// "New on the list": the apps that entered the catalog in the last 30 days (`added` is the epoch of the commit that brought them).
+const ehNovo = (a) => !!a.added && a.added * 1000 >= Date.now() - 30 * 864e5;
+const casaSel = (a, sel = S.sel) => !sel || (sel.novos ? ehNovo(a) : sel.none ? !a.category : sel.c ? !!a.category && (a.category.en === sel.c || (!!a.parent && a.parent.en === sel.c)) : sel.g ? !!a.group && a.group.en === sel.g : true);
 // What the title of My apps has chosen (S.cat) as a choice of the side bar.
 const selDeCat = () => (!S.cat ? null : S.cat === "none" ? { none: true } : S.cat.startsWith("g:") ? { g: S.cat.slice(2) } : { c: S.cat });
 const mesmaSel = (x, y) => JSON.stringify(x || null) === JSON.stringify(y || null);
@@ -303,6 +305,7 @@ const catDaSel = (sel) => (sel && sel.c ? ((S.tree.flatMap((g) => g.categories).
 const grupoDaSel = (sel) => (sel && sel.g) || (sel && sel.c && (S.tree.find((g) => g.categories.some((c) => c.en === catDaSel(sel))) || {group: {}}).group.en) || null;
 function rotuloSel(sel = S.sel) {
   if (!sel) return t("allApps");
+  if (sel.novos) return t("newOnList");
   if (sel.none) return t("other");
   if (sel.g) return nomeDe((S.tree.find((g) => g.group.en === sel.g) || {group: {en: sel.g}}).group);
   for (const g of S.tree) for (const c of g.categories) { const n = [c, ...c.children].find((x) => x.en === sel.c); if (n) return nomeDe(n); }
@@ -479,10 +482,12 @@ function renderGroups() {
       })));
   }).filter(Boolean);
   const sem = loja.filter((a) => !a.category).length;
+  const novos = loja.filter(ehNovo).length;
   $("groups").classList.add("rail");            // a column beside the grid on a wide screen, the row of chips on a narrow one
   fill($("groups"),
     h("div", { class: "rail-h" }, h("small", {}, t("categories")), h("b", {}, t("tabStore"))),
-    botao(t("allApps"), loja.length, null, "all"), ...grupos, sem ? botao(t("other"), sem, { none: true }, "grp-name") : null);
+    botao(t("allApps"), loja.length, null, "all", "squares-four"),
+    novos ? botao(t("newOnList"), novos, { novos: true }, "all novos", "sparkle") : null, ...grupos, sem ? botao(t("other"), sem, { none: true }, "grp-name") : null);
 }
 
 // Search: lower case, no accents, hyphens as spaces ("midia" finds Mídia, "home assistant" finds home-assistant); every word has to be somewhere in

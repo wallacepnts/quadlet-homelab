@@ -1628,3 +1628,6 @@ nav#groups button > .i { display: none; }
   nav#groups.rail .kind { font-size: var(--fs-sm); min-height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { nav#groups.rail .chev .i { transition: none; } }
+
+/* the two entries above the groups ("All apps", "New on the list"): the icon and the count, like the site's */
+@media (min-width: 900px) { nav#groups.rail button.all { font-size: var(--fs-sm); } nav#groups.rail button.all + button.all { margin-top: 1px; } }

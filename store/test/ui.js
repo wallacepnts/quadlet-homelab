@@ -72,7 +72,7 @@ const base = { screenshots: ["https://img.example/a.png", "https://img.example/b
   web: [{ unit: "homebox", local: null, tailnet: null }], units: [unidade("homebox")] };
 const gitea = { ...base, screenshots: [], id: "gitea", name: "Gitea", category: { en: "Project Management", pt: "Gerenciamento de projetos" }, parent: { en: "Software Development", pt: "Desenvolvimento de software" }, group: { en: "Dev & infrastructure", pt: "Dev e infraestrutura" }, main_unit: "gitea",
   installed: false, has_env: false, web: [], units: [unidade("gitea", { installed: false, installed_image: null, service: null, container: null })] };
-const memos = { ...base, id: "memos", name: "Memos", category: { en: "Note-taking & Editors", pt: "Notas e editores" }, group: { en: "Notes & knowledge", pt: "Notas e conhecimento" }, main_unit: "memos",
+const memos = { ...base, id: "memos", name: "Memos", added: Math.floor(Date.now() / 1000) - 86400, category: { en: "Note-taking & Editors", pt: "Notas e editores" }, group: { en: "Notes & knowledge", pt: "Notas e conhecimento" }, main_unit: "memos",
   screenshots: [], has_env: false, web: [{ unit: "memos", local: null, tailnet: "https://memos.example.ts" }], units: [unidade("memos")] };
 
 const posts = [];
@@ -793,6 +793,16 @@ const folhaC = { *walk() { for (const i of ["c-tabs", "c-body", "c-foot"]) yield
     "Loja: escolher um grupo mostra os apps de todas as categorias dele");
   porClasse("all")[0].listeners.click();
   confere($("grid").kids.length === 3 && !/aria-pressed/.test("") && porClasse("all")[0].attrs["aria-pressed"] === "true", "Loja: 'Todos os apps' tira o filtro");
+  // above the groups: "All apps" and "New on the list" (the apps that entered the catalog in the last 30 days), both with their icon
+  {
+    const novos = porClasse("novos")[0];
+    confere(novos && /^Novos na lista 1$/.test(novos.textContent.trim()) && porClasse("all")[0].kids.some((k) => /i-ph-squares-four/.test(cls(k))) && novos.kids.some((k) => /i-ph-sparkle/.test(cls(k))),
+      "Loja: 'Todos os apps' e 'Novos na lista' no topo, com ícone e contagem");
+    novos.listeners.click();
+    confere($("grid").kids.length === 1 && /Memos/.test($("grid").textContent) && /Novos na lista/.test($("home").textContent) && porClasse("novos")[0].attrs["aria-pressed"] === "true",
+      "Loja: 'Novos na lista' mostra só o que entrou há menos de 30 dias");
+    porClasse("all")[0].listeners.click();
+  }
   // the third level: a category with kinds has an arrow of its own, closed at first, and the kinds with no app are not listed
   {
     const subs = () => noGrupos().filter((e) => cls(e).split(" ").includes("sub-body"));
