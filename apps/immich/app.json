@@ -33,6 +33,7 @@
           "units": ["immich-machine-learning"]
         },
         "cuda": {
+          "requires": "nvidia-gpu",
           "label": {
             "en": "In a container here, on an NVIDIA GPU (the -cuda image; needs the NVIDIA Container Toolkit on the host)",
             "pt": "Num container aqui, numa GPU NVIDIA (a imagem -cuda; precisa do NVIDIA Container Toolkit no host)"
