@@ -13,7 +13,7 @@
   "architectures": ["amd64"],
   "category": "Self-Hosting Platforms",
   "tags": ["virtual-machine"],
-  "secrets": { "chromeos-password": "rand-alnum 20" },
+  "secrets": { "chromeos-password": "rand-alnum 20", "chromeos-modeset": "shell echo Y" },
   "login": { "user": "admin", "password": "chromeos-password" },
   "choices": {
     "VERSION": {
@@ -24,6 +24,28 @@
         { "value": "ltr", "label": "Long-Term Release — about every 18 months" },
         { "value": "beta", "label": "Beta — about weekly" }
       ]
+    }
+  },
+  "options": {
+    "gpu": {
+      "question": { "en": "How should the VM draw its screen?", "pt": "Como a VM deve desenhar a tela?" },
+      "default": "auto",
+      "values": {
+        "auto": {
+          "label": {
+            "en": "What the image detects: hardware rendering on an Intel or AMD render node, software on anything else (the default)",
+            "pt": "O que a imagem detecta: renderização por hardware num render node Intel ou AMD, por software em qualquer outro (o padrão)"
+          }
+        },
+        "nvidia": {
+          "label": {
+            "en": "On an NVIDIA GPU (needs the NVIDIA Container Toolkit on the host)",
+            "pt": "Numa GPU NVIDIA (precisa do NVIDIA Container Toolkit no host)"
+          },
+          "requires": "nvidia-gpu",
+          "secrets": ["chromeos-modeset"]
+        }
+      }
     }
   },
   "variants": {
