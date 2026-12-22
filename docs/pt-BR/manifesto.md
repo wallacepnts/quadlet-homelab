@@ -89,6 +89,28 @@ Uma entrada por `.container` que precise, com a chave sendo o basename da unit:
 | `db` | Uma unit que é um banco de dados: `{"kind": "postgres", "user": "app", "database": "app", "password": "<secret>"}` (`kind` é postgres, mariadb, mysql, redis, valkey ou mongo; a senha cita um dos `secrets` do app; `host` e `port` são opcionais, o host é o apelido de rede da unit e a porta, a do tipo). A loja mostra a página **Credenciais** da unit (usuário, senha com olho, banco, host e porta internos, a URL de conexão, cada um com botão de copiar), uma etiqueta com o tipo, um atalho para publicar a porta em `127.0.0.1` e, para PostgreSQL e MariaDB, um **dump** tirado com o banco rodando, com baixar e restaurar (a restauração pede o nome do banco e exige os outros containers do app parados). |
 | `login`, `choices` | Como acima, para uma pasta de serviços independentes que não dividem um só. |
 
+## Categorias
+
+As categorias da loja seguem a lista [awesome-selfhosted](https://awesomeselfhosted.dev): **oito grupos, cada um com as suas categorias** (Mídia; Arquivos e documentos; Notas e conhecimento; Comunicação; Trabalho e negócios; Casa e vida; Web e publicação; Dev e infraestrutura), com os mesmos nomes e a mesma ordem. Um app tem **uma** categoria, `category` no `app.json`; o grupo vem da categoria, então nunca se escreve duas vezes. A categoria sem app aqui é escondida pela loja, não tirada da tabela. (A tabela está saindo da lista plana de doze para esta; o plano é o `STORE-PLAN.md`, seção B5.)
+
+A regra para escolher: a categoria é **para que o app serve**, não com o que ele é feito nem como roda. Quando duas servem, vale a que a própria descrição do projeto cita primeiro; *Miscellaneous* é o último recurso, não lugar para guardar o que ainda não foi lido.
+
+As doze categorias da lista plana não têm lugar próprio e se espalham pelo que cada app faz:
+
+| Categoria plana | Para onde vão os apps |
+| --- | --- |
+| AI (IA) | Generative AI (o app que usa um modelo para outra coisa vai onde está essa outra coisa) |
+| Downloads | Media Management (baixadores de torrent, Usenet e mídia); File Transfer (baixadores de arquivos comuns) |
+| Monitoring (Monitoramento) | Self-Hosting Platforms (métricas, disponibilidade e logs do host e dos containers) |
+| Virtual Machines (Máquinas Virtuais) | Self-Hosting Platforms |
+| Network & Security (Rede e Segurança) | Proxy, DNS, Remote Access (VPNs, redes sobrepostas), Network Utilities (o resto); gerenciador de senhas vai para Password Managers |
+| Home (Casa) | Home Automation & IoT, Inventory Management, Recipe Management, Health and Fitness, pela função |
+| Personal (Pessoal) | Money & Budgeting, Health and Fitness, Genealogy, Travel Organization, pela função |
+| Tools (Ferramentas) | pela função; o que sobrar vai para Miscellaneous |
+| Productivity, Media, Files, Automation | pela função (Produtividade é a maior e se divide primeiro) |
+
+Infraestrutura sem lugar entre as categorias (homepage, postfix, toolbx, gitea-runner) fica sem, como antes.
+
 ## Gerado, não escrito
 
 A tabela de serviços do `README.md` e do `docs/pt-BR/README.md`, entre os marcadores `services:begin` e
