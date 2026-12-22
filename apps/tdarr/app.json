@@ -29,6 +29,25 @@
       "required": true
     }
   },
+  "options": {
+    "gpu": {
+      "question": {
+        "en": "Where should the node convert video?",
+        "pt": "Onde o nó deve converter os vídeos?"
+      },
+      "default": "cpu",
+      "values": {
+        "cpu": { "label": { "en": "On the CPU (the default)", "pt": "Na CPU (o padrão)" } },
+        "nvidia": {
+          "requires": "nvidia-gpu",
+          "label": {
+            "en": "On an NVIDIA GPU, NVENC (needs the NVIDIA Container Toolkit; use an NVENC plugin in your flow)",
+            "pt": "Numa GPU NVIDIA, NVENC (precisa do NVIDIA Container Toolkit; use um plugin NVENC no seu fluxo)"
+          }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#202833", "bg2": "#12171e" },
   "units": { "tdarr": { "upstream": "HaveAGitGat/Tdarr" } }
 }

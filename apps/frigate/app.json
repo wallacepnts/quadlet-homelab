@@ -28,5 +28,25 @@
       "required": true
     }
   },
+  "options": {
+    "gpu": {
+      "question": {
+        "en": "Where should it decode the cameras?",
+        "pt": "Onde ele deve decodificar as câmeras?"
+      },
+      "default": "cpu",
+      "values": {
+        "cpu": { "label": { "en": "On the CPU (the default image)", "pt": "Na CPU (a imagem padrão)" } },
+        "nvidia": {
+          "requires": "nvidia-gpu",
+          "image": { "repo": "ghcr.io/blakeblackshear/frigate", "tag": "{version}-tensorrt" },
+          "label": {
+            "en": "On an NVIDIA GPU: the -tensorrt image, about 5 GB to download (needs the NVIDIA Container Toolkit; then set hwaccel_args in the config)",
+            "pt": "Numa GPU NVIDIA: a imagem -tensorrt, cerca de 5 GB para baixar (precisa do NVIDIA Container Toolkit; depois ajuste hwaccel_args na configuração)"
+          }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#f6f7f9", "bg2": "#e1e5ec" }
 }

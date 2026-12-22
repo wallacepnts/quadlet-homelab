@@ -17,6 +17,30 @@
   "secrets": { "blender-password": "rand-alnum 24" },
   "config": { "blender.env.example": "%h/.config/containers/env/blender.env" },
   "login": { "user": "admin", "password": "blender-password" },
+  "options": {
+    "gpu": {
+      "question": {
+        "en": "Where should the desktop draw and encode?",
+        "pt": "Onde o desktop deve desenhar e codificar?"
+      },
+      "default": "cpu",
+      "values": {
+        "cpu": {
+          "label": {
+            "en": "On the CPU (works anywhere, the default)",
+            "pt": "Na CPU (funciona em qualquer lugar, o padrão)"
+          }
+        },
+        "nvidia": {
+          "requires": "nvidia-gpu",
+          "label": {
+            "en": "On an NVIDIA GPU: 3D rendering and video encoding (needs the NVIDIA Container Toolkit)",
+            "pt": "Numa GPU NVIDIA: renderização 3D e codificação do vídeo (precisa do NVIDIA Container Toolkit)"
+          }
+        }
+      }
+    }
+  },
   "backup": { "mode": "stop" },
   "units": { "blender": { "upstream": "linuxserver/docker-blender", "image": "{version}" } }
 }

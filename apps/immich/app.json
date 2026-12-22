@@ -18,6 +18,25 @@
   "tags": ["photos", "backup"],
   "secrets": { "immich-db-password": "rand-base64 24" },
   "options": {
+    "transcode": {
+      "question": { "en": "Where should it convert video?", "pt": "Onde ele deve converter os vídeos?" },
+      "default": "cpu",
+      "values": {
+        "cpu": {
+          "label": {
+            "en": "On the CPU (works anywhere, the default)",
+            "pt": "Na CPU (funciona em qualquer lugar, o padrão)"
+          }
+        },
+        "nvidia": {
+          "requires": "nvidia-gpu",
+          "label": {
+            "en": "On an NVIDIA GPU, NVENC (needs the NVIDIA Container Toolkit; then turn it on in Administration > Video transcoding)",
+            "pt": "Numa GPU NVIDIA, NVENC (precisa do NVIDIA Container Toolkit; depois ligue em Administração > Transcodificação de vídeo)"
+          }
+        }
+      }
+    },
     "ml": {
       "question": {
         "en": "Where should the machine learning run?",

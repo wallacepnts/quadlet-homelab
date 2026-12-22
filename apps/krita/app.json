@@ -17,6 +17,30 @@
   "secrets": { "krita-password": "rand-alnum 24" },
   "config": { "krita.env.example": "%h/.config/containers/env/krita.env" },
   "login": { "user": "admin", "password": "krita-password" },
+  "options": {
+    "gpu": {
+      "question": {
+        "en": "Where should the desktop draw and encode?",
+        "pt": "Onde o desktop deve desenhar e codificar?"
+      },
+      "default": "cpu",
+      "values": {
+        "cpu": {
+          "label": {
+            "en": "On the CPU (works anywhere, the default)",
+            "pt": "Na CPU (funciona em qualquer lugar, o padrão)"
+          }
+        },
+        "nvidia": {
+          "requires": "nvidia-gpu",
+          "label": {
+            "en": "On an NVIDIA GPU: 3D rendering and video encoding (needs the NVIDIA Container Toolkit)",
+            "pt": "Numa GPU NVIDIA: renderização 3D e codificação do vídeo (precisa do NVIDIA Container Toolkit)"
+          }
+        }
+      }
+    }
+  },
   "icon": { "tone": "full" },
   "backup": { "mode": "stop" },
   "units": { "krita": { "upstream": "linuxserver/docker-krita", "image": "{version}" } }
