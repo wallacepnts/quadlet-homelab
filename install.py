@@ -780,9 +780,9 @@ class Service:
             if u.suffix != ".container":
                 continue
             dirs = list(directives_of(u))
-            if self.manifest.get("options") and u.stem == (self.main_unit().stem if self.main_unit() is not None else None):
-                # what the chosen options add to the main unit (its drop-in) changes what it mounts and which user it runs as
-                dirs = apply_container_conf(dirs, manifest.option_unit_conf(self.manifest, self.options, self.dir))
+            if self.manifest.get("options"):
+                # what the chosen options add to a unit (its drop-in) changes what it mounts and which user it runs as
+                dirs = apply_container_conf(dirs, self.option_conf(u))
             self.ds += dirs
 
     def source(self, filename):
@@ -998,6 +998,12 @@ class Service:
                     break
         return achado
 
+    def option_conf(self, unit):
+        """What the chosen install options add to this unit of the app, main or not (the lines of their `.container.conf` files)."""
+        principal = self.main_unit()
+        outra = None if principal is not None and unit.stem == principal.stem else unit.stem
+        return manifest.option_unit_conf(self.manifest, self.options, self.dir, outra)
+
     def main_unit(self):
         """The .container that represents the app — the one you `start`.
 
@@ -1134,9 +1140,9 @@ class Service:
                 continue
             dirs = list(directives(u.read_text()))
             principal = self.main_unit()
-            if self.manifest.get("options") and principal is not None and u.stem == principal.stem:
-                # the chosen options' drop-in may run the main unit as another user or mount other folders
-                dirs = apply_container_conf(dirs, manifest.option_unit_conf(self.manifest, self.options, self.dir))
+            if self.manifest.get("options"):
+                # the chosen options' drop-in may run a unit as another user or mount other folders
+                dirs = apply_container_conf(dirs, self.option_conf(u))
             uid = next((v.split(":")[0] for k, v in dirs if k == "User"), None)
             if not uid or uid == "0":
                 continue
@@ -1158,9 +1164,8 @@ class Service:
             if u.suffix != ".container":
                 continue
             dirs = list(directives(u.read_text()))
-            principal = self.main_unit()
-            if self.manifest.get("options") and principal is not None and u.stem == principal.stem:
-                dirs = apply_container_conf(dirs, manifest.option_unit_conf(self.manifest, self.options, self.dir))
+            if self.manifest.get("options"):
+                dirs = apply_container_conf(dirs, self.option_conf(u))
             if not any(k == "UserNS" and v.startswith("keep-id") for k, v in dirs):
                 continue
             for valor in (v for k, v in dirs if k == "Volume"):
@@ -1611,8 +1616,13 @@ def options_dropin_text(s):
         texto += "".join(f"Secret={n},type=env,target={var}\n" for n, var in segredos)
     if conf.strip():
         # the lines the app's folder says (options/<key>-<value>.container.conf): a section may repeat, as in any drop-in
-        texto += ("\n" if texto else "") + "".join(l for l in conf.splitlines(keepends=True) if not l.lstrip().startswith("#")).strip("\n") + "\n"
+        texto += ("\n" if texto else "") + dropin_lines(conf)
     return texto
+
+
+def dropin_lines(conf):
+    """A `.container.conf` as it is written into a drop-in: without its comments."""
+    return "".join(l for l in conf.splitlines(keepends=True) if not l.lstrip().startswith("#")).strip("\n") + "\n"
 
 
 def option_steps(s, dest, warnings):
@@ -1639,6 +1649,17 @@ def option_steps(s, dest, warnings):
         saida.append((f"write {alvo}  (what the chosen options add to {main.stem})", escrever))
     elif alvo.exists():
         saida.append((f"rm {alvo}  (the chosen options add nothing)", lambda alvo=alvo: alvo.unlink()))
+    for u in s.units:
+        if u.suffix != ".container" or u.stem == main.stem:
+            continue
+        alvo, conf = options_dropin(dest / u.name), s.option_conf(u)
+        if conf.strip():
+            def escrever_outra(alvo=alvo, texto=dropin_lines(conf)):
+                alvo.parent.mkdir(parents=True, exist_ok=True)
+                alvo.write_text(texto)
+            saida.append((f"write {alvo}  (what the chosen options add to {u.stem})", escrever_outra))
+        elif alvo.exists():
+            saida.append((f"rm {alvo}  (the chosen options add nothing)", lambda alvo=alvo: alvo.unlink()))
     return saida
 
 

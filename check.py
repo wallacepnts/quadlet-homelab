@@ -164,6 +164,12 @@ def options_problemas(folder, manifesto=None):
         else:
             erros.append(f"options/{f.name}: only <key>-<value>.env.example and <key>-<value>.container.conf belong here")
             continue
+        unidade = None
+        if sufixo == ".container.conf" and "." in nome:
+            nome, _, unidade = nome.partition(".")
+            principal = main_unit(Path(folder))
+            if not (Path(folder) / f"{unidade}.container").is_file() or (principal is not None and principal.stem == unidade):
+                erros.append(f"options/{f.name}: {unidade!r} is not another .container of this app (the main unit's file has no unit in its name)")
         if nome not in validos:
             erros.append(f"options/{f.name}: no option value is named {nome!r} (app.json options: {', '.join(sorted(validos)) or 'none'})")
         secao = None
@@ -1600,14 +1606,16 @@ def check_quadlet(folders, exigido=False):
                     for rede in outra.glob("*.network"):
                         if not Path(tmp2, rede.name).exists():
                             Path(tmp2, rede.name).write_bytes(rede.read_bytes())
-                dropin = Path(tmp2, f"{principal.name}.d")
+                partes = conf.name.split(".")
+                alvo = folder / f"{partes[1]}.container" if len(partes) == 4 else principal
+                dropin = Path(tmp2, f"{alvo.name}.d")
                 dropin.mkdir()
                 (dropin / "20-options.conf").write_text(conf.read_text())
                 r2 = subprocess.run([gerador, "-dryrun", "-user"], capture_output=True, text=True,
                                     env={**os.environ, "QUADLET_UNIT_DIRS": tmp2}, timeout=120)
-            for unit, msg in quadlet_problemas(r2.stderr, {principal.name: folder})[0]:
-                if unit == principal.name:
-                    error("quadlet", f"apps/{folder.name}/options/{conf.name} (as the drop-in of {principal.name}): {msg}")
+            for unit, msg in quadlet_problemas(r2.stderr, {alvo.name: folder})[0]:
+                if unit == alvo.name:
+                    error("quadlet", f"apps/{folder.name}/options/{conf.name} (as the drop-in of {alvo.name}): {msg}")
     for unit, msg in erros:
         pasta = donos.get(unit)
         error("quadlet", f"apps/{pasta.name if pasta else '?'}/{unit}: {msg}")

@@ -1204,6 +1204,9 @@ def scenario_import(tmp):
 
 def scenario_instances(tmp):
     """`--instance`: the app a second time, under its own names, volumes, secrets and port."""
+    import instances
+    renamed = instances.rename("ContainerName=ollama\nHealthCmd=CMD-SHELL ollama list || exit 1\n", {"ollama"}, "-b")
+    check(renamed == "ContainerName=ollama-b\nHealthCmd=CMD-SHELL ollama list || exit 1\n", "instances: the program a command runs keeps its name")
     home = str(Path(tmp) / "inst")
     r = run(APP, "--instance", "casa", "--prefix", home)
     check("homebox-casa" in r.stdout and not Path(home, ".config/quadlet-homelab/instances.json").exists(), "instances: a dry run records nothing")

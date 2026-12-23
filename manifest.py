@@ -568,14 +568,15 @@ def option_image(data, chosen=None):
     return None
 
 
-def option_unit_conf(data, chosen=None, folder=None):
+def option_unit_conf(data, chosen=None, folder=None, unit=None):
     """The text the chosen values add to the main unit's drop-in, from `options/<key>-<value>.container.conf` in the app's folder
-    (Quadlet lines under `[Container]` / `[Service]`, never in the manifest). Empty when there is none."""
+    (Quadlet lines under `[Container]` / `[Service]`, never in the manifest); with `unit`, what they add to that other unit of the
+    stack, from `options/<key>-<value>.<unit>.container.conf`. Empty when there is none."""
     if folder is None:
         return ""
     saida = []
     for chave, nome in chosen_options(data, chosen).items():
-        arq = Path(folder) / "options" / f"{chave}-{nome}.container.conf"
+        arq = Path(folder) / "options" / f"{chave}-{nome}{'.' + unit if unit else ''}.container.conf"
         if arq.is_file():
             saida.append(arq.read_text().rstrip("\n") + "\n")
     return "\n".join(saida)

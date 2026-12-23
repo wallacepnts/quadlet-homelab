@@ -3,8 +3,8 @@
   "title": "Open WebUI",
   "short_desc": { "en": "A chat interface for AI models.", "pt": "Uma interface de chat para modelos de IA." },
   "description": {
-    "en": "A web chat interface plus a local LLM server, CPU-only by default (NVIDIA/AMD GPU options are documented)",
-    "pt": "Interface de chat web + servidor de LLMs locais, CPU-only por padrão (opções de GPU NVIDIA/AMD documentadas)"
+    "en": "A web chat interface plus a local LLM server, CPU-only by default, with an NVIDIA GPU option",
+    "pt": "Interface de chat web + servidor de LLMs locais, CPU-only por padrão, com opção de GPU NVIDIA"
   },
   "author": "open-webui",
   "source": "https://github.com/open-webui/open-webui",
@@ -31,6 +31,28 @@
             "en": "No Ollama here: only the interface (connect an Ollama you already run, or an OpenAI-compatible API, in Settings → Connections)",
             "pt": "Sem Ollama aqui: só a interface (conecte um Ollama que você já roda, ou uma API compatível com a da OpenAI, em Configurações → Conexões)"
           }
+        }
+      }
+    },
+    "gpu": {
+      "question": { "en": "Where should the models run?", "pt": "Onde os modelos devem rodar?" },
+      "default": "cpu",
+      "values": {
+        "cpu": { "label": { "en": "CPU only (works anywhere)", "pt": "Só CPU (funciona em qualquer lugar)" } },
+        "nvidia": {
+          "requires": "nvidia-gpu",
+          "label": {
+            "en": "NVIDIA GPU for the Ollama of this stack (needs the NVIDIA Container Toolkit on the host)",
+            "pt": "GPU NVIDIA para o Ollama desta instalação (precisa do NVIDIA Container Toolkit no host)"
+          }
+        },
+        "cuda": {
+          "requires": "nvidia-gpu",
+          "label": {
+            "en": "NVIDIA GPU for the Ollama and for the interface's embeddings, reranking and speech (about 5 GB to download; the models share the card's memory)",
+            "pt": "GPU NVIDIA para o Ollama e para embeddings, reranking e voz da interface (cerca de 5 GB para baixar; os modelos dividem a memória da placa)"
+          },
+          "image": { "repo": "ghcr.io/open-webui/open-webui", "tag": "v{version}-cuda126" }
         }
       }
     }

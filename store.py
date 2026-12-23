@@ -2005,9 +2005,13 @@ def mode_dropin(unit, opcoes=None):
     try:
         s = I.Service(app, PREFIX or None, None, opcoes)
         main = s.main_unit()
-        if main is None or main.stem != unit:
+        if main is None:
             return None
-        return I.options_dropin_text(s)
+        if main.stem == unit:
+            return I.options_dropin_text(s)
+        outra = next((u for u in s.units if u.suffix == ".container" and u.stem == unit), None)
+        conf = s.option_conf(outra) if outra is not None and s.manifest.get("options") else ""
+        return I.dropin_lines(conf) if conf.strip() else None
     except SystemExit:
         return None
 

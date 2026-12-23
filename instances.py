@@ -110,6 +110,10 @@ def rename(text, ids, suffix, keep=("Image=", "NetworkAlias=")):
             return sub(caminho, host) + dois + sub(estrito, resto)
         if l.startswith("EnvironmentFile="):
             return sub(caminho, l)
+        # the program a command runs is the image's own (`ollama list` in a container named `ollama`), not a name of ours
+        prog = re.match(r"(HealthCmd=(?:CMD-SHELL |CMD )?|Exec=|Entrypoint=)[^\s]+", l)
+        if prog:
+            return prog.group(0) + sub(estrito, l[prog.end():])
         return sub(estrito, l)
     return "".join(linha(l) for l in text.splitlines(keepends=True))
 
@@ -226,6 +230,11 @@ def build(base, dest, inst, all_taken, ports=None, free=port_free, fingerprint="
         alvo.parent.mkdir(parents=True, exist_ok=True)
         if rel.parts[0] == "options" and f.name.endswith(".container.conf"):
             # What an install option adds to the main unit names the app's own folders and units, like the units do: the instance's, not the base's
+            # `<key>-<value>.<unit>.container.conf` names a unit of the stack, which the instance renamed
+            partes = rel.name.split(".")
+            if len(partes) == 4:
+                partes[1] = rename(partes[1], ids, suffix)
+                alvo = alvo.parent / ".".join(partes)
             alvo.write_text(rename(f.read_text(), ids, suffix))
             continue
         shutil.copy2(f, alvo)
