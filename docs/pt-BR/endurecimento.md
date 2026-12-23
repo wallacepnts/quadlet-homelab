@@ -367,6 +367,7 @@ motivo — e se mantém na mão.
 | `yggdrasil` | yes | 1 (`net_admin`) |
 | `reticulum` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `cjdns` | yes | 1 (`net_admin`) |
+| `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `tautulli` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -1010,6 +1011,12 @@ forma exec: a imagem não traz shell, então o `CMD-SHELL` falharia.
 ### draftila
 
 SQLite e arquivos locais, os padrões do projeto. `DropCapability=ALL` e `ReadOnly=true` funcionam. `RunInit=true` porque o processo ignora o SIGTERM e parar ia até o SIGKILL. As variáveis `ADMIN_EMAIL`/`ADMIN_PASSWORD` da imagem falharam no início na 0.8.0 (`Password must be at least 8 characters` com uma maior), então a conta é criada na tela de cadastro.
+
+### drawio
+
+`jgraph/drawio` 33.0.8, um container, medido (2026-12-23): a imagem é o servidor do próprio projeto sobre o workerd (sem Java nem Tomcat), roda como
+uid 1001 e aceita `ReadOnly=true` com `/tmp`, `DropCapability=ALL` e nenhuma capability; 27 MB de memória em repouso. O servidor de exportação não é
+opção: o `jgraph/export-server` chegou ao fim da vida e a imagem não o configura mais (regra 22: um container, como o projeto distribui).
 
 ### duckdns
 

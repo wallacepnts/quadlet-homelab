@@ -1,0 +1,1 @@
+The server keeps no diagrams: choose **Device** when asked where to save, and keep the `.drawio` files somewhere that is backed up. Add `?offline=1` to the address to hide the cloud storage options (Google Drive, OneDrive and the like).

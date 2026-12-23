@@ -1,0 +1,1 @@
+O servidor não guarda os diagramas: escolha **Dispositivo** quando ele perguntar onde salvar, e mantenha os arquivos `.drawio` num lugar com backup. Acrescente `?offline=1` ao endereço para esconder as opções de armazenamento na nuvem (Google Drive, OneDrive e afins).

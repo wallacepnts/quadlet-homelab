@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-347 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+348 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (562 das 575 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (563 das 576 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -394,13 +394,14 @@ aqui.
 | <img src="../../apps/rsshub/icon.svg" width="48" height="48" alt=""> | [RSSHub](../../apps/rsshub) | Feeds RSS para sites que não têm. |
 | <img src="../../apps/rsspub/icon.svg" width="48" height="48" alt=""> | [rsspub](../../apps/rsspub) | Seus feeds como um jornal diário para o e-reader. |
 
-#### Notas e editores (15)
+#### Notas e editores (16)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
 | <img src="../../apps/affine/icon.svg" width="48" height="48" alt=""> | [AFFiNE](../../apps/affine) | Documentos, quadros brancos e bancos de dados num só espaço. |
 | <img src="../../apps/anchor/icon.svg" width="48" height="48" alt=""> | [Anchor](../../apps/anchor) | Notas que sincronizam entre seus aparelhos. |
 | <img src="../../apps/any-sync-bundle/icon.svg" width="48" height="48" alt=""> | [any-sync-bundle](../../apps/any-sync-bundle) | Um servidor de sincronização para o app Anytype. |
+| <img src="../../apps/drawio/icon.svg" width="48" height="48" alt=""> | [draw.io](../../apps/drawio) | Desenhe diagramas e fluxogramas no navegador. |
 | <img src="../../apps/excalidash/icon.svg" width="48" height="48" alt=""> | [ExcaliDash](../../apps/excalidash) | Um lugar para organizar e compartilhar desenhos do Excalidraw. |
 | <img src="../../apps/excalidraw/icon.svg" width="48" height="48" alt=""> | [Excalidraw](../../apps/excalidraw) | Um quadro branco virtual com traço de mão. |
 | <img src="../../apps/excaliself/icon.svg" width="48" height="48" alt=""> | [Excaliself](../../apps/excaliself) | Excalidraw com contas, pastas e colaboração ao vivo. |

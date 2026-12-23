@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-347 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+348 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (562 of the 575 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (563 of the 576 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -393,13 +393,14 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/rsshub/icon.svg" width="48" height="48" alt=""> | [RSSHub](./apps/rsshub) | RSS feeds for sites that do not have one. |
 | <img src="./apps/rsspub/icon.svg" width="48" height="48" alt=""> | [rsspub](./apps/rsspub) | Your feeds as a daily newspaper for your e-reader. |
 
-#### Note-taking & Editors (15)
+#### Note-taking & Editors (16)
 
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/affine/icon.svg" width="48" height="48" alt=""> | [AFFiNE](./apps/affine) | Docs, whiteboards and databases in one workspace. |
 | <img src="./apps/anchor/icon.svg" width="48" height="48" alt=""> | [Anchor](./apps/anchor) | Notes that sync between your devices. |
 | <img src="./apps/any-sync-bundle/icon.svg" width="48" height="48" alt=""> | [any-sync-bundle](./apps/any-sync-bundle) | A sync server for the Anytype app. |
+| <img src="./apps/drawio/icon.svg" width="48" height="48" alt=""> | [draw.io](./apps/drawio) | Draw diagrams and flowcharts in the browser. |
 | <img src="./apps/excalidash/icon.svg" width="48" height="48" alt=""> | [ExcaliDash](./apps/excalidash) | A place to organize and share Excalidraw drawings. |
 | <img src="./apps/excalidraw/icon.svg" width="48" height="48" alt=""> | [Excalidraw](./apps/excalidraw) | A virtual whiteboard with a hand-drawn look. |
 | <img src="./apps/excaliself/icon.svg" width="48" height="48" alt=""> | [Excaliself](./apps/excaliself) | Excalidraw with accounts, folders and live collaboration. |

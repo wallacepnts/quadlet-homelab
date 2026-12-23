@@ -29,6 +29,28 @@
       "required": true
     }
   },
+  "options": {
+    "gpu": {
+      "question": { "en": "Where should it convert video?", "pt": "Onde ele deve converter os vídeos?" },
+      "default": "cpu",
+      "values": {
+        "cpu": {
+          "label": {
+            "en": "On the CPU, with the project's own image (works anywhere, the default)",
+            "pt": "Na CPU, com a imagem do próprio projeto (funciona em qualquer lugar, o padrão)"
+          }
+        },
+        "nvidia": {
+          "requires": "nvidia-gpu",
+          "image": { "repo": "docker.io/nerethos/stash-jellyfin-ffmpeg", "tag": "v{version}" },
+          "label": {
+            "en": "On an NVIDIA GPU: a third-party image (nerethos/stash-jellyfin-ffmpeg) with a writable filesystem (needs the NVIDIA Container Toolkit; then turn on hardware encoding in Settings > System)",
+            "pt": "Numa GPU NVIDIA: uma imagem de terceiros (nerethos/stash-jellyfin-ffmpeg) com sistema de arquivos gravável (precisa do NVIDIA Container Toolkit; depois ligue a codificação por hardware em Configurações > Sistema)"
+          }
+        }
+      }
+    }
+  },
   "icon": { "bg": "#30404d", "bg2": "#1c262e" },
   "backup": { "mode": "stop" },
   "units": { "stash": { "image": "v{version}" } }

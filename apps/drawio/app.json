@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "draw.io",
+  "short_desc": {
+    "en": "Draw diagrams and flowcharts in the browser.",
+    "pt": "Desenhe diagramas e fluxogramas no navegador."
+  },
+  "description": {
+    "en": "The draw.io editor (diagrams.net) on your server: flowcharts, network and architecture diagrams, UML, org charts and mockups, with a large library of shapes. Diagrams are not stored on the server: you save them as files on your device or in the browser, and export them as PNG, SVG or PDF. One container",
+    "pt": "O editor do draw.io (diagrams.net) no seu servidor: fluxogramas, diagramas de rede e de arquitetura, UML, organogramas e esboços de tela, com uma biblioteca grande de formas. Os diagramas não ficam no servidor: você os salva como arquivos no aparelho ou no navegador, e exporta em PNG, SVG ou PDF. Um container"
+  },
+  "author": "draw.io",
+  "website": "https://www.drawio.com",
+  "source": "https://github.com/jgraph/drawio",
+  "docs": "https://github.com/jgraph/docker-drawio#readme",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Note-taking & Editors",
+  "tags": ["design"],
+  "icon": { "bg": "#ffffff" },
+  "units": { "drawio": { "upstream": "jgraph/drawio", "image": "{version}" } }
+}
