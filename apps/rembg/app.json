@@ -1,0 +1,20 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "rembg",
+  "short_desc": { "en": "Remove the background from images.", "pt": "Remova o fundo de imagens." },
+  "description": {
+    "en": "Removes the background of photos, in a web page or through an HTTP API, with a choice of models that run on this machine, on the CPU. One container",
+    "pt": "Remove o fundo de fotos, numa página web ou por uma API HTTP, com vários modelos que rodam nesta máquina, na CPU. Um container"
+  },
+  "author": "danielgatis",
+  "source": "https://github.com/danielgatis/rembg",
+  "docs": "https://github.com/danielgatis/rembg#readme",
+  "license": "MIT",
+  "architectures": ["amd64"],
+  "category": "Media Management",
+  "tags": ["photos", "ai"],
+  "config": { "rembg.env.example": "%h/.config/containers/env/rembg.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "rembg": { "upstream": "danielgatis/rembg", "image": "{version}" } }
+}

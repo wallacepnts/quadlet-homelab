@@ -369,6 +369,8 @@ motivo — e se mantém na mão.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `rembg` | yes | **none** |
+| `vane` | yes | 2 (`setgid`, `setuid`) |
 | `paraph-postgres` | yes | **none** + `User=70` |
 | `paraph` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
 | `chatwoot-postgres` | yes | **none** + `User=999` |
@@ -1457,6 +1459,9 @@ A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica
 
 A imagem da linuxserver.io atrás do nginx. Roda com `PUID=1000` e precisa de `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID`, `NET_BIND_SERVICE` e `KILL` (sem ela, a parada termina em SIGKILL).
 
+### rembg
+Raiz somente leitura e nenhuma capability foram aceitos. O processo fica como root (o seu próprio uid no rootless): a imagem guarda o modelo em `/root`, modo 700, e a unit o copia para a pasta de dados antes de o servidor subir. O `bria-rmbg`, o modelo padrão, foi morto por falta de memória com 6 GB livres. Sem opção de GPU: o projeto só publica a imagem de CPU.
+
 ### sharry
 
 O padrão é o compose do projeto: o servidor mais o PostgreSQL, com os arquivos no banco. `DropCapability=ALL` e `ReadOnly=true` funcionam (a imagem roda como uid 10001). O segredo do servidor é gerado: o padrão da imagem é um valor fixo.
@@ -1528,6 +1533,9 @@ Raiz somente leitura, nenhuma capability e uid 1000 pelo `UserNS=keep-id` foram 
 ### ubooquity
 
 A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
+### vane
+A imagem completa (com o SearXNG dentro) é o padrão do projeto. A raiz somente leitura foi aceita; `SETUID` e `SETGID` ficam porque o entrypoint sobe o SearXNG com `sudo`. Os modelos de embedding baixados têm um volume próprio. O `HOSTNAME=0.0.0.0` é necessário: sem ele o Next.js só escuta no endereço do container e o healthcheck falha. A tag `slim` não é oferecida: ela precisa de um SearXNG seu com saída JSON e Wolfram Alpha ligados.
 
 ### vaultwarden
 

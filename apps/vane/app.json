@@ -1,0 +1,23 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Vane",
+  "short_desc": {
+    "en": "Ask questions, get answers with sources.",
+    "pt": "Pergunte e receba respostas com fontes."
+  },
+  "description": {
+    "en": "An open alternative to Perplexity: it searches the web with a built-in SearXNG and answers with cited sources, using a model from Ollama or from a provider you have a key for. It was called Perplexica. One container",
+    "pt": "Uma alternativa aberta ao Perplexity: busca na web com um SearXNG embutido e responde com as fontes citadas, usando um modelo do Ollama ou de um provedor do qual você tenha chave. Chamava-se Perplexica. Um container"
+  },
+  "author": "ItzCrazyKns",
+  "source": "https://github.com/ItzCrazyKns/Vane",
+  "docs": "https://github.com/ItzCrazyKns/Vane#readme",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Search Engines",
+  "tags": ["ai", "search"],
+  "config": { "vane.env.example": "%h/.config/containers/env/vane.env" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "vane": { "upstream": "ItzCrazyKns/Vane", "image": "v{version}" } }
+}

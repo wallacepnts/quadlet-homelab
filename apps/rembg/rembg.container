@@ -1,0 +1,42 @@
+[Unit]
+Description=rembg (removes the background of images)
+
+[Container]
+Image=docker.io/danielgatis/rembg
+ContainerName=rembg
+Exec=-c "mkdir -p /data/models && cp -rn /root/.rembg/models/. /data/models/; exec rembg s"
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+PublishPort=8363:7000
+
+EnvironmentFile=%h/.config/containers/env/rembg.env
+
+Volume=%h/.config/containers/volumes/rembg/data:/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fs -o /dev/null http://127.0.0.1:7000/api || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=240s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=rembg
+Label=tsdproxy.port.web=443/https:7000/http
+Label=tsdproxy.dash.icon=sh/rembg
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

@@ -368,6 +368,8 @@ and is maintained by hand.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `rembg` | yes | **none** |
+| `vane` | yes | 2 (`setgid`, `setuid`) |
 | `paraph-postgres` | yes | **none** + `User=70` |
 | `paraph` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
 | `chatwoot-postgres` | yes | **none** + `User=999` |
@@ -1459,6 +1461,9 @@ The linuxserver.io image (s6-overlay with `PUID`/`PGID`; the project publishes n
 
 The linuxserver.io image behind nginx. It runs with `PUID=1000` and needs `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID`, `NET_BIND_SERVICE` and `KILL` (without it, stopping ends in SIGKILL).
 
+### rembg
+Read-only root and no capabilities were accepted. The process stays root (the user's own uid in rootless): the image keeps its model under `/root`, mode 700, and the unit copies it to the data folder before the server starts. `bria-rmbg`, the default model, was killed for lack of memory with 6 GB free. No GPU option: the project publishes only the CPU image.
+
 ### sharry
 
 The default is the project's compose: the server plus PostgreSQL, with the files in the database. `DropCapability=ALL` and `ReadOnly=true` work (the image runs as uid 10001). The server secret is generated: the image's own default is a fixed value.
@@ -1530,6 +1535,9 @@ Read-only root, no capabilities and uid 1000 through `UserNS=keep-id` were accep
 ### ubooquity
 
 The linuxserver.io image (s6-overlay with `PUID`/`PGID`; the project publishes no image of its own). `CHOWN`, `SETGID` and `SETUID` with `PUID=0` work; `SETGID` is the one it cannot start without.
+
+### vane
+The full image (with SearXNG inside) is the project's default. Read-only root was accepted; `SETUID` and `SETGID` are kept because the entrypoint starts SearXNG with `sudo`. The downloaded embedding models get their own volume. `HOSTNAME=0.0.0.0` is needed: without it Next.js listens only on the container's address and the health check fails. The `slim` tag is not offered: it needs a SearXNG of your own with JSON output and Wolfram Alpha turned on.
 
 ### vaultwarden
 
