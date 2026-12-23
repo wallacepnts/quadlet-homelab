@@ -368,6 +368,8 @@ and is maintained by hand.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `documenso-postgres` | yes | **none** + `User=70` |
+| `documenso` | yes | **none** |
 | `hoppscotch-postgres` | yes | **none** + `User=70` |
 | `hoppscotch` | no | **none** + `UserNS=keep-id:uid=1000,gid=0` |
 | `super-productivity` | yes | **none** + `User=101:101` |
@@ -988,6 +990,14 @@ The image starts the scheduler through its entrypoint script, which does not for
 Tested: the web interface and `/printers/` answer, the administrator is asked for a password (401) and the right one is accepted, a raw queue
 was added and a job spooled to it, and the printer survived a restart. Not tested: a real printer, driver packages, USB, mDNS/AirPrint discovery
 (a bridge network carries no multicast and the image has no Avahi), TLS directly on the port.
+
+### documenso
+
+`documenso/documenso` v2.23.1 plus PostgreSQL 15, as in the project's compose, measured (2026-12-23): the image runs as uid 1001 and takes
+`ReadOnly=true` with `/tmp` and no capability. Migrations run in the image's `start.sh`. The signing certificate is made at install: a `shell`
+recipe builds a self-signed PKCS#12 protected by the passphrase secret (which the unit lists first, so it exists by then) and stores it as base64,
+read from `NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS`; `start.sh` still prints "Certificate not found" because it only looks for a file.
+Exercised: sign-up confirmed by e-mail, a PDF sent and signed, and `pdfsig` reports the signature valid with an untrusted issuer.
 
 ### docuseal
 

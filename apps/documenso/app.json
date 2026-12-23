@@ -1,0 +1,43 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Documenso",
+  "short_desc": { "en": "Sign documents online.", "pt": "Assine documentos pela internet." },
+  "description": {
+    "en": "An open alternative to DocuSign: upload a PDF, place the signature fields, send it by e-mail and get it back signed and sealed with a certificate, with an audit log, templates and teams. It needs an SMTP server. Two containers: the app and PostgreSQL",
+    "pt": "Uma alternativa aberta ao DocuSign: envie um PDF, posicione os campos de assinatura, mande por e-mail e receba assinado e selado com um certificado, com registro de auditoria, modelos e equipes. Precisa de um servidor SMTP. Dois containers: o app e o PostgreSQL"
+  },
+  "author": "Documenso",
+  "website": "https://documenso.com",
+  "source": "https://github.com/documenso/documenso",
+  "docs": "https://docs.documenso.com/docs/self-hosting",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Document Management",
+  "tags": ["documents"],
+  "secrets": {
+    "documenso-db-password": "rand-hex 32",
+    "documenso-nextauth-secret": "rand-hex 32",
+    "documenso-encryption-key": "rand-hex 32",
+    "documenso-encryption-secondary-key": "rand-hex 32",
+    "documenso-signing-passphrase": "rand-alnum 32",
+    "documenso-signing-certificate": "shell d=$(mktemp -d) && trap 'rm -rf \"$d\"' EXIT && P=$(podman secret inspect --showsecret --format '{{.SecretData}}' documenso-signing-passphrase) && openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=Documenso -keyout \"$d/key\" -out \"$d/crt\" 2>/dev/null && P=\"$P\" openssl pkcs12 -export -inkey \"$d/key\" -in \"$d/crt\" -passout env:P -out \"$d/p12\" && base64 -w0 \"$d/p12\""
+  },
+  "config": {
+    "documenso.env.example": "%h/.config/containers/env/documenso.env",
+    "documenso-postgres.env.example": "%h/.config/containers/env/documenso-postgres.env"
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "documenso": { "upstream": "documenso/documenso", "image": "v{version}" },
+    "documenso-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "documenso",
+        "database": "documenso",
+        "password": "documenso-db-password"
+      }
+    }
+  }
+}

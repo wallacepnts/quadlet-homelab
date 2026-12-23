@@ -369,6 +369,8 @@ motivo — e se mantém na mão.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `documenso-postgres` | yes | **none** + `User=70` |
+| `documenso` | yes | **none** |
 | `hoppscotch-postgres` | yes | **none** + `User=70` |
 | `hoppscotch` | no | **none** + `UserNS=keep-id:uid=1000,gid=0` |
 | `super-productivity` | yes | **none** + `User=101:101` |
@@ -987,6 +989,14 @@ A imagem inicia o escalonador por um script de entrada que não repassa sinais: 
 Testado: a interface web e `/printers/` respondem, o administrador recebe o pedido de senha (401) e a certa é aceita, uma fila raw foi criada e um
 trabalho foi enfileirado nela, e a impressora sobreviveu a um reinício. Não testado: uma impressora de verdade, pacotes de drivers, USB, descoberta
 por mDNS/AirPrint (uma rede bridge não leva multicast e a imagem não tem Avahi), TLS direto na porta.
+
+### documenso
+
+`documenso/documenso` v2.23.1 mais o PostgreSQL 15, como no compose do projeto, medido (2026-12-23): a imagem roda como uid 1001 e aceita
+`ReadOnly=true` com `/tmp` e nenhuma capability. As migrações rodam no `start.sh` da imagem. O certificado de assinatura é feito na instalação: uma
+receita `shell` monta um PKCS#12 autoassinado protegido pelo secret da senha (que a unit lista antes, para já existir) e o guarda em base64, lido por
+`NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS`; o `start.sh` ainda imprime "Certificate not found" porque só procura um arquivo. Exercitado: cadastro
+confirmado por e-mail, um PDF enviado e assinado, e o `pdfsig` acusa a assinatura válida com emissor não confiável.
 
 ### docuseal
 
