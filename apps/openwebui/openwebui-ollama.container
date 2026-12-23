@@ -27,7 +27,7 @@ Notify=healthy
 Label=tsdproxy.enable=true
 Label=tsdproxy.autodetect=true
 Label=tsdproxy.name=ollama
-Label=tsdproxy.port.web=443/https:11434/http
+Label=tsdproxy.port.api=443/https:11434/http
 
 [Service]
 Restart=always
