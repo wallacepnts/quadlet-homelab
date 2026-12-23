@@ -618,6 +618,15 @@ mount. `User=` is, and it changes the answer:
 | `UserNS=keep-id` | 1000 (you) |
 | `User=1000` | **100999** |
 
+### photoprism and stash on an NVIDIA GPU
+
+`photoprism` offers `gpu=nvidia`: NVENC for video, measured on a GTX 1050 Ti with the hardening unchanged (`h264_nvenc: created clip.avi.avc`).
+Its AI models (ONNX, not TensorFlow since 261029) stay on the CPU. The image's installer only fetches CUDA 13 libraries (about 2 GB),
+which have no support for Pascal: every model failed with a `cublasStatus_t` error and fell back to the CPU. It was not tried on a newer card.
+
+`stash` has no GPU option: the official image's ffmpeg is built without NVENC (`Unknown encoder 'h264_nvenc'`), the project publishes no
+CUDA image (only `docker/build/x86_64/Dockerfile-CUDA`), and the images that have it are third-party. Its VAAPI encoders (Intel, AMD) are not offered: not measured.
+
 ## Host devices (GPU, USB) in rootless Podman
 
 `AddDevice=` hands a host device to the container (the panel's Customize → Devices). For a device a group owns
