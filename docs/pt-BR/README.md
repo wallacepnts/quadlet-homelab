@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-353 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+356 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (571 das 584 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (591 das 604 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -534,10 +534,11 @@ aqui.
 | <img src="../../apps/super-productivity/icon.svg" width="48" height="48" alt=""> | [Super Productivity](../../apps/super-productivity) | Lista de tarefas com controle de tempo e foco. |
 | <img src="../../apps/vikunja/icon.svg" width="48" height="48" alt=""> | [Vikunja](../../apps/vikunja) | Uma lista de afazeres para tarefas e projetos. |
 
-#### Chamados (3)
+#### Chamados (4)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
+| <img src="../../apps/chatwoot/icon.svg" width="48" height="48" alt=""> | [Chatwoot](../../apps/chatwoot) | Atenda clientes numa caixa de entrada só. |
 | <img src="../../apps/compdesk/icon.png" width="48" height="48" alt=""> | [CompDesk](../../apps/compdesk) | Um help desk e sistema de chamados leve. |
 | <img src="../../apps/libredesk/icon.png" width="48" height="48" alt=""> | [Libredesk](../../apps/libredesk) | Uma central de suporte com caixa compartilhada e chat. |
 | <img src="../../apps/quackback/icon.svg" width="48" height="48" alt=""> | [Quackback](../../apps/quackback) | Feedback de clientes, caixa de suporte, roadmap e changelog. |
@@ -571,11 +572,12 @@ aqui.
 | <img src="../../apps/odoo/icon.svg" width="48" height="48" alt=""> | [Odoo](../../apps/odoo) | A suíte de gestão empresarial de código aberto. |
 | <img src="../../apps/torqvoice/icon.svg" width="48" height="48" alt=""> | [Torqvoice](../../apps/torqvoice) | Gestão de oficina para serviços automotivos. |
 
-#### CRM (1)
+#### CRM (2)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
 | <img src="../../apps/monica/icon.svg" width="48" height="48" alt=""> | [Monica](../../apps/monica) | Lembre das pessoas da sua vida. |
+| <img src="../../apps/twenty/icon.webp" width="48" height="48" alt=""> | [Twenty](../../apps/twenty) | Acompanhe clientes e negócios. |
 
 ### Casa e vida
 
@@ -726,7 +728,7 @@ aqui.
 
 ### Dev e infraestrutura
 
-#### Desenvolvimento de software (15)
+#### Desenvolvimento de software (16)
 
 ##### Gerenciamento de APIs (2)
 
@@ -749,12 +751,13 @@ aqui.
 | <img src="../../apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](../../apps/toolbx) | Shells Linux descartáveis para experimentar coisas. |
 | <img src="../../apps/vscodium/icon.svg" width="48" height="48" alt=""> | [VSCodium](../../apps/vscodium) | VSCodium, no navegador. |
 
-##### Gerenciamento de projetos (2)
+##### Gerenciamento de projetos (3)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
 | <img src="../../apps/forgejo/icon.svg" width="48" height="48" alt=""> | [Forgejo](../../apps/forgejo) | Uma forja Git na sua casa. |
 | <img src="../../apps/gitea/icon.svg" width="48" height="48" alt=""> | [Gitea](../../apps/gitea) | Um servidor Git simples para o seu código. |
+| <img src="../../apps/plane/icon.svg" width="48" height="48" alt=""> | [Plane](../../apps/plane) | Planeje projetos com tarefas e ciclos. |
 
 ##### Testes (2)
 

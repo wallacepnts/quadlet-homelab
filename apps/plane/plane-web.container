@@ -1,0 +1,35 @@
+[Unit]
+Description=Plane web app
+
+[Container]
+Image=docker.io/makeplane/plane-frontend:v1.5.3
+ContainerName=plane-web
+
+Network=plane-net.network
+NetworkAlias=web
+
+EnvironmentFile=%h/.config/containers/env/plane-web.env
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/data:size=16M,mode=1777
+Tmpfs=/config:size=16M,mode=1777
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=6
+HealthStartPeriod=30s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,36 @@
+[Unit]
+Description=Plane RabbitMQ (job broker)
+
+[Container]
+Image=docker.io/library/rabbitmq:3.13.6-management-alpine
+ContainerName=plane-rabbitmq
+
+Network=plane-net.network
+NetworkAlias=mq
+
+EnvironmentFile=%h/.config/containers/env/plane-rabbitmq.env
+Secret=plane-rabbitmq-password,type=env,target=RABBITMQ_DEFAULT_PASS
+
+Volume=%h/.config/containers/volumes/plane/rabbitmq:/var/lib/rabbitmq:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+UserNS=keep-id:uid=100,gid=101
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL rabbitmq-diagnostics -q check_running
+HealthInterval=30s
+HealthTimeout=30s
+HealthRetries=6
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target

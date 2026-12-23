@@ -1,0 +1,50 @@
+[Unit]
+Description=Twenty (CRM)
+Requires=twenty-postgres.service twenty-redis.service
+After=twenty-postgres.service twenty-redis.service
+Wants=twenty-worker.service
+
+[Container]
+Image=docker.io/twentycrm/twenty:v2.75.0
+ContainerName=twenty
+Exec=-c "export PG_DATABASE_URL=postgres://twenty:$$DB_PASSWORD@db:5432/twenty && exec /app/entrypoint.sh node dist/main"
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+Network=twenty-net.network
+PublishPort=8358:3000
+
+EnvironmentFile=%h/.config/containers/env/twenty.env
+Secret=twenty-db-password,type=env,target=DB_PASSWORD
+Secret=twenty-encryption-key,type=env,target=ENCRYPTION_KEY
+Secret=twenty-app-secret,type=env,target=APP_SECRET
+
+Volume=%h/.config/containers/volumes/twenty/storage:/app/packages/twenty-server/.local-storage:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fs -o /dev/null http://127.0.0.1:3000/healthz || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=600s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=twenty
+Label=tsdproxy.port.web=443/https:3000/http
+Label=tsdproxy.dash.icon=sh/twenty
+
+[Service]
+Restart=always
+TimeoutStartSec=660
+
+[Install]
+WantedBy=default.target

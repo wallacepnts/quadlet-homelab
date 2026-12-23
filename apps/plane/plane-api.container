@@ -1,0 +1,43 @@
+[Unit]
+Description=Plane API (runs the database migrations first)
+Requires=plane-postgres.service plane-redis.service plane-rabbitmq.service plane-minio.service
+After=plane-postgres.service plane-redis.service plane-rabbitmq.service plane-minio.service
+
+[Container]
+Image=docker.io/makeplane/plane-backend:v1.5.3
+ContainerName=plane-api
+Exec=sh -c "./bin/docker-entrypoint-migrator.sh && exec ./bin/docker-entrypoint-api.sh"
+
+Network=plane-net.network
+NetworkAlias=api
+
+EnvironmentFile=%h/.config/containers/env/plane-api.env
+Secret=plane-db-password,type=env,target=POSTGRES_PASSWORD
+Secret=plane-rabbitmq-password,type=env,target=RABBITMQ_PASSWORD
+Secret=plane-storage-secret,type=env,target=AWS_SECRET_ACCESS_KEY
+Secret=plane-secret-key,type=env,target=SECRET_KEY
+Secret=plane-live-secret,type=env,target=LIVE_SERVER_SECRET_KEY
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+Tmpfs=/code/plane/logs:size=64M,mode=1777
+Tmpfs=/code/plane/static-assets/collected-static:size=64M,mode=1777
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/', timeout=5)" || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=6
+HealthStartPeriod=600s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=660
+
+[Install]
+WantedBy=default.target

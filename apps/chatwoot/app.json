@@ -1,0 +1,48 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Chatwoot",
+  "short_desc": {
+    "en": "Answer customers from one inbox.",
+    "pt": "Atenda clientes numa caixa de entrada só."
+  },
+  "description": {
+    "en": "An open alternative to Intercom and Zendesk: a chat widget for your site, plus e-mail, WhatsApp, Telegram and social channels in a shared inbox, with agents, teams, canned replies, automations and reports. Four containers: the app, a worker, PostgreSQL and Redis",
+    "pt": "Uma alternativa aberta ao Intercom e ao Zendesk: um widget de chat para o seu site, mais e-mail, WhatsApp, Telegram e redes sociais numa caixa de entrada compartilhada, com agentes, equipes, respostas prontas, automações e relatórios. Quatro containers: o app, um worker, PostgreSQL e Redis"
+  },
+  "author": "Chatwoot",
+  "website": "https://www.chatwoot.com",
+  "source": "https://github.com/chatwoot/chatwoot",
+  "docs": "https://developers.chatwoot.com/self-hosted",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Ticketing",
+  "tags": ["chat", "email"],
+  "secrets": {
+    "chatwoot-db-password": "rand-hex 32",
+    "chatwoot-redis-password": "rand-hex 32",
+    "chatwoot-secret-key-base": "rand-hex 64",
+    "chatwoot-encryption-primary-key": "rand-alnum 32",
+    "chatwoot-encryption-deterministic-key": "rand-alnum 32",
+    "chatwoot-encryption-salt": "rand-alnum 32"
+  },
+  "config": {
+    "chatwoot.env.example": "%h/.config/containers/env/chatwoot.env",
+    "chatwoot-postgres.env.example": "%h/.config/containers/env/chatwoot-postgres.env"
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "chatwoot": { "upstream": "chatwoot/chatwoot" },
+    "chatwoot-worker": { "upstream": "chatwoot/chatwoot" },
+    "chatwoot-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "chatwoot",
+        "database": "chatwoot",
+        "password": "chatwoot-db-password"
+      }
+    },
+    "chatwoot-redis": { "upstream": "-", "db": { "kind": "redis" } }
+  }
+}

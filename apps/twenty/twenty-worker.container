@@ -1,0 +1,42 @@
+[Unit]
+Description=Twenty worker (background jobs)
+Requires=twenty-postgres.service twenty-redis.service
+After=twenty-postgres.service twenty-redis.service twenty.service
+
+[Container]
+Image=docker.io/twentycrm/twenty:v2.75.0
+ContainerName=twenty-worker
+Exec=-c "export PG_DATABASE_URL=postgres://twenty:$$DB_PASSWORD@db:5432/twenty && exec /app/entrypoint.sh yarn worker:prod"
+Entrypoint=/bin/sh
+
+Network=twenty-net.network
+
+EnvironmentFile=%h/.config/containers/env/twenty.env
+EnvironmentFile=%h/.config/containers/env/twenty-worker.env
+Secret=twenty-db-password,type=env,target=DB_PASSWORD
+Secret=twenty-encryption-key,type=env,target=ENCRYPTION_KEY
+Secret=twenty-app-secret,type=env,target=APP_SECRET
+
+Volume=%h/.config/containers/volumes/twenty/storage:/app/packages/twenty-server/.local-storage:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pgrep -f "dist/queue-worker/[q]ueue-worker" > /dev/null || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,34 @@
+[Unit]
+Description=Plane live collaboration server
+
+[Container]
+Image=docker.io/makeplane/plane-live:v1.5.3
+ContainerName=plane-live
+
+Network=plane-net.network
+NetworkAlias=live
+
+EnvironmentFile=%h/.config/containers/env/plane-live.env
+Secret=plane-live-secret,type=env,target=LIVE_SERVER_SECRET_KEY
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/live/health || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=6
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

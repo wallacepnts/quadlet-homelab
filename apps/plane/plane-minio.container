@@ -1,0 +1,37 @@
+[Unit]
+Description=Plane object storage (uploads)
+
+[Container]
+Image=docker.io/pgsty/silo@sha256:635197cb9f36d01bee221d34d1c7d7960f6a95c48b0b6c01d99cd13bdae51a46
+ContainerName=plane-minio
+Exec=server /export --console-address ":9090"
+
+Network=plane-net.network
+NetworkAlias=plane-minio
+
+EnvironmentFile=%h/.config/containers/env/plane-minio.env
+Secret=plane-storage-secret,type=env,target=MINIO_ROOT_PASSWORD
+
+Volume=%h/.config/containers/volumes/plane/uploads:/export:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fs -o /dev/null http://127.0.0.1:9000/minio/health/live || exit 1
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=15s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

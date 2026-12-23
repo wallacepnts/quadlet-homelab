@@ -368,6 +368,26 @@ and is maintained by hand.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `chatwoot-postgres` | yes | **none** + `User=999` |
+| `chatwoot-redis` | yes | **none** + `User=999` |
+| `chatwoot-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `chatwoot` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-admin` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-api` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-beat` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-live` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-minio` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-postgres` | yes | **none** + `User=70` |
+| `plane-rabbitmq` | yes | **none** + `UserNS=keep-id:uid=100,gid=101` |
+| `plane-redis` | yes | **none** + `User=999` |
+| `plane-space` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-web` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `twenty-postgres` | yes | **none** + `User=70` |
+| `twenty-redis` | yes | **none** + `User=999` |
+| `twenty-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `twenty` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `listmonk-postgres` | yes | **none** + `User=70` |
 | `listmonk` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `documenso-postgres` | yes | **none** + `User=70` |
@@ -925,6 +945,9 @@ The linuxserver.io image (s6-overlay with `PUID`/`PGID`; the project publishes n
 
 The linuxserver.io image (s6-overlay with `PUID`/`PGID`; the project publishes no image of its own). `CHOWN`, `SETGID` and `SETUID` with `PUID=0` work; `SETGID` is the one it cannot start without.
 
+### chatwoot
+Read-only root, no capabilities and uid 1000 through `UserNS=keep-id` were accepted by the app and the worker. `/app/tmp` needs `mode=1777`: without it the non-root Rails fails with `Permission denied @ dir_s_mkdir - /app/tmp/cache`. The unit skips the image's `rails.sh`, which runs `bundle install`, and runs `db:chatwoot_prepare` before the server. PostgreSQL with pgvector (16) and Redis with a password, as the official compose.
+
 ### checkmate
 
 The default is the project's compose: the all-in-one image plus MongoDB 8.0. `DropCapability=ALL` and `ReadOnly=true` work (the image runs as `node`). The health check asks port 52346, as the project's compose does.
@@ -1412,6 +1435,9 @@ The whole ladder, measured: `ReadOnly=true` with `/tmp` as tmpfs, every capabili
 
 The project's image: `DropCapability=ALL` and `ReadOnly=true` work. The model is downloaded on the first start.
 
+### plane
+The default is the project's own compose (12 containers), not the all-in-one image. The migrator is not a unit of its own: `plane-api` runs the migrations before it starts. All containers took a read-only root and no capabilities; the proxy listens on 8080 (`SITE_ADDRESS`) so it needs no `NET_BIND_SERVICE`. PostgreSQL 15, Valkey 7.2, RabbitMQ 3.13 and the `pgsty/silo` object storage are the ones the compose ships.
+
 ### pyload-ng
 
 The linuxserver.io image (s6-overlay with `PUID`/`PGID`; the project publishes no image of its own). `CHOWN`, `SETGID` and `SETUID` with `PUID=0` work; `SETGID` is the one it cannot start without.
@@ -1488,6 +1514,9 @@ Node (Express) with a bundled front end, SQLite in `/home/node/trilium-data`. It
 ### tvheadend
 
 The linuxserver.io image (s6-overlay with `PUID`/`PGID`; the project publishes no image of its own). `CHOWN`, `SETGID` and `SETUID` with `PUID=0` work; `SETGID` is the one it cannot start without.
+
+### twenty
+Read-only root, no capabilities and uid 1000 through `UserNS=keep-id` were accepted by the app and the worker. The `Entrypoint=` is replaced only to build the database address from the secret before the image's own entrypoint runs the migrations. The first start takes a few minutes. PostgreSQL 16 and Redis 8, as the official compose.
 
 ### typesense
 

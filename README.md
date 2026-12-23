@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-353 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+356 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (571 of the 584 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (591 of the 604 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -533,10 +533,11 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/super-productivity/icon.svg" width="48" height="48" alt=""> | [Super Productivity](./apps/super-productivity) | To-do list with time tracking and focus. |
 | <img src="./apps/vikunja/icon.svg" width="48" height="48" alt=""> | [Vikunja](./apps/vikunja) | A to-do list for tasks and projects. |
 
-#### Ticketing (3)
+#### Ticketing (4)
 
 | Logo | Application | Description |
 | --- | --- | --- |
+| <img src="./apps/chatwoot/icon.svg" width="48" height="48" alt=""> | [Chatwoot](./apps/chatwoot) | Answer customers from one inbox. |
 | <img src="./apps/compdesk/icon.png" width="48" height="48" alt=""> | [CompDesk](./apps/compdesk) | A light help desk and ticketing system. |
 | <img src="./apps/libredesk/icon.png" width="48" height="48" alt=""> | [Libredesk](./apps/libredesk) | A support desk with a shared inbox and live chat. |
 | <img src="./apps/quackback/icon.svg" width="48" height="48" alt=""> | [Quackback](./apps/quackback) | Customer feedback, support inbox, roadmap and changelog. |
@@ -570,11 +571,12 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/odoo/icon.svg" width="48" height="48" alt=""> | [Odoo](./apps/odoo) | The open source business suite. |
 | <img src="./apps/torqvoice/icon.svg" width="48" height="48" alt=""> | [Torqvoice](./apps/torqvoice) | Workshop management for car service shops. |
 
-#### CRM (1)
+#### CRM (2)
 
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/monica/icon.svg" width="48" height="48" alt=""> | [Monica](./apps/monica) | Remember the people in your life. |
+| <img src="./apps/twenty/icon.webp" width="48" height="48" alt=""> | [Twenty](./apps/twenty) | Keep track of customers and deals. |
 
 ### Home & life
 
@@ -725,7 +727,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 ### Dev & infrastructure
 
-#### Software Development (15)
+#### Software Development (16)
 
 ##### API Management (2)
 
@@ -748,12 +750,13 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/toolbx/icon.png" width="48" height="48" alt=""> | [Toolbx](./apps/toolbx) | Throwaway Linux shells for trying things. |
 | <img src="./apps/vscodium/icon.svg" width="48" height="48" alt=""> | [VSCodium](./apps/vscodium) | VSCodium, in your browser. |
 
-##### Project Management (2)
+##### Project Management (3)
 
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/forgejo/icon.svg" width="48" height="48" alt=""> | [Forgejo](./apps/forgejo) | A self-hosted Git forge. |
 | <img src="./apps/gitea/icon.svg" width="48" height="48" alt=""> | [Gitea](./apps/gitea) | A simple Git server for your code. |
+| <img src="./apps/plane/icon.svg" width="48" height="48" alt=""> | [Plane](./apps/plane) | Plan projects with issues and cycles. |
 
 ##### Testing (2)
 

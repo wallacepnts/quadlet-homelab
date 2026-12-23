@@ -1,0 +1,38 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Twenty",
+  "short_desc": { "en": "Keep track of customers and deals.", "pt": "Acompanhe clientes e negócios." },
+  "description": {
+    "en": "An open alternative to Salesforce: people, companies and opportunities in tables and kanban boards, tasks and notes, custom objects and fields, workflows and an API. It uses a lot of memory: about 2 GB. Four containers: the app, a worker, PostgreSQL and Redis",
+    "pt": "Uma alternativa aberta ao Salesforce: pessoas, empresas e oportunidades em tabelas e quadros kanban, tarefas e notas, objetos e campos próprios, fluxos de automação e API. Usa bastante memória: cerca de 2 GB. Quatro containers: o app, um worker, PostgreSQL e Redis"
+  },
+  "author": "Twenty",
+  "website": "https://twenty.com",
+  "source": "https://github.com/twentyhq/twenty",
+  "docs": "https://docs.twenty.com/developers/self-host/self-host",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "CRM",
+  "tags": ["tracking", "tasks"],
+  "secrets": {
+    "twenty-db-password": "rand-hex 32",
+    "twenty-encryption-key": "rand-base64 32",
+    "twenty-app-secret": "rand-hex 32"
+  },
+  "config": {
+    "twenty.env.example": "%h/.config/containers/env/twenty.env",
+    "twenty-worker.env.example": "%h/.config/containers/env/twenty-worker.env",
+    "twenty-postgres.env.example": "%h/.config/containers/env/twenty-postgres.env"
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "twenty": { "upstream": "twentyhq/twenty" },
+    "twenty-worker": { "upstream": "twentyhq/twenty" },
+    "twenty-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "twenty", "database": "twenty", "password": "twenty-db-password" }
+    },
+    "twenty-redis": { "upstream": "-", "db": { "kind": "redis" } }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Plane",
+  "short_desc": {
+    "en": "Plan projects with issues and cycles.",
+    "pt": "Planeje projetos com tarefas e ciclos."
+  },
+  "description": {
+    "en": "An open alternative to Jira and Linear: work items with boards, lists and timelines, cycles, modules, pages edited together and public boards. It uses a lot of memory: about 2 GB. Twelve containers, as the project's own compose ships it",
+    "pt": "Uma alternativa aberta ao Jira e ao Linear: tarefas em quadros, listas e linhas do tempo, ciclos, módulos, páginas editadas em conjunto e quadros públicos. Usa bastante memória: cerca de 2 GB. Doze containers, como o compose do próprio projeto distribui"
+  },
+  "author": "Plane",
+  "website": "https://plane.so",
+  "source": "https://github.com/makeplane/plane",
+  "docs": "https://developers.plane.so/self-hosting/overview",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Project Management",
+  "tags": ["tasks", "tracking"],
+  "secrets": {
+    "plane-db-password": "rand-hex 32",
+    "plane-rabbitmq-password": "rand-hex 32",
+    "plane-storage-secret": "rand-hex 32",
+    "plane-secret-key": "rand-hex 32",
+    "plane-live-secret": "rand-hex 32"
+  },
+  "config": {
+    "plane.env.example": "%h/.config/containers/env/plane.env",
+    "plane-web.env.example": "%h/.config/containers/env/plane-web.env",
+    "plane-live.env.example": "%h/.config/containers/env/plane-live.env",
+    "plane-api.env.example": "%h/.config/containers/env/plane-api.env",
+    "plane-postgres.env.example": "%h/.config/containers/env/plane-postgres.env",
+    "plane-rabbitmq.env.example": "%h/.config/containers/env/plane-rabbitmq.env",
+    "plane-minio.env.example": "%h/.config/containers/env/plane-minio.env"
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "plane": { "upstream": "makeplane/plane" },
+    "plane-web": { "upstream": "makeplane/plane" },
+    "plane-admin": { "upstream": "makeplane/plane" },
+    "plane-space": { "upstream": "makeplane/plane" },
+    "plane-live": { "upstream": "makeplane/plane" },
+    "plane-api": { "upstream": "makeplane/plane" },
+    "plane-worker": { "upstream": "makeplane/plane" },
+    "plane-beat": { "upstream": "makeplane/plane" },
+    "plane-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "plane", "database": "plane", "password": "plane-db-password" }
+    },
+    "plane-redis": { "upstream": "-", "db": { "kind": "redis" } },
+    "plane-rabbitmq": { "upstream": "-" },
+    "plane-minio": { "upstream": "-" }
+  }
+}

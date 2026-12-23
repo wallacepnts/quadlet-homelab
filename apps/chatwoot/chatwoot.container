@@ -1,0 +1,53 @@
+[Unit]
+Description=Chatwoot (customer support)
+Requires=chatwoot-postgres.service chatwoot-redis.service
+After=chatwoot-postgres.service chatwoot-redis.service
+Wants=chatwoot-worker.service
+
+[Container]
+Image=docker.io/chatwoot/chatwoot:v4.21.0-ce
+ContainerName=chatwoot
+Exec=sh -c "bundle exec rails db:chatwoot_prepare && exec bundle exec rails s -p 3000 -b 0.0.0.0"
+
+Network=tsdproxy-net.network
+Network=chatwoot-net.network
+PublishPort=8359:3000
+
+EnvironmentFile=%h/.config/containers/env/chatwoot.env
+Secret=chatwoot-db-password,type=env,target=POSTGRES_PASSWORD
+Secret=chatwoot-redis-password,type=env,target=REDIS_PASSWORD
+Secret=chatwoot-secret-key-base,type=env,target=SECRET_KEY_BASE
+Secret=chatwoot-encryption-primary-key,type=env,target=ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY
+Secret=chatwoot-encryption-deterministic-key,type=env,target=ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY
+Secret=chatwoot-encryption-salt,type=env,target=ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT
+
+Volume=%h/.config/containers/volumes/chatwoot/storage:/app/storage:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+Tmpfs=/app/tmp:size=256M,mode=1777
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/health || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=600s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=chatwoot
+Label=tsdproxy.port.web=443/https:3000/http
+Label=tsdproxy.dash.icon=sh/chatwoot
+
+[Service]
+Restart=always
+TimeoutStartSec=660
+
+[Install]
+WantedBy=default.target

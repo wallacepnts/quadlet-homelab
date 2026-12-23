@@ -1,0 +1,37 @@
+[Unit]
+Description=Chatwoot PostgreSQL (with pgvector)
+
+[Container]
+Image=docker.io/pgvector/pgvector:1.0.0-pg16
+ContainerName=chatwoot-postgres
+
+Network=chatwoot-net.network
+NetworkAlias=db
+
+EnvironmentFile=%h/.config/containers/env/chatwoot-postgres.env
+Secret=chatwoot-db-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/chatwoot/postgres:/var/lib/postgresql/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=999
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -d chatwoot -U chatwoot
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=15s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

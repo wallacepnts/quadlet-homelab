@@ -1,0 +1,44 @@
+[Unit]
+Description=Chatwoot worker (Sidekiq: e-mail and background jobs)
+Requires=chatwoot-postgres.service chatwoot-redis.service
+After=chatwoot-postgres.service chatwoot-redis.service chatwoot.service
+
+[Container]
+Image=docker.io/chatwoot/chatwoot:v4.21.0-ce
+ContainerName=chatwoot-worker
+Exec=bundle exec sidekiq -C config/sidekiq.yml
+
+Network=chatwoot-net.network
+
+EnvironmentFile=%h/.config/containers/env/chatwoot.env
+Secret=chatwoot-db-password,type=env,target=POSTGRES_PASSWORD
+Secret=chatwoot-redis-password,type=env,target=REDIS_PASSWORD
+Secret=chatwoot-secret-key-base,type=env,target=SECRET_KEY_BASE
+Secret=chatwoot-encryption-primary-key,type=env,target=ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY
+Secret=chatwoot-encryption-deterministic-key,type=env,target=ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY
+Secret=chatwoot-encryption-salt,type=env,target=ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT
+
+Volume=%h/.config/containers/volumes/chatwoot/storage:/app/storage:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+Tmpfs=/app/tmp:size=256M,mode=1777
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pgrep -f "[s]idekiq" > /dev/null || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

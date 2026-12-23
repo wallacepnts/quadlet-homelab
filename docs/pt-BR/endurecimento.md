@@ -369,6 +369,26 @@ motivo — e se mantém na mão.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `chatwoot-postgres` | yes | **none** + `User=999` |
+| `chatwoot-redis` | yes | **none** + `User=999` |
+| `chatwoot-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `chatwoot` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-admin` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-api` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-beat` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-live` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-minio` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-postgres` | yes | **none** + `User=70` |
+| `plane-rabbitmq` | yes | **none** + `UserNS=keep-id:uid=100,gid=101` |
+| `plane-redis` | yes | **none** + `User=999` |
+| `plane-space` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-web` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `plane` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `twenty-postgres` | yes | **none** + `User=70` |
+| `twenty-redis` | yes | **none** + `User=999` |
+| `twenty-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `twenty` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `listmonk-postgres` | yes | **none** + `User=70` |
 | `listmonk` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `documenso-postgres` | yes | **none** + `User=70` |
@@ -924,6 +944,9 @@ A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica
 
 A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
 
+### chatwoot
+Raiz somente leitura, nenhuma capability e uid 1000 pelo `UserNS=keep-id` foram aceitos pelo app e pelo worker. O `/app/tmp` precisa de `mode=1777`: sem isso o Rails sem root falha com `Permission denied @ dir_s_mkdir - /app/tmp/cache`. A unit não usa o `rails.sh` da imagem, que roda `bundle install`, e roda o `db:chatwoot_prepare` antes do servidor. PostgreSQL com pgvector (16) e Redis com senha, como no compose oficial.
+
 ### checkmate
 
 O padrão é o compose do projeto: a imagem completa mais o MongoDB 8.0. `DropCapability=ALL` e `ReadOnly=true` funcionam (a imagem roda como `node`). A checagem de saúde consulta a porta 52346, como o compose do projeto.
@@ -1410,6 +1433,9 @@ A escada inteira, medida: `ReadOnly=true` com `/tmp` em tmpfs, todas as capabili
 
 A imagem do projeto: `DropCapability=ALL` e `ReadOnly=true` funcionam. O modelo é baixado no primeiro início.
 
+### plane
+O padrão é o compose do próprio projeto (12 containers), não a imagem tudo-em-um. O migrator não é uma unit: o `plane-api` roda as migrações antes de subir. Todos os containers aceitaram raiz somente leitura e nenhuma capability; o proxy escuta na 8080 (`SITE_ADDRESS`), então não precisa de `NET_BIND_SERVICE`. PostgreSQL 15, Valkey 7.2, RabbitMQ 3.13 e o armazenamento de objetos `pgsty/silo` são os que o compose distribui.
+
 ### pyload-ng
 
 A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
@@ -1486,6 +1512,9 @@ Node (Express) com o front-end embutido, SQLite em `/home/node/trilium-data`. O 
 ### tvheadend
 
 A imagem da linuxserver.io (s6-overlay com `PUID`/`PGID`; o projeto não publica imagem própria). `CHOWN`, `SETGID` e `SETUID` com `PUID=0` funcionam; sem `SETGID` ela não inicia.
+
+### twenty
+Raiz somente leitura, nenhuma capability e uid 1000 pelo `UserNS=keep-id` foram aceitos pelo app e pelo worker. O `Entrypoint=` só é trocado para montar o endereço do banco a partir do segredo antes de o entrypoint da imagem rodar as migrações. O primeiro início leva alguns minutos. PostgreSQL 16 e Redis 8, como no compose oficial.
 
 ### typesense
 
