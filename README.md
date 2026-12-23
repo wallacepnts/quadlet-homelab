@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-349 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+350 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (564 of the 577 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (565 of the 578 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -514,7 +514,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/semaphore/icon.svg" width="48" height="48" alt=""> | [Semaphore UI](./apps/semaphore) | A web UI to run Ansible, Terraform and scripts. |
 | <img src="./apps/stealthy-auto-browse/icon.svg" width="48" height="48" alt=""> | [Stealthy Auto Browse](./apps/stealthy-auto-browse) | A stealth browser that an HTTP API or an AI agent drives. |
 
-#### Tasks & To-do Lists (6)
+#### Tasks & To-do Lists (7)
 
 | Logo | Application | Description |
 | --- | --- | --- |
@@ -523,6 +523,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/jotty/icon.svg" width="48" height="48" alt=""> | [Jotty](./apps/jotty) | Self-hosted checklists and notes. |
 | <img src="./apps/opentodo/icon.svg" width="48" height="48" alt=""> | [OpenTodo](./apps/opentodo) | Your tasks, on your own server. |
 | <img src="./apps/planka/icon.svg" width="48" height="48" alt=""> | [Planka](./apps/planka) | A kanban board for projects and teams. |
+| <img src="./apps/super-productivity/icon.svg" width="48" height="48" alt=""> | [Super Productivity](./apps/super-productivity) | To-do list with time tracking and focus. |
 | <img src="./apps/vikunja/icon.svg" width="48" height="48" alt=""> | [Vikunja](./apps/vikunja) | A to-do list for tasks and projects. |
 
 #### Ticketing (3)

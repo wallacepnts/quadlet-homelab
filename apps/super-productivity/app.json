@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Super Productivity",
+  "short_desc": {
+    "en": "To-do list with time tracking and focus.",
+    "pt": "Lista de tarefas com controle de tempo e foco."
+  },
+  "description": {
+    "en": "A to-do list that also tracks the time spent on each task, with focus and break timers, daily planning and boards, and imports issues from Jira, GitHub, GitLab and others. Your data stays in the browser and can be synced between devices through WebDAV, Dropbox or a local file. One container",
+    "pt": "Uma lista de tarefas que também mede o tempo gasto em cada uma, com temporizadores de foco e pausa, planejamento do dia e quadros, e importa itens do Jira, GitHub, GitLab e outros. Os dados ficam no navegador e podem ser sincronizados entre aparelhos por WebDAV, Dropbox ou um arquivo local. Um container"
+  },
+  "author": "Johannes Millan",
+  "website": "https://super-productivity.com",
+  "source": "https://github.com/super-productivity/super-productivity",
+  "docs": "https://super-productivity.com/docs/how-to/run-with-docker/",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Tasks & To-do Lists",
+  "tags": ["tasks", "tracking"],
+  "icon": { "bg": "#ffffff" },
+  "units": {
+    "super-productivity": { "upstream": "super-productivity/super-productivity", "image": "v{version}" }
+  }
+}

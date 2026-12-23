@@ -369,6 +369,7 @@ motivo — e se mantém na mão.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `super-productivity` | yes | **none** + `User=101:101` |
 | `linkstack` | no | 1 (`net_bind_service`) |
 | `tautulli` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -1427,6 +1428,15 @@ A imagem da linuxserver.io atrás do nginx. Roda com `PUID=1000` e precisa de `C
 ### stealthy-auto-browse
 
 Medido com a imagem rodada à mão (o entrypoint começa como root, acerta o dono de `/userdata` e `/recordings` e então troca para `PUID`/`PGID` com `gosu`; o `--user` não é suportado pelo projeto). Remover todas as capabilities e devolver `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID` e `SETUID` não basta: o navegador nunca sobe (a API nunca escuta, sem erro no log) até acrescentar também o `SYS_CHROOT` — o sandbox do Firefox. `KILL`, `SETPCAP` e `FSETID` não fazem falta. O `NoNewPrivileges=true` é aceito. O `ReadOnly=true` é recusado: a área de trabalho escreve em `/home/browser` (`Unable to make directory '/home/browser/.cache/openbox': Read-only file system`, depois `OSError: [Errno 30] ... .Xauthority`), e com um tmpfs em `/home/browser` o container sai. O `ShmSize=1g` é do navegador; o `PidsLimit=1024` porque o Firefox abre muitos processos. O visualizador noVNC não tem senha (o `AUTH_TOKEN` cobre só a API e o MCP), então a porta dele é publicada só em `127.0.0.1`. A imagem tem uns 4 GB; só a amd64 foi conferida.
+
+### super-productivity
+
+`johannesjo/super-productivity` v20.4.0 (nginx servindo o app web; os dados ficam no navegador), medido (2026-12-23): uid 101 (`nginx`),
+`ReadOnly=true` e nenhuma capability, escutando na 8080 (`APP_PORT`). O `/etc/nginx/conf.d` é um tmpfs vazio (`notmpcopyup`): o entrypoint grava o
+`default.conf` ali e não conseguia sobrescrever a cópia do root. Como root ele precisa de `CHOWN`, `SETGID`, `SETUID` e `NET_BIND_SERVICE`
+(`chown("/var/cache/nginx/client_temp", 101) failed`). Fora: os presets `WEBDAV_*`/`SYNC_INTERVAL`, que o entrypoint grava dentro da raiz web
+(`cannot create ./assets/sync-config-default-override.json: Read-only file system`); a sincronização se configura no app. O servidor de sincronização
+do compose do projeto é uma build de teste sem imagem publicada (regra 22: um container, o publicado).
 
 ### supertokens
 

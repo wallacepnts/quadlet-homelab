@@ -1,0 +1,1 @@
+**The server keeps nothing:** tasks and times live in the browser of each device. Clearing the site data erases them, so turn on automatic sync or export a backup now and then (Settings → Sync & Backup). To sync between devices, use a WebDAV server that allows requests from this address (CORS), such as Nextcloud, or Dropbox.

@@ -368,6 +368,7 @@ and is maintained by hand.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `super-productivity` | yes | **none** + `User=101:101` |
 | `linkstack` | no | 1 (`net_bind_service`) + `UserNS=keep-id:uid=100,gid=101` |
 | `tautulli` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -1429,6 +1430,15 @@ The linuxserver.io image behind nginx. It runs with `PUID=1000` and needs `CHOWN
 ### stealthy-auto-browse
 
 Measured with the image run by hand (the entrypoint starts as root, repairs the ownership of `/userdata` and `/recordings`, then drops to `PUID`/`PGID` with `gosu`; `--user` is not supported by the project). Dropping every capability and adding back `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID` and `SETUID` is not enough: the browser never comes up (the API never listens, with no error in the log) until `SYS_CHROOT` is added too — Firefox's sandbox. `KILL`, `SETPCAP` and `FSETID` are not needed. `NoNewPrivileges=true` is accepted. `ReadOnly=true` is refused: the desktop writes under `/home/browser` (`Unable to make directory '/home/browser/.cache/openbox': Read-only file system`, then `OSError: [Errno 30] ... .Xauthority`), and with a tmpfs on `/home/browser` the container exits. `ShmSize=1g` is for the browser; `PidsLimit=1024` because Firefox starts many processes. The noVNC viewer has no password (`AUTH_TOKEN` covers the API and MCP only), so its port is published on `127.0.0.1` only. The image is about 4 GB; only amd64 was checked.
+
+### super-productivity
+
+`johannesjo/super-productivity` v20.4.0 (nginx serving the web app; data stays in the browser), measured (2026-12-23): uid 101 (`nginx`),
+`ReadOnly=true` and no capability, listening on 8080 (`APP_PORT`). `/etc/nginx/conf.d` is an empty tmpfs (`notmpcopyup`): the entrypoint writes
+`default.conf` there and could not overwrite the root-owned copy. As root it needs `CHOWN`, `SETGID`, `SETUID` and `NET_BIND_SERVICE`
+(`chown("/var/cache/nginx/client_temp", 101) failed`). Left out: the `WEBDAV_*`/`SYNC_INTERVAL` presets, which the entrypoint writes inside the web
+root (`cannot create ./assets/sync-config-default-override.json: Read-only file system`); sync is set up in the app. The sync server in the
+project's compose is a test build without a published image (rule 22: one container, the published one).
 
 ### supertokens
 

@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-349 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+350 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (564 das 577 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (565 das 578 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -515,7 +515,7 @@ aqui.
 | <img src="../../apps/semaphore/icon.svg" width="48" height="48" alt=""> | [Semaphore UI](../../apps/semaphore) | Uma interface web para rodar Ansible, Terraform e scripts. |
 | <img src="../../apps/stealthy-auto-browse/icon.svg" width="48" height="48" alt=""> | [Stealthy Auto Browse](../../apps/stealthy-auto-browse) | Um navegador furtivo que uma API HTTP ou um agente de IA controla. |
 
-#### Tarefas e listas (6)
+#### Tarefas e listas (7)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
@@ -524,6 +524,7 @@ aqui.
 | <img src="../../apps/jotty/icon.svg" width="48" height="48" alt=""> | [Jotty](../../apps/jotty) | Listas de tarefas e notas na sua casa. |
 | <img src="../../apps/opentodo/icon.svg" width="48" height="48" alt=""> | [OpenTodo](../../apps/opentodo) | Suas tarefas, no seu próprio servidor. |
 | <img src="../../apps/planka/icon.svg" width="48" height="48" alt=""> | [Planka](../../apps/planka) | Um quadro kanban para projetos e equipes. |
+| <img src="../../apps/super-productivity/icon.svg" width="48" height="48" alt=""> | [Super Productivity](../../apps/super-productivity) | Lista de tarefas com controle de tempo e foco. |
 | <img src="../../apps/vikunja/icon.svg" width="48" height="48" alt=""> | [Vikunja](../../apps/vikunja) | Uma lista de afazeres para tarefas e projetos. |
 
 #### Chamados (3)

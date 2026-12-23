@@ -1,0 +1,1 @@
+**O servidor não guarda nada:** tarefas e tempos ficam no navegador de cada aparelho. Limpar os dados do site apaga tudo, então ligue a sincronização automática ou exporte um backup de vez em quando (Configurações → Sincronização e backup). Para sincronizar entre aparelhos, use um servidor WebDAV que aceite pedidos vindos deste endereço (CORS), como o Nextcloud, ou o Dropbox.
