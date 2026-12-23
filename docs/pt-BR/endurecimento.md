@@ -369,6 +369,7 @@ motivo — e se mantém na mão.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `linkstack` | no | 1 (`net_bind_service`) |
 | `tautulli` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
@@ -1206,6 +1207,14 @@ Em repouso, o app ocupa ~155 MB (150 processos), o dispatcher ~71 MB (72), o Mar
 ### limesurvey
 
 A imagem da comunidade (o projeto não publica nenhuma) com o MariaDB 11.4, a versão do compose dela. Roda como `www-data` (`UserNS=keep-id:uid=33`) com `DropCapability=ALL`; `ReadOnly=true` não foi testado, o entrypoint escreve a configuração dentro da imagem. As chaves de cifragem vêm de segredos, então as respostas cifradas sobrevivem a um container novo.
+
+### linkstack
+
+`linkstackorg/linkstack` v4.8.8 (Apache e PHP, SQLite), medido (2026-12-23). A imagem guarda código e dados juntos em `/htdocs`, que o projeto monta
+como um volume só: o `ExecStartPre` copia da imagem apenas no primeiro início, e daí em diante quem muda a versão é o atualizador do próprio LinkStack
+(a tag muda o PHP e o Apache). A tag aparece duas vezes na unit, em `Image=` e no `ExecStartPre`: suba as duas. Recusados: `ReadOnly=true`
+(`can't create /etc/php83/conf.d/40-custom.ini: Read-only file system`) e tirar `NET_BIND_SERVICE` (`make_sock: could not bind to address
+0.0.0.0:80`). `RunInit=true` porque o shell do entrypoint não repassa o SIGTERM. O proxy fala com a porta 443, e assim o app monta endereços `https`.
 
 ### macos
 

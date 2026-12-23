@@ -368,6 +368,7 @@ and is maintained by hand.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `linkstack` | no | 1 (`net_bind_service`) + `UserNS=keep-id:uid=100,gid=101` |
 | `tautulli` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
@@ -1207,6 +1208,15 @@ Idle, the app takes ~155 MB (150 processes), the dispatcher ~71 MB (72), MariaDB
 ### limesurvey
 
 The community image (the project publishes none) with MariaDB 11.4, the version its compose uses. It runs as `www-data` (`UserNS=keep-id:uid=33`) with `DropCapability=ALL`; `ReadOnly=true` was not tried, the entrypoint writes its configuration inside the image. The encryption keys come from secrets, so encrypted answers survive a new container.
+
+### linkstack
+
+`linkstackorg/linkstack` v4.8.8 (Apache and PHP, SQLite), measured (2026-12-23). The image keeps code and data together in `/htdocs`, which the
+project mounts as one volume: `ExecStartPre` copies it from the image on the first start only, and from then on LinkStack's own updater moves the
+version (the tag changes PHP and Apache). The tag appears twice in the unit, in `Image=` and in the `ExecStartPre`: bump both. Refused:
+`ReadOnly=true` (`can't create /etc/php83/conf.d/40-custom.ini: Read-only file system`) and dropping `NET_BIND_SERVICE`
+(`make_sock: could not bind to address 0.0.0.0:80`). `RunInit=true` because the entrypoint shell does not pass SIGTERM on. The proxy talks to
+port 443, so the app builds `https` addresses.
 
 ### macos
 

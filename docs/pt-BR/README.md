@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-348 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+349 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (563 das 576 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (564 das 577 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -426,13 +426,14 @@ aqui.
 | <img src="../../apps/oxynote/icon.svg" width="48" height="48" alt=""> | [Oxynote](../../apps/oxynote) | Uma wiki técnica com gráficos e logs ao vivo dentro das páginas. |
 | <img src="../../apps/wikijs/icon.svg" width="48" height="48" alt=""> | [Wiki.js](../../apps/wikijs) | Uma wiki moderna, com editor rápido e visual limpo. |
 
-#### Favoritos e links (5)
+#### Favoritos e links (6)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
 | <img src="../../apps/faved/icon.svg" width="48" height="48" alt=""> | [Faved](../../apps/faved) | Um lugar simples para guardar favoritos. |
 | <img src="../../apps/karakeep/icon.svg" width="48" height="48" alt=""> | [Karakeep](../../apps/karakeep) | Guarde e pesquise seus favoritos. |
 | <img src="../../apps/linkbreeze/icon.svg" width="48" height="48" alt=""> | [LinkBreeze](../../apps/linkbreeze) | Páginas de links que você hospeda. |
+| <img src="../../apps/linkstack/icon.svg" width="48" height="48" alt=""> | [LinkStack](../../apps/linkstack) | Uma página com todos os seus links. |
 | <img src="../../apps/linkwarden/icon.svg" width="48" height="48" alt=""> | [Linkwarden](../../apps/linkwarden) | Guarde links e uma cópia de cada página. |
 | <img src="../../apps/readeck/icon.svg" width="48" height="48" alt=""> | [Readeck](../../apps/readeck) | Guarda páginas da web para ler depois, com destaques. |
 

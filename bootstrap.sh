@@ -166,7 +166,7 @@ say "$M_DEPSOK"
 
 # 1b. Podman 5.4.2 is the floor (conventions, rule 23): the one Debian 13 ships, and the oldest whose Quadlet
 #     generator takes the units (an app that needs a newer one says so, and `qh` checks it). `Notify=healthy` alone
-#     needs 5.0: 563 of the 576 units use it.
+#     needs 5.0: 564 of the 577 units use it.
 pv=$(podman --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)
 if [ -n "$pv" ] && [ "$(printf '%s\n' 5.4.2 "$pv" | sort -V | head -1)" != 5.4.2 ]; then
     say "podman $pv $M_OLD1"

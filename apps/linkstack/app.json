@@ -1,0 +1,19 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "LinkStack",
+  "short_desc": { "en": "One page with all your links.", "pt": "Uma página com todos os seus links." },
+  "description": {
+    "en": "A self-hosted alternative to Linktree: a profile page with your links, social icons and themes, with click statistics and an admin panel where you can also create accounts for other people. One container, with SQLite",
+    "pt": "Uma alternativa ao Linktree hospedada por você: uma página de perfil com seus links, ícones de redes e temas, com estatísticas de cliques e um painel de administração em que dá para criar contas para outras pessoas. Um container, com SQLite"
+  },
+  "author": "LinkStackOrg",
+  "website": "https://linkstack.org",
+  "source": "https://github.com/LinkStackOrg/LinkStack",
+  "docs": "https://docs.linkstack.org",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Bookmarks & Link Sharing",
+  "tags": ["social"],
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" }
+}

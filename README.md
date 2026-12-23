@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-348 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+349 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (563 of the 576 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (564 of the 577 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -425,13 +425,14 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/oxynote/icon.svg" width="48" height="48" alt=""> | [Oxynote](./apps/oxynote) | A technical wiki with live charts and logs inside the pages. |
 | <img src="./apps/wikijs/icon.svg" width="48" height="48" alt=""> | [Wiki.js](./apps/wikijs) | A modern wiki with a fast editor and a clean look. |
 
-#### Bookmarks & Link Sharing (5)
+#### Bookmarks & Link Sharing (6)
 
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/faved/icon.svg" width="48" height="48" alt=""> | [Faved](./apps/faved) | A simple place to save bookmarks. |
 | <img src="./apps/karakeep/icon.svg" width="48" height="48" alt=""> | [Karakeep](./apps/karakeep) | Save and search your bookmarks. |
 | <img src="./apps/linkbreeze/icon.svg" width="48" height="48" alt=""> | [LinkBreeze](./apps/linkbreeze) | Link-in-bio pages you host yourself. |
+| <img src="./apps/linkstack/icon.svg" width="48" height="48" alt=""> | [LinkStack](./apps/linkstack) | One page with all your links. |
 | <img src="./apps/linkwarden/icon.svg" width="48" height="48" alt=""> | [Linkwarden](./apps/linkwarden) | Save links and keep a copy of every page. |
 | <img src="./apps/readeck/icon.svg" width="48" height="48" alt=""> | [Readeck](./apps/readeck) | Saves web pages to read later, with highlights. |
 

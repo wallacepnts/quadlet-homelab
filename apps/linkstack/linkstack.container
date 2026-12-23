@@ -1,0 +1,42 @@
+[Unit]
+Description=LinkStack (a page with your links)
+
+[Container]
+Image=docker.io/linkstackorg/linkstack:v4.8.8
+ContainerName=linkstack
+RunInit=true
+
+Network=tsdproxy-net.network
+PublishPort=8353:443
+
+EnvironmentFile=%h/.config/containers/env/linkstack.env
+
+Volume=%h/.config/containers/volumes/linkstack/htdocs:/htdocs:Z
+
+DropCapability=ALL
+AddCapability=NET_BIND_SERVICE
+UserNS=keep-id:uid=100,gid=101
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null -A HealthCheck http://127.0.0.1:80/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=linkstack
+Label=tsdproxy.port.web=443/https:443/https
+Label=tsdproxy.dash.icon=sh/linkstack
+
+[Service]
+ExecStartPre=/usr/bin/podman run --rm --userns=keep-id:uid=100,gid=101 --user 100:101 --cap-drop=ALL --network none -v %h/.config/containers/volumes/linkstack/htdocs:/data:Z --entrypoint sh docker.io/linkstackorg/linkstack:v4.8.8 -c '[ -e /data/.qh-seeded ] || { cp -a /htdocs/. /data/ && touch /data/.qh-seeded; }'
+Restart=always
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target
