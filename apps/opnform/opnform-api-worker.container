@@ -27,7 +27,7 @@ AddCapability=SETUID
 PidsLimit=512
 NoNewPrivileges=true
 
-HealthCmd=CMD pgrep -f "^php artisan queue:work"
+HealthCmd=["pgrep", "-f", "^php artisan queue:work"]
 HealthInterval=60s
 HealthTimeout=30s
 HealthRetries=3

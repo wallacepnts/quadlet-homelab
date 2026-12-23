@@ -21,7 +21,7 @@ UserNS=keep-id:uid=1000,gid=1000
 PidsLimit=256
 NoNewPrivileges=true
 
-HealthCmd=["CMD", "/app/vikunja/vikunja", "healthcheck"]
+HealthCmd=["/app/vikunja/vikunja", "healthcheck"]
 HealthInterval=30s
 HealthTimeout=10s
 HealthRetries=3

@@ -14,6 +14,7 @@
   "architectures": ["amd64", "arm64"],
   "category": "Remote Access",
   "tags": ["network", "vpn"],
+  "min_podman": "5.7",
   "config": { ".env.example": "%h/.config/containers/env/yggdrasil.env" },
   "managed": {
     "Containerfile": "%h/.config/containers/volumes/yggdrasil/build/Containerfile",

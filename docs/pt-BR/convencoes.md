@@ -131,6 +131,12 @@ Uma imagem já ter `HEALTHCHECK` embutido no Dockerfile não basta —
 com `sdnotify policy "healthy" requires a healthcheck to be set`. Repetir
 o mesmo comando da imagem em `HealthCmd=` resolve.
 
+**Escreva o comando de modo que o Podman 5.4 e o 6 leiam igual.** `CMD /bin/x flag`
+para palavras simples; lista **sem** `"CMD"` (`["pgrep", "-f", "a b"]`) quando um
+argumento tem espaço ou aspas. A forma `CMD` é partida a cada espaço e mantém as
+aspas, e o Podman 5.4 não interpreta lista que começa com `"CMD"`. Lista de um item
+só roda por um shell. O `check.py` recusa os dois erros.
+
 ### 15. `Secret=nome,type=env,target=VAR` — segredo como env var, não arquivo
 
 ```ini
@@ -429,24 +435,23 @@ escolher, e o sinal costuma estar no schema ou na doc de instalação (um
 versão do banco à do app, como no [Immich](../../apps/immich)). **Checar antes
 de assumir**, pra ninguém reabrir a discussão depois.
 
-### 23. Podman 6.0 é o mínimo; chave Quadlet mais nova é declarada; a referência é a 6.1.4
+### 23. Podman 5.4.2 é o mínimo; chave Quadlet mais nova é declarada; a referência é a 6.1.4
 
 O Quadlet do Podman ganha chaves a cada versão, e uma unit que usa uma chave que o
 Podman do host não conhece falha no gerador, na instalação. Por isso o piso é
 escrito e imposto, não deixado ao host:
 
-- **O mínimo é a 6.0, para todo app.** A 6.0 removeu cgroups v1, CNI e slirp4netns
-  (nenhuma unit daqui pedia) e tornou o isolamento de rede o padrão. Nada é escrito
-  para o Podman 5: ele é **antigo demais**, o `qh` **recusa** instalar ou atualizar
-  nele e diz por quê, a loja mostra antes da instalação, e o `check.py` prende as
-  units a um gerador Quadlet 6 ou mais novo. As units que usavam chaves da 5.x não
-  declaram nada: o mínimo já as tem.
+- **O mínimo é a 5.4.2, para todo app**: o Podman do Debian 13, o mais antigo cujo
+  gerador Quadlet aceita as units (medido em 22/12/2026: todas, menos as que declaram
+  um piso maior). Abaixo dele o `qh` **recusa** instalar ou atualizar e diz por quê, e
+  a loja mostra antes da instalação. O que foi verificado é o gerador: as units
+  rodaram muito menos na 5.x do que na 6.
 - **Chave mais nova que o mínimo é declarada.** `QUADLET_KEY_SINCE`, em
   [`qhui.py`](../../qhui.py), lista a versão que trouxe cada uma (lida das notas de
   release do Podman): `ImageVolume=` 6.1; `Umask=` e `SetMountsDependency=` 6.2. Uma
   unit que usa uma precisa de `"min_podman": "<essa versão>"` no `app.json`, no mínimo
   a da chave mais nova, e o `check.py` reprova sem isso. A chave entra na tabela, com
-  a versão, no mesmo commit que a usa pela primeira vez. `"min_podman"` abaixo da 6.0
+  a versão, no mesmo commit que a usa pela primeira vez. `"min_podman"` abaixo da 5.4.2
   também é erro: o mínimo não se repete por app.
 - **Referência: 6.1.4**, o Podman em uso aqui. Toda unit é conferida no gerador Quadlet
   dele (e no da 6.2.0, de 2026-11-10, rodando o `quadlet -dryrun` da imagem
@@ -465,6 +470,10 @@ escrito e imposto, não deixado ao host:
   nada foi pedido aos apps; a 6.2.0 traz `Umask=` e `SetMountsDependency=` (opcionais)
   e muda o `UserNS=keep-id` (agora força o uid do host sobre o usuário da imagem), o
   que toca as 15 units que o usam: testar quando o host tiver a 6.2.
+
+**Podman 5 e `keep-id:uid=`.** O 5.4.2 mantém o usuário da imagem ali (o app roda como
+root), então num host 5.x o `qh` grava um drop-in `05-userns.conf` com `User=`/`Group=`;
+o 6.2.1 não precisa. Uma unit copiada à mão num 5.x não o recebe.
 
 ### 24. Toda unit tem o mesmo esqueleto
 

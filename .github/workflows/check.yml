@@ -86,8 +86,8 @@ jobs:
           exit $failed
 
   # Every unit through Podman's own Quadlet generator: it knows what Quadlet accepts, which check.py
-  # does not. The runner's Podman is older than the 6.0 this repository needs (rule 23), so the generator
-  # comes from the official image (6 or newer; check.py refuses an older one); python is installed into it.
+  # does not. The runner's Podman is older than the reference of this repository (rule 23), so the generator
+  # comes from the official image (check.py refuses one below 5.4); python is installed into it.
   quadlet:
     runs-on: ubuntu-latest
     steps:

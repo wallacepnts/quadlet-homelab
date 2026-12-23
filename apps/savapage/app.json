@@ -17,6 +17,7 @@
   "architectures": ["amd64"],
   "category": "Document Management",
   "tags": ["printing"],
+  "min_podman": "5.7",
   "secrets": { "savapage-admin-password": "rand-alnum 24" },
   "managed": {
     "Containerfile": "%h/.config/containers/volumes/savapage/build/Containerfile",

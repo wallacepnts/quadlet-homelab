@@ -17,6 +17,7 @@
   "architectures": ["amd64", "arm64"],
   "category": "Media Management",
   "tags": ["design"],
+  "min_podman": "5.7",
   "requires_https": true,
   "secrets": {
     "doory-secret-key": "rand-base64 48",

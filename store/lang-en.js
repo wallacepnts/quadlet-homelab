@@ -3,6 +3,7 @@
 var T = T || {};
 T.en = {
     search: "Search apps", tabApps: "My apps", tabStore: "Store", all: "All", other: "Other",
+    loadingApps: "Loading the apps…", navMore: "More",
     noneInstalled: "No app installed yet.", goStore: "Open the Store", manage: "Manage",
     installedBadge: "installed", deprecatedBadge: "discontinued", deprecatedNote: "Discontinued:",
     noInstall: "It cannot be installed from here.",

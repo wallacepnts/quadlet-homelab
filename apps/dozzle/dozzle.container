@@ -20,7 +20,7 @@ User=1000
 PidsLimit=256
 NoNewPrivileges=true
 
-HealthCmd=["CMD", "/dozzle", "healthcheck"]
+HealthCmd=["/dozzle", "healthcheck"]
 HealthInterval=30s
 HealthTimeout=5s
 HealthRetries=3

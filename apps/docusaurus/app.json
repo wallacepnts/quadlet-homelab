@@ -17,6 +17,7 @@
   "architectures": ["amd64", "arm64"],
   "category": "Content Management Systems",
   "tags": ["developer", "documents"],
+  "min_podman": "5.7",
   "managed": {
     "Containerfile": "%h/.config/containers/volumes/docusaurus/build/Containerfile",
     "docusaurus-start.sh": "%h/.config/containers/volumes/docusaurus/build/docusaurus-start.sh"

@@ -17,7 +17,7 @@ DropCapability=ALL
 PidsLimit=256
 NoNewPrivileges=true
 
-HealthCmd=["CMD", "headscale", "health"]
+HealthCmd=["headscale", "health"]
 HealthInterval=30s
 HealthTimeout=10s
 HealthRetries=5

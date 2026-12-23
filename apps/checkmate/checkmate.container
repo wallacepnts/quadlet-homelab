@@ -21,7 +21,7 @@ DropCapability=ALL
 PidsLimit=256
 NoNewPrivileges=true
 
-HealthCmd=["CMD", "node", "-e", "require('http').get('http://127.0.0.1:52346/livez',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+HealthCmd=["node", "-e", "require('http').get('http://127.0.0.1:52346/livez',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
 HealthInterval=30s
 HealthTimeout=10s
 HealthRetries=3

@@ -18,7 +18,7 @@ UserNS=keep-id
 PidsLimit=256
 NoNewPrivileges=true
 
-HealthCmd=["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9080 && { echo 'GET / HTTP/1.0'; echo; } >&3 && head -n1 <&3 | grep -q ' 200 '"]
+HealthCmd=["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9080 && { echo 'GET / HTTP/1.0'; echo; } >&3 && head -n1 <&3 | grep -q ' 200 '"]
 HealthInterval=30s
 HealthTimeout=5s
 HealthRetries=3

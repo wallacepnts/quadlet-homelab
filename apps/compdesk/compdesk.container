@@ -25,7 +25,7 @@ User=1001:1001
 PidsLimit=512
 NoNewPrivileges=true
 
-HealthCmd=CMD node -e "fetch('http://127.0.0.1:3000/api/health/live').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+HealthCmd=["node", "-e", "fetch('http://127.0.0.1:3000/api/health/live').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
 HealthInterval=15s
 HealthTimeout=5s
 HealthRetries=5

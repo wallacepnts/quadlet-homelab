@@ -342,6 +342,8 @@ function renderChrome() {
     $(id).title = t(key);
   }
   renderHead();
+  fill($("more-btn"), h("span", { class: "nl" }, t("navMore")));
+  $("more-btn").title = t("navMore");
   const fechada = document.body.dataset.nav === "collapsed";
   $("nav-toggle").textContent = fechada ? "⇥" : "⇤";
   $("nav-toggle").title = $("nav-toggle").getAttribute && fechada ? t("navExpand") : t("navCollapse");
@@ -361,6 +363,22 @@ function renderHead() {
 }
 
 const installed = () => S.apps.filter((a) => a.installed);
+
+// On a narrow screen the bottom bar holds four destinations; the rest open from "More". The entries press the
+// real buttons of the sidebar, so there is one place that knows what each of them does.
+const MORE = ["tab-news", "tab-storage", "tab-sandboxes", "backups-btn", "files-btn", "settings-btn"];
+function closeMore() {
+  $("more-menu").hidden = true;
+  $("more-btn").setAttribute("aria-expanded", "false");
+}
+function toggleMore() {
+  if (!$("more-menu").hidden) return closeMore();
+  fill($("more-menu"), ...MORE.map((id) => $(id)).filter((b) => !b.hidden).map((b) =>
+    h("button", { type: "button", "aria-current": b.getAttribute("aria-selected") === "true" ? "page" : null,
+      onclick: () => { closeMore(); b.click(); } }, b.title)));
+  $("more-menu").hidden = false;
+  $("more-btn").setAttribute("aria-expanded", "true");
+}
 
 // Two screens, as CasaOS has them: what is installed (a launcher) and the catalog
 // (somewhere to find and install). The choice lives in the URL hash, so a reload
@@ -389,6 +407,7 @@ function renderTabs() {
   $("tab-sandboxes").title = t("tabSandboxes");
   $("tab-sandboxes").setAttribute("aria-selected", String(S.view === "sandboxes"));
   $("files-btn").setAttribute("aria-selected", String(S.view === "files"));
+  $("more-btn").setAttribute("aria-selected", String(["news", "storage", "sandboxes", "backups", "files", "settings"].includes(S.view)));
   $("backups-btn").setAttribute("aria-selected", String(S.view === "backups"));
   $("settings-btn").setAttribute("aria-selected", String(S.view === "settings"));
 }
@@ -1249,7 +1268,8 @@ function renderGrid() {
   renderHome();
   renderHead();
   $("empty").hidden = shown.length > 0;
-  if (!shown.length) {
+  if (!S.loaded) fill($("empty"), t("loadingApps"));                    // not "none installed" before the catalog answers
+  else if (!shown.length) {
     const semApps = meus && !installed().length && !q;
     fill($("empty"), semApps ? t("noneInstalled") : t("none"),
       semApps ? h("button", { type: "button", onclick: () => setView("store") }, t("goStore")) : null);
@@ -1257,6 +1277,7 @@ function renderGrid() {
 }
 
 function aplicarCatalogo(cat) {
+  S.loaded = true;
   S.apps = cat.apps;
   S.rule = cat.access;
   S.podman = cat.podman;
@@ -1700,8 +1721,9 @@ function novaInstancia(a, abrir) {
 // What's new: the latest release of the project as GitHub publishes it, on the store screen (the manager's screen has the update notes). Asked
 // once the screen is up, so a slow GitHub never holds the panel; the answer is dropped when the person has moved to another app.
 const NOVIDADES = {};
+const RELEASE_BOX = $("p-new");                                             // it moves into #p-actions, whose refill would lose it
 async function novidades(a) {
-  const caixa = $("p-new");
+  const caixa = RELEASE_BOX;
   caixa.hidden = true;
   if (gerenciando(a)) return;
   const mostra = (r) => {
@@ -1892,7 +1914,7 @@ function renderPanel() {
   renderPanelTabs(a);
   $("p-actions").classList.toggle("act-bar", gerenciando(a));
   fill($("p-actions"), ...acoes, gerenciando(a) && a.web.length ? accessPicker(a) : null,
-    ...(gerenciando(a) ? [] : [(S.factsEl = h("div", { class: "facts" })), $("p-new")]));       // the news of the release sit under the facts, in the side card
+    ...(gerenciando(a) ? [] : [(S.factsEl = h("div", { class: "facts" })), RELEASE_BOX]));       // the news of the release sit under the facts, in the side card
   if (gerenciando(a)) S.factsEl = null;
   renderFacts();
 }
@@ -2988,6 +3010,9 @@ $("files-page").addEventListener("drop", (ev) => {
   uploadFiles([...((ev.dataTransfer || {}).files || [])]);
 });
 $("settings-btn").addEventListener("click", openSettings);
+$("more-btn").addEventListener("click", toggleMore);
+document.addEventListener("click", (ev) => { if (!ev.target.closest("#more-btn, #more-menu")) closeMore(); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeMore(); });
 $("backups-btn").addEventListener("click", openBackups);
 $("b-close").addEventListener("click", () => $("bulk").close());
 $("i-close").addEventListener("click", () => $("install").close());

@@ -24,6 +24,7 @@
   },
   "expires": { "authkey": { "days": 90, "refused": "invalid key|auth key may be invalid" } },
   "config": {
+    ".env.example": "%h/.config/containers/env/tsdproxy.env",
     "config/tsdproxy.yaml": "%h/.config/containers/volumes/tsdproxy/config/tsdproxy.yaml",
     "config/lists.yaml": "%h/.config/containers/volumes/tsdproxy/config/lists.yaml"
   },

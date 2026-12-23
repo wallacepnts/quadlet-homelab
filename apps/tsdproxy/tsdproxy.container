@@ -13,6 +13,7 @@ Network=tsdproxy-net.network
 AddHost=host.docker.internal:host-gateway
 PublishPort=8080:8080
 
+EnvironmentFile=%h/.config/containers/env/tsdproxy.env
 Secret=authkey
 
 SecurityLabelType=container_runtime_t
@@ -24,7 +25,7 @@ DropCapability=ALL
 PidsLimit=128
 NoNewPrivileges=true
 
-HealthCmd=["CMD", "/healthcheck"]
+HealthCmd=CMD /healthcheck
 HealthInterval=30s
 HealthTimeout=10s
 HealthRetries=5

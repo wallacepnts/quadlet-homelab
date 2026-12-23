@@ -109,14 +109,10 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 ## Requisitos
 
-- **Podman 6.0 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
-  convenções): a 6.0 removeu cgroups v1, CNI e slirp4netns e tornou o isolamento
-  de rede o padrão, e as units são escritas e verificadas para ela (a 6.1.4 é a
-  referência, e o gerador da 6.2.0 as lê do mesmo jeito). O `qh` recusa instalar ou
-  atualizar num Podman mais velho, a loja avisa, e o `check.py` prende as units a um
-  gerador 6 ou mais novo. **6.1.4 ou posterior** é o recomendado: a 6.1.1 a 6.1.3 são
-  correções de segurança. (562 das 575 units usam `Notify=healthy`, e por isso a 4.x nunca foi
-  opção: o start voltava antes de o app estar pronto.)
+- **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
+  convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (562 das 575 units usam
+  `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
   gera atrás do `podman-user-wait-network-online.service`, que gira em
@@ -156,11 +152,11 @@ Medido, instalando o podman em cada uma e lendo a versão (distribuição rollin
 | Arch | 6.0.2 | funciona |
 | openSUSE Tumbleweed | 6.1.4 | funciona |
 | openSUSE Slowroll | 6.0.2 | funciona |
-| openSUSE MicroOS, Aeon, Kalpa | 5.8 | **antiga demais** (abaixo da 6.0) |
-| Fedora 42 | 5.8.2 | **antiga demais** (abaixo da 6.0) |
-| Debian 13 | 5.4.2 | **antiga demais** (abaixo da 6.0) |
-| openSUSE Leap 16.0 | 5.4.2 | **antiga demais** (abaixo da 6.0) |
-| Ubuntu 25.04 | 5.4.1 | **antiga demais** (abaixo da 6.0) |
+| openSUSE MicroOS, Aeon, Kalpa | 5.8 | aceita, não verificada |
+| Fedora 42 | 5.8.2 | aceita, não verificada |
+| Debian 13 | 5.4.2 | aceita, não verificada |
+| openSUSE Leap 16.0 | 5.4.2 | aceita, não verificada |
+| Ubuntu 25.04 | 5.4.1 | **antiga demais** (abaixo da 5.4.2) |
 | Ubuntu 24.04 LTS | 4.9.3 | **antiga demais** |
 | openSUSE Leap 15.6 | 4.9.5 | **antiga demais** |
 | Debian 12 | 4.3.1 | **antiga demais** |

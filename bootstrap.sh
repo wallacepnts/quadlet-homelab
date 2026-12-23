@@ -35,7 +35,7 @@ pt*)
     M_INSTALL1="Instale com o gerenciador de pacotes da sua distribuição e rode"
     M_INSTALL2="de novo. Em sistema imutável o comando é outro e exige reboot."
     M_DEPSOK="git, python3, podman: ok"
-    M_OLD1="é antigo demais — 6.0 ou mais novo é obrigatório (regra 23 das convenções)."
+    M_OLD1="é antigo demais — 5.4.2 ou mais novo é obrigatório (regra 23 das convenções)."
     M_OLD2="atualize o podman, ou use uma distribuição que traga 6.x."
     M_NOSD="systemd --user não está rodando para este usuário (tente: loginctl enable-linger $USER)"
     M_SDOK="systemd --user: ok"
@@ -82,6 +82,9 @@ pt*)
     M_PRT="runtime dos containers: o Podman usa o %s, e o acesso à placa de vídeo sem ser root só funciona com o crun (que está instalado)."
     M_PRTASK="usar o crun (cria ~/.config/containers/containers.conf.d/60-crun.conf, sem sudo)? [s/N]"
     M_PRTOK="feito: o crun vale para os containers que subirem a partir de agora."
+    M_PNFT="rede dos containers: o kernel deste host não aceita uma regra do nftables que o Podman usa, e apps em rede própria não sobem. Com o iptables eles sobem."
+    M_PNFTASK="usar o iptables (cria ~/.config/containers/containers.conf.d/60-firewall.conf, sem sudo)? [s/N]"
+    M_PNFTOK="feito: o iptables vale para os containers que subirem a partir de agora."
     M_POPEN="abra o painel no navegador e instale os apps por ele."
     ;;
 *)
@@ -90,7 +93,7 @@ pt*)
     M_INSTALL1="Install them with your distribution's package manager, then run this"
     M_INSTALL2="again. On an immutable system the command differs and needs a reboot."
     M_DEPSOK="git, python3, podman: ok"
-    M_OLD1="is too old — 6.0 or newer is required (conventions, rule 23)."
+    M_OLD1="is too old — 5.4.2 or newer is required (conventions, rule 23)."
     M_OLD2="upgrade podman, or use a distribution that ships 6.x."
     M_NOSD="systemd --user is not running for this user (try: loginctl enable-linger $USER)"
     M_SDOK="systemd --user: ok"
@@ -137,6 +140,9 @@ pt*)
     M_PRTASK="use crun (creates ~/.config/containers/containers.conf.d/60-crun.conf, no sudo)? [y/N]"
     M_PRTOK="done: crun applies to containers started from now on."
     M_PDLGDONE="delegation is already set up: log out and back in (or reboot) for it to apply."
+    M_PNFT="container network: this host's kernel refuses an nftables rule Podman uses, so apps on their own network do not start. With iptables they do."
+    M_PNFTASK="use iptables (creates ~/.config/containers/containers.conf.d/60-firewall.conf, no sudo)? [y/N]"
+    M_PNFTOK="done: iptables applies to containers started from now on."
     M_POPEN="open the panel in a browser and install apps from there."
     ;;
 esac
@@ -158,12 +164,11 @@ if [ ${#missing[@]} -gt 0 ]; then
 fi
 say "$M_DEPSOK"
 
-# 1b. Podman 6.0 is the floor (conventions, rule 23): it dropped cgroups v1, CNI and slirp4netns and made
-#     network isolation the default, and every unit is written and verified for it. (`Notify=healthy` alone
-#     needs 5.0: 562 of the 575 units use it; on 4.x the start returns before the app is ready and the
-#     install reports success it cannot know about.)
-pv=$(podman --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -1)
-if [ -n "$pv" ] && [ "${pv%%.*}" -lt 6 ]; then
+# 1b. Podman 5.4.2 is the floor (conventions, rule 23): the one Debian 13 ships, and the oldest whose Quadlet
+#     generator takes the units (an app that needs a newer one says so, and `qh` checks it). `Notify=healthy` alone
+#     needs 5.0: 562 of the 575 units use it.
+pv=$(podman --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)
+if [ -n "$pv" ] && [ "$(printf '%s\n' 5.4.2 "$pv" | sort -V | head -1)" != 5.4.2 ]; then
     say "podman $pv $M_OLD1"
     fail "$M_OLD2"
 fi
@@ -417,6 +422,37 @@ setup_runtime() {
     say "  mkdir -p $dir && printf '[engine]\\nruntime = \"crun\"\\n' > $dir/60-crun.conf"
 }
 setup_runtime
+
+# 6e. Some kernels (the Debian VM of Android's Terminal is one) lack nftables' `fib`, which Podman's network uses: a container on a
+#     bridge network then fails to start with a netavark error. iptables works there. Probed in the rootless network namespace, only
+#     offered when plain nftables works and that rule does not; a drop-in in the user's home, asked, never done on its own.
+#     NO_FIREWALL_CHECK=1 skips.
+setup_firewall() {
+    [ "${NO_FIREWALL_CHECK:-}" = 1 ] && return 0
+    local nft ipt resp="" dir="$HOME/.config/containers/containers.conf.d"
+    nft=$(command -v nft || echo /usr/sbin/nft)
+    ipt=$(command -v iptables || echo /usr/sbin/iptables)
+    [ -x "$nft" ] && [ -x "$ipt" ] || return 0
+    grep -qs '^ *firewall_driver' "$HOME/.config/containers/containers.conf" "$dir"/*.conf && return 0
+    echo 'table inet qh_probe { }' | podman unshare --rootless-netns "$nft" -f - >/dev/null 2>&1 || return 0
+    echo 'table inet qh_probe { chain c { type nat hook prerouting priority -100; fib daddr type local accept; }; }' |
+        podman unshare --rootless-netns "$nft" -f - >/dev/null 2>&1 && return 0
+    printf '\n'
+    say "$M_PNFT"
+    if [ "${PANEL_DRY:-}" != 1 ] && { : < /dev/tty; } 2>/dev/null; then
+        printf '  %s ' "$M_PNFTASK"
+        { read -r resp < /dev/tty; } 2>/dev/null || resp=""
+        case "$resp" in
+            s|S|y|Y|sim|yes)
+                if mkdir -p "$dir" && printf '[network]\nfirewall_driver = "iptables"\n' > "$dir/60-firewall.conf"; then
+                    say "$M_PNFTOK"
+                    return 0
+                fi ;;
+        esac
+    fi
+    say "  printf '[network]\\nfirewall_driver = \"iptables\"\\n' > $dir/60-firewall.conf"
+}
+setup_firewall
 
 # 7. Hand over. With the panel up, that is where to go; with an argument, a service's plan (a dry-run).
 printf '\n'

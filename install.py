@@ -946,6 +946,9 @@ class Service:
                 if p.exists():
                     found.append(p)
                     break
+        # A network on its own is not the app: `--access local` puts tsdproxy's there without tsdproxy.
+        if found and all(p.suffix == ".network" for p in found) and any(u.suffix == ".container" for u in self.units):
+            return []
         return found
 
     def strays(self):
@@ -1364,7 +1367,7 @@ def star_deltas():
 
 
 def min_podman(s):
-    """The oldest Podman this service runs on, as "6.0": the repository's minimum, or more when the service declares
+    """The oldest Podman this service runs on, as "5.4.2": the repository's minimum, or more when the service declares
     `[store] min_podman` or its units use a Quadlet key that arrived later (`QUADLET_KEY_SINCE`). The largest counts."""
     pedidos = [MIN_PODMAN]
     if s.ini.has_section("store") and s.ini.get("store", "min_podman", fallback="").strip():
@@ -1625,6 +1628,31 @@ def dropin_lines(conf):
     return "".join(l for l in conf.splitlines(keepends=True) if not l.lstrip().startswith("#")).strip("\n") + "\n"
 
 
+def userns_steps(s, dest):
+    """Podman 5 keeps the image's user under `UserNS=keep-id:uid=U,gid=G`, so the unit runs as root; Podman 6 runs it as U:G (measured
+    on 5.4.2 and 6.2.1). On a 5.x host a drop-in says so. It sorts before the options' and the customization's drop-ins, which win."""
+    host = podman_version()
+    if not host or host >= (6,):
+        return []
+    saida = []
+    for u in s.units:
+        if u.suffix != ".container":
+            continue
+        ds = directives(u.read_text())
+        ids = next((m for k, v in ds if k == "UserNS" and (m := re.fullmatch(r"keep-id:uid=(\d+),gid=(\d+)", v))), None)
+        if not ids or any(k == "User" for k, _ in ds):
+            continue
+        alvo = dest / (u.name + ".d") / "05-userns.conf"
+        texto = f"[Container]\nUser={ids[1]}\nGroup={ids[2]}\n"
+        if alvo.is_file() and alvo.read_text() == texto:
+            continue
+        def escrever(alvo=alvo, texto=texto):
+            alvo.parent.mkdir(parents=True, exist_ok=True)
+            alvo.write_text(texto)
+        saida.append((f"write {alvo}  (Podman 5: run as {ids[1]}:{ids[2]})", escrever))
+    return saida
+
+
 def option_steps(s, dest, warnings):
     """Steps that record the chosen install options and write the main unit's drop-in for them."""
     if not s.manifest.get("options"):
@@ -1741,6 +1769,10 @@ def plan_install(s, tailnet, force=False, interactive=False, access="tailnet",
         steps.append((f"cp {shown(u)} -> {target}{mark}",
                       lambda u=u, target=target: write_unit(u, target, access, href_local)))
 
+    if access == "local" and PROXY_NETWORK[1] in foreign_networks(s) and not Service(PROXY_NETWORK[0], s.home).installed():
+        steps.append(proxy_network_step(s.home))
+
+    steps.extend(userns_steps(s, dest))
     steps.extend(option_steps(s, dest, warnings))
 
     for path, is_file in s.volumes():
@@ -2464,7 +2496,7 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
     pulls = pull_steps(s, pins)
     gravar = pin_steps(s, pins)
     sobras = [n for n in sorted(manifest.option_units(s.manifest) - {u.stem for u in s.units if u.suffix == ".container"}) if (dest / f"{n}.container").exists()]
-    if not pulls and not gravar and not s.strays() and not managed_changed(s) and not sobras and not env_moved_steps(s) and not tighten_env_steps(s) and all(
+    if not pulls and not gravar and not s.strays() and not managed_changed(s) and not sobras and not env_moved_steps(s) and not tighten_env_steps(s) and not userns_steps(s, dest) and all(
             unit_current(u, dest / u.name, modos[u.name], href_local) for u in s.units):
         return [], [EM_DIA] + pin_warnings(pins)
 
@@ -2582,6 +2614,7 @@ def plan_update(s, access="tailnet", href_local=False, latest=False, major=False
     steps.extend(gravar)
     # What the chosen install options add to the main unit (the image variant, env, the units it needs) follows the repository's unit:
     # a new tag has to reach the drop-in too, or the unit goes on running the old image under it.
+    steps.extend(userns_steps(s, dest))
     steps.extend(option_steps(s, dest, warnings))
     steps.extend(option_env_steps(s))
     steps.extend(pulls)
@@ -3139,6 +3172,11 @@ def plan_remove(s, purge):
     if not s.only and dest.name == s.name and dest.is_dir():
         steps.append((f"rm -rf {dest}",
                       rotulado("units removed", lambda: _rmtree(dest))))
+        # Apps installed without tsdproxy (or left behind by its removal) still join its network.
+        raiz = s.home / ".config/containers/systemd"
+        if s.name == PROXY_NETWORK[0] and any(dest not in p.parents and f"Network={PROXY_NETWORK[1]}" in p.read_text()
+                                              for p in raiz.glob("**/*.container")):
+            steps.append(proxy_network_step(s.home))
     else:
         for u in s.units:
             # Service.units keeps the .network files when a unit is picked,
@@ -4182,6 +4220,15 @@ def with_digest(image):
     return f"{image}@{digest}" if digest else image
 
 
+def write_digest_pin(unit_path, image, was=None):
+    """Writes the pin by tag first and adds the digest once the image is here: the digest may need the whole download, and an
+    install interrupted in it used to leave a unit with a bare `Image=` that pulled `latest` at the next boot."""
+    imagepin.write_pin(unit_path, image, was)
+    pinned = with_digest(image)
+    if pinned != image:
+        imagepin.write_pin(unit_path, pinned, was)
+
+
 def pin_steps(s, pins):
     """The steps that write each unit's pin (the drop-in) on the host.
 
@@ -4194,7 +4241,7 @@ def pin_steps(s, pins):
         alvo = s.unit_dest / f"{stem}.container"
         desc = f"pin {stem}: Image={p['image']}" + ("@sha256:…" if "@" not in p["image"] and not SANDBOX else "")
         saida.append((desc + (f"  (was {p['was']})" if p.get("was") else ""),
-                      lambda alvo=alvo, p=p: imagepin.write_pin(alvo, with_digest(p["image"]), p.get("was"))))
+                      lambda alvo=alvo, p=p: write_digest_pin(alvo, p["image"], p.get("was"))))
     return saida
 
 
@@ -5141,16 +5188,27 @@ def selftest():
         _u.write_text("[Container]\nImage=x\nImageVolume=ignore\n")
         assert min_podman(_fake) == "6.1", "the newest key sets it"
         _u.write_text("[Container]\nImage=x\nNotify=healthy\nNetworkAlias=a\n")
-        assert min_podman(_fake) == MIN_PODMAN == "6.0", "an old key asks for nothing: the minimum is 6.0"
+        assert min_podman(_fake) == MIN_PODMAN == "5.4.2", "an old key asks for nothing: the minimum is 5.4.2"
         _fake.ini.read_string("[store]\nmin_podman = 6.1\n")
         assert min_podman(_fake) == "6.1", "app.json can ask for more"
         # a host older than the floor is refused, for an install and for an update (QH_PODMAN_VERSION stands in for the host)
         _fake = _t.SimpleNamespace(ini=configparser.ConfigParser(interpolation=None), units=[_u])
         _antes_v, _antes_p = os.environ.get("QH_PODMAN_VERSION"), list(_PODMAN)
         try:
-            for _v, _velho in (("5.8.2", True), ("6.0.2", False), ("6.1.4", False)):
+            for _v, _velho in (("5.4.1", True), ("5.4.2", False), ("6.1.4", False)):
                 os.environ["QH_PODMAN_VERSION"] = _v; _PODMAN.clear()
                 assert bool(podman_too_old(_fake)) is _velho, _v
+            _u.write_text("[Container]\nImage=x\nUserNS=keep-id:uid=1000,gid=1000\n")
+            _dest = Path(_tmp_d, "units")
+            os.environ["QH_PODMAN_VERSION"] = "6.2.1"; _PODMAN.clear()
+            assert not userns_steps(_fake, _dest), "Podman 6 already runs keep-id:uid= as that user"
+            os.environ["QH_PODMAN_VERSION"] = "5.4.2"; _PODMAN.clear()
+            for _, _fn in userns_steps(_fake, _dest):
+                _fn()
+            assert (_dest / "x.container.d/05-userns.conf").read_text() == "[Container]\nUser=1000\nGroup=1000\n"
+            assert not userns_steps(_fake, _dest), "written once"
+            _u.write_text("[Container]\nImage=x\nUser=0\nUserNS=keep-id:uid=1000,gid=1000\n")
+            assert not userns_steps(_fake, _dest), "a unit that names its user keeps it"
         finally:
             _PODMAN.clear(); _PODMAN.extend(_antes_p)
             if _antes_v is None:
@@ -5204,6 +5262,16 @@ def selftest():
         # travels with it, so only the foreign one can ever be a prerequisite.
         assert ("immich", "immich-net.network") not in missing_prereqs(Service("immich", d)), \
             "a stack's own .network is copied alongside, never a prerequisite"
+
+    # Local only: tsdproxy is not asked for, its network comes along, and the network alone does not count as tsdproxy installed.
+    with tempfile.TemporaryDirectory() as d:
+        s = Service("memos", d)
+        assert missing_prereqs(s, "local") == [], missing_prereqs(s, "local")
+        passos = [t for t, _ in plan_install(s, "", access="local")[0]]
+        assert any("tsdproxy-net.network" in t for t in passos), passos
+        proxy_network_step(Path(d))[1]()
+        assert Service("tsdproxy", d).installed() == [], Service("tsdproxy", d).installed()
+        assert missing_prereqs(s, "tailnet") == [("tsdproxy", "tsdproxy-net.network")]
 
     # install_order: whoever owns a network comes before whoever needs it, and
     # equals keep the order they came in.
@@ -5372,7 +5440,7 @@ def foreign_networks(s):
     return out
 
 
-def missing_prereqs(s):
+def missing_prereqs(s, access=None):
     """[(owner, .network file)] this service needs and the host does not have.
 
     Quadlet resolves `Network=x.network` against the units already on the HOST,
@@ -5385,8 +5453,25 @@ def missing_prereqs(s):
     # `s.home`, not the real one: under --prefix the service lives in a sandbox,
     # and asking the actual host whether the owner is installed would answer
     # about a machine this run is not touching.
-    return sorted((dono, arq) for arq, dono in foreign_networks(s).items()
-                  if not Service(dono, s.home).installed())
+    faltando = sorted((dono, arq) for arq, dono in foreign_networks(s).items()
+                      if not Service(dono, s.home).installed())
+    # Without a tailnet tsdproxy has nothing to do (and asks for an auth key): only its network is needed, and the install brings it.
+    if (access or effective_access(s)[0]) == "local":
+        faltando = [f for f in faltando if f != PROXY_NETWORK]
+    return faltando
+
+
+PROXY_NETWORK = ("tsdproxy", "tsdproxy-net.network")
+
+
+def proxy_network_step(home):
+    """(description, callable) that puts tsdproxy's .network file on the host, where installing tsdproxy later writes the same file."""
+    dono, arq = PROXY_NETWORK
+    origem, dest = APPS / dono / arq, Service(dono, home).unit_dest
+    def copia():
+        dest.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(origem, dest / arq)
+    return (f"cp {rel_root(origem)} -> {dest / arq}  (the network the unit joins; tsdproxy itself is not needed)", copia)
 
 
 def install_order(apps):

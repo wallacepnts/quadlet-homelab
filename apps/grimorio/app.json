@@ -16,6 +16,7 @@
   "architectures": ["amd64", "arm64"],
   "category": "Games",
   "tags": ["games"],
+  "min_podman": "5.5",
   "icon": { "bg": "#241a44", "bg2": "#0b0a14" },
   "backup": { "mode": "stop" }
 }

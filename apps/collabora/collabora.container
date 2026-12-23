@@ -15,7 +15,7 @@ AddCapability=SYS_CHROOT
 PidsLimit=512
 NoNewPrivileges=true
 
-HealthCmd=["CMD", "/usr/bin/coolwsd", "--probe", "--use-env-vars"]
+HealthCmd=["/usr/bin/coolwsd", "--probe", "--use-env-vars"]
 HealthInterval=30s
 HealthTimeout=10s
 HealthRetries=3

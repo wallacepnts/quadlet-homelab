@@ -27,6 +27,7 @@ _template/
 
 # Plano local da loja de apps (qh-store) — checklist de trabalho, não publicado.
 STORE-PLAN.md
+PIXEL-PLAN.md
 
 # Cache do Python.
 __pycache__/

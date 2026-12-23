@@ -42,6 +42,10 @@ PT = {
     "uses Notify=healthy without HealthCmd=": "usa Notify=healthy sem HealthCmd=",
     "(the image's own HEALTHCHECK does not count)": "(o HEALTHCHECK da própria imagem não conta)",
     "uses localhost in HealthCmd": "usa localhost no HealthCmd",
+    "has a quoted argument in a CMD HealthCmd": "tem um argumento entre aspas num HealthCmd CMD",
+    "(Podman keeps the quotes; write it as a list)": "(o Podman mantém as aspas; escreva como lista)",
+    "has a HealthCmd list starting with CMD": "tem uma lista no HealthCmd começando com CMD",
+    "(Podman 5.4 does not parse it; drop that item, or write": "(o Podman 5.4 não a interpreta; tire o item, ou escreva",
     "(resolves IPv4+IPv6; use 127.0.0.1)": "(resolve IPv4+IPv6; use 127.0.0.1)",
     "has a bare $ in HealthCmd (escape it as $$)": "tem um $ solto no HealthCmd (escape como $$)",
     "Label with a backslash — Quadlet drops the whole line":
@@ -438,6 +442,14 @@ def check_container(path, folder):
             if "localhost" in value:
                 error("rule 13", f"{ref} uses localhost in HealthCmd "
                                  f"(resolves IPv4+IPv6; use 127.0.0.1)")
+            # Podman 5.4 does not parse a JSON list that starts with "CMD": the whole string becomes the command.
+            if re.match(r'\[\s*"CMD(-SHELL)?"', value):
+                error("rule 23", f"{ref} has a HealthCmd list starting with CMD "
+                                 f"(Podman 5.4 does not parse it; drop that item, or write CMD /bin/x)")
+            # Podman splits the CMD form at every space and keeps the quotes as part of the argument.
+            if value.startswith("CMD ") and re.search(r'\s"', value):
+                error("rule 23", f"{ref} has a quoted argument in a CMD HealthCmd "
+                                 f"(Podman keeps the quotes; write it as a list)")
             # systemd expands $VAR; a literal one needs $$.
             if BARE_DOLLAR.search(value):
                 error("rule 7", f"{ref} has a bare $ in HealthCmd (escape it as $$)")
@@ -676,7 +688,7 @@ def check_schema():
 def floor_problems(units, declarado):
     """What is wrong with the Podman floor of a service (conventions, rule 23), as a list of messages.
 
-    The repository's minimum is 6.0 (`MIN_PODMAN`) and nothing declares less. The newest Quadlet key the units use is a
+    The repository's minimum is 5.4.2 (`MIN_PODMAN`) and nothing declares less. The newest Quadlet key the units use is a
     release of Podman too (`QUADLET_KEY_SINCE`): above the minimum, the app.json has to SAY so with `min_podman`, at
     least that version, or the unit installs on a host that cannot read it and fails at the generator."""
     erros = []
@@ -885,7 +897,7 @@ def check_manifest(folders):
             error("manifest", f"apps/{folder.name}/app.json: {problema}")
         for problema in category_problems(folder.name, (manifest.load(folder) or {}).get("category")):
             error("manifest", f"apps/{folder.name}/app.json: {problema}")
-        for problema in floor_problems(sorted(folder.glob("*.container")), (manifest.load(folder) or {}).get("min_podman")):
+        for problema in floor_problems(sorted(folder.glob("*.container")) + sorted(folder.glob("*.build")), (manifest.load(folder) or {}).get("min_podman")):
             error("podman", f"apps/{folder.name}: {problema}")
         recipes = set(ini["secrets"]) if ini.has_section("secrets") else set()
         declared = set()
@@ -1323,20 +1335,20 @@ def selftest():
     assert skeleton_problems(slow.replace("TimeoutStartSec=60", "TimeoutStartSec=85"), "a.container") == []
     assert skeleton_problems(ok.replace("TimeoutStartSec=60", "TimeoutStartSec=45"), "a.container") != [], "under interval + timeout + 15"
 
-    # rule 23: the minimum is 6.0 and nothing declares less; a key newer than it needs min_podman at least that high
+    # rule 23: the minimum is 5.4.2 and nothing declares less; a key newer than it needs min_podman at least that high
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         antigo, novo, so_umask = (Path(tmp, n) for n in ("a.container", "b.container", "c.container"))
-        antigo.write_text("[Container]\nImage=x\nNetworkAlias=a\nMemory=1g\n")          # old keys: the minimum already has them
+        antigo.write_text("[Container]\nImage=x\nNetworkAlias=a\nPidsLimit=1\n")          # old keys: the minimum already has them
         novo.write_text("[Container]\nImage=x\nUmask=0027\nImageVolume=ignore\n")       # 6.2 and 6.1
         so_umask.write_text("[Container]\nImage=x\nImageVolume=ignore\n")
-        assert floor_problems([antigo], None) == [] and floor_problems([], None) == [] and floor_problems([antigo], "6.0") == []
+        assert floor_problems([antigo], None) == [] and floor_problems([], None) == [] and floor_problems([antigo], "5.4.2") == []
         achado = floor_problems([novo], None)
         assert len(achado) == 1 and "Umask" in achado[0] and '"min_podman": "6.2"' in achado[0], achado
         assert floor_problems([novo], "6.1") != [], "declaring less than the newest key is not enough"
         assert floor_problems([novo], "6.2") == [] and floor_problems([novo], "6.2.1") == []
-        assert floor_problems([so_umask], "6.1") == [] and floor_problems([so_umask], "6.0") != []
-        baixo = floor_problems([antigo], "5.4")
+        assert floor_problems([so_umask], "6.1") == [] and floor_problems([so_umask], "5.4.2") != []
+        baixo = floor_problems([antigo], "5.3")
         assert len(baixo) == 1 and "below the repository's minimum" in baixo[0], baixo
     for app_dir in sorted(APPS.iterdir()):
         if app_dir.is_dir():
@@ -1471,7 +1483,7 @@ def selftest():
 # --------------------------------------------------------------------------
 
 QUADLET_GERADORES = ("/usr/libexec/podman/quadlet", "/usr/lib/podman/quadlet", "/usr/local/libexec/podman/quadlet")
-QUADLET_MIN = (6, 0)             # the repository's minimum Podman (rule 23): its generator is the one that counts
+QUADLET_MIN = (5, 4)             # the repository's minimum Podman (rule 23): its generator is the one that counts
 
 
 def quadlet_generator():
@@ -1550,7 +1562,7 @@ def check_sandboxes(exigido=False):
             gerador, versao = quadlet_generator()
             if not gerador or not versao or versao < QUADLET_MIN:
                 if exigido:
-                    error("quadlet", f"no Quadlet generator at Podman {QUADLET_MIN[0]}+ here, so the sandbox units of {kit} were not generated")
+                    error("quadlet", f"no Quadlet generator at Podman {MIN_PODMAN}+ here, so the sandbox units of {kit} were not generated")
                 continue
             with tempfile.TemporaryDirectory(prefix="qh-quadlet-sbx-") as tmp:
                 for nome, texto in arquivos.items():
@@ -1572,13 +1584,13 @@ def check_quadlet(folders, exigido=False):
 
     All the units go in one directory, as on the host (a name is unique across apps, rule 1): a
     `Network=tsdproxy-net.network` has to find its file. Run when the machine has a generator at
-    Podman 6 or newer; `exigido` (--quadlet) makes its absence an error, which is what CI asks for."""
+    Podman 5.4 or newer; `exigido` (--quadlet) makes its absence an error, which is what CI asks for."""
     import subprocess
     import tempfile
     gerador, versao = quadlet_generator()
     if not gerador or not versao or versao < QUADLET_MIN:
         if exigido:
-            error("quadlet", f"no Quadlet generator at Podman {QUADLET_MIN[0]}+ here "
+            error("quadlet", f"no Quadlet generator at Podman {MIN_PODMAN}+ here "
                              f"(found: {gerador or 'none'} {versao or ''})")
         return
     donos = {}

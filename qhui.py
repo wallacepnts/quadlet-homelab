@@ -696,15 +696,19 @@ def format_unit(text):
 # The Podman this repository was last verified against (every unit through its Quadlet generator, 2026-11-18). A host
 # older than this is told so: 6.1.1 to 6.1.3 closed three ways to write outside a directory or to drop the sandbox.
 RECOMMENDED_PODMAN = "6.1.4"
-# The oldest Podman this repository runs on: 6.0, which dropped cgroups v1, CNI and slirp4netns (none of which a unit
-# here asked for) and made network isolation the default. `qh` refuses to install or update on an older host, the
-# store says so, and `check.py` holds the units to a generator of 6 or newer.
-MIN_PODMAN = "6.0"
+# The oldest Podman this repository runs on: 5.4.2, the one Debian 13 ships. `qh` refuses to install or update on an
+# older host, the store says so, and every Quadlet key that arrived later is declared by the app that uses it. The units
+# went through the 5.4.2 generator (2026-12-22); running them there has had far less use than on 6.
+MIN_PODMAN = "5.4.2"
 # What a unit may use without saying so: everything up to the minimum. A key that arrived after it needs `min_podman`.
 BASELINE_PODMAN = MIN_PODMAN
 # The Podman release that introduced each Quadlet key newer than the minimum, read from the release notes (older keys
 # are not listed: the minimum already has them). Add a key, with its release, the day a unit first uses it.
 QUADLET_KEY_SINCE = {
+    "Memory": "5.5", "ReloadCmd": "5.5", "ReloadSignal": "5.5", "Retry": "5.5", "RetryDelay": "5.5",
+    "InterfaceName": "5.6",
+    "HttpProxy": "5.7", "BuildArg": "5.7", "IgnoreFile": "5.7",
+    "AppArmor": "5.8",
     "ImageVolume": "6.1",
     "Umask": "6.2", "SetMountsDependency": "6.2",
 }
@@ -722,7 +726,7 @@ def key_floor(units):
     The floor a unit really has, whatever its app.json says; `check.py` holds the two together."""
     achados = {}
     for u in units:
-        if Path(u).suffix == ".container":
+        if Path(u).suffix in (".container", ".build", ".network"):
             for k, _ in directives_of(u):
                 if k in QUADLET_KEY_SINCE:
                     achados[k] = QUADLET_KEY_SINCE[k]
