@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-352 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+353 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (569 of the 582 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (571 of the 584 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -452,7 +452,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 ### Communication
 
-#### Communication (12)
+#### Communication (13)
 
 ##### Chat & Team Messaging (5)
 
@@ -469,6 +469,12 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](./apps/postfix) | Sends email on behalf of your other apps. |
+
+##### Mailing Lists & Newsletters (1)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/listmonk/icon.svg" width="48" height="48" alt=""> | [listmonk](./apps/listmonk) | Send newsletters to your mailing lists. |
 
 ##### Webmail (1)
 

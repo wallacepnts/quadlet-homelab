@@ -1,0 +1,47 @@
+[Unit]
+Description=listmonk (newsletters and mailing lists)
+Requires=listmonk-postgres.service
+After=listmonk-postgres.service
+
+[Container]
+Image=docker.io/listmonk/listmonk:v6.2.0
+ContainerName=listmonk
+Exec=sh -c "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && exec ./listmonk --config ''"
+
+Network=tsdproxy-net.network
+Network=listmonk-net.network
+PublishPort=8357:9000
+
+EnvironmentFile=%h/.config/containers/env/listmonk.env
+Secret=listmonk-db-password,type=env,target=LISTMONK_db__password
+Secret=listmonk-admin-password,type=env,target=LISTMONK_ADMIN_PASSWORD
+
+Volume=%h/.config/containers/volumes/listmonk/uploads:/listmonk/uploads:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=256M
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL wget -q -O /dev/null http://127.0.0.1:9000/health || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=listmonk
+Label=tsdproxy.port.web=443/https:9000/http
+Label=tsdproxy.dash.icon=sh/listmonk
+
+[Service]
+Restart=always
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target

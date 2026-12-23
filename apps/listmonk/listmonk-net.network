@@ -1,0 +1,5 @@
+[Unit]
+Description=listmonk network
+
+[Network]
+NetworkName=listmonk-net

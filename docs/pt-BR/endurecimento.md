@@ -369,6 +369,8 @@ motivo — e se mantém na mão.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `listmonk-postgres` | yes | **none** + `User=70` |
+| `listmonk` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `documenso-postgres` | yes | **none** + `User=70` |
 | `documenso` | yes | **none** |
 | `hoppscotch-postgres` | yes | **none** + `User=70` |
@@ -1236,6 +1238,9 @@ como um volume só: o `ExecStartPre` copia da imagem apenas no primeiro início,
 (a tag muda o PHP e o Apache). A tag aparece duas vezes na unit, em `Image=` e no `ExecStartPre`: suba as duas. Recusados: `ReadOnly=true`
 (`can't create /etc/php83/conf.d/40-custom.ini: Read-only file system`) e tirar `NET_BIND_SERVICE` (`make_sock: could not bind to address
 0.0.0.0:80`). `RunInit=true` porque o shell do entrypoint não repassa o SIGTERM. O proxy fala com a porta 443, e assim o app monta endereços `https`.
+
+### listmonk
+Raiz somente leitura, nenhuma capability e uid 1000 pelo `UserNS=keep-id` foram aceitos: o entrypoint da imagem só avisa que não consegue fazer `chown` em `/listmonk`. O `/tmp` recebe as importações de CSV e os envios grandes.
 
 ### macos
 

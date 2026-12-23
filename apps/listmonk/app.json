@@ -1,0 +1,40 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "listmonk",
+  "short_desc": {
+    "en": "Send newsletters to your mailing lists.",
+    "pt": "Envie newsletters para as suas listas."
+  },
+  "description": {
+    "en": "Newsletter and mailing list manager: subscriber lists, sign-up and unsubscribe pages, campaigns with templates and scheduling, view and click statistics, transactional messages and an API. It needs an SMTP server. Two containers: the app and PostgreSQL",
+    "pt": "Gerenciador de newsletters e listas de e-mail: listas de assinantes, páginas de inscrição e descadastro, campanhas com modelos e agendamento, estatísticas de abertura e clique, mensagens transacionais e API. Precisa de um servidor SMTP. Dois containers: o app e o PostgreSQL"
+  },
+  "author": "knadh",
+  "website": "https://listmonk.app",
+  "source": "https://github.com/knadh/listmonk",
+  "docs": "https://listmonk.app/docs/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Mailing Lists & Newsletters",
+  "tags": ["email"],
+  "secrets": { "listmonk-db-password": "rand-hex 32", "listmonk-admin-password": "rand-alnum 24" },
+  "config": {
+    "listmonk.env.example": "%h/.config/containers/env/listmonk.env",
+    "listmonk-postgres.env.example": "%h/.config/containers/env/listmonk-postgres.env"
+  },
+  "login": { "user": "admin", "password": "listmonk-admin-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "listmonk": { "upstream": "knadh/listmonk" },
+    "listmonk-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "listmonk",
+        "database": "listmonk",
+        "password": "listmonk-db-password"
+      }
+    }
+  }
+}

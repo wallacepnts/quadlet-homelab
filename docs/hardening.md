@@ -368,6 +368,8 @@ and is maintained by hand.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `listmonk-postgres` | yes | **none** + `User=70` |
+| `listmonk` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `documenso-postgres` | yes | **none** + `User=70` |
 | `documenso` | yes | **none** |
 | `hoppscotch-postgres` | yes | **none** + `User=70` |
@@ -1238,6 +1240,9 @@ version (the tag changes PHP and Apache). The tag appears twice in the unit, in 
 `ReadOnly=true` (`can't create /etc/php83/conf.d/40-custom.ini: Read-only file system`) and dropping `NET_BIND_SERVICE`
 (`make_sock: could not bind to address 0.0.0.0:80`). `RunInit=true` because the entrypoint shell does not pass SIGTERM on. The proxy talks to
 port 443, so the app builds `https` addresses.
+
+### listmonk
+Read-only root, no capabilities and uid 1000 through `UserNS=keep-id` were all accepted: the image's entrypoint only warns that it cannot `chown` `/listmonk`. `/tmp` takes CSV imports and large uploads.
 
 ### macos
 

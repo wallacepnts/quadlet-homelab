@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-352 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+353 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (569 das 582 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (571 das 584 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -453,7 +453,7 @@ aqui.
 
 ### Comunicação
 
-#### Comunicação (12)
+#### Comunicação (13)
 
 ##### Chat e mensagens de equipe (5)
 
@@ -470,6 +470,12 @@ aqui.
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
 | <img src="../../apps/postfix/icon.svg" width="48" height="48" alt=""> | [Postfix](../../apps/postfix) | Envia e-mail em nome dos seus outros apps. |
+
+##### Listas de e-mail e newsletters (1)
+
+| Logo | Aplicativo | Descrição |
+| --- | --- | --- |
+| <img src="../../apps/listmonk/icon.svg" width="48" height="48" alt=""> | [listmonk](../../apps/listmonk) | Envie newsletters para as suas listas. |
 
 ##### Webmail (1)
 

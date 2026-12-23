@@ -572,8 +572,28 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 OPENER = urllib.request.build_opener(NoRedirect)
 
 
+PRERELEASE = re.compile(r"(?i)(?:^|[\d._-])(?:alpha|beta|rc)(?:[._-]?\d+)?$")
+
+
+def stable_release(tag, releases):
+    """`tag`, unless its name says prerelease: then the newest stable one of `releases` (None when they could not
+    be read). A project that only ever publishes such names keeps `tag`."""
+    if not PRERELEASE.search(tag):
+        return tag
+    if releases is None:
+        return None
+    return next((r["tag_name"] for r in releases
+                 if not r.get("draft") and not r.get("prerelease")
+                 and r.get("tag_name") and not PRERELEASE.search(r["tag_name"])
+                 and version(r["tag_name"])), tag)
+
+
 def latest_release(repo):
-    """The tag /releases/latest redirects to, without spending the API quota."""
+    """The tag /releases/latest redirects to, without spending the API quota.
+
+    A project may publish a beta without flagging it (listmonk), and GitHub then
+    calls it the latest: only that case asks the API for the newest stable one.
+    """
     url = f"https://github.com/{repo}/releases/latest"
     try:
         r = OPENER.open(urllib.request.Request(url, method="HEAD"), timeout=20)
@@ -586,7 +606,8 @@ def latest_release(repo):
         return None
     if "/tag/" not in target:
         return None          # project with no published release
-    return target.rsplit("/tag/", 1)[1]
+    tag = target.rsplit("/tag/", 1)[1]
+    return stable_release(tag, fetch_releases(repo) if PRERELEASE.search(tag) else [])
 
 
 def release_date(repo, tag):
@@ -641,7 +662,7 @@ def releases_between(releases, here, there=None):
     teto = version(there) if there else None
     saida = []
     for r in releases:
-        if r.get("draft") or r.get("prerelease"):
+        if r.get("draft") or r.get("prerelease") or PRERELEASE.search(r.get("tag_name") or ""):
             continue
         v = version(r.get("tag_name"))
         if not v:
@@ -873,6 +894,12 @@ def selftest():
         "a LinuxServer build of the same version is not a newer release"
     assert releases_between(rel, "latest") == [], "no version installed, nothing to range over"
 
+    betas = [{"tag_name": "v7.0.0-beta.3"}, {"tag_name": "v6.2.0"}]
+    assert stable_release("v7.0.0-beta.3", betas) == "v6.2.0", "an unflagged beta is not the latest release"
+    assert stable_release("v6.2.0", []) == "v6.2.0"
+    assert stable_release("v7.0.0-beta.3", None) is None
+    assert [r["tag"] for r in releases_between(betas, "6.1.0")] == ["v6.2.0"]
+
     assert image_name("docker.io/valkey/valkey:9@sha256:" + "a" * 64) == "valkey"
     # Two images of one name in a compose: the one shaped like ours is chosen.
     dois = "image: postgres:17-alpine\n  image: 'postgres:16'\n  image: redis:7.2\n"
@@ -885,6 +912,12 @@ def selftest():
     # pinned to a minor while the compose floats: the variant still decides
     assert pick_compose_image(dois, "postgres", "docker.io/library/postgres:16.15") == "postgres:16"
     assert pick_compose_image(dois, "postgres", "docker.io/library/postgres:17.11-alpine") == "postgres:17-alpine"
+    betas = [{"tag_name": "v7.0.0-beta.3"}, {"tag_name": "v6.2.0"}]
+    assert stable_release("v7.0.0-beta.3", betas) == "v6.2.0", "an unflagged beta is not the latest release"
+    assert stable_release("v6.2.0", []) == "v6.2.0"
+    assert stable_release("v7.0.0-beta.3", None) is None
+    assert [r["tag"] for r in releases_between(betas, "6.1.0")] == ["v6.2.0"]
+
     assert image_name("docker.io/valkey/valkey@sha256:" + "a" * 64) == "valkey"
     assert image_name("ghcr.io/immich-app/immich-server:v3.2.0") == "immich-server"
     assert image_name("registry.local:5000/foo/bar:1") == "bar", "the port is not a tag"
