@@ -624,8 +624,11 @@ mount. `User=` is, and it changes the answer:
 Its AI models (ONNX, not TensorFlow since 261029) stay on the CPU. The image's installer only fetches CUDA 13 libraries (about 2 GB),
 which have no support for Pascal: every model failed with a `cublasStatus_t` error and fell back to the CPU. It was not tried on a newer card.
 
-`stash` has no GPU option: the official image's ffmpeg is built without NVENC (`Unknown encoder 'h264_nvenc'`), the project publishes no
-CUDA image (only `docker/build/x86_64/Dockerfile-CUDA`), and the images that have it are third-party. Its VAAPI encoders (Intel, AMD) are not offered: not measured.
+`stash` offers `gpu=nvidia` through a third-party image, `nerethos/stash-jellyfin-ffmpeg`: the official one's ffmpeg is built without NVENC
+(`Unknown encoder 'h264_nvenc'`) and the project publishes no CUDA image. Measured on a GTX 1050 Ti: Stash found `h264_nvenc` and transcoded
+1080p to 720p with decode and encode on the card. The drop-in turns `ReadOnly` off (`groupmod: cannot lock /etc/group` at start otherwise)
+and probes health with `python3` (the image has neither `wget` nor `curl`); `DropCapability=ALL` and `NoNewPrivileges` stay. The official image's VAAPI
+encoders (Intel, AMD) are not offered: not measured.
 
 ## Host devices (GPU, USB) in rootless Podman
 
@@ -2334,6 +2337,11 @@ Formbricks from the project's `docker/docker-compose.yml` (`6.3.1`): the app, Po
 ### orcah-studio
 
 Orcah Studio (formerly Edit Mind) from the project's `docker-compose.yml` (CPU variant; the `cuda` one is not offered): `orcah-studio` (the web app, `edit-mind-web`, port 3745), `orcah-studio-jobs` (`edit-mind-background-jobs`, the BullMQ queue, port 4000), `orcah-studio-ml` (`edit-mind-ml`, a WebSocket server on 8765 with Whisper, YOLO, DeepFace and BLIP), `orcah-studio-chroma` (`chromadb/chroma:1.3.5`), PostgreSQL (`16.16-alpine`, as the compose's 16) and Redis (`7.4.8-alpine`; the compose's `redis:7`), on a network of their own (`orcah-studio-net`, aliases `web`, `background-jobs`, `ml`, `chroma`, `postgres`, `redis`). **No install option** (rule 22): all six are needed; the language model (Ollama or Gemini) is a setting in the `.env`, not a container. **Pinned by digest**: the project publishes only `latest` (and `main-<sha>`) for its three images although it has GitHub releases (0.40.1), so the digest is the pin. Measured (2026-12-20, by hand and through the Quadlet generator): the three project images run as root in the user namespace with `DropCapability=ALL` and no capability added, on a writable root (`ReadOnly=true` and a non-root `User=` were not tried: the images have no declared user and the ML service writes models and caches, so they stay at drop-all); PostgreSQL and Redis take `ReadOnly=true`, `User=70` and `User=999`; Chroma takes drop-all, root. The database password is not in the `.env`: the app and the jobs build `DATABASE_URL` in their command from a secret. The ML service has no `curl`: its health check opens a TCP connection with Python, because any HTTP request gets `426 Upgrade Required` (it is a WebSocket server). **First start is slow:** the ML service downloads about 4.3 GB of models (Whisper `medium`, BLIP, YOLO, DeepFace) before it listens, 6 minutes here, so its start period is 900 s; the jobs container also downloads the embedding models, and mounts the models folder at `/ml-models` as well as `/app/ml-models` because it writes `/ml-models/embedding-models`. The data folder and the media folder are `:z` (shared by the three containers). Verified: all six healthy, the web answers 200; no video was indexed.
+
+**GPU not offered** (2026-12-23, GTX 1050 Ti): `edit-mind-ml:latest-gpu` (7.4 GB to download, 14 GB on disk) ships PyTorch 2.9.1+cu128, built
+for `sm_70` and newer. On Pascal (`sm_61`) `torch.cuda.is_available()` is still true, so the service picks the card and every kernel fails
+(`cudaErrorNoKernelImageForDevice`); Whisper would ask for `int8_float16`, which CTranslate2 does not list for this card. Not tried on a
+Volta or newer card, so indexing with and without the GPU and `GPU_FRAME_DECODE` were not measured.
 
 ### netbox
 
