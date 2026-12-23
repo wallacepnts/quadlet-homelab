@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-356 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+357 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (591 das 604 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (593 das 606 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -395,7 +395,7 @@ aqui.
 | <img src="../../apps/rsshub/icon.svg" width="48" height="48" alt=""> | [RSSHub](../../apps/rsshub) | Feeds RSS para sites que não têm. |
 | <img src="../../apps/rsspub/icon.svg" width="48" height="48" alt=""> | [rsspub](../../apps/rsspub) | Seus feeds como um jornal diário para o e-reader. |
 
-#### Notas e editores (16)
+#### Notas e editores (17)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
@@ -413,6 +413,7 @@ aqui.
 | <img src="../../apps/kept/icon.png" width="48" height="48" alt=""> | [Kept](../../apps/kept) | Notas no estilo do Keep que sincronizam entre os aparelhos. |
 | <img src="../../apps/memos/icon.svg" width="48" height="48" alt=""> | [Memos](../../apps/memos) | Um lugar simples para notas rápidas. |
 | <img src="../../apps/obsidian/icon.svg" width="48" height="48" alt=""> | [Obsidian](../../apps/obsidian) | O app de notas Obsidian, no navegador. |
+| <img src="../../apps/paraph/icon.svg" width="48" height="48" alt=""> | [Paraph](../../apps/paraph) | Escreva documentos Markdown em conjunto. |
 | <img src="../../apps/trilium/icon.svg" width="48" height="48" alt=""> | [Trilium Notes](../../apps/trilium) | Uma árvore de notas para montar a sua base de conhecimento. |
 | <img src="../../apps/zennotes/icon.png" width="48" height="48" alt=""> | [ZenNotes](../../apps/zennotes) | Notas em Markdown, em arquivos comuns, pelo teclado. |
 

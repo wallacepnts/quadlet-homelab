@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-356 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+357 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (591 of the 604 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (593 of the 606 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -394,7 +394,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/rsshub/icon.svg" width="48" height="48" alt=""> | [RSSHub](./apps/rsshub) | RSS feeds for sites that do not have one. |
 | <img src="./apps/rsspub/icon.svg" width="48" height="48" alt=""> | [rsspub](./apps/rsspub) | Your feeds as a daily newspaper for your e-reader. |
 
-#### Note-taking & Editors (16)
+#### Note-taking & Editors (17)
 
 | Logo | Application | Description |
 | --- | --- | --- |
@@ -412,6 +412,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/kept/icon.png" width="48" height="48" alt=""> | [Kept](./apps/kept) | Google Keep-style notes that sync across your devices. |
 | <img src="./apps/memos/icon.svg" width="48" height="48" alt=""> | [Memos](./apps/memos) | A simple place for quick notes. |
 | <img src="./apps/obsidian/icon.svg" width="48" height="48" alt=""> | [Obsidian](./apps/obsidian) | The Obsidian note app, in your browser. |
+| <img src="./apps/paraph/icon.svg" width="48" height="48" alt=""> | [Paraph](./apps/paraph) | Write Markdown documents together. |
 | <img src="./apps/trilium/icon.svg" width="48" height="48" alt=""> | [Trilium Notes](./apps/trilium) | A tree of notes for building a personal knowledge base. |
 | <img src="./apps/zennotes/icon.png" width="48" height="48" alt=""> | [ZenNotes](./apps/zennotes) | Markdown notes in plain files, keyboard first. |
 

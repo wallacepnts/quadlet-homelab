@@ -369,6 +369,8 @@ motivo — e se mantém na mão.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `paraph-postgres` | yes | **none** + `User=70` |
+| `paraph` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
 | `chatwoot-postgres` | yes | **none** + `User=999` |
 | `chatwoot-redis` | yes | **none** + `User=999` |
 | `chatwoot-worker` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -1420,6 +1422,9 @@ A versão para hospedar (`bentopdf-simple`; a imagem `bentopdf` do projeto é a 
 ### flatnotes
 
 Um servidor Python (FastAPI/uvicorn) com front-end em Vue, as notas em arquivos `.md` simples em `/data` e um índice de busca ao lado. O script de início só faz `chown -R` e `gosu` quando começa como root; com `--user` ele dá `exec` no uvicorn como está. Aceitou `DropCapability=ALL`, `NoNewPrivileges` e `UserNS=keep-id:uid=1000,gid=1000`, testado rodando pelo podman e instalado pelo `qh` (o login por token pelo endereço da tailnet com a senha gerada, uma errada respondendo 401, a API respondendo 401 sem o token, uma nota criada pela API e achada pela busca, salva como `QH test.md`): o motor faz o `podman unshare chown` da pasta de dados. `ReadOnly=true` foi recusado: a cada início ele reescreve o `client/dist/index.html` dentro da imagem (`OSError: [Errno 30] Read-only file system: 'client/dist/index.html'`), e um único arquivo da pasta do código não pode ser tmpfs. 4 processos em repouso; para em menos de um segundo.
+
+### paraph
+Raiz somente leitura, nenhuma capability e o uid 10001 da imagem pelo `UserNS=keep-id` foram aceitos. SQLite é o padrão, como no início rápido do projeto; PostgreSQL 16 é a opção de instalação, do segundo compose dele. Com ela o entrypoint da unit é trocado para montar a URL do banco a partir do segredo.
 
 ### phpmyadmin
 
