@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-350 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+351 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (565 das 578 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (567 das 580 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -719,12 +719,13 @@ aqui.
 
 ### Dev e infraestrutura
 
-#### Desenvolvimento de software (14)
+#### Desenvolvimento de software (15)
 
-##### Gerenciamento de APIs (1)
+##### Gerenciamento de APIs (2)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
+| <img src="../../apps/hoppscotch/icon.svg" width="48" height="48" alt=""> | [Hoppscotch](../../apps/hoppscotch) | Teste APIs pelo navegador. |
 | <img src="../../apps/supertokens/icon.svg" width="48" height="48" alt=""> | [SuperTokens](../../apps/supertokens) | O núcleo de autenticação com o qual o seu backend conversa. |
 
 ##### IDEs e ferramentas de dev (9)

@@ -368,6 +368,8 @@ and is maintained by hand.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `hoppscotch-postgres` | yes | **none** + `User=70` |
+| `hoppscotch` | no | **none** + `UserNS=keep-id:uid=1000,gid=0` |
 | `super-productivity` | yes | **none** + `User=101:101` |
 | `linkstack` | no | 1 (`net_bind_service`) + `UserNS=keep-id:uid=100,gid=101` |
 | `tautulli` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -1136,6 +1138,14 @@ The app, MongoDB 8.0 and Valkey (the queue). `DropCapability=ALL` and `ReadOnly=
 ### hishtory-server
 
 The linuxserver.io image (the project publishes none) with SQLite: `CHOWN`, `SETGID`, `SETUID`.
+
+### hoppscotch
+
+The all-in-one image (`hoppscotch/hoppscotch` 2026.11.1) plus PostgreSQL 15, as in the project's compose, measured (2026-12-23). The image
+declares no user; it runs as uid 1000 with group 0 (the group the image leaves writable) and no capability. Refused: `ReadOnly=true`
+(`EROFS: copyfile '/site/sh-admin-subpath-access/index.html' -> '...index.html.bak'`: it rewrites the front end with the `VITE_*` addresses at every
+start). The migrations, a separate service in the compose, run in the unit's `Exec=` before the app. Subpath mode keeps it on one port. The
+volume keeps the signing key of the desktop app's bundle server.
 
 ### immich
 

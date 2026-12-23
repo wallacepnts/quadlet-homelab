@@ -1,0 +1,5 @@
+[Unit]
+Description=Hoppscotch network
+
+[Network]
+NetworkName=hoppscotch-net

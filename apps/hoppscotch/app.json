@@ -1,0 +1,36 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Hoppscotch",
+  "short_desc": { "en": "Test APIs from the browser.", "pt": "Teste APIs pelo navegador." },
+  "description": {
+    "en": "An API client in the browser, an alternative to Postman: REST, GraphQL, WebSocket and other requests, collections, environments and history. Without signing in everything stays in the browser; with sign-in configured, collections sync and teams can share them. Two containers: the app and PostgreSQL",
+    "pt": "Um cliente de APIs no navegador, alternativa ao Postman: pedidos REST, GraphQL, WebSocket e outros, coleções, ambientes e histórico. Sem entrar, tudo fica no navegador; com o login configurado, as coleções sincronizam e equipes podem compartilhá-las. Dois containers: o app e o PostgreSQL"
+  },
+  "author": "Hoppscotch",
+  "website": "https://hoppscotch.io",
+  "source": "https://github.com/hoppscotch/hoppscotch",
+  "docs": "https://docs.hoppscotch.io/documentation/self-host/community-edition/getting-started",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "API Management",
+  "tags": ["developer"],
+  "secrets": { "hoppscotch-db-password": "rand-hex 32", "hoppscotch-encryption-key": "rand-hex 16" },
+  "config": {
+    "hoppscotch.env.example": "%h/.config/containers/env/hoppscotch.env",
+    "hoppscotch-postgres.env.example": "%h/.config/containers/env/hoppscotch-postgres.env"
+  },
+  "icon": { "bg": "#181818" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "hoppscotch": { "upstream": "hoppscotch/hoppscotch", "image": "{version}" },
+    "hoppscotch-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "hoppscotch",
+        "database": "hoppscotch",
+        "password": "hoppscotch-db-password"
+      }
+    }
+  }
+}

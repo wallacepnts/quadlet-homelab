@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-350 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+351 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (565 of the 578 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (567 of the 580 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -718,12 +718,13 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 ### Dev & infrastructure
 
-#### Software Development (14)
+#### Software Development (15)
 
-##### API Management (1)
+##### API Management (2)
 
 | Logo | Application | Description |
 | --- | --- | --- |
+| <img src="./apps/hoppscotch/icon.svg" width="48" height="48" alt=""> | [Hoppscotch](./apps/hoppscotch) | Test APIs from the browser. |
 | <img src="./apps/supertokens/icon.svg" width="48" height="48" alt=""> | [SuperTokens](./apps/supertokens) | The authentication core that your own backend talks to. |
 
 ##### IDEs & Dev Tools (9)

@@ -1,0 +1,45 @@
+[Unit]
+Description=Hoppscotch (API testing)
+Requires=hoppscotch-postgres.service
+After=hoppscotch-postgres.service
+
+[Container]
+Image=docker.io/hoppscotch/hoppscotch
+ContainerName=hoppscotch
+Exec=sh -c "export DATABASE_URL=postgresql://hoppscotch:$$DB_PASSWORD@db:5432/hoppscotch && node_modules/.bin/prisma migrate deploy && exec node /usr/src/app/aio_run.mjs"
+
+Network=tsdproxy-net.network
+Network=hoppscotch-net.network
+PublishPort=8355:8000
+
+EnvironmentFile=%h/.config/containers/env/hoppscotch.env
+Secret=hoppscotch-db-password,type=env,target=DB_PASSWORD
+Secret=hoppscotch-encryption-key,type=env,target=DATA_ENCRYPTION_KEY
+
+Volume=%h/.config/containers/volumes/hoppscotch/webapp-server:/data/webapp-server:Z
+
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=0
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8000/backend/ping || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=hoppscotch
+Label=tsdproxy.port.web=443/https:8000/http
+Label=tsdproxy.dash.icon=sh/hoppscotch
+
+[Service]
+Restart=always
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target

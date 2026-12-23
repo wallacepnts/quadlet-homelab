@@ -369,6 +369,8 @@ motivo — e se mantém na mão.
 | `cjdns` | yes | 1 (`net_admin`) |
 | `drawio` | yes | **none** |
 | `excalidraw` | yes | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
+| `hoppscotch-postgres` | yes | **none** + `User=70` |
+| `hoppscotch` | no | **none** + `UserNS=keep-id:uid=1000,gid=0` |
 | `super-productivity` | yes | **none** + `User=101:101` |
 | `linkstack` | no | 1 (`net_bind_service`) |
 | `tautulli` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -1135,6 +1137,14 @@ O app, o MongoDB 8.0 e o Valkey (a fila). `DropCapability=ALL` e `ReadOnly=true`
 ### hishtory-server
 
 A imagem da linuxserver.io (o projeto não publica nenhuma) com SQLite: `CHOWN`, `SETGID`, `SETUID`.
+
+### hoppscotch
+
+A imagem all-in-one (`hoppscotch/hoppscotch` 2026.11.1) mais o PostgreSQL 15, como no compose do projeto, medido (2026-12-23). A imagem não declara
+usuário; roda como uid 1000 com grupo 0 (o grupo que a imagem deixa gravável) e nenhuma capability. Recusado: `ReadOnly=true`
+(`EROFS: copyfile '/site/sh-admin-subpath-access/index.html' -> '...index.html.bak'`: ela reescreve o front com os endereços `VITE_*` a cada
+partida). As migrações, um serviço à parte no compose, rodam no `Exec=` da unit antes do app. O modo por subcaminho o mantém numa porta só. O volume
+guarda a chave de assinatura do servidor de bundles do app de desktop.
 
 ### immich
 
