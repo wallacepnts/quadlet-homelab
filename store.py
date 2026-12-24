@@ -440,6 +440,14 @@ def etag_of(corpo):
     return '"' + hashlib.sha1(corpo).hexdigest()[:20] + '"'
 
 
+def tailnet_health(force=False):
+    """`qh --tailnet-health --json`, kept 5 minutes (netcheck and a TLS handshake per app take seconds)."""
+    def correr():
+        r = subprocess.run(qh("--tailnet-health", "--json"), capture_output=True, text=True, cwd=ROOT, timeout=90)
+        return json.loads(r.stdout)          # a failed run is an error, and is never kept
+    return cached(("tailnet-health",), 0 if force else 300, correr)
+
+
 def catalog(lang="en"):
     def correr():
         r = subprocess.run(qh("--catalog"), capture_output=True, text=True, env=qh_env(lang), cwd=ROOT, timeout=120)
@@ -5227,6 +5235,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, ports_check(app))
         if url.path == "/api/stack":
             return self._json(200, {"stack": stack()})
+        if url.path == "/api/tailnet-health":
+            return self._json(200, {"health": tailnet_health(force=q.get("refresh") == "1")})
         if url.path == "/api/events":
             if PREFIX:
                 return self._json(200, {"events": [], "degraded": False})
@@ -8288,6 +8298,8 @@ esac
                                 [{"State": "running"}, {"State": "running"}, {"State": "exited"}]) == {
                 "containers": 3, "running": 2, "stopped": 1, "images": 70, "images_in_use": 33, "volumes": 16}
             assert json.loads(pedir("/api/stack", headers=ok)[2]) == {"stack": None}, "a sandbox has no Podman to ask"
+            assert pedir("/api/tailnet-health", headers={})[0] in (401, 403), "the tailnet's state needs the account"
+            assert json.loads(pedir("/api/tailnet-health", headers=ok)[2])["health"]["available"] is False, "a sandbox reads no tailnet"
             # ports: what listens (from /proc/net), and a conflict with the port a service would publish, with the next free one
             with tempfile.TemporaryDirectory() as fk2:
                 Path(fk2, "net").mkdir()

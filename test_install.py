@@ -1388,6 +1388,24 @@ def scenario_set_var(tmp):
     run("--set-var", "MEDIA_DATA_DIR=/tem espaco", "--prefix", home, expected=1)
 
 
+def scenario_tailnet_health(tmp):
+    """`--tailnet-health` reads the host's client (a fake one here) and judges it."""
+    import tailnetapi
+    fake = Path(tmp, "tailscale")
+    status = {"BackendState": "Running", "Health": [], "MagicDNSSuffix": "your-tailnet.ts.net", "CertDomains": ["pc.your-tailnet.ts.net"],
+              "Self": {"Relay": "sao", "KeyExpiry": "2000-01-20T00:00:00Z"}, "Peer": {"a": {"DNSName": "web.your-tailnet.ts.net."}, "b": {"DNSName": "sync.your-tailnet.ts.net."}}}
+    rede = {"UDP": True, "IPv6": False, "PreferredDERP": 11, "RegionLatency": {"11": 25000000}}
+    fake.write_text(f"#!/usr/bin/env python3\nimport sys\nif sys.argv[1] == 'status': print({json.dumps(status)!r})\n"
+                    f"elif sys.argv[1] == 'netcheck': print('a log line\\n' + {json.dumps(rede, indent=1)!r})\nelse: sys.exit(1)\n")
+    fake.chmod(0o755)
+    agora = tailnetapi.parse_time("2000-01-10T00:00:00Z").timestamp()
+    d = tailnetapi.health(["web", "sync", "gone"], {"web", "gone"}, cli=str(fake), probe=lambda h: (3, ""), now=agora)
+    check(d["key_days"] == 10 and d["latency_ms"] == 25 and d["udp"] is True, "tailnet health reads status and netcheck")
+    check([c["name"] for c in d["certs"]] == ["web"] and d["missing"] == ["gone"], "…certificates only of web nodes that are there")
+    check([k for k, _ in d["problems"]] == ["key", "cert", "missing"], "…and names what is wrong")
+    check(tailnetapi.health([], set(), cli=str(Path(tmp, "none"))) == {"available": False}, "…no client, nothing to say")
+
+
 def scenario_tailnet_nodes(tmp):
     """The tailnet's nodes through the Tailscale API (a fake one here): `--remove` takes the app's offline node off by itself, only a tagged and
     offline node goes, the cleanup lists before it deletes and never touches an installed app's node nor a device with no tag."""
@@ -1646,6 +1664,7 @@ def main():
         print("import:");             scenario_import(tmp)
         print("rollback:");           scenario_rollback(tmp)
         print("network:");            scenario_network(tmp)
+        print("tailnet health:");     scenario_tailnet_health(tmp)
         print("tailnet nodes:");      scenario_tailnet_nodes(tmp)
         print("check waits:");        scenario_settle(tmp)
         print("sandbox agents:");     scenario_sandbox_agents(tmp)

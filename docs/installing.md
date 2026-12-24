@@ -408,7 +408,8 @@ Removing the unit does not deregister the tailnet node by itself: tsdproxy never
 - **With an API token, automatically.** Make an access token in the admin (Settings, Keys, *Generate access token*; 90 days at most) and give it
   to qh once: Settings, Network, *Clean up tailnet nodes* in the panel, or `qh --tailnet-key` (it reads the token hidden, checks it against the
   API and keeps it as the Podman secret `tailscale-api-key`). From then on `qh <app> --remove` waits for tsdproxy to let go of the node and
-  deletes it (only an **offline** node, and only one that carries the tsdproxy tag). `qh --tailnet-prune` lists, and with `--apply` deletes,
+  deletes it (only an **offline** node, and only one that carries the tsdproxy tag). `qh --tailnet-health` (the Tailnet card in Metrics) shows this machine on the tailnet and the certificate of each app.
+  `qh --tailnet-prune` lists, and with `--apply` deletes,
   the nodes of apps that are **not installed any more**: tagged, offline for 14 days or more (`--tailnet-days N`). It never touches an
   installed app's node, an online one, or a device with no tag (your phone, your laptop).
 

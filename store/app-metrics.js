@@ -84,6 +84,24 @@ function renderMetrics() {
     cartoes.push(card("♨", t("mEnvironment"), vivo, h("div", {}, grande(`${d.temp.toFixed(0)}°C`, t("mTemp")), barra((d.temp / 100) * 100, d.temp >= 85 ? "bad" : d.temp >= 70 ? "warn" : ""),
       linha(t("mFans"), d.fans ? d.fans.map((r) => `${r} rpm`).join(" · ") : t("mUnavailable")))));
   }
+  const tn = S.tailnetHealth;
+  if (tn && tn.mode !== "local") {
+    const sim = (v) => (v === null || v === undefined ? "—" : v ? t("tnYes") : t("tnNo"));
+    const marca = (texto, nivel) => h("span", { class: nivel }, texto);
+    const corpo = !tn.available ? h("p", { class: "muted" }, t("tnNone")) : h("div", {},
+      linha(t("tnState"), marca(tn.state === "Running" ? t("tnConnected") : tn.state, tn.state === "Running" ? "ok" : "bad")),
+      linha(t("tnKey"), tn.key_days === null ? t("tnNoExpiry") : marca(t("tnDays")(tn.key_days), tn.key_days <= 14 ? "bad" : "")),
+      linha("MagicDNS", sim(tn.magic_dns)), linha("UDP", marca(sim(tn.udp), tn.udp === false ? "bad" : "")), linha("IPv6", sim(tn.ipv6)),
+      linha("Relay (DERP)", [tn.relay, tn.latency_ms === null ? "" : `${tn.latency_ms} ms`].filter(Boolean).join(" · ") || "—"),
+      tn.https === null ? null : linha(t("tnHttps"), marca(sim(tn.https), tn.https ? "" : "bad")), linha("Tailscale SSH", sim(tn.ssh)),
+      tn.certs.length || tn.missing.length ? h("div", { class: "w-pr" }, h("small", { class: "muted" }, t("tnCerts")),
+        ...tn.missing.map((n) => linha(n, marca(t("tnMissing"), "bad"))),
+        ...tn.certs.map((c) => linha(c.name, marca(c.days === null ? c.error : t("tnDays")(c.days), c.days === null || c.days <= 14 ? "bad" : "")))) : null,
+      ...tn.warnings.map((w) => h("p", { class: "muted" }, w)),
+      h("div", { class: "w-foot" }, h("span", { class: "muted" }, S.tailnetBusy ? t("working") : ""),
+        h("button", { type: "button", class: "link", onclick: () => { pollTailnet(true); renderMetrics(); } }, t("tnAgain"))));
+    cartoes.push(card("⌗", t("tnTitle"), t("tnHint"), corpo));
+  }
   const hw = d.host || {};
   cartoes.push(card("⌬", t("mHardware"), null, h("div", {}, linha(t("mCores"), String(d.cpus || "—")), linha("CPU", hw.cpu_model || "—"), linha(t("mBoard"), hw.board || "—"),
     d.mem ? linha(t("hStat").mem, bytes(d.mem.total)) : null)));

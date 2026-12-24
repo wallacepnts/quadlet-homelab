@@ -1150,8 +1150,18 @@ async function pollWidgets() {
   if (!S.unusedAt || Date.now() - S.unusedAt > 300000) {
     pedidos.push(api("/api/resources").then((r) => { S.unused = { images: (r.images || []).slice(0, 3), total: (r.images || []).length, rec: r.reclaimable || 0 }; S.unusedAt = Date.now(); }));
   }
+  pollTailnet();          // on its own: netcheck and the certificates take seconds, and the other cards need not wait
   await Promise.allSettled(pedidos);
   for (const [chave, campo] of [["events", "events"], ["stack", "stack"], ["unused", "unused"]]) if (S[campo] !== undefined && S[campo] !== null) cacheGuardar(chave, S[campo]);
+  renderMetrics();
+}
+
+async function pollTailnet(forcar) {
+  if (!forcar && S.tailnetAt && Date.now() - S.tailnetAt < 300000) return;
+  S.tailnetAt = Date.now();
+  S.tailnetBusy = true;
+  try { S.tailnetHealth = (await api(`/api/tailnet-health${forcar ? "?refresh=1" : ""}`)).health; } catch (e) { S.tailnetAt = 0; }
+  S.tailnetBusy = false;
   renderMetrics();
 }
 

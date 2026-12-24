@@ -291,6 +291,9 @@ PT = {
     'cancel the trial of the services named: they stay': 'cancela o experimento dos serviços nomeados: eles ficam',
     'end the trial now — what its timer runs (refused before its time)':
         'encerra o experimento agora — o que o timer dele roda (recusado antes da hora)',
+    "this machine on the tailnet (state, key, DNS, netcheck) and each app's certificate; --json for a front end":
+        'este computador na tailnet (estado, chave, DNS, netcheck) e o certificado de cada app; --json para uma interface',
+    'with --tailnet-health: print JSON': 'com --tailnet-health: imprime JSON',
     'the trials armed, and when each ends': 'os experimentos armados, e quando cada um termina',
     'at the next reboot': 'no próximo reinício',
     'and DELETES its data': 'e APAGA os dados', 'keeping its data': 'mantendo os dados',
@@ -3123,6 +3126,17 @@ def installed_node_names(home):
     return unit_node_names(sorted(raiz.glob("**/*.container")) if raiz.is_dir() else [])
 
 
+def web_node_names(home):
+    """The installed apps' nodes that serve HTTPS: a `443/https` port, or no port label at all (tsdproxy detects it)."""
+    raiz = Path(home) / ".config/containers/systemd"
+    nomes = set()
+    for f in raiz.glob("**/*.container") if raiz.is_dir() else []:
+        portas = [v for k, v in directives_of(f) if k == "Label" and v.strip('"').startswith("tsdproxy.port.")]
+        if tsdproxy_name(f) and (not portas or any("=443/https" in v for v in portas)):
+            nomes.add(tsdproxy_name(f))
+    return nomes
+
+
 def remove_nodes(home, names, token):
     """Takes the app's nodes off the tailnet through the API. tsdproxy lets go of a node a few seconds after its container stops, and only an
     offline node is deleted, so this waits for that (up to QH_TAILNET_WAIT seconds). Never fails the removal: a problem is said and the
@@ -5844,6 +5858,43 @@ def trial_info(s):
     return None if rec is None else {"mode": rec["mode"], "expires": rec["expires"], "purge": rec["purge"]}
 
 
+def show_tailnet_health(prefix=None, as_json=False):
+    """`qh --tailnet-health`: the host's tailnet (tailscale status, get, dns status, netcheck) and the certificate of each app's node."""
+    home = Path(prefix) if prefix else Path.home()
+    cli = os.environ.get("QH_TAILSCALE_CLI") or (None if prefix else "tailscale")    # a rehearsal reads nothing real
+    if cli and NETWORK_MODE != "local":
+        d = tailnetapi.health(installed_node_names(home), web_node_names(home), cli=cli, https=NETWORK_MODE == "tailscale")
+    else:
+        d = {"available": False}
+    d["mode"] = NETWORK_MODE
+    if as_json:
+        print(json.dumps(d))
+        return 0
+    pt = qhui.PTBR
+    if not d["available"]:
+        say(f"  {yellow('!')}  " + ("sem tailnet para verificar (rede local, ou o tailscale não responde)" if pt
+                                    else "no tailnet to check (local network, or tailscale does not answer)"))
+        return 0 if NETWORK_MODE == "local" or prefix else 1
+    sim = lambda v: "?" if v is None else ("sim" if pt else "yes") if v else ("não" if pt else "no")
+    dias = lambda n: "?" if n is None else f"{n} " + ("dia(s)" if pt else "day(s)")
+    linhas = [("estado" if pt else "state", d["state"]),
+              ("chave deste computador" if pt else "this machine's key", dias(d["key_days"]) if d["key_days"] is not None else ("não vence" if pt else "does not expire")),
+              ("MagicDNS", sim(d["magic_dns"])), ("UDP", sim(d["udp"])), ("IPv6", sim(d["ipv6"])),
+              ("relay (DERP)", d["relay"] + (f" {d['latency_ms']} ms" if d["latency_ms"] is not None else "")),
+              ("certificados HTTPS" if pt else "HTTPS certificates", sim(d["https"])),
+              ("Tailscale SSH", sim(d["ssh"]))]
+    for k, v in linhas:
+        say(f"  {k:<24} {v}")
+    for c in d["certs"]:
+        ruim = c["days"] is None or c["days"] <= tailnetapi.CERT_WARN_DAYS
+        say(f"  {red('!') if ruim else green('✓')}  {c['name']:<22} {c['error'] if c['days'] is None else dias(c['days'])}")
+    for n in d["missing"]:
+        say(f"  {red('!')}  {n:<22} " + ("não está na tailnet" if pt else "not on the tailnet"))
+    for w in d["warnings"]:
+        say(f"  {yellow('!')}  {w}")
+    return 1 if d["problems"] else 0
+
+
 def show_trials(home=None):
     recs = trials.read_all(Path(home) if home else Path.home())
     if not recs:
@@ -7732,6 +7783,9 @@ def main():
                     help=loc("keep the Tailscale API access token (read from the terminal or stdin) that lets --remove and --tailnet-prune take nodes off the tailnet"))
     ap.add_argument("--tailnet-prune", action="store_true",
                     help=loc("the tailnet nodes of apps that are not installed any more (tsdproxy tag, offline for N days); use with --apply to delete them"))
+    ap.add_argument("--tailnet-health", action="store_true",
+                    help=loc("this machine on the tailnet (state, key, DNS, netcheck) and each app's certificate; --json for a front end"))
+    ap.add_argument("--json", action="store_true", help=loc("with --tailnet-health: print JSON"))
     ap.add_argument("--tailnet-days", type=int, metavar="N", help=loc("with --tailnet-prune: days offline before a node counts as unused (default 14)"))
     ap.add_argument("--tailnet", metavar="NAME", help=loc("with --network: the tailnet's name (the apps' names on it)"))
     ap.add_argument("--login-server", metavar="URL", help=loc("with --network headscale: the address of the Headscale server"))
@@ -7862,6 +7916,9 @@ def main():
 
     if a.trials:
         return show_trials(a.prefix)
+
+    if a.tailnet_health:
+        return show_tailnet_health(a.prefix, a.json)
 
 
     if a.set_access:

@@ -17,9 +17,13 @@ device. Headscale has its own CLI (`headscale nodes delete`); this module is Tai
 import json
 import os
 import re
+import socket
+import ssl
+import subprocess
 import sys
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 API_BASE = "https://api.tailscale.com"
@@ -157,6 +161,82 @@ def describe(dev, now=None):
     ago = seen_ago(dev, now)
     visto = "never seen" if ago is None else (f"seen {ago / 86400:.1f} days ago" if ago >= 86400 else f"seen {ago / 3600:.1f} h ago")
     return f"{short(dev)}  ({'online' if is_online(dev, now) else 'offline'}, {visto}, {','.join(dev.get('tags') or []) or 'no tag'})"
+
+
+# -- the health of the tailnet, from the host's own client (no API token) ---------------------------------------------
+CERT_WARN_DAYS = 14     # tsdproxy renews about 30 days ahead: below this, the renewal is failing
+KEY_WARN_DAYS = 14
+
+
+def _cli_json(cli, *args, timeout=15):
+    """What `tailscale <args>` prints, as JSON (netcheck writes log lines around it), or None."""
+    try:
+        r = subprocess.run([cli, *args], capture_output=True, text=True, timeout=timeout)
+        inicio = 0 if r.stdout.startswith("{") else r.stdout.index("\n{") + 1
+        return json.JSONDecoder().raw_decode(r.stdout, inicio)[0] if r.returncode == 0 else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def cert_days(host, now=None, port=443, timeout=8):
+    """(days the certificate served at host has left, "") or (None, why it could not be read)."""
+    try:
+        with socket.create_connection((host, port), timeout) as s:
+            with ssl.create_default_context().wrap_socket(s, server_hostname=host) as tls:
+                fim = ssl.cert_time_to_seconds(tls.getpeercert()["notAfter"])
+    except ssl.SSLError as e:
+        return None, getattr(e, "verify_message", "") or e.reason or "TLS error"
+    except OSError as e:
+        return None, e.strerror or str(e) or "unreachable"
+    agora = now or datetime.now(timezone.utc).timestamp()
+    return int((fim - agora) // 86400), ""
+
+
+def health(nodes, web, cli="tailscale", https=True, probe=cert_days, now=None):
+    """The state of the host on its tailnet, which of the app nodes in `nodes` are on it, and the certificate of those in `web`.
+    `problems` are (kind, value) pairs."""
+    st = _cli_json(cli, "status", "--json")
+    if st is None:
+        return {"available": False}
+    eu = st.get("Self") or {}
+    prefs = _cli_json(cli, "get", "--json") or {}
+    dns = _cli_json(cli, "dns", "status", "--json") or {}
+    rede = _cli_json(cli, "netcheck", "--format=json", timeout=30) or {}
+    agora = now or datetime.now(timezone.utc).timestamp()
+    fim = parse_time(eu.get("KeyExpiry") or "")
+    lat = (rede.get("RegionLatency") or {}).get(str(rede.get("PreferredDERP")))
+    sufixo = st.get("MagicDNSSuffix") or ""
+    tem_https = bool(st.get("CertDomains"))
+    pares = {str(p.get("DNSName") or "").split(".")[0].lower() for p in (st.get("Peer") or {}).values()}
+    presentes = [n for n in nodes if n in web and n.lower() in pares]
+    certs = []
+    if https and tem_https and sufixo and st.get("BackendState") == "Running":
+        with ThreadPoolExecutor(8) as ex:
+            lidos = ex.map(lambda n: probe(f"{n}.{sufixo}"), presentes)
+            certs = [{"name": n, "days": d, "error": e} for n, (d, e) in zip(presentes, lidos)]
+    out = {
+        "available": True, "state": st.get("BackendState") or "", "warnings": list(st.get("Health") or []),
+        "key_days": int((fim.timestamp() - agora) // 86400) if fim else None,
+        "exit_node": prefs.get("exit-node") or "", "ssh": prefs.get("ssh"), "accept_dns": prefs.get("accept-dns"),
+        "magic_dns": (dns.get("CurrentTailnet") or {}).get("MagicDNSEnabled"),
+        "udp": rede.get("UDP"), "ipv6": rede.get("IPv6"), "relay": eu.get("Relay") or "",
+        "latency_ms": None if lat is None else round(lat / 1e6),
+        "https": tem_https if https else None, "certs": sorted(certs, key=lambda c: (c["days"] is not None, c["days"] or 0, c["name"])),
+        "missing": sorted(n for n in nodes if n.lower() not in pares),
+    }
+    problemas = []
+    if out["state"] != "Running":
+        problemas.append(("state", out["state"]))
+    if out["key_days"] is not None and out["key_days"] <= KEY_WARN_DAYS:
+        problemas.append(("key", out["key_days"]))
+    if https and not tem_https:
+        problemas.append(("https", ""))
+    if out["udp"] is False:
+        problemas.append(("udp", ""))
+    problemas += [("cert", c["name"]) for c in certs if c["days"] is None or c["days"] <= CERT_WARN_DAYS]
+    problemas += [("missing", n) for n in out["missing"]]
+    out["problems"] = problemas
+    return out
 
 
 def selftest():
