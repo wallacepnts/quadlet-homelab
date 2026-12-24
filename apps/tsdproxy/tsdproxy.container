@@ -11,7 +11,8 @@ ContainerName=tsdproxy
 # every proxied service joins so tsdproxy can reach them without a host port.
 Network=tsdproxy-net.network
 AddHost=host.docker.internal:host-gateway
-PublishPort=8080:8080
+# check: ignore loopback the dashboard treats any private address as an administrator
+PublishPort=127.0.0.1:8080:8080
 
 EnvironmentFile=%h/.config/containers/env/tsdproxy.env
 Secret=authkey

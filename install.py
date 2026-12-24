@@ -4375,17 +4375,19 @@ def addresses(service, tailnet):
         if not internal and not autodetecta:
             continue
 
-        host = None
+        host, onde = None, ip
         if internal:
             host = next((x[-2] for x in published if x[-1] == internal), None)
         elif len(published) == 1:
             # Without the label (tsdproxy auto-detects), a single port leaves no
             # doubt about which one is the interface.
             host = published[0][-2]
+        if any(len(x) == 3 and x[0].startswith("127.") and x[1] == host for x in published):
+            onde = "127.0.0.1"          # published on this host only: the LAN address would answer nothing
         nome_no = labels.get("tsdproxy.name") or container_name(f)
         href = ("http://" if NETWORK_MODE == "headscale" else "https://") + ".".join((nome_no, tailnet, "ts", "net")) if tailnet else ""
         out.append((f.stem,
-                    f"http://{ip}:{host}" if host else None,
+                    f"http://{onde}:{host}" if host else None,
                     href or None))
     return out
 
