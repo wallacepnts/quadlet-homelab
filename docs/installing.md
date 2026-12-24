@@ -434,6 +434,17 @@ the app, and an [instance](#instances) after `<app>-<name>`, so do not put a per
 anything else private in an instance name (or in the computer's name). The Headscale and local-only choices issue no
 public certificate.
 
+### Who is calling: identity headers
+
+tsdproxy (2.3.4) tells each app which tailnet user made the request, with `X-Forwarded-User`, `X-Forwarded-Email`,
+`X-Forwarded-Preferred-Username`, `X-Auth-Request-User`, `X-Auth-Request-Email`, `Remote-User` and `X-Tsdproxy-*`.
+`…-Email` carries the login name, and a tagged device has no user, so they arrive empty. A value the client sends in
+any of those is replaced. It does **not** send Tailscale Serve's `Tailscale-User-*`, nor `X-Auth-Email`/`X-Auth-Sig`,
+and it lets whatever the client wrote in them, or in `X-Forwarded-Groups`, reach the app: do not configure an app to
+trust those (measured 2026-12-24). The same goes for the headers above on an app that also opens a port on the LAN, where nothing replaces
+them. No app here is configured to sign people in by header. `tsdproxy.identity_headers=false` turns them off for one
+app (from its source, not tried here).
+
 ### Tailscale SSH on the host (optional)
 
 To reach a shell on the server over the tailnet, with no port open on the network and no SSH keys to hand out, turn on

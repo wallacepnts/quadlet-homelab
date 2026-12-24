@@ -428,6 +428,17 @@ leva o nome do app, e uma [instância](#instâncias) leva `<app>-<nome>`: não c
 computador) nome de pessoa, de cliente, endereço ou qualquer outra coisa privada. As opções Headscale e rede local não
 emitem certificado público.
 
+### Quem está chamando: cabeçalhos de identidade
+
+O tsdproxy (2.3.4) diz a cada app qual usuário da tailnet fez o pedido, com `X-Forwarded-User`, `X-Forwarded-Email`,
+`X-Forwarded-Preferred-Username`, `X-Auth-Request-User`, `X-Auth-Request-Email`, `Remote-User` e `X-Tsdproxy-*`.
+O `…-Email` leva o nome de login, e um aparelho com tag não tem usuário, então chegam vazios. Um valor que o cliente
+mande em qualquer um deles é substituído. Ele **não** manda os `Tailscale-User-*` do Tailscale Serve, nem
+`X-Auth-Email`/`X-Auth-Sig`, e deixa chegar ao app o que o cliente escrever neles ou em `X-Forwarded-Groups`: não
+configure um app para confiar nesses (medido em 2026-12-24). O mesmo vale para os cabeçalhos acima num app que também abre porta na rede local,
+onde nada os substitui. Nenhum app daqui está configurado para login por cabeçalho. `tsdproxy.identity_headers=false`
+os desliga para um app (lido no código dele, não testado aqui).
+
 ### Tailscale SSH no host (opcional)
 
 Para abrir um terminal no servidor pela tailnet, sem porta aberta na rede e sem distribuir chaves SSH, ligue o
