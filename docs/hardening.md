@@ -409,6 +409,8 @@ and is maintained by hand.
 | `lan-orangutan` | yes | **none** |
 | `open-notebook-surrealdb` | yes | **none** + `User=65532` |
 | `open-notebook` | yes | **none** |
+| `ryot-postgres` | yes | **none** + `User=70` |
+| `ryot` | yes | 1 (`net_bind_service`) |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -2269,6 +2271,10 @@ On the host's network (`Network=host`), which is what lets it see the LAN. No ca
 ### open-notebook
 
 Both containers run with `ReadOnly=true` and no capability. The app (API, worker and web page under supervisord) stays root inside, with `Tmpfs` on `/tmp` and `/var/log/supervisor`; SurrealDB runs as uid 65532, the image's own, and has no shell, so its health check is `surreal is-ready`. Measured with the migrations, a login, a notebook with a text source and a restart. The official compose ships `root:root` and the floating tags `v2` and `v1-latest`; here the passwords are generated and the versions pinned. The opt-in Docling and local Crawl4AI runtimes install packages into the image at start, so they do not work with the read-only root.
+
+### ryot
+
+The image already runs as its own user (`ryot`, uid 1001) and keeps no files outside the database. `ReadOnly=true` with `Tmpfs` on `/tmp` and `/home/ryot/tmp` (where the backend writes its log, imports and exports), and `XDG_CONFIG_HOME`/`XDG_DATA_HOME` pointed at `/tmp` for Caddy. `NET_BIND_SERVICE` is needed although the port is 8000: the Caddy binary carries that file capability, and without it in the set it fails with `caddy: Operation not permitted`. Measured with the migrations, the first account and a restart. The project has no SQLite support; PostgreSQL 18 is what its compose runs.
 
 ### scrob
 

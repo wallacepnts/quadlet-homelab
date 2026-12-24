@@ -1,0 +1,34 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Ryot",
+  "short_desc": {
+    "en": "Track your media, games, books and workouts.",
+    "pt": "Registre filmes, jogos, livros e treinos."
+  },
+  "description": {
+    "en": "One place to track movies, shows, books, video games, music, anime and workouts, with history, ratings, collections and statistics, importers from other services and links with Jellyfin, Plex and Emby. Containers: the app and PostgreSQL",
+    "pt": "Um lugar para registrar filmes, séries, livros, jogos, música, animes e treinos, com histórico, notas, coleções e estatísticas, importação de outros serviços e ligação com Jellyfin, Plex e Emby. Containers: o app e o PostgreSQL"
+  },
+  "author": "IgnisDa",
+  "website": "https://ryot.io",
+  "source": "https://github.com/IgnisDa/ryot",
+  "docs": "https://docs.ryot.io",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media Management",
+  "secrets": { "ryot-db-password": "rand-hex 32", "ryot-admin-token": "rand-hex 32" },
+  "config": {
+    "ryot.env.example": "%h/.config/containers/env/ryot.env",
+    "ryot-postgres.env.example": "%h/.config/containers/env/ryot-postgres.env"
+  },
+  "login": { "password": "ryot-admin-token" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "ryot": { "upstream": "IgnisDa/ryot", "image": "v{version}" },
+    "ryot-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "ryot", "database": "ryot", "password": "ryot-db-password" }
+    }
+  }
+}

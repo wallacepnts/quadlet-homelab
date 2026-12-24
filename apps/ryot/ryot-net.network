@@ -1,0 +1,5 @@
+[Unit]
+Description=Ryot network
+
+[Network]
+NetworkName=ryot-net

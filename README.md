@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-363 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+364 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (603 of the 616 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (605 of the 618 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -225,7 +225,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/romarr/icon.svg" width="48" height="48" alt=""> | [ROMarr](./apps/romarr) | The *arr for games: finds and files ROMs. |
 | <img src="./apps/romm/icon.svg" width="48" height="48" alt=""> | [RomM](./apps/romm) | Your game ROM library, with a browser player. |
 
-#### Media Management (51)
+#### Media Management (52)
 
 | Logo | Application | Description |
 | --- | --- | --- |
@@ -269,6 +269,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/radarr/icon.svg" width="48" height="48" alt=""> | [Radarr](./apps/radarr) | Movie collection manager. |
 | <img src="./apps/recyclarr/icon.svg" width="48" height="48" alt=""> | [Recyclarr](./apps/recyclarr) | TRaSH Guides profiles for Sonarr and Radarr. |
 | <img src="./apps/rembg/icon.svg" width="48" height="48" alt=""> | [rembg](./apps/rembg) | Remove the background from images. |
+| <img src="./apps/ryot/icon.png" width="48" height="48" alt=""> | [Ryot](./apps/ryot) | Track your media, games, books and workouts. |
 | <img src="./apps/sabnzbd/icon.svg" width="48" height="48" alt=""> | [SABnzbd](./apps/sabnzbd) | A Usenet downloader. |
 | <img src="./apps/scrob/icon.svg" width="48" height="48" alt=""> | [Scrob](./apps/scrob) | Track the movies and shows you watch. |
 | <img src="./apps/seerr/icon.svg" width="48" height="48" alt=""> | [Seerr](./apps/seerr) | Request movies and series for your media server. |
