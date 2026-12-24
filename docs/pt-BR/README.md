@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-364 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+365 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (605 das 618 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (607 das 620 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -296,13 +296,14 @@ aqui.
 
 ### Arquivos e documentos
 
-#### Transferência de arquivos (23)
+#### Transferência de arquivos (24)
 
-##### Sincronização e compartilhamento (11)
+##### Sincronização e compartilhamento (12)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
 | <img src="../../apps/duplicati/icon.svg" width="48" height="48" alt=""> | [Duplicati](../../apps/duplicati) | Backups cifrados para a nuvem ou um disco. |
+| <img src="../../apps/filerun/icon.svg" width="48" height="48" alt=""> | [FileRun](../../apps/filerun) | O seu drive de arquivos, com licença paga. |
 | <img src="../../apps/nextcloud/icon.svg" width="48" height="48" alt=""> | [Nextcloud](../../apps/nextcloud) | Sua nuvem própria: arquivos, agenda, contatos e mais. |
 | <img src="../../apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](../../apps/owncloud) | A sua própria nuvem de arquivos. |
 | <img src="../../apps/oxicloud/icon.svg" width="48" height="48" alt=""> | [OxiCloud](../../apps/oxicloud) | Uma nuvem privada leve para arquivos, agendas e contatos. |

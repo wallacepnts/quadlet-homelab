@@ -1,0 +1,33 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "FileRun",
+  "short_desc": {
+    "en": "Your own file drive, with a paid license.",
+    "pt": "O seu drive de arquivos, com licença paga."
+  },
+  "description": {
+    "en": "A self-hosted alternative to Google Drive: browse, share and sync files, with previews of documents, photos and video, and WebDAV. Proprietary software that needs a paid license key to install. Containers: the app and MariaDB",
+    "pt": "Uma alternativa própria ao Google Drive: navegar, compartilhar e sincronizar arquivos, com visualização de documentos, fotos e vídeos, e WebDAV. Software proprietário que exige uma chave de licença paga para instalar. Containers: o app e o MariaDB"
+  },
+  "author": "FileRun",
+  "website": "https://filerun.com",
+  "source": "https://hub.docker.com/r/filerun/filerun",
+  "docs": "https://docs.filerun.com/docker",
+  "license": "Proprietary",
+  "architectures": ["amd64", "arm64"],
+  "category": "File Sync & Sharing",
+  "secrets": { "filerun-db-password": "rand-hex 32" },
+  "config": {
+    "filerun.env.example": "%h/.config/containers/env/filerun.env",
+    "filerun-mariadb.env.example": "%h/.config/containers/env/filerun-mariadb.env"
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "filerun": { "upstream": "-" },
+    "filerun-mariadb": {
+      "upstream": "-",
+      "db": { "kind": "mariadb", "user": "filerun", "database": "filerun", "password": "filerun-db-password" }
+    }
+  }
+}

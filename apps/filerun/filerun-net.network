@@ -1,0 +1,5 @@
+[Unit]
+Description=FileRun network
+
+[Network]
+NetworkName=filerun-net

@@ -412,6 +412,8 @@ motivo — e se mantém na mão.
 | `open-notebook` | yes | **none** |
 | `ryot-postgres` | yes | **none** + `User=70` |
 | `ryot` | yes | 1 (`net_bind_service`) |
+| `filerun-mariadb` | yes | **none** + `User=999` |
+| `filerun` | no | 1 (`net_bind_service`) + `UserNS=keep-id:uid=1001,gid=1001` |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -2275,6 +2277,10 @@ Os dois containers rodam com `ReadOnly=true` e nenhuma capability. O app (API, w
 ### ryot
 
 A imagem já roda com usuário próprio (`ryot`, uid 1001) e não guarda arquivos fora do banco. `ReadOnly=true` com `Tmpfs` em `/tmp` e em `/home/ryot/tmp` (onde o backend grava o log, as importações e as exportações), e `XDG_CONFIG_HOME`/`XDG_DATA_HOME` apontados para `/tmp` para o Caddy. `NET_BIND_SERVICE` é necessário mesmo com a porta 8000: o binário do Caddy traz essa capability no arquivo, e sem ela no conjunto ele falha com `caddy: Operation not permitted`. Medido com as migrações, a primeira conta e um reinício. O projeto não tem SQLite; o PostgreSQL 18 é o que o compose dele sobe.
+
+### filerun
+
+Proprietário: medido só até a tela de licença do instalador. O app roda com o usuário da própria imagem (`filerun`, uid 1001) por `UserNS=keep-id`, então `user-files` continua sendo sua. `NET_BIND_SERVICE` é necessário: o binário `httpd` traz essa capability no arquivo e sem ela falha com `Operation not permitted`. Sem `ReadOnly=true`: o entrypoint grava ajustes do PHP em `/etc/php/conf.d` a cada subida. A imagem é fixada por digest (só há `latest`), mas o FileRun em si é baixado na primeira subida, na versão que estiver valendo. O MariaDB é o 12.3.4, a versão de longo prazo que sucede o 12.2 do compose oficial. O Elasticsearch e o Tika, que o guia acrescenta para a busca no conteúdo, ficaram de fora.
 
 ### scrob
 

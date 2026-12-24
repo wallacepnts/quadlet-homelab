@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-364 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+365 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (605 of the 618 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (607 of the 620 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -295,13 +295,14 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 ### Files & documents
 
-#### File Transfer (23)
+#### File Transfer (24)
 
-##### File Sync & Sharing (11)
+##### File Sync & Sharing (12)
 
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/duplicati/icon.svg" width="48" height="48" alt=""> | [Duplicati](./apps/duplicati) | Encrypted backups to the cloud or a disk. |
+| <img src="./apps/filerun/icon.svg" width="48" height="48" alt=""> | [FileRun](./apps/filerun) | Your own file drive, with a paid license. |
 | <img src="./apps/nextcloud/icon.svg" width="48" height="48" alt=""> | [Nextcloud](./apps/nextcloud) | Your own cloud: files, calendar, contacts and more. |
 | <img src="./apps/owncloud/icon.svg" width="48" height="48" alt=""> | [ownCloud](./apps/owncloud) | Your own cloud for files. |
 | <img src="./apps/oxicloud/icon.svg" width="48" height="48" alt=""> | [OxiCloud](./apps/oxicloud) | A light private cloud for files, calendars and contacts. |
