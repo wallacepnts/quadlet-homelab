@@ -495,6 +495,12 @@ Quem tiver a senha de uma conta instala e remove serviços como você. Para revo
 `qh --prefix`. O `qh-store --selftest` cobre o login, as checagens das
 requisições e uma instalação completa em sandbox.
 
+## Estrelas (`stars.py`)
+
+A prateleira e a ordenação **Mais populares** da loja, e a linha "Estrelas no GitHub" de um app, vêm do `stars.json` do repositório, que o painel só lê: ele nunca pergunta ao GitHub. `python3 stars.py --apply` atualiza o arquivo a partir do `source` de cada app no `app.json` (com `GITHUB_TOKEN` usa a API; sem ele, a página pública do repositório); um app que não der para ler dessa vez mantém o número, e um app cujo `source` não é do GitHub não tem nenhum. Rode de vez em quando e commite o arquivo.
+
+O arquivo também guarda o `history`, as fotos que cada atualização substituiu (no máximo uma por semana, nenhuma com mais de 90 dias). A entrada **Em alta no mês** da loja sai dele: os 30 apps que mais ganharam estrelas desde a foto mais antiga dos últimos 30 dias (de pelo menos dois dias atrás), com o ganho na linha de estrelas do app (`stars_delta` e `trending_since` no `qh --catalog`). Enquanto não houver duas fotos não há tendência, então atualize de vez em quando.
+
 ### Registros privados de imagens
 
 **Configurações → Registros de imagens** faz o login do Podman num registro que pede conta (uma imagem privada do GitHub, do GitLab ou do Docker Hub): o endereço, um usuário e uma senha ou token. O login fica com o Podman em `~/.config/containers/auth.json` (modo 600), que ele lê em todo download, então uma unit que cita uma imagem privada pode ser instalada e atualizada. A lista mostra o endereço e o usuário, nunca a senha; **Sair** remove a entrada.
