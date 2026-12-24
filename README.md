@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-370 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+371 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (620 of the 634 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (624 of the 638 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -628,12 +628,13 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/piper/icon.svg" width="48" height="48" alt=""> | [Piper](./apps/piper) | Offline text-to-speech for Home Assistant. |
 | <img src="./apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](./apps/zigbee2mqtt) | Use Zigbee devices without the maker's hub. |
 
-#### Maps & GPS (3)
+#### Maps & GPS (4)
 
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/fmd-server/icon.svg" width="48" height="48" alt=""> | [FMD Server](./apps/fmd-server) | Find your Android phone from the browser. |
 | <img src="./apps/owntracks/icon.svg" width="48" height="48" alt=""> | [OwnTracks](./apps/owntracks) | Track your location from your phone. |
+| <img src="./apps/reitti/icon.png" width="48" height="48" alt=""> | [Reitti](./apps/reitti) | Your location history, with visits, trips and places. |
 | <img src="./apps/traccar/icon.svg" width="48" height="48" alt=""> | [Traccar](./apps/traccar) | Track vehicles and devices by GPS. |
 
 #### Inventory Management (6)

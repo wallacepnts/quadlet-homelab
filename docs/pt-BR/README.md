@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-370 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+371 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (620 das 634 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (624 das 638 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -629,12 +629,13 @@ aqui.
 | <img src="../../apps/piper/icon.svg" width="48" height="48" alt=""> | [Piper](../../apps/piper) | Texto para fala sem internet, para o Home Assistant. |
 | <img src="../../apps/zigbee2mqtt/icon.svg" width="48" height="48" alt=""> | [Zigbee2MQTT](../../apps/zigbee2mqtt) | Use dispositivos Zigbee sem o hub do fabricante. |
 
-#### Mapas e GPS (3)
+#### Mapas e GPS (4)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
 | <img src="../../apps/fmd-server/icon.svg" width="48" height="48" alt=""> | [FMD Server](../../apps/fmd-server) | Encontre o seu celular Android pelo navegador. |
 | <img src="../../apps/owntracks/icon.svg" width="48" height="48" alt=""> | [OwnTracks](../../apps/owntracks) | Registre a sua localização pelo celular. |
+| <img src="../../apps/reitti/icon.png" width="48" height="48" alt=""> | [Reitti](../../apps/reitti) | Seu histórico de localização, com visitas, trajetos e lugares. |
 | <img src="../../apps/traccar/icon.svg" width="48" height="48" alt=""> | [Traccar](../../apps/traccar) | Rastreie veículos e dispositivos por GPS. |
 
 #### Inventário (6)

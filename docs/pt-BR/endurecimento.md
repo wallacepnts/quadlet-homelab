@@ -302,6 +302,10 @@ motivo — e se mantém na mão.
 | `quackback-silo` | yes | **none** |
 | `quackback-silo-init` | yes | **none** |
 | `raneto` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
+| `reitti` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `reitti-postgis` | yes | **none** + `User=70` |
+| `reitti-redis` | yes | **none** + `User=999` |
+| `reitti-tile-cache` | não | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `romm` | yes | **none** + `UserNS=keep-id` |
 | `romm-mariadb` | yes | **none** + `User=999` |
 | `rsnapshot` | no | 3 (`chown`, `setgid`, `setuid`) |
@@ -2291,6 +2295,10 @@ Na rede do host (`Network=host`), que é o que o deixa enxergar a LAN. Nenhuma c
 ### open-notebook
 
 Os dois containers rodam com `ReadOnly=true` e nenhuma capability. O app (API, worker e página sob o supervisord) continua root por dentro, com `Tmpfs` em `/tmp` e `/var/log/supervisor`; o SurrealDB roda com o uid 65532, o da própria imagem, e não tem shell, por isso a checagem de saúde é `surreal is-ready`. Medido com as migrações, um login, um caderno com uma fonte de texto e um reinício. O compose oficial vem com `root:root` e as tags flutuantes `v2` e `v1-latest`; aqui as senhas são geradas e as versões fixadas. Os extras opcionais Docling e Crawl4AI local instalam pacotes na imagem ao subir, então não funcionam com a raiz somente leitura.
+
+### reitti
+
+O padrão é o compose do projeto: PostGIS 17 (a imagem alpine que ele usa, publicada só para amd64), Redis 7 e o cache de mapas, que uma opção de instalação desliga. O app roda como uid 1000 com raiz somente leitura e sem capabilities, e um tmpfs de 1 GB em `/tmp` para os envios; o PostGIS e o Redis rodam com os usuários das imagens. O cache de mapas é um nginx que precisa de `CHOWN`, `NET_BIND_SERVICE`, `SETGID` e `SETUID` (sem cada uma ele falha: `chown("/var/cache/nginx/custom", 101) failed`, `bind() to 0.0.0.0:80 failed`, `setgid(101) failed`, `setuid(101) failed`) e de raiz gravável: com `ReadOnly=true` o entrypoint não escreve o `/etc/nginx/nginx.conf` e todo mapa responde 404.
 
 ### upsnap
 

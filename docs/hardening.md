@@ -301,6 +301,10 @@ and is maintained by hand.
 | `quackback-silo` | yes | **none** |
 | `quackback-silo-init` | yes | **none** |
 | `raneto` | no | 7 (`chown`, `dac_override`, `fowner`, `kill`, `net_bind_service`, `setgid`, `setuid`) |
+| `reitti` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `reitti-postgis` | yes | **none** + `User=70` |
+| `reitti-redis` | yes | **none** + `User=999` |
+| `reitti-tile-cache` | no | 4 (`chown`, `net_bind_service`, `setgid`, `setuid`) |
 | `romm` | yes | **none** + `UserNS=keep-id` |
 | `romm-mariadb` | yes | **none** + `User=999` |
 | `rsnapshot` | no | 3 (`chown`, `setgid`, `setuid`) |
@@ -2291,6 +2295,10 @@ On the host's network (`Network=host`), which is what lets it see the LAN. No ca
 ### open-notebook
 
 Both containers run with `ReadOnly=true` and no capability. The app (API, worker and web page under supervisord) stays root inside, with `Tmpfs` on `/tmp` and `/var/log/supervisor`; SurrealDB runs as uid 65532, the image's own, and has no shell, so its health check is `surreal is-ready`. Measured with the migrations, a login, a notebook with a text source and a restart. The official compose ships `root:root` and the floating tags `v2` and `v1-latest`; here the passwords are generated and the versions pinned. The opt-in Docling and local Crawl4AI runtimes install packages into the image at start, so they do not work with the read-only root.
+
+### reitti
+
+The default is the project's compose: PostGIS 17 (the alpine image it uses, published for amd64 only), Redis 7 and the map tile cache, which an install option turns off. The app runs as uid 1000 with a read-only root and no capabilities, and a 1 GB tmpfs on `/tmp` for uploads; PostGIS and Redis run as their image users. The tile cache is an nginx that needs `CHOWN`, `NET_BIND_SERVICE`, `SETGID` and `SETUID` (each refused start without it: `chown("/var/cache/nginx/custom", 101) failed`, `bind() to 0.0.0.0:80 failed`, `setgid(101) failed`, `setuid(101) failed`) and a writable root: with `ReadOnly=true` the entrypoint cannot write `/etc/nginx/nginx.conf` and every tile answers 404.
 
 ### upsnap
 
