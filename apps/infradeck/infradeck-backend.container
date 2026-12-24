@@ -1,0 +1,40 @@
+[Unit]
+Description=Infradeck API
+After=infradeck-postgres.service infradeck-redis.service
+Requires=infradeck-postgres.service infradeck-redis.service
+
+[Container]
+Image=ghcr.io/karlo-ks/infradeck/backend
+ContainerName=infradeck-backend
+Exec=sh -c "export DATABASE_URL=\"postgresql+psycopg://infradeck:$$DB_PASSWORD@postgres:5432/infradeck\" REDIS_URL=\"redis://:$$REDIS_PASSWORD@redis:6379/0\"; exec uvicorn src.backend.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*'"
+
+Network=infradeck-net.network
+Network=infradeck-data-net.network
+NetworkAlias=backend
+
+EnvironmentFile=%h/.config/containers/env/infradeck-backend.env
+Secret=infradeck-db-password,type=env,target=DB_PASSWORD
+Secret=infradeck-redis-password,type=env,target=REDIS_PASSWORD
+Secret=infradeck-secrets-key,type=env,target=SECRETS_KEY
+Secret=infradeck-setup-token,type=env,target=ADMIN_BOOTSTRAP_TOKEN
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')" || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=90s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target

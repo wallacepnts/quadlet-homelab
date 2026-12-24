@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-367 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+368 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (611 das 624 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (617 das 631 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -775,7 +775,7 @@ aqui.
 | <img src="../../apps/docker-android/icon.png" width="48" height="48" alt=""> | [Docker Android](../../apps/docker-android) | Um emulador de Android que você controla por ADB. |
 | <img src="../../apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](../../apps/mailpit) | Captura os e-mails que seus apps enviam para você lê-los. |
 
-#### Plataformas de autohospedagem (22)
+#### Plataformas de autohospedagem (23)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
@@ -786,6 +786,7 @@ aqui.
 | <img src="../../apps/glances/icon.svg" width="48" height="48" alt=""> | [Glances](../../apps/glances) | Um monitor de sistema no navegador. |
 | <img src="../../apps/grafana/icon.svg" width="48" height="48" alt=""> | [Grafana](../../apps/grafana) | Gráficos e painéis para os seus dados. |
 | <img src="../../apps/healthchecks/icon.svg" width="48" height="48" alt=""> | [Healthchecks](../../apps/healthchecks) | Avisa quando uma tarefa agendada deixa de rodar. |
+| <img src="../../apps/infradeck/icon.svg" width="48" height="48" alt=""> | [Infradeck](../../apps/infradeck) | Monitore suas máquinas e containers. |
 | <img src="../../apps/lunalytics/icon.svg" width="48" height="48" alt=""> | [Lunalytics](../../apps/lunalytics) | Monitoramento de disponibilidade com páginas de status. |
 | <img src="../../apps/macos/icon.svg" width="48" height="48" alt=""> | [macOS](../../apps/macos) | macOS num container, visto pelo navegador. |
 | <img src="../../apps/netdata/icon.svg" width="48" height="48" alt=""> | [Netdata](../../apps/netdata) | Monitoramento em tempo real com gráficos por segundo. |

@@ -417,6 +417,13 @@ and is maintained by hand.
 | `snapotter-redis` | yes | **none** + `User=999` |
 | `snapotter` | yes | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `trek` | yes | 4 (`chown`, `kill`, `setgid`, `setuid`) |
+| `infradeck` | yes | **none** |
+| `infradeck-backend` | yes | **none** |
+| `infradeck-worker` | yes | **none** |
+| `infradeck-collector` | yes | **none** |
+| `infradeck-docker-proxy` | yes | **none** |
+| `infradeck-postgres` | yes | **none** + `User=70` |
+| `infradeck-redis` | yes | **none** + `User=999` |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -2269,6 +2276,10 @@ A static editor served by nginx (`docker.io/excalidraw/excalidraw`; the project 
 ### tautulli
 
 A Python app (`ghcr.io/tautulli/tautulli`, tags `v2.19.2`; port 8181, `/status`). The image's `start.sh` runs `groupmod`/`usermod` and `gosu` as root (`groupmod: cannot lock /etc/group` and `failed switching to "tautulli": operation not permitted` with all capabilities dropped), so the unit sets `Entrypoint=python` and `Exec=Tautulli.py --datadir /config`. Measured (2026-12-19, by hand and through the Quadlet generator's command line): that way `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=32M` and `UserNS=keep-id:uid=1000,gid=1000` all work with `/config` as the only volume. A `config.ini` with `http_proxy = 1` is seeded: without it the app behind tsdproxy redirects to `http://`, which nothing answers (measured 2026-12-23).
+
+### infradeck
+
+Seven containers from the project's published images, all with `ReadOnly=true` and no capability, PostgreSQL as uid 70 and Redis as uid 999. The collector mounts `/` and `/proc` read only, as the project does: in rootless Podman it reads what your user reads, secrets included. It and the socket proxy run with `SecurityLabelType=container_runtime_t` (SELinux would otherwise block the socket). Only the proxy touches the Podman socket, with no network, and it answers a short list of read requests. The collector's image has no health command. `COLLECTOR_ACCESS=open`, as the project's single-machine compose: the separate collector gate of its server stack, the system helper and the port-owners helper are not set up.
 
 ### lan-orangutan
 

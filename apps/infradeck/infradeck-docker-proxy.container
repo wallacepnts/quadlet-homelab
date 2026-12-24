@@ -1,0 +1,35 @@
+[Unit]
+Description=Infradeck read-only proxy of the Podman socket
+After=podman.socket
+Requires=podman.socket
+
+[Container]
+Image=ghcr.io/karlo-ks/infradeck/docker-proxy
+ContainerName=infradeck-docker-proxy
+
+Network=none
+
+SecurityLabelType=container_runtime_t
+Volume=%t/podman/podman.sock:/var/run/docker.sock:z
+Volume=%h/.config/containers/volumes/infradeck/proxy:/run/docker-proxy:z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL python -c "import socket; socket.socket(socket.AF_UNIX).connect('/run/docker-proxy/docker.sock')" || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=15s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

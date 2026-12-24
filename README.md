@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-367 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+368 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (611 of the 624 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (617 of the 631 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -774,7 +774,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/docker-android/icon.png" width="48" height="48" alt=""> | [Docker Android](./apps/docker-android) | An Android emulator you drive over ADB. |
 | <img src="./apps/mailpit/icon.svg" width="48" height="48" alt=""> | [Mailpit](./apps/mailpit) | Catches the emails your apps send so you can read them. |
 
-#### Self-Hosting Platforms (22)
+#### Self-Hosting Platforms (23)
 
 | Logo | Application | Description |
 | --- | --- | --- |
@@ -785,6 +785,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/glances/icon.svg" width="48" height="48" alt=""> | [Glances](./apps/glances) | A system monitor in the browser. |
 | <img src="./apps/grafana/icon.svg" width="48" height="48" alt=""> | [Grafana](./apps/grafana) | Charts and dashboards for your data. |
 | <img src="./apps/healthchecks/icon.svg" width="48" height="48" alt=""> | [Healthchecks](./apps/healthchecks) | Tells you when a cron job stops running. |
+| <img src="./apps/infradeck/icon.svg" width="48" height="48" alt=""> | [Infradeck](./apps/infradeck) | Monitor your machines and containers. |
 | <img src="./apps/lunalytics/icon.svg" width="48" height="48" alt=""> | [Lunalytics](./apps/lunalytics) | Uptime monitoring with status pages. |
 | <img src="./apps/macos/icon.svg" width="48" height="48" alt=""> | [macOS](./apps/macos) | macOS in a container, seen in the browser. |
 | <img src="./apps/netdata/icon.svg" width="48" height="48" alt=""> | [Netdata](./apps/netdata) | Real-time monitoring with per-second charts. |

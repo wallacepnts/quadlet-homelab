@@ -1,0 +1,6 @@
+[Unit]
+Description=Infradeck database network, with no way out
+
+[Network]
+NetworkName=infradeck-data-net
+Internal=true

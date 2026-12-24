@@ -1,0 +1,34 @@
+# check: ignore health the image has no health command; the dashboard shows when it stops reporting
+[Unit]
+Description=Infradeck collector (this host)
+After=infradeck-backend.service infradeck-docker-proxy.service
+Requires=infradeck-backend.service infradeck-docker-proxy.service
+
+[Container]
+Image=ghcr.io/karlo-ks/infradeck/collector
+ContainerName=infradeck-collector
+
+Network=infradeck-net.network
+
+EnvironmentFile=%h/.config/containers/env/infradeck-collector.env
+
+SecurityLabelType=container_runtime_t
+Volume=/proc:/host/proc:ro
+Volume=/:/hostfs:ro
+Volume=%h/.config/containers/volumes/infradeck/collector:/var/lib/infradeck-collector:Z
+Volume=%h/.config/containers/volumes/infradeck/proxy:/run/docker-proxy:z
+
+Sysctl="net.ipv4.ping_group_range=0 0"
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+PidsLimit=256
+NoNewPrivileges=true
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

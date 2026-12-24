@@ -418,6 +418,13 @@ motivo — e se mantém na mão.
 | `snapotter-redis` | yes | **none** + `User=999` |
 | `snapotter` | yes | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
 | `trek` | yes | 4 (`chown`, `kill`, `setgid`, `setuid`) |
+| `infradeck` | yes | **none** |
+| `infradeck-backend` | yes | **none** |
+| `infradeck-worker` | yes | **none** |
+| `infradeck-collector` | yes | **none** |
+| `infradeck-docker-proxy` | yes | **none** |
+| `infradeck-postgres` | yes | **none** + `User=70` |
+| `infradeck-redis` | yes | **none** + `User=999` |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -2269,6 +2276,10 @@ Um editor estático servido pelo nginx (`docker.io/excalidraw/excalidraw`; o pro
 ### tautulli
 
 Um app Python (`ghcr.io/tautulli/tautulli`, tags `v2.19.2`; porta 8181, `/status`). O `start.sh` da imagem roda `groupmod`/`usermod` e `gosu` como root (`groupmod: cannot lock /etc/group` e `failed switching to "tautulli": operation not permitted` com todas as capabilities tiradas), então a unit põe `Entrypoint=python` e `Exec=Tautulli.py --datadir /config`. Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): assim `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=32M` e `UserNS=keep-id:uid=1000,gid=1000` funcionam, com `/config` como único volume. Um `config.ini` com `http_proxy = 1` é semeado: sem ele o app atrás do tsdproxy redireciona para `http://`, onde nada responde (medido em 2026-12-23).
+
+### infradeck
+
+Sete containers das imagens publicadas pelo projeto, todos com `ReadOnly=true` e sem nenhuma capability, o PostgreSQL com o uid 70 e o Redis com o uid 999. O coletor monta `/` e `/proc` somente leitura, como o projeto faz: no Podman sem root ele lê o que o seu usuário lê, inclusive segredos. Ele e o proxy do socket rodam com `SecurityLabelType=container_runtime_t` (sem isso o SELinux bloqueia o socket). Só o proxy toca no socket do Podman, sem rede nenhuma, e responde a uma lista curta de leituras. A imagem do coletor não tem comando de saúde. `COLLECTOR_ACCESS=open`, como no compose de uma máquina só: a porta separada para coletores da pilha de servidor, o auxiliar de sistema e o de portas não estão montados.
 
 ### lan-orangutan
 
