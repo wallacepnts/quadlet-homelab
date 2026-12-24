@@ -425,6 +425,30 @@ Removing the unit does not deregister the tailnet node by itself: tsdproxy never
 [the README](../README.md#the-network-tailscale-headscale-or-local-only). It is a plan like every other (dry-run
 unless `--apply`), and the panel's Settings → Network runs the same command.
 
+### Names on a tailnet are public
+
+With Tailscale, HTTPS certificates put each node's full name (`<node>.<your-tailnet>.ts.net`) in the public
+[Certificate Transparency](https://tailscale.com/kb/1153/enabling-https) logs. Anyone can search them, and an entry
+cannot be removed. The apps stay reachable only from your tailnet, but their names can be read. A node is named after
+the app, and an [instance](#instances) after `<app>-<name>`, so do not put a person's name, a customer, an address or
+anything else private in an instance name (or in the computer's name). The Headscale and local-only choices issue no
+public certificate.
+
+### Tailscale SSH on the host (optional)
+
+To reach a shell on the server over the tailnet, with no port open on the network and no SSH keys to hand out, turn on
+[Tailscale SSH](https://tailscale.com/kb/1193/tailscale-ssh) on the host (not in a container):
+
+```bash
+sudo tailscale set --ssh
+```
+
+Run it from the machine itself or from a LAN session: it hangs the SSH sessions already open to the machine's tailnet
+address. Who may connect is set by the `ssh` rules of the tailnet's access policy. The default one lets you into your
+own devices, asking you to sign in again every 12 hours (check mode), and does **not** cover a tagged device: a tagged
+server needs a rule of its own. It answers port 22 only for traffic coming from the tailnet; `sshd` and its
+configuration are left as they are.
+
 ## Updates roll back by themselves
 
 `qh <app> --update --apply` (and the panel's update button) keeps the units and the version pin it is about to

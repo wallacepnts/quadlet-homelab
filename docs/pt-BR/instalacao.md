@@ -419,6 +419,30 @@ Remover a unit não desregistra o nó da tailnet sozinha: o tsdproxy nunca apaga
   sensível quanto a chave do tsdproxy: o painel o envia por stdin e nunca o mostra de volta. Só na rede Tailscale; no Headscale o
   `headscale nodes delete` faz o mesmo.
 
+### Os nomes na tailnet são públicos
+
+Com o Tailscale, os certificados HTTPS colocam o nome completo de cada nó (`<nó>.<your-tailnet>.ts.net`) nos logs
+públicos de [Certificate Transparency](https://tailscale.com/kb/1153/enabling-https). Qualquer pessoa pode pesquisá-los,
+e um registro não pode ser apagado. Os apps continuam acessíveis só pela sua tailnet, mas os nomes podem ser lidos. O nó
+leva o nome do app, e uma [instância](#instâncias) leva `<app>-<nome>`: não coloque no nome da instância (nem no nome do
+computador) nome de pessoa, de cliente, endereço ou qualquer outra coisa privada. As opções Headscale e rede local não
+emitem certificado público.
+
+### Tailscale SSH no host (opcional)
+
+Para abrir um terminal no servidor pela tailnet, sem porta aberta na rede e sem distribuir chaves SSH, ligue o
+[Tailscale SSH](https://tailscale.com/kb/1193/tailscale-ssh) no host (não em um container):
+
+```bash
+sudo tailscale set --ssh
+```
+
+Rode na própria máquina ou numa sessão pela rede local: o comando trava as sessões SSH já abertas no endereço da
+máquina na tailnet. Quem pode conectar é definido pelas regras `ssh` da política de acesso da tailnet. A padrão deixa
+você entrar nos seus próprios aparelhos, pedindo um novo login a cada 12 horas (modo check), e **não** cobre aparelho com
+tag: um servidor com tag precisa de uma regra própria. Ele responde na porta 22 só para o tráfego que vem da tailnet; o
+`sshd` e a configuração dele ficam como estão.
+
 ## A atualização volta sozinha
 
 `qh <app> --update --apply` (e o botão de atualizar do painel) guarda as units e o pin de versão que vai
