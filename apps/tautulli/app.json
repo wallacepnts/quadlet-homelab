@@ -17,7 +17,10 @@
   "architectures": ["amd64", "arm64"],
   "category": "Media Management",
   "tags": ["monitoring", "streaming"],
-  "config": { ".env.example": "%h/.config/containers/env/tautulli.env" },
+  "config": {
+    ".env.example": "%h/.config/containers/env/tautulli.env",
+    "config.ini": "%h/.config/containers/volumes/tautulli/config/config.ini"
+  },
   "icon": { "bg": "#1e1e1e" },
   "backup": { "mode": "stop" },
   "units": { "tautulli": { "image": "v{version}" } }

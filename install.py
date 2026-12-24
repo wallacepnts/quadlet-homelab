@@ -3905,6 +3905,18 @@ def secret_alerts(s, now=None):
     return saida
 
 
+def secret_warning(app, alert):
+    """One `secret_alerts` entry as the line `qh --status` prints, with the command that replaces the value."""
+    name, days = alert["secret"], alert["days_left"]
+    if alert["refused"]:
+        why = f"o segredo {name} foi recusado" if qhui.PTBR else f"the secret {name} was refused"
+    elif days > 0:
+        why = f"o segredo {name} vence em {days} dia(s)" if qhui.PTBR else f"the secret {name} expires in {days} day(s)"
+    else:
+        why = f"o segredo {name} passou da validade" if qhui.PTBR else f"the secret {name} is past its lifetime"
+    return f"{app}: {why} — qh {app} --secret {name} --apply"
+
+
 def replace_secret(s, name, apply):
     """`qh <app> --secret NAME`: a typed secret replaced, checked first, and the units that use it restarted.
 
@@ -5889,6 +5901,7 @@ def show_status(apps=None, home=None):
             return 1
         apps = resolvidos
     linhas, problemas, mudados, escondidas = [], 0, 0, 0
+    avisos = []
     for d in sorted(x.name for x in APPS.iterdir() if x.is_dir()):
         if apps and d not in apps:
             continue
@@ -5896,6 +5909,7 @@ def show_status(apps=None, home=None):
         units = [u for u in s.installed() if u.suffix == ".container"]
         if not units:
             continue
+        avisos += [(secret_warning(d, a), a["refused"]) for a in secret_alerts(s)]
         detalhe = []
         for u in units:
             deriva = unit_deriva(s, u)
@@ -5944,6 +5958,8 @@ def show_status(apps=None, home=None):
         + loc("needing attention:") + f" {problemas}  "
         + loc("changed in the repository:") + f" {mudados}"
         + (f"  {loc('installed and stopped:')} {escondidas}" if escondidas else ""))
+    for texto, recusado in avisos:
+        say(f"  {red('!') if recusado else yellow('!')}  {texto}")
     return 1 if problemas else 0
 
 

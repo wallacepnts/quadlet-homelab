@@ -20,7 +20,7 @@ qh tsdproxy --secret authkey --apply  # troca um secret digitado (lido do stdin)
 
 Um secret digitado que deixa de funcionar sozinho (a auth key do Tailscale dura 90 dias) é declarado no `expires` do app
 (docs/pt-BR/manifesto.md). O painel marca o app quando o outro lado recusou o secret desde o último início, ou 14 dias antes
-do fim, e a página dele tem um campo para colar o novo: ele é conferido com o `validate` do app antes de ser gravado, um
+do fim, o `qh --status` imprime o mesmo aviso, e a página do app tem um campo para colar o novo: ele é conferido com o `validate` do app antes de ser gravado, um
 valor recusado mantém o antigo, e o que usa o secret reinicia. O `--secret` faz o mesmo pelo terminal.
 
 Vários de uma vez, ou `--all` pra todos:

@@ -20,7 +20,7 @@ qh tsdproxy --secret authkey --apply  # a typed secret replaced (read from stdin
 
 A typed secret that stops working on its own (a Tailscale auth key lives 90 days) is declared in the app's `expires`
 (docs/manifest.md). The panel flags the app when the far end refused the secret since the last start, or 14 days before
-its end, and its page has a field to paste the new one: it is checked with the app's `validate` before it is stored, a
+its end, `qh --status` prints the same warning, and the app's page has a field to paste the new one: it is checked with the app's `validate` before it is stored, a
 refused value keeps the old one, and what uses the secret restarts. `--secret` is the same from the terminal.
 
 Several at once, or `--all` for every service:
