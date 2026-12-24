@@ -205,7 +205,7 @@ T.en = {
     portSuggest: (n) => `The next free one is ${n}.`, portUse: (n) => `Use port ${n}`, portAnyway: "Install anyway",
     tnTitle: "Tailnet", tnHint: "this machine and the apps' certificates", tnNone: "Tailscale does not answer on this machine.", tnState: "State", tnConnected: "connected",
     tnKey: "This machine's key", tnNoExpiry: "does not expire", tnDays: (n) => (n < 0 ? "expired" : `${n} day${n === 1 ? "" : "s"}`), tnYes: "yes", tnNo: "no",
-    tnHttps: "HTTPS certificates", tnCerts: "certificate of each app", tnMissing: "not on the tailnet", tnAgain: "Check again",
+    tnHttps: "HTTPS certificates", tnCerts: "certificate of each app", tnMissing: "not on the tailnet", tnLimit: (quando) => "Let's Encrypt weekly limit" + (quando ? `, retry after ${quando}` : ", open the app to retry"), tnAgain: "Check again",
     tabMetrics: "Metrics", mLive: "live", mPerformance: "Performance", mLoad: "Load", mCores: "Cores", mCached: "Cached", mActivity: "Activity", mActivityHint: "container events, last hour",
     mTopHint: "the busiest containers", mDiskIo: "Disk I/O", mRead: "Read", mWrite: "Write", mBusy: "Busy", mReceived: "received", mStorage: "Storage", mStorageHint: "where the data lives",
     mFree: "free", mEnvironment: "Environment", mTemp: "temperature", mFans: "Fans", mUnavailable: "unavailable", mHardware: "Hardware", mBoard: "Board", mHost: "Host", mName: "Name",

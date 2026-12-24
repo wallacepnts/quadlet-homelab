@@ -96,7 +96,7 @@ function renderMetrics() {
       tn.https === null ? null : linha(t("tnHttps"), marca(sim(tn.https), tn.https ? "" : "bad")), linha("Tailscale SSH", sim(tn.ssh)),
       tn.certs.length || tn.missing.length ? h("div", { class: "w-pr" }, h("small", { class: "muted" }, t("tnCerts")),
         ...tn.missing.map((n) => linha(n, marca(t("tnMissing"), "bad"))),
-        ...tn.certs.map((c) => linha(c.name, marca(c.days === null ? c.error : t("tnDays")(c.days), c.days === null || c.days <= 14 ? "bad" : "")))) : null,
+        ...tn.certs.map((c) => linha(c.name, marca(c.days !== null ? t("tnDays")(c.days) : c.retry ? t("tnLimit")(c.retry * 1000 > Date.now() ? new Date(c.retry * 1000).toLocaleString() : "") : c.error, c.days === null || c.days <= 14 ? "bad" : "")))) : null,
       ...tn.warnings.map((w) => h("p", { class: "muted" }, w)),
       h("div", { class: "w-foot" }, h("span", { class: "muted" }, S.tailnetBusy ? t("working") : ""),
         h("button", { type: "button", class: "link", onclick: () => { pollTailnet(true); renderMetrics(); } }, t("tnAgain"))));

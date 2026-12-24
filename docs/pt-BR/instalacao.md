@@ -408,7 +408,7 @@ Remover a unit não desregistra o nó da tailnet sozinha: o tsdproxy nunca apaga
 - **Com um token de API, automaticamente.** Gere um token de acesso no admin (Settings, Keys, *Generate access token*; no máximo 90 dias) e
   entregue-o ao qh uma vez: Configurações, Rede, *Limpar nós da tailnet* no painel, ou `qh --tailnet-key` (lê o token escondido, confere na API e
   guarda como o secret `tailscale-api-key` do Podman). Daí em diante `qh <app> --remove` espera o tsdproxy largar o nó e o apaga (só um nó
-  **offline**, e só se tiver a etiqueta do tsdproxy). `qh --tailnet-health` (o cartão Tailnet em Métricas) mostra este computador na tailnet e o certificado de cada app.
+  **offline**, e só se tiver a etiqueta do tsdproxy). `qh --tailnet-health` (o cartão Tailnet em Métricas) mostra este computador na tailnet e o certificado de cada app. Quando um app fica sem certificado pelo limite do Let's Encrypt (50 certificados novos por semana na tailnet), a verificação da instalação e o cartão dizem isso, com a hora para tentar de novo.
   `qh --tailnet-prune` lista, e com `--apply` apaga, os nós de apps que **já não estão
   instalados**: com a etiqueta, offline há 14 dias ou mais (`--tailnet-days N`). Nunca toca o nó de um app instalado, um nó online ou um
   dispositivo sem etiqueta (o seu celular, o seu notebook).

@@ -1404,6 +1404,15 @@ def scenario_tailnet_health(tmp):
     check([c["name"] for c in d["certs"]] == ["web"] and d["missing"] == ["gone"], "…certificates only of web nodes that are there")
     check([k for k, _ in d["problems"]] == ["key", "cert", "missing"], "…and names what is wrong")
     check(tailnetapi.health([], set(), cli=str(Path(tmp, "none"))) == {"available": False}, "…no client, nothing to say")
+    no = Path(tmp, ".config/containers/volumes/tsdproxy/data/default/web")
+    no.mkdir(parents=True)
+    (no / "tailscaled.log1.txt").write_text('{"text":"429 urn:ietf:params:acme:error:rateLimited: too many certificates, retry after 2000-01-10 12:00:00 UTC: see"}\n')
+    check(tailnetapi.cert_limit(tmp, "web", now=agora) == agora + 43200, "…the certificate rate limit is read from the node's log")
+    check(tailnetapi.cert_limit(tmp, "other", now=agora) == agora + 43200, "…it is the tailnet's limit: it counts for a node that did not log it")
+    check(tailnetapi.cert_limit(tmp, "web", now=agora + 9 * 86400) is None, "…and not after a week")
+    (no / "certs").mkdir()
+    (no / "certs/web.crt").write_text("x")
+    check(tailnetapi.cert_limit(tmp, "web", now=agora) is None, "…and forgotten once the node has its certificate")
 
 
 def scenario_tailnet_nodes(tmp):

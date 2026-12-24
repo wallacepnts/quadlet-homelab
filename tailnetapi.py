@@ -14,6 +14,7 @@ device. Headscale has its own CLI (`headscale nodes delete`); this module is Tai
     python3 tailnetapi.py --selftest
 """
 
+from pathlib import Path
 import json
 import os
 import re
@@ -192,7 +193,28 @@ def cert_days(host, now=None, port=443, timeout=8):
     return int((fim - agora) // 86400), ""
 
 
-def health(nodes, web, cli="tailscale", https=True, probe=cert_days, now=None):
+def cert_limit(home, node, now=None):
+    """When Let's Encrypt said to retry (epoch), if `node` has no certificate because of its rate limit; None otherwise.
+
+    The 429 is only in a node's own tsnet log (`podman logs tsdproxy` shows a bare "context deadline exceeded"), and not every refused node
+    writes it. The limit is per tailnet, so any node's answer of the last week counts for every node still without a certificate."""
+    dados = Path(home) / ".config/containers/volumes/tsdproxy/data"
+    if any(dados.glob(f"*/{node}/certs/*.crt")):
+        return None
+    achados = []
+    for log in dados.glob("*/*/tailscaled.log*.txt"):
+        try:
+            texto = log.read_text(errors="replace")
+        except OSError:
+            continue
+        achados += re.findall(r"acme:error:rateLimited.{0,300}?retry after (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) UTC", texto)
+    if not achados:
+        return None
+    retry = int(datetime.strptime(max(achados), "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp())
+    return retry if retry > (now or datetime.now(timezone.utc).timestamp()) - 168 * 3600 else None
+
+
+def health(nodes, web, cli="tailscale", https=True, probe=cert_days, now=None, limit=lambda node: None):
     """The state of the host on its tailnet, which of the app nodes in `nodes` are on it, and the certificate of those in `web`.
     `problems` are (kind, value) pairs."""
     st = _cli_json(cli, "status", "--json")
@@ -213,7 +235,7 @@ def health(nodes, web, cli="tailscale", https=True, probe=cert_days, now=None):
     if https and tem_https and sufixo and st.get("BackendState") == "Running":
         with ThreadPoolExecutor(8) as ex:
             lidos = ex.map(lambda n: probe(f"{n}.{sufixo}"), presentes)
-            certs = [{"name": n, "days": d, "error": e} for n, (d, e) in zip(presentes, lidos)]
+            certs = [{"name": n, "days": d, "error": e, "retry": None if d is not None else limit(n)} for n, (d, e) in zip(presentes, lidos)]
     out = {
         "available": True, "state": st.get("BackendState") or "", "warnings": list(st.get("Health") or []),
         "key_days": int((fim.timestamp() - agora) // 86400) if fim else None,

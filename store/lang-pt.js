@@ -205,7 +205,7 @@ T.pt = {
     portSuggest: (n) => `A próxima livre é a ${n}.`, portUse: (n) => `Usar a porta ${n}`, portAnyway: "Instalar mesmo assim",
     tnTitle: "Tailnet", tnHint: "este computador e os certificados dos apps", tnNone: "O Tailscale não responde neste computador.", tnState: "Estado", tnConnected: "conectado",
     tnKey: "Chave deste computador", tnNoExpiry: "não vence", tnDays: (n) => (n < 0 ? "vencido" : `${n} dia${n === 1 ? "" : "s"}`), tnYes: "sim", tnNo: "não",
-    tnHttps: "Certificados HTTPS", tnCerts: "certificado de cada app", tnMissing: "fora da tailnet", tnAgain: "Verificar de novo",
+    tnHttps: "Certificados HTTPS", tnCerts: "certificado de cada app", tnMissing: "fora da tailnet", tnLimit: (quando) => "limite semanal do Let's Encrypt" + (quando ? `, tente depois de ${quando}` : ", abra o app para tentar de novo"), tnAgain: "Verificar de novo",
     tabMetrics: "Métricas", mLive: "ao vivo", mPerformance: "Desempenho", mLoad: "Carga", mCores: "Núcleos", mCached: "Cache", mActivity: "Atividade", mActivityHint: "eventos dos containers, última hora",
     mTopHint: "os containers mais ocupados", mDiskIo: "E/S de disco", mRead: "Leitura", mWrite: "Escrita", mBusy: "Ocupado", mReceived: "recebido", mStorage: "Armazenamento", mStorageHint: "onde ficam os dados",
     mFree: "livres", mEnvironment: "Ambiente", mTemp: "temperatura", mFans: "Ventoinhas", mUnavailable: "indisponível", mHardware: "Hardware", mBoard: "Placa", mHost: "Servidor", mName: "Nome",

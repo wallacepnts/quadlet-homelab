@@ -35,6 +35,7 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlparse
 from pathlib import Path
 
 import imagepin
@@ -5603,6 +5604,16 @@ def settle_units(unidades, wait=None, sleep=time.sleep, now=time.monotonic, ativ
         sleep(3)
 
 
+def cert_limit_text(retry):
+    """What to tell someone whose app has no certificate because of Let's Encrypt's weekly limit."""
+    pt = qhui.PTBR
+    texto = ("sem certificado: limite do Let's Encrypt (50 por semana na tailnet)" if pt
+             else "no certificate: Let's Encrypt limit (50 a week per tailnet)")
+    if retry > time.time():
+        texto += (", tente depois de " if pt else ", retry after ") + time.strftime("%Y-%m-%d %H:%M", time.localtime(retry))
+    return texto + ("; é pedido de novo quando o endereço é aberto" if pt else "; it is requested again when the address is opened")
+
+
 def verify_service(s, tailnet, modo="tailnet"):
     """Checks that the service EXISTS and answers — not that the plan ran.
 
@@ -5696,8 +5707,10 @@ def verify_service(s, tailnet, modo="tailnet"):
             # 4xx is an answer: a login wall is the service working. 5xx is the
             # proxy answering for a target that is not there.
             respondeu = code[:1] in ("2", "3", "4")
+            limite = None if respondeu else tailnetapi.cert_limit(s.home, urlparse(tail).hostname.split(".")[0])
             out.append((respondeu, f"{unit} on the tailnet",
                         f"HTTP {code}" if respondeu else
+                        cert_limit_text(limite) if limite else
                         (f"HTTP {code} — the node is up but the target is not"
                          if code[:1] == "5" else
                          f"no answer at {tail} after 150s — the node did not "
@@ -5863,7 +5876,8 @@ def show_tailnet_health(prefix=None, as_json=False):
     home = Path(prefix) if prefix else Path.home()
     cli = os.environ.get("QH_TAILSCALE_CLI") or (None if prefix else "tailscale")    # a rehearsal reads nothing real
     if cli and NETWORK_MODE != "local":
-        d = tailnetapi.health(installed_node_names(home), web_node_names(home), cli=cli, https=NETWORK_MODE == "tailscale")
+        d = tailnetapi.health(installed_node_names(home), web_node_names(home), cli=cli, https=NETWORK_MODE == "tailscale",
+                              limit=lambda n: tailnetapi.cert_limit(home, n))
     else:
         d = {"available": False}
     d["mode"] = NETWORK_MODE
@@ -5887,7 +5901,7 @@ def show_tailnet_health(prefix=None, as_json=False):
         say(f"  {k:<24} {v}")
     for c in d["certs"]:
         ruim = c["days"] is None or c["days"] <= tailnetapi.CERT_WARN_DAYS
-        say(f"  {red('!') if ruim else green('✓')}  {c['name']:<22} {c['error'] if c['days'] is None else dias(c['days'])}")
+        say(f"  {red('!') if ruim else green('✓')}  {c['name']:<22} {dias(c['days']) if c['days'] is not None else cert_limit_text(c['retry']) if c['retry'] else c['error']}")
     for n in d["missing"]:
         say(f"  {red('!')}  {n:<22} " + ("não está na tailnet" if pt else "not on the tailnet"))
     for w in d["warnings"]:
