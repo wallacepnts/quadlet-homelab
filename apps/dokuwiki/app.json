@@ -15,5 +15,5 @@
   "tags": ["documents", "notes"],
   "icon": { "bg": "#f4f4f5" },
   "backup": { "mode": "stop" },
-  "units": { "dokuwiki": { "upstream": "dokuwiki/dokuwiki", "image": "{version}" } }
+  "units": { "dokuwiki": { "upstream": "dokuwiki/dokuwiki" } }
 }

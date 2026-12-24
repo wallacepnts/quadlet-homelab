@@ -88,7 +88,7 @@ motivo — e se mantém na mão.
 | `docspace-docs` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `docspace-mysql` | yes | **none** + `User=999:999` |
 | `docspace-opensearch` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
-| `dokuwiki` | yes | **none** + `User=33:33` |
+| `dokuwiki` | yes | **none** + `UserNS=keep-id:uid=33,gid=33` |
 | `draftila` | yes | **none** |
 | `duckdns` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `ech0` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
@@ -134,7 +134,7 @@ motivo — e se mantém na mão.
 | `gitea-mysql` | yes | **none** + `User=999:999` |
 | `gitea-postgres` | yes | **none** + `User=70` |
 | `gitea-runner` | yes | **none** |
-| `glances` | yes | **none** + `User=1000:1000` |
+| `glances` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `glitchtip` | yes | **none** + `UserNS=keep-id:uid=5000,gid=5000` |
 | `glitchtip-postgres` | yes | **none** + `User=70` |
 | `glitchtip-valkey` | yes | **none** + `User=999` |

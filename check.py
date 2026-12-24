@@ -330,8 +330,8 @@ def check_podman_args(text, ref):
 # bare major like `16` or `17-alpine` — is rebuilt under the same name, so the
 # host runs whatever was pushed last. A digest pins the content even on such a
 # tag, which is how images that publish no version stay fixed (monica, the
-# Fedora toolbox).
-PINNED_TAG = re.compile(r"\d+\.\d+")
+# Fedora toolbox). A release date (`2026-07-14d`, how DokuWiki numbers its versions) names one build too.
+PINNED_TAG = re.compile(r"\d+\.\d+|^\d{4}-\d{2}-\d{2}[a-z]?$")
 
 
 def floating_tag(image):
@@ -482,6 +482,18 @@ def check_loopback(folders):
                 if key == "PublishPort" and value.startswith(("127.", "[::1]")):
                     error("loopback", f"apps/{folder.name}/{f.name}: {value} is published on this host only; "
                                       "say why with `# check: ignore loopback <reason>`")
+
+
+def check_keepid_user(folders):
+    """`UserNS=keep-id` goes in the place of `User=`, not beside it: `qh` gives the folders of a unit with a non-root `User=`
+    to that uid (a subordinate one on the host), while keep-id runs it as the host user, who then cannot write them."""
+    for folder in folders:
+        for f in sorted(folder.glob("*.container")):
+            ds = list(directives(f.read_text()))
+            user = next((v.split(":")[0] for k, v in ds if k == "User"), "0")
+            if user != "0" and any(k == "UserNS" and v.startswith("keep-id") for k, v in ds):
+                error("keep-id", f"apps/{folder.name}/{f.name}: User={user} beside UserNS=keep-id; drop User= "
+                                 "(keep-id already runs it as that uid, on folders that stay yours)")
 
 
 def check_ports(folders):
@@ -1388,6 +1400,7 @@ def selftest():
 
     # rule 9: a version or a digest pins the image; anything else floats
     assert floating_tag("docker.io/library/postgres:16") == "16"
+    assert floating_tag("docker.io/dokuwiki/dokuwiki:2026-07-14d") is None
     assert floating_tag("docker.io/library/postgres:17-alpine") == "17-alpine"
     assert floating_tag("ghcr.io/gethomepage/homepage:latest") == "latest"
     assert floating_tag("ghcr.io/x/y") == "latest", "no tag at all is latest"
@@ -1684,6 +1697,7 @@ def main():
     check_skeleton(folders)
     check_schema()
     check_loopback(folders)
+    check_keepid_user(folders)
     uses = check_ports(folders)
     check_manifest(folders)
     check_icons()

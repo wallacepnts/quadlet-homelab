@@ -2,7 +2,7 @@
 Description=DokuWiki
 
 [Container]
-Image=docker.io/dokuwiki/dokuwiki
+Image=docker.io/dokuwiki/dokuwiki:2026-07-14d
 ContainerName=dokuwiki
 
 Network=tsdproxy-net.network
@@ -13,7 +13,6 @@ Volume=%h/.config/containers/volumes/dokuwiki/storage:/storage:Z
 ReadOnly=true
 Tmpfs=/tmp:size=64M
 DropCapability=ALL
-User=33:33
 UserNS=keep-id:uid=33,gid=33
 PidsLimit=256
 NoNewPrivileges=true
