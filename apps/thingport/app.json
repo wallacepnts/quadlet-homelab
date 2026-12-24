@@ -1,0 +1,63 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Thingport",
+  "short_desc": {
+    "en": "Keep your 3D print models in one library.",
+    "pt": "Guarde os seus modelos 3D numa biblioteca."
+  },
+  "description": {
+    "en": "A library for 3D print models: imports from MakerWorld, Printables, Thingiverse and other sites, previews in the browser, collections, print-quality checks, a CAD studio and sharing with the household. Containers: the app, PostgreSQL and, optionally, FlareSolverr for sites behind Cloudflare",
+    "pt": "Uma biblioteca de modelos para impressão 3D: importa do MakerWorld, Printables, Thingiverse e outros sites, mostra o modelo no navegador, tem coleções, checagens de impressão, um estúdio de CAD e compartilhamento com a casa. Containers: o app, o PostgreSQL e, se quiser, o FlareSolverr para sites atrás do Cloudflare"
+  },
+  "author": "TautvydasDerzinskas",
+  "website": "https://thingport.net",
+  "source": "https://github.com/Thingport/Thingport",
+  "docs": "https://thingport.net/docs/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Manufacturing",
+  "secrets": { "thingport-auth-secret": "rand-hex 32", "thingport-db-password": "rand-hex 32" },
+  "config": {
+    "thingport.env.example": "%h/.config/containers/env/thingport.env",
+    "thingport-postgres.env.example": "%h/.config/containers/env/thingport-postgres.env"
+  },
+  "options": {
+    "flaresolverr": {
+      "question": {
+        "en": "Import from sites behind Cloudflare?",
+        "pt": "Importar de sites atrás do Cloudflare?"
+      },
+      "default": "on",
+      "values": {
+        "on": {
+          "label": {
+            "en": "Yes, with FlareSolverr (the default)",
+            "pt": "Sim, com o FlareSolverr (o padrão)"
+          },
+          "units": ["thingport-flaresolverr"]
+        },
+        "off": {
+          "label": {
+            "en": "No (one container less, without a headless Chrome)",
+            "pt": "Não (um container a menos, sem um Chrome sem tela)"
+          }
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "thingport": { "upstream": "-" },
+    "thingport-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "thingport",
+        "database": "thingport",
+        "password": "thingport-db-password"
+      }
+    },
+    "thingport-flaresolverr": { "upstream": "FlareSolverr/FlareSolverr", "image": "v{version}" }
+  }
+}

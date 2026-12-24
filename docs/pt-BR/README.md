@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-359 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+360 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (595 das 608 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (598 das 611 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -659,7 +659,7 @@ aqui.
 | <img src="../../apps/optistack/icon.svg" width="48" height="48" alt=""> | [OptiStack](../../apps/optistack) | Controle suplementos e confira interações. |
 | <img src="../../apps/wger/icon.svg" width="48" height="48" alt=""> | [wger](../../apps/wger) | Planeje e acompanhe os seus treinos. |
 
-#### Manufatura (4)
+#### Manufatura (5)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
@@ -667,6 +667,7 @@ aqui.
 | <img src="../../apps/kicad/icon.png" width="48" height="48" alt=""> | [KiCad](../../apps/kicad) | KiCad, no navegador. |
 | <img src="../../apps/manyfold/icon.svg" width="48" height="48" alt=""> | [Manyfold](../../apps/manyfold) | Organiza seus modelos de impressão 3D. |
 | <img src="../../apps/octoprint/icon.svg" width="48" height="48" alt=""> | [OctoPrint](../../apps/octoprint) | A interface web da sua impressora 3D. |
+| <img src="../../apps/thingport/icon.svg" width="48" height="48" alt=""> | [Thingport](../../apps/thingport) | Guarde os seus modelos 3D numa biblioteca. |
 
 #### Gerenciadores de senhas (3)
 

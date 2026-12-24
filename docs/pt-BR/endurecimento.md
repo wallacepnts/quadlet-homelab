@@ -402,6 +402,9 @@ motivo — e se mantém na mão.
 | `super-productivity` | yes | **none** + `User=101:101` |
 | `linkstack` | no | 1 (`net_bind_service`) |
 | `tautulli` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `thingport-postgres` | yes | **none** + `User=70` |
+| `thingport` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `thingport-flaresolverr` | no | **none** |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -2253,6 +2256,10 @@ Um editor estático servido pelo nginx (`docker.io/excalidraw/excalidraw`; o pro
 ### tautulli
 
 Um app Python (`ghcr.io/tautulli/tautulli`, tags `v2.19.2`; porta 8181, `/status`). O `start.sh` da imagem roda `groupmod`/`usermod` e `gosu` como root (`groupmod: cannot lock /etc/group` e `failed switching to "tautulli": operation not permitted` com todas as capabilities tiradas), então a unit põe `Entrypoint=python` e `Exec=Tautulli.py --datadir /config`. Medido (2026-12-19, à mão e pela linha de comando do gerador do Quadlet): assim `DropCapability=ALL`, `ReadOnly=true` com `Tmpfs=/tmp:size=32M` e `UserNS=keep-id:uid=1000,gid=1000` funcionam, com `/config` como único volume. Um `config.ini` com `http_proxy = 1` é semeado: sem ele o app atrás do tsdproxy redireciona para `http://`, onde nada responde (medido em 2026-12-23).
+
+### thingport
+
+Um backend Node com nginx numa imagem só (`ghcr.io/thingport/thingport`, fixada pela tag: a "latest release" do projeto no GitHub é a da ponte do navegador, não a do app, então atualização não é detectada; porta 8080, `/api/health`). O padrão segue o compose do projeto: PostgreSQL 16 e FlareSolverr; o FlareSolverr é a opção `flaresolverr`. Só PostgreSQL (`provider = "postgresql"` no `schema.prisma`), então não há escolha de SQLite; a imagem também sabe rodar o próprio PostgreSQL 18, que não é oferecido. Medido (2026-12-24, à mão): o entrypoint roda `adduser` e `su-exec`, então como root precisa de `CHOWN`, `SETUID` e `SETGID`, e com `ReadOnly=true` não sobe. Com `UserNS=keep-id:uid=1000,gid=1000`, `Entrypoint=/sbin/tini` e o `thingport-run.sh` direto, aceita `DropCapability=ALL` e `ReadOnly=true`; o custo é não poder mudar o `UPLOAD_MAX_MB` (o nginx fica com os 512 MB gravados na imagem). FlareSolverr como no app dele.
 
 ### duplicati
 
