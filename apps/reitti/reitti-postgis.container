@@ -1,0 +1,37 @@
+[Unit]
+Description=Reitti PostgreSQL (PostGIS)
+
+[Container]
+Image=docker.io/postgis/postgis:17-3.5-alpine
+ContainerName=reitti-postgis
+
+Network=reitti-net.network
+NetworkAlias=postgis
+
+EnvironmentFile=%h/.config/containers/env/reitti-postgis.env
+Secret=reitti-db-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/reitti/postgis:/var/lib/postgresql/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=70
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -U reitti -d reittidb
+HealthInterval=5s
+HealthTimeout=5s
+HealthRetries=12
+HealthStartPeriod=10s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

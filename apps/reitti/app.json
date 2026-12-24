@@ -1,0 +1,63 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Reitti",
+  "short_desc": {
+    "en": "Your location history, with visits, trips and places.",
+    "pt": "Seu histórico de localização, com visitas, trajetos e lugares."
+  },
+  "description": {
+    "en": "Keeps your location history on your own server and turns GPS points into a timeline of visits and trips, with the places you frequent, transport modes and statistics. It receives positions from apps such as OwnTracks, GPSLogger and Overland, imports GPX, GeoJSON and Google Takeout, and shares live location. Containers: the app, PostGIS, Redis and a map tile cache",
+    "pt": "Guarda o seu histórico de localização no seu servidor e transforma pontos de GPS numa linha do tempo de visitas e trajetos, com os lugares que você frequenta, meios de transporte e estatísticas. Recebe posições de apps como OwnTracks, GPSLogger e Overland, importa GPX, GeoJSON e o Google Takeout e compartilha a localização ao vivo. Containers: o app, o PostGIS, o Redis e um cache de mapas"
+  },
+  "author": "dedicatedcode",
+  "website": "https://www.dedicatedcode.com/projects/reitti/",
+  "source": "https://github.com/dedicatedcode/reitti",
+  "docs": "https://www.dedicatedcode.com/projects/reitti/latest/",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64"],
+  "category": "Maps & GPS",
+  "secrets": { "reitti-db-password": "rand-hex 32" },
+  "config": {
+    "reitti.env.example": "%h/.config/containers/env/reitti.env",
+    "reitti-postgis.env.example": "%h/.config/containers/env/reitti-postgis.env"
+  },
+  "options": {
+    "tiles": {
+      "question": {
+        "en": "Cache the map tiles on the server?",
+        "pt": "Guardar os mapas em cache no servidor?"
+      },
+      "default": "on",
+      "values": {
+        "on": {
+          "label": {
+            "en": "Yes: the map is fetched through your server and kept (what the project's compose does, the default)",
+            "pt": "Sim: os mapas passam pelo seu servidor e ficam guardados (o que o compose do projeto faz, o padrão)"
+          },
+          "units": ["reitti-tile-cache"]
+        },
+        "off": {
+          "label": {
+            "en": "No: one container fewer, and each browser fetches the map tiles itself",
+            "pt": "Não: um container a menos, e cada navegador busca os mapas direto"
+          }
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "reitti": { "upstream": "dedicatedcode/reitti", "image": "{version}" },
+    "reitti-postgis": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "reitti", "database": "reittidb", "password": "reitti-db-password" }
+    },
+    "reitti-redis": { "upstream": "-", "db": { "kind": "redis" } },
+    "reitti-tile-cache": {
+      "upstream": "dedicatedcode/reitti",
+      "image": "{version}",
+      "title": { "en": "Map cache", "pt": "Cache de mapas" }
+    }
+  }
+}
