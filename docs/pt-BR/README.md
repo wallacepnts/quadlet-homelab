@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-365 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+367 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (607 das 620 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (611 das 624 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -347,7 +347,7 @@ aqui.
 | <img src="../../apps/filebrowser/icon.svg" width="48" height="48" alt=""> | [FileBrowser Quantum](../../apps/filebrowser) | Um gerenciador de arquivos no navegador. |
 | <img src="../../apps/folderhost/icon.svg" width="48" height="48" alt=""> | [FolderHost](../../apps/folderhost) | Um gerenciador de arquivos web com usuários e permissões. |
 
-#### Gestão de documentos (16)
+#### Gestão de documentos (17)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
@@ -359,6 +359,7 @@ aqui.
 | <img src="../../apps/paperless-ngx/icon.svg" width="48" height="48" alt=""> | [Paperless-ngx](../../apps/paperless-ngx) | Digitalize e pesquise os seus documentos de papel. |
 | <img src="../../apps/papra/icon.svg" width="48" height="48" alt=""> | [Papra](../../apps/papra) | Um arquivo minimalista para seus documentos. |
 | <img src="../../apps/savapage/icon.png" width="48" height="48" alt=""> | [SavaPage](../../apps/savapage) | Um portal de impressão: fila web, cotas e contabilidade. |
+| <img src="../../apps/snapotter/icon.png" width="48" height="48" alt=""> | [SnapOtter](../../apps/snapotter) | Converta e edite PDFs, imagens, vídeos e áudios. |
 | <img src="../../apps/stirling-pdf/icon.svg" width="48" height="48" alt=""> | [Stirling-PDF](../../apps/stirling-pdf) | Edite e converta arquivos PDF. |
 
 ##### E-books (7)
@@ -686,11 +687,12 @@ aqui.
 | --- | --- | --- |
 | <img src="../../apps/frigate/icon.svg" width="48" height="48" alt=""> | [Frigate](../../apps/frigate) | Um gravador de câmeras de segurança que reconhece pessoas e objetos. |
 
-#### Organização de viagens (1)
+#### Organização de viagens (2)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
 | <img src="../../apps/adventurelog/icon.svg" width="48" height="48" alt=""> | [AdventureLog](../../apps/adventurelog) | Um diário de viagens para os seus roteiros e lugares. |
+| <img src="../../apps/trek/icon.svg" width="48" height="48" alt=""> | [TREK](../../apps/trek) | Planeje viagens em grupo. |
 
 ### Web e publicação
 

@@ -1,0 +1,21 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "TREK",
+  "short_desc": { "en": "Plan trips together.", "pt": "Planeje viagens em grupo." },
+  "description": {
+    "en": "A travel planner for groups: day by day itineraries on the map, bookings, budget, packing lists, journal and documents, edited together in real time and usable offline. One container, with SQLite",
+    "pt": "Um planejador de viagens em grupo: roteiro dia a dia no mapa, reservas, orçamento, listas de bagagem, diário e documentos, editados juntos em tempo real e usáveis sem internet. Um container, com SQLite"
+  },
+  "author": "liketrek",
+  "source": "https://github.com/liketrek/TREK",
+  "docs": "https://github.com/liketrek/TREK/wiki",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Travel Organization",
+  "secrets": { "trek-admin-password": "rand-alnum 24", "trek-encryption-key": "rand-hex 32" },
+  "config": { "trek.env.example": "%h/.config/containers/env/trek.env" },
+  "login": { "user": "admin@trek.local", "password": "trek-admin-password" },
+  "icon": { "bg": "#0f172a" },
+  "backup": { "mode": "stop" },
+  "units": { "trek": { "upstream": "liketrek/TREK" } }
+}

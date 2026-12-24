@@ -414,6 +414,10 @@ motivo — e se mantém na mão.
 | `ryot` | yes | 1 (`net_bind_service`) |
 | `filerun-mariadb` | yes | **none** + `User=999` |
 | `filerun` | no | 1 (`net_bind_service`) + `UserNS=keep-id:uid=1001,gid=1001` |
+| `snapotter-postgres` | yes | **none** + `User=70` |
+| `snapotter-redis` | yes | **none** + `User=999` |
+| `snapotter` | yes | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
+| `trek` | yes | 4 (`chown`, `kill`, `setgid`, `setuid`) |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -2281,6 +2285,14 @@ A imagem já roda com usuário próprio (`ryot`, uid 1001) e não guarda arquivo
 ### filerun
 
 Proprietário: medido só até a tela de licença do instalador. O app roda com o usuário da própria imagem (`filerun`, uid 1001) por `UserNS=keep-id`, então `user-files` continua sendo sua. `NET_BIND_SERVICE` é necessário: o binário `httpd` traz essa capability no arquivo e sem ela falha com `Operation not permitted`. Sem `ReadOnly=true`: o entrypoint grava ajustes do PHP em `/etc/php/conf.d` a cada subida. A imagem é fixada por digest (só há `latest`), mas o FileRun em si é baixado na primeira subida, na versão que estiver valendo. O MariaDB é o 12.3.4, a versão de longo prazo que sucede o 12.2 do compose oficial. O Elasticsearch e o Tika, que o guia acrescenta para a busca no conteúdo, ficaram de fora.
+
+### snapotter
+
+`ReadOnly=true` funciona, com `Tmpfs` em `/tmp` e as pastas de dados e de trabalho montadas. O app começa como root e baixa para o próprio usuário, então mantém as capabilities do compose oficial: `CHOWN`, `SETUID`, `SETGID`, `DAC_OVERRIDE`, `FOWNER` e `KILL`. O PostgreSQL roda com o uid 70 e o Redis com o uid 999, sem nenhuma. O banco tem dois papéis, como no compose oficial: o dono roda as migrações e cria o `snapotter_app`, que o app usa; aqui todas as senhas são geradas. O PostgreSQL 17 e o Redis 8 seguem esse compose.
+
+### trek
+
+O compose oficial já vem endurecido, e é o que roda aqui: `ReadOnly=true`, `DropCapability=ALL` mais `CHOWN`, `SETUID`, `SETGID` e `KILL`, as quatro que o entrypoint precisa para começar como root e baixar para `node`. SQLite, o padrão do projeto; o PostgreSQL é uma opção do projeto que não é oferecida aqui. Medido com as migrações, o login do administrador e uma viagem criada.
 
 ### scrob
 

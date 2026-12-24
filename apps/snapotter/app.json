@@ -1,0 +1,45 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "SnapOtter",
+  "short_desc": {
+    "en": "Convert and edit PDFs, images, video and audio.",
+    "pt": "Converta e edite PDFs, imagens, vídeos e áudios."
+  },
+  "description": {
+    "en": "A file toolkit in the browser: compress, convert and edit PDFs, images, video and audio, with OCR, background removal and transcription running on this machine, and pipelines that chain the steps. A large image. Containers: the app, PostgreSQL and Redis",
+    "pt": "Um canivete de arquivos no navegador: comprime, converte e edita PDFs, imagens, vídeos e áudios, com OCR, remoção de fundo e transcrição rodando neste computador, e fluxos que encadeiam os passos. A imagem é grande. Containers: o app, o PostgreSQL e o Redis"
+  },
+  "author": "snapotter-hq",
+  "website": "https://snapotter.com",
+  "source": "https://github.com/snapotter-hq/SnapOtter",
+  "docs": "https://docs.snapotter.com",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Document Management",
+  "secrets": {
+    "snapotter-admin-password": "rand-alnum 24",
+    "snapotter-db-password": "rand-hex 32",
+    "snapotter-app-db-password": "rand-hex 32",
+    "snapotter-redis-password": "rand-hex 32"
+  },
+  "config": {
+    "snapotter.env.example": "%h/.config/containers/env/snapotter.env",
+    "snapotter-postgres.env.example": "%h/.config/containers/env/snapotter-postgres.env"
+  },
+  "login": { "user": "admin", "password": "snapotter-admin-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "snapotter": { "upstream": "snapotter-hq/SnapOtter" },
+    "snapotter-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "snapotter",
+        "database": "snapotter",
+        "password": "snapotter-db-password"
+      }
+    },
+    "snapotter-redis": { "upstream": "-" }
+  }
+}

@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-365 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+367 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (607 of the 620 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (611 of the 624 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -346,7 +346,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/filebrowser/icon.svg" width="48" height="48" alt=""> | [FileBrowser Quantum](./apps/filebrowser) | A file manager in your browser. |
 | <img src="./apps/folderhost/icon.svg" width="48" height="48" alt=""> | [FolderHost](./apps/folderhost) | A web file manager with users and permissions. |
 
-#### Document Management (16)
+#### Document Management (17)
 
 | Logo | Application | Description |
 | --- | --- | --- |
@@ -358,6 +358,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/paperless-ngx/icon.svg" width="48" height="48" alt=""> | [Paperless-ngx](./apps/paperless-ngx) | Scan and search your paper documents. |
 | <img src="./apps/papra/icon.svg" width="48" height="48" alt=""> | [Papra](./apps/papra) | A minimalist archive for your documents. |
 | <img src="./apps/savapage/icon.png" width="48" height="48" alt=""> | [SavaPage](./apps/savapage) | A print portal: web print queue, quotas and accounting. |
+| <img src="./apps/snapotter/icon.png" width="48" height="48" alt=""> | [SnapOtter](./apps/snapotter) | Convert and edit PDFs, images, video and audio. |
 | <img src="./apps/stirling-pdf/icon.svg" width="48" height="48" alt=""> | [Stirling-PDF](./apps/stirling-pdf) | Edit and convert PDF files. |
 
 ##### E-books (7)
@@ -685,11 +686,12 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | --- | --- | --- |
 | <img src="./apps/frigate/icon.svg" width="48" height="48" alt=""> | [Frigate](./apps/frigate) | A security camera recorder that spots people and objects. |
 
-#### Travel Organization (1)
+#### Travel Organization (2)
 
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/adventurelog/icon.svg" width="48" height="48" alt=""> | [AdventureLog](./apps/adventurelog) | A travel log for your trips and places. |
+| <img src="./apps/trek/icon.svg" width="48" height="48" alt=""> | [TREK](./apps/trek) | Plan trips together. |
 
 ### Web & publishing
 

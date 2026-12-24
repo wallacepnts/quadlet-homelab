@@ -1,0 +1,57 @@
+[Unit]
+Description=SnapOtter
+After=snapotter-postgres.service snapotter-redis.service
+Requires=snapotter-postgres.service snapotter-redis.service
+
+[Container]
+Image=docker.io/snapotter/snapotter
+ContainerName=snapotter
+Exec=-c "export DATABASE_URL=\"postgres://snapotter_app:$$APP_DB_PASSWORD@db:5432/snapotter\" DATABASE_MIGRATION_URL=\"postgres://snapotter:$$DB_PASSWORD@db:5432/snapotter\" REDIS_URL=\"redis://:$$REDIS_PASSWORD@redis:6379\"; exec entrypoint.sh ./node_modules/.bin/tsx --import ./src/tracing.ts --import ./src/instrument.ts src/index.ts"
+Entrypoint=/bin/sh
+
+Network=tsdproxy-net.network
+Network=snapotter-net.network
+PublishPort=1349:1349
+
+EnvironmentFile=%h/.config/containers/env/snapotter.env
+Secret=snapotter-admin-password,type=env,target=DEFAULT_PASSWORD
+Secret=snapotter-db-password,type=env,target=DB_PASSWORD
+Secret=snapotter-app-db-password,type=env,target=APP_DB_PASSWORD
+Secret=snapotter-redis-password,type=env,target=REDIS_PASSWORD
+
+Volume=%h/.config/containers/volumes/snapotter/data:/data:Z
+Volume=%h/.config/containers/volumes/snapotter/workspace:/tmp/workspace:Z
+
+ShmSize=2g
+
+ReadOnly=true
+Tmpfs=/tmp:size=1G
+DropCapability=ALL
+AddCapability=CHOWN
+AddCapability=SETUID
+AddCapability=SETGID
+AddCapability=DAC_OVERRIDE
+AddCapability=FOWNER
+AddCapability=KILL
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:1349/api/v1/health || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=120s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=snapotter
+Label=tsdproxy.port.web=443/https:1349/http
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

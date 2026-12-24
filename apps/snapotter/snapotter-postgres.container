@@ -1,0 +1,37 @@
+[Unit]
+Description=SnapOtter PostgreSQL
+
+[Container]
+Image=docker.io/library/postgres:17.12-alpine3.24
+ContainerName=snapotter-postgres
+
+Network=snapotter-net.network
+NetworkAlias=db
+
+EnvironmentFile=%h/.config/containers/env/snapotter-postgres.env
+Secret=snapotter-db-password,type=env,target=POSTGRES_PASSWORD
+
+Volume=%h/.config/containers/volumes/snapotter/postgres:/var/lib/postgresql/data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+Tmpfs=/var/run/postgresql:size=16M
+DropCapability=ALL
+User=70
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL pg_isready -d snapotter -U snapotter
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=15s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

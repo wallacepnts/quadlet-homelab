@@ -1,0 +1,5 @@
+[Unit]
+Description=SnapOtter network
+
+[Network]
+NetworkName=snapotter-net

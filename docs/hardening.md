@@ -413,6 +413,10 @@ and is maintained by hand.
 | `ryot` | yes | 1 (`net_bind_service`) |
 | `filerun-mariadb` | yes | **none** + `User=999` |
 | `filerun` | no | 1 (`net_bind_service`) + `UserNS=keep-id:uid=1001,gid=1001` |
+| `snapotter-postgres` | yes | **none** + `User=70` |
+| `snapotter-redis` | yes | **none** + `User=999` |
+| `snapotter` | yes | 6 (`chown`, `dac_override`, `fowner`, `kill`, `setgid`, `setuid`) |
+| `trek` | yes | 4 (`chown`, `kill`, `setgid`, `setuid`) |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -2281,6 +2285,14 @@ The image already runs as its own user (`ryot`, uid 1001) and keeps no files out
 ### filerun
 
 Proprietary: measured only up to the installer's license screen. The app runs as the image's own user (`filerun`, uid 1001) through `UserNS=keep-id`, so `user-files` stays yours. `NET_BIND_SERVICE` is needed: the `httpd` binary carries that file capability and fails with `Operation not permitted` without it. No `ReadOnly=true`: the entrypoint writes PHP settings under `/etc/php/conf.d` at every start. The image is pinned by digest (only `latest` is published), but FileRun itself is downloaded on the first start, at whatever version is current. MariaDB is 12.3.4, the long-term release after the 12.2 in the official compose. Elasticsearch and Tika, which the guide adds for full-text search, are left out.
+
+### snapotter
+
+`ReadOnly=true` works, with `Tmpfs` on `/tmp` and the data and work folders mounted. The app starts as root and drops to its own user, so it keeps the capabilities of the official compose: `CHOWN`, `SETUID`, `SETGID`, `DAC_OVERRIDE`, `FOWNER` and `KILL`. PostgreSQL runs as uid 70 and Redis as uid 999, with none. The database has two roles, as in the official compose: the owner runs the migrations and creates `snapotter_app`, which the app uses; here all passwords are generated. PostgreSQL 17 and Redis 8 follow that compose.
+
+### trek
+
+The official compose already hardens it, and that is what runs here: `ReadOnly=true`, `DropCapability=ALL` plus `CHOWN`, `SETUID`, `SETGID` and `KILL`, the four the entrypoint needs to start as root and drop to `node`. SQLite, the project's default; PostgreSQL is an option of the project that is not offered here. Measured with the migrations, the administrator's login and a trip created.
 
 ### scrob
 
