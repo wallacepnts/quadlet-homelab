@@ -1,0 +1,5 @@
+[Unit]
+Description=Jitsi Meet network
+
+[Network]
+NetworkName=jitsi-meet-net

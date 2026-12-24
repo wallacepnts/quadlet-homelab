@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-371 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+372 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (624 of the 638 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (628 of the 642 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -459,7 +459,11 @@ Leap 15's problem — it publishes no container image and was not measured here.
 
 ### Communication
 
-#### Communication (13)
+#### Communication (14)
+
+| Logo | Application | Description |
+| --- | --- | --- |
+| <img src="./apps/jitsi-meet/icon.svg" width="48" height="48" alt=""> | [Jitsi Meet](./apps/jitsi-meet) | Video meetings in the browser, on your own server. |
 
 ##### Chat & Team Messaging (5)
 

@@ -1,0 +1,59 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Jitsi Meet",
+  "short_desc": {
+    "en": "Video meetings in the browser, on your own server.",
+    "pt": "Reuniões por vídeo no navegador, no seu servidor."
+  },
+  "description": {
+    "en": "Video conferences with screen sharing, chat, lobby and breakout rooms, from the browser or the mobile apps, with no account to take part. The page goes through the tailnet; audio and video go straight to this machine over UDP 10000. Containers: web, Prosody, Jicofo and the video bridge",
+    "pt": "Videoconferências com compartilhamento de tela, chat, sala de espera e salas separadas, pelo navegador ou pelos apps de celular, sem conta para participar. A página passa pela tailnet; o áudio e o vídeo vão direto para esta máquina por UDP 10000. Containers: web, Prosody, Jicofo e a ponte de vídeo"
+  },
+  "author": "Jitsi",
+  "website": "https://jitsi.org",
+  "source": "https://github.com/jitsi/docker-jitsi-meet",
+  "docs": "https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-docker",
+  "license": "Apache-2.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Communication",
+  "requires_https": true,
+  "secrets": {
+    "jitsi-meet-jicofo-password": "rand-hex 16",
+    "jitsi-meet-jvb-password": "rand-hex 16",
+    "jitsi-meet-admin-password": "rand-alnum 20"
+  },
+  "config": { "jitsi-meet.env.example": "%h/.config/containers/env/jitsi-meet.env" },
+  "login": { "user": "admin", "password": "jitsi-meet-admin-password" },
+  "options": {
+    "auth": {
+      "question": { "en": "Ask for a login to open a room?", "pt": "Pedir login para abrir uma sala?" },
+      "default": "off",
+      "values": {
+        "off": {
+          "label": {
+            "en": "No: whoever reaches the page opens rooms (the default)",
+            "pt": "Não: quem chega à página abre salas (o padrão)"
+          }
+        },
+        "on": {
+          "label": {
+            "en": "Yes: an account opens the room and guests join after it",
+            "pt": "Sim: uma conta abre a sala e os convidados entram depois"
+          }
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "jitsi-meet": { "upstream": "jitsi/docker-jitsi-meet", "image": "{version}" },
+    "jitsi-meet-prosody": { "upstream": "jitsi/docker-jitsi-meet", "image": "{version}", "title": "Prosody" },
+    "jitsi-meet-jicofo": { "upstream": "jitsi/docker-jitsi-meet", "image": "{version}", "title": "Jicofo" },
+    "jitsi-meet-jvb": {
+      "upstream": "jitsi/docker-jitsi-meet",
+      "image": "{version}",
+      "title": { "en": "Video bridge", "pt": "Ponte de vídeo" }
+    }
+  }
+}

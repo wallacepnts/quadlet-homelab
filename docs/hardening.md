@@ -177,6 +177,10 @@ and is maintained by hand.
 | `it-tools` | yes | 1 (`net_bind_service`) + `User=101` |
 | `jellydash` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `jellydash-mariadb` | yes | **none** + `User=999` |
+| `jitsi-meet` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `jitsi-meet-jicofo` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `jitsi-meet-jvb` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `jitsi-meet-prosody` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `karakeep` | yes | **none** |
 | `karakeep-chrome` | yes | **none** |
 | `gimp` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
@@ -2295,6 +2299,10 @@ On the host's network (`Network=host`), which is what lets it see the LAN. No ca
 ### open-notebook
 
 Both containers run with `ReadOnly=true` and no capability. The app (API, worker and web page under supervisord) stays root inside, with `Tmpfs` on `/tmp` and `/var/log/supervisor`; SurrealDB runs as uid 65532, the image's own, and has no shell, so its health check is `surreal is-ready`. Measured with the migrations, a login, a notebook with a text source and a restart. The official compose ships `root:root` and the floating tags `v2` and `v1-latest`; here the passwords are generated and the versions pinned. The opt-in Docling and local Crawl4AI runtimes install packages into the image at start, so they do not work with the read-only root.
+
+### jitsi-meet
+
+The four containers of the official compose, all with a read-only root and no capabilities, as the images' uid 1000 through `UserNS=keep-id`, with `/run` (exec, for s6) and `/tmp` on tmpfs. The web page goes through the tailnet proxy; the video bridge publishes UDP 10000 on the host, and before each start the unit writes this machine's tailscale and LAN addresses to `JVB_ADVERTISE_IPS`. Jicofo's health check asks `/about/version`: `/about/health` answers 404 unless health checks are turned on. The login to open rooms is an install option, off as in the project's env file. Jibri (recording), Jigasi (phone) and Etherpad are separate compose files upstream and are not included.
 
 ### reitti
 

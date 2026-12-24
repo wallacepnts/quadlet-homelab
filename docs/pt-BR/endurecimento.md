@@ -177,6 +177,10 @@ motivo — e se mantém na mão.
 | `it-tools` | yes | 1 (`net_bind_service`) + `User=101` |
 | `jellydash` | no | 6 (`chown`, `dac_override`, `fowner`, `net_bind_service`, `setgid`, `setuid`) |
 | `jellydash-mariadb` | yes | **none** + `User=999` |
+| `jitsi-meet` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `jitsi-meet-jicofo` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `jitsi-meet-jvb` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `jitsi-meet-prosody` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `karakeep` | yes | **none** |
 | `karakeep-chrome` | yes | **none** |
 | `gimp` | yes | 5 (`chown`, `dac_override`, `fowner`, `setgid`, `setuid`) |
@@ -2295,6 +2299,10 @@ Na rede do host (`Network=host`), que é o que o deixa enxergar a LAN. Nenhuma c
 ### open-notebook
 
 Os dois containers rodam com `ReadOnly=true` e nenhuma capability. O app (API, worker e página sob o supervisord) continua root por dentro, com `Tmpfs` em `/tmp` e `/var/log/supervisor`; o SurrealDB roda com o uid 65532, o da própria imagem, e não tem shell, por isso a checagem de saúde é `surreal is-ready`. Medido com as migrações, um login, um caderno com uma fonte de texto e um reinício. O compose oficial vem com `root:root` e as tags flutuantes `v2` e `v1-latest`; aqui as senhas são geradas e as versões fixadas. Os extras opcionais Docling e Crawl4AI local instalam pacotes na imagem ao subir, então não funcionam com a raiz somente leitura.
+
+### jitsi-meet
+
+Os quatro containers do compose oficial, todos com raiz somente leitura e sem capabilities, como o uid 1000 das imagens pelo `UserNS=keep-id`, com `/run` (exec, por causa do s6) e `/tmp` em tmpfs. A página passa pelo proxy da tailnet; a ponte de vídeo publica a UDP 10000 no host, e antes de cada início a unit grava em `JVB_ADVERTISE_IPS` os endereços do Tailscale e da rede local desta máquina. A verificação de saúde do Jicofo consulta `/about/version`: o `/about/health` responde 404 sem as checagens de saúde ligadas. O login para abrir salas é uma opção de instalação, desligada como no arquivo de ambiente do projeto. Jibri (gravação), Jigasi (telefone) e Etherpad são composes separados no projeto e não entram.
 
 ### reitti
 

@@ -1,0 +1,3 @@
+**Primeiro acesso**: abra o endereço da tailnet, digite o nome de uma sala e compartilhe o link. Câmera e microfone só funcionam com HTTPS (ou em `http://localhost:8459` nesta máquina). Com a opção de login, abra salas com `admin` e a senha mostrada nesta página; sem a opção essa senha não é usada.
+
+**Áudio e vídeo** vão para esta máquina por UDP 10000, por fora do proxy da tailnet. Os endereços anunciados são o do Tailscale e o da rede local desta máquina, então as pessoas precisam estar na sua tailnet ou rede. Libere a 10000/udp no firewall. Uma chamada entre duas pessoas vai direto entre elas.

@@ -1,0 +1,46 @@
+[Unit]
+Description=Jitsi Meet
+After=jitsi-meet-prosody.service jitsi-meet-jicofo.service jitsi-meet-jvb.service
+Requires=jitsi-meet-prosody.service jitsi-meet-jicofo.service jitsi-meet-jvb.service
+
+[Container]
+Image=ghcr.io/jitsi/web
+ContainerName=jitsi-meet
+
+Network=tsdproxy-net.network
+Network=jitsi-meet-net.network
+PublishPort=8459:8000
+
+EnvironmentFile=%h/.config/containers/env/jitsi-meet.env
+
+Volume=%h/.config/containers/volumes/jitsi-meet/web:/config:Z
+Volume=%h/.config/containers/volumes/jitsi-meet/storage/web:/storage:Z
+
+ReadOnly=true
+Tmpfs=/run:size=32M,mode=1777,exec
+Tmpfs=/tmp:size=64M
+Tmpfs=/usr/share/jitsi-meet/transcripts:size=16M
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8000/ || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+Label=tsdproxy.enable=true
+Label=tsdproxy.autodetect=true
+Label=tsdproxy.name=jitsi-meet
+Label=tsdproxy.port.web=443/https:8000/http
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

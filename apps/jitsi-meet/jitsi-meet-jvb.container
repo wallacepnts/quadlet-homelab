@@ -1,0 +1,41 @@
+[Unit]
+Description=Jitsi Meet video bridge
+After=jitsi-meet-prosody.service
+Requires=jitsi-meet-prosody.service
+
+[Container]
+Image=ghcr.io/jitsi/jvb
+ContainerName=jitsi-meet-jvb
+
+Network=jitsi-meet-net.network
+PublishPort=10000:10000/udp
+
+EnvironmentFile=%t/jitsi-meet-ips.env
+EnvironmentFile=%h/.config/containers/env/jitsi-meet.env
+Secret=jitsi-meet-jvb-password,type=env,target=JVB_AUTH_PASSWORD
+
+Volume=%h/.config/containers/volumes/jitsi-meet/jvb:/config:Z
+
+ReadOnly=true
+Tmpfs=/run:size=32M,mode=1777,exec
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=512
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080/about/health || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=5
+HealthStartPeriod=60s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+ExecStartPre=/bin/sh -c 'ts=$$(tailscale ip -4 2>/dev/null | head -n1); lan=$$(ip -4 -o route get 1.1.1.1 2>/dev/null | grep -oE "src [0-9.]+" | cut -c5-); echo JVB_ADVERTISE_IPS=$$(echo $$ts $$lan | tr " " ,) > %t/jitsi-meet-ips.env'
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target
