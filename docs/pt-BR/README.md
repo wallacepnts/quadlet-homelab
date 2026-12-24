@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-362 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+363 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (601 das 614 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (603 das 616 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -830,7 +830,7 @@ aqui.
 | --- | --- | --- |
 | <img src="../../apps/nginx/icon.svg" width="48" height="48" alt=""> | [nginx](../../apps/nginx) | Um servidor web para arquivos estáticos. |
 
-#### IA generativa (8)
+#### IA generativa (9)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
@@ -840,6 +840,7 @@ aqui.
 | <img src="../../apps/hermes-agent/icon.svg" width="48" height="48" alt=""> | [Hermes Agent](../../apps/hermes-agent) | Um assistente de IA pessoal. |
 | <img src="../../apps/librechat/icon.svg" width="48" height="48" alt=""> | [LibreChat](../../apps/librechat) | Uma interface de chat para vários provedores de IA, num lugar só. |
 | <img src="../../apps/ollama/icon.svg" width="48" height="48" alt=""> | [Ollama](../../apps/ollama) | Rode grandes modelos de linguagem na sua própria máquina. |
+| <img src="../../apps/open-notebook/icon.svg" width="48" height="48" alt=""> | [Open Notebook](../../apps/open-notebook) | Estude seus documentos com IA, como no NotebookLM. |
 | <img src="../../apps/openwebui/icon.svg" width="48" height="48" alt=""> | [Open WebUI](../../apps/openwebui) | Uma interface de chat para modelos de IA. |
 | <img src="../../apps/overtchat/icon.svg" width="48" height="48" alt=""> | [OvertChat](../../apps/overtchat) | Um chat auto-hospedado mais simples para os seus modelos. |
 

@@ -408,6 +408,8 @@ motivo — e se mantém na mão.
 | `scrob-postgres` | yes | **none** + `User=70` |
 | `scrob` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `lan-orangutan` | yes | **none** |
+| `open-notebook-surrealdb` | yes | **none** + `User=65532` |
+| `open-notebook` | yes | **none** |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -2263,6 +2265,10 @@ Um app Python (`ghcr.io/tautulli/tautulli`, tags `v2.19.2`; porta 8181, `/status
 ### lan-orangutan
 
 Na rede do host (`Network=host`), que é o que o deixa enxergar a LAN. Nenhuma capability: o Podman sem root não dá socket bruto no namespace de rede do host, com ou sem `NET_RAW`/`NET_ADMIN` (o nmap falha com `Couldn't open a raw socket`), então `NMAP_UNPRIVILEGED=1` faz a varredura por conexão, e o MAC e o fabricante vêm da tabela de vizinhos. `ReadOnly=true` com `Tmpfs=/tmp` funciona, com a senha como variável: como arquivo em `/run/secrets`, o `crun` não conseguiu criar o ponto de montagem. Medido com a varredura de uma /24 doméstica. A porta é 8291 porque a padrão do projeto, 291, é privilegiada.
+
+### open-notebook
+
+Os dois containers rodam com `ReadOnly=true` e nenhuma capability. O app (API, worker e página sob o supervisord) continua root por dentro, com `Tmpfs` em `/tmp` e `/var/log/supervisor`; o SurrealDB roda com o uid 65532, o da própria imagem, e não tem shell, por isso a checagem de saúde é `surreal is-ready`. Medido com as migrações, um login, um caderno com uma fonte de texto e um reinício. O compose oficial vem com `root:root` e as tags flutuantes `v2` e `v1-latest`; aqui as senhas são geradas e as versões fixadas. Os extras opcionais Docling e Crawl4AI local instalam pacotes na imagem ao subir, então não funcionam com a raiz somente leitura.
 
 ### scrob
 

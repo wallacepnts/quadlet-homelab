@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-362 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+363 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (601 of the 614 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (603 of the 616 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -829,7 +829,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | --- | --- | --- |
 | <img src="./apps/nginx/icon.svg" width="48" height="48" alt=""> | [nginx](./apps/nginx) | A web server for static files. |
 
-#### Generative AI (8)
+#### Generative AI (9)
 
 | Logo | Application | Description |
 | --- | --- | --- |
@@ -839,6 +839,7 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/hermes-agent/icon.svg" width="48" height="48" alt=""> | [Hermes Agent](./apps/hermes-agent) | A personal AI assistant. |
 | <img src="./apps/librechat/icon.svg" width="48" height="48" alt=""> | [LibreChat](./apps/librechat) | A chat interface for many AI providers, in one place. |
 | <img src="./apps/ollama/icon.svg" width="48" height="48" alt=""> | [Ollama](./apps/ollama) | Run large language models on your own machine. |
+| <img src="./apps/open-notebook/icon.svg" width="48" height="48" alt=""> | [Open Notebook](./apps/open-notebook) | Study your documents with AI, like NotebookLM. |
 | <img src="./apps/openwebui/icon.svg" width="48" height="48" alt=""> | [Open WebUI](./apps/openwebui) | A chat interface for AI models. |
 | <img src="./apps/overtchat/icon.svg" width="48" height="48" alt=""> | [OvertChat](./apps/overtchat) | A simpler self-hosted chat for your own models. |
 

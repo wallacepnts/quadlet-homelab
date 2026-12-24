@@ -1,0 +1,5 @@
+[Unit]
+Description=Open Notebook network
+
+[Network]
+NetworkName=open-notebook-net

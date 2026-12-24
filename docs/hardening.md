@@ -407,6 +407,8 @@ and is maintained by hand.
 | `scrob-postgres` | yes | **none** + `User=70` |
 | `scrob` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `lan-orangutan` | yes | **none** |
+| `open-notebook-surrealdb` | yes | **none** + `User=65532` |
+| `open-notebook` | yes | **none** |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -2263,6 +2265,10 @@ A Python app (`ghcr.io/tautulli/tautulli`, tags `v2.19.2`; port 8181, `/status`)
 ### lan-orangutan
 
 On the host's network (`Network=host`), which is what lets it see the LAN. No capability at all: rootless Podman gives no raw sockets in the host's network namespace, with or without `NET_RAW`/`NET_ADMIN` (nmap fails with `Couldn't open a raw socket`), so `NMAP_UNPRIVILEGED=1` makes it scan by connecting, and MAC and vendor come from the neighbour table. `ReadOnly=true` with `Tmpfs=/tmp` works, with the password as a variable: as a file under `/run/secrets`, `crun` could not create the mount point. Measured with a scan of a home /24. The port is 8291 because the project's default, 291, is privileged.
+
+### open-notebook
+
+Both containers run with `ReadOnly=true` and no capability. The app (API, worker and web page under supervisord) stays root inside, with `Tmpfs` on `/tmp` and `/var/log/supervisor`; SurrealDB runs as uid 65532, the image's own, and has no shell, so its health check is `surreal is-ready`. Measured with the migrations, a login, a notebook with a text source and a restart. The official compose ships `root:root` and the floating tags `v2` and `v1-latest`; here the passwords are generated and the versions pinned. The opt-in Docling and local Crawl4AI runtimes install packages into the image at start, so they do not work with the read-only root.
 
 ### scrob
 

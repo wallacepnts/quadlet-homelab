@@ -1,0 +1,37 @@
+[Unit]
+Description=Open Notebook SurrealDB
+
+[Container]
+Image=docker.io/surrealdb/surrealdb:v2.7.0
+ContainerName=open-notebook-surrealdb
+Exec=start --log info rocksdb:/mydata/database.db
+
+Network=open-notebook-net.network
+NetworkAlias=db
+
+EnvironmentFile=%h/.config/containers/env/open-notebook-surrealdb.env
+Secret=open-notebook-db-password,type=env,target=SURREAL_PASS
+
+Volume=%h/.config/containers/volumes/open-notebook/surrealdb:/mydata:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+User=65532
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD /surreal is-ready --endpoint http://127.0.0.1:8000
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+HealthStartPeriod=15s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,36 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Open Notebook",
+  "short_desc": {
+    "en": "Study your documents with AI, like NotebookLM.",
+    "pt": "Estude seus documentos com IA, como no NotebookLM."
+  },
+  "description": {
+    "en": "A private alternative to Google's NotebookLM: gather PDFs, links, audio, video and text into notebooks, search them, chat with them, take notes and turn them into podcasts, with the AI provider you choose, including a local one. Containers: the app and SurrealDB",
+    "pt": "Uma alternativa privada ao NotebookLM do Google: junte PDFs, links, áudios, vídeos e textos em cadernos, pesquise, converse com eles, anote e transforme em podcast, com o provedor de IA que você escolher, inclusive um local. Containers: o app e o SurrealDB"
+  },
+  "author": "lfnovo",
+  "website": "https://www.open-notebook.ai",
+  "source": "https://github.com/lfnovo/open-notebook",
+  "docs": "https://github.com/lfnovo/open-notebook/tree/main/docs",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Generative AI",
+  "tags": ["ai", "chat"],
+  "secrets": {
+    "open-notebook-password": "rand-alnum 24",
+    "open-notebook-encryption-key": "rand-hex 32",
+    "open-notebook-db-password": "rand-hex 32"
+  },
+  "config": {
+    "open-notebook.env.example": "%h/.config/containers/env/open-notebook.env",
+    "open-notebook-surrealdb.env.example": "%h/.config/containers/env/open-notebook-surrealdb.env"
+  },
+  "login": { "password": "open-notebook-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "open-notebook": { "upstream": "lfnovo/open-notebook" },
+    "open-notebook-surrealdb": { "upstream": "-" }
+  }
+}
