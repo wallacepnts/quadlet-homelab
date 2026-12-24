@@ -406,6 +406,7 @@ and is maintained by hand.
 | `thingport-flaresolverr` | no | **none** |
 | `scrob-postgres` | yes | **none** + `User=70` |
 | `scrob` | yes | 3 (`chown`, `setgid`, `setuid`) |
+| `lan-orangutan` | yes | **none** |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -2258,6 +2259,10 @@ A static editor served by nginx (`docker.io/excalidraw/excalidraw`; the project 
 ### tautulli
 
 A Python app (`ghcr.io/tautulli/tautulli`, tags `v2.19.2`; port 8181, `/status`). The image's `start.sh` runs `groupmod`/`usermod` and `gosu` as root (`groupmod: cannot lock /etc/group` and `failed switching to "tautulli": operation not permitted` with all capabilities dropped), so the unit sets `Entrypoint=python` and `Exec=Tautulli.py --datadir /config`. Measured (2026-12-19, by hand and through the Quadlet generator's command line): that way `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=32M` and `UserNS=keep-id:uid=1000,gid=1000` all work with `/config` as the only volume. A `config.ini` with `http_proxy = 1` is seeded: without it the app behind tsdproxy redirects to `http://`, which nothing answers (measured 2026-12-23).
+
+### lan-orangutan
+
+On the host's network (`Network=host`), which is what lets it see the LAN. No capability at all: rootless Podman gives no raw sockets in the host's network namespace, with or without `NET_RAW`/`NET_ADMIN` (nmap fails with `Couldn't open a raw socket`), so `NMAP_UNPRIVILEGED=1` makes it scan by connecting, and MAC and vendor come from the neighbour table. `ReadOnly=true` with `Tmpfs=/tmp` works, with the password as a variable: as a file under `/run/secrets`, `crun` could not create the mount point. Measured with a scan of a home /24. The port is 8291 because the project's default, 291, is privileged.
 
 ### scrob
 

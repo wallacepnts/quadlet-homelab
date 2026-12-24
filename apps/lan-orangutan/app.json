@@ -1,0 +1,22 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "LAN Orangutan",
+  "short_desc": { "en": "Find the devices on your network.", "pt": "Descubra os aparelhos da sua rede." },
+  "description": {
+    "en": "Scans your network and lists the devices on it, with address, MAC and manufacturer, keeps the history, lets you name and group them and tells you when something new shows up. It uses the host's network, which is how it sees your devices",
+    "pt": "Varre a sua rede e lista os aparelhos, com endereço, MAC e fabricante, guarda o histórico, deixa dar nome e agrupar e avisa quando aparece algo novo. Usa a rede do host, que é como enxerga os seus aparelhos"
+  },
+  "author": "291-Group",
+  "source": "https://github.com/291-Group/LAN-Orangutan",
+  "docs": "https://github.com/291-Group/LAN-Orangutan#readme",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network Utilities",
+  "tags": ["monitoring"],
+  "secrets": { "lan-orangutan-password": "rand-alnum 20" },
+  "config": { "lan-orangutan.env.example": "%h/.config/containers/env/lan-orangutan.env" },
+  "login": { "password": "lan-orangutan-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "lan-orangutan": { "upstream": "291-Group/LAN-Orangutan" } }
+}

@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-361 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+362 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (600 das 613 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (601 das 614 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -860,13 +860,14 @@ aqui.
 | <img src="../../apps/yggdrasil/icon.svg" width="48" height="48" alt=""> | [Yggdrasil](../../apps/yggdrasil) | Um nó de rede mesh IPv6 cifrada. |
 | <img src="../../apps/zerotier/icon.svg" width="48" height="48" alt=""> | [ZeroTier](../../apps/zerotier) | Um nó ZeroTier para as suas redes virtuais. |
 
-#### Utilitários de rede (11)
+#### Utilitários de rede (12)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
 | <img src="../../apps/authentik/icon.svg" width="48" height="48" alt=""> | [Authentik](../../apps/authentik) | Um servidor de login e de login único. |
 | <img src="../../apps/cups/icon.svg" width="48" height="48" alt=""> | [CUPS](../../apps/cups) | Um servidor de impressão para as impressoras da sua rede. |
 | <img src="../../apps/fcaptcha/icon.svg" width="48" height="48" alt=""> | [FCaptcha](../../apps/fcaptcha) | Um CAPTCHA invisível e auto-hospedado que reconhece agentes de IA. |
+| <img src="../../apps/lan-orangutan/icon.svg" width="48" height="48" alt=""> | [LAN Orangutan](../../apps/lan-orangutan) | Descubra os aparelhos da sua rede. |
 | <img src="../../apps/ldap-auth/icon.svg" width="48" height="48" alt=""> | [LDAP Auth](../../apps/ldap-auth) | Uma página de login e checagem LDAP para o nginx. |
 | <img src="../../apps/librenms/icon.svg" width="48" height="48" alt=""> | [LibreNMS](../../apps/librenms) | Monitoramento de rede por SNMP: aparelhos, gráficos e alertas. |
 | <img src="../../apps/librespeed/icon.svg" width="48" height="48" alt=""> | [LibreSpeed](../../apps/librespeed) | Um teste de velocidade da sua própria rede. |

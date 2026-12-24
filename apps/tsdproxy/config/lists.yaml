@@ -48,3 +48,14 @@
 #     visible: true
 #     label: Homebridge
 #     icon: sh/homebridge
+#
+# LAN Orangutan runs on the host's network too (that is how it sees the LAN):
+#
+# lan-orangutan:
+#   ports:
+#     443/https:
+#       targets:
+#         - http://<tailscale-ip>:8291
+#   dashboard:
+#     visible: true
+#     label: LAN Orangutan

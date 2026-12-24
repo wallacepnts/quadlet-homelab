@@ -2,7 +2,7 @@
 
 **[🇧🇷 Leia em português](./docs/pt-BR/README.md)**
 
-361 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
+362 self-hosted services as [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 units, rootless, one service per folder.
 
 ## Quick start
@@ -111,7 +111,7 @@ The measured state of each container, and what each image refused, is in [`docs/
 
 - **Podman 5.4.2 or newer.** The minimum of the whole repository (rule 23 of the
   conventions); 6.x is what the units are run and verified on. An app whose units use a
-  newer Quadlet key says so, and `qh` checks it before installing. (600 of the 613 units use it,
+  newer Quadlet key says so, and `qh` checks it before installing. (601 of the 614 units use it,
   `Notify=healthy`, which is why 4.x is not supported.)
 - **systemd with a user session** and cgroups v2.
 - **`network-online.target` reached at boot.** Quadlet orders every unit it
@@ -859,13 +859,14 @@ Leap 15's problem — it publishes no container image and was not measured here.
 | <img src="./apps/yggdrasil/icon.svg" width="48" height="48" alt=""> | [Yggdrasil](./apps/yggdrasil) | An encrypted IPv6 mesh network node. |
 | <img src="./apps/zerotier/icon.svg" width="48" height="48" alt=""> | [ZeroTier](./apps/zerotier) | A ZeroTier node for your virtual networks. |
 
-#### Network Utilities (11)
+#### Network Utilities (12)
 
 | Logo | Application | Description |
 | --- | --- | --- |
 | <img src="./apps/authentik/icon.svg" width="48" height="48" alt=""> | [Authentik](./apps/authentik) | A login and single sign-on server. |
 | <img src="./apps/cups/icon.svg" width="48" height="48" alt=""> | [CUPS](./apps/cups) | A print server for the printers of your network. |
 | <img src="./apps/fcaptcha/icon.svg" width="48" height="48" alt=""> | [FCaptcha](./apps/fcaptcha) | A self-hosted invisible CAPTCHA that spots AI agents. |
+| <img src="./apps/lan-orangutan/icon.svg" width="48" height="48" alt=""> | [LAN Orangutan](./apps/lan-orangutan) | Find the devices on your network. |
 | <img src="./apps/ldap-auth/icon.svg" width="48" height="48" alt=""> | [LDAP Auth](./apps/ldap-auth) | A login page and LDAP check for nginx. |
 | <img src="./apps/librenms/icon.svg" width="48" height="48" alt=""> | [LibreNMS](./apps/librenms) | Network monitoring by SNMP: devices, graphs and alerts. |
 | <img src="./apps/librespeed/icon.svg" width="48" height="48" alt=""> | [LibreSpeed](./apps/librespeed) | A speed test of your own network. |
