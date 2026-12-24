@@ -404,6 +404,8 @@ and is maintained by hand.
 | `thingport-postgres` | yes | **none** + `User=70` |
 | `thingport` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `thingport-flaresolverr` | no | **none** |
+| `scrob-postgres` | yes | **none** + `User=70` |
+| `scrob` | yes | 3 (`chown`, `setgid`, `setuid`) |
 | `duplicati` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `plex` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `emby` | yes | 3 (`chown`, `setgid`, `setuid`) |
@@ -2256,6 +2258,10 @@ A static editor served by nginx (`docker.io/excalidraw/excalidraw`; the project 
 ### tautulli
 
 A Python app (`ghcr.io/tautulli/tautulli`, tags `v2.19.2`; port 8181, `/status`). The image's `start.sh` runs `groupmod`/`usermod` and `gosu` as root (`groupmod: cannot lock /etc/group` and `failed switching to "tautulli": operation not permitted` with all capabilities dropped), so the unit sets `Entrypoint=python` and `Exec=Tautulli.py --datadir /config`. Measured (2026-12-19, by hand and through the Quadlet generator's command line): that way `DropCapability=ALL`, `ReadOnly=true` with `Tmpfs=/tmp:size=32M` and `UserNS=keep-id:uid=1000,gid=1000` all work with `/config` as the only volume. A `config.ini` with `http_proxy = 1` is seeded: without it the app behind tsdproxy redirects to `http://`, which nothing answers (measured 2026-12-23).
+
+### scrob
+
+The container starts as root to own the data folder and then drops the backend and the frontend to uid 1000, so it takes `CHOWN`, `SETUID` and `SETGID` over `DropCapability=ALL` and no `User=`. `ReadOnly=true` with `Tmpfs=/tmp` works. Measured with the database migrations, the first account and a restart. PostgreSQL 16 is what the official compose runs; the project has no SQLite support (`asyncpg` is its only driver), and the omnibus image with the database inside is not used.
 
 ### thingport
 

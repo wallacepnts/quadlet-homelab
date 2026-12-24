@@ -496,6 +496,14 @@ def check_keepid_user(folders):
                                  "(keep-id already runs it as that uid, on folders that stay yours)")
 
 
+def check_env_tailnet(folders):
+    """`qh` writes the tailnet where an example says `<your-tailnet>`; `${TAILNET}` would reach the app as it is."""
+    for folder in folders:
+        for f in sorted(folder.rglob("*.env.example")):
+            if any("${TAILNET}" in l for l in f.read_text().splitlines() if not l.lstrip().startswith("#")):
+                error("env", f"{f.relative_to(folder.parent.parent)}: ${{TAILNET}} is not replaced in an env file; write <your-tailnet>")
+
+
 def check_ports(folders):
     uses = defaultdict(list)
     for folder in folders:
@@ -1698,6 +1706,7 @@ def main():
     check_schema()
     check_loopback(folders)
     check_keepid_user(folders)
+    check_env_tailnet(folders)
     uses = check_ports(folders)
     check_manifest(folders)
     check_icons()

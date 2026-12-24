@@ -1,0 +1,37 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Scrob",
+  "short_desc": {
+    "en": "Track the movies and shows you watch.",
+    "pt": "Registre os filmes e séries que você vê."
+  },
+  "description": {
+    "en": "A tracker for movies and shows, like a personal Letterboxd and Trakt: watch history, ratings and lists, synced with Jellyfin, Plex, Emby, Nuvio and Stremio, with metadata from TMDB. Containers: the app and PostgreSQL",
+    "pt": "Um registro de filmes e séries, como um Letterboxd e Trakt pessoal: histórico, notas e listas, sincronizados com Jellyfin, Plex, Emby, Nuvio e Stremio, com dados do TMDB. Containers: o app e o PostgreSQL"
+  },
+  "author": "ellite",
+  "source": "https://github.com/ellite/scrob",
+  "docs": "https://github.com/ellite/scrob#readme",
+  "license": "GPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Media Management",
+  "secrets": {
+    "scrob-db-password": "rand-hex 32",
+    "scrob-secret-key": "rand-hex 32",
+    "scrob-setup-token": "rand-hex 16"
+  },
+  "config": {
+    "scrob.env.example": "%h/.config/containers/env/scrob.env",
+    "scrob-postgres.env.example": "%h/.config/containers/env/scrob-postgres.env"
+  },
+  "login": { "password": "scrob-setup-token" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "scrob": { "upstream": "ellite/scrob" },
+    "scrob-postgres": {
+      "upstream": "-",
+      "db": { "kind": "postgres", "user": "scrob", "database": "scrob", "password": "scrob-db-password" }
+    }
+  }
+}
