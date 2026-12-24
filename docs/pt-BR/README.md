@@ -2,7 +2,7 @@
 
 **[🇺🇸 Read in English](../../README.md)**
 
-369 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
+370 serviços self-hosted como units do [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html),
 rootless, um serviço por pasta.
 
 ## Início rápido
@@ -111,7 +111,7 @@ O estado medido de cada container, e o que cada imagem recusou, está em [`docs/
 
 - **Podman 5.4.2 ou mais novo.** O mínimo do repositório inteiro (regra 23 das
   convenções); é na 6.x que as units são rodadas e verificadas. Um app cujas units usam
-  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (619 das 633 units usam
+  uma chave Quadlet mais nova declara isso, e o `qh` confere antes de instalar. (620 das 634 units usam
   `Notify=healthy`, e por isso a 4.x não é suportada.)
 - **systemd com sessão de usuário** e cgroups v2.
 - **`network-online.target` alcançado no boot.** O Quadlet ordena toda unit que
@@ -867,7 +867,7 @@ aqui.
 | <img src="../../apps/yggdrasil/icon.svg" width="48" height="48" alt=""> | [Yggdrasil](../../apps/yggdrasil) | Um nó de rede mesh IPv6 cifrada. |
 | <img src="../../apps/zerotier/icon.svg" width="48" height="48" alt=""> | [ZeroTier](../../apps/zerotier) | Um nó ZeroTier para as suas redes virtuais. |
 
-#### Utilitários de rede (12)
+#### Utilitários de rede (13)
 
 | Logo | Aplicativo | Descrição |
 | --- | --- | --- |
@@ -882,6 +882,7 @@ aqui.
 | <img src="../../apps/netbox/icon.svg" width="48" height="48" alt=""> | [NetBox](../../apps/netbox) | A fonte da verdade da sua rede e dos seus equipamentos. |
 | <img src="../../apps/smokeping/icon.png" width="48" height="48" alt=""> | [SmokePing](../../apps/smokeping) | Desenha a latência e a perda de pacotes. |
 | <img src="../../apps/speedtest-tracker/icon.svg" width="48" height="48" alt=""> | [Speedtest Tracker](../../apps/speedtest-tracker) | Mede a velocidade da internet ao longo do tempo. |
+| <img src="../../apps/upsnap/icon.png" width="48" height="48" alt=""> | [UpSnap](../../apps/upsnap) | Ligue as máquinas da sua rede pelo navegador. |
 | <img src="../../apps/whoami/icon.svg" width="48" height="48" alt=""> | [whoami](../../apps/whoami) | Mostra a requisição que recebeu: host, IP e cabeçalhos. |
 
 #### Proxy (5)

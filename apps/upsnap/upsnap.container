@@ -1,0 +1,37 @@
+[Unit]
+Description=UpSnap
+
+[Container]
+Image=ghcr.io/seriousm4x/upsnap
+ContainerName=upsnap
+Exec=-c "[ -f /app/pb_data/data.db ] || /app/upsnap superuser create admin@upsnap.local \"$$UPSNAP_ADMIN_PASSWORD\"; exec /app/upsnap serve"
+Entrypoint=/bin/sh
+
+Network=host
+
+EnvironmentFile=%h/.config/containers/env/upsnap.env
+Secret=upsnap-password,type=env,target=UPSNAP_ADMIN_PASSWORD
+
+Volume=%h/.config/containers/volumes/upsnap/data:/app/pb_data:Z
+
+ReadOnly=true
+Tmpfs=/tmp:size=64M
+DropCapability=ALL
+UserNS=keep-id:uid=1000,gid=1000
+PidsLimit=256
+NoNewPrivileges=true
+
+HealthCmd=CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:$${UPSNAP_HTTP_LISTEN##*:}/api/health || exit 1
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=20s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

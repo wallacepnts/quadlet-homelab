@@ -59,3 +59,13 @@
 #   dashboard:
 #     visible: true
 #     label: LAN Orangutan
+#
+# UpSnap runs on the host's network too (that is how the wake packets reach the LAN):
+#
+# upsnap:
+#   ports:
+#     443/https:
+#       targets:
+#         - http://<tailscale-ip>:8457
+#   dashboard:
+#     visible: true

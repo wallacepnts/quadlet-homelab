@@ -338,6 +338,7 @@ motivo — e se mantém na mão.
 | `umbrel` | no | podman default |
 | `umami-postgres` | yes | **none** + `User=70` |
 | `unpackerr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `upsnap` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `whoami` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `jotty` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `thelounge` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -2290,6 +2291,10 @@ Na rede do host (`Network=host`), que é o que o deixa enxergar a LAN. Nenhuma c
 ### open-notebook
 
 Os dois containers rodam com `ReadOnly=true` e nenhuma capability. O app (API, worker e página sob o supervisord) continua root por dentro, com `Tmpfs` em `/tmp` e `/var/log/supervisor`; o SurrealDB roda com o uid 65532, o da própria imagem, e não tem shell, por isso a checagem de saúde é `surreal is-ready`. Medido com as migrações, um login, um caderno com uma fonte de texto e um reinício. O compose oficial vem com `root:root` e as tags flutuantes `v2` e `v1-latest`; aqui as senhas são geradas e as versões fixadas. Os extras opcionais Docling e Crawl4AI local instalam pacotes na imagem ao subir, então não funcionam com a raiz somente leitura.
+
+### upsnap
+
+Raiz somente leitura e sem capabilities, na rede do host (os pacotes de ligar têm de chegar à rede), como o uid 1000 da imagem pelo `UserNS=keep-id`. O compose do projeto acrescenta `NET_RAW` para a varredura do nmap, o acompanhamento de IP e o ping raw: o rootless não dá socket raw na rede do host, então a capability não os faria funcionar (a varredura pede ao nmap um ARP privilegiado e só guarda aparelhos com MAC). O ping usa `UPSNAP_PING_PRIVILEGED=false`, que exige o `net.ipv4.ping_group_range` cobrindo o grupo do usuário.
 
 ### dossier
 

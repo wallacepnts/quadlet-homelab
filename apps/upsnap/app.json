@@ -1,0 +1,24 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "UpSnap",
+  "short_desc": {
+    "en": "Wake the machines on your network from the browser.",
+    "pt": "Ligue as máquinas da sua rede pelo navegador."
+  },
+  "description": {
+    "en": "A dashboard for Wake-on-LAN: register your machines, wake them with one click or on a schedule, see which ones are up, ping their ports and shut them down with a command of your own. It uses the host's network, which is how the wake packets reach your LAN. Network scanning does not work in rootless Podman, so devices are added by hand",
+    "pt": "Um painel de Wake-on-LAN: cadastre as máquinas, ligue com um clique ou com hora marcada, veja quais estão no ar, teste as portas e desligue com um comando seu. Usa a rede do host, que é como os pacotes de ligar chegam à sua rede. A varredura de rede não funciona no Podman rootless, então os aparelhos são cadastrados à mão"
+  },
+  "author": "seriousm4x",
+  "source": "https://github.com/seriousm4x/UpSnap",
+  "docs": "https://github.com/seriousm4x/UpSnap/wiki",
+  "license": "MIT",
+  "architectures": ["amd64", "arm64"],
+  "category": "Network Utilities",
+  "secrets": { "upsnap-password": "rand-alnum 24" },
+  "config": { "upsnap.env.example": "%h/.config/containers/env/upsnap.env" },
+  "login": { "user": "admin@upsnap.local", "password": "upsnap-password" },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": { "upsnap": { "upstream": "seriousm4x/UpSnap" } }
+}

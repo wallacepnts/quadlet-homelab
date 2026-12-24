@@ -337,6 +337,7 @@ and is maintained by hand.
 | `umbrel` | no | podman default |
 | `umami-postgres` | yes | **none** + `User=70` |
 | `unpackerr` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `upsnap` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `whoami` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `jotty` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `thelounge` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
@@ -2290,6 +2291,10 @@ On the host's network (`Network=host`), which is what lets it see the LAN. No ca
 ### open-notebook
 
 Both containers run with `ReadOnly=true` and no capability. The app (API, worker and web page under supervisord) stays root inside, with `Tmpfs` on `/tmp` and `/var/log/supervisor`; SurrealDB runs as uid 65532, the image's own, and has no shell, so its health check is `surreal is-ready`. Measured with the migrations, a login, a notebook with a text source and a restart. The official compose ships `root:root` and the floating tags `v2` and `v1-latest`; here the passwords are generated and the versions pinned. The opt-in Docling and local Crawl4AI runtimes install packages into the image at start, so they do not work with the read-only root.
+
+### upsnap
+
+Read-only root and no capabilities, on the host network (the wake packets have to reach the LAN), as the image's uid 1000 through `UserNS=keep-id`. The project's compose adds `NET_RAW` for the nmap scan, IP tracking and raw ping: rootless gives no raw sockets on the host network, so the capability would not make them work (the scan asks nmap for a privileged ARP scan and only keeps hosts with a MAC). Ping uses `UPSNAP_PING_PRIVILEGED=false`, which needs `net.ipv4.ping_group_range` to cover the user's group.
 
 ### dossier
 
