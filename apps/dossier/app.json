@@ -1,0 +1,65 @@
+{
+  "$schema": "../app-schema.json",
+  "title": "Dossier",
+  "short_desc": {
+    "en": "Tailor resumes with AI and track your job applications.",
+    "pt": "Ajuste currículos com IA e acompanhe suas candidaturas."
+  },
+  "description": {
+    "en": "Keep one career profile and turn it into a resume and cover letter tailored to each job posting, using only facts from the profile, then track every application from draft to offer. The AI is your choice: a local model through Ollama or LM Studio, or a hosted one. For one person, with the interface in English. Containers: the app and PostgreSQL",
+    "pt": "Mantenha um perfil profissional e gere a partir dele currículo e carta sob medida para cada vaga, usando só fatos do perfil, e acompanhe cada candidatura do rascunho à proposta. A IA é à sua escolha: um modelo local pelo Ollama ou LM Studio, ou um hospedado. Para uma pessoa, com a interface em inglês. Containers: o app e o PostgreSQL"
+  },
+  "author": "AienTech",
+  "source": "https://github.com/AienTech/dossier",
+  "docs": "https://github.com/AienTech/dossier/wiki",
+  "license": "AGPL-3.0",
+  "architectures": ["amd64", "arm64"],
+  "category": "Document Management",
+  "secrets": {
+    "dossier-password": "rand-alnum 24",
+    "dossier-password-hash": "shell p=$(podman secret inspect --showsecret --format '{{.SecretData}}' dossier-password); hs=$(openssl rand -hex 16); raw=$(openssl kdf -keylen 32 -kdfopt \"pass:$p\" -kdfopt \"hexsalt:$hs\" -kdfopt iter:2 -kdfopt memcost:19456 -kdfopt lanes:1 -binary ARGON2ID | base64 -w0 | tr '+/' '-_' | tr -d =); sb=$(printf %s \"$hs\" | xxd -r -p | base64 -w0 | tr '+/' '-_' | tr -d =); printf 'argon2id:m=19456,t=2,p=1:%s:%s' \"$sb\" \"$raw\"",
+    "dossier-secret": "rand-base64 32",
+    "dossier-db-password": "rand-hex 32"
+  },
+  "config": {
+    "dossier.env.example": "%h/.config/containers/env/dossier.env",
+    "dossier-postgres.env.example": "%h/.config/containers/env/dossier-postgres.env"
+  },
+  "login": { "password": "dossier-password" },
+  "options": {
+    "database": {
+      "question": { "en": "Which database?", "pt": "Qual banco de dados?" },
+      "default": "postgres",
+      "values": {
+        "postgres": {
+          "label": {
+            "en": "PostgreSQL 18 (what the project's own compose uses, the default)",
+            "pt": "PostgreSQL 18 (o que o compose do próprio projeto usa, o padrão)"
+          },
+          "units": ["dossier-postgres"],
+          "secrets": ["dossier-db-password:DB_PASSWORD"]
+        },
+        "sqlite": {
+          "label": {
+            "en": "SQLite (one container fewer; the project prefers PostgreSQL on a shared server)",
+            "pt": "SQLite (um container a menos; o projeto prefere PostgreSQL em servidor compartilhado)"
+          }
+        }
+      }
+    }
+  },
+  "icon": { "bg": "#ffffff" },
+  "backup": { "mode": "stop" },
+  "units": {
+    "dossier": { "upstream": "AienTech/dossier", "image": "v{version}" },
+    "dossier-postgres": {
+      "upstream": "-",
+      "db": {
+        "kind": "postgres",
+        "user": "dossier",
+        "database": "dossier",
+        "password": "dossier-db-password"
+      }
+    }
+  }
+}

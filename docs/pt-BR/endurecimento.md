@@ -89,6 +89,8 @@ motivo — e se mantém na mão.
 | `docspace-mysql` | yes | **none** + `User=999:999` |
 | `docspace-opensearch` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `dokuwiki` | yes | **none** + `UserNS=keep-id:uid=33,gid=33` |
+| `dossier` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `dossier-postgres` | yes | **none** + `User=70` |
 | `draftila` | yes | **none** |
 | `duckdns` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `ech0` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
@@ -2288,6 +2290,10 @@ Na rede do host (`Network=host`), que é o que o deixa enxergar a LAN. Nenhuma c
 ### open-notebook
 
 Os dois containers rodam com `ReadOnly=true` e nenhuma capability. O app (API, worker e página sob o supervisord) continua root por dentro, com `Tmpfs` em `/tmp` e `/var/log/supervisor`; o SurrealDB roda com o uid 65532, o da própria imagem, e não tem shell, por isso a checagem de saúde é `surreal is-ready`. Medido com as migrações, um login, um caderno com uma fonte de texto e um reinício. O compose oficial vem com `root:root` e as tags flutuantes `v2` e `v1-latest`; aqui as senhas são geradas e as versões fixadas. Os extras opcionais Docling e Crawl4AI local instalam pacotes na imagem ao subir, então não funcionam com a raiz somente leitura.
+
+### dossier
+
+Os dois containers rodam com raiz somente leitura e sem capabilities. O app roda como o usuário `node` da imagem (`UserNS=keep-id:uid=1000,gid=1000`), com tmpfs em `/tmp` (o Chromium imprime os PDFs ali), `/app/.next/cache` e `/home/node`. O padrão é o compose do projeto, PostgreSQL 18; o SQLite é opção porque o app o suporta. O Ollama, perfil opcional desse compose, já é um app desta loja e não se repete aqui. O app só aceita um hash argon2id em formato próprio, derivado da senha gerada.
 
 ### ryot
 

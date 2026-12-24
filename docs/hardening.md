@@ -89,6 +89,8 @@ and is maintained by hand.
 | `docspace-mysql` | yes | **none** + `User=999:999` |
 | `docspace-opensearch` | no | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
 | `dokuwiki` | yes | **none** + `UserNS=keep-id:uid=33,gid=33` |
+| `dossier` | yes | **none** + `UserNS=keep-id:uid=1000,gid=1000` |
+| `dossier-postgres` | yes | **none** + `User=70` |
 | `draftila` | yes | **none** |
 | `duckdns` | no | 3 (`chown`, `setgid`, `setuid`) |
 | `ech0` | yes | **none** + `UserNS=keep-id:uid=10001,gid=10001` |
@@ -2288,6 +2290,10 @@ On the host's network (`Network=host`), which is what lets it see the LAN. No ca
 ### open-notebook
 
 Both containers run with `ReadOnly=true` and no capability. The app (API, worker and web page under supervisord) stays root inside, with `Tmpfs` on `/tmp` and `/var/log/supervisor`; SurrealDB runs as uid 65532, the image's own, and has no shell, so its health check is `surreal is-ready`. Measured with the migrations, a login, a notebook with a text source and a restart. The official compose ships `root:root` and the floating tags `v2` and `v1-latest`; here the passwords are generated and the versions pinned. The opt-in Docling and local Crawl4AI runtimes install packages into the image at start, so they do not work with the read-only root.
+
+### dossier
+
+Both containers run with a read-only root and no capabilities. The app runs as the image's `node` user (`UserNS=keep-id:uid=1000,gid=1000`), with tmpfs on `/tmp` (Chromium prints the PDFs there), `/app/.next/cache` and `/home/node`. The default is the project's compose, PostgreSQL 18; SQLite is an option because the app supports it. Ollama, an opt-in profile of that compose, is this store's own app and is not repeated here. The app only takes an argon2id hash in a format of its own, derived from the generated password.
 
 ### ryot
 
