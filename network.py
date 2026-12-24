@@ -49,6 +49,8 @@ def load(home):
     dias = d.get("prune_days")
     return {"mode": d.get("mode") if d.get("mode") in MODES else "tailscale",
             "server_url": d.get("server_url") or "", "tailnet": d.get("tailnet") or "",
+            # the host's Tailscale profile from before it was signed in to Headscale: the way back
+            "ts_profile": d.get("ts_profile") if isinstance(d.get("ts_profile"), str) else "",
             "chosen": d.get("mode") in MODES,
             # the tag the tsdproxy auth key carries (the cleanup only touches devices that have it) and how long a node may stay offline
             "api_tag": d.get("api_tag") if isinstance(d.get("api_tag"), str) else "tag:tsdproxy",
@@ -61,7 +63,7 @@ def save(home, cfg):
     f.parent.mkdir(parents=True, exist_ok=True)
     antes = load(home)
     saida = {k: cfg[k] for k in ("mode", "server_url", "tailnet") if k in cfg}
-    for k in ("api_tag", "prune_days"):
+    for k in ("api_tag", "prune_days", "ts_profile"):
         saida[k] = cfg.get(k, antes[k])
     f.write_text(json.dumps(saida, indent=2) + "\n")
 
@@ -145,6 +147,7 @@ def plan(mode, opts, ctx):
     opts: server_url, tailnet. Nothing here runs anything: the steps run only on --apply."""
     home = ctx["home"]
     cfg0 = load(home)
+    asked_tailnet = opts.get("tailnet") or ""
     opts = {"server_url": opts.get("server_url") or cfg0["server_url"] or ctx["default_server_url"](),
             "tailnet": opts.get("tailnet") or cfg0["tailnet"]}
     steps, avisos = [], []
@@ -152,8 +155,11 @@ def plan(mode, opts, ctx):
     if erros:
         return [], erros
     ts = tailscale_state(ctx)
+    volta = mode == "tailscale" and cfg0["mode"] == "headscale"
     novo = {"mode": mode, "server_url": opts["server_url"] if mode == "headscale" else cfg0["server_url"],
             "tailnet": opts["tailnet"] or cfg0["tailnet"]}
+    if volta:       # the saved name is the Headscale network's: Tailscale's is read from the host once it is back
+        novo["tailnet"] = asked_tailnet
     steps.append((f"save the network choice: {mode}", lambda: save(home, novo)))
 
     if mode == "local":
@@ -173,6 +179,7 @@ def plan(mode, opts, ctx):
     elif not ts["operator"]:
         avisos += ["Let the store sign the host in without root (once):"] + TS_COMMANDS["operator"]
     pronto = ts["installed"] and ts["active"]
+    tailnet_step = ("TAILNET for the units (environment.d)", lambda: ctx["write_tailnet"](novo["tailnet"] or ctx["tailnet_from_host"]()))
 
     if mode == "headscale":
         url, nome = opts["server_url"], opts["tailnet"]
@@ -186,21 +193,31 @@ def plan(mode, opts, ctx):
         steps.append(("tsdproxy: the key as its secret, controlUrl pointing at Headscale, then restart",
                       lambda: ctx["tsdproxy_setup"](url, ctx["key"]())))
         steps.append(("labels: Headscale issues no HTTPS certificate, so tsdproxy serves plain HTTP on the tailnet", lambda: None))
+        steps.append(tailnet_step)
         for app in ctx["tailnet_apps"]():
             steps.append((f"update {app} (its tsdproxy labels)", lambda app=app: ctx["engine"]([app, "--update", "--apply"])))
         avisos.append("Headscale cannot issue HTTPS certificates: the apps are served over HTTP on the tailnet (WireGuard still encrypts it). "
                       "Apps that insist on HTTPS — " + ", ".join(ctx["https_apps"]() or ["none installed"]) + " — need the Tailscale choice.")
     else:
-        if pronto:
+        if pronto and volta:
+            if cfg0["ts_profile"]:
+                steps.append(("switch this host back to its Tailscale account", lambda: ctx["ts_switch"](cfg0["ts_profile"])))
+            else:
+                steps.append(("sign the host in to Tailscale (a link to open appears below)",
+                              lambda: ctx["ts_login"]("https://controlplane.tailscale.com", "")))
+        elif pronto:
             if ts["backend"] != "Running":
                 steps.append(("sign the host in to Tailscale (a link to open appears below)", lambda: ctx["ts_login"]("", ctx["key"]())))
-        steps.append(("tsdproxy: controlUrl on Tailscale's own control plane", lambda: ctx["tsdproxy_control"]("https://controlplane.tailscale.com")))
+        steps.append(("tsdproxy: controlUrl on Tailscale's own control plane, with the auth key it had there", lambda: ctx["tsdproxy_control"]("https://controlplane.tailscale.com")))
         if not ctx["app_installed"]("tsdproxy"):
             avisos.append("tsdproxy is not installed: install it from the store (it asks for a reusable Tailscale auth key).")
         elif ctx["unit_active"]("tsdproxy") is False:
             steps.append(("start tsdproxy", lambda: ctx["start_unit"]("tsdproxy")))
+        steps.append(tailnet_step)
+        if volta:
+            for app in ctx["tailnet_apps"]():
+                steps.append((f"update {app} (its tsdproxy labels, back to HTTPS)", lambda app=app: ctx["engine"]([app, "--update", "--apply"])))
 
-    steps.append(("TAILNET for the units (environment.d)", lambda: ctx["write_tailnet"](novo["tailnet"] or ctx["tailnet_from_host"]())))
     if not ctx["saved_access"]() or ctx["saved_access"]() == "local":
         steps.append(("access rule: tailnet (apps get their names)", lambda: ctx["save_access"]("tailnet")))
     return steps, avisos
@@ -248,11 +265,19 @@ def selftest():
         for _, fn in steps:
             fn()
         ordem = [c if isinstance(c, str) else c[0] for c in chamadas]
-        assert ordem == ["qh", "hs-config", "hs-restart", "hs-key", "login", "tsd", "qh", "tailnet"], ordem
+        assert ordem == ["qh", "hs-config", "hs-restart", "hs-key", "login", "tsd", "tailnet", "qh"], ordem
         assert ("login", "http://192.168.1.10:8093", "KEY") in chamadas and ("tailnet", "casa") in chamadas
         assert any("vaultwarden" in a and "HTTPS" in a for a in av), av
         assert load(tmp) == {"mode": "headscale", "server_url": "http://192.168.1.10:8093", "tailnet": "casa", "chosen": True,
-                             "api_tag": "tag:tsdproxy", "prune_days": 14}
+                             "api_tag": "tag:tsdproxy", "prune_days": 14, "ts_profile": ""}
+        # back to Tailscale: the host's account, tsdproxy, the apps' labels and the tailnet's own name, not Headscale's
+        chamadas.clear()
+        save(tmp, {**load(tmp), "ts_profile": "ab12"})
+        ctx["ts_switch"] = lambda i: chamadas.append(("switch", i))
+        for _, fn in plan("tailscale", {}, ctx)[0]:
+            fn()
+        assert chamadas == [("switch", "ab12"), ("control", "https://controlplane.tailscale.com"), ("tailnet", "fromhost"),
+                            ("qh", ["memos", "--update", "--apply"])], chamadas
         # the cleanup's own keys survive a switch of network, and a bad value falls back to the default
         config_file(tmp).write_text(json.dumps({"mode": "tailscale", "api_tag": "tag:lab", "prune_days": 30}))
         save(tmp, {"mode": "local", "server_url": "", "tailnet": ""})

@@ -22,6 +22,7 @@ import argparse
 import collections
 import configparser
 import difflib
+import getpass
 import importlib.util
 import json
 import os
@@ -3767,7 +3768,6 @@ def ask_secret(s, name, instruction):
     another tool. Asking right away avoids an install that ends up "almost
     done", which is when the pending step gets forgotten.
     """
-    import getpass
     say(f"\n  {name}")
     say(f"  {instruction}")
     while True:
@@ -3802,7 +3802,6 @@ def ask_or_generate(s, name, recipe):
     day is worth choosing, and the alternative was reading it back out of the
     secret and pasting it in. Enter keeps the old behaviour exactly.
     """
-    import getpass
     say(f"\n  {name}  ({recipe})")
     value = getpass.getpass("  value, or Enter to generate one (not echoed): ").strip()
     store_secret(s, name, value or make_secret(recipe)[0])
@@ -3947,8 +3946,7 @@ def replace_secret(s, name, apply):
         say(f"{s.name}: " + loc("would replace the secret") + f" {name}" + "; " + loc("restarts:") + " " + ", ".join(usam))
         return 0
     if sys.stdin.isatty():
-        import getpass
-        valor = getpass.getpass(f"{name}: ")
+            valor = getpass.getpass(f"{name}: ")
     else:
         valor = sys.stdin.readline()
     valor = valor.strip() or secret_default(s, name)
@@ -7077,30 +7075,74 @@ def network_ctx(home, prefix=None):
         uid = next(u["id"] for u in json.loads(hs("users", "list", "-o", "json")) if u["name"] == "qh")
         cache["key"] = json.loads(hs("preauthkeys", "create", "--user", str(uid), "--reusable", "--expiration", "87600h", "-o", "json"))["key"]
 
-    def ts_login(url, key):
-        cmd = [ts() or "tailscale", "up", "--timeout=180s"] + ([f"--login-server={url}"] if url else []) + ([f"--authkey={key}"] if key else [])
+    def ts_run(cmd):
         if SANDBOX:
-            say(f"       (sandbox, not executed: {' '.join(c if not c.startswith('--authkey') else '--authkey=…' for c in cmd)})")
+            say(f"       (sandbox, not executed: {esconde(' '.join(cmd))})")
             return
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for linha in p.stdout:                         # the sign-in link, when there is no key, is in here
-            say(f"       {linha.rstrip()}")
+            say(f"       {esconde(linha.rstrip())}")
         if p.wait():
             raise subprocess.CalledProcessError(p.returncode, cmd[:2])
 
+    def esconde(texto):
+        """A command or its error, without the pre-authenticated key: it ends up in the panel's job log."""
+        return re.sub(r"(--auth-?key=)\S+", r"\1…", texto)
+
+    def lembra_perfil():
+        """Keeps the host's Tailscale profile before it signs in elsewhere, so `--network tailscale` can switch back to it.
+        True when the host is signed in to Tailscale."""
+        def ler(*args):
+            return subprocess.run([ts() or "tailscale", *args], capture_output=True, text=True, timeout=20).stdout
+        prefs = ler("debug", "prefs")
+        if SANDBOX or '"LoggedOut": true' in prefs or "tailscale.com" not in prefs.partition('"ControlURL"')[2].partition("\n")[0]:
+            return False
+        atual = [l.split()[0] for l in ler("switch", "--list").splitlines()[1:] if l.rstrip().endswith("*")]
+        if atual:
+            network.save(home, {**network.load(home), "ts_profile": atual[0]})
+        return True
+
+    def ts_login(url, key):
+        # `login`, not `up`: it adds a profile and keeps the one the host had, and `up` refuses to change the server
+        # of a signed-in host. The operator is per profile, so the new one needs it too.
+        if lembra_perfil() and url and os.geteuid() != 0:
+            # The operator belongs to a profile: the one `login` creates has none yet, the rest of the command is refused
+            # and the host is left signed out, with no way back without root.
+            raise OSError("this host is signed in to Tailscale, and only root can sign it in elsewhere without leaving it signed out. "
+                          f"Do it by hand: sudo tailscale login --operator={getpass.getuser()} --login-server={url} "
+                          "(the key: podman exec headscale headscale preauthkeys create)")
+        ts_run([ts() or "tailscale", "login", "--timeout=180s", f"--operator={getpass.getuser()}"]
+               + ([f"--login-server={url}"] if url else []) + ([f"--auth-key={key}"] if key else []))
+
+    def ts_switch(perfil):
+        ts_run([ts() or "tailscale", "switch", perfil])
+
+    # tsdproxy keeps one auth key: the one for Tailscale is set aside while it holds Headscale's.
+    chave_tsd = home / ".config/containers/secrets/tsdproxy/authkey.txt"
+    guardada = chave_tsd.with_name("authkey.tailscale.txt")
+
     def tsdproxy_control(url):
         edit(tsd_cfg, "tailscale.providers.default.controlUrl", url)
+        if "tailscale.com" in url and guardada.is_file():
+            store_secret(Service("tsdproxy", home), "authkey", guardada.read_text())
+            guardada.unlink()
         if unit_active("tsdproxy"):
             run(["systemctl", "--user", "restart", "tsdproxy"])
 
     def tsdproxy_setup(url, key):
         if not app_installed("tsdproxy"):
             engine(["tsdproxy", "--apply"])
+        if tsd_cfg.is_file() and chave_tsd.is_file() and "controlplane.tailscale.com" in tsd_cfg.read_text() and not guardada.exists():
+            os.close(os.open(guardada, os.O_WRONLY | os.O_CREAT, 0o600))
+            guardada.write_text(chave_tsd.read_text())
         store_secret(Service("tsdproxy", home), "authkey", key)
         tsdproxy_control(url)
         run(["systemctl", "--user", "restart", "tsdproxy"])
 
     def write_tailnet(nome):
+        if not nome and SANDBOX:
+            say("       (sandbox, not executed: the tailnet's name is read from the host)")
+            return
         if not nome:
             raise OSError("no tailnet name: pass --tailnet NAME")
         f = home / ".config/environment.d/tailnet.conf"
@@ -7134,7 +7176,7 @@ def network_ctx(home, prefix=None):
             "tailnet_apps": tailnet_apps, "https_apps": https_apps,
             "headscale_config": lambda url, nome: (edit(hs_cfg, "server_url", url), edit(hs_cfg, "dns.base_domain", ".".join((nome, "ts", "net")))),
             "headscale_restart": headscale_restart, "headscale_key": headscale_key, "key": lambda: cache.get("key", ""),
-            "ts_login": ts_login, "tsdproxy_setup": tsdproxy_setup, "tsdproxy_control": tsdproxy_control, "write_tailnet": write_tailnet,
+            "ts_login": ts_login, "ts_switch": ts_switch, "tsdproxy_setup": tsdproxy_setup, "tsdproxy_control": tsdproxy_control, "write_tailnet": write_tailnet,
             "tailnet_from_host": lambda: ((network.tailscale_state({"tailscale_bin": ts, "run_read": leitura})["domain"]) or "").removesuffix(".ts.net")}
 
 
@@ -7317,8 +7359,7 @@ def run_tailnet_key(prefix=None):
     Podman secret. It is what lets `qh <app> --remove` and `qh --tailnet-prune` take nodes off the tailnet. Returns the exit code."""
     home = Path(prefix) if prefix else Path.home()
     if sys.stdin.isatty():
-        import getpass
-        valor = getpass.getpass("Tailscale API access token (tskey-api-..., from Settings > Keys in the admin; 90 days at most): ")
+            valor = getpass.getpass("Tailscale API access token (tskey-api-..., from Settings > Keys in the admin; 90 days at most): ")
     else:
         valor = sys.stdin.readline()
     valor = valor.strip()
@@ -7446,8 +7487,7 @@ def run_sandbox(a):
             say(f"  {red('!')}  the credential of {kit} is one of: {', '.join(d['credential']['envs'])}", file=sys.stderr)
             return 1
         if sys.stdin.isatty():
-            import getpass
-            valor = getpass.getpass(f"{env} (kept as a Podman secret, never in a file of the sandbox): ")
+                    valor = getpass.getpass(f"{env} (kept as a Podman secret, never in a file of the sandbox): ")
         else:
             valor = sys.stdin.readline()
         valor = valor.strip()
@@ -7517,8 +7557,7 @@ def run_sandbox(a):
             token = ""
             if a.mcp_env:
                 if sys.stdin.isatty():
-                    import getpass
-                    token = getpass.getpass(f"value of {a.mcp_env} for the server (empty: none): ").strip()
+                                    token = getpass.getpass(f"value of {a.mcp_env} for the server (empty: none): ").strip()
                 else:
                     token = sys.stdin.readline().strip()
             local = (alias, imagem, shlex.split(a.mcp_cmd), a.mcp_env or None, tools, token)
@@ -7529,8 +7568,7 @@ def run_sandbox(a):
                 return 2
             tools = [t.strip() for t in a.mcp_tools.split(",") if t.strip()] if a.mcp_tools is not None else None
             if sys.stdin.isatty():
-                import getpass
-                token = getpass.getpass("token of the server (empty: none): ").strip()
+                            token = getpass.getpass("token of the server (empty: none): ").strip()
             else:
                 token = sys.stdin.readline().strip()
             add = (alias, url, tools, token)
